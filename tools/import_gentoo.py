@@ -125,8 +125,10 @@ def inherited(text: str) -> list[str]:
 
 
 def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
-                   allow_testing: bool = False, slot: str | None = None) -> tuple[str, Path]:
+                   allow_testing: bool = False, slot: str | None = None,
+                   eclass_dirs: list[Path] | None = None) -> tuple[str, Path]:
     pkg = pkgdir.name
+    eclass_dirs = eclass_dirs or [pkgdir.parent.parent / "eclass"]
     candidates: list[tuple[str, Path, list[str]]] = []
     for eb in sorted(pkgdir.glob("*.ebuild")):
         ver = ebuild_version(pkg, eb)
@@ -135,7 +137,7 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
         text = eb.read_text()
         if slot is not None and ebuild_slot(text, ver, pkg) != slot:
             continue
-        kw = keywords(text) or eclass_keywords(inherited(text), pkgdir.parent.parent / "eclass")
+        kw = keywords(text) or eclass_keywords(inherited(text), eclass_dirs)
         candidates.append((ver, eb, kw))
     if wanted:
         for ver, eb, _ in candidates:
@@ -185,11 +187,11 @@ def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
 _ECLASS_KW_RE = re.compile(r'^:\s*"\$\{KEYWORDS:=(?P<kw>[^}"]*)\}"', re.MULTILINE)
 
 
-def eclass_keywords(names: list[str], eclass_dir: Path) -> list[str]:
+def eclass_keywords(names: list[str], eclass_dirs: Path | list[Path]) -> list[str]:
     """Default KEYWORDS set by an eclass (acct-user, acct-group do this)."""
     for name in names:
-        path = eclass_dir / f"{name}.eclass"
-        if path.exists():
+        path = find_eclass(name, eclass_dirs)
+        if path is not None:
             m = _ECLASS_KW_RE.search(path.read_text())
             if m:
                 return m.group("kw").split()
@@ -351,7 +353,8 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
             if not masters:
                 raise
     src = gentoo / atom
-    ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing, slot=slot)
+    ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing, slot=slot,
+                                 eclass_dirs=eclass_dirs)
     text = ebuild.read_text()
     eclasses = eclass_closure(inherited(text), eclass_dirs)
     try:

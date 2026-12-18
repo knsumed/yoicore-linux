@@ -47,6 +47,7 @@ sci-libs
 sec-keys
 sys-apps
 sys-auth
+sys-block
 sys-boot
 sys-devel
 sys-fs

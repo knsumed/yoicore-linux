@@ -28,3 +28,11 @@ sys-apps/openrc -netifrc
 sys-fs/btrfs-progs -man
 # Portage downloads only: no HTTP/3 (ngtcp2, nghttp3) nor c-ares.
 net-misc/curl -adns -httpsrr -http3 -quic
+
+# Desktop (COSMIC, C37).
+# xdg-utils builds its man pages through xmlto's text output.
+app-text/xmlto text
+# cosmic-wallpapers converts images; svg support needs xml.
+media-gfx/imagemagick xml
+# PipeWire is the sound server (PulseAudio clients go through pipewire-pulse).
+media-video/pipewire sound-server
