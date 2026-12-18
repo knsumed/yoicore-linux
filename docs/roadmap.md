@@ -387,7 +387,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-cli-extra` | 21 | 317 | starship, atuin, eza, lsd, procs, bottom, git-delta, helix, ranger, nnn, mc, taskwarrior, aria2, httpie, age, pass, parallel, pv, ag, pigz, whois |
 | `@yoicore-office` | 14 | — | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune |
 | `@yoicore-av` | 13 | — | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
-| all of the above | 196 | 1051 | `@system` stays at 279 |
+| `@yoicore-sec` | 15 | — | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
+| all of the above | 211 | 1093 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -402,7 +403,9 @@ Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
 dust, hyperfine, tealdeer, lazygit, glow, tokei, entr, watchexec (not in Gentoo),
 pdfarranger (pikepdf needs pillow[lcms], and pillow is in `@system`), sl (non-free
 license), aisleriot (not in Gentoo), vlc and easyeffects (KDE frameworks),
-helvum (needs clang 21), mkvtoolnix (needs Ruby), qpwgraph (no stable keyword). nodejs was not attempted.
+helvum (needs clang 21), mkvtoolnix (needs Ruby), qpwgraph (no stable keyword),
+lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam_u2f
+(elogind/pam build cycle stage0 cannot break). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
