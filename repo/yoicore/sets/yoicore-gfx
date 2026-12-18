@@ -1,0 +1,13 @@
+# yoiCore graphics and desktop utilities
+media-gfx/gimp
+media-gfx/eog
+media-gfx/simple-scan
+sys-block/gparted
+sys-apps/baobab
+gnome-extra/gucharmap
+media-gfx/gthumb
+app-text/xournalpp
+x11-misc/xdg-utils
+media-gfx/flameshot
+gnome-extra/gnome-clocks
+media-gfx/darktable

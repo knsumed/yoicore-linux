@@ -33,6 +33,7 @@ dev-vcs
 gnome-base
 gnome-extra
 gui-libs
+kde-frameworks
 llvm-core
 llvm-runtimes
 mail-client
@@ -56,6 +57,7 @@ net-print
 net-vpn
 net-wireless
 perl-core
+sci-geosciences
 sci-libs
 sec-keys
 sys-apps

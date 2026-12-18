@@ -81,3 +81,11 @@ dev-debug/gdb -debuginfod
 # grub regenerates grub.cfg after each kernel install (GRUB is the default
 # bootloader).
 sys-kernel/installkernel dracut grub
+
+# --- gfx set ---
+# gimp needs babl with lcms colour management
+media-libs/babl lcms
+# gimp needs gegl with cairo and lcms support
+media-libs/gegl cairo lcms
+# gnome-clocks alarm sounds pull vorbis-tools, which needs flac
+media-sound/vorbis-tools flac
