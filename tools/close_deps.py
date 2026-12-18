@@ -39,6 +39,7 @@ _CYCLE_MEMBER_RE = re.compile(r"\(([\w+.-]+/[\w+.-]+)-\d[^\s:,]*(?::[^\s,]*)?::\
 _USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet requirements"
                              r"|resulting in a slot conflict")
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
+BOOTSTRAP_USE = TOP / "bootstrap" / "portage" / "package.use.bootstrap"
 _CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
 
 
@@ -97,10 +98,30 @@ def stage0_provided(path: Path = PROVIDED_TSV) -> set[str]:
     return cps
 
 
-def cycle_breakable(output: str, provided: set[str]) -> bool:
+_SUGGESTION_RE = re.compile(r"^- ([\w+.-]+/[\w+.-]+?)-\d\S* \(Change USE: ([^)]+)\)", re.M)
+
+
+def cycle_suggestions(output: str) -> set[tuple[str, str]]:
+    """(cat/pkg, flag) pairs Portage suggests to break the reported cycle."""
+    return {(cp, flag) for cp, flags in _SUGGESTION_RE.findall(output) for flag in flags.split()}
+
+
+def bootstrap_use(path: Path = BOOTSTRAP_USE) -> set[tuple[str, str]]:
+    """(cat/pkg, flag) pairs of the USE changes stage0 builds with (C44)."""
+    pairs = set()
+    for line in path.read_text().splitlines():
+        fields = line.split("#", 1)[0].split()
+        if fields:
+            pairs |= {(atom_to_cp(fields[0]), flag) for flag in fields[1:]}
+    return pairs
+
+
+def cycle_breakable(output: str, provided: set[str],
+                    use: set[tuple[str, str]] | None = None) -> bool:
     """A cycle is broken during the real bootstrap only if stage0 provides one
-    of its members (e.g. xz-utils <-> elt-patches); `go` needing `go` is not."""
-    return bool(cycle_members(output) & provided)
+    of its members (e.g. xz-utils <-> elt-patches) or builds with the USE change
+    that breaks it (pam -elogind, C44); `go` needing `go` is not."""
+    return bool(cycle_members(output) & provided) or bool(cycle_suggestions(output) & (use or set()))
 
 
 def needs_use_changes(output: str) -> bool:
@@ -159,7 +180,7 @@ def _loop(args, imported: list[str]) -> int:
         # so a cycle with every atom present counts as resolved.
         circular = (bool(_CIRCULAR_RE.search(out)) and not missing
                     and not needs_use_changes(out)
-                    and cycle_breakable(out, stage0_provided()))
+                    and cycle_breakable(out, stage0_provided(), bootstrap_use()))
         if proc.returncode == 0 or circular:
             cpvs = resolved_packages(out, depgraph_path())
             note = " (build-time cycle broken by stage0)" if circular else ""

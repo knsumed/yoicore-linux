@@ -71,3 +71,27 @@ def test_resolved_packages_prefers_the_graph(tmp_path):
     graph.write_text("app-arch/lzip-1.25::yoicore\napp-arch/xz-utils-5.8.1-r1::yoicore\n")
     assert cd.resolved_packages(out, graph) == ["app-arch/lzip-1.25::yoicore",
                                                "app-arch/xz-utils-5.8.1-r1::yoicore"]
+
+
+PAM_CYCLE = """
+ * Error: circular dependencies:
+
+(sys-auth/elogind-255.24:0/0::yoicore, ebuild scheduled for merge) depends on
+ (sys-libs/pam-1.7.4:0/0::yoicore, ebuild scheduled for merge) (buildtime, USE=pam)
+  (sys-auth/elogind-255.24:0/0::yoicore, ebuild scheduled for merge) (buildtime, USE=elogind)
+
+It might be possible to break this cycle
+by applying the following change:
+- sys-libs/pam-1.7.4 (Change USE: -elogind)
+
+Note that this change can be reverted, once the package has been installed.
+"""
+
+
+def test_cycle_broken_by_bootstrap_use():
+    # stage0 builds with bootstrap/portage/package.use.bootstrap (C44)
+    assert cd.cycle_suggestions(PAM_CYCLE) == {("sys-libs/pam", "-elogind")}
+    assert cd.cycle_breakable(PAM_CYCLE, set(), {("sys-libs/pam", "-elogind")})
+    assert not cd.cycle_breakable(PAM_CYCLE, set(), set())
+    assert not cd.cycle_breakable(GO_CYCLE, set(), {("sys-libs/pam", "-elogind")})
+    assert ("sys-libs/pam", "-elogind") in cd.bootstrap_use()

@@ -15,6 +15,8 @@ Usage:
   tools/runtime_closure.py --config-root "$WORKDIR/cfg" --log pretend.log \\
       --set repo/yoicore/profiles/yoicore/amd64/packages --out runtime.txt
   (or --set repo/yoicore/sets/yoicore-reference)
+  With a dependency cycle the log's merge list is cut short: pass instead
+  --graph LIST, written by tools/close_deps.py --list.
 
 Environment: PORTAGE_SRC (Portage checkout).  PORTAGE_REPOSITORIES is set to
 ::yoicore only, as tests/portage/emerge.sh does.
@@ -39,6 +41,12 @@ def merge_list(log: str) -> list[str]:
     return sorted({m.split(":")[0] for m in _ENTRY_RE.findall(log)})
 
 
+def graph_list(path: Path) -> list[str]:
+    """cpvs of a resolved-graph file (`cpv::repo` per line, tools/close_deps.py
+    --list): unlike the printed merge list, it does not stop at a cycle."""
+    return sorted({l.split("::")[0] for l in path.read_text().splitlines() if l.strip()})
+
+
 def set_atoms(path: Path, profile_packages: Path | None = None) -> list[str]:
     """Atoms of a profile `packages` file ("*atom" lines) or of a set file
     (one atom per line; "@system" expands to the profile's "*" atoms)."""
@@ -59,7 +67,10 @@ def set_atoms(path: Path, profile_packages: Path | None = None) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config-root", required=True, type=Path)
-    ap.add_argument("--log", required=True, type=Path)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--log", type=Path, help="emerge --pretend log (its merge list "
+                     "stops at the first dependency cycle)")
+    src.add_argument("--graph", type=Path, help="resolved graph from tools/close_deps.py --list")
     ap.add_argument("--set", required=True, type=Path,
                     help="profile 'packages' file or a set file (repo/yoicore/sets/*)")
     ap.add_argument("--repo", type=Path, default=TOP / "repo" / "yoicore")
@@ -76,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = portage.config(config_root=str(args.config_root))
     portdb = portage.portdbapi(mysettings=settings)
-    cpvs = merge_list(args.log.read_text())
+    cpvs = graph_list(args.graph) if args.graph else merge_list(args.log.read_text())
     by_cp: dict[str, list[str]] = {}
     for cpv in cpvs:
         by_cp.setdefault(cpv_getkey(cpv), []).append(cpv)
