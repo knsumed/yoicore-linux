@@ -127,6 +127,7 @@
 | H-1 | `tests/vm/selftest/make-fake-iso.sh`: a stand-in ISO (any kernel + busybox) with the live ISO's contract (label YOICORE, serial `login:`, fw_cfg answers → `YOICORE-INSTALL:`) | [auto] (`make selftest`) |
 | H-2 | `tests/vm/boot-iso.sh` boots it with SeaBIOS and OVMF | [auto] |
 | H-3 | `e2e-install.sh --install-only`: 4/4 PASS on the good image, FAIL (rc=1) on the `fail` image | [auto] |
+| H-4 | Live ISO boot menu: an ISO made with `make-iso.sh`'s GRUB lines (`branding/grub/grub-live.cfg` + theme, no kernel) boots in QEMU (BIOS); screendump shows the yoiCore theme, the `-serial file:` log holds both entries and the countdown | [manual] 2026-12-18 PASS; UEFI and real hardware not run |
 
 ---
 

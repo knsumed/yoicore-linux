@@ -10,7 +10,7 @@ selection bar `#3a3d42`, text `#bcbcbc`, dim `#8a8d92`, selected text
 |---|---|
 | `theme.txt` | gfxmenu theme, percent layout (logo, title, centred menu box, countdown, help line) |
 | `grub-installed.cfg` | menu of an installed system: `yoiCore-linux`, `(advanced options)`, `UEFI firmware settings` |
-| `grub-live.cfg` | live ISO menu, same two entries as `pipeline/make-iso.sh` |
+| `grub-live.cfg` | live ISO `grub.cfg`, used as is by `pipeline/make-iso.sh` (`@LABEL@` replaced by the volume label) |
 | `dejavu-*.pf2` | DejaVu Sans 16, Sans Bold 22, Sans Mono 14, made with `grub-mkfont` |
 | `menu_*.png`, `select_c.png` | generated 1-pixel grey box and selection-bar pixmaps |
 | `yoi-logo-grub.png` | 300 x 208 resized copy of `../yoi-logo-transparent.png` |
@@ -23,7 +23,7 @@ the drawing. Pixels of the drawing are not changed. `yoi-logo.png` itself is
 untouched.
 
 Images: `mockups/grub-installed.png`, `mockups/grub-live.png`.
-**Real render**: test ISO built with `grub-mkrescue` (theme in
+**Real render** (`grub-installed.png`): test ISO built with `grub-mkrescue` (theme in
 `/boot/grub/themes/yoicore/`, `gfxmode=1280x800`, `terminal_output gfxterm`),
 booted in `qemu-system-x86_64` (TCG, `-vga std`, headless), `screendump` via
 the QEMU monitor, converted with Pillow. The render used `timeout=600` so the
@@ -34,14 +34,15 @@ Installed system (done): `app-misc/yoicore-branding` installs the theme in
 `/usr/share/grub/themes/yoicore/`, and `yoi-installer` appends
 `GRUB_THEME` and `GRUB_GFXMODE` to `/etc/default/grub` before `grub-mkconfig`.
 
-Live ISO, wiring it in later (not done, `pipeline/make-iso.sh` keeps its text menu):
-
-- copy `branding/grub/{theme.txt,*.png,*.pf2}` to `${iso}/boot/grub/themes/yoicore/`;
-- in the generated `grub.cfg`, replace `terminal_output console serial` by
-  `terminal_output gfxterm serial` (the serial console used by automated tests
-  must stay), add `insmod gfxterm`, `insmod png`, the three `loadfont` lines and
-  `set theme=${prefix}/themes/yoicore/theme.txt` from `grub-live.cfg`.
-  Check the serial tests still read the menu.
+Live ISO (done, 2026-12-18): `pipeline/make-iso.sh` copies
+`branding/grub/{theme.txt,*.png,*.pf2}` to `${iso}/boot/grub/themes/yoicore/`
+and uses `grub-live.cfg` as `grub.cfg`. The menu goes to `gfxterm` (theme) and
+to `serial` together; if the fonts cannot be loaded GRUB falls back to
+`terminal_output console serial`. Check: a test ISO built with the same three
+commands as `make-iso.sh` (no kernel), booted in QEMU with `-serial file:`:
+`mockups/grub-live.png` is the screen (shipped `timeout=5`, screendump after
+35 s), and the serial log holds both menu entries and the countdown.
+Not tested: real hardware, UEFI boot (only BIOS in QEMU), a full ISO.
 
 ## fastfetch (`fastfetch/config.jsonc`)
 

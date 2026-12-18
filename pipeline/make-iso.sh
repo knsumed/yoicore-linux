@@ -177,23 +177,10 @@ fi
 
 msg "iso"
 mkdir -p "${iso}/boot/grub"
-cat > "${iso}/boot/grub/grub.cfg" <<EOF
-# Menu on screen and on the serial port (automated tests read ttyS0).
-serial --unit=0 --speed=115200
-terminal_input console serial
-terminal_output console serial
-set timeout=5
-set default=0
-insmod all_video
-menuentry "yoiCore-linux live (installer)" {
-	linux /boot/vmlinuz root=live:CDLABEL=${label} rd.live.image console=ttyS0,115200 console=tty0 quiet
-	initrd /boot/initrd.img
-}
-menuentry "yoiCore-linux live (shell, no installer)" {
-	linux /boot/vmlinuz root=live:CDLABEL=${label} rd.live.image console=ttyS0,115200 console=tty0 YOI_NO_INSTALLER=1
-	initrd /boot/initrd.img
-}
-EOF
+# Menu and theme: branding/grub (same files as app-misc/yoicore-branding).
+mkdir -p "${iso}/boot/grub/themes/yoicore"
+cp "${top}"/branding/grub/{theme.txt,*.png,*.pf2} "${iso}/boot/grub/themes/yoicore/"
+sed "s/@LABEL@/${label}/g" "${top}/branding/grub/grub-live.cfg" > "${iso}/boot/grub/grub.cfg"
 mkdir -p "${OUT}"
 grub-mkrescue --output="${OUT}/${iso_name}" "${iso}" -- -volid "${label}"
 cp "${iso}/yoicore/yoicore-rootfs.tar.zst" "${OUT}/yoicore-rootfs-${date}.tar.zst"
