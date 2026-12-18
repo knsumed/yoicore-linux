@@ -138,3 +138,11 @@ def test_testing_import_is_marked_in_imports(tmp_path):
     s = [l for l in lines if l.startswith("app-misc/st-1.0\t")][0]
     assert q.split("\t")[3] == "testing" and len(s.split("\t")) == 3
     assert 'KEYWORDS="amd64"' in (repo / "app-emulation" / "qemu" / "qemu-11.1.4.ebuild").read_text()
+
+
+def test_conditional_keywords_line():
+    """qemu: KEYWORDS set behind a [[ ]] && guard is read and rewritten."""
+    text = 'if [[ ${PV} == *9999* ]]; then\n\tinherit git-r3\nelse\n' \
+           '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="-alpha ~amd64 ~arm64"\nfi\n'
+    assert ig.keywords(text) == ["-alpha", "~amd64", "~arm64"]
+    assert '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="amd64"\n' in ig.rewrite_keywords(text)

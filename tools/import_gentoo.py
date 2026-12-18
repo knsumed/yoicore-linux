@@ -92,7 +92,10 @@ def _cmp_key(ver: str):
 # Ebuild helpers
 # --------------------------------------------------------------------------
 
-_KEYWORDS_RE = re.compile(r'^(?P<indent>[ \t]*)KEYWORDS="(?P<kw>[^"]*)"', re.MULTILINE)
+# KEYWORDS at the start of a line, or behind a `[[ ... ]] &&` guard (qemu:
+# `[[ "${PV}" != *_rc* ]] && KEYWORDS="..."`); the guard is kept on rewrite.
+_KEYWORDS_RE = re.compile(
+    r'^(?P<indent>[ \t]*(?:\[\[[^\n]*?\]\][ \t]*&&[ \t]*)?)KEYWORDS="(?P<kw>[^"]*)"', re.MULTILINE)
 # `inherit` at the start of a line or after a shell separator, including
 # conditional forms such as `7|8) inherit foo ;;` or `[[ ... ]] && inherit foo`.
 _INHERIT_RE = re.compile(
