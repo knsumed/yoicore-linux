@@ -13,11 +13,14 @@ selection bar `#3a3d42`, text `#bcbcbc`, dim `#8a8d92`, selected text
 | `grub-live.cfg` | live ISO menu, same two entries as `pipeline/make-iso.sh` |
 | `dejavu-*.pf2` | DejaVu Sans 16, Sans Bold 22, Sans Mono 14, made with `grub-mkfont` |
 | `menu_*.png`, `select_c.png` | generated 1-pixel grey box and selection-bar pixmaps |
-| `yoi-logo-grub.png` | 300 x 213 **cropped and resized copy** of `yoi-logo.png` (original untouched, pixels not recoloured) |
+| `yoi-logo-grub.png` | 300 x 208 resized copy of `../yoi-logo-transparent.png` |
 
-The logo has a white background, so it shows as a white tile on the dark
-screen. A transparent or dark-background variant would need a decision from
-the maintainer (the logo file must not be altered by us).
+`yoi-logo-transparent.png` is `yoi-logo.png` with its white background made
+transparent, at the maintainer's request (2026-12-18), by `tools/logo_cutout.py`: a flood fill from the
+image border over near-white pixels only, so the white areas inside the drawing
+stay; light anti-aliasing pixels on the edge get partial alpha; then cropped to
+the drawing. Pixels of the drawing are not changed. `yoi-logo.png` itself is
+untouched.
 
 Images: `mockups/grub-installed.png`, `mockups/grub-live.png`.
 **Real render**: test ISO built with `grub-mkrescue` (theme in

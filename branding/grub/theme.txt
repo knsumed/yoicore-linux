@@ -7,12 +7,12 @@ message-color: "#bcbcbc"
 message-bg-color: "#1e2024"
 terminal-font: "DejaVu Sans Mono Regular 14"
 
-# Logo (resized, cropped copy of branding/yoi-logo.png)
+# Logo (branding/yoi-logo-transparent.png, resized: the logo without its white background)
 + image {
 	left = 50%-150
 	top = 4%
 	width = 300
-	height = 213
+	height = 208
 	file = "yoi-logo-grub.png"
 }
 
