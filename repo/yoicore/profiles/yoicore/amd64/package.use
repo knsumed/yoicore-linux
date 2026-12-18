@@ -187,3 +187,9 @@ app-emulation/virt-manager gui
 app-emulation/qemu spice usb usbredir
 # spice-gtk: USB redirection, required by virt-manager[gui]
 net-misc/spice-gtk usbredir
+
+# --- cli3 set ---
+# libwebsockets: libuv event loop, required by ttyd
+net-libs/libwebsockets libuv
+# newt: Python bindings, required by byobu (profile tooling)
+dev-libs/newt python
