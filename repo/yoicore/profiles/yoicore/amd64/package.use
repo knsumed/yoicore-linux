@@ -81,3 +81,7 @@ dev-debug/gdb -debuginfod
 # grub regenerates grub.cfg after each kernel install (GRUB is the default
 # bootloader).
 sys-kernel/installkernel dracut grub
+
+# --- admin set ---
+# netavark (podman networking) requires nftables' JSON output
+net-firewall/nftables json

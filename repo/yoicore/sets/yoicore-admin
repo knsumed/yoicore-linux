@@ -1,0 +1,16 @@
+# yoiCore system administration, backup and virtualization
+app-containers/podman
+app-containers/distrobox
+app-backup/restic
+app-backup/borgbackup
+net-misc/rclone
+net-p2p/syncthing
+sys-process/iotop-c
+sys-apps/dmidecode
+sys-apps/inxi
+app-admin/logrotate
+sys-process/cronie
+app-admin/doas
+net-analyzer/mtr
+net-analyzer/tcpdump
+net-dns/bind

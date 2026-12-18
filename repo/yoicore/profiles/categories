@@ -4,6 +4,8 @@ app-accessibility
 app-admin
 app-alternatives
 app-arch
+app-backup
+app-containers
 app-crypt
 app-dicts
 app-doc
@@ -21,6 +23,7 @@ dev-build
 dev-cpp
 dev-db
 dev-debug
+dev-go
 dev-lang
 dev-libs
 dev-lua
