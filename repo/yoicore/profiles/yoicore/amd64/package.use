@@ -109,3 +109,13 @@ media-libs/cogl gles2
 media-video/ffmpeg x264 opus
 # ncmpcpp needs boost built with icu
 dev-libs/boost icu
+
+# --- lang set ---
+# ipython without the ipykernel/ipyparallel (Jupyter) stack
+dev-python/ipython -smp
+# ipython without notebook conversion (nbconvert pulls pandoc-style tooling)
+dev-python/ipython -nbconvert
+# R as a headless statistics runtime: no X11/cairo/Tk graphics devices (they pull gtk3, mesa and LLVM)
+dev-lang/R -X -cairo -jpeg -png -tiff -tk
+# R needs ghostscript only as a PDF/PS renderer: drop the GTK, X11 and D-Bus front-ends
+app-text/ghostscript-gpl -gtk -X -dbus

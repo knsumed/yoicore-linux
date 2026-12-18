@@ -795,7 +795,7 @@ They can be revisited.
 | C40 | LLVM version | one LLVM for the whole system, slot 22 (`LLVM_SLOT="22"`, newer slots in `use.mask`): Mesa supports LLVM up to 22, COSMIC 22-23; two LLVMs would cost 4-5 h of build each |
 | C41 | Desktop USE flags | global in the single profile (`X wayland elogind dbus udev alsa pipewire opengl vulkan gtk …`), like Gentoo's desktop profile; console-only packages of `@system` opt out in `package.use` when a flag would pull GUI libraries |
 | C42 | Go and Lua exceptions | Go is built from source, bootstrapped by Gentoo's prebuilt `dev-lang/go-bootstrap` (BSD, like `rust-bin` for Rust); neovim and its Lua modules use LuaJIT per package (`package.use`), the system Lua stays 5.4 |
-| C43 | Package sets | thematic sets in `repo/yoicore/sets/` (`desktop`, `reference`, `cli`, `cli-extra`, `apps`, `office`, `media`, `av`, `gfx`, `net`, `sec`, `dev`, `admin`, `fonts`); USE changes for a set go in its own `# --- <theme> set ---` block of `package.use` |
+| C43 | Package sets | thematic sets in `repo/yoicore/sets/` (`desktop`, `reference`, `cli`, `cli-extra`, `apps`, `office`, `media`, `av`, `gfx`, `net`, `sec`, `dev`, `lang`, `admin`, `fonts`); USE changes for a set go in its own `# --- <theme> set ---` block of `package.use` |
 | C44 | Build cycles of the first `@system` build | broken the way Gentoo's stage builds do: `sys-libs/pam -elogind` only while `@system` is built from stage0 (`bootstrap/portage/package.use.bootstrap`, removed from the stage3, whose `--emptytree` rebuild restores it); libxcrypt and shadow added to stage0 (LFS ch. 8 steps 39-40) so `acct-*` packages find `groupadd`/`useradd` on the build host. Found by resolving `@system` with `package.provided` and no `--emptytree` |
 
 ---

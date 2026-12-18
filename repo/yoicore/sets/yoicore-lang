@@ -1,0 +1,19 @@
+# yoiCore programming languages and runtimes
+dev-lang/nasm
+dev-lang/yasm
+dev-lang/tcl
+dev-lang/tk
+dev-lang/swig
+dev-lang/vala
+sci-visualization/gnuplot
+dev-python/ipython
+dev-python/black
+dev-python/pytest
+dev-python/mypy
+dev-db/postgresql
+dev-db/valkey
+dev-lang/ocaml
+dev-lang/erlang
+dev-lang/nim
+dev-lang/php
+dev-lang/R
