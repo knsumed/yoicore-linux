@@ -51,3 +51,7 @@ dev-python/pillow -truetype
 # grub builds its font with freetype; harfbuzz's cairo support is only for the
 # hb-view test tool and would pull cairo and X11 into the base system.
 media-libs/harfbuzz -cairo
+
+# --- media set ---
+# mpv: its lua targets (lua5-1/luajit) are not the system Lua; skip scripting.
+media-video/mpv -lua

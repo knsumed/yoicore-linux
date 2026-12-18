@@ -1,0 +1,10 @@
+# yoiCore multimedia and graphics
+media-video/mpv
+media-gfx/imv
+net-misc/yt-dlp
+media-sound/pavucontrol
+media-video/ffmpegthumbnailer
+media-gfx/imagemagick
+media-sound/playerctl
+media-sound/sox
+media-gfx/darktable

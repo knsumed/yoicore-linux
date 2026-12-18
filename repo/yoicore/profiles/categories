@@ -22,12 +22,15 @@ dev-lang
 dev-libs
 dev-perl
 dev-python
+dev-qt
+dev-ruby
 dev-tcltk
 dev-util
 dev-vcs
 gnome-base
 gnome-extra
 gui-libs
+kde-frameworks
 llvm-core
 llvm-runtimes
 mail-mta
