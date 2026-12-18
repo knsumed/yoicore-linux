@@ -30,7 +30,6 @@ dev-lua
 dev-perl
 dev-python
 dev-qt
-
 dev-ruby
 dev-tcltk
 dev-util
@@ -62,6 +61,7 @@ net-print
 net-vpn
 net-wireless
 perl-core
+sci-geosciences
 sci-libs
 sec-keys
 sys-apps

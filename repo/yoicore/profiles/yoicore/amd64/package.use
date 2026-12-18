@@ -89,3 +89,11 @@ net-firewall/nftables json
 # --- media set ---
 # mpv: its lua targets (lua5-1/luajit) are not the system Lua; skip scripting.
 media-video/mpv -lua
+
+# --- gfx set ---
+# gimp needs babl with lcms colour management
+media-libs/babl lcms
+# gimp needs gegl with cairo and lcms support
+media-libs/gegl cairo lcms
+# gnome-clocks alarm sounds pull vorbis-tools, which needs flac
+media-sound/vorbis-tools flac

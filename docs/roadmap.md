@@ -382,7 +382,9 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-dev` | 18 | 296 | cmake, meson, ninja, go, gdb, strace, valgrind, pip, git-lfs, ccache, sqlite… |
 | `@yoicore-fonts` | 11 | 264 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
 | `@yoicore-admin` | 14 | — | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
-| all of the above | 128 | 839 | `@system` stays at 279 |
+| `@yoicore-media` | 8 | — | mpv, imv, yt-dlp, pavucontrol, ffmpegthumbnailer, imagemagick, playerctl, sox |
+| `@yoicore-gfx` | 12 | — | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils |
+| all of the above | 148 | 912 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -390,7 +392,10 @@ flatpak (gtk-doc needs docbook-sgml-dtd-3.0), libreoffice-bin (needs
 libxml2 < 2.14), gnome-disk-utility (libcanberra has no gtk3 flag),
 shellcheck (Haskell, no stable keyword), direnv and the Inter font (not in
 Gentoo), uv (heavy Rust build), qemu/libvirt/virt-manager (no stable qemu in Gentoo),
-borgbackup (its msgpack bound conflicts with pip's). nodejs was not attempted.
+borgbackup (its msgpack bound conflicts with pip's), inkscape (its pillow[webp,tiff]
+would grow `@system` to 299), gnome-characters and gnome-weather (gjs needs
+spidermonkey, a second LLVM and Rust), loupe and gnome-font-viewer (not in
+Gentoo). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
@@ -445,4 +450,4 @@ The following are **never cut**:
 | 2026-12-18 | §4.1: `@yoicore-reference` set created and resolved (142 counted runtime packages, 213 built). |
 | 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |
 | 2026-12-18 | v0.2: J0 passed (§2.1, §3.1); J2.3 counting rule C32 and `make pkgcheck`; `gpkg_verify.py` for J1.5; test package `fail-on-v3` for J3.6. |
-| 2026-12-18 | §2.1: bootstrap running on GitHub Actions (C36); J2.3 rerun on the enlarged repository. §4.2: package sets cli, apps, net, dev, fonts and desktop. |
+| 2026-12-18 | §2.1: bootstrap running on GitHub Actions (C36); J2.3 rerun on the enlarged repository. §4.2: package sets cli, apps, net, dev, fonts, admin, media, gfx and desktop. |
