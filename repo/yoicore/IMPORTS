@@ -1,5 +1,5 @@
 # Provenance of ebuilds imported from Gentoo (tools/import_gentoo.py).
-# atom-version	source	date
+# atom-version	source	date[	testing]  (4th column: not stable on amd64 upstream, see architecture C45)
 sys-libs/zlib-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-apps/baselayout-2.18-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-editors/nano-9.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -348,7 +348,7 @@ sys-fs/mtools-4.0.50	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-fs/squashfs-tools-4.7.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-kernel/dracut-112	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-kernel/installkernel-70-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-sys-kernel/vanilla-kernel-6.18.68	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+sys-kernel/vanilla-kernel-6.18.68	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18	testing
 app-alternatives/cpio-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-arch/cpio-2.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-text/asciidoc-10.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -367,37 +367,37 @@ dev-libs/jsoncpp-1.9.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-1
 dev-libs/libuv-1.52.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 virtual/libelf-3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 virtual/dist-kernel-6.18.68	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-cosmic-base/cosmic-app-library-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-applets-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-bg-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-comp-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-edit-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-files-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-greeter-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-icons-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-idle-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-initial-setup-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-launcher-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-meta-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-monitor-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-notifications-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-osd-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-osk-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-panel-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-player-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-randr-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-screenshot-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-session-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-settings-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-sound-theme-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-store-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-term-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-viewer-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-wallpapers-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/cosmic-workspaces-epoch-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/pop-icon-theme-3.5.1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/pop-launcher-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
-cosmic-base/xdg-desktop-portal-cosmic-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
+cosmic-base/cosmic-app-library-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-applets-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-bg-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-comp-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-edit-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-files-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-greeter-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-icons-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-idle-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-initial-setup-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-launcher-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-meta-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-monitor-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-notifications-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-osd-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-osk-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-panel-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-player-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-randr-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-screenshot-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-session-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-settings-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-sound-theme-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-store-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-term-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-viewer-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-wallpapers-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-workspaces-epoch-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/pop-icon-theme-3.5.1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/pop-launcher-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/xdg-desktop-portal-cosmic-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 www-client/firefox-bin-162.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-accessibility/at-spi2-core-2.60.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/glib-2.88.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -834,7 +834,7 @@ dev-lua/mpack-1.0.13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/libutf8proc-2.12.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/libvterm-0.3.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/msgpack-7.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-dev-libs/tree-sitter-0.26.13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+dev-libs/tree-sitter-0.26.13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18	testing
 dev-libs/tree-sitter-c-0.24.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/tree-sitter-lua-0.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/tree-sitter-markdown-0.5.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -1453,7 +1453,7 @@ x11-libs/xcb-util-image-0.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	20
 x11-libs/xcb-util-keysyms-0.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 x11-libs/xcb-util-renderutil-0.3.10	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 x11-libs/xcb-util-wm-0.4.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-cosmic-base/cosmic-settings-daemon-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18
+cosmic-base/cosmic-settings-daemon-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 media-fonts/cascadia-code-2404.23	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 media-fonts/comic-neue-2.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 media-fonts/crosextrafonts-caladea-20130214	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18

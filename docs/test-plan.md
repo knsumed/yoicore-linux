@@ -61,7 +61,7 @@
 | U-TOOL-1 | `import_gentoo.py`: eclass `KEYWORDS` rewritten to `amd64`; license names parsed (PMS name syntax, nested groups); licenses copied (also those set by eclasses, e.g. qt6-build's FDL-1.3), missing ones reported; overlay imports with `--master` | [auto] |
 | U-TOOL-2 | `repro_check.py` compares two builds | [auto] |
 | U-TOOL-3 | `close_deps.py`: a circular dependency counts as resolved only when stage0 (`bootstrap/portage/stage0-provided.tsv`) provides one of its members and Portage asks for no USE change and reports no slot conflict (`go` needing `go`, a `USE changes are necessary` report and two versions of one slot are not resolved) | [auto] |
-| U-TOOL-4 | `import_gentoo.py` replaces only versions of the imported package in `IMPORTS` (importing `x11-libs/xcb-util` keeps `xcb-util-wm`); `check_imports.py` (run by `make lint-layout`): every ebuild not written by yoiCore has an `IMPORTS` line and every line names an existing ebuild | [auto] |
+| U-TOOL-4 | `import_gentoo.py` replaces only versions of the imported package in `IMPORTS` (importing `x11-libs/xcb-util` keeps `xcb-util-wm`); `check_imports.py` (run by `make lint-layout`): every ebuild not written by yoiCore has an `IMPORTS` line and every line names an existing ebuild; a version that is not stable on amd64 upstream gets the 4th column `testing` (C45) | [auto] |
 
 ---
 

@@ -118,3 +118,23 @@ def test_import_keeps_imports_lines_of_longer_names(tmp_path):
     assert "x11-libs/xcb-util-wm-0.4.2\tgentoo@old\t2026-01-01" in lines
     assert "x11-libs/xcb-util-2fa-1.0\tgentoo@old\t2026-01-01" in lines
     assert lines[0] == "# header"
+
+
+def test_testing_import_is_marked_in_imports(tmp_path):
+    """A ~amd64 version imported with --allow-testing keeps a trace: column 4 'testing'."""
+    gentoo, repo = tmp_path / "gentoo", tmp_path / "repo"
+    _write(gentoo / "app-emulation" / "qemu" / "qemu-11.1.4.ebuild",
+           'EAPI=8\nLICENSE="GPL-2"\nKEYWORDS="~amd64 ~arm64"\n')
+    _write(gentoo / "app-misc" / "st" / "st-1.0.ebuild",
+           'EAPI=8\nLICENSE="GPL-2"\nKEYWORDS="amd64"\n')
+    _write(gentoo / "licenses" / "GPL-2", "GPL text")
+    (gentoo / "eclass").mkdir()
+    (repo / "profiles").mkdir(parents=True)
+    r = ig.import_package("app-emulation/qemu", gentoo, repo, allow_testing=True)
+    assert r["testing"] is True
+    ig.import_package("app-misc/st", gentoo, repo)
+    lines = (repo / "IMPORTS").read_text().splitlines()
+    q = [l for l in lines if l.startswith("app-emulation/qemu-11.1.4\t")][0]
+    s = [l for l in lines if l.startswith("app-misc/st-1.0\t")][0]
+    assert q.split("\t")[3] == "testing" and len(s.split("\t")) == 3
+    assert 'KEYWORDS="amd64"' in (repo / "app-emulation" / "qemu" / "qemu-11.1.4.ebuild").read_text()

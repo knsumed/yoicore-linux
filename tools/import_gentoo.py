@@ -372,8 +372,11 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
         commit = git(gentoo, "rev-parse", "HEAD")
     except (subprocess.CalledProcessError, FileNotFoundError):
         commit = "unknown"
+    # Not stable on amd64 upstream (taken with --allow-testing or --version):
+    # recorded in IMPORTS, since KEYWORDS is rewritten to "amd64" below.
+    testing = "amd64" not in (keywords(text) or eclass_keywords(inherited(text), eclass_dirs))
     result = {"atom": atom, "version": ver, "eclasses": eclasses, "commit": commit,
-              "source": repo_label(gentoo)}
+              "source": repo_label(gentoo), "testing": testing}
     if dry_run:
         return result
 
@@ -415,7 +418,8 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
         cats.write_text("\n".join(sorted(existing + [category])) + "\n")
 
     today = _dt.date.today().isoformat()
-    line = f"{atom}-{ver}\t{result['source']}@{commit}\t{today}\n"
+    fields = [f"{atom}-{ver}", f"{result['source']}@{commit}", today] + (["testing"] if testing else [])
+    line = "\t".join(fields) + "\n"
     imports = repo / "IMPORTS"
     kept = [l for l in (imports.read_text().splitlines(keepends=True) if imports.exists() else [])
             if slot is not None or l.startswith("#") or not is_version_of(l.split("\t")[0], atom)]
