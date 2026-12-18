@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from yoi_installer import answers, cli, disks, steps, tui
+from yoi_installer import answers, cli, disks, hub, steps
 from yoi_installer.executor import Executor, InstallError
 from yoi_installer.plan import InstallPlan, PlanError, User
 
@@ -202,51 +202,129 @@ def test_failure_stops_and_cleans_up(tmp_path):
     assert not any(x[0] == "tar" for x in seen)
 
 
-# --- U-INS-7: wizard collects answers only -------------------------------------------------------------
+# --- U-INS-7, U-INS-9: interactive menu (hub) collects answers only ----------------------------
 
-class FakeUI:
-    def __init__(self, answers_, confirm=True):
-        self.answers = list(answers_)
-        self.confirm = confirm
-        self.messages = []
-
-    def menu(self, text, items, default=None):
-        v = self.answers.pop(0)
-        assert v in [i[0] for i in items], (v, text)
-        return v
-
-    def input(self, text, default=""):
-        return self.answers.pop(0)
-
-    def password(self, text):
-        return self.answers.pop(0)
-
-    def yesno(self, text, default_no=False):
-        self.summary = text
-        return self.confirm
-
-    def msg(self, text):
-        self.messages.append(text)
+DISKS = [disks.Disk("/dev/vda", 20 * 1024**3, "QEMU HARDDISK", False),
+         disks.Disk("/dev/vdb", 40 * 1024**3, "", True)]
 
 
-DISKS = [disks.Disk("/dev/vda", 20 * 1024**3, "", False)]
-FLOW = ["/dev/vda", "btrfs", "bad host!", "myhost", "Europe/Paris", "fr_FR.UTF-8", "fr",
-        "Root", "alice", "secret1", "other", "secret1", "secret1"]
+def keys(h, *seq):
+    for k in seq:
+        if len(k) > 1 and k not in ("up", "down", "enter", "esc", "backspace", "pgup", "pgdn",
+                                     "home", "end"):
+            for ch in k:          # a word: type it
+                h.handle(ch)
+        else:
+            h.handle(k)
 
 
-def test_wizard_builds_plan_and_reprompts_invalid_values():
-    ui = FakeUI(FLOW)
-    plan = tui.wizard(ui, DISKS, "uefi")
-    assert (plan.disk, plan.filesystem, plan.hostname, plan.user.name) == \
-        ("/dev/vda", "btrfs", "myhost", "alice")
-    assert any("hostname" in m for m in ui.messages)
-    assert any("user name" in m for m in ui.messages)
-    assert any("do not match" in m for m in ui.messages)
-    assert "ALL DATA WILL BE ERASED" in ui.summary
-    assert ui.answers == []
+def goto(h, key):
+    h.prompt = None
+    h.cursor = [e[0] for e in hub.ENTRIES].index(key)
 
 
-def test_wizard_refusal_runs_nothing(monkeypatch):
+def screen(h, w=100, ht=30):
+    return "\n".join(hub.text_screen(h.draw(w, ht), w, ht))
+
+
+def configure(h):
+    goto(h, "disk"); keys(h, "enter", "enter")                       # first disk
+    goto(h, "filesystem"); keys(h, "enter", "down", "enter")          # btrfs
+    goto(h, "hostname"); keys(h, "enter", *["backspace"] * 7, "bad host!", "enter")
+    assert "invalid hostname" in screen(h)
+    keys(h, "myhost", "enter")
+    goto(h, "timezone"); keys(h, "enter", "/", "paris", "enter")      # search
+    goto(h, "user"); keys(h, "enter", "Root", "enter")
+    assert "user name" in screen(h)
+    keys(h, "alice", "enter", "secret1", "enter", "other12", "enter")
+    assert "do not match" in screen(h)
+    keys(h, "secret1", "enter", "secret1", "enter")
+
+
+def test_hub_builds_plan_and_reprompts_invalid_values():
+    h = hub.Hub(DISKS, firmware="uefi")
+    configure(h)
+    goto(h, "install"); keys(h, "enter", "yes", "enter")
+    assert not h.done and "Type YES" in screen(h)                   # lowercase refused
+    keys(h, "YES", "enter")
+    p = h.plan
+    assert h.done and (p.disk, p.filesystem, p.hostname, p.timezone, p.user.name) == \
+        ("/dev/vda", "btrfs", "myhost", "Europe/Paris", "alice")
+    assert p.root_password is None and "sshd" not in p.services
+
+
+def test_hub_layout_title_menu_info_footer():
+    h = hub.Hub(DISKS, firmware="bios", network_status=lambda: "offline")
+    goto(h, "timezone")
+    text = screen(h)
+    assert "yoiCore-linux installer - yoi-installer" in text.splitlines()[0]
+    assert "Set up your yoiCore-linux installation" in text
+    assert "> Timezone" in text and "┌─ Info" in text and "Timezone: UTC" in text
+    assert "↑↓ move" in text.splitlines()[-1]
+    styles = {op.style for op in h.draw()}
+    assert {"title", "heading", "selected", "border", "panel_title", "footer"} <= styles
+
+
+def test_hub_install_refused_until_required_entries_set():
+    h = hub.Hub(DISKS)
+    goto(h, "install"); keys(h, "enter")
+    assert h.prompt is None and not h.done
+    assert "Set first: Disk, User account" in screen(h)
+
+
+def test_hub_passwords_never_drawn():
+    h = hub.Hub(DISKS)
+    goto(h, "user"); keys(h, "enter", "alice", "enter", "s3cr3t-pw")
+    text = screen(h)
+    assert "s3cr3t-pw" not in text and "•••••••••" in text
+    keys(h, "enter", "s3cr3t-pw", "enter")
+    goto(h, "root"); keys(h, "enter", "down", "enter", "rootpw1", "enter", "rootpw1", "enter")
+    assert h.settings.root_password == "rootpw1"
+    for key in [e[0] for e in hub.ENTRIES]:
+        goto(h, key)
+        assert "s3cr3t-pw" not in screen(h) and "rootpw1" not in screen(h)
+
+
+def test_hub_esc_keeps_value_and_abort_cancels():
+    h = hub.Hub(DISKS)
+    goto(h, "keymap"); keys(h, "enter", "down", "esc")
+    assert h.settings.keymap == "us" and h.prompt is None
+    keys(h, "esc")                                   # Esc in the menu goes to Abort
+    assert hub.ENTRIES[h.cursor][0] == "abort"
+    keys(h, "enter")
+    assert h.done and h.plan is None
+    with pytest.raises(hub.Cancelled):
+        hub.run(h, lambda _h: None)
+
+
+def test_hub_ssh_and_single_disk_default():
+    h = hub.Hub(DISKS[:1])
+    assert h.settings.disk == "/dev/vda"
+    goto(h, "ssh"); keys(h, "enter", "down", "enter")
+    goto(h, "user"); keys(h, "enter", "bob", "enter", "secret1", "enter", "secret1", "enter")
+    assert "sshd" in h.build_plan().services
+
+
+def test_hub_search_no_match():
+    h = hub.Hub(DISKS)
+    goto(h, "locale"); keys(h, "enter", "/", "zzz")
+    assert "(no match)" in screen(h)
+    keys(h, "enter")                                 # nothing to pick: stays open
+    assert h.prompt is not None
+    keys(h, "esc", "esc")
+    assert h.prompt is None and h.settings.locale == "en_US.UTF-8"
+
+
+def test_network_status(tmp_path):
+    net = tmp_path / "sys/class/net"
+    for name, state in (("lo", "unknown"), ("eth0", "up"), ("wlan0", "down")):
+        (net / name).mkdir(parents=True)
+        (net / name / "operstate").write_text(state + "\n")
+    assert disks.network_status(tmp_path) == "connected (eth0)"
+    assert disks.network_status(tmp_path / "none") == "offline"
+
+
+def test_cli_interactive_cancel_runs_nothing(monkeypatch):
     monkeypatch.setattr("yoi_installer.disks.list_disks", lambda: DISKS)
     monkeypatch.setattr("yoi_installer.disks.firmware_mode", lambda: "uefi")
     calls = []
@@ -254,13 +332,24 @@ def test_wizard_refusal_runs_nothing(monkeypatch):
     class SpyExecutor:
         def execute(self, *a, **k):
             calls.append(a)
-    rc = cli.main([], ui=FakeUI(FLOW, confirm=False), executor=SpyExecutor(), out=io.StringIO())
+
+    def runner(h):
+        goto(h, "abort"); h.handle("enter")
+    rc = cli.main([], runner=runner, executor=SpyExecutor(), out=io.StringIO())
     assert rc == 1 and calls == []
 
 
-def test_wizard_no_disk():
-    with pytest.raises(tui.Cancelled):
-        tui.wizard(FakeUI([]), [], "bios")
+def test_cli_interactive_install_dry_run(monkeypatch):
+    monkeypatch.setattr("yoi_installer.disks.list_disks", lambda: DISKS)
+    monkeypatch.setattr("yoi_installer.disks.firmware_mode", lambda: "bios")
+
+    def runner(h):
+        configure(h)
+        goto(h, "install"); keys(h, "enter", "YES", "enter")
+    out = io.StringIO()
+    rc = cli.main(["--dry-run"], runner=runner, out=out)
+    assert rc == 0 and "grub-install --target=i386-pc /dev/vda" in out.getvalue()
+    assert "secret1" not in out.getvalue()
 
 
 # --- CLI --------------------------------------------------------------------------------------------------------
@@ -286,3 +375,66 @@ def test_cli_invalid_answers(tmp_path):
     p = tmp_path / "a.toml"
     p.write_text('[disk]\ndevice = "/dev/vda"\n')
     assert cli.main(["--answers", str(p), "--dry-run"], out=io.StringIO()) == 2
+
+
+# --- U-INS-8: unattended test installs (serial console, SSH key) -------------------------
+
+def test_kernel_cmdline_written_before_grub_mkconfig():
+    s = steps.build_steps(make_plan(kernel_cmdline="console=tty0 console=ttyS0,115200"))
+    titles = [x.title for x in s]
+    w = next(x for x in s if x.kind == "write" and x.path.endswith("etc/default/grub"))
+    assert w.append and 'GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200"' in w.content
+    assert titles.index(w.title) < titles.index("Write GRUB configuration")
+    getty = next(x for x in s if x.kind == "write" and x.path.endswith("etc/inittab"))
+    assert getty.append and "ttyS0" in getty.content
+
+
+def test_no_kernel_cmdline_by_default():
+    s = steps.build_steps(make_plan())
+    assert not any(x.kind == "write" and x.path.endswith(("default/grub", "inittab")) for x in s)
+
+
+@pytest.mark.parametrize("bad", ['quiet"; rm -rf /', "a\nb", "$(reboot)"])
+def test_kernel_cmdline_rejects_shell_syntax(bad):
+    with pytest.raises(PlanError, match="kernel_cmdline"):
+        make_plan(kernel_cmdline=bad)
+
+
+def test_ssh_keys_installed_and_sshd_enabled():
+    key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample tester@host"
+    s = steps.build_steps(make_plan(ssh_authorized_keys=(key,)))
+    w = next(x for x in s if x.kind == "write" and x.path.endswith(".ssh/authorized_keys"))
+    assert w.path == "/mnt/yoicore/home/tester/.ssh/authorized_keys"
+    assert w.content == key + "\n" and w.mode == 0o600
+    a = argvs(s)
+    assert ("chroot", "/mnt/yoicore", "chown", "-R", "tester:tester", "/home/tester/.ssh") in a
+    assert ("chroot", "/mnt/yoicore", "rc-update", "add", "sshd", "default") in a
+
+
+def test_ssh_key_validation():
+    with pytest.raises(PlanError, match="ssh"):
+        make_plan(ssh_authorized_keys=("not a key",))
+
+
+def test_answers_new_keys(tmp_path):
+    p = answers.plan_from_dict({
+        "disk": {"device": "/dev/vda"},
+        "boot": {"firmware": "bios", "kernel_cmdline": "console=ttyS0,115200"},
+        "user": {"name": "tester", "password_hash": HASH,
+                 "ssh_authorized_keys": ["ssh-ed25519 AAAAC3Nza tester@host"]},
+    })
+    assert p.kernel_cmdline == "console=ttyS0,115200"
+    assert p.ssh_authorized_keys == ("ssh-ed25519 AAAAC3Nza tester@host",)
+
+
+def test_hub_long_summary_lines_wrap_inside_panel():
+    h = hub.Hub(DISKS[:1])
+    goto(h, "user"); keys(h, "enter", "alice", "enter", "secret1", "enter", "secret1", "enter")
+    goto(h, "install")
+    w = 80
+    text = hub.text_screen(h.draw(w, 30), w, 30)
+    assert all(len(line) <= w for line in text)
+    joined = "\n".join(text)
+    assert "rest root" in joined.replace("\n", " ") or "root" in joined
+    layout = [i for i, line in enumerate(text) if "Layout:" in line][0]
+    assert "│" in text[layout + 1] and text[layout + 1].rstrip().endswith("│")

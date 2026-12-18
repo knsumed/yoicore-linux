@@ -54,6 +54,8 @@ class Executor:
                 cmd += " <<< [hidden]" if step.secret else " <<< " + repr(step.stdin)
             return cmd
         if step.kind == "write":
+            if step.append:
+                return f"append to {step.path}"
             return f"write {step.path} (mode {step.mode:o})"
         return f"write {step.path} (UUIDs from blkid)"
 
@@ -74,8 +76,12 @@ class Executor:
         elif step.kind == "write":
             path = Path(step.path)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(step.content)
-            os.chmod(path, step.mode)
+            if step.append:
+                with path.open("a") as fh:
+                    fh.write(step.content)
+            else:
+                path.write_text(step.content)
+                os.chmod(path, step.mode)
         elif step.kind == "fstab":
             path = Path(step.path)
             path.parent.mkdir(parents=True, exist_ok=True)

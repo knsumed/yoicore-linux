@@ -14,6 +14,7 @@ Usage:
       --color=n --nospinner @system > pretend.log
   tools/runtime_closure.py --config-root "$WORKDIR/cfg" --log pretend.log \\
       --set repo/yoicore/profiles/yoicore/amd64/packages --out runtime.txt
+  (or --set repo/yoicore/sets/yoicore-reference)
 
 Environment: PORTAGE_SRC (Portage checkout).  PORTAGE_REPOSITORIES is set to
 ::yoicore only, as tests/portage/emerge.sh does.
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 
 TOP = Path(__file__).resolve().parent.parent
+DEFAULT_PACKAGES = TOP / "repo/yoicore/profiles/yoicore/amd64/packages"
 # Not compiled, or no code of their own: excluded from the §4 count.
 NOT_COUNTED = re.compile(r"^(virtual|acct-group|acct-user|perl-core|app-alternatives|sec-keys)/")
 _ENTRY_RE = re.compile(r"^\[(?:ebuild|binary|nomerge)[^\]]*\]\s+(\S+?)(?:::\S+)?\s", re.M)
@@ -37,12 +39,20 @@ def merge_list(log: str) -> list[str]:
     return sorted({m.split(":")[0] for m in _ENTRY_RE.findall(log)})
 
 
-def set_atoms(path: Path) -> list[str]:
+def set_atoms(path: Path, profile_packages: Path | None = None) -> list[str]:
+    """Atoms of a profile `packages` file ("*atom" lines) or of a set file
+    (one atom per line; "@system" expands to the profile's "*" atoms)."""
     out = []
     for line in path.read_text().splitlines():
         line = line.strip()
+        if not line or line.startswith("#"):
+            continue
         if line.startswith("*"):
             out.append(line[1:])
+        elif line == "@system":
+            out += set_atoms(profile_packages or DEFAULT_PACKAGES)
+        elif not line.startswith(("-", "@")) and path.name != "packages":
+            out.append(line)
     return out
 
 
@@ -50,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config-root", required=True, type=Path)
     ap.add_argument("--log", required=True, type=Path)
-    ap.add_argument("--set", required=True, type=Path, help="profile 'packages' file")
+    ap.add_argument("--set", required=True, type=Path,
+                    help="profile 'packages' file or a set file (repo/yoicore/sets/*)")
     ap.add_argument("--repo", type=Path, default=TOP / "repo" / "yoicore")
     ap.add_argument("--out", type=Path, help="write 'cp <- parent' lines here")
     args = ap.parse_args(argv)

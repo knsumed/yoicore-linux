@@ -11,6 +11,7 @@ Example (see installer/examples/answers.toml):
     [boot]
     firmware = "auto"          # auto | uefi | bios
     bootloader = "grub"
+    kernel_cmdline = ""        # e.g. "console=tty0 console=ttyS0,115200"
 
     [system]
     hostname = "yoicore"
@@ -21,6 +22,7 @@ Example (see installer/examples/answers.toml):
     [user]
     name = "tester"
     password_hash = "$6$..."   # or: password = "..."
+    ssh_authorized_keys = []   # public keys; non-empty enables sshd
 
     [root]
     password_hash = ""         # empty or absent: root stays locked
@@ -40,9 +42,9 @@ from yoi_installer.plan import InstallPlan, PlanError, User
 
 _ALLOWED = {
     "disk": {"device", "filesystem"},
-    "boot": {"firmware", "bootloader"},
+    "boot": {"firmware", "bootloader", "kernel_cmdline"},
     "system": {"hostname", "timezone", "locale", "keymap"},
-    "user": {"name", "password", "password_hash", "sudo"},
+    "user": {"name", "password", "password_hash", "sudo", "ssh_authorized_keys"},
     "root": {"password_hash"},
     "source": {"rootfs"},
     "install": {"target"},
@@ -78,6 +80,8 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
         filesystem=disk.get("filesystem", "ext4"),
         firmware=firmware,
         bootloader=boot.get("bootloader", "grub"),
+        kernel_cmdline=boot.get("kernel_cmdline", ""),
+        ssh_authorized_keys=tuple(u.get("ssh_authorized_keys", ())),
         hostname=system.get("hostname", "yoicore"),
         timezone=system.get("timezone", "UTC"),
         locale=system.get("locale", "en_US.UTF-8"),

@@ -18,6 +18,10 @@ _USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 _RESERVED_USERS = {"root", "bin", "daemon", "adm", "lp", "sync", "shutdown", "halt",
                    "mail", "news", "uucp", "operator", "portage", "nobody", "sshd"}
 _HASH_RE = re.compile(r"^\$(6|y|7|2b)\$")
+_CMDLINE_RE = re.compile(r"^[A-Za-z0-9_.,=:/+ -]*$")
+_SSH_KEY_RE = re.compile(
+    r"^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com)"
+    r" [A-Za-z0-9+/=]+( [^\n]*)?$")
 
 
 class PlanError(ValueError):
@@ -55,9 +59,14 @@ class InstallPlan:
     keymap: str = "us"
     user: User | None = None
     root_password_hash: str | None = None  # None: root stays locked (sudo is the way in)
+    root_password: str | None = None       # plain text (interactive installer only)
     rootfs: Path = Path("/run/yoicore/yoicore-rootfs.tar.zst")
     target: Path = Path("/mnt/yoicore")
     services: tuple[str, ...] = field(default=("dhcpcd", "sysklogd"))
+    # Unattended/test installs (test plan E2E-2): extra kernel parameters such
+    # as a serial console, and SSH public keys for the user (enables sshd).
+    kernel_cmdline: str = ""
+    ssh_authorized_keys: tuple[str, ...] = ()
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):
@@ -81,6 +90,13 @@ class InstallPlan:
         self.user.validate()
         if self.root_password_hash and not _HASH_RE.match(self.root_password_hash):
             raise PlanError("root_password_hash must be a crypt(3) hash")
+        if self.root_password is not None and len(self.root_password) < 6:
+            raise PlanError("root password must have at least 6 characters")
+        if not _CMDLINE_RE.match(self.kernel_cmdline):
+            raise PlanError("kernel_cmdline may only hold letters, digits and ._,=:/+- and spaces")
+        for key in self.ssh_authorized_keys:
+            if not _SSH_KEY_RE.match(key):
+                raise PlanError(f"invalid ssh public key: {key[:40]!r}")
         if not str(self.target).startswith("/") or str(self.target) == "/":
             raise PlanError("target must be an absolute path other than /")
         return self
@@ -97,7 +113,11 @@ class InstallPlan:
             f"Locale:      {self.locale}   Keymap: {self.keymap}",
             f"User:        {u.name if u else '-'}"
             f"{' (administrator via sudo)' if u and u.sudo else ''}",
-            f"Root login:  {'password set' if self.root_password_hash else 'locked'}",
+            f"Root login:  {'password set' if self.root_password_hash or self.root_password else 'locked'}",
             f"System:      {self.rootfs}",
         ]
+        if self.kernel_cmdline:
+            lines.append(f"Kernel args: {self.kernel_cmdline}")
+        if self.ssh_authorized_keys:
+            lines.append(f"SSH:         {len(self.ssh_authorized_keys)} key(s), sshd enabled")
         return "\n".join(lines)

@@ -28,6 +28,7 @@ class Step:
     path: str | None = None          # for write / fstab
     content: str | None = None       # for write
     mode: int = 0o644
+    append: bool = False             # for write: append instead of replace
     fstab: tuple[tuple[str, str, str, str, int], ...] = field(default=())
 
 
@@ -35,8 +36,8 @@ def run(title, *argv, stdin=None, secret=False, cwd=None) -> Step:
     return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd)
 
 
-def write(title, path: Path, content: str, mode=0o644) -> Step:
-    return Step(title, "write", path=str(path), content=content, mode=mode)
+def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
+    return Step(title, "write", path=str(path), content=content, mode=mode, append=append)
 
 
 def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False) -> Step:
@@ -127,11 +128,24 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     if plan.root_password_hash:
         steps.append(chroot(plan, "Set root password", "chpasswd", "--encrypted",
                             stdin=f"root:{plan.root_password_hash}\n", secret=True))
+    elif plan.root_password:
+        steps.append(chroot(plan, "Set root password", "chpasswd",
+                            stdin=f"root:{plan.root_password}\n", secret=True))
     else:
         steps.append(chroot(plan, "Lock the root account", "passwd", "--lock", "root"))
 
+    if plan.ssh_authorized_keys:
+        home = Path("/home") / u.name
+        steps += [
+            write(f"Authorize SSH keys of {u.name}", t / home.relative_to("/") / ".ssh/authorized_keys",
+                  "".join(k + "\n" for k in plan.ssh_authorized_keys), mode=0o600),
+            chroot(plan, "Give the SSH keys to the user", "chown", "-R",
+                   f"{u.name}:{u.name}", home / ".ssh"),
+        ]
+
     # --- 6. services and CPU flags -------------------------------------------------------------------
-    for svc in plan.services:
+    services = plan.services + (("sshd",) if plan.ssh_authorized_keys else ())
+    for svc in services:
         steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
     steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
 
@@ -145,6 +159,15 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     else:
         steps.append(chroot(plan, "Install GRUB (BIOS)", "grub-install",
                             "--target=i386-pc", plan.disk))
+    if plan.kernel_cmdline:
+        steps.append(write("Add kernel parameters", t / "etc/default/grub",
+                           "\n# Added by yoi-installer\n"
+                           f'GRUB_CMDLINE_LINUX="{plan.kernel_cmdline}"\n', append=True))
+        if "console=ttyS0" in plan.kernel_cmdline:
+            steps.append(write("Login prompt on the serial console", t / "etc/inittab",
+                               "\n# Added by yoi-installer (serial console)\n"
+                               "s0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100\n",
+                               append=True))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 

@@ -45,17 +45,6 @@ PORTAGE_REPOSITORIES=$(printf '[DEFAULT]\nmain-repo = yoicore\n[yoicore]\nlocati
 	"${top}/repo/yoicore")
 export PORTAGE_REPOSITORIES
 
-wrapper=${WORKDIR}/emerge-wrap.py
-cat > "${wrapper}" <<PY
-import runpy, sys
-sys.path.insert(0, "${PORTAGE_SRC}/lib")
-import portage.const as const
-const.BASH_BINARY = "${YOI_BASH}"
-sys.argv[0] = "${PORTAGE_SRC}/bin/emerge"
-runpy.run_path("${PORTAGE_SRC}/bin/emerge", run_name="__main__")
-PY
-
 cd "${WORKDIR}"
-PATH="$(dirname "${YOI_BASH}"):${PATH}" \
 PORTAGE_USERNAME=$(id -un) PORTAGE_GRPNAME=$(id -gn) \
-	exec python3 "${wrapper}" --config-root="${cfg}" "$@"
+	exec "${top}/pipeline/portage-tool.sh" emerge --config-root="${cfg}" "$@"

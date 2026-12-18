@@ -327,8 +327,24 @@ reading of the 50–100 bound, hence the revised counting rule. The disk
 estimate of architecture §13 already assumed about 200 builds; it stands
 until the pilot batch measures real sizes (J1.5).
 
-Not yet measured: the extras' own closure (their ebuilds are not imported
-yet), and the effect of `package.provided` (stage0 tools) on the build list.
+**Reference set `@yoicore-reference` (measured the same day).** The set file
+is `repo/yoicore/sets/yoicore-reference` (`@system` + 20 named atoms).
+
+| Measure | `@system` | `@yoicore-reference` |
+|---|---|---|
+| Named atoms | 77 | 97 |
+| Build list, all / counted | 230 / 171 | 277 / 213 |
+| Runtime closure, all / counted | 145 / 103 | 189 / **142** |
+| Source downloads | 807 MB | 1 041 MB |
+
+Choices made while closing it: `sys-kernel/vanilla-kernel` 6.18.68 (LTS
+branch; Gentoo keeps every vanilla-kernel in `~amd64`, so this is the one
+"testing" import), and `sys-fs/btrfs-progs -man` (Sphinx toolchain).
+Lists: `docs/data/reference-build-list.txt`,
+`docs/data/reference-runtime-closure.txt`.
+
+Not yet measured: the effect of `package.provided` (stage0 tools) on the
+build list.
 
 
 ---
@@ -377,4 +393,5 @@ The following are **never cut**:
 | Date | Change |
 |---|---|
 | 2026-12-18 | Initial plan (v0.1). Pilot not run. |
+| 2026-12-18 | §4.1: `@yoicore-reference` set created and resolved (142 counted runtime packages, 213 built). |
 | 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |

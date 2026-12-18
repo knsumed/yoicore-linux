@@ -26,3 +26,5 @@ sys-auth/pambase -passwdqc
 app-admin/sudo -sendmail
 # Networking is dhcpcd (installer step "rc-update add dhcpcd"): netifrc.
 sys-apps/openrc -netifrc
+# Man pages built with Sphinx: dev-python/sphinx and its ~30 dependencies.
+sys-fs/btrfs-progs -man

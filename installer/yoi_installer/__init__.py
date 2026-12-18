@@ -8,7 +8,8 @@ Structure:
   disks.py     block device discovery and partition naming
   steps.py     InstallPlan -> ordered list of commands (pure)
   executor.py  runs the steps (or prints them with --dry-run), logs, cleans up
-  tui.py       interactive wizard (dialog) -> InstallPlan
+  hub.py       interactive menu (state machine) -> InstallPlan
+  screen.py    curses front-end of the hub (blue/cyan)
   cli.py       entry point
 """
 

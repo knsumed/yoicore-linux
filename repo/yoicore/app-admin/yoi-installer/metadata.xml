@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>yoiCore-linux maintainers</name>
+	</maintainer>
+	<use>
+		<flag name="btrfs">Offer btrfs as the root file system</flag>
+	</use>
+</pkgmetadata>

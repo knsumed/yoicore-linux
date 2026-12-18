@@ -1,0 +1,9 @@
+1700000000: Started emerge on: Nov 14, 2023 22:13:20
+1700000000:  *** emerge --verbose --buildpkg --oneshot sys-libs/zlib app-arch/xz-utils dev-lang/perl
+1700000010:  >>> emerge (1 of 3) sys-libs/zlib-1.4::yoicore to /
+1700000010:  === (1 of 3) Cleaning (sys-libs/zlib-1.4::/var/db/repos/yoicore/sys-libs/zlib/zlib-1.4.ebuild)
+1700000055:  ::: completed emerge (1 of 3) sys-libs/zlib-1.4::yoicore to /
+1700000060:  >>> emerge (2 of 3) app-arch/xz-utils-5.8.4::yoicore to /
+1700000150:  ::: completed emerge (2 of 3) app-arch/xz-utils-5.8.4::yoicore to /
+1700000160:  >>> emerge (3 of 3) dev-lang/perl-5.44.0::yoicore to /
+1700000400:  *** exiting unsuccessfully with status '1'.

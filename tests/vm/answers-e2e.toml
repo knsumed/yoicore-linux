@@ -1,0 +1,22 @@
+# Answers for the automated install test (test plan E2E-2), passed to the
+# live ISO through QEMU fw_cfg by tests/vm/e2e-install.sh.
+# Password of "tester": yoicore-test (test-only hash, never for real systems).
+[disk]
+device = "/dev/vda"
+filesystem = "ext4"
+
+[boot]
+firmware = "auto"
+kernel_cmdline = "console=tty0 console=ttyS0,115200"
+
+[system]
+hostname = "yoicore-e2e"
+timezone = "UTC"
+locale = "en_US.UTF-8"
+keymap = "us"
+
+[user]
+name = "tester"
+password_hash = "$6$yoicoretest$asIquwvpevJWg5UxvUa3Tudi35rhZytgoKw2pHdXXVGxlsK8kr6Y1Re7WBwPKxsVcSt6zvn4XX4lfyRc9QTB7."
+# Filled in at run time by e2e-install.sh with a throwaway key.
+ssh_authorized_keys = []

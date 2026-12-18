@@ -176,6 +176,11 @@ pack_stage3() {
 	date=$(date -u +%Y%m%d)
 	name="stage3-yoicore-${date}.tar.zst"
 	mkdir -p "${OUT}"
+	# Client configuration replaces the bootstrap one (architecture §6.5, §8).
+	local etc="${LFS}${STAGE3}/etc/portage"
+	rm -f "${etc}/make.conf/00-base.conf" "${etc}/make.conf/10-jobs.conf" \
+	      "${etc}/make.conf/20-sandbox.conf" "${etc}/repos.conf/yoicore.conf"
+	cp -a "${YOI_TOP}/config/client/etc/portage/." "${etc}/"
 	# Remove what must not ship: build logs, caches, temporary files.
 	rm -rf "${LFS}${STAGE3}"/var/tmp/* "${LFS}${STAGE3}"/var/log/portage/* \
 	       "${LFS}${STAGE3}"/var/cache/{distfiles,binpkgs}/*

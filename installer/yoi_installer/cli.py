@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from yoi_installer import __version__, answers, disks, tui
+from yoi_installer import __version__, answers, disks, hub
 from yoi_installer.executor import Executor, InstallError
 from yoi_installer.plan import PlanError
 from yoi_installer.steps import build_steps, run as run_step
@@ -22,8 +22,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="yoi-installer",
         description="Install yoiCore-linux on a disk (GPT, ext4 or btrfs, GRUB, "
                     "one administrator user with sudo).",
-        epilog="Without --answers, an interactive wizard asks every question and shows "
-               "a summary; nothing is written to disk before you confirm it.")
+        epilog="Without --answers, an interactive menu lets you configure each entry; "
+               "nothing is written to disk before you choose Install and type YES.")
     ap.add_argument("--answers", type=Path, metavar="FILE",
                     help="TOML answers file for an unattended installation")
     ap.add_argument("--yes", action="store_true",
@@ -43,7 +43,7 @@ def confirm_on_terminal(summary: str, stdin=None, out=None) -> bool:
     return stdin.readline().strip() == "YES"
 
 
-def main(argv: list[str] | None = None, ui=None, executor: Executor | None = None,
+def main(argv: list[str] | None = None, runner=None, executor: Executor | None = None,
          stdin=None, out=None) -> int:
     args = build_parser().parse_args(argv)
     out = out or sys.stdout
@@ -57,12 +57,16 @@ def main(argv: list[str] | None = None, ui=None, executor: Executor | None = Non
                 print("Cancelled; nothing was changed.", file=out)
                 return 1
         else:
-            ui = ui or tui.DialogUI()
-            plan = tui.wizard(ui, disks.list_disks(), disks.firmware_mode(), args.rootfs)
+            if runner is None:
+                from yoi_installer.screen import run_curses
+                runner = run_curses
+            h = hub.Hub(disks.list_disks(), firmware=disks.firmware_mode(), rootfs=args.rootfs,
+                        network_status=disks.network_status)
+            plan = hub.run(h, runner)
     except PlanError as exc:
         print(f"yoi-installer: {exc}", file=sys.stderr)
         return 2
-    except tui.Cancelled:
+    except hub.Cancelled:
         print("Cancelled; nothing was changed.", file=out)
         return 1
 

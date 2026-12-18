@@ -14,6 +14,7 @@ app-shells
 app-text
 app-vim
 dev-build
+dev-cpp
 dev-db
 dev-lang
 dev-libs
@@ -21,6 +22,8 @@ dev-perl
 dev-python
 dev-tcltk
 dev-util
+llvm-core
+llvm-runtimes
 mail-mta
 media-fonts
 media-libs

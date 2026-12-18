@@ -80,3 +80,18 @@ def sfdisk_script() -> str:
 
 def firmware_mode(sys_root: Path = Path("/")) -> str:
     return "uefi" if (sys_root / "sys/firmware/efi").exists() else "bios"
+
+
+def network_status(sys_root: Path = Path("/")) -> str:
+    """'connected (eth0)' when a non-loopback interface is up, else 'offline'."""
+    up = []
+    net = sys_root / "sys/class/net"
+    if net.is_dir():
+        for iface in sorted(net.iterdir()):
+            try:
+                state = (iface / "operstate").read_text().strip()
+            except OSError:
+                continue
+            if iface.name != "lo" and state == "up":
+                up.append(iface.name)
+    return f"connected ({', '.join(up)})" if up else "offline"
