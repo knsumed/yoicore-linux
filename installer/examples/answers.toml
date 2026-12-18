@@ -1,0 +1,25 @@
+# yoi-installer answers file — unattended installation (test plan E2E-2).
+# Usage: yoi-installer --answers answers.toml --yes
+
+[disk]
+device = "/dev/vda"
+filesystem = "ext4"        # ext4 | btrfs
+
+[boot]
+firmware = "auto"          # auto | uefi | bios
+bootloader = "grub"
+
+[system]
+hostname = "yoicore-test"
+timezone = "Europe/Paris"
+locale = "fr_FR.UTF-8"
+keymap = "fr"
+
+[user]
+name = "tester"
+# SHA-512 crypt of the test password "yoicore-test" (openssl passwd -6).
+# Never put a real password in an answers file.
+password_hash = "$6$yoicoretest$asIquwvpevJWg5UxvUa3Tudi35rhZytgoKw2pHdXXVGxlsK8kr6Y1Re7WBwPKxsVcSt6zvn4XX4lfyRc9QTB7."
+
+[source]
+rootfs = "/run/yoicore/yoicore-rootfs.tar.zst"

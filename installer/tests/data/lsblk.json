@@ -1,0 +1,10 @@
+{
+   "blockdevices": [
+      {"name":"sda", "size":500107862016, "type":"disk", "model":"Samsung SSD 870 ", "rm":false, "ro":false},
+      {"name":"sr0", "size":1073741824, "type":"rom", "model":"QEMU DVD-ROM", "rm":true, "ro":false},
+      {"name":"vda", "size":21474836480, "type":"disk", "model":null, "rm":false, "ro":false},
+      {"name":"nvme0n1", "size":1024209543168, "type":"disk", "model":"WD Blue SN580", "rm":false, "ro":false},
+      {"name":"sdb", "size":8053063680, "type":"disk", "model":"USB stick", "rm":true, "ro":false},
+      {"name":"loop0", "size":1288490188, "type":"loop", "model":null, "rm":false, "ro":true}
+   ]
+}

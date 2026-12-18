@@ -1,0 +1,100 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Answers file (TOML) -> InstallPlan, for unattended installs and tests.
+
+Example (see installer/examples/answers.toml):
+
+    [disk]
+    device = "/dev/vda"
+    filesystem = "ext4"        # ext4 | btrfs
+
+    [boot]
+    firmware = "auto"          # auto | uefi | bios
+    bootloader = "grub"
+
+    [system]
+    hostname = "yoicore"
+    timezone = "Europe/Paris"
+    locale = "fr_FR.UTF-8"
+    keymap = "fr"
+
+    [user]
+    name = "tester"
+    password_hash = "$6$..."   # or: password = "..."
+
+    [root]
+    password_hash = ""         # empty or absent: root stays locked
+
+    [source]
+    rootfs = "/run/yoicore/yoicore-rootfs.tar.zst"
+"""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+from typing import Callable
+
+from yoi_installer.disks import firmware_mode
+from yoi_installer.plan import InstallPlan, PlanError, User
+
+_ALLOWED = {
+    "disk": {"device", "filesystem"},
+    "boot": {"firmware", "bootloader"},
+    "system": {"hostname", "timezone", "locale", "keymap"},
+    "user": {"name", "password", "password_hash", "sudo"},
+    "root": {"password_hash"},
+    "source": {"rootfs"},
+    "install": {"target"},
+}
+
+
+def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mode) -> InstallPlan:
+    for section, values in data.items():
+        if section not in _ALLOWED:
+            raise PlanError(f"unknown section [{section}] in answers file")
+        if not isinstance(values, dict):
+            raise PlanError(f"[{section}] must be a table")
+        unknown = set(values) - _ALLOWED[section]
+        if unknown:
+            raise PlanError(f"unknown key(s) in [{section}]: {', '.join(sorted(unknown))}")
+
+    disk = data.get("disk", {})
+    if "device" not in disk:
+        raise PlanError("[disk] device is required")
+    boot = data.get("boot", {})
+    firmware = boot.get("firmware", "auto")
+    if firmware == "auto":
+        firmware = detect_firmware()
+    system = data.get("system", {})
+    u = data.get("user")
+    if not u or "name" not in u:
+        raise PlanError("[user] name is required")
+    user = User(name=u["name"], password=u.get("password"),
+                password_hash=u.get("password_hash"), sudo=bool(u.get("sudo", True)))
+
+    kwargs = dict(
+        disk=disk["device"],
+        filesystem=disk.get("filesystem", "ext4"),
+        firmware=firmware,
+        bootloader=boot.get("bootloader", "grub"),
+        hostname=system.get("hostname", "yoicore"),
+        timezone=system.get("timezone", "UTC"),
+        locale=system.get("locale", "en_US.UTF-8"),
+        keymap=system.get("keymap", "us"),
+        user=user,
+        root_password_hash=data.get("root", {}).get("password_hash") or None,
+    )
+    if "rootfs" in data.get("source", {}):
+        kwargs["rootfs"] = Path(data["source"]["rootfs"])
+    if "target" in data.get("install", {}):
+        kwargs["target"] = Path(data["install"]["target"])
+    return InstallPlan(**kwargs).validate()
+
+
+def load(path: Path, detect_firmware: Callable[[], str] = firmware_mode) -> InstallPlan:
+    try:
+        data = tomllib.loads(Path(path).read_text())
+    except tomllib.TOMLDecodeError as exc:
+        raise PlanError(f"{path}: invalid TOML: {exc}") from exc
+    return plan_from_dict(data, detect_firmware)

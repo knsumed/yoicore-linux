@@ -1,0 +1,168 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Turn a validated InstallPlan into an ordered list of steps (pure function).
+
+Nothing here touches the system: the executor runs the steps, or prints them
+with --dry-run (test plan U-INS-6).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from yoi_installer import disks
+from yoi_installer.plan import InstallPlan
+
+
+@dataclass(frozen=True)
+class Step:
+    """One action.  kind: run | write | fstab."""
+
+    title: str
+    kind: str
+    argv: tuple[str, ...] = ()
+    stdin: str | None = None
+    secret: bool = False             # never log stdin
+    cwd: str | None = None
+    path: str | None = None          # for write / fstab
+    content: str | None = None       # for write
+    mode: int = 0o644
+    fstab: tuple[tuple[str, str, str, str, int], ...] = field(default=())
+
+
+def run(title, *argv, stdin=None, secret=False, cwd=None) -> Step:
+    return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd)
+
+
+def write(title, path: Path, content: str, mode=0o644) -> Step:
+    return Step(title, "write", path=str(path), content=content, mode=mode)
+
+
+def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False) -> Step:
+    return run(title, "chroot", plan.target, *argv, stdin=stdin, secret=secret)
+
+
+def build_steps(plan: InstallPlan) -> list[Step]:
+    plan.validate()
+    t = plan.target
+    esp = disks.partition(plan.disk, 2)
+    root = disks.partition(plan.disk, 3)
+    steps: list[Step] = []
+
+    # --- 1. disk ------------------------------------------------------------
+    steps += [
+        run("Erase old signatures", "wipefs", "--all", plan.disk),
+        run("Partition the disk (GPT)", "sfdisk", "--wipe", "always", plan.disk,
+            stdin=disks.sfdisk_script()),
+        run("Wait for partitions", "udevadm", "settle"),
+        run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp),
+    ]
+    if plan.filesystem == "ext4":
+        steps.append(run("Format root (ext4)", "mkfs.ext4", "-F", "-L", "yoicore", root))
+    else:
+        steps.append(run("Format root (btrfs)", "mkfs.btrfs", "-f", "-L", "yoicore", root))
+
+    # --- 2. mount and unpack ------------------------------------------------------
+    rootfs = Path(plan.rootfs)
+    steps += [
+        run("Create mount point", "mkdir", "-p", t),
+        run("Mount root", "mount", root, t),
+        run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
+        run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
+        run("Verify signature of the system image", "gpg", "--verify", "SHA256SUMS.asc",
+            "SHA256SUMS", cwd=str(rootfs.parent)),
+        run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
+            "SHA256SUMS", cwd=str(rootfs.parent)),
+        run("Unpack the system", "tar", "--extract", "--preserve-permissions",
+            "--xattrs-include=*.*", "--numeric-owner", "--file", rootfs, "--directory", t),
+    ]
+
+    # --- 3. configuration files ---------------------------------------------------------
+    fs_opts = "noatime" if plan.filesystem == "ext4" else "noatime,compress=zstd"
+    steps.append(Step("Write /etc/fstab", "fstab", path=str(t / "etc/fstab"), fstab=(
+        (root, "/", plan.filesystem, fs_opts, 1 if plan.filesystem == "ext4" else 0),
+        (esp, "/boot/efi", "vfat", "umask=0077", 2),
+    )))
+    steps += [
+        write("Set hostname", t / "etc/conf.d/hostname", f'hostname="{plan.hostname}"\n'),
+        write("Set keymap", t / "etc/conf.d/keymaps",
+              f'keymap="{plan.keymap}"\nwindowkeys="YES"\nfix_euro="NO"\n'),
+        write("Select locale", t / "etc/locale.gen", f"{plan.locale} {_charset(plan.locale)}\n"),
+        write("Set default language", t / "etc/env.d/02locale",
+              f'LANG="{plan.locale}"\nLC_COLLATE="C.UTF-8"\n'),
+        run("Set timezone", "ln", "-sf", f"/usr/share/zoneinfo/{plan.timezone}",
+            t / "etc/localtime"),
+        write("Record timezone", t / "etc/timezone", f"{plan.timezone}\n"),
+    ]
+
+    # --- 4. chroot ------------------------------------------------------------------------------
+    steps += [
+        run("Mount /proc", "mount", "--types", "proc", "/proc", t / "proc"),
+        run("Mount /sys", "mount", "--rbind", "/sys", t / "sys"),
+        run("Mount /dev", "mount", "--rbind", "/dev", t / "dev"),
+        run("Mount /run", "mount", "--bind", "/run", t / "run"),
+        chroot(plan, "Generate locales", "locale-gen"),
+        chroot(plan, "Apply environment", "env-update"),
+    ]
+
+    # --- 5. users and sudo ----------------------------------------------------------------------
+    u = plan.user
+    steps.append(chroot(plan, f"Create user {u.name}", "useradd", "--create-home",
+                        "--groups", ",".join(u.groups), "--shell", "/bin/bash", u.name))
+    if u.password_hash:
+        steps.append(chroot(plan, f"Set password of {u.name}", "chpasswd", "--encrypted",
+                            stdin=f"{u.name}:{u.password_hash}\n", secret=True))
+    else:
+        steps.append(chroot(plan, f"Set password of {u.name}", "chpasswd",
+                            stdin=f"{u.name}:{u.password}\n", secret=True))
+    if u.sudo:
+        steps += [
+            write("Allow the wheel group to use sudo", t / "etc/sudoers.d/10-wheel",
+                  "# Written by yoi-installer: members of wheel may run any command.\n"
+                  "%wheel ALL=(ALL:ALL) ALL\n", mode=0o440),
+            chroot(plan, "Check sudoers syntax", "visudo", "--check", "--file",
+                   "/etc/sudoers.d/10-wheel"),
+        ]
+    if plan.root_password_hash:
+        steps.append(chroot(plan, "Set root password", "chpasswd", "--encrypted",
+                            stdin=f"root:{plan.root_password_hash}\n", secret=True))
+    else:
+        steps.append(chroot(plan, "Lock the root account", "passwd", "--lock", "root"))
+
+    # --- 6. services and CPU flags -------------------------------------------------------------------
+    for svc in plan.services:
+        steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
+    steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
+
+    # --- 7. bootloader -------------------------------------------------------------------------------------
+    if plan.firmware == "uefi":
+        # --removable installs EFI/BOOT/BOOTX64.EFI: boots without NVRAM entries
+        # (firmware that forgets them, VMs with volatile variables).
+        steps.append(chroot(plan, "Install GRUB (UEFI)", "grub-install",
+                            "--target=x86_64-efi", "--efi-directory=/boot/efi",
+                            "--bootloader-id=yoiCore", "--removable"))
+    else:
+        steps.append(chroot(plan, "Install GRUB (BIOS)", "grub-install",
+                            "--target=i386-pc", plan.disk))
+    steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
+                        "--output=/boot/grub/grub.cfg"))
+
+    # --- 8. finish -----------------------------------------------------------------------------------------------
+    steps += [
+        run("Flush writes", "sync"),
+        run("Unmount everything", "umount", "--recursive", t),
+    ]
+    return steps
+
+
+def _charset(locale: str) -> str:
+    return locale.split(".", 1)[1].split("@")[0] if "." in locale else "ISO-8859-1"
+
+
+def render_fstab(entries, uuid_of) -> str:
+    lines = ["# /etc/fstab — written by yoi-installer",
+             "# <fs>\t<mountpoint>\t<type>\t<opts>\t<dump>\t<pass>"]
+    for dev, mnt, fstype, opts, passno in entries:
+        lines.append(f"UUID={uuid_of(dev)}\t{mnt}\t{fstype}\t{opts}\t0\t{passno}")
+    return "\n".join(lines) + "\n"
