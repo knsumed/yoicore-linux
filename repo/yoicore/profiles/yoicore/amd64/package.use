@@ -159,3 +159,15 @@ dev-qt/qtbase icu
 dev-qt/qt5compat icu
 # picard: PyQt6 needs QML
 dev-python/pyqt6 qml
+
+# --- gtkapps set ---
+# thunar: no xfce4-panel trash plugin (avoids xfce4-panel)
+xfce-base/thunar -trash-panel-plugin
+# nemo: GObject introspection needed by its python/xapp bindings
+x11-libs/xapp introspection
+# nemo: libxmlb introspection required by its dependency chain
+dev-libs/libxmlb introspection
+# nemo: xapp needs the GTK3 libdbusmenu; no GTK2 variant (global USE gtk would pull gtk+:2)
+dev-libs/libdbusmenu gtk3 -gtk
+# xfce4-terminal: no layer-shell quake mode (avoids gtk-layer-shell, MIT-with-advertising licence)
+x11-terms/xfce4-terminal -wayland

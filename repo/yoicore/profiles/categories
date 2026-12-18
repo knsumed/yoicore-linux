@@ -102,5 +102,8 @@ x11-apps
 x11-base
 x11-libs
 x11-misc
+x11-terms
 x11-themes
+xfce-base
+xfce-extra
 yoicore-test
