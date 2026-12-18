@@ -127,3 +127,7 @@ sys-block/fio -gtk
 # --- inet set ---
 # remmina: RDP, VNC and SSH plugins; no tray indicator (avoids libayatana-appindicator)
 net-misc/remmina -appindicator rdp vnc ssh
+
+# --- devtools set ---
+# graphviz: libgd needs fontconfig for text rendering
+media-libs/gd fontconfig
