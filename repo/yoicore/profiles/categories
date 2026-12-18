@@ -48,6 +48,7 @@ gnome-base
 gnome-extra
 gui-apps
 gui-libs
+gui-terms
 kde-frameworks
 kde-plasma
 llvm-core

@@ -147,3 +147,15 @@ app-accessibility/orca -braille
 # --- print set ---
 # hplip: CLI/driver only, no Qt toolbox (avoids avahi python and python gdbm)
 net-print/hplip minimal
+
+# --- studio set ---
+# PipeWire provides the JACK API for ardour, qjackctl, qsynth, rosegarden
+media-video/pipewire jack-sdk
+# ardour: fftw threads required by REQUIRED_USE
+sci-libs/fftw threads
+# mixxx: Qt6 base needs ICU
+dev-qt/qtbase icu
+# rosegarden: qt5compat icu must match qtbase
+dev-qt/qt5compat icu
+# picard: PyQt6 needs QML
+dev-python/pyqt6 qml
