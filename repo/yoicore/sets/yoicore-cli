@@ -1,0 +1,23 @@
+# yoiCore CLI tools
+app-editors/vim
+app-misc/tmux
+app-shells/zsh
+app-shells/fish
+sys-process/htop
+sys-process/btop
+app-misc/fastfetch
+sys-apps/ripgrep
+sys-apps/fd
+sys-apps/bat
+app-shells/fzf
+dev-vcs/git
+app-arch/unzip
+app-arch/zip
+app-arch/7zip
+app-misc/jq
+app-text/tree
+sys-apps/lshw
+sys-apps/usbutils
+net-analyzer/nmap
+app-misc/screen
+sys-process/lsof
