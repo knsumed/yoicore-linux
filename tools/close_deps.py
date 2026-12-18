@@ -36,7 +36,8 @@ _ECLASS_RE = re.compile(r"([\w+.-]+)\.eclass could not be found by inherit\(\)")
 _CIRCULAR_RE = re.compile(r"Error: circular dependencies")
 _MERGE_RE = re.compile(r"^\[(?:ebuild|binary)\s+[^\]]*\]\s+(\S+)", re.MULTILINE)
 _CYCLE_MEMBER_RE = re.compile(r"\(([\w+.-]+/[\w+.-]+)-\d[^\s:,]*(?::[^\s,]*)?::\S+, ebuild scheduled")
-_USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet requirements")
+_USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet requirements"
+                             r"|resulting in a slot conflict")
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 _CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
 
@@ -86,6 +87,7 @@ def cycle_breakable(output: str, provided: set[str]) -> bool:
 
 
 def needs_use_changes(output: str) -> bool:
+    """Portage asks for a USE change, or two versions of one slot are needed."""
     return bool(_USE_CHANGES_RE.search(output))
 
 

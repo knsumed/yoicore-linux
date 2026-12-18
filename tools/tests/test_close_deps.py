@@ -51,3 +51,14 @@ def test_stage0_provided_reads_repo_list():
 def test_use_changes_block_resolution():
     assert cd.needs_use_changes(USE_CHANGE + XZ_CYCLE)
     assert not cd.needs_use_changes(XZ_CYCLE)
+
+
+SLOT_CONFLICT = """
+!!! Multiple package instances within a single package slot have been pulled
+!!! into the dependency graph, resulting in a slot conflict:
+dev-python/msgpack:0
+"""
+
+
+def test_slot_conflict_blocks_resolution():
+    assert cd.needs_use_changes(SLOT_CONFLICT + XZ_CYCLE)
