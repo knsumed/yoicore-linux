@@ -334,6 +334,17 @@ def ensure_present(gentoo: Path, relpath: str) -> None:
         raise SystemExit(f"error: {relpath} not found in {gentoo}")
 
 
+# PMS version syntax: 1.2.3b_rc1_p2-r1 (no leading "-": that is the separator).
+_VERSION_RE = re.compile(r"\d+(\.\d+)*[a-z]?(_(alpha|beta|pre|rc|p)\d*)*(-r\d+)?")
+
+
+def is_version_of(cpv: str, atom: str) -> bool:
+    """True if `cpv` is `atom`-<version>, not a package whose name merely starts
+    like `atom` (x11-libs/xcb-util-wm-0.4.2 is not a version of x11-libs/xcb-util)."""
+    prefix = f"{atom}-"
+    return cpv.startswith(prefix) and _VERSION_RE.fullmatch(cpv[len(prefix):]) is not None
+
+
 def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = None,
                    allow_testing: bool = False, dry_run: bool = False,
                    slot: str | None = None, masters: list[Path] | None = None) -> dict:
@@ -407,7 +418,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
     line = f"{atom}-{ver}\t{result['source']}@{commit}\t{today}\n"
     imports = repo / "IMPORTS"
     kept = [l for l in (imports.read_text().splitlines(keepends=True) if imports.exists() else [])
-            if slot is not None or not l.startswith(f"{atom}-") or l.startswith("#")]
+            if slot is not None or l.startswith("#") or not is_version_of(l.split("\t")[0], atom)]
     imports.write_text("".join(kept) + line)
     return result
 

@@ -42,6 +42,7 @@ lint-layout:
 	@grep -q '^amd64[[:space:]]*yoicore/amd64' $(REPO)/profiles/profiles.desc
 	@test ! -e $(REPO)/profiles/yoicore/amd64/parent
 	@test -f $(REPO)/sets.conf
+	@python3 tools/check_imports.py $(REPO)
 	@echo "layout: ok"
 
 pkgcheck:

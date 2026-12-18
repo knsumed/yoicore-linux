@@ -95,3 +95,26 @@ def test_import_copies_licenses_set_by_eclasses(tmp_path):
     ig.import_package("dev-qt/qtfoo", gentoo, repo)
     assert (repo / "licenses" / "FDL-1.3").read_text() == "FDL text"
     assert (repo / "licenses" / "GPL-2").exists()
+
+
+def test_import_keeps_imports_lines_of_longer_names(tmp_path):
+    """Importing x11-libs/xcb-util must not drop x11-libs/xcb-util-wm's line."""
+    gentoo, repo = tmp_path / "gentoo", tmp_path / "repo"
+    for v in ("0.4.1", "0.4.2"):
+        _write(gentoo / "x11-libs" / "xcb-util" / f"xcb-util-{v}.ebuild",
+               'EAPI=8\nLICENSE="MIT"\nKEYWORDS="amd64"\n')
+    _write(gentoo / "licenses" / "MIT", "MIT text")
+    (gentoo / "eclass").mkdir()
+    (repo / "profiles").mkdir(parents=True)
+    _write(repo / "IMPORTS",
+           "# header\n"
+           "x11-libs/xcb-util-0.4.1\tgentoo@old\t2026-01-01\n"
+           "x11-libs/xcb-util-wm-0.4.2\tgentoo@old\t2026-01-01\n"
+           "x11-libs/xcb-util-2fa-1.0\tgentoo@old\t2026-01-01\n")
+    ig.import_package("x11-libs/xcb-util", gentoo, repo)
+    lines = (repo / "IMPORTS").read_text().splitlines()
+    assert "x11-libs/xcb-util-0.4.1\tgentoo@old\t2026-01-01" not in lines
+    assert any(l.startswith("x11-libs/xcb-util-0.4.2\t") for l in lines)
+    assert "x11-libs/xcb-util-wm-0.4.2\tgentoo@old\t2026-01-01" in lines
+    assert "x11-libs/xcb-util-2fa-1.0\tgentoo@old\t2026-01-01" in lines
+    assert lines[0] == "# header"
