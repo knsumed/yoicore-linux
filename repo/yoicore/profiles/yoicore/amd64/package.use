@@ -51,3 +51,9 @@ dev-python/pillow -truetype
 # grub builds its font with freetype; harfbuzz's cairo support is only for the
 # hb-view test tool and would pull cairo and X11 into the base system.
 media-libs/harfbuzz -cairo
+
+# --- apps set ---
+# evince renders PDF pages through poppler's cairo backend
+>=app-text/poppler-26.09.0 cairo
+# keepassxc needs minizip (via virtual/minizip) for KDBX attachments
+>=sys-libs/zlib-1.4 minizip
