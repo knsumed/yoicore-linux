@@ -404,7 +404,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-vm` | 7 | — | qemu 11.1.4 (x86_64 softmmu only; `~amd64` upstream, C45), libvirt (OpenRC; swtpm dependency removed, vTPM not available), virt-manager, virt-viewer, edk2-bin (UEFI), seabios-bin, virtiofsd |
 | `@yoicore-qtapps` | 10 | 455 | featherpad, qterminal, qpdfview, nomacs, photoqt, qalculate-qt, qmmp, smplayer, qt6ct, vlc 3.0.24 (pinned: Gentoo's stable vlc 4 snapshot needs KDE Frameworks) |
 | `@yoicore-server` | 18 | 411 | nginx, apache, lighttpd, caddy, postfix, dovecot, unbound, haproxy, squid, vsftpd, mosquitto, minidlna, memcached, radvd, openntpd, monit, prometheus, node_exporter |
-| all of the above | 487 | 1623 | `@system` stays at 279 |
+| `@yoicore-cli3` | 33 | — | github-cli, moreutils, rlwrap, entr, broot, dust, miller, units, qrencode, zbar, figlet, toilet, cmatrix, asciinema, rsnapshot, rdfind, fdupes, jdupes, renameutils, mmv, trash-cli, nload, vnstat, bmon, glances, sysstat, atop, progress, cpulimit, tmate, byobu, ttyd, dstat |
+| all of the above | 520 | 1676 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -432,15 +433,16 @@ fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
 gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
 spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again), libguestfs (heavy),
 swtpm (needs gnutls[pkcs11,tools], gnutls is in `@system`), strawberry, shotcut,
-avidemux, copyq, headscale (no stable keyword), forgejo (not in Gentoo). nodejs was not attempted.
+avidemux, copyq, headscale, git-extras, lolcat, datamash (no stable keyword), forgejo, glab, direnv,
+watchexec, visidata, tealdeer, croc, magic-wormhole (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1791
-packages (1809 ebuilds), 1623 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1854
+packages (1872 ebuilds), 1676 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-11 % of Arch's official repositories and 9 % of Gentoo; any Gentoo package can
+12 % of Arch's official repositories and 10 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of

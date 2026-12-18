@@ -101,6 +101,7 @@ sys-libs
 sys-power
 sys-process
 virtual
+www-apps
 www-client
 www-servers
 x11-apps

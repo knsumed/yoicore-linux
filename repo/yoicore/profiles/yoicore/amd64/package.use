@@ -203,3 +203,9 @@ app-text/poppler qt6
 net-proxy/haproxy -slz
 # nginx: needs mime-types[nginx] for its mime.types file
 app-misc/mime-types nginx
+
+# --- cli3 set ---
+# libwebsockets: libuv event loop, required by ttyd
+net-libs/libwebsockets libuv
+# newt: Python bindings, required by byobu (profile tooling)
+dev-libs/newt python
