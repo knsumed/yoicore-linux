@@ -398,18 +398,18 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-fonts-extra` | 20 | — | IBM Plex, Roboto, Ubuntu, Terminus, Inconsolata, Comic Neue, Carlito, Caladea, Symbols Nerd Font, Cascadia Code, Source Sans/Serif, Libertine, Gentium, Unifont, STIX, FreeFont, Font Awesome, Open Sans, URW |
 | `@yoicore-print` | 17 | — | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
 | `@yoicore-studio` | 17 | 504 | foot, dconf-editor, stress-ng, ardour, hydrogen, qjackctl (PipeWire `jack-sdk`), qsynth + fluidsynth, rosegarden, mixxx, easytag, picard, soundconverter, calf, x42-plugins, sonic-visualiser, kid3 |
-| `@yoicore-virt` | 11 | 292 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (no VM stack: see below) |
+| `@yoicore-virt` | 11 | 292 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (VMs: `@yoicore-vm`) |
 | `@yoicore-python` | 37 | 414 | requests, httpx, flask, django, uvicorn, aiohttp, websockets, beautifulsoup4, lxml, pyyaml, openpyxl, rich, click, typer, tqdm, pydantic, sqlalchemy, alembic, psycopg 3, redis, paramiko, pyserial, psutil, watchdog, build, twine, poetry, tox, flake8, pylint, isort, coverage… |
 | `@yoicore-gtkapps` | 19 | 505 | gnome-text-editor, mousepad, geany + plugins, thunar, nemo, ristretto, gnote, galculator, catfish, solaar, gnome-font-viewer, xfce4-terminal, xfce4-taskmanager, xarchiver, geeqie, gpicview, gnome-screenshot, blueman |
-| all of the above | 452 | 1514 | `@system` stays at 279 |
+| `@yoicore-vm` | 7 | — | qemu 11.1.4 (x86_64 softmmu only; `~amd64` upstream, C45), libvirt (OpenRC; swtpm dependency removed, vTPM not available), virt-manager, virt-viewer, edk2-bin (UEFI), seabios-bin, virtiofsd |
+| all of the above | 459 | 1545 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
 flatpak (gtk-doc needs docbook-sgml-dtd-3.0), libreoffice-bin (needs
 libxml2 < 2.14), gnome-disk-utility (libcanberra has no gtk3 flag),
 shellcheck (Haskell, no stable keyword), direnv and the Inter font (not in
-Gentoo), uv (heavy Rust build), qemu/libvirt/virt-manager (every qemu release ebuild in Gentoo fd46fd0 is `~amd64`;
-checked again with `git show`), lxc (needs libcap[static-libs], libcap is in `@system`),
+Gentoo), uv (heavy Rust build), lxc (needs libcap[static-libs], libcap is in `@system`),
 borgbackup (its msgpack bound conflicts with pip's), inkscape (its pillow[webp,tiff]
 would grow `@system` to 299), gnome-characters and gnome-weather (gjs needs
 spidermonkey, a second LLVM and Rust), loupe (not in Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
@@ -428,10 +428,11 @@ HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorde
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems), fastapi and nox (no stable keyword),
 fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
 gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
-spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again). nodejs was not attempted.
+spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again), libguestfs (heavy),
+swtpm (needs gnutls[pkcs11,tools], gnutls is in `@system`). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1674
-packages (1692 ebuilds), 1514 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1710
+packages (1728 ebuilds), 1545 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576

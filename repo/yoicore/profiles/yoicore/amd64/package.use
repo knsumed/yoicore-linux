@@ -171,3 +171,19 @@ dev-libs/libxmlb introspection
 dev-libs/libdbusmenu gtk3 -gtk
 # xfce4-terminal: no layer-shell quake mode (avoids gtk-layer-shell, MIT-with-advertising licence)
 x11-terms/xfce4-terminal -wayland
+
+# --- vm set ---
+# qemu: only the x86_64 system emulator (edk2-bin and libvirt require a softmmu target)
+app-emulation/qemu qemu_softmmu_targets_x86_64
+# edk2-bin: needs one firmware target; x86_64 only (UEFI guests)
+sys-firmware/edk2-bin qemu_softmmu_targets_x86_64
+# qemu: pinned blobs would force the older edk2-bin 202408 and a binary ipxe; use the current firmware packages
+app-emulation/qemu -pin-upstream-blobs
+# libvirt virt-network: dnsmasq needs its lease-script helper (dhcp_release)
+net-dns/dnsmasq script
+# virt-manager: the GTK3 graphical manager (default is the CLI tools only)
+app-emulation/virt-manager gui
+# qemu: SPICE display and USB redirection for desktop guests
+app-emulation/qemu spice usb usbredir
+# spice-gtk: USB redirection, required by virt-manager[gui]
+net-misc/spice-gtk usbredir
