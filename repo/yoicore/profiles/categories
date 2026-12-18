@@ -48,9 +48,11 @@ net-dns
 net-firewall
 net-im
 net-libs
+net-mail
 net-misc
 net-p2p
 net-print
+net-vpn
 net-wireless
 perl-core
 sci-libs

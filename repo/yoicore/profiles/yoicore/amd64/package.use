@@ -65,3 +65,7 @@ app-editors/neovim lua_single_target_luajit
 dev-lua/luv lua_single_target_luajit -lua_single_target_lua5-4
 dev-lua/lpeg lua_targets_luajit
 dev-lua/mpack lua_targets_luajit
+
+# --- net set ---
+# fwupd seccomp sandboxing requires systemd
+sys-apps/fwupd -seccomp
