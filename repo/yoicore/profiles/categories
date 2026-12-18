@@ -3,6 +3,7 @@ acct-user
 app-accessibility
 app-admin
 app-alternatives
+app-antivirus
 app-arch
 app-backup
 app-containers
@@ -64,6 +65,7 @@ net-misc
 net-news
 net-p2p
 net-print
+net-proxy
 net-vpn
 net-wireless
 perl-core
