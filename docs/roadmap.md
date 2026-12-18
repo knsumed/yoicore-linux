@@ -421,6 +421,15 @@ frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist, dconf-editor (not in Gentoo). nodejs was not attempted.
 
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1441
+packages (1459 ebuilds), 1290 of them reachable from the sets above.
+Arch Linux has 15,808 binary packages in core + extra + multilib
+(archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
+count once per binary, so its number of source packages is lower) and 130,576
+in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
+9 % of Arch's official repositories and 7 % of Gentoo; any Gentoo package can
+be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
+
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
 
