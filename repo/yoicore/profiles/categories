@@ -58,6 +58,7 @@ kde-plasma
 llvm-core
 llvm-runtimes
 mail-client
+mail-filter
 mail-mta
 media-fonts
 media-gfx
@@ -78,9 +79,11 @@ net-mail
 net-misc
 net-nds
 net-news
+net-nntp
 net-p2p
 net-print
 net-proxy
+net-voip
 net-vpn
 net-wireless
 perl-core
