@@ -399,7 +399,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-print` | 17 | — | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
 | `@yoicore-studio` | 17 | 504 | foot, dconf-editor, stress-ng, ardour, hydrogen, qjackctl (PipeWire `jack-sdk`), qsynth + fluidsynth, rosegarden, mixxx, easytag, picard, soundconverter, calf, x42-plugins, sonic-visualiser, kid3 |
 | `@yoicore-virt` | 11 | 292 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (no VM stack: see below) |
-| all of the above | 396 | 1393 | `@system` stays at 279 |
+| `@yoicore-python` | 37 | 414 | requests, httpx, flask, django, uvicorn, aiohttp, websockets, beautifulsoup4, lxml, pyyaml, openpyxl, rich, click, typer, tqdm, pydantic, sqlalchemy, alembic, psycopg 3, redis, paramiko, pyserial, psutil, watchdog, build, twine, poetry, tox, flake8, pylint, isort, coverage… |
+| all of the above | 433 | 1479 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -424,10 +425,11 @@ nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, mgba, scummv
 frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 (pillow[webp] would grow `@system` to 298), stellarium (glm has the non-free
 HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
-keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems). nodejs was not attempted.
+keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems), fastapi and nox (no stable keyword),
+fabric, pre-commit, ruff, hatch (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1554
-packages (1572 ebuilds), 1393 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1639
+packages (1657 ebuilds), 1479 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
