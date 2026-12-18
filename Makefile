@@ -2,6 +2,7 @@
 #   make test      L1: unit tests (yoi, installer, pipeline, tools)
 #   make lint      L2: shellcheck, bash -n on ebuilds/eclasses, repository layout
 #   make check     test + lint
+#   make pkgcheck  J2.3 gate: pkgcheck over ::yoicore (needs pkgcheck, bash >= 5.3)
 #   make selftest  QEMU harness self-test with a fake ISO
 #                  (KERNEL=vmlinuz FW_CFG_KO=qemu_fw_cfg.ko or "builtin")
 
@@ -9,11 +10,11 @@ PYTHON  ?= python3
 REPO    := repo/yoicore
 # bootstrap/lfs/<version>/*.sh are the LFS book's commands, kept verbatim:
 # syntax-checked only, not shellcheck'ed.
-SCRIPTS := $(shell find bootstrap pipeline tests -name '*.sh' -not -path 'bootstrap/lfs/*')
+SCRIPTS := $(shell find bootstrap pipeline tests tools -name '*.sh' -not -path 'bootstrap/lfs/*')
 LFS_STEPS := $(shell find bootstrap/lfs -name '*.sh')
 EBUILDS := $(shell find $(REPO) -name '*.ebuild' -o -name '*.eclass')
 
-.PHONY: check test lint lint-shell lint-ebuilds lint-layout selftest
+.PHONY: check test lint lint-shell lint-ebuilds lint-layout pkgcheck selftest
 
 check: test lint
 
@@ -43,9 +44,30 @@ lint-layout:
 	@test -f $(REPO)/sets.conf
 	@echo "layout: ok"
 
+pkgcheck:
+	tools/pkgcheck-gate.sh $(REPO) work/pkgcheck.txt
+
 selftest:
 	@test -n "$(KERNEL)" && test -n "$(FW_CFG_KO)"
 	mkdir -p work/vm
 	tests/vm/selftest/make-fake-iso.sh $(KERNEL) $(FW_CFG_KO) work/vm/fake.iso
 	tests/vm/boot-iso.sh work/vm/fake.iso
 	tests/vm/e2e-install.sh --install-only work/vm/fake.iso
+
+# Source archive of yoiCore's own packages (app-admin/yoi, yoi-installer).
+# Only the source trees go in, with a fixed mtime and gzip -n, so the same
+# sources always give the same bytes (and the same Manifest hashes).
+VERSION    ?= 0.1.0
+DIST_FILES := LICENSE README.md yoi installer
+DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
+DIST_MTIME ?= 2026-01-01T00:00:00Z
+
+.PHONY: dist manifest
+dist:
+	mkdir -p work/dist
+	git archive --format=tar --prefix=yoicore-linux-$(VERSION)/ --mtime=$(DIST_MTIME) \
+		HEAD -- $(DIST_FILES) | gzip -n -9 > $(DIST)
+	@echo "wrote $(DIST)"
+
+manifest: dist
+	$(PYTHON) tools/dist_manifest.py $(DIST) $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer

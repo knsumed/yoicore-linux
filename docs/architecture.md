@@ -534,6 +534,12 @@ The roadmap's pilot table is generated from these files.
   which is part of `@system` and is therefore present in the stage3 and on
   the ISO.
 - **Only subkeys live on the build machine**, never the master key.
+- **Binpkg verification keyring:** `/etc/portage/gnupg`
+  (`BINPKG_GPG_VERIFY_GPG_HOME`), created by
+  `pipeline/keys/init-verify-keyring.sh` (C34). Portage checks every binpkg
+  it signs right away against this keyring. `pipeline/gpkg_verify.py`
+  checks a whole `PKGDIR` independently of Portage (Manifest signature,
+  member sizes and hashes, detached signatures of `metadata` and `image`).
 - **Rotation:** subkeys expire after one year. Before expiry, the keyring
   package is updated with new subkeys and the old ones are revoked.
 - **Out of scope for the MVP:** rollback and freeze protection (ADR-2) and
@@ -777,6 +783,11 @@ They can be revisited.
 | C28 | Unattended install channel | QEMU fw_cfg (no second ISO, no 9p) |
 | C29 | Installer colors | gray theme (maintainer request), yellow only for warnings |
 | C30 | Build host prerequisites | seed host: declared in the VM image; yoiCore build hosts: `yoi install`; no foreign package manager called by yoiCore scripts |
+| C31 | License of the branding artwork | © the maintainer (author of `yoi-logo.png` and of the terminal-logo source picture), **CC BY-SA 4.0**; revisable by the maintainer at any time before a public release |
+| C32 | J2.3 counting rule | pkgcheck errors are blocking except `NonsolvableDepsInStable` and `PkgMetadataXmlInvalidPkgRef`, which come from `::yoicore` being a curated subset (USE-conditional deps and metadata refs to packages not imported); their counts are recorded at each run (`make pkgcheck`) |
+| C33 | License texts and imported eclasses | `tools/import_gentoo.py` copies the license texts each imported ebuild or eclass names (`--sync-licenses` for the whole tree) and rewrites eclass `KEYWORDS` defaults to `amd64` |
+| C34 | Binpkg verify keyring | one keyring layout for build host and clients: `/etc/portage/gnupg`, public key only, ownertrust on the master key, trustdb checked, world-readable (Portage verifies as `nobody`); created by `pipeline/keys/init-verify-keyring.sh` |
+| C35 | Source archive of yoiCore's own packages | `make dist`: `git archive` of `LICENSE README.md yoi installer` with fixed mtime and `gzip -n` (same sources → same bytes); `make manifest` writes the `DIST` lines |
 
 ---
 
@@ -795,7 +806,7 @@ They can be revisited.
 
 1. Real vCPU/RAM of the build VM. Default: 4 vCPU, 8 GB.
 2. Must the install-test VM fit inside the 60 GB? Default: no (C17).
-3. License of the branding artwork. Default: CC BY-SA 4.0.
+3. License of the branding artwork. Applied: CC BY-SA 4.0 (C31); the maintainer may change it.
 
 ---
 

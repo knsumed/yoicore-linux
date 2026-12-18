@@ -3,30 +3,34 @@
 
 EAPI=8
 
-inherit toolchain-funcs
-
-DESCRIPTION="Test package: fails to build unless CFLAGS target baseline x86-64"
+DESCRIPTION="Test package for yoi's fallback ladder: fails unless built for plain x86-64"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
 S="${WORKDIR}"
 
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
+# Never pulled by a set; masked in profiles/package.mask.  Used by test
+# plan I-3 / roadmap J3.6: `yoi install yoicore-test/fail-on-v3` must fail at
+# step 0 (profile flags, -march=x86-64-v2 or higher), then succeed at step 1
+# (-march=x86-64) with package.env/yoi-fallback written.
 
-# Used by the yoi integration test I-3 (fallback ladder, architecture §5.3).
-# The build fails when -march selects x86-64-v3 or higher, so that yoi has to
-# fall back to "-march=x86-64".
 src_compile() {
-	local march
-	march=$(grep -o -- '-march=[^ ]*' <<< "${CFLAGS}" | tail -n1)
-	einfo "CFLAGS march: ${march:-none}"
-	case ${march} in
-		-march=x86-64-v3|-march=x86-64-v4|-march=native)
-			die "fail-on-v3: refusing to build with ${march} (expected by the test)" ;;
-	esac
-	$(tc-getCC) ${CFLAGS} ${LDFLAGS} -o hello "${FILESDIR}"/hello.c || die
+	local f
+	for f in ${CFLAGS}; do
+		case ${f} in
+			-march=x86-64-v[2-4]|-march=native)
+				die "fail-on-v3: built with ${f}; this test package needs -march=x86-64"
+				;;
+		esac
+	done
+	cat > hello.c <<-'EOC' || die
+		#include <stdio.h>
+		int main(void) { puts("fail-on-v3: built for plain x86-64"); return 0; }
+	EOC
+	${CC:-cc} ${CFLAGS} ${LDFLAGS} -o fail-on-v3 hello.c || die
 }
 
 src_install() {
-	dobin hello
+	dobin fail-on-v3
 }

@@ -202,6 +202,63 @@ def rewrite_keywords(text: str, arch: str = "amd64") -> str:
     return text
 
 
+def rewrite_eclass_keywords(text: str, arch: str = "amd64") -> str:
+    """acct-group/acct-user set KEYWORDS through an eclass default."""
+    return _ECLASS_KW_RE.sub(lambda m: f': "${{KEYWORDS:={arch}}}"', text)
+
+
+def copy_eclass(src: Path, target: Path) -> None:
+    target.write_text(rewrite_eclass_keywords(src.read_text()))
+    shutil.copystat(src, target)
+
+
+_LICENSE_NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9+_.-]*")
+_LICENSE_RE = re.compile(r'^\s*LICENSE\+?="(?P<lic>[^"]*)"', re.MULTILINE)
+
+
+def license_names(text: str) -> list[str]:
+    """License names used by an ebuild (operators, USE conditionals and
+    variable references left out)."""
+    names: list[str] = []
+    for m in _LICENSE_RE.finditer(text):
+        for tok in m.group("lic").split():
+            # PMS license names: [A-Za-z0-9_][A-Za-z0-9+_.-]*
+            if not _LICENSE_NAME_RE.fullmatch(tok):
+                continue
+            if tok not in names:
+                names.append(tok)
+    return names
+
+
+def copy_licenses(names: list[str], gentoo: Path, repo: Path) -> tuple[list[str], list[str]]:
+    """Copy license texts into repo/licenses; returns (copied, not found)."""
+    ensure_present(gentoo, "licenses")
+    (repo / "licenses").mkdir(exist_ok=True)
+    copied, missing = [], []
+    for name in names:
+        dst = repo / "licenses" / name
+        if dst.exists():
+            continue
+        src = gentoo / "licenses" / name
+        if src.exists():
+            shutil.copy2(src, dst)
+            copied.append(name)
+        else:
+            missing.append(name)
+    return copied, missing
+
+
+def sync_licenses(gentoo: Path, repo: Path) -> tuple[list[str], list[str]]:
+    """Make repo/licenses hold every license used by an ebuild of the repo."""
+    names: list[str] = []
+    sources = sorted(repo.glob("*/*/*.ebuild")) + sorted(repo.glob("eclass/*.eclass"))
+    for path in sources:  # eclasses add licenses too (toolchain, kernel-build)
+        for n in license_names(path.read_text()):
+            if n not in names:
+                names.append(n)
+    return copy_licenses(names, gentoo, repo)
+
+
 LOCAL_MARKER = "yoiCore-linux contributors"
 
 
@@ -277,6 +334,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
             shutil.rmtree(dst)  # one version per package: replace wholesale
     dst.mkdir(parents=True, exist_ok=True)
     (dst / ebuild.name).write_text(rewrite_keywords(text))
+    copy_licenses(license_names(text), gentoo, repo)
     if (src / "metadata.xml").exists():
         shutil.copy2(src / "metadata.xml", dst / "metadata.xml")
     if (src / "Manifest").exists():
@@ -293,7 +351,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
         if is_local(target):
             kept_local.append(name)  # yoiCore's own version wins
             continue
-        shutil.copy2(gentoo / "eclass" / f"{name}.eclass", target)
+        copy_eclass(gentoo / "eclass" / f"{name}.eclass", target)
     result["kept_local"] = kept_local
 
     category = atom.split("/")[0]
@@ -321,7 +379,7 @@ def import_eclasses(names: list[str], gentoo: Path, repo: Path) -> list[str]:
         target = repo / "eclass" / f"{name}.eclass"
         if is_local(target):
             continue
-        shutil.copy2(gentoo / "eclass" / f"{name}.eclass", target)
+        copy_eclass(gentoo / "eclass" / f"{name}.eclass", target)
         copied.append(name)
     return copied
 
@@ -340,9 +398,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-testing", action="store_true",
                     help="fall back to ~amd64 when no stable version exists")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--sync-licenses", action="store_true",
+                    help="copy the texts of every license used in the repository")
     args = ap.parse_args(argv)
     if args.version and len(args.atoms) != 1:
         ap.error("--version needs exactly one atom")
+    if args.sync_licenses:
+        copied, missing = sync_licenses(args.gentoo, args.repo)
+        print(f"licenses copied: {len(copied)}; not found in Gentoo: {' '.join(missing) or '-'}")
+        if not args.atoms and not args.eclass:
+            return 1 if missing else 0
     if not args.atoms and not args.eclass:
         ap.error("nothing to import")
     if args.eclass:

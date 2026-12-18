@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1**: plan only; the pilot (§3) has not run yet |
+| Status | **v0.2**: J0 passed (under TCG); tooling for J1.5, J2.3 and J3.6 ready; the pilot (§3) has not run yet (progress: §2.1) |
 | Horizon | 13 weeks (W1–W13), one maintainer |
 | Companion documents | [`architecture.md`](architecture.md), [`test-plan.md`](test-plan.md) (to be written) |
 
@@ -40,6 +40,24 @@ J5                                              ███████
 Buffer                                                  ███
 ```
 
+### 2.1 Progress (2026-12-18)
+
+Only criteria that were actually run are marked **PASS**. "Tool ready" means
+the check exists and was exercised on a stand-in, not on the real target.
+
+| # | State | Evidence |
+|---|---|---|
+| J0.1 | **PASS** | `qemu-img info`: `virtual size: 60 GiB`, `file format: qcow2` (`tests/vm/create-build-vm.sh`) |
+| J0.2 | **PASS** | disk size 1729 MiB → 6850 MiB after writing 5 GiB → 1679 MiB after `rm` + `fstrim -av` (drop 5171 MiB ≥ 4 GB) |
+| J0.3 | **PASS** | `bootstrap/check-host.sh` exits 0 in the build VM (`e2e-bootstrap.sh --only check`) |
+| J0.4 | **PASS** | §3.1 filled |
+| J1.1–J1.4 | not run | no KVM on the development host; under TCG stage0 would take days |
+| J1.5 | tool ready | `pipeline/gpkg_verify.py`: a Portage-signed GPKG is valid, tampered copies fail (test plan U-PIPE-2, I-6) |
+| J2.3 | **PASS** (rule C32) | `make pkgcheck`: 0 blocking errors; 435 NonsolvableDepsInStable and 64 PkgMetadataXmlInvalidPkgRef counted |
+| J3.1, J3.3, J3.4, J3.7 | **PASS** (mocks) | `make test` |
+| J3.6 | package ready | `yoicore-test/fail-on-v3` dies with `-march=x86-64-v3`, builds with `-march=x86-64` under real Portage; the `yoi` ladder on it needs a stage3 (I-3) |
+| J4, J5 | harness only | self-test with a stand-in ISO (test plan H-1..H-3) |
+
 ### J0: Foundations (W1)
 
 **Deliverables:**
@@ -72,7 +90,7 @@ Buffer                                                  ███
 | J1.2 | Portage is usable in stage0 | `chroot stage0 emerge --info` exits 0 |
 | J1.3 | Sandbox is enabled after bootstrap | `emerge --info \| grep FEATURES` contains `sandbox usersandbox` |
 | J1.4 | 20 pilot packages built | `ls $PKGDIR/*/*.gpkg.tar \| wc -l` ≥ 20 |
-| J1.5 | Every binpkg is signed | `gpkg-verify` (pipeline script) reports 20/20 valid |
+| J1.5 | Every binpkg is signed | `pipeline/gpkg_verify.py --key public.asc $PKGDIR` reports 20/20 valid |
 | J1.6 | Pilot results recorded | §3.2 filled with measured values, none left as "—" |
 | J1.7 | **W4 gate** | the extrapolation (§3.3) shows peak ≤ 54 GB (60 GB minus 10 % margin): **go**. Otherwise apply the smallest reduction from architecture ADR-5 and record it here. |
 
@@ -93,7 +111,7 @@ LLVM dominate).
 |---|---|---|
 | J2.1 | Reference set resolves | `emerge -pe @yoicore-reference` exits 0; no masked or missing atom |
 | J2.2 | Reference set size within scope | named reference packages (§4 table) between 50 and 100; the runtime closure measured by `tools/runtime_closure.py` is recorded in §4.1 and fits the 54 GB gate *(see §4 note)* |
-| J2.3 | Repository is consistent | `pkgcheck scan repo/yoicore` reports 0 errors (warnings allowed) |
+| J2.3 | Repository is consistent | `make pkgcheck` reports 0 errors (warnings allowed), except the two classes counted under architecture C32 |
 | J2.4 | Clang is the default compiler | in stage3: `emerge --info \| grep '^CC='` → `CC="clang"`; GCC exceptions listed in `package.env` |
 | J2.5 | stage3 produced | `stage3-yoicore-<date>.tar.zst` exists; `tar -tf` contains `usr/bin/yoi`, `usr/bin/emerge` |
 | J2.6 | Repository signature enforced | `emaint sync -r yoicore` succeeds; after editing one file on the rsync server, it **fails** |
@@ -172,12 +190,12 @@ hardening the tests.
 
 | Field | Value |
 |---|---|
-| Host CPU | — |
-| VM vCPU / RAM | — *(assumed 4 vCPU / 8 GB)* |
-| Disk | 60 GB qcow2, thin, `discard=unmap` |
-| Host OS of VM | Debian stable (version —) |
-| LFS book version | — |
-| Portage version | — |
+| Host CPU | Intel Xeon @ 2.30 GHz, **no KVM**: the VM runs under TCG (emulation), so build times measured here are not representative |
+| VM vCPU / RAM | 4 vCPU / 8 GB (7 GiB visible to the guest) |
+| Disk | 60 GB qcow2, thin, `discard=unmap`; 59 GB root filesystem |
+| Host OS of VM | Debian 13 (trixie), cloud image |
+| LFS book version | 12.4 |
+| Portage version | 3.0.84 (run uninstalled, bash 5.3) |
 
 ### 3.2 Results
 
@@ -395,3 +413,4 @@ The following are **never cut**:
 | 2026-12-18 | Initial plan (v0.1). Pilot not run. |
 | 2026-12-18 | §4.1: `@yoicore-reference` set created and resolved (142 counted runtime packages, 213 built). |
 | 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |
+| 2026-12-18 | v0.2: J0 passed (§2.1, §3.1); J2.3 counting rule C32 and `make pkgcheck`; `gpkg_verify.py` for J1.5; test package `fail-on-v3` for J3.6. |

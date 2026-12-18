@@ -4,13 +4,14 @@
 EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
-PYTHON_COMPAT=( python3_{13,14} )
+PYTHON_COMPAT=( python3_14 )
 
 inherit distutils-r1
 
 DESCRIPTION="yoiCore-linux package manager front-end (on top of Portage)"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
-# The source archive is produced by `make dist` and placed in DISTDIR by the
+# The source archive is produced by `make dist` (reproducible; `make manifest`
+# updates the Manifest) and placed in DISTDIR by the
 # build pipeline; the host name is a placeholder until the self-hosted forge
 # is online (architecture §6.5).
 SRC_URI="https://forge.yoicore.invalid/yoicore/yoicore-linux/archive/v${PV}.tar.gz -> yoicore-linux-${PV}.tar.gz"
@@ -27,4 +28,4 @@ RDEPEND="
 	app-portage/portage-utils
 "
 
-distutils_enable_tests pytest
+# Tests run in the source tree (`make test`); pytest is not packaged.

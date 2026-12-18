@@ -3,10 +3,11 @@ __pycache__/
 .pytest_cache/
 .coverage
 *.egg-info/
-build/
-dist/
+/build/
+/dist/
 /measure/
 /bootstrap/logs/
 /work/
 *.qcow2
 *.iso
+/repo/yoicore/metadata/md5-cache/

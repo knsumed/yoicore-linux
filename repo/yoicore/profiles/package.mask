@@ -2,3 +2,6 @@
 # Format: one atom per entry, preceded by a comment block giving author,
 # date and reason.  Keep this file short: with one version per package,
 # masking usually means removing the package instead.
+
+# Test package for yoi's fallback ladder (roadmap J3.6); unmask only in tests.
+yoicore-test/fail-on-v3

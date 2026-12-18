@@ -4,7 +4,7 @@
 EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
-PYTHON_COMPAT=( python3_{13,14} )
+PYTHON_COMPAT=( python3_14 )
 
 inherit distutils-r1
 
@@ -36,4 +36,4 @@ RDEPEND="
 	btrfs? ( sys-fs/btrfs-progs )
 "
 
-distutils_enable_tests pytest
+# Tests run in the source tree (`make test`); pytest is not packaged.
