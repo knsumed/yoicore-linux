@@ -405,7 +405,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-qtapps` | 10 | 455 | featherpad, qterminal, qpdfview, nomacs, photoqt, qalculate-qt, qmmp, smplayer, qt6ct, vlc 3.0.24 (pinned: Gentoo's stable vlc 4 snapshot needs KDE Frameworks) |
 | `@yoicore-server` | 18 | 411 | nginx, apache, lighttpd, caddy, postfix, dovecot, unbound, haproxy, squid, vsftpd, mosquitto, minidlna, memcached, radvd, openntpd, monit, prometheus, node_exporter |
 | `@yoicore-cli3` | 33 | — | github-cli, moreutils, rlwrap, entr, broot, dust, miller, units, qrencode, zbar, figlet, toilet, cmatrix, asciinema, rsnapshot, rdfind, fdupes, jdupes, renameutils, mmv, trash-cli, nload, vnstat, bmon, glances, sysstat, atop, progress, cpulimit, tmate, byobu, ttyd, dstat |
-| all of the above | 520 | 1676 | `@system` stays at 279 |
+| `@yoicore-emu` | 15 | — | mgba, melonds, pcsx2, fbzx, mednaffe, vice, simh, punes, free42, x48, uade, spectemu, qtrvsim, hercules-sdl, nemu (qemu frontend) |
+| all of the above | 535 | 1703 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -424,7 +425,7 @@ lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam
 (elogind/pam build cycle stage0 cannot break), ruby (its only stable slot pulls about 59
 packages), elixir (needs erlang < 29, the only stable erlang is 29.0), thermald (gtk-doc needs
 docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng, hexchat (not in Gentoo), supertux, wesnoth,
-nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, mgba, scummvm,
+nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, scummvm,
 frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 (pillow[webp] would grow `@system` to 298), stellarium (glm has the non-free
 HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
@@ -434,10 +435,12 @@ gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsear
 spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again), libguestfs (heavy),
 swtpm (needs gnutls[pkcs11,tools], gnutls is in `@system`), strawberry, shotcut,
 avidemux, copyq, headscale, git-extras, lolcat, datamash (no stable keyword), forgejo, glab, direnv,
-watchexec, visidata, tealdeer, croc, magic-wormhole (not in Gentoo). nodejs was not attempted.
+watchexec, visidata, tealdeer, croc, magic-wormhole (not in Gentoo), dolphin (FatFs license), ppsspp (non-free JSON license), snes9x, dgen-sdl, dinero, xtrs (non-free or
+non-commercial licenses), dosbox-staging, fceux, nestopia, stella, hatari, desmume, mupen64plus, openmsx, fuse,
+mame, bochs (no stable keyword), retroarch, duckstation, rpcs3, basiliskII (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1854
-packages (1872 ebuilds), 1676 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1882
+packages (1900 ebuilds), 1703 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
