@@ -30,7 +30,11 @@ the QEMU monitor, converted with Pillow. The render used `timeout=600` so the
 countdown stays on screen ("Booting in 571 seconds"); the shipped cfg files use
 `timeout=5`. The menu entries do not boot anything (no kernel in the test ISO).
 
-Wiring it in later (not done, `pipeline/make-iso.sh` is untouched):
+Installed system (done): `app-misc/yoicore-branding` installs the theme in
+`/usr/share/grub/themes/yoicore/`, and `yoi-installer` appends
+`GRUB_THEME` and `GRUB_GFXMODE` to `/etc/default/grub` before `grub-mkconfig`.
+
+Live ISO, wiring it in later (not done, `pipeline/make-iso.sh` keeps its text menu):
 
 - copy `branding/grub/{theme.txt,*.png,*.pf2}` to `${iso}/boot/grub/themes/yoicore/`;
 - in the generated `grub.cfg`, replace `terminal_output console serial` by
@@ -64,5 +68,6 @@ screenshotted with Playwright (device scale 2) in a fake terminal window titled
   these entries; only static cfg files were rendered.
 - Serial console menu in the live ISO with `gfxterm`.
 - fastfetch module names, `packages` detection of `yoi`, `de`/`wm` for COSMIC
-  and the values shown, on a real yoiCore system; installing the logo to
-  `/usr/share/yoicore/` is not packaged yet.
+  and the values shown, on a real yoiCore system. The files are packaged
+  (`app-misc/yoicore-branding`, built with real Portage) but not yet installed
+  on a running system.
