@@ -36,6 +36,7 @@ dev-util
 dev-vcs
 gnome-base
 gnome-extra
+gui-apps
 gui-libs
 kde-frameworks
 llvm-core

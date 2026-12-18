@@ -384,7 +384,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-admin` | 14 | — | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
 | `@yoicore-media` | 8 | — | mpv, imv, yt-dlp, pavucontrol, ffmpegthumbnailer, imagemagick, playerctl, sox |
 | `@yoicore-gfx` | 12 | — | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils |
-| all of the above | 148 | 912 | `@system` stays at 279 |
+| `@yoicore-cli-extra` | 21 | 317 | starship, atuin, eza, lsd, procs, bottom, git-delta, helix, ranger, nnn, mc, taskwarrior, aria2, httpie, age, pass, parallel, pv, ag, pigz, whois |
+| all of the above | 169 | 940 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -395,7 +396,8 @@ Gentoo), uv (heavy Rust build), qemu/libvirt/virt-manager (no stable qemu in Gen
 borgbackup (its msgpack bound conflicts with pip's), inkscape (its pillow[webp,tiff]
 would grow `@system` to 299), gnome-characters and gnome-weather (gjs needs
 spidermonkey, a second LLVM and Rust), loupe and gnome-font-viewer (not in
-Gentoo). nodejs was not attempted.
+Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
+dust, hyperfine, tealdeer, lazygit, glow, tokei, entr, watchexec (not in Gentoo). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
