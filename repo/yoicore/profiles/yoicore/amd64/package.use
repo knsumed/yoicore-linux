@@ -127,3 +127,9 @@ sys-block/fio -gtk
 # --- inet set ---
 # remmina: RDP, VNC and SSH plugins; no tray indicator (avoids libayatana-appindicator)
 net-misc/remmina -appindicator rdp vnc ssh
+
+# --- games set ---
+# libsdl2 wayland requires gles2 (REQUIRED_USE)
+media-libs/libsdl2 gles2
+# libmanette (quadrapassel) needs libgudev introspection
+dev-libs/libgudev introspection

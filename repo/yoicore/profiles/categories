@@ -36,9 +36,13 @@ dev-ruby
 dev-tcltk
 dev-util
 dev-vcs
+games-arcade
 games-board
+games-emulation
 games-misc
 games-puzzle
+games-roguelike
+games-strategy
 gnome-base
 gnome-extra
 gui-apps
