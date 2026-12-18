@@ -1,0 +1,68 @@
+# yoiCore-linux GRUB theme (grey only). Resolution-independent (percent layout).
+# Artwork under branding/ is CC BY-SA 4.0.
+title-text: ""
+desktop-color: "#0f1012"
+message-font: "DejaVu Sans Regular 16"
+message-color: "#bcbcbc"
+message-bg-color: "#1e2024"
+terminal-font: "DejaVu Sans Mono Regular 14"
+
+# Logo (resized, cropped copy of branding/yoi-logo.png)
++ image {
+	left = 50%-150
+	top = 4%
+	width = 300
+	height = 213
+	file = "yoi-logo-grub.png"
+}
+
++ label {
+	left = 0
+	top = 4%+228
+	width = 100%
+	align = "center"
+	text = "yoiCore-linux"
+	font = "DejaVu Sans Bold 22"
+	color = "#e6e6e6"
+}
+
++ boot_menu {
+	left = 50%-280
+	top = 4%+285
+	width = 560
+	height = 150
+	item_font = "DejaVu Sans Regular 16"
+	item_color = "#bcbcbc"
+	selected_item_font = "DejaVu Sans Regular 16"
+	selected_item_color = "#e6e6e6"
+	item_height = 36
+	item_padding = 20
+	item_spacing = 6
+	icon_width = 0
+	icon_height = 0
+	item_icon_space = 0
+	menu_pixmap_style = "menu_*.png"
+	selected_item_pixmap_style = "select_*.png"
+	scrollbar = false
+}
+
++ label {
+	id = "__timeout__"
+	left = 50%-280
+	top = 100%-90
+	width = 560
+	align = "center"
+	text = "Booting in %d seconds"
+	font = "DejaVu Sans Regular 16"
+	color = "#8a8d92"
+}
+
++ label {
+	left = 0
+	top = 100%-50
+	width = 100%
+	align = "center"
+	text = "↑↓ select  ·  Enter boot  ·  e edit  ·  c command line"
+	font = "DejaVu Sans Regular 16"
+	color = "#8a8d92"
+}

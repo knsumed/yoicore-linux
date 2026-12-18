@@ -6,6 +6,9 @@
 | `yoi-ascii-source.jpg` | source picture of the terminal logo | maintainer's file, kept as is |
 | `yoi-ascii.txt` | terminal logo, plain ASCII (42 × 24) | generated from `yoi-ascii-source.jpg`, gray in use |
 | `yoi-ascii.ans` | same, gray (256-color gray 250, `#bcbcbc`) | `cat` it in a terminal |
+| `grub/` | GRUB theme (`theme.txt`), DejaVu `.pf2` fonts, grey pixmaps, example `grub-*.cfg` | new, see `mockups.md`; `yoi-logo-grub.png` is a cropped, resized copy of `yoi-logo.png` |
+| `fastfetch/config.jsonc` | fastfetch config using `yoi-ascii.txt`, grey | new, see `mockups.md` |
+| `mockups.md`, `mockups/*.png` | mockups of GRUB and fastfetch | GRUB images are real GRUB-in-QEMU renders; fastfetch is a mockup |
 
 The live ISO prints `yoi-ascii.ans` before the installer starts
 (`pipeline/make-iso.sh`).

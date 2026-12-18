@@ -1,0 +1,41 @@
+// yoiCore-linux fastfetch config (grey only).
+// Install: /etc/xdg/fastfetch/config.jsonc (or ~/.config/fastfetch/config.jsonc)
+// plus branding/yoi-ascii.txt -> /usr/share/yoicore/yoi-ascii.txt
+// Keys checked against fastfetch 2.73.0 doc/json_schema.json.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    // plain 42x24 art; "file" pads every row to the same width, color 1 = grey 250 (#bcbcbc)
+    "type": "file",
+    "source": "/usr/share/yoicore/yoi-ascii.txt",
+    "color": { "1": "38;5;250" },
+    "padding": { "top": 2, "right": 3 }
+  },
+  "display": {
+    "brightColor": false,
+    "key": { "width": 10 },
+    "separator": "  ",
+    "color": { "keys": "38;5;250", "title": "38;5;255", "separator": "38;5;240", "output": "38;5;252" }
+  },
+  "modules": [
+    "title",
+    { "type": "separator", "string": "─" },
+    "os",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "locale",
+    "break",
+    // grey-only palette block instead of the 16 ANSI colors
+    { "type": "custom", "format": "\u001b[38;5;234m███\u001b[38;5;238m███\u001b[38;5;242m███\u001b[38;5;246m███\u001b[38;5;250m███\u001b[38;5;254m███\u001b[0m" }
+  ]
+}
