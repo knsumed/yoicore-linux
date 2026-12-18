@@ -97,3 +97,9 @@ media-libs/babl lcms
 media-libs/gegl cairo lcms
 # gnome-clocks alarm sounds pull vorbis-tools, which needs flac
 media-sound/vorbis-tools flac
+
+# --- av set ---
+# obs-studio needs ffmpeg with x264 and opus encoders
+media-video/ffmpeg x264 opus
+# ncmpcpp needs boost built with icu
+dev-libs/boost icu

@@ -1,0 +1,14 @@
+# yoiCore audio and video tools
+media-sound/audacity
+media-video/obs-studio
+media-video/handbrake
+media-video/celluloid
+media-sound/cmus
+media-sound/ncmpcpp
+media-sound/mpd
+media-sound/lame
+media-sound/opus-tools
+media-sound/cava
+media-sound/rhythmbox
+media-video/mediainfo
+media-libs/flac
