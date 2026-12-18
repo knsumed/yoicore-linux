@@ -20,6 +20,7 @@ cosmic-base
 dev-build
 dev-cpp
 dev-db
+dev-debug
 dev-lang
 dev-libs
 dev-perl

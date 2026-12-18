@@ -57,3 +57,7 @@ media-libs/harfbuzz -cairo
 >=app-text/poppler-26.09.0 cairo
 # keepassxc needs minizip (via virtual/minizip) for KDBX attachments
 >=sys-libs/zlib-1.4 minizip
+
+# --- dev set ---
+# gdb's debuginfod client needs libarchive-enabled elfutils plus extra network libraries
+dev-debug/gdb -debuginfod
