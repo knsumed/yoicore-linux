@@ -81,11 +81,14 @@ jobs:
           path: work/ci/logs
           retention-days: 14
           compression-level: 9
+      # A failed step keeps its checkpoint too: after a fix, dispatch step N+1
+      # with the same chain and source=<fix commit>; the failed phase reruns
+      # from its start instead of the whole build.
       - name: Pack the checkpoint
-        if: steps.build.outputs.state == 'continue'
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
         run: sudo tests/ci/bootstrap-step.sh pack "$CKPT"
       - name: Save the checkpoint
-        if: steps.build.outputs.state == 'continue'
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
         uses: actions/cache/save@v4
         with:
           path: /mnt/ckpt
@@ -97,7 +100,7 @@ jobs:
           path: work/stage3
           key: stage3-${{ env.CHAIN }}
       - name: Drop superseded checkpoints (cache is limited to 10 GB)
-        if: steps.build.outputs.state != 'failed'
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
         run: |
           keep="lfs-$CHAIN-step$STEP"
           gh cache list --limit 100 --json key --jq '.[].key' |

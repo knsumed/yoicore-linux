@@ -77,6 +77,9 @@ install_portage() {
 	    -Dsystem-wide=true -Ddoc=false -Dapidoc=false -Drsync-verify=false build
 	ninja -C build install
 	cd /sources && rm -rf meson-src portage-${PORTAGE_VERSION}
+	# Portage's scripts start with "#!/usr/bin/env python" and fall back to
+	# /usr/bin/python (Gentoo's ebuild rewrites them); LFS installs python3 only.
+	ln -sfn python3 /usr/bin/python
 	# portage user and group (uid/gid 250), written like LFS chapter 7 does:
 	# stage0 has no shadow utilities yet.
 	grep -q '^portage:' /etc/group  || echo 'portage:x:250:' >> /etc/group

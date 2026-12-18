@@ -51,7 +51,7 @@ the check exists and was exercised on a stand-in, not on the real target.
 | J0.2 | **PASS** | disk size 1729 MiB → 6850 MiB after writing 5 GiB → 1679 MiB after `rm` + `fstrim -av` (drop 5171 MiB ≥ 4 GB) |
 | J0.3 | **PASS** | `bootstrap/check-host.sh` exits 0 in the build VM (`e2e-bootstrap.sh --only check`) |
 | J0.4 | **PASS** | §3.1 filled |
-| J1.1–J1.4 | **running** | on GitHub Actions runners with KVM (architecture C36): `.github/workflows/bootstrap.yml` chains 5-hour steps through the Actions cache; step 1 started 2026-12-18 20:24 UTC |
+| J1.1–J1.4 | **running** | on GitHub Actions runners with KVM (architecture C36): `.github/workflows/bootstrap.yml` chains 5-hour steps through the Actions cache. Chain 50393301005 (2026-12-18): LFS stage0 complete in 94 min (build started 21:40, `portage` phase reached 23:15 UTC), then `emerge --version` failed: Portage's scripts call `python`, which LFS does not install; fixed with a `/usr/bin/python` → `python3` link in stage0. Failed steps now keep their checkpoint, so a fix resumes at the failed phase |
 | J1.5 | tool ready | `pipeline/gpkg_verify.py`: a Portage-signed GPKG is valid, tampered copies fail (test plan U-PIPE-2, I-6) |
 | J2.3 | **PASS** (rule C32) | `make pkgcheck` at dee88b6 (all sets of §4.2, cli-extra, office and av included; bash 5.3 in PATH for EAPI 9): 0 blocking errors; 1301 NonsolvableDepsInStable and 222 PkgMetadataXmlInvalidPkgRef counted |
 | J3.1, J3.3, J3.4, J3.7 | **PASS** (mocks) | `make test` |
