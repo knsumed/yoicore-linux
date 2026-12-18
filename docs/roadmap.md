@@ -53,7 +53,7 @@ the check exists and was exercised on a stand-in, not on the real target.
 | J0.4 | **PASS** | §3.1 filled |
 | J1.1–J1.4 | **running** | on GitHub Actions runners with KVM (architecture C36): `.github/workflows/bootstrap.yml` chains 5-hour steps through the Actions cache; step 1 started 2026-12-18 20:24 UTC |
 | J1.5 | tool ready | `pipeline/gpkg_verify.py`: a Portage-signed GPKG is valid, tampered copies fail (test plan U-PIPE-2, I-6) |
-| J2.3 | **PASS** (rule C32) | `make pkgcheck` at 1ffd658 (all sets of §4.2): 0 blocking errors; 1054 NonsolvableDepsInStable and 189 PkgMetadataXmlInvalidPkgRef counted |
+| J2.3 | **PASS** (rule C32) | `make pkgcheck` at dee88b6 (all sets of §4.2, cli-extra, office and av included; bash 5.3 in PATH for EAPI 9): 0 blocking errors; 1301 NonsolvableDepsInStable and 222 PkgMetadataXmlInvalidPkgRef counted |
 | J3.1, J3.3, J3.4, J3.7 | **PASS** (mocks) | `make test` |
 | J3.6 | package ready | `yoicore-test/fail-on-v3` dies with `-march=x86-64-v3`, builds with `-march=x86-64` under real Portage; the `yoi` ladder on it needs a stage3 (I-3) |
 | J4, J5 | harness only | self-test with a stand-in ISO (test plan H-1..H-3) |
