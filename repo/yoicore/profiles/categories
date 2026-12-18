@@ -34,6 +34,9 @@ dev-ruby
 dev-tcltk
 dev-util
 dev-vcs
+games-board
+games-misc
+games-puzzle
 gnome-base
 gnome-extra
 gui-apps
@@ -57,6 +60,7 @@ net-im
 net-libs
 net-mail
 net-misc
+net-news
 net-p2p
 net-print
 net-vpn

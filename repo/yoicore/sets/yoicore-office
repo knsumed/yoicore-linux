@@ -1,0 +1,15 @@
+# yoiCore office, reading and small games
+app-office/gnumeric
+app-office/abiword
+app-office/homebank
+app-text/zathura
+app-text/zathura-pdf-poppler
+net-news/newsboat
+app-misc/task
+games-puzzle/gnome-sudoku
+games-board/gnome-mines
+games-puzzle/gnome2048
+games-board/gnome-chess
+games-board/gnuchess
+games-misc/cowsay
+games-misc/fortune-mod
