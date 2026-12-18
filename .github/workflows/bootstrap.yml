@@ -37,7 +37,14 @@ jobs:
       CHAIN: ${{ inputs.chain || github.run_id }}
       STEP: ${{ inputs.step }}
     steps:
+      # Every step builds from the commit the chain started on, so later
+      # changes on main (profile, USE flags) do not reach a running bootstrap.
+      - name: Source commit of the chain
+        id: src
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAIN" --jq .head_sha)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.src.outputs.sha }}
       - name: Prepare the runner (seed host)
         run: sudo tests/ci/bootstrap-step.sh prepare
       - name: Checkpoint directory
