@@ -217,17 +217,23 @@ first:
 yoicore-linux/
 ├── README.md, LICENSE                 GPL-2.0
 ├── docs/                              architecture, roadmap, test plan
-├── bootstrap/                         L0: LFS stage0 scripts
+├── Makefile                           make test | lint | check | selftest
+├── bootstrap/                         L0: LFS stage0 scripts, stage0 → stage3
+│   └── lfs/<version>/                 LFS book steps, kept verbatim
 ├── repo/yoicore/                      L2: main ebuild repository (::yoicore)
 │   ├── metadata/layout.conf
-│   ├── profiles/                      single profile tree + use.desc
+│   ├── profiles/yoicore/amd64/        the single profile (no parent)
+│   ├── sets.conf, sets/               @yoicore-reference, @yoicore-pilot
 │   ├── eclass/
 │   └── <category>/<package>/
-├── config/portage/                    L1: make.conf templates, bashrc, env/
-├── pipeline/                          L1/L4: build, sign, publish, ISO
+├── config/client/etc/portage/         L1: what an installed system ships
+├── config/build/etc/                  L1: build host additions (ccache, signing)
+├── pipeline/                          L1/L4: keys, snapshot, build, measure,
+│                                      cleanup, repro, ISO
+├── tools/                             Gentoo import, closures, repro check
 ├── yoi/                               L3: package manager front-end + tests
-├── installer/                         L5: TUI installer + tests
-└── tests/vm/                          QEMU test harness
+├── installer/                         L5: curses TUI installer + tests
+└── tests/vm/                          QEMU harness (+ selftest/ fake ISO)
 ```
 
 ---
@@ -235,7 +241,7 @@ yoicore-linux/
 ## 4. Bootstrap (L0 → stage3)
 
 ```
- host distro (Debian stable VM)
+ seed host (Debian stable VM, first bootstrap only)
    │  LFS ch. 5   cross toolchain (binutils, gcc, glibc, libstdc++)
    │  LFS ch. 6   cross-compiled temporary tools
    │  LFS ch. 7   chroot, temporary tools (incl. Python, Perl, ...)
@@ -263,6 +269,16 @@ Rules:
   (ADR-5).
 - **The host must meet the LFS host requirements.** The bootstrap script
   checks them first (the `version-check.sh` equivalent).
+- **No foreign package manager in yoiCore's scripts.** The seed host's
+  prerequisites are part of its VM image (`tests/vm/create-build-vm.sh`,
+  cloud-init). Once a stage3 exists, build hosts are yoiCore systems and get
+  their tools with `yoi install` (`tests/vm/e2e-bootstrap.sh`, phase
+  `prereq`). Downloads use wget when present, else curl.
+- **Clean ROOT.** `@system` is emerged with `--root=/var/tmp/stage3` into an
+  empty tree; the LFS-built tools of stage0 are declared in
+  `package.provided`, so Portage does not rebuild them in stage0 itself.
+- **Current Portage requires bash ≥ 5.3.** The host runs Portage tools
+  uninstalled through `pipeline/portage-tool.sh` (`YOI_BASH`).
 
 ---
 
@@ -354,13 +370,24 @@ Rules for imported ebuilds:
 
 ### 6.3 Profile
 
-There is a single profile: `profiles/default/linux/amd64/yoicore`. Its
-structure follows Gentoo's 23.0 profiles (llvm, merged-usr, OpenRC); we copy
-the structure, not the branding. It sets:
+There is a single profile: `profiles/yoicore/amd64`. It is **flat: no
+`parent` file**, no Gentoo profile underneath (yoiCore is built from LFS,
+not derived from Gentoo). It is written from scratch and sets:
 
-- one Python target;
-- `USE` defaults suited to a console system;
-- the compiler environment (§5).
+- EAPI 8, `ARCH=amd64`, `LIBDIR_amd64="lib"` (LFS layout), full
+  `USE_EXPAND` / `USE_EXPAND_VALUES_*` lists so imported ebuilds resolve;
+- one Python target; `USE` defaults suited to a console system;
+- the compiler environment (§5): Clang by default, GCC exceptions in
+  `package.bashrc`;
+- `FETCHCOMMAND` / `RESUMECOMMAND` with **curl** (wget is not packaged);
+- `packages`: the `@system` set (77 named atoms + curl), trimmed as recorded
+  in C21–C22; `package.use`: optional runtime dependencies turned off.
+
+Branding: `eclass/branding.eclass` is yoiCore's own version (never
+overwritten by imports); `os-release` has `ID=yoicore` and **no `ID_LIKE`**.
+
+Sets: `sets.conf` declares `@yoicore-reference` (the MVP reference set,
+roadmap §4) and `@yoicore-pilot` (the 20 pilot packages, roadmap §3).
 
 ### 6.4 Hybrid update policy (described only; not tooled in the MVP)
 
@@ -383,13 +410,20 @@ MVP, every package follows the "base" rules.
                       rsyncd (read-only module "yoicore") ──▶ clients
 ```
 
-On the client, `repos.conf` contains:
+On the client (`config/client/etc/portage/repos.conf/yoicore.conf`):
 
 ```
 sync-type = rsync
 sync-rsync-verify-metamanifest = yes
 sync-openpgp-key-path = /usr/share/openpgp-keys/yoicore.asc
+sync-openpgp-key-refresh = no     # our key is on no keyserver (WKD later)
 ```
+
+`make.conf` is a directory on clients and build hosts
+(`make.conf/00-yoicore.conf`, …), so pipeline and installer add files
+instead of editing one. The snapshot is produced by `pipeline/snapshot.sh`
+(egencache, `metadata/timestamp.chk`, gemato-signed MetaManifest, atomic
+swap); a modified file makes `gemato verify` fail.
 
 Overlays use the same format. Each has its own `repos.conf` entry and may
 be signed with its own key.
@@ -569,24 +603,25 @@ Mitigation:
 
 | Artifact | Built by | Content |
 |---|---|---|
-| `stage3-yoicore-<date>.tar.zst` | `pipeline/stage3` | `@system` + LLVM toolchain + `yoi` + keyring |
+| `stage3-yoicore-<date>.tar.zst` | `bootstrap/stage0-to-stage3.sh` | `@system` + LLVM toolchain + `yoi` + keyring |
 | Kernel | `sys-kernel/vanilla-kernel` (dist-kernel eclass) | upstream kernel, distribution config, built as a binpkg |
 | Initramfs | `dracut` (`dmsquash-live` module for the ISO) | |
-| `yoicore-<date>-x86_64.iso` | `pipeline/iso` | GRUB (BIOS + UEFI) via `grub-mkrescue`/xorriso; squashfs live rootfs; the stage3 tarball; `SHA256SUMS.asc` |
+| `yoicore-<date>-x86_64.iso` | `pipeline/make-iso.sh` | GRUB (BIOS + UEFI) via `grub-mkrescue`/xorriso, volume `YOICORE`, menu on screen and on ttyS0; dracut `dmsquash-live` initramfs; `LiveOS/squashfs.img` (zstd); `yoicore/yoicore-rootfs.tar.zst` (stage3 + kernel + dracut + openssh, from binpkgs only) and its signed `SHA256SUMS` |
 
 **Branding:**
 
-- `sys-apps/yoicore-baselayout` provides `os-release` (`ID=yoicore`,
-  `ID_LIKE=gentoo`), `/etc/issue` and the GRUB theme.
-- The logo and artwork live in `branding/`. Their license is to be decided;
-  see the open questions in §17.
+- `sys-apps/baselayout` is built with yoiCore values from
+  `branding.eclass`: `os-release` (`ID=yoicore`, no `ID_LIKE`), `/etc/issue`.
+- The logo is chosen by the maintainer (in progress). It must be original:
+  no resemblance to an existing trademark. Its license is an open question
+  (§17).
 
 ---
 
 ## 12. Installer (L5)
 
 ```
- boot live ISO ─▶ yoi-installer (TUI, `dialog`) ── or ──  --answers file.toml
+ boot live ISO ─▶ yoi-installer (curses hub) ── or ──  --answers file.toml
         │
   1. keymap / locale / timezone
   2. disk       ── list block devices (lsblk --json), confirm wipe
@@ -604,6 +639,18 @@ Mitigation:
            → yoi setup (CPU flags) → unmount → reboot prompt
 ```
 
+- **Interface:** one hub screen (Python stdlib `curses`, no `dialog`): a
+  grouped menu on the left (network, keyboard, language, timezone, disk,
+  filesystem, bootloader, hostname, root password, user, SSH server,
+  install, abort), an Info panel on the right, a key bar at the bottom.
+  Required entries are marked `*`. Gray theme (256-color grays; black on
+  light gray on the 8-color Linux console); yellow only for warnings. The
+  hub is a state machine that produces draw operations, so it is unit
+  tested without a terminal (`hub.py`); `screen.py` only paints.
+- **Unattended mode for tests:** QEMU passes an answers file through fw_cfg
+  (`opt/yoicore/answers`); the live system runs the installer with
+  `--yes`, prints `YOICORE-INSTALL: OK|FAILED` on ttyS0 and powers off.
+  Answers may add kernel parameters and SSH keys (`sshd` is then enabled).
 - **Structure:** the interactive front-end and the answers file both
   produce the same `InstallPlan` object. An executor applies it. The plan
   can be unit-tested without touching any disk.
@@ -623,8 +670,13 @@ Mitigation:
 
 | VM | Disk | Role |
 |---|---|---|
-| `build` | **60 GB qcow2, thin**, `discard=unmap`; 4 vCPU, 8 GB RAM *(assumed)* | bootstrap, builds, binhost, ISO |
-| `install` | 20 GB qcow2, thin | boots the ISO; automated install over serial console |
+| `build` | **60 GB qcow2, thin**, `discard=unmap`; 4 vCPU, 8 GB RAM *(assumed)* | bootstrap, builds, binhost, ISO. Created by `tests/vm/create-build-vm.sh` (Debian 13 cloud image as seed host), started by `run-build-vm.sh`, driven by `e2e-bootstrap.sh` over SSH |
+| `install` | 20 GB qcow2, thin, one per run, deleted afterwards | `boot-iso.sh`, `e2e-install.sh` ({ext4, btrfs} × {BIOS, UEFI}), `e2e-packages.sh` |
+
+Without KVM the harness falls back to TCG and multiplies its timeouts
+(`VM_TCG_FACTOR`, default 6). `tests/vm/selftest/make-fake-iso.sh` builds a
+stand-in ISO with the same contract as the real one, to test the harness
+itself (`make selftest`).
 
 **Measured for each run:** `df` inside the guest, `qemu-img info` (actual
 disk size) on the host, and peak space from `pipeline/measure`.
@@ -696,8 +748,8 @@ They can be revisited.
 |---|---|---|
 | C1 | Host distro for the bootstrap | Debian stable (meets the LFS host requirements; free) |
 | C2 | Language of `yoi` and the installer | Python, the same runtime as Portage |
-| C3 | TUI toolkit | `dialog` (ncurses), driven from Python |
-| C4 | Profile structure | Modelled on Gentoo 23.0 llvm + merged-usr + OpenRC (LFS is merged-usr too) |
+| C3 | TUI toolkit | Python stdlib `curses` (was `dialog`; changed for the hub layout, no extra dependency) |
+| C4 | Profile structure | Flat profile `yoicore/amd64`, no parent (LFS-based); `LIBDIR_amd64=lib` |
 | C5 | Baseline for published binpkgs | x86-64-v2 |
 | C6 | CPU flag detection | psABI level from `ld.so --help`, plus `cpuid2cpuflags`; no `-march=native` |
 | C7 | GCC kept alongside Clang | For glibc, for bootstrapping and as fallback (T1) |
@@ -714,6 +766,16 @@ They can be revisited.
 | C18 | Release versioning | date-based (`YYYY.MM.DD`) |
 | C19 | Test framework | pytest for Python; bash + QEMU serial console for VM tests |
 | C20 | Code hosting during the prototype | private GitHub repository `knsumed/yoicore-linux` for code. Forgejo (self-hosted) is the target host for ebuild repositories (§6.5). |
+| C21 | `@system` content | LFS chapter 8 packages used only to build others (expect, gperf, intltool, XML-Parser, Python build backends, jinja2) and vim are left out; Portage pulls them at build time when needed |
+| C22 | Optional runtime dependencies | turned off in `package.use` when a console base does not need them (debuginfod, device-mapper in grub, iptables in iproute2, ssl in gnupg, qmanifest, passwdqc, sendmail, netifrc, man in btrfs-progs) |
+| C23 | Package counting for the 50–100 target | named reference packages are counted (virtuals, acct-*, perl-core, app-alternatives, sec-keys excluded); the full closure is reported separately against the 54 GB gate |
+| C24 | Download tool | curl (Portage `FETCHCOMMAND`, bootstrap downloads); wget is not packaged; curl without HTTP/3 and c-ares |
+| C25 | make.conf | a directory (`make.conf/NN-*.conf`) on every system |
+| C26 | Key distribution | `sec-keys/openpgp-keys-yoicore`; clients do not refresh keys from keyservers (`sync-openpgp-key-refresh = no`) |
+| C27 | Kernel version | `vanilla-kernel` LTS branch (6.18 at import), even though it is `~amd64` upstream |
+| C28 | Unattended install channel | QEMU fw_cfg (no second ISO, no 9p) |
+| C29 | Installer colors | gray theme (maintainer request), yellow only for warnings |
+| C30 | Build host prerequisites | seed host: declared in the VM image; yoiCore build hosts: `yoi install`; no foreign package manager called by yoiCore scripts |
 
 ---
 
