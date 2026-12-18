@@ -396,7 +396,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-sci` | 12 | — | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark |
 | `@yoicore-wl` | 16 | — | wl-clipboard, grim, slurp, swappy, mako, wofi, waypipe, gnome-console, ydotool, gammastep, papirus and adwaita icons, adw-gtk3, espeak-ng, speech-dispatcher, orca (no braille) |
 | `@yoicore-fonts-extra` | 20 | — | IBM Plex, Roboto, Ubuntu, Terminus, Inconsolata, Comic Neue, Carlito, Caladea, Symbols Nerd Font, Cascadia Code, Source Sans/Serif, Libertine, Gentium, Unifont, STIX, FreeFont, Font Awesome, Open Sans, URW |
-| all of the above | 351 | 1308 | `@system` stays at 279 |
+| `@yoicore-print` | 17 | — | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
+| all of the above | 368 | 1333 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -422,8 +423,8 @@ frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist, dconf-editor (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1459
-packages (1477 ebuilds), 1308 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1488
+packages (1506 ebuilds), 1333 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
