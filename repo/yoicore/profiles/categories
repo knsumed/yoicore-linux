@@ -22,6 +22,7 @@ dev-cpp
 dev-db
 dev-lang
 dev-libs
+dev-lua
 dev-perl
 dev-python
 dev-qt

@@ -57,3 +57,11 @@ media-libs/harfbuzz -cairo
 >=app-text/poppler-26.09.0 cairo
 # keepassxc needs minizip (via virtual/minizip) for KDBX attachments
 >=sys-libs/zlib-1.4 minizip
+
+# --- neovim ---
+# neovim supports only Lua 5.1/5.2 and LuaJIT, not the system Lua 5.4;
+# its Lua modules are built for LuaJIT alongside 5.4.
+app-editors/neovim lua_single_target_luajit
+dev-lua/luv lua_single_target_luajit -lua_single_target_lua5-4
+dev-lua/lpeg lua_targets_luajit
+dev-lua/mpack lua_targets_luajit

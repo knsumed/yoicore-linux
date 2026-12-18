@@ -1,5 +1,6 @@
 # yoiCore CLI tools
 app-editors/vim
+app-editors/neovim
 app-misc/tmux
 app-shells/zsh
 app-shells/fish
