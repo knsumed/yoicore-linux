@@ -51,9 +51,9 @@ the check exists and was exercised on a stand-in, not on the real target.
 | J0.2 | **PASS** | disk size 1729 MiB → 6850 MiB after writing 5 GiB → 1679 MiB after `rm` + `fstrim -av` (drop 5171 MiB ≥ 4 GB) |
 | J0.3 | **PASS** | `bootstrap/check-host.sh` exits 0 in the build VM (`e2e-bootstrap.sh --only check`) |
 | J0.4 | **PASS** | §3.1 filled |
-| J1.1–J1.4 | not run | no KVM on the development host; under TCG stage0 would take days |
+| J1.1–J1.4 | **running** | on GitHub Actions runners with KVM (architecture C36): `.github/workflows/bootstrap.yml` chains 5-hour steps through the Actions cache; step 1 started 2026-12-18 20:24 UTC |
 | J1.5 | tool ready | `pipeline/gpkg_verify.py`: a Portage-signed GPKG is valid, tampered copies fail (test plan U-PIPE-2, I-6) |
-| J2.3 | **PASS** (rule C32) | `make pkgcheck`: 0 blocking errors; 435 NonsolvableDepsInStable and 64 PkgMetadataXmlInvalidPkgRef counted |
+| J2.3 | **PASS** (rule C32) | `make pkgcheck` at 1ffd658 (all sets of §4.2): 0 blocking errors; 1054 NonsolvableDepsInStable and 189 PkgMetadataXmlInvalidPkgRef counted |
 | J3.1, J3.3, J3.4, J3.7 | **PASS** (mocks) | `make test` |
 | J3.6 | package ready | `yoicore-test/fail-on-v3` dies with `-march=x86-64-v3`, builds with `-march=x86-64` under real Portage; the `yoi` ladder on it needs a stage3 (I-3) |
 | J4, J5 | harness only | self-test with a stand-in ISO (test plan H-1..H-3) |
@@ -364,6 +364,35 @@ Lists: `docs/data/reference-build-list.txt`,
 Not yet measured: the effect of `package.provided` (stage0 tools) on the
 build list.
 
+### 4.2 Package sets beyond the reference set (2026-12-18)
+
+Thematic sets in `repo/yoicore/sets/` (architecture C43). "Resolved" is the
+number of packages in `emerge --pretend --emptytree @set` from an empty
+system, measured with `tools/close_deps.py` (no import needed). Portage stops
+listing at the first build-time cycle that stage0 breaks, so the members of
+that cycle are missing: each count is a slight underestimate.
+
+| Set | Named atoms | Resolved | Content |
+|---|---:|---:|---|
+| `@yoicore-reference` | 21 | 315 | §4 |
+| `@yoicore-desktop` | 2 | 559 | COSMIC 1.12 (`cosmic-base/cosmic-meta`), `firefox-bin` (C37, C39) |
+| `@yoicore-cli` | 23 | 389 | shells, editors (vim, neovim), git, tmux, htop/btop, fastfetch, ripgrep, fd, bat, fzf, jq, nmap… |
+| `@yoicore-apps` | 12 | 499 | thunderbird-bin, keepassxc, transmission, evince, gedit, file-roller, calculator, system monitor, dino, spell checking (en, fr) |
+| `@yoicore-net` | 27 | 458 | NetworkManager, wpa_supplicant, bluez, cups, fwupd, cryptsetup, filesystems, VPN, nftables, chrony… |
+| `@yoicore-dev` | 18 | 296 | cmake, meson, ninja, go, gdb, strace, valgrind, pip, git-lfs, ccache, sqlite… |
+| `@yoicore-fonts` | 11 | 264 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
+| all of the above | 114 | 805 | `@system` stays at 279 |
+
+Dropped while building the sets, with the reason: neovim's first attempt
+(fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
+flatpak (gtk-doc needs docbook-sgml-dtd-3.0), libreoffice-bin (needs
+libxml2 < 2.14), gnome-disk-utility (libcanberra has no gtk3 flag),
+shellcheck (Haskell, no stable keyword), direnv and the Inter font (not in
+Gentoo), uv (heavy Rust build). nodejs was not attempted.
+
+Not measured: build time and disk use of these sets. They are not part of
+the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
+
 
 ---
 
@@ -414,3 +443,4 @@ The following are **never cut**:
 | 2026-12-18 | §4.1: `@yoicore-reference` set created and resolved (142 counted runtime packages, 213 built). |
 | 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |
 | 2026-12-18 | v0.2: J0 passed (§2.1, §3.1); J2.3 counting rule C32 and `make pkgcheck`; `gpkg_verify.py` for J1.5; test package `fail-on-v3` for J3.6. |
+| 2026-12-18 | §2.1: bootstrap running on GitHub Actions (C36); J2.3 rerun on the enlarged repository. §4.2: package sets cli, apps, net, dev, fonts and desktop. |
