@@ -28,7 +28,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: 26.04 ships Rust coreutils, which LFS's host check rejects.
+    runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
       CKPT: /mnt/ckpt
@@ -54,7 +55,7 @@ jobs:
         id: build
         run: |
           sudo tests/ci/bootstrap-step.sh build "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
-          if grep -q '^state=failed' "$GITHUB_OUTPUT"; then exit 1; fi
+          grep -q '^state=\(done\|continue\)' "$GITHUB_OUTPUT" || exit 1
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4

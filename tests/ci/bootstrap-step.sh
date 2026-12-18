@@ -101,13 +101,14 @@ stage3_tarball() { find "${top}/work/stage3" -name 'stage3-yoicore-*.tar.zst' 2>
 
 build() {
 	local minutes=$1 pid rc=0 waited=0
-	mkdir -p "${YOI_LOGS}"
+	mkdir -p "${YOI_LOGS}" "${LFS}/var/tmp"
 	PORTAGE_TMPDIR="${LFS}/var/tmp" "${top}/pipeline/measure.sh" "${YOI_LOGS}/measure.csv" 30 &
 	local mpid=$!
 
 	if [[ ! -f ${LFS}/.yoicore/stamps/stage0 ]]; then
 		"${top}/bootstrap/check-host.sh" > "${YOI_LOGS}/check-host.log" 2>&1 ||
-			{ cat "${YOI_LOGS}/check-host.log" >&2; kill "${mpid}"; echo "state=failed"; return 0; }
+			{ cat "${YOI_LOGS}/check-host.log" >&2; kill "${mpid}" 2>/dev/null || true
+			  echo "state=failed"; return 0; }
 	fi
 	# shellcheck disable=SC2016  # $1 expands in the child shell
 	# Own session, so the whole build (chroot, emerge, make) can be stopped.
