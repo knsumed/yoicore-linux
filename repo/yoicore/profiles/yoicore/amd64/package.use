@@ -133,3 +133,7 @@ net-misc/remmina -appindicator rdp vnc ssh
 media-libs/libsdl2 gles2
 # libmanette (quadrapassel) needs libgudev introspection
 dev-libs/libgudev introspection
+
+# --- devtools set ---
+# graphviz: libgd needs fontconfig for text rendering
+media-libs/gd fontconfig

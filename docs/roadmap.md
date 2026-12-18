@@ -392,7 +392,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-hw` | 18 | — | lm-sensors, powertop, acpi, cpupower, ddcutil, i2c-tools, ethtool, testdisk, ddrescue, f2fs-tools, hwloc, mdadm, lvm2, fio, flashrom, gptfdisk, parted, irqbalance |
 | `@yoicore-inet` | 19 | — | remmina (RDP, VNC, SSH), filezilla, qbittorrent, weechat, irssi, neomutt, msmtp, isync, lynx, w3m, profanity, lftp, iperf3, speedtest-cli, socat, mosh, sshfs, nfs-utils, wol |
 | `@yoicore-games` | 19 | 429 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |
-| all of the above | 285 | 1230 | `@system` stays at 279 |
+| `@yoicore-devtools` | 18 | — | meld, tig, ghex, ctags, cscope, cppcheck, doxygen, graphviz, bear, gperf, re2c, quilt, asciidoc, sphinx, editorconfig, mercurial, lldb 22, hyperfine |
+| all of the above | 303 | 1249 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -413,7 +414,7 @@ lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam
 packages), elixir (needs erlang < 29, the only stable erlang is 29.0), thermald (gtk-doc needs
 docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng, hexchat (not in Gentoo), supertux, wesnoth,
 nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, mgba, scummvm,
-frozen-bubble (no stable keyword), blobwars (non-free data). nodejs was not attempted.
+frozen-bubble, kakoune (no stable keyword), blobwars (non-free data). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
