@@ -24,6 +24,7 @@ dev-build
 dev-cpp
 dev-db
 dev-debug
+dev-embedded
 dev-go
 dev-lang
 dev-libs

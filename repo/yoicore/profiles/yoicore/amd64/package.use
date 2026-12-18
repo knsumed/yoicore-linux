@@ -109,3 +109,7 @@ media-libs/cogl gles2
 media-video/ffmpeg x264 opus
 # ncmpcpp needs boost built with icu
 dev-libs/boost icu
+
+# --- hw set ---
+# fio: skip the GTK2 GUI client (would import gtk+:2 and its themes)
+sys-block/fio -gtk
