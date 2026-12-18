@@ -28,6 +28,17 @@ SEED_TOOLS=(build-essential bison gawk m4 texinfo python3 xz-utils zstd wget cur
 
 log() { printf '[ci] %s\n' "$*" >&2; }
 
+# Runner network hiccups happen: try a command 5 times, 30 s apart.
+retry() {
+	local i
+	for i in 1 2 3 4 5; do
+		"$@" && return 0
+		log "attempt ${i} failed: $*"
+		sleep 30
+	done
+	return 1
+}
+
 prepare() {
 	log "disk before cleanup: $(df -h --output=avail / | tail -1)"
 	# Preinstalled SDKs the bootstrap does not use.
@@ -38,7 +49,7 @@ prepare() {
 	log "disk after cleanup: $(df -h --output=avail / | tail -1)"
 
 	export DEBIAN_FRONTEND=noninteractive
-	apt-get -qq update
+	retry apt-get -qq update
 	apt-get -qq install -y "${SEED_TOOLS[@]}" >/dev/null
 	ln -sf bash /bin/sh   # LFS chapter 2: /bin/sh must be bash
 
@@ -47,8 +58,18 @@ prepare() {
 		fallocate -l 6G /swap-ci && chmod 600 /swap-ci && mkswap -q /swap-ci && swapon /swap-ci
 	fi
 
-	[[ -d ${PORTAGE_SRC}/.git ]] || git clone -q --depth 1 --branch "${PORTAGE_TAG}" \
-		https://github.com/gentoo/portage.git "${PORTAGE_SRC}"
+	# Host-side Portage (fetch-distfiles): the release tarball from Gentoo,
+	# checked against the SHA512 that stage0-to-stage3.sh also uses.
+	if [[ ! -f ${PORTAGE_SRC}/bin/emerge ]]; then
+		local url sha tb=/tmp/portage-src.tar.bz2
+		url=$(sed -n 's/^PORTAGE_URL="\(.*\)"$/\1/p' "${top}/bootstrap/stage0-to-stage3.sh")
+		url=${url//\$\{PORTAGE_VERSION\}/${PORTAGE_TAG#portage-}}
+		sha=$(sed -n 's/^PORTAGE_SHA512=//p' "${top}/bootstrap/stage0-to-stage3.sh")
+		retry curl -fsSL -o "${tb}" "${url}"
+		echo "${sha}  ${tb}" | sha512sum --check --quiet
+		mkdir -p "${PORTAGE_SRC}"
+		tar -xjf "${tb}" -C "${PORTAGE_SRC}" --strip-components=1
+	fi
 	mkdir -p "${LFS}" "${YOI_LOGS}"
 	nproc; free -g; df -h /
 }
