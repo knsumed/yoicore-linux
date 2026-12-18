@@ -400,7 +400,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-studio` | 17 | 504 | foot, dconf-editor, stress-ng, ardour, hydrogen, qjackctl (PipeWire `jack-sdk`), qsynth + fluidsynth, rosegarden, mixxx, easytag, picard, soundconverter, calf, x42-plugins, sonic-visualiser, kid3 |
 | `@yoicore-virt` | 11 | 292 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (no VM stack: see below) |
 | `@yoicore-python` | 37 | 414 | requests, httpx, flask, django, uvicorn, aiohttp, websockets, beautifulsoup4, lxml, pyyaml, openpyxl, rich, click, typer, tqdm, pydantic, sqlalchemy, alembic, psycopg 3, redis, paramiko, pyserial, psutil, watchdog, build, twine, poetry, tox, flake8, pylint, isort, coverage… |
-| all of the above | 433 | 1479 | `@system` stays at 279 |
+| `@yoicore-gtkapps` | 19 | 505 | gnome-text-editor, mousepad, geany + plugins, thunar, nemo, ristretto, gnote, galculator, catfish, solaar, gnome-font-viewer, xfce4-terminal, xfce4-taskmanager, xarchiver, geeqie, gpicview, gnome-screenshot, blueman |
+| all of the above | 452 | 1514 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -411,8 +412,7 @@ Gentoo), uv (heavy Rust build), qemu/libvirt/virt-manager (every qemu release eb
 checked again with `git show`), lxc (needs libcap[static-libs], libcap is in `@system`),
 borgbackup (its msgpack bound conflicts with pip's), inkscape (its pillow[webp,tiff]
 would grow `@system` to 299), gnome-characters and gnome-weather (gjs needs
-spidermonkey, a second LLVM and Rust), loupe and gnome-font-viewer (not in
-Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
+spidermonkey, a second LLVM and Rust), loupe (not in Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
 dust, hyperfine, tealdeer, lazygit, glow, tokei, entr, watchexec (not in Gentoo),
 pdfarranger (pikepdf needs pillow[lcms], and pillow is in `@system`), sl (non-free
 license), aisleriot (not in Gentoo), vlc and easyeffects (KDE frameworks),
@@ -426,15 +426,17 @@ frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 (pillow[webp] would grow `@system` to 298), stellarium (glm has the non-free
 HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems), fastapi and nox (no stable keyword),
-fabric, pre-commit, ruff, hatch (not in Gentoo). nodejs was not attempted.
+fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
+gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
+spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1639
-packages (1657 ebuilds), 1479 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1674
+packages (1692 ebuilds), 1514 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-10 % of Arch's official repositories and 8 % of Gentoo; any Gentoo package can
+11 % of Arch's official repositories and 9 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of
