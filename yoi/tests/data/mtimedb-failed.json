@@ -1,0 +1,15 @@
+{
+	"info": {},
+	"ldpath": {},
+	"resume": {
+		"favorites": ["app-editors/nano"],
+		"mergelist": [
+			["ebuild", "/", "sys-libs/ncurses-6.5_p20250809", "merge"],
+			["ebuild", "/", "app-editors/nano-9.3", "merge"]
+		],
+		"myopts": {"--verbose": true}
+	},
+	"starttime": 0,
+	"updates": {},
+	"version": "3.0.84"
+}

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Import missing dependencies until a set of targets resolves in ::yoicore.
+
+Loop:
+  1. run `emerge --pretend --emptytree TARGETS` with the real Portage
+     (tests/portage/emerge.sh),
+  2. if Portage reports `there are no ebuilds to satisfy "ATOM"`, import that
+     package from Gentoo with tools/import_gentoo.py,
+  3. repeat until the targets resolve, or stop on any other error.
+
+At the end, the resolved merge list is written to --list (one cpv per line)
+so that the package count can be checked against the MVP scope (roadmap J2.2).
+
+Environment: PORTAGE_SRC and YOI_BASH, as for tests/portage/emerge.sh.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+TOP = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOP / "tools"))
+import import_gentoo  # noqa: E402
+
+_MISSING_RE = re.compile(r'there are no ebuilds to satisfy "([^"]+)"')
+_ECLASS_RE = re.compile(r"([\w+.-]+)\.eclass could not be found by inherit\(\)")
+_MERGE_RE = re.compile(r"^\[(?:ebuild|binary)\s+[^\]]*\]\s+(\S+)", re.MULTILINE)
+_CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
+
+
+def atom_to_cp(atom: str) -> str:
+    """Strip operators, version, slot and USE deps from a dependency atom."""
+    a = re.sub(r"^[<>=~!]+", "", atom)
+    a = re.split(r"[:\[]", a, maxsplit=1)[0]
+    a = a.rstrip("*")
+    m = re.match(r"^([\w+.-]+/[\w+-]+?)(?:-\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)?$", a)
+    if not m:
+        raise ValueError(f"cannot parse atom {atom!r}")
+    return m.group(1)
+
+
+def resolve(targets: list[str]) -> subprocess.CompletedProcess:
+    cmd = [str(TOP / "tests/portage/emerge.sh"), "--pretend", "--emptytree",
+           "--color=n", "--nospinner", *targets]
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def merge_list(output: str) -> list[str]:
+    return _MERGE_RE.findall(output)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("targets", nargs="+", help="atoms or sets, e.g. @system")
+    ap.add_argument("--gentoo", required=True, type=Path)
+    ap.add_argument("--repo", type=Path, default=TOP / "repo" / "yoicore")
+    ap.add_argument("--max-iterations", type=int, default=500)
+    ap.add_argument("--allow-testing", action="store_true")
+    ap.add_argument("--list", type=Path, help="write the resolved merge list here")
+    args = ap.parse_args(argv)
+
+    imported: list[str] = []
+    os.environ["WORKDIR"] = tempfile.mkdtemp(prefix="yoi-close-")
+    try:
+        return _loop(args, imported)
+    finally:
+        shutil.rmtree(os.environ["WORKDIR"], ignore_errors=True)
+
+
+def _loop(args, imported: list[str]) -> int:
+    for _ in range(args.max_iterations):
+        proc = resolve(args.targets)
+        out = proc.stdout + proc.stderr
+        missing = _MISSING_RE.findall(out)
+        if proc.returncode == 0:
+            cpvs = merge_list(out)
+            print(f"resolved: {len(cpvs)} packages; imported this run: {len(imported)}")
+            if args.list:
+                args.list.write_text("".join(c + "\n" for c in cpvs))
+            return 0
+        eclasses = sorted(set(_ECLASS_RE.findall(out)))
+        if eclasses and not missing:
+            copied = import_gentoo.import_eclasses(eclasses, args.gentoo, args.repo)
+            if not copied:
+                sys.stderr.write(out[-4000:])
+                print(f"\nstopped: eclass(es) {eclasses} not importable", file=sys.stderr)
+                return 1
+            print(f"imported eclasses {' '.join(copied)}", flush=True)
+            continue
+        if not missing:
+            sys.stderr.write(out[-4000:])
+            print(f"\nstopped: unresolved for another reason; imported this run: {len(imported)}",
+                  file=sys.stderr)
+            return 1
+        cp = atom_to_cp(missing[0])
+        if (args.repo / cp).is_dir():
+            sys.stderr.write(out[-4000:])
+            print(f"\nstopped: {cp} exists in ::yoicore but does not satisfy {missing[0]!r}",
+                  file=sys.stderr)
+            return 1
+        try:
+            r = import_gentoo.import_package(cp, args.gentoo, args.repo,
+                                             allow_testing=args.allow_testing)
+        except SystemExit as exc:
+            print(f"stopped: cannot import {cp}: {exc}", file=sys.stderr)
+            return 1
+        imported.append(f"{cp}-{r['version']}")
+        print(f"imported {cp}-{r['version']}  (needed by {missing[0]})", flush=True)
+    print("stopped: too many iterations", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Import one package (single version) from a Gentoo repository checkout
+into ::yoicore, together with the eclasses it needs.
+
+yoiCore keeps one version per package (architecture §6.1).  The importer:
+
+  1. picks the highest version keyworded stable on amd64 (or --version),
+  2. copies the ebuild, files/, metadata.xml and the Manifest,
+  3. rewrites KEYWORDS to "amd64",
+  4. copies every eclass reachable through `inherit` (recursively),
+  5. appends a provenance line to repo/yoicore/IMPORTS.
+
+Copyright headers are left untouched (GPL-2 requires it).  After import the
+package is maintained independently; nothing is sent upstream.
+
+The Gentoo checkout may be sparse: missing package directories are added
+with `git sparse-checkout add`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+# --------------------------------------------------------------------------
+# PMS version comparison (PMS §3.3), sufficient for choosing among ebuilds
+# --------------------------------------------------------------------------
+
+_VER_RE = re.compile(
+    r"^(?P<num>\d+(?:\.\d+)*)(?P<letter>[a-z])?"
+    r"(?P<suffixes>(?:_(?:alpha|beta|pre|rc|p)\d*)*)"
+    r"(?:-r(?P<rev>\d+))?$"
+)
+_SUFFIX_ORDER = {"alpha": 0, "beta": 1, "pre": 2, "rc": 3, "p": 4}
+
+
+def parse_version(ver: str):
+    """Split a PMS version into (numbers, letter, suffixes, revision)."""
+    m = _VER_RE.match(ver)
+    if not m:
+        raise ValueError(f"not a PMS version: {ver!r}")
+    nums = m.group("num").split(".")
+    suffixes = [(_SUFFIX_ORDER[n], int(v or 0))
+                for n, v in re.findall(r"_(alpha|beta|pre|rc|p)(\d*)", m.group("suffixes"))]
+    return nums, m.group("letter") or "", suffixes, int(m.group("rev") or 0)
+
+
+def _sign(x, y) -> int:
+    return (x > y) - (x < y)
+
+
+def vercmp(a: str, b: str) -> int:
+    """Compare two PMS versions (PMS 3.3). Returns -1, 0 or 1."""
+    na, la, sa, ra = parse_version(a)
+    nb, lb, sb, rb = parse_version(b)
+    if (c := _sign(int(na[0]), int(nb[0]))):
+        return c
+    for x, y in zip(na[1:], nb[1:]):
+        if x.startswith("0") or y.startswith("0"):
+            c = _sign(x.rstrip("0"), y.rstrip("0"))
+        else:
+            c = _sign(int(x), int(y))
+        if c:
+            return c
+    if (c := _sign(len(na), len(nb))):
+        return c
+    if (c := _sign(la, lb)):
+        return c
+    for x, y in zip(sa, sb):
+        if (c := _sign(x, y)):
+            return c
+    if len(sa) != len(sb):
+        longer, sign = (sa, 1) if len(sa) > len(sb) else (sb, -1)
+        nxt = longer[min(len(sa), len(sb))]
+        return sign if nxt[0] == _SUFFIX_ORDER["p"] else -sign
+    return _sign(ra, rb)
+
+
+def _cmp_key(ver: str):
+    import functools
+    return functools.cmp_to_key(vercmp)(ver)
+
+
+# --------------------------------------------------------------------------
+# Ebuild helpers
+# --------------------------------------------------------------------------
+
+_KEYWORDS_RE = re.compile(r'^(?P<indent>[ \t]*)KEYWORDS="(?P<kw>[^"]*)"', re.MULTILINE)
+# `inherit` at the start of a line or after a shell separator, including
+# conditional forms such as `7|8) inherit foo ;;` or `[[ ... ]] && inherit foo`.
+_INHERIT_RE = re.compile(
+    r"(?:^|[;)]|&&|\|\||\bthen\b|\belse\b|\bdo\b)[ \t]*inherit[ \t]+([^\n#;]+)",
+    re.MULTILINE)
+
+
+def ebuild_version(pkg: str, ebuild: Path) -> str:
+    stem = ebuild.name[: -len(".ebuild")]
+    prefix = pkg + "-"
+    if not stem.startswith(prefix):
+        raise ValueError(f"{ebuild.name} does not belong to {pkg}")
+    return stem[len(prefix):]
+
+
+def keywords(text: str) -> list[str]:
+    m = _KEYWORDS_RE.search(text)
+    return m.group("kw").split() if m else []
+
+
+def inherited(text: str) -> list[str]:
+    out: list[str] = []
+    code = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+    for m in _INHERIT_RE.finditer(code):
+        for tok in m.group(1).split():
+            if tok.startswith("$") or tok in ("\\", "&&", "||") or not re.match(r"^[\w.+-]+$", tok):
+                continue
+            out.append(tok)
+    return out
+
+
+def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
+                   allow_testing: bool = False) -> tuple[str, Path]:
+    pkg = pkgdir.name
+    candidates: list[tuple[str, Path, list[str]]] = []
+    for eb in sorted(pkgdir.glob("*.ebuild")):
+        ver = ebuild_version(pkg, eb)
+        if ver.startswith("9999"):
+            continue
+        text = eb.read_text()
+        kw = keywords(text) or eclass_keywords(inherited(text), pkgdir.parent.parent / "eclass")
+        candidates.append((ver, eb, kw))
+    if wanted:
+        for ver, eb, _ in candidates:
+            if ver == wanted:
+                return ver, eb
+        raise SystemExit(f"error: version {wanted} not found in {pkgdir}")
+    stable = [(v, e) for v, e, kw in candidates if arch in kw]
+    pool = stable
+    if not pool and allow_testing:
+        pool = [(v, e) for v, e, kw in candidates if f"~{arch}" in kw]
+    if not pool:
+        raise SystemExit(
+            f"error: no {'stable ' if not allow_testing else ''}{arch} version in {pkgdir}"
+            " (use --version or --allow-testing)")
+    pool.sort(key=lambda ve: _cmp_key(ve[0]))
+    return pool[-1]
+
+
+_ECLASS_KW_RE = re.compile(r'^:\s*"\$\{KEYWORDS:=(?P<kw>[^}"]*)\}"', re.MULTILINE)
+
+
+def eclass_keywords(names: list[str], eclass_dir: Path) -> list[str]:
+    """Default KEYWORDS set by an eclass (acct-user, acct-group do this)."""
+    for name in names:
+        path = eclass_dir / f"{name}.eclass"
+        if path.exists():
+            m = _ECLASS_KW_RE.search(path.read_text())
+            if m:
+                return m.group("kw").split()
+    return []
+
+
+def rewrite_keywords(text: str, arch: str = "amd64") -> str:
+    if _KEYWORDS_RE.search(text):
+        return _KEYWORDS_RE.sub(lambda m: f'{m.group("indent")}KEYWORDS="{arch}"', text, count=1)
+    return text
+
+
+LOCAL_MARKER = "yoiCore-linux contributors"
+
+
+def is_local(path: Path) -> bool:
+    """True for files written by yoiCore (never overwritten by an import)."""
+    if not path.exists():
+        return False
+    with path.open() as fh:
+        head = "".join(fh.readline() for _ in range(3))
+    return LOCAL_MARKER in head
+
+
+def eclass_closure(names: list[str], eclass_dir: Path) -> list[str]:
+    seen: list[str] = []
+    stack = list(names)
+    while stack:
+        name = stack.pop()
+        if name in seen:
+            continue
+        path = eclass_dir / f"{name}.eclass"
+        if not path.exists():
+            raise SystemExit(f"error: eclass {name} not found in {eclass_dir}")
+        seen.append(name)
+        stack.extend(inherited(path.read_text()))
+    return sorted(seen)
+
+
+# --------------------------------------------------------------------------
+# Import
+# --------------------------------------------------------------------------
+
+def git(gentoo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(gentoo), *args], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def ensure_present(gentoo: Path, relpath: str) -> None:
+    if (gentoo / relpath).exists():
+        return
+    if (gentoo / ".git").exists():
+        subprocess.run(["git", "-C", str(gentoo), "sparse-checkout", "add", relpath],
+                       check=True, capture_output=True)
+    if not (gentoo / relpath).exists():
+        raise SystemExit(f"error: {relpath} not found in {gentoo}")
+
+
+def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = None,
+                   allow_testing: bool = False, dry_run: bool = False) -> dict:
+    if atom.count("/") != 1:
+        raise SystemExit(f"error: expected category/package, got {atom!r}")
+    ensure_present(gentoo, atom)
+    ensure_present(gentoo, "eclass")
+    src = gentoo / atom
+    ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing)
+    text = ebuild.read_text()
+    eclasses = eclass_closure(inherited(text), gentoo / "eclass")
+    try:
+        commit = git(gentoo, "rev-parse", "HEAD")
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        commit = "unknown"
+    result = {"atom": atom, "version": ver, "eclasses": eclasses, "commit": commit}
+    if dry_run:
+        return result
+
+    dst = repo / atom
+    if dst.exists():
+        if any(is_local(e) for e in dst.glob("*.ebuild")):
+            raise SystemExit(f"error: {atom} is a yoiCore-maintained fork; refusing to overwrite")
+        shutil.rmtree(dst)  # one version per package: replace wholesale
+    dst.mkdir(parents=True)
+    (dst / ebuild.name).write_text(rewrite_keywords(text))
+    for extra in ("metadata.xml", "Manifest"):
+        if (src / extra).exists():
+            shutil.copy2(src / extra, dst / extra)
+    if (src / "files").is_dir():
+        shutil.copytree(src / "files", dst / "files")
+    (repo / "eclass").mkdir(exist_ok=True)
+    kept_local = []
+    for name in eclasses:
+        target = repo / "eclass" / f"{name}.eclass"
+        if is_local(target):
+            kept_local.append(name)  # yoiCore's own version wins
+            continue
+        shutil.copy2(gentoo / "eclass" / f"{name}.eclass", target)
+    result["kept_local"] = kept_local
+
+    category = atom.split("/")[0]
+    cats = repo / "profiles" / "categories"
+    existing = cats.read_text().split() if cats.exists() else []
+    if category not in existing:
+        cats.write_text("\n".join(sorted(existing + [category])) + "\n")
+
+    today = _dt.date.today().isoformat()
+    line = f"{atom}-{ver}\tgentoo@{commit}\t{today}\n"
+    imports = repo / "IMPORTS"
+    kept = [l for l in (imports.read_text().splitlines(keepends=True) if imports.exists() else [])
+            if not l.startswith(f"{atom}-") or l.startswith("#")]
+    imports.write_text("".join(kept) + line)
+    return result
+
+
+def import_eclasses(names: list[str], gentoo: Path, repo: Path) -> list[str]:
+    """Copy eclasses (and everything they inherit) needed by yoiCore's own ebuilds."""
+    ensure_present(gentoo, "eclass")
+    closure = eclass_closure(names, gentoo / "eclass")
+    (repo / "eclass").mkdir(exist_ok=True)
+    copied = []
+    for name in closure:
+        target = repo / "eclass" / f"{name}.eclass"
+        if is_local(target):
+            continue
+        shutil.copy2(gentoo / "eclass" / f"{name}.eclass", target)
+        copied.append(name)
+    return copied
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("atoms", nargs="*", metavar="CATEGORY/PACKAGE")
+    ap.add_argument("--eclass", action="append", default=[], metavar="NAME",
+                    help="import this eclass and its inherits (repeatable)")
+    ap.add_argument("--gentoo", required=True, type=Path,
+                    help="path to a (possibly sparse) Gentoo repository checkout")
+    ap.add_argument("--repo", type=Path,
+                    default=Path(__file__).resolve().parent.parent / "repo" / "yoicore")
+    ap.add_argument("--version", help="import this exact version (single atom only)")
+    ap.add_argument("--allow-testing", action="store_true",
+                    help="fall back to ~amd64 when no stable version exists")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+    if args.version and len(args.atoms) != 1:
+        ap.error("--version needs exactly one atom")
+    if not args.atoms and not args.eclass:
+        ap.error("nothing to import")
+    if args.eclass:
+        copied = import_eclasses(args.eclass, args.gentoo, args.repo)
+        print(f"imported eclasses: {' '.join(copied) or '-'}")
+    for atom in args.atoms:
+        r = import_package(atom, args.gentoo, args.repo, args.version,
+                           args.allow_testing, args.dry_run)
+        print(f"{'would import' if args.dry_run else 'imported'} {r['atom']}-{r['version']}"
+              f" (eclasses: {' '.join(r['eclasses']) or '-'}) from gentoo@{r['commit'][:12]}")
+        if r.get("kept_local"):
+            print(f"  kept yoiCore eclasses: {' '.join(r['kept_local'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

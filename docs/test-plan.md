@@ -1,0 +1,129 @@
+# yoiCore-linux — Test Plan
+
+| | |
+|---|---|
+| Status | **Draft v0.1** |
+| Companion documents | [`architecture.md`](architecture.md) §14, [`roadmap.md`](roadmap.md) |
+
+## 1. Test levels
+
+| Level | Where it runs | Needs root / KVM | Tools | Run by |
+|---|---|---|---|---|
+| L1 Unit | any Linux host, CI | no | pytest | `make test` |
+| L2 Static | any Linux host, CI | no | shellcheck, `bash -n`, pkgcheck (when available) | `make lint` |
+| L3 Chroot integration | `build` VM | root | pytest + real Portage in a stage3 chroot | `tests/integration/run.sh` |
+| L4 VM end-to-end | host with QEMU (+KVM recommended) | KVM | bash + QEMU serial console | `tests/vm/e2e-*.sh` |
+
+**Status flags.** Every test below carries one:
+
+- **[auto]**: automated and run in this repository today;
+- **[script]**: script exists but has only been checked statically
+  (syntax/lint), not run end-to-end;
+- **[planned]**: not written yet.
+
+---
+
+## 2. L1 — Unit tests
+
+### 2.1 `yoi`
+
+| ID | What | Status |
+|---|---|---|
+| U-YOI-1 | Each verb maps to the exact `emerge`/`emaint` argv (install, remove, update, search fallback, setup) | [auto] |
+| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` disables binpkgs, `--dry-run` prints without running | [auto] |
+| U-YOI-3 | `remove` refuses `@system` members with exit 2 and never calls the runner | [auto] |
+| U-YOI-4 | `update` runs sync → world → preserved-rebuild → depclean in order; `--no-sync` skips sync; stops at first failure | [auto] |
+| U-YOI-5 | Exit codes match architecture §10.2 | [auto] |
+| U-YOI-6 | CPU detection: psABI level parsed from recorded `ld.so --help` samples (glibc 2.33+ format), `v1` fallback when unparseable | [auto] |
+| U-YOI-7 | Fallback ladder: failed atom parsed from recorded `emerge` output; `package.env` entry written; ladder stops at step 3 with exit 4; unparseable output → exit 3 without retry | [auto] |
+| U-YOI-8 | **No resolver**: no module imports `_emerge.depgraph`, `_emerge.resolver`, `_emerge.create_depgraph_params` | [auto] |
+| U-YOI-9 | `--help` works for the main command and every subcommand | [auto] |
+| U-YOI-10 | `search` formats results from a fake repository index | [auto] |
+
+### 2.2 Installer
+
+| ID | What | Status |
+|---|---|---|
+| U-INS-1 | Answers file (TOML) → `InstallPlan`; missing or invalid fields rejected with a clear message | [auto] |
+| U-INS-2 | Partition layout: GPT with `bios_grub` + ESP + root; partition naming for `sdX`, `vdX`, `nvmeXnY` | [auto] |
+| U-INS-3 | Filesystem choice: only `ext4` and `btrfs` accepted | [auto] |
+| U-INS-4 | Bootloader: UEFI vs BIOS commands chosen from firmware mode | [auto] |
+| U-INS-5 | User creation: wheel group, sudoers drop-in content, root locked by default | [auto] |
+| U-INS-6 | Executor in dry-run produces the full ordered command list without touching disks | [auto] |
+| U-INS-7 | No command is produced before the plan is confirmed | [auto] |
+
+---
+
+## 3. L2 — Static checks
+
+| ID | What | Status |
+|---|---|---|
+| S-1 | `shellcheck` on every `*.sh` under `bootstrap/`, `pipeline/`, `tests/vm/` | [auto] |
+| S-2 | `bash -n` on every ebuild and eclass in `repo/yoicore` | [auto] |
+| S-3 | Repository layout: `metadata/layout.conf`, `profiles/repo_name`, `profiles/profiles.desc` present and consistent | [auto] |
+| S-4 | `pkgcheck scan repo/yoicore` reports 0 errors | [planned] (needs pkgcheck on a Gentoo-like host, J2) |
+
+---
+
+## 4. L3 — Chroot integration (build VM)
+
+| ID | What | Status |
+|---|---|---|
+| I-1 | In a stage3 chroot: `yoi search nano`, `yoi install --yes app-editors/nano`, `yoi remove --yes app-editors/nano` | [planned] (J3) |
+| I-2 | `yoi update --pretend` exits 0 on a freshly synced tree | [planned] (J3) |
+| I-3 | Fallback ladder on the test package `yoicore-test/fail-on-v3` | [planned] (J3) |
+| I-4 | `emaint sync` fails when one file of the rsync snapshot is altered | [planned] (J2) |
+| I-5 | `emerge --getbinpkg` rejects a binpkg whose signature is corrupted | [planned] (J2) |
+
+---
+
+## 5. L4 — VM end-to-end (mandatory tests)
+
+### E2E-1: LFS bootstrap in a 60 GB QEMU VM
+
+| | |
+|---|---|
+| Script | `tests/vm/e2e-bootstrap.sh` [script] |
+| Setup | `tests/vm/create-build-vm.sh`: 60 GB qcow2, thin, `discard=unmap`, 4 vCPU, 8 GB RAM |
+| Steps | 1. `bootstrap/check-host.sh` 2. `bootstrap/build-stage0.sh` 3. `bootstrap/stage0-to-stage3.sh` 4. `pipeline/measure` running throughout |
+| Pass | stage3 tarball exists; exit 0; peak guest usage ≤ 54 GB; qcow2 "disk size" ≤ 60 GB |
+| Output | `measure/<run>.csv`, `bootstrap/logs/`, footprint summary pasted into roadmap §3 |
+| Duration | 10–20 h *(est., 4 vCPU)*; resumable per LFS step (stamp files) |
+
+### E2E-2: Automated installation
+
+| | |
+|---|---|
+| Script | `tests/vm/e2e-install.sh` [script] |
+| Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
+| Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
+| Steps | boot ISO → `yoi-installer --answers /answers.toml --yes` (answers file injected via a second small ISO or 9p) → poweroff → boot from disk |
+| Pass | serial console shows `login:` within 180 s; `sudo -l -U tester` lists `(ALL) ALL`; `passwd -S root` shows `L` |
+
+### E2E-3: Reference set via `yoi`
+
+| | |
+|---|---|
+| Script | `tests/vm/e2e-packages.sh` [script] |
+| Setup | installed system from E2E-2, binhost reachable |
+| Steps | for each atom in `@yoicore-reference` not already installed: `yoi install --yes`, check `qlist -I`, `yoi remove --yes` (unless in `@system`); then the 20 pilot packages again with `--source` |
+| Pass | 100 % of atoms install; 0 signature errors; logs kept for failures |
+
+---
+
+## 6. What remains untested (as of v0.1)
+
+- Nothing at L3 or L4 has been **run**. These need the `build` VM (KVM,
+  60 GB) which does not exist yet.
+- The bootstrap scripts are checked only for syntax and lint.
+- The ebuilds in `repo/yoicore` are checked only with `bash -n`, not with
+  Portage or pkgcheck.
+- `yoi` and the installer are tested against mocks and recorded outputs,
+  not against a real Portage.
+
+## 7. How to run
+
+```sh
+make test      # L1: pytest for yoi and installer
+make lint      # L2: shellcheck, bash -n on ebuilds, repository layout
+```

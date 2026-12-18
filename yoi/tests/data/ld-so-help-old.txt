@@ -1,0 +1,2 @@
+Usage: ld.so [OPTION]... EXECUTABLE-FILE [ARGS-FOR-PROGRAM...]
+(glibc older than 2.33 does not list psABI levels)
