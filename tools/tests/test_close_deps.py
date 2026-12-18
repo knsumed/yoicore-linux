@@ -62,3 +62,12 @@ dev-python/msgpack:0
 
 def test_slot_conflict_blocks_resolution():
     assert cd.needs_use_changes(SLOT_CONFLICT + XZ_CYCLE)
+
+
+def test_resolved_packages_prefers_the_graph(tmp_path):
+    out = "[ebuild  N     ] app-arch/xz-utils-5.8.1-r1::yoicore  USE=\"nls\"\n"
+    assert cd.resolved_packages(out, tmp_path / "none") == ["app-arch/xz-utils-5.8.1-r1::yoicore"]
+    graph = tmp_path / "depgraph.list"
+    graph.write_text("app-arch/lzip-1.25::yoicore\napp-arch/xz-utils-5.8.1-r1::yoicore\n")
+    assert cd.resolved_packages(out, graph) == ["app-arch/lzip-1.25::yoicore",
+                                               "app-arch/xz-utils-5.8.1-r1::yoicore"]

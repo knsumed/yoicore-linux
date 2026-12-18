@@ -60,9 +60,26 @@ def atom_slot(atom: str) -> str | None:
 
 
 def resolve(targets: list[str]) -> subprocess.CompletedProcess:
+    """emerge --pretend --emptytree; the whole resolved graph is also written
+    to depgraph_path() (pipeline/portage-tool.sh, YOI_DEPGRAPH_LIST)."""
     cmd = [str(TOP / "tests/portage/emerge.sh"), "--pretend", "--emptytree",
            "--color=n", "--nospinner", *targets]
-    return subprocess.run(cmd, capture_output=True, text=True)
+    path = depgraph_path()
+    path.unlink(missing_ok=True)
+    env = dict(os.environ, YOI_DEPGRAPH_LIST=str(path))
+    return subprocess.run(cmd, capture_output=True, text=True, env=env)
+
+
+def depgraph_path() -> Path:
+    return Path(os.environ.get("WORKDIR", tempfile.gettempdir())) / "depgraph.list"
+
+
+def resolved_packages(output: str, graph: Path) -> list[str]:
+    """Every package to merge.  Portage prints its merge list only up to a
+    dependency cycle; the graph file has them all, when it was written."""
+    if graph.is_file():
+        return [l for l in graph.read_text().splitlines() if l]
+    return merge_list(output)
 
 
 def cycle_members(output: str) -> set[str]:
@@ -144,7 +161,7 @@ def _loop(args, imported: list[str]) -> int:
                     and not needs_use_changes(out)
                     and cycle_breakable(out, stage0_provided()))
         if proc.returncode == 0 or circular:
-            cpvs = merge_list(out)
+            cpvs = resolved_packages(out, depgraph_path())
             note = " (build-time cycle broken by stage0)" if circular else ""
             print(f"resolved: {len(cpvs)} packages{note}; imported this run: {len(imported)}")
             if args.list:
