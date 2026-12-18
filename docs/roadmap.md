@@ -312,19 +312,23 @@ avoid optional dependencies. The cuts in §5 come next.
 ### 4.1 Measured closure of `@system` (2026-12-18)
 
 Measured with the real Portage (3.0.84 git) on ::yoicore, without a build:
-`tests/portage/emerge.sh --pretend --emptytree @system`, then
-`tools/runtime_closure.py`. "Counted" excludes `virtual/*`, `acct-*`,
+`tools/close_deps.py --list` (the whole resolved graph of
+`emerge --pretend --emptytree @system`), then `tools/runtime_closure.py --graph`.
+Re-measured the same day: the first figures came from the merge list emerge
+prints, which stops at the first build-time cycle (xz-utils <-> elt-patches,
+broken by stage0), so bash, ncurses, readline, baselayout and about 90 other
+packages were missing from them. "Counted" excludes `virtual/*`, `acct-*`,
 `perl-core/*`, `app-alternatives/*` and `sec-keys/*` (no code of their own).
 Lists: `docs/data/system-build-list.txt`, `docs/data/system-runtime-closure.txt`.
 
 | Measure | Before trimming | After trimming |
 |---|---|---|
 | `@system` atoms (named) | 88 | 77 |
-| Build list, all packages (`-pe @system`) | 290 | 230 |
-| Build list, counted | — | 171 |
-| Runtime closure, all packages | 225 | 145 |
-| Runtime closure, counted | 169 | **103** |
-| Source downloads | 867 MB | 807 MB |
+| Build list, all packages (`-pe @system`) | 290 (cut at a cycle) | 318 |
+| Build list, counted | — | 246 |
+| Runtime closure, all packages | 225 (cut at a cycle) | 201 |
+| Runtime closure, counted | 169 (cut at a cycle) | **147** |
+| Source downloads (cut list: lower bound) | 867 MB | 807 MB |
 
 Trimming (both are profile changes, recorded in architecture §16, C21–C22):
 
@@ -339,11 +343,15 @@ Trimming (both are profile changes, recorded in architecture §16, C21–C22):
 
 Consequence for the reference set: with the extras of the table above
 (LLVM ×4, kernel, dracut, ISO tools, openssh, cmake, btrfs-progs, …) the
-runtime closure is expected around **120 counted packages**, and the build
-list around **190**. That is above the former "dependencies included"
-reading of the 50–100 bound, hence the revised counting rule. The disk
-estimate of architecture §13 already assumed about 200 builds; it stands
-until the pilot batch measures real sizes (J1.5).
+runtime closure is **187 counted packages** and the build list **361**
+(re-measured on the whole graph; the first estimate, 120 and 190, came from
+the cut list). That is above the former "dependencies included" reading of
+the 50–100 bound, hence the revised counting rule. The disk estimate of
+architecture §13.2 assumed about 200 builds; the items that grow with the
+number of builds are source archives (3 GB) and binpkgs (2 GB): even doubled,
+the total stays near 48 GB, under the 54 GB gate *(est.)*, until the pilot
+batch measures real sizes (J1.5). The "Source downloads" rows of both tables were
+read from the cut list: they are lower bounds.
 
 **Reference set `@yoicore-reference` (measured the same day).** The set file
 is `repo/yoicore/sets/yoicore-reference` (`@system` + 20 named atoms).
@@ -351,9 +359,9 @@ is `repo/yoicore/sets/yoicore-reference` (`@system` + 20 named atoms).
 | Measure | `@system` | `@yoicore-reference` |
 |---|---|---|
 | Named atoms | 77 | 97 |
-| Build list, all / counted | 230 / 171 | 277 / 213 |
-| Runtime closure, all / counted | 145 / 103 | 189 / **142** |
-| Source downloads | 807 MB | 1 041 MB |
+| Build list, all / counted | 318 / 246 | 361 / 284 |
+| Runtime closure, all / counted | 201 / 147 | 247 / **187** |
+| Source downloads (cut list: lower bound) | 807 MB | 1 041 MB |
 
 Choices made while closing it: `sys-kernel/vanilla-kernel` 6.18.68 (LTS
 branch; Gentoo keeps every vanilla-kernel in `~amd64`, so this is the one
@@ -368,45 +376,49 @@ build list.
 
 Thematic sets in `repo/yoicore/sets/` (architecture C43). "Resolved" is the
 number of packages in `emerge --pretend --emptytree @set` from an empty
-system, measured with `tools/close_deps.py` (no import needed). Portage stops
-listing at the first build-time cycle that stage0 breaks, so the members of
-that cycle are missing: each count is a slight underestimate.
+system (`@system` included, 321 packages), measured with `tools/close_deps.py`
+on the whole resolved graph (no import needed). Counts made before 2026-12-18
+23:30 UTC read the merge list emerge prints, which stops at the first
+build-time cycle broken by stage0, and some sets could not be counted alone
+(pam <-> elogind cycle, C44): all rows were re-measured then.
 
 | Set | Named atoms | Resolved | Content |
 |---|---:|---:|---|
-| `@yoicore-reference` | 21 | 315 | §4 |
-| `@yoicore-desktop` | 2 | 559 | COSMIC 1.12 (`cosmic-base/cosmic-meta`), `firefox-bin` (C37, C39) |
-| `@yoicore-cli` | 23 | 389 | shells, editors (vim, neovim), git, tmux, htop/btop, fastfetch, ripgrep, fd, bat, fzf, jq, nmap… |
-| `@yoicore-apps` | 12 | 499 | thunderbird-bin, keepassxc, transmission, evince, gedit, file-roller, calculator, system monitor, dino, spell checking (en, fr) |
-| `@yoicore-net` | 27 | 458 | NetworkManager, wpa_supplicant, bluez, cups, fwupd, cryptsetup, filesystems, VPN, nftables, chrony… |
-| `@yoicore-dev` | 18 | 296 | cmake, meson, ninja, go, gdb, strace, valgrind, pip, git-lfs, ccache, sqlite… |
-| `@yoicore-fonts` | 11 | 264 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
-| `@yoicore-admin` | 14 | — | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
-| `@yoicore-media` | 8 | — | mpv, imv, yt-dlp, pavucontrol, ffmpegthumbnailer, imagemagick, playerctl, sox |
-| `@yoicore-gfx` | 12 | — | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils |
-| `@yoicore-cli-extra` | 21 | 317 | starship, atuin, eza, lsd, procs, bottom, git-delta, helix, ranger, nnn, mc, taskwarrior, aria2, httpie, age, pass, parallel, pv, ag, pigz, whois |
-| `@yoicore-office` | 14 | — | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune |
-| `@yoicore-av` | 13 | — | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
-| `@yoicore-sec` | 15 | — | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
-| `@yoicore-lang` | 18 | 367 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R (headless) |
-| `@yoicore-hw` | 18 | — | lm-sensors, powertop, acpi, cpupower, ddcutil, i2c-tools, ethtool, testdisk, ddrescue, f2fs-tools, hwloc, mdadm, lvm2, fio, flashrom, gptfdisk, parted, irqbalance |
-| `@yoicore-inet` | 19 | — | remmina (RDP, VNC, SSH), filezilla, qbittorrent, weechat, irssi, neomutt, msmtp, isync, lynx, w3m, profanity, lftp, iperf3, speedtest-cli, socat, mosh, sshfs, nfs-utils, wol |
-| `@yoicore-games` | 19 | 429 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |
-| `@yoicore-devtools` | 18 | — | meld, tig, ghex, ctags, cscope, cppcheck, doxygen, graphviz, bear, gperf, re2c, quilt, asciidoc, sphinx, editorconfig, mercurial, lldb 22, hyperfine |
-| `@yoicore-sci` | 12 | — | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark |
-| `@yoicore-wl` | 16 | — | wl-clipboard, grim, slurp, swappy, mako, wofi, waypipe, gnome-console, ydotool, gammastep, papirus and adwaita icons, adw-gtk3, espeak-ng, speech-dispatcher, orca (no braille) |
-| `@yoicore-fonts-extra` | 20 | — | IBM Plex, Roboto, Ubuntu, Terminus, Inconsolata, Comic Neue, Carlito, Caladea, Symbols Nerd Font, Cascadia Code, Source Sans/Serif, Libertine, Gentium, Unifont, STIX, FreeFont, Font Awesome, Open Sans, URW |
-| `@yoicore-print` | 17 | — | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
-| `@yoicore-studio` | 17 | 504 | foot, dconf-editor, stress-ng, ardour, hydrogen, qjackctl (PipeWire `jack-sdk`), qsynth + fluidsynth, rosegarden, mixxx, easytag, picard, soundconverter, calf, x42-plugins, sonic-visualiser, kid3 |
-| `@yoicore-virt` | 11 | 292 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (VMs: `@yoicore-vm`) |
-| `@yoicore-python` | 37 | 414 | requests, httpx, flask, django, uvicorn, aiohttp, websockets, beautifulsoup4, lxml, pyyaml, openpyxl, rich, click, typer, tqdm, pydantic, sqlalchemy, alembic, psycopg 3, redis, paramiko, pyserial, psutil, watchdog, build, twine, poetry, tox, flake8, pylint, isort, coverage… |
-| `@yoicore-gtkapps` | 19 | 505 | gnome-text-editor, mousepad, geany + plugins, thunar, nemo, ristretto, gnote, galculator, catfish, solaar, gnome-font-viewer, xfce4-terminal, xfce4-taskmanager, xarchiver, geeqie, gpicview, gnome-screenshot, blueman |
-| `@yoicore-vm` | 7 | — | qemu 11.1.4 (x86_64 softmmu only; `~amd64` upstream, C45), libvirt (OpenRC; swtpm dependency removed, vTPM not available), virt-manager, virt-viewer, edk2-bin (UEFI), seabios-bin, virtiofsd |
-| `@yoicore-qtapps` | 10 | 455 | featherpad, qterminal, qpdfview, nomacs, photoqt, qalculate-qt, qmmp, smplayer, qt6ct, vlc 3.0.24 (pinned: Gentoo's stable vlc 4 snapshot needs KDE Frameworks) |
-| `@yoicore-server` | 18 | 411 | nginx, apache, lighttpd, caddy, postfix, dovecot, unbound, haproxy, squid, vsftpd, mosquitto, minidlna, memcached, radvd, openntpd, monit, prometheus, node_exporter |
-| `@yoicore-cli3` | 33 | — | github-cli, moreutils, rlwrap, entr, broot, dust, miller, units, qrencode, zbar, figlet, toilet, cmatrix, asciinema, rsnapshot, rdfind, fdupes, jdupes, renameutils, mmv, trash-cli, nload, vnstat, bmon, glances, sysstat, atop, progress, cpulimit, tmate, byobu, ttyd, dstat |
-| `@yoicore-emu` | 15 | — | mgba, melonds, pcsx2, fbzx, mednaffe, vice, simh, punes, free42, x48, uade, spectemu, qtrvsim, hercules-sdl, nemu (qemu frontend) |
-| all of the above | 535 | 1703 | `@system` stays at 279 |
+| `@yoicore-reference` | 21 | 364 | §4 |
+| `@yoicore-desktop` | 2 | 609 | COSMIC 1.12 (`cosmic-base/cosmic-meta`), `firefox-bin` (C37, C39) |
+| `@yoicore-cli` | 23 | 442 | shells, editors (vim, neovim), git, tmux, htop/btop, fastfetch, ripgrep, fd, bat, fzf, jq, nmap… |
+| `@yoicore-apps` | 12 | 543 | thunderbird-bin, keepassxc, transmission, evince, gedit, file-roller, calculator, system monitor, dino, spell checking (en, fr) |
+| `@yoicore-net` | 27 | 524 | NetworkManager, wpa_supplicant, bluez, cups, fwupd, cryptsetup, filesystems, VPN, nftables, chrony… |
+| `@yoicore-dev` | 18 | 332 | cmake, meson, ninja, go, gdb, strace, valgrind, pip, git-lfs, ccache, sqlite… |
+| `@yoicore-fonts` | 11 | 298 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
+| `@yoicore-admin` | 14 | 338 | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
+| `@yoicore-media` | 8 | 462 | mpv, imv, yt-dlp, pavucontrol, ffmpegthumbnailer, imagemagick, playerctl, sox |
+| `@yoicore-gfx` | 12 | 538 | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils |
+| `@yoicore-cli-extra` | 21 | 357 | starship, atuin, eza, lsd, procs, bottom, git-delta, helix, ranger, nnn, mc, taskwarrior, aria2, httpie, age, pass, parallel, pv, ag, pigz, whois |
+| `@yoicore-office` | 14 | 520 | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune |
+| `@yoicore-av` | 13 | 558 | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
+| `@yoicore-sec` | 15 | 522 | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
+| `@yoicore-lang` | 18 | 413 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R (headless) |
+| `@yoicore-hw` | 18 | 327 | lm-sensors, powertop, acpi, cpupower, ddcutil, i2c-tools, ethtool, testdisk, ddrescue, f2fs-tools, hwloc, mdadm, lvm2, fio, flashrom, gptfdisk, parted, irqbalance |
+| `@yoicore-inet` | 19 | 468 | remmina (RDP, VNC, SSH), filezilla, qbittorrent, weechat, irssi, neomutt, msmtp, isync, lynx, w3m, profanity, lftp, iperf3, speedtest-cli, socat, mosh, sshfs, nfs-utils, wol |
+| `@yoicore-games` | 19 | 472 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |
+| `@yoicore-devtools` | 18 | 499 | meld, tig, ghex, ctags, cscope, cppcheck, doxygen, graphviz, bear, gperf, re2c, quilt, asciidoc, sphinx, editorconfig, mercurial, lldb 22, hyperfine |
+| `@yoicore-sci` | 12 | 443 | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark |
+| `@yoicore-wl` | 16 | 472 | wl-clipboard, grim, slurp, swappy, mako, wofi, waypipe, gnome-console, ydotool, gammastep, papirus and adwaita icons, adw-gtk3, espeak-ng, speech-dispatcher, orca (no braille) |
+| `@yoicore-fonts-extra` | 20 | 308 | IBM Plex, Roboto, Ubuntu, Terminus, Inconsolata, Comic Neue, Carlito, Caladea, Symbols Nerd Font, Cascadia Code, Source Sans/Serif, Libertine, Gentium, Unifont, STIX, FreeFont, Font Awesome, Open Sans, URW |
+| `@yoicore-print` | 17 | 507 | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
+| `@yoicore-studio` | 17 | 554 | foot, dconf-editor, stress-ng, ardour, hydrogen, qjackctl (PipeWire `jack-sdk`), qsynth + fluidsynth, rosegarden, mixxx, easytag, picard, soundconverter, calf, x42-plugins, sonic-visualiser, kid3 |
+| `@yoicore-virt` | 11 | 336 | docker + docker-cli + docker-compose, containerd, buildah, skopeo, podman-compose, slirp4netns, cri-tools, kubectl, virt-what (VMs: `@yoicore-vm`) |
+| `@yoicore-python` | 37 | 452 | requests, httpx, flask, django, uvicorn, aiohttp, websockets, beautifulsoup4, lxml, pyyaml, openpyxl, rich, click, typer, tqdm, pydantic, sqlalchemy, alembic, psycopg 3, redis, paramiko, pyserial, psutil, watchdog, build, twine, poetry, tox, flake8, pylint, isort, coverage… |
+| `@yoicore-gtkapps` | 19 | 548 | gnome-text-editor, mousepad, geany + plugins, thunar, nemo, ristretto, gnote, galculator, catfish, solaar, gnome-font-viewer, xfce4-terminal, xfce4-taskmanager, xarchiver, geeqie, gpicview, gnome-screenshot, blueman |
+| `@yoicore-vm` | 7 | 483 | qemu 11.1.4 (x86_64 softmmu only; `~amd64` upstream, C45), libvirt (OpenRC; swtpm dependency removed, vTPM not available), virt-manager, virt-viewer, edk2-bin (UEFI), seabios-bin, virtiofsd |
+| `@yoicore-qtapps` | 10 | 496 | featherpad, qterminal, qpdfview, nomacs, photoqt, qalculate-qt, qmmp, smplayer, qt6ct, vlc 3.0.24 (pinned: Gentoo's stable vlc 4 snapshot needs KDE Frameworks) |
+| `@yoicore-server` | 18 | 453 | nginx, apache, lighttpd, caddy, postfix, dovecot, unbound, haproxy, squid, vsftpd, mosquitto, minidlna, memcached, radvd, openntpd, monit, prometheus, node_exporter |
+| `@yoicore-cli3` | 33 | 472 | github-cli, moreutils, rlwrap, entr, broot, dust, miller, units, qrencode, zbar, figlet, toilet, cmatrix, asciinema, rsnapshot, rdfind, fdupes, jdupes, renameutils, mmv, trash-cli, nload, vnstat, bmon, glances, sysstat, atop, progress, cpulimit, tmate, byobu, ttyd, dstat |
+| `@yoicore-emu` | 15 | 520 | mgba, melonds, pcsx2, fbzx, mednaffe, vice, simh, punes, free42, x48, uade, spectemu, qtrvsim, hercules-sdl, nemu (qemu frontend) |
+| `@yoicore-backup` | 27 | 330 | rdiff-backup, dar, burp, fsarchiver, snapper, lsyncd, safecopy, extundelete, ext4magic, foremost, par2cmdline, zpaq, lrzip, lzip, plzip, pbzip2, lzop, ncompress, atool, arj, innoextract, cdrtools, dvd+rw-tools, bchunk, ccd2iso, cdrdao, squashfuse |
+| `@yoicore-comm` | 23 | 579 | mutt, alpine, claws-mail, notmuch, fetchmail, getmail, mailutils, procmail, bogofilter, maildrop, abook, khard, calcurse, remind, when, pidgin, mumble, ii, elinks, links, tin, slrn, rtorrent |
+| all of the above | 585 | 1953 | `@system` stays at 321 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -437,15 +449,18 @@ swtpm (needs gnutls[pkcs11,tools], gnutls is in `@system`), strawberry, shotcut,
 avidemux, copyq, headscale, git-extras, lolcat, datamash (no stable keyword), forgejo, glab, direnv,
 watchexec, visidata, tealdeer, croc, magic-wormhole (not in Gentoo), dolphin (FatFs license), ppsspp (non-free JSON license), snes9x, dgen-sdl, dinero, xtrs (non-free or
 non-commercial licenses), dosbox-staging, fceux, nestopia, stella, hatari, desmume, mupen64plus, openmsx, fuse,
-mame, bochs (no stable keyword), retroarch, duckstation, rpcs3, basiliskII (not in Gentoo). nodejs was not attempted.
+mame, bochs (no stable keyword), retroarch, duckstation, rpcs3, basiliskII (not in Gentoo), lha (non-free license), vorta, kopia, timeshift, pika-backup, partclone (not in
+Gentoo), scalpel, archivemount, fuse-zip, aerc, khal, vdirsyncer, senpai (no stable keyword), gajim
+(needs flit-core < 4), deluge (forces USE python on boost), bitlbee (needs Python 3.13), alot,
+offlineimap, sylpheed, linphone (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1882
-packages (1900 ebuilds), 1703 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1982
+packages (2001 ebuilds), 1953 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-12 % of Arch's official repositories and 10 % of Gentoo; any Gentoo package can
+13 % of Arch's official repositories and 10 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of
@@ -502,3 +517,4 @@ The following are **never cut**:
 | 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |
 | 2026-12-18 | v0.2: J0 passed (§2.1, §3.1); J2.3 counting rule C32 and `make pkgcheck`; `gpkg_verify.py` for J1.5; test package `fail-on-v3` for J3.6. |
 | 2026-12-18 | §2.1: bootstrap running on GitHub Actions (C36); J2.3 rerun on the enlarged repository. §4.2: package sets cli, apps, net, dev, fonts, admin, media, gfx and desktop. |
+| 2026-12-18 | §4.1, §4.2 re-measured on the whole resolved graph (`close_deps.py --list`): the merge list emerge prints stops at the first build-time cycle, so earlier counts were low. `@system` is 321 packages (not 279); reference set 361 built, 187 counted at runtime (not 213 / 142). §2.1: chain 50393301005 failed at `emerge --version` (no `/usr/bin/python` in LFS), fixed; failed steps keep their checkpoint. |
