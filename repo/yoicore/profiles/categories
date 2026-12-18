@@ -58,10 +58,14 @@ net-analyzer
 net-dialup
 net-dns
 net-firewall
+net-fs
+net-ftp
 net-im
+net-irc
 net-libs
 net-mail
 net-misc
+net-nds
 net-news
 net-p2p
 net-print
