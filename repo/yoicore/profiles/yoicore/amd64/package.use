@@ -197,3 +197,9 @@ dev-qt/qt5compat qml
 media-gfx/imagemagick hdri
 # qpdfview: Qt6 poppler bindings
 app-text/poppler qt6
+
+# --- server set ---
+# haproxy: slz and zlib are mutually exclusive; keep zlib
+net-proxy/haproxy -slz
+# nginx: needs mime-types[nginx] for its mime.types file
+app-misc/mime-types nginx

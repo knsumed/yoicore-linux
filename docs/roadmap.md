@@ -403,7 +403,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-gtkapps` | 19 | 505 | gnome-text-editor, mousepad, geany + plugins, thunar, nemo, ristretto, gnote, galculator, catfish, solaar, gnome-font-viewer, xfce4-terminal, xfce4-taskmanager, xarchiver, geeqie, gpicview, gnome-screenshot, blueman |
 | `@yoicore-vm` | 7 | — | qemu 11.1.4 (x86_64 softmmu only; `~amd64` upstream, C45), libvirt (OpenRC; swtpm dependency removed, vTPM not available), virt-manager, virt-viewer, edk2-bin (UEFI), seabios-bin, virtiofsd |
 | `@yoicore-qtapps` | 10 | 455 | featherpad, qterminal, qpdfview, nomacs, photoqt, qalculate-qt, qmmp, smplayer, qt6ct, vlc 3.0.24 (pinned: Gentoo's stable vlc 4 snapshot needs KDE Frameworks) |
-| all of the above | 469 | 1565 | `@system` stays at 279 |
+| `@yoicore-server` | 18 | 411 | nginx, apache, lighttpd, caddy, postfix, dovecot, unbound, haproxy, squid, vsftpd, mosquitto, minidlna, memcached, radvd, openntpd, monit, prometheus, node_exporter |
+| all of the above | 487 | 1623 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -431,10 +432,10 @@ fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
 gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
 spidermonkey, LLVM 21), gnome-disk-utility (libcanberra has no gtk3 flag, checked again), libguestfs (heavy),
 swtpm (needs gnutls[pkcs11,tools], gnutls is in `@system`), strawberry, shotcut,
-avidemux, copyq (no stable keyword). nodejs was not attempted.
+avidemux, copyq, headscale (no stable keyword), forgejo (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1731
-packages (1749 ebuilds), 1565 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 1791
+packages (1809 ebuilds), 1623 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
