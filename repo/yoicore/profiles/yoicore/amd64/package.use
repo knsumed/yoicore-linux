@@ -127,3 +127,9 @@ sys-block/fio -gtk
 # --- inet set ---
 # remmina: RDP, VNC and SSH plugins; no tray indicator (avoids libayatana-appindicator)
 net-misc/remmina -appindicator rdp vnc ssh
+
+# --- wl set ---
+# gammastep: no GTK tray applet (avoids libayatana-appindicator and libdbusmenu)
+x11-misc/gammastep -gtk
+# orca: no braille support (avoids brltty and its Python bindings)
+app-accessibility/orca -braille
