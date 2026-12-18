@@ -1,51 +1,94 @@
 # Bootstrap LFS stage0 -> yoiCore stage3 on GitHub-hosted runners (C36).
 # Runners have KVM, 2 vCPU, 7 GB RAM; a job lasts at most 6 h, so the build
-# is a chain of resumable steps (tests/ci/bootstrap-step.sh).  Manual only.
+# is a chain of resumable steps (tests/ci/bootstrap-step.sh): each step
+# builds for `budget` minutes, saves a checkpoint in the Actions cache and
+# dispatches the next step.  Start it by hand with the defaults.
 name: bootstrap
+run-name: bootstrap ${{ inputs.chain || github.run_id }} step ${{ inputs.step }}
 on:
   workflow_dispatch:
     inputs:
+      step:
+        description: step number (1 = from scratch)
+        default: '1'
+      chain:
+        description: chain id (empty for a new chain)
+        default: ''
       budget:
         description: build minutes per step
-        type: number
-        default: 300
+        default: '300'
+      max_steps:
+        description: stop the chain after this many steps
+        default: '6'
 permissions:
   contents: read
-  actions: write   # delete superseded checkpoint caches
+  actions: write   # checkpoint caches, dispatch of the next step
 concurrency:
   group: bootstrap
   cancel-in-progress: false
 jobs:
-  step1:
-    uses: ./.github/workflows/bootstrap-step.yml
-    with:
-      step: 1
-      budget: ${{ inputs.budget }}
-  step2:
-    needs: step1
-    if: needs.step1.outputs.state == 'continue'
-    uses: ./.github/workflows/bootstrap-step.yml
-    with:
-      step: 2
-      budget: ${{ inputs.budget }}
-  step3:
-    needs: step2
-    if: needs.step2.outputs.state == 'continue'
-    uses: ./.github/workflows/bootstrap-step.yml
-    with:
-      step: 3
-      budget: ${{ inputs.budget }}
-  step4:
-    needs: step3
-    if: needs.step3.outputs.state == 'continue'
-    uses: ./.github/workflows/bootstrap-step.yml
-    with:
-      step: 4
-      budget: ${{ inputs.budget }}
-  step5:
-    needs: step4
-    if: needs.step4.outputs.state == 'continue'
-    uses: ./.github/workflows/bootstrap-step.yml
-    with:
-      step: 5
-      budget: ${{ inputs.budget }}
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      CKPT: /mnt/ckpt
+      GH_TOKEN: ${{ github.token }}
+      CHAIN: ${{ inputs.chain || github.run_id }}
+      STEP: ${{ inputs.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the runner (seed host)
+        run: sudo tests/ci/bootstrap-step.sh prepare
+      - name: Checkpoint directory
+        run: sudo mkdir -p "$CKPT" && sudo chown "$USER" "$CKPT"
+      - name: Restore the previous step's checkpoint
+        if: inputs.step != '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: /mnt/ckpt
+          key: lfs-${{ env.CHAIN }}-none
+          restore-keys: lfs-${{ env.CHAIN }}-
+      - name: Unpack
+        run: sudo tests/ci/bootstrap-step.sh unpack "$CKPT"
+      - name: Build
+        id: build
+        run: |
+          sudo tests/ci/bootstrap-step.sh build "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+          if grep -q '^state=failed' "$GITHUB_OUTPUT"; then exit 1; fi
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-logs-${{ env.CHAIN }}-step${{ inputs.step }}
+          path: work/ci/logs
+          retention-days: 14
+          compression-level: 9
+      - name: Pack the checkpoint
+        if: steps.build.outputs.state == 'continue'
+        run: sudo tests/ci/bootstrap-step.sh pack "$CKPT"
+      - name: Save the checkpoint
+        if: steps.build.outputs.state == 'continue'
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/ckpt
+          key: lfs-${{ env.CHAIN }}-step${{ inputs.step }}
+      - name: Save the stage3
+        if: steps.build.outputs.state == 'done'
+        uses: actions/cache/save@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ env.CHAIN }}
+      - name: Drop superseded checkpoints (cache is limited to 10 GB)
+        if: steps.build.outputs.state != 'failed'
+        run: |
+          keep="lfs-$CHAIN-step$STEP"
+          gh cache list --limit 100 --json key --jq '.[].key' |
+            grep '^lfs-' | grep -vx "$keep" | xargs -r -n1 gh cache delete || true
+      - name: Dispatch the next step
+        if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
+        run: |
+          next=$((STEP + 1))
+          jq -n --arg c "$CHAIN" --arg s "$next" --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" \
+            '{ref: "main", inputs: {step: $s, chain: $c, budget: $b, max_steps: $m}}' |
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/bootstrap.yml/dispatches" --input -
+          echo "dispatched step $next of chain $CHAIN"
