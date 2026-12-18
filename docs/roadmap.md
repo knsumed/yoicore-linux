@@ -389,7 +389,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-av` | 13 | — | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
 | `@yoicore-sec` | 15 | — | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
 | `@yoicore-lang` | 18 | 367 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R (headless) |
-| all of the above | 229 | 1144 | `@system` stays at 279 |
+| `@yoicore-hw` | 18 | — | lm-sensors, powertop, acpi, cpupower, ddcutil, i2c-tools, ethtool, testdisk, ddrescue, f2fs-tools, hwloc, mdadm, lvm2, fio, flashrom, gptfdisk, parted, irqbalance |
+| all of the above | 247 | 1160 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -407,7 +408,8 @@ license), aisleriot (not in Gentoo), vlc and easyeffects (KDE frameworks),
 helvum (needs clang 21), mkvtoolnix (needs Ruby), qpwgraph (no stable keyword),
 lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam_u2f
 (elogind/pam build cycle stage0 cannot break), ruby (its only stable slot pulls about 59
-packages), elixir (needs erlang < 29, the only stable erlang is 29.0). nodejs was not attempted.
+packages), elixir (needs erlang < 29, the only stable erlang is 29.0), thermald (gtk-doc needs
+docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng (not in Gentoo). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.

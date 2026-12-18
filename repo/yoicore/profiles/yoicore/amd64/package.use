@@ -119,3 +119,7 @@ dev-python/ipython -nbconvert
 dev-lang/R -X -cairo -jpeg -png -tiff -tk
 # R needs ghostscript only as a PDF/PS renderer: drop the GTK, X11 and D-Bus front-ends
 app-text/ghostscript-gpl -gtk -X -dbus
+
+# --- hw set ---
+# fio: skip the GTK2 GUI client (would import gtk+:2 and its themes)
+sys-block/fio -gtk

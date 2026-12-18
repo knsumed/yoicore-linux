@@ -1,0 +1,19 @@
+# yoiCore hardware and system utilities
+sys-apps/lm-sensors
+sys-power/powertop
+sys-power/acpi
+sys-power/cpupower
+app-misc/ddcutil
+sys-apps/i2c-tools
+sys-apps/ethtool
+app-admin/testdisk
+sys-fs/ddrescue
+sys-fs/f2fs-tools
+sys-apps/hwloc
+sys-fs/mdadm
+sys-fs/lvm2
+sys-block/fio
+sys-apps/flashrom
+sys-apps/gptfdisk
+sys-block/parted
+sys-apps/irqbalance
