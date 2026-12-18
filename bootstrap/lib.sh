@@ -23,9 +23,9 @@ die()  { printf '\033[1;31m!!!\033[0m %s\n' "$*" >&2; exit 1; }
 # @system; wget is not packaged).  Both resume partial files.
 fetch_url() { # url out
 	if command -v wget >/dev/null; then
-		wget --continue --no-verbose -O "$2" "$1"
+		wget --continue --no-verbose --timeout=60 --tries=2 -O "$2" "$1"
 	else
-		curl -fL --retry 3 --continue-at - --silent --show-error -o "$2" "$1"
+		curl -fL --retry 2 --connect-timeout 60 --continue-at - --silent --show-error -o "$2" "$1"
 	fi
 }
 # URL of FILE on Gentoo's distfiles mirror (layout.conf: filename-hash
@@ -44,12 +44,39 @@ fetch_first() { # out url...   (first URL that works)
 	done
 	return 1
 }
-fetch_list() { # list-file dir   (one URL per line, as the LFS wget-list)
-	local url
+# Download every file of an LFS wget-list into DIR.  Each file is taken from
+# the first source that gives the expected MD5 (from MD5FILE): the mirrors
+# given (e.g. the OSUOSL copy of all LFS packages), the upstream URL, a GNU
+# mirror for ftp.gnu.org files, then Gentoo's distfiles mirror.  Upstream
+# hosts rate-limit or drop CI runners (ftp.gnu.org timed out on GitHub's).
+fetch_list() { # list-file dir md5file [mirror-base...]
+	local list=$1 dir=$2 md5file=$3 url f want got src
+	shift 3
+	local -A md5
+	while read -r got f; do md5[${f}]=${got}; done <"${md5file}"
 	while read -r url; do
 		[[ -n ${url} && ${url} != \#* ]] || continue
-		fetch_url "${url}" "$2/${url##*/}"
-	done <"$1"
+		f=${url##*/}
+		want=${md5[${f}]:-}
+		if [[ -n ${want} && -f ${dir}/${f} ]] &&
+			[[ $(md5sum "${dir}/${f}" | cut -d' ' -f1) == "${want}" ]]; then
+			continue
+		fi
+		local -a srcs=()
+		for src in "$@"; do srcs+=("${src%/}/${f}"); done
+		srcs+=("${url}")
+		[[ ${url} == https://ftp.gnu.org/gnu/* ]] &&
+			srcs+=("https://mirrors.kernel.org/gnu/${url#https://ftp.gnu.org/gnu/}")
+		srcs+=("$(gentoo_mirror_url "${f}")")
+		for src in "${srcs[@]}"; do
+			rm -f "${dir}/${f}"
+			fetch_url "${src}" "${dir}/${f}" || continue
+			[[ -z ${want} ]] && break
+			got=$(md5sum "${dir}/${f}" | cut -d' ' -f1)
+			[[ ${got} == "${want}" ]] && break
+			echo "fetch_list: ${f} from ${src}: md5 ${got}, expected ${want}" >&2
+		done
+	done <"${list}"
 }
 
 require_root() {

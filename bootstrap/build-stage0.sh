@@ -35,7 +35,8 @@ trap cleanup EXIT
 fetch_sources() {
 	mkdir -p "${LFS}/sources"
 	chmod a+wt "${LFS}/sources"
-	fetch_list "${YOI_LFS_DIR}/wget-list-sysv" "${LFS}/sources"
+	fetch_list "${YOI_LFS_DIR}/wget-list-sysv" "${LFS}/sources" "${YOI_LFS_DIR}/md5sums" \
+		"https://ftp.osuosl.org/pub/lfs/lfs-packages/${LFS_VERSION}"
 	(cd "${LFS}/sources" && md5sum --check --quiet "${YOI_LFS_DIR}/md5sums")
 }
 if ! stamp_done sources; then
