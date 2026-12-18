@@ -28,6 +28,22 @@ fetch_url() { # url out
 		curl -fL --retry 3 --continue-at - --silent --show-error -o "$2" "$1"
 	fi
 }
+# URL of FILE on Gentoo's distfiles mirror (layout.conf: filename-hash
+# BLAKE2B 8, i.e. a directory named after the first two hex digits).
+gentoo_mirror_url() { # file
+	local h
+	h=$(python3 -c 'import hashlib, sys; print(hashlib.blake2b(sys.argv[1].encode()).hexdigest()[:2])' "$1")
+	echo "https://distfiles.gentoo.org/distfiles/${h}/$1"
+}
+fetch_first() { # out url...   (first URL that works)
+	local out=$1 url
+	shift
+	for url in "$@"; do
+		fetch_url "${url}" "${out}" && return 0
+		rm -f "${out}"
+	done
+	return 1
+}
 fetch_list() { # list-file dir   (one URL per line, as the LFS wget-list)
 	local url
 	while read -r url; do

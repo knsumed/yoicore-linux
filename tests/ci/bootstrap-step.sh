@@ -61,11 +61,11 @@ prepare() {
 	# Host-side Portage (fetch-distfiles): the release tarball from Gentoo,
 	# checked against the SHA512 that stage0-to-stage3.sh also uses.
 	if [[ ! -f ${PORTAGE_SRC}/bin/emerge ]]; then
-		local url sha tb=/tmp/portage-src.tar.bz2
-		url=$(sed -n 's/^PORTAGE_URL="\(.*\)"$/\1/p' "${top}/bootstrap/stage0-to-stage3.sh")
-		url=${url//\$\{PORTAGE_VERSION\}/${PORTAGE_TAG#portage-}}
+		local sha tb=/tmp/portage-src.tar.bz2
 		sha=$(sed -n 's/^PORTAGE_SHA512=//p' "${top}/bootstrap/stage0-to-stage3.sh")
-		retry curl -fsSL -o "${tb}" "${url}"
+		# shellcheck disable=SC2016  # expanded by the child shell
+		retry bash -c 'source "$1/bootstrap/lib.sh" && fetch_first "$2" "$(gentoo_mirror_url "$3")"' \
+			_ "${top}" "${tb}" "${PORTAGE_TAG}.tar.bz2"
 		echo "${sha}  ${tb}" | sha512sum --check --quiet
 		mkdir -p "${PORTAGE_SRC}"
 		tar -xjf "${tb}" -C "${PORTAGE_SRC}" --strip-components=1

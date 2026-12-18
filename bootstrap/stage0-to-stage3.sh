@@ -58,7 +58,9 @@ copy_inputs() {
 	rm -rf "${LFS}/var/db/repos/yoicore"
 	cp -a "${YOI_TOP}/repo/yoicore" "${LFS}/var/db/repos/yoicore"
 	local tb="${LFS}/sources/portage-${PORTAGE_VERSION}.tar.bz2"
-	[[ -f ${tb} ]] || fetch_url "${PORTAGE_URL}" "${tb}"
+	# Gentoo's mirror first: gitweb refuses many cloud hosts (HTTP 503).
+	[[ -f ${tb} ]] || fetch_first "${tb}" \
+		"$(gentoo_mirror_url "portage-${PORTAGE_VERSION}.tar.bz2")" "${PORTAGE_URL}"
 	echo "${PORTAGE_SHA512}  ${tb}" | sha512sum --check --quiet
 }
 
