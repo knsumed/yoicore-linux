@@ -109,3 +109,9 @@ media-libs/cogl gles2
 media-video/ffmpeg x264 opus
 # ncmpcpp needs boost built with icu
 dev-libs/boost icu
+
+# --- games set ---
+# libsdl2 wayland requires gles2 (REQUIRED_USE)
+media-libs/libsdl2 gles2
+# libmanette (quadrapassel) needs libgudev introspection
+dev-libs/libgudev introspection
