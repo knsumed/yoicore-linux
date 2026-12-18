@@ -147,7 +147,7 @@ stage3_bind() {
 build_llvm() {
 	stage3_bind
 	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c \
-		"emerge --verbose --oneshot ${LLVM_TOOLCHAIN[*]}"
+		"emerge --verbose --oneshot --noreplace ${LLVM_TOOLCHAIN[*]}"
 	# Clang is now available: drop the GCC override; the profile's LLVM
 	# toolchain becomes the default (GCC stays for package.bashrc exceptions).
 	rm -f "${LFS}${STAGE3}/etc/portage/make.conf/00-bootstrap.conf"

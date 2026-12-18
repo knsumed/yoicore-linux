@@ -1,0 +1,51 @@
+# Bootstrap LFS stage0 -> yoiCore stage3 on GitHub-hosted runners (C36).
+# Runners have KVM, 2 vCPU, 7 GB RAM; a job lasts at most 6 h, so the build
+# is a chain of resumable steps (tests/ci/bootstrap-step.sh).  Manual only.
+name: bootstrap
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: build minutes per step
+        type: number
+        default: 300
+permissions:
+  contents: read
+  actions: write   # delete superseded checkpoint caches
+concurrency:
+  group: bootstrap
+  cancel-in-progress: false
+jobs:
+  step1:
+    uses: ./.github/workflows/bootstrap-step.yml
+    with:
+      step: 1
+      budget: ${{ inputs.budget }}
+  step2:
+    needs: step1
+    if: needs.step1.outputs.state == 'continue'
+    uses: ./.github/workflows/bootstrap-step.yml
+    with:
+      step: 2
+      budget: ${{ inputs.budget }}
+  step3:
+    needs: step2
+    if: needs.step2.outputs.state == 'continue'
+    uses: ./.github/workflows/bootstrap-step.yml
+    with:
+      step: 3
+      budget: ${{ inputs.budget }}
+  step4:
+    needs: step3
+    if: needs.step3.outputs.state == 'continue'
+    uses: ./.github/workflows/bootstrap-step.yml
+    with:
+      step: 4
+      budget: ${{ inputs.budget }}
+  step5:
+    needs: step4
+    if: needs.step4.outputs.state == 'continue'
+    uses: ./.github/workflows/bootstrap-step.yml
+    with:
+      step: 5
+      budget: ${{ inputs.budget }}
