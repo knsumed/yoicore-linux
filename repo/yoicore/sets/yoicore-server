@@ -1,0 +1,19 @@
+# yoiCore server daemons
+www-servers/nginx
+www-servers/apache
+www-servers/lighttpd
+www-servers/caddy
+mail-mta/postfix
+net-mail/dovecot
+net-dns/unbound
+net-proxy/haproxy
+net-proxy/squid
+net-ftp/vsftpd
+app-misc/mosquitto
+net-misc/minidlna
+app-admin/monit
+app-metrics/prometheus
+app-metrics/node_exporter
+net-misc/memcached
+net-misc/radvd
+net-misc/openntpd

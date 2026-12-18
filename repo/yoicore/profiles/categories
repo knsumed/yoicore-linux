@@ -15,6 +15,7 @@ app-editors
 app-emulation
 app-eselect
 app-i18n
+app-metrics
 app-misc
 app-office
 app-portage
@@ -101,6 +102,7 @@ sys-power
 sys-process
 virtual
 www-client
+www-servers
 x11-apps
 x11-base
 x11-libs
