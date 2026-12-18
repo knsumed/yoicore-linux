@@ -381,14 +381,16 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-net` | 27 | 458 | NetworkManager, wpa_supplicant, bluez, cups, fwupd, cryptsetup, filesystems, VPN, nftables, chrony… |
 | `@yoicore-dev` | 18 | 296 | cmake, meson, ninja, go, gdb, strace, valgrind, pip, git-lfs, ccache, sqlite… |
 | `@yoicore-fonts` | 11 | 264 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
-| all of the above | 114 | 805 | `@system` stays at 279 |
+| `@yoicore-admin` | 14 | — | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
+| all of the above | 128 | 839 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
 flatpak (gtk-doc needs docbook-sgml-dtd-3.0), libreoffice-bin (needs
 libxml2 < 2.14), gnome-disk-utility (libcanberra has no gtk3 flag),
 shellcheck (Haskell, no stable keyword), direnv and the Inter font (not in
-Gentoo), uv (heavy Rust build). nodejs was not attempted.
+Gentoo), uv (heavy Rust build), qemu/libvirt/virt-manager (no stable qemu in Gentoo),
+borgbackup (its msgpack bound conflicts with pip's). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.

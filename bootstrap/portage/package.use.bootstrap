@@ -1,0 +1,8 @@
+# USE changes for the first build of @system from stage0 into the stage3 ROOT
+# only (bootstrap/stage0-to-stage3.sh, phase "system").  Not copied into the
+# stage3: the "emptytree" phase rebuilds these packages with the profile's USE.
+#
+# sys-libs/pam[elogind] and sys-auth/elogind[pam] depend on each other at build
+# time (DEPEND).  pam is built once without elogind; the rebuild inside the
+# stage3 links it to the installed elogind.
+sys-libs/pam -elogind

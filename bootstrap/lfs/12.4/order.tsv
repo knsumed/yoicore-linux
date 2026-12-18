@@ -38,3 +38,5 @@
 36	chroot	36-yc-bzip2.sh	bzip2-1.0.8.tar.gz	Bzip2 (stage0 addition for Portage)
 37	chroot	37-yc-python.sh	Python-3.13.7.tar.xz	Python rebuilt with zlib and bz2 (stage0 addition)
 38	chroot	38-yc-ninja.sh	ninja-1.13.1.tar.gz	Ninja (stage0 addition for Portage)
+39	chroot	39-yc-libxcrypt.sh	libxcrypt-4.4.38.tar.xz	Libxcrypt (stage0 addition for Portage)
+40	chroot	40-yc-shadow.sh	shadow-4.18.0.tar.xz	Shadow (stage0 addition for Portage)

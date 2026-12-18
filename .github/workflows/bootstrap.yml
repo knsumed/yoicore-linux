@@ -20,6 +20,9 @@ on:
       max_steps:
         description: stop the chain after this many steps
         default: '6'
+      source:
+        description: commit to build from (empty = the commit the chain started on)
+        default: ''
 permissions:
   contents: read
   actions: write   # checkpoint caches, dispatch of the next step
@@ -39,9 +42,16 @@ jobs:
     steps:
       # Every step builds from the commit the chain started on, so later
       # changes on main (profile, USE flags) do not reach a running bootstrap.
+      # `source` moves a chain to another commit on purpose (a bootstrap fix);
+      # the following steps keep it.
       - name: Source commit of the chain
         id: src
-        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAIN" --jq .head_sha)" >> "$GITHUB_OUTPUT"
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          sha=${SOURCE:-$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAIN" --jq .head_sha)}
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "source commit: $sha"
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.src.outputs.sha }}
@@ -97,6 +107,7 @@ jobs:
         run: |
           next=$((STEP + 1))
           jq -n --arg c "$CHAIN" --arg s "$next" --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" \
-            '{ref: "main", inputs: {step: $s, chain: $c, budget: $b, max_steps: $m}}' |
+            --arg src "${{ inputs.source }}" \
+            '{ref: "main", inputs: {step: $s, chain: $c, budget: $b, max_steps: $m, source: $src}}' |
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/bootstrap.yml/dispatches" --input -
           echo "dispatched step $next of chain $CHAIN"

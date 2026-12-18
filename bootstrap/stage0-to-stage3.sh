@@ -90,18 +90,29 @@ install_portage() {
 }
 
 # --- 3 ------------------------------------------------------------------------------
-configure_portage() {
+# Files that only exist while @system is built from stage0: the LFS tools as
+# package.provided, and bootstrap-only USE changes that break build cycles.
+# Also called by build_system_root, so a resumed build picks up changes made
+# after its "configure" phase was stamped.
+bootstrap_files() {
 	local etc="${LFS}/etc/portage"
-	mkdir -p "${etc}/make.conf" "${etc}/repos.conf" "${etc}/profile" "${etc}/env" \
-		"${etc}/package.env"
-	[[ -f "${etc}/make.conf" ]] && die "${etc}/make.conf must be a directory"
-	install -m 0644 "${PORTAGE_CFG}/make.conf.bootstrap" "${etc}/make.conf/00-bootstrap.conf"
-	install -m 0644 "${PORTAGE_CFG}/repos.conf" "${etc}/repos.conf/yoicore.conf"
-	ln -sfn ../../var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
+	mkdir -p "${etc}/profile" "${etc}/package.use"
 	{
 		echo "# Generated from bootstrap/portage/stage0-provided.tsv: LFS temporary tools."
 		awk -F'\t' '!/^#/ && NF == 2 { print $2 }' "${PORTAGE_CFG}/stage0-provided.tsv"
 	} > "${etc}/profile/package.provided"
+	install -m 0644 "${PORTAGE_CFG}/package.use.bootstrap" "${etc}/package.use/00-bootstrap"
+}
+
+configure_portage() {
+	local etc="${LFS}/etc/portage"
+	mkdir -p "${etc}/make.conf" "${etc}/repos.conf" "${etc}/profile" "${etc}/env" \
+		"${etc}/package.env" "${etc}/package.use"
+	[[ -f "${etc}/make.conf" ]] && die "${etc}/make.conf must be a directory"
+	install -m 0644 "${PORTAGE_CFG}/make.conf.bootstrap" "${etc}/make.conf/00-bootstrap.conf"
+	install -m 0644 "${PORTAGE_CFG}/repos.conf" "${etc}/repos.conf/yoicore.conf"
+	ln -sfn ../../var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
+	bootstrap_files
 	echo "MAKEOPTS=\"-j${YOI_JOBS}\"" > "${etc}/make.conf/10-jobs.conf"
 }
 
@@ -127,6 +138,7 @@ build_sandbox() {
 
 # --- 6 ------------------------------------------------------------------------------
 build_system_root() {
+	bootstrap_files
 	mount_kernfs
 	in_chroot -c "emerge --root=${STAGE3} --verbose --oneshot sys-apps/baselayout && \
 	              emerge --root=${STAGE3} --verbose --update --deep --newuse @system"
@@ -143,6 +155,7 @@ stage3_bind() {
 	mkdir -p "${s}/etc/portage"
 	cp -a "${LFS}/etc/portage/." "${s}/etc/portage/"
 	rm -f "${s}/etc/portage/profile/package.provided"   # stage3 is complete on its own
+	rm -f "${s}/etc/portage/package.use/00-bootstrap"   # bootstrap-only USE (cycles)
 	cp -L /etc/resolv.conf "${s}/etc/resolv.conf" 2>/dev/null || true
 }
 
