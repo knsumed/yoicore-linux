@@ -1,0 +1,16 @@
+# yoiCore emulators of game consoles and retro computers
+games-emulation/mgba
+games-emulation/melonds
+games-emulation/pcsx2
+games-emulation/fbzx
+games-emulation/mednaffe
+app-emulation/vice
+app-emulation/simh
+app-emulation/punes
+app-emulation/free42
+app-emulation/x48
+app-emulation/uade
+app-emulation/spectemu
+app-emulation/qtrvsim
+app-emulation/hercules-sdl
+app-emulation/nemu

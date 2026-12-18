@@ -209,3 +209,6 @@ app-misc/mime-types nginx
 net-libs/libwebsockets libuv
 # newt: Python bindings, required by byobu (profile tooling)
 dev-libs/newt python
+# --- emu set ---
+# qemu: 9p/virtfs host directory sharing, required by nemu
+app-emulation/qemu virtfs
