@@ -69,6 +69,7 @@ net-wireless
 perl-core
 sci-geosciences
 sci-libs
+sci-visualization
 sec-keys
 sys-apps
 sys-auth
