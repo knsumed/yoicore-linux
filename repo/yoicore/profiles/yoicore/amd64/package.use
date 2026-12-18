@@ -137,3 +137,9 @@ dev-libs/libgudev introspection
 # --- devtools set ---
 # graphviz: libgd needs fontconfig for text rendering
 media-libs/gd fontconfig
+
+# --- wl set ---
+# gammastep: no GTK tray applet (avoids libayatana-appindicator and libdbusmenu)
+x11-misc/gammastep -gtk
+# orca: no braille support (avoids brltty and its Python bindings)
+app-accessibility/orca -braille

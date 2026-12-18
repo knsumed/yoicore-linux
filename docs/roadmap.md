@@ -394,7 +394,8 @@ that cycle are missing: each count is a slight underestimate.
 | `@yoicore-games` | 19 | 429 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |
 | `@yoicore-devtools` | 18 | — | meld, tig, ghex, ctags, cscope, cppcheck, doxygen, graphviz, bear, gperf, re2c, quilt, asciidoc, sphinx, editorconfig, mercurial, lldb 22, hyperfine |
 | `@yoicore-sci` | 12 | — | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark |
-| all of the above | 315 | 1267 | `@system` stays at 279 |
+| `@yoicore-wl` | 16 | — | wl-clipboard, grim, slurp, swappy, mako, wofi, waypipe, gnome-console, ydotool, gammastep, papirus and adwaita icons, adw-gtk3, espeak-ng, speech-dispatcher, orca (no braille) |
+| all of the above | 331 | 1290 | `@system` stays at 279 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -417,7 +418,8 @@ docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng, hexchat (not in Ge
 nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, mgba, scummvm,
 frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
 (pillow[webp] would grow `@system` to 298), stellarium (glm has the non-free
-HappyBunny license), hugo (Go build cycle). nodejs was not attempted.
+HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
+keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist, dconf-editor (not in Gentoo). nodejs was not attempted.
 
 Not measured: build time and disk use of these sets. They are not part of
 the MVP gate (J2.2, J5.4), which only covers `@yoicore-reference`.
