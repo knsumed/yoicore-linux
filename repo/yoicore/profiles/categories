@@ -42,6 +42,7 @@ gnome-extra
 gui-apps
 gui-libs
 kde-frameworks
+kde-plasma
 llvm-core
 llvm-runtimes
 mail-client

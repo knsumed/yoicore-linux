@@ -103,3 +103,9 @@ media-sound/vorbis-tools flac
 media-libs/clutter egl
 # gnome2048 pulls cogl, whose wayland USE requires gles2
 media-libs/cogl gles2
+
+# --- av set ---
+# obs-studio needs ffmpeg with x264 and opus encoders
+media-video/ffmpeg x264 opus
+# ncmpcpp needs boost built with icu
+dev-libs/boost icu
