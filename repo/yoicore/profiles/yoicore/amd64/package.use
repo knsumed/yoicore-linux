@@ -85,3 +85,7 @@ sys-kernel/installkernel dracut grub
 # --- admin set ---
 # netavark (podman networking) requires nftables' JSON output
 net-firewall/nftables json
+
+# --- media set ---
+# mpv: its lua targets (lua5-1/luajit) are not the system Lua; skip scripting.
+media-video/mpv -lua
