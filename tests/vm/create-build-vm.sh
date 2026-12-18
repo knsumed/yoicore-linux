@@ -54,8 +54,14 @@ users:
     ssh_authorized_keys:
       - $(cat builder_ed25519.pub)
 growpart: {mode: auto, devices: ["/"]}
+# Seed host only (first bootstrap): the LFS host prerequisites
+# (bootstrap/check-host.sh) are part of the VM image, declared here and
+# installed by cloud-init at first boot. Later build VMs are yoiCore systems
+# and get them with \`yoi install\` (tests/vm/e2e-bootstrap.sh, prereq).
+packages: [build-essential, bison, gawk, m4, texinfo, python3, xz-utils, zstd, curl, rsync]
 # Weekly TRIM is not enough during builds; pipeline/cleanup.sh runs fstrim.
 runcmd:
+  - [ln, -sf, bash, /bin/sh]   # LFS requires /bin/sh -> bash
   - [systemctl, enable, --now, fstrim.timer]
   - [fallocate, -l, 4G, /swapfile]
   - [chmod, "600", /swapfile]

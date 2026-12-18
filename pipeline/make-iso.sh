@@ -84,7 +84,10 @@ msg "target rootfs"
 unpack_stage3 "${target}"
 mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
-emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel
+# openssh: the installer enables sshd when the answers carry SSH keys
+# (used by the E2E tests to log into the installed system).
+emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
+	net-misc/openssh
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf"

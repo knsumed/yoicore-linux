@@ -28,3 +28,5 @@ app-admin/sudo -sendmail
 sys-apps/openrc -netifrc
 # Man pages built with Sphinx: dev-python/sphinx and its ~30 dependencies.
 sys-fs/btrfs-progs -man
+# Portage downloads only: no HTTP/3 (ngtcp2, nghttp3) nor c-ares.
+net-misc/curl -adns -httpsrr -http3 -quic

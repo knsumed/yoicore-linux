@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """curses front-end of the installer hub (yoi_installer.hub).
 
-Colors: yoiCore blue and cyan.  On terminals with 256 colors the exact
-shades are used (blue 25 = #005faf, cyan 44 = #00d7d7); on the Linux
-console (8 colors) the standard blue and cyan.
+Colors: shades of gray.  On terminals with 256 colors, from the xterm
+gray ramp: bars 238 (#444444), selection 250 (#bcbcbc) with near-black
+text 233, headings and borders 250, secondary text 244 (#808080).  On the
+Linux console (8 colors): black on white (light gray) bars, white text.
+Yellow is kept only for warnings (required entries, errors).
 """
 
 from __future__ import annotations
@@ -14,7 +16,8 @@ import os
 
 from yoi_installer.hub import Hub
 
-BLUE_256, CYAN_256 = 25, 44
+# xterm-256 gray ramp (232 = darkest ... 255 = lightest)
+BAR_BG_256, LIGHT_256, DARK_256, MID_256 = 238, 250, 233, 244
 
 _KEYS = {
     curses.KEY_UP: "up", curses.KEY_DOWN: "down", curses.KEY_PPAGE: "pgup",
@@ -44,13 +47,19 @@ def init_styles() -> dict[str, int]:
         bg = -1
     except curses.error:
         bg = curses.COLOR_BLACK
-    blue, cyan = ((BLUE_256, CYAN_256) if curses.COLORS >= 256
-                  else (curses.COLOR_BLUE, curses.COLOR_CYAN))
-    white, yellow = curses.COLOR_WHITE, curses.COLOR_YELLOW
-    pairs = {
-        "bar": (white, blue), "cyan": (cyan, bg), "warn": (yellow, bg),
-        "input": (cyan, bg), "text": (-1 if bg == -1 else white, bg),
-    }
+    white, black, yellow = curses.COLOR_WHITE, curses.COLOR_BLACK, curses.COLOR_YELLOW
+    if curses.COLORS >= 256:
+        pairs = {
+            "bar": (255, BAR_BG_256), "sel": (DARK_256, LIGHT_256),
+            "accent": (LIGHT_256, bg), "mid": (MID_256, bg),
+        }
+    else:
+        pairs = {
+            "bar": (black, white), "sel": (black, white),
+            "accent": (white, bg), "mid": (white, bg),
+        }
+    pairs["warn"] = (yellow, bg)
+    pairs["text"] = (-1 if bg == -1 else white, bg)
     ids = {}
     for i, (name, (fg, b)) in enumerate(pairs.items(), start=1):
         curses.init_pair(i, fg, b)
@@ -58,15 +67,15 @@ def init_styles() -> dict[str, int]:
     return {
         "title": ids["bar"] | curses.A_BOLD,
         "footer": ids["bar"],
-        "selected": ids["bar"] | curses.A_BOLD,
-        "heading": ids["cyan"] | curses.A_BOLD,
-        "border": ids["cyan"],
-        "panel_title": ids["cyan"] | curses.A_BOLD,
-        "ok": ids["cyan"] | curses.A_BOLD,
-        "input": ids["input"] | curses.A_BOLD,
+        "selected": ids["sel"] | curses.A_BOLD,
+        "heading": ids["accent"] | curses.A_BOLD,
+        "border": ids["mid"],
+        "panel_title": ids["accent"] | curses.A_BOLD,
+        "ok": ids["accent"] | curses.A_BOLD,
+        "input": ids["accent"] | curses.A_BOLD,
         "warn": ids["warn"] | curses.A_BOLD,
         "text": ids["text"],
-        "dim": ids["text"] | curses.A_DIM,
+        "dim": ids["mid"] if curses.COLORS >= 256 else ids["text"] | curses.A_DIM,
     }
 
 

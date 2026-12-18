@@ -91,5 +91,7 @@
 *app-admin/sudo
 *app-misc/ca-certificates
 *net-misc/rsync
+# Portage downloads with curl (FETCHCOMMAND in make.defaults); wget is not packaged.
+*net-misc/curl
 *net-misc/dhcpcd
 *sys-libs/pam

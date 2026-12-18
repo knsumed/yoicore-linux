@@ -58,7 +58,7 @@ copy_inputs() {
 	rm -rf "${LFS}/var/db/repos/yoicore"
 	cp -a "${YOI_TOP}/repo/yoicore" "${LFS}/var/db/repos/yoicore"
 	local tb="${LFS}/sources/portage-${PORTAGE_VERSION}.tar.bz2"
-	[[ -f ${tb} ]] || wget --no-verbose -O "${tb}" "${PORTAGE_URL}"
+	[[ -f ${tb} ]] || fetch_url "${PORTAGE_URL}" "${tb}"
 	echo "${PORTAGE_SHA512}  ${tb}" | sha512sum --check --quiet
 }
 

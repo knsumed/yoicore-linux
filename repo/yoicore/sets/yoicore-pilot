@@ -1,0 +1,22 @@
+# The 20 pilot packages (roadmap §3.2): built and measured before the scope
+# widens, and rebuilt from source by tests/vm/e2e-packages.sh.
+sys-libs/zlib
+app-arch/xz-utils
+app-arch/zstd
+app-arch/bzip2
+sys-libs/ncurses
+sys-libs/readline
+sys-apps/sed
+sys-apps/grep
+app-shells/bash
+sys-apps/coreutils
+dev-build/make
+sys-apps/util-linux
+dev-libs/openssl
+dev-lang/perl
+dev-lang/python
+sys-libs/glibc
+sys-devel/gcc
+llvm-core/llvm
+llvm-core/clang
+sys-kernel/vanilla-kernel

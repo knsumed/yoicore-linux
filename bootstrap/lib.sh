@@ -19,6 +19,23 @@ msg()  { printf '\033[1;32m>>>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!!\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m!!!\033[0m %s\n' "$*" >&2; exit 1; }
 
+# Downloads: wget when present, else curl (a yoiCore host has curl in
+# @system; wget is not packaged).  Both resume partial files.
+fetch_url() { # url out
+	if command -v wget >/dev/null; then
+		wget --continue --no-verbose -O "$2" "$1"
+	else
+		curl -fL --retry 3 --continue-at - --silent --show-error -o "$2" "$1"
+	fi
+}
+fetch_list() { # list-file dir   (one URL per line, as the LFS wget-list)
+	local url
+	while read -r url; do
+		[[ -n ${url} && ${url} != \#* ]] || continue
+		fetch_url "${url}" "$2/${url##*/}"
+	done <"$1"
+}
+
 require_root() {
 	[[ ${EUID} -eq 0 ]] || die "this step must run as root"
 }

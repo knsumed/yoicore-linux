@@ -9,7 +9,7 @@ Structure:
   steps.py     InstallPlan -> ordered list of commands (pure)
   executor.py  runs the steps (or prints them with --dry-run), logs, cleans up
   hub.py       interactive menu (state machine) -> InstallPlan
-  screen.py    curses front-end of the hub (blue/cyan)
+  screen.py    curses front-end of the hub (gray theme)
   cli.py       entry point
 """
 

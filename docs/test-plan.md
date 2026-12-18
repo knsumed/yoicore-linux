@@ -83,9 +83,9 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-bootstrap.sh` [script] |
+| Script | `tests/vm/e2e-bootstrap.sh` — phases sync, prereq, check **run** in the real 60 GB build VM (TCG); stage0, stage3 [script] |
 | Setup | `tests/vm/create-build-vm.sh`: 60 GB qcow2, thin, `discard=unmap`, 4 vCPU, 8 GB RAM |
-| Steps | 1. `bootstrap/check-host.sh` 2. `bootstrap/build-stage0.sh` 3. `bootstrap/stage0-to-stage3.sh` 4. `pipeline/measure` running throughout |
+| Steps | 1. `bootstrap/check-host.sh` 2. `bootstrap/build-stage0.sh` 3. `bootstrap/stage0-to-stage3.sh` 4. `pipeline/measure.sh` running throughout (pidfile in the guest) |
 | Pass | stage3 tarball exists; exit 0; peak guest usage ≤ 54 GB; qcow2 "disk size" ≤ 60 GB |
 | Output | `measure/<run>.csv`, `bootstrap/logs/`, footprint summary pasted into roadmap §3 |
 | Duration | 10–20 h *(est., 4 vCPU)*; resumable per LFS step (stamp files) |
@@ -94,27 +94,37 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-install.sh` [script] |
+| Script | `tests/vm/e2e-install.sh` — install phase **run** against the harness self-test image (all 4 combinations + a negative run); with the real ISO [script] |
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
-| Steps | boot ISO → `yoi-installer --answers /answers.toml --yes` (answers file injected via a second small ISO or 9p) → poweroff → boot from disk |
+| Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
 | Pass | serial console shows `login:` within 180 s; `sudo -l -U tester` lists `(ALL) ALL`; `passwd -S root` shows `L` |
 
 ### E2E-3: Reference set via `yoi`
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-packages.sh` [script] |
+| Script | `tests/vm/e2e-packages.sh` [script]; pilot list in `@yoicore-pilot` |
 | Setup | installed system from E2E-2, binhost reachable |
 | Steps | for each atom in `@yoicore-reference` not already installed: `yoi install --yes`, check `qlist -I`, `yoi remove --yes` (unless in `@system`); then the 20 pilot packages again with `--source` |
 | Pass | 100 % of atoms install; 0 signature errors; logs kept for failures |
+
+### Harness self-test
+
+| ID | What | Status |
+|---|---|---|
+| H-1 | `tests/vm/selftest/make-fake-iso.sh`: a stand-in ISO (any kernel + busybox) with the live ISO's contract (label YOICORE, serial `login:`, fw_cfg answers → `YOICORE-INSTALL:`) | [auto] (`make selftest`) |
+| H-2 | `tests/vm/boot-iso.sh` boots it with SeaBIOS and OVMF | [auto] |
+| H-3 | `e2e-install.sh --install-only`: 4/4 PASS on the good image, FAIL (rc=1) on the `fail` image | [auto] |
 
 ---
 
 ## 6. What remains untested (as of v0.1)
 
-- Nothing at L3 or L4 has been **run**. These need the `build` VM (KVM,
-  60 GB) which does not exist yet.
+- The build VM exists and boots (60 GB thin qcow2, Debian seed host, TCG
+  here); only the first three bootstrap phases have run in it. stage0,
+  stage3, the real ISO, E2E-2 on a real install and E2E-3 have not run (no
+  KVM on the development host; TCG is too slow for a full build).
 - The bootstrap scripts are checked only for syntax and lint.
 - The ebuilds in `repo/yoicore` are checked only with `bash -n`, not with
   Portage or pkgcheck.
@@ -126,4 +136,6 @@
 ```sh
 make test      # L1: pytest for yoi and installer
 make lint      # L2: shellcheck, bash -n on ebuilds, repository layout
+make check     # both
+make selftest KERNEL=... FW_CFG_KO=...   # harness self-test (QEMU)
 ```

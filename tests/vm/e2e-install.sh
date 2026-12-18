@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# E2E-2, automated installation (test plan §5, roadmap J4.3). For each
+# combination of {ext4, btrfs} × {bios, uefi}:
+#
+#   1. create a 20 GB thin qcow2 and a throwaway SSH key;
+#   2. boot the ISO with tests/vm/answers-e2e.toml (file system and SSH key
+#      filled in) passed through QEMU fw_cfg; the live system runs
+#      `yoi-installer --answers ... --yes`, prints YOICORE-INSTALL: OK|FAILED
+#      on ttyS0 and powers off;
+#   3. boot the installed disk: "login:" on ttyS0 within 180 s, then over SSH:
+#      root file system type, firmware mode, hostname, `sudo -l -U tester`
+#      lists (ALL) ALL, `passwd -S root` shows L (locked);
+#   4. delete the disk (mandatory cleanup) unless --keep.
+#
+# The ISO must be signed with a key the live system trusts (YOI_ISO_KEY when
+# running pipeline/make-iso.sh), otherwise the installer refuses the payload.
+#
+# Usage: tests/vm/e2e-install.sh [--fs ext4|btrfs|all] [--firmware bios|uefi|all]
+#                                [--install-only] [--keep] ISO
+#   --install-only  stop after step 2 (debugging the live side)
+#   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
+# Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+fs_list=(ext4 btrfs) fw_list=(bios uefi) install_only=0 keep=0 iso=
+while (($#)); do
+	case $1 in
+	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
+	--firmware) [[ $2 == all ]] || fw_list=("$2"); shift 2 ;;
+	--install-only) install_only=1; shift ;;
+	--keep) keep=1; shift ;;
+	-h | --help) sed -n '5,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	*) iso=$1; shift ;;
+	esac
+done
+[[ -f ${iso} ]] || vm_die "usage: $0 [options] ISO (see --help)"
+for t in qemu-system-x86_64 qemu-img ssh ssh-keygen; do
+	command -v "${t}" >/dev/null || vm_die "missing ${t}"
+done
+
+key=${VM_WORK}/e2e_ed25519
+[[ -f ${key} ]] || ssh-keygen -q -t ed25519 -N "" -C yoicore-e2e -f "${key}"
+pubkey=$(cat "${key}.pub")
+password=yoicore-test # matches the hash in answers-e2e.toml
+summary=${VM_WORK}/e2e-install.txt
+: >"${summary}"
+
+result() { # name verdict detail
+	printf '%-18s %-5s %s\n' "$1" "$2" "$3" | tee -a "${summary}"
+}
+
+# Run one combination; returns non-zero on the first failed check.
+run_one() { # fs fw
+	local fs=$1 fw=$2 name=install-$1-$2
+	local disk=${VM_WORK}/${name}.qcow2 answers=${VM_WORK}/${name}.toml
+	local log=${VM_WORK}/${name}.serial.log boot_log=${VM_WORK}/${name}.boot.log
+	local pidf=${VM_WORK}/${name}.pid port fwargs start out qpid
+
+	rm -f "${disk}" "${log}" "${boot_log}"
+	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
+	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
+	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
+	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"
+	fwargs=$(vm_firmware_args "${fw}" "${name}")
+
+	# --- step 2: unattended install from the ISO -------------------------------
+	vm_msg "${name}: installing"
+	start=${SECONDS}
+	# shellcheck disable=SC2046,SC2086 # argument lists printed by the helpers
+	qemu-system-x86_64 -name "yoicore-${name}" -machine q35 $(vm_accel_args) \
+		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") \
+		-cdrom "${iso}" -boot d -nic user,model=virtio-net-pci \
+		-fw_cfg name=opt/yoicore/answers,file="${answers}" \
+		-display none -serial file:"${log}" -no-reboot \
+		-daemonize -pidfile "${pidf}"
+	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
+	vm_wait_serial "${log}" "YOICORE-INSTALL: " "$(vm_timeout 1800)" "${qpid}" ||
+		{ kill "${qpid}" 2>/dev/null; return 1; }
+	if ! grep -qa "YOICORE-INSTALL: OK" "${log}"; then
+		vm_msg "${name}: installer reported FAILED (see ${log})"
+		kill "${qpid}" 2>/dev/null
+		return 1
+	fi
+	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || return 1
+	vm_msg "${name}: installed in $((SECONDS - start)) s"
+	((install_only)) && return 0
+
+	# --- step 3: first boot of the installed system ----------------------------
+	port=$(vm_free_port)
+	start=${SECONDS}
+	# shellcheck disable=SC2046,SC2086
+	qemu-system-x86_64 -name "yoicore-${name}-boot" -machine q35 $(vm_accel_args) \
+		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") -boot c \
+		-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
+		-display none -serial file:"${boot_log}" \
+		-daemonize -pidfile "${pidf}"
+	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
+	vm_wait_serial "${boot_log}" "login:" "$(vm_timeout 180)" "${qpid}" ||
+		{ kill "${qpid}" 2>/dev/null; return 1; }
+	vm_msg "${name}: login prompt after $((SECONDS - start)) s"
+	vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
+
+	guest() { vm_ssh "${port}" "${key}" tester "$@"; }
+	check() { # label expected actual
+		if [[ $3 == *"$2"* ]]; then
+			vm_msg "  ok   $1"
+		else
+			vm_msg "  FAIL $1: expected '$2', got '$3'"
+			return 1
+		fi
+	}
+	local efi=bios
+	guest test -d /sys/firmware/efi && efi=uefi
+	out=0
+	check "root file system" "${fs}" "$(guest findmnt -no FSTYPE /)" || out=1
+	check "firmware mode" "${fw}" "${efi}" || out=1
+	check "hostname" "yoicore-e2e" "$(guest hostname)" || out=1
+	check "sudo -l -U tester" "(ALL) ALL" \
+		"$(guest "echo ${password} | sudo -S -p '' -l -U tester")" || out=1
+	check "passwd -S root" "root L" \
+		"$(guest "echo ${password} | sudo -S -p '' passwd -S root")" || out=1
+	guest "echo ${password} | sudo -S -p '' poweroff" || true
+	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || out=1
+	return "${out}"
+}
+
+rc=0
+for fs in "${fs_list[@]}"; do
+	for fw in "${fw_list[@]}"; do
+		name=install-${fs}-${fw}
+		if [[ ${fw} == uefi ]] && ! vm_find_ovmf >/dev/null; then
+			result "${name}" SKIP "OVMF not installed"
+			continue
+		fi
+		if run_one "${fs}" "${fw}"; then
+			result "${name}" PASS "disk $(($(vm_actual_size "${VM_WORK}/${name}.qcow2") / 1048576)) MiB"
+		else
+			result "${name}" FAIL "logs: ${VM_WORK}/${name}.*.log"
+			rc=1
+		fi
+		rm -f "${VM_WORK}/${name}.pid"
+		((keep)) || rm -f "${VM_WORK}/${name}.qcow2" "${VM_WORK}/${name}.vars.fd"
+	done
+done
+vm_msg "summary in ${summary}"
+exit "${rc}"

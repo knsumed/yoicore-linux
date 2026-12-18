@@ -90,3 +90,8 @@ UNINSTALL_IGNORE="/lib/modules/* /var/run /var/lock"
 ENV_UNSET="DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY XDG_CACHE_HOME XDG_CONFIG_DIRS XDG_CONFIG_HOME XDG_DATA_DIRS XDG_DATA_HOME XDG_STATE_HOME XDG_RUNTIME_DIR PERL_MM_OPT PERL5LIB PERL5OPT PERL_MB_OPT PERL_CORE PERLPREFIX GOBIN GOPATH CARGO_HOME"
 PYTHONDONTWRITEBYTECODE="1"
 LC_MESSAGES="C.UTF-8"
+
+# Downloads (distfiles and binpkgs) with curl: wget is not packaged in
+# ::yoicore, and Portage's built-in default uses wget.
+FETCHCOMMAND="curl --fail --location --retry 3 --connect-timeout 60 --output \"\${DISTDIR}/\${FILE}\" \"\${URI}\""
+RESUMECOMMAND="curl --fail --location --retry 3 --connect-timeout 60 --continue-at - --output \"\${DISTDIR}/\${FILE}\" \"\${URI}\""

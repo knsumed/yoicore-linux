@@ -35,8 +35,7 @@ trap cleanup EXIT
 fetch_sources() {
 	mkdir -p "${LFS}/sources"
 	chmod a+wt "${LFS}/sources"
-	wget --continue --no-verbose --input-file="${YOI_LFS_DIR}/wget-list-sysv" \
-		--directory-prefix="${LFS}/sources"
+	fetch_list "${YOI_LFS_DIR}/wget-list-sysv" "${LFS}/sources"
 	(cd "${LFS}/sources" && md5sum --check --quiet "${YOI_LFS_DIR}/md5sums")
 }
 if ! stamp_done sources; then

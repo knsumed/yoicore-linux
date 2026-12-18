@@ -103,5 +103,25 @@ vm_wait_ssh() { # port key user timeout
 
 # Size of a qcow2 on the host (bytes actually allocated), for the 60 GB gate.
 vm_actual_size() { # file
-	qemu-img info --output=json "$1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["actual-size"])'
+	qemu-img info -U --output=json "$1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["actual-size"])'
+}
+
+# Timeouts in the test plan assume KVM. Under TCG (no /dev/kvm) they are
+# multiplied by VM_TCG_FACTOR (default 6) so slow hosts still finish.
+vm_timeout() { # seconds-with-kvm
+	if [[ -w /dev/kvm ]]; then
+		echo "$1"
+	else
+		echo $(($1 * ${VM_TCG_FACTOR:-6}))
+	fi
+}
+
+# Volume label of an ISO image (empty when unreadable).
+vm_iso_label() { # iso
+	xorriso -indev "$1" -pvd_info 2>/dev/null | sed -n 's/^Volume Id *: *//p' | tr -d ' '
+}
+
+# A free TCP port on 127.0.0.1, for the SSH port a test VM forwards.
+vm_free_port() {
+	python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'
 }
