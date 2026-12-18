@@ -97,3 +97,11 @@ media-libs/babl lcms
 media-libs/gegl cairo lcms
 # gnome-clocks alarm sounds pull vorbis-tools, which needs flac
 media-sound/vorbis-tools flac
+
+# --- office set ---
+# gnome2048 pulls clutter, whose wayland USE requires egl
+media-libs/clutter egl
+# gnome2048 pulls cogl, whose wayland USE requires gles2
+media-libs/cogl gles2
+# pikepdf (pdfarranger) needs pillow with lcms
+dev-python/pillow lcms
