@@ -1,0 +1,31 @@
+# Records what a GitHub-hosted runner offers for the build VM (choice C36):
+# KVM, CPUs, RAM, free disk.  Manual trigger only.
+name: runner-probe
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/runner-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resources
+        run: |
+          set -x
+          ls -l /dev/kvm || true
+          grep -cE 'vmx|svm' /proc/cpuinfo || true
+          nproc; free -g; df -h / /mnt
+          lsb_release -ds
+      - name: Enable KVM for the runner user
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Boot test with KVM
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y qemu-system-x86 >/dev/null
+          timeout 60 qemu-system-x86_64 -accel kvm -m 256 -display none -no-reboot \
+            -kernel /boot/vmlinuz-$(uname -r) -append "console=ttyS0 panic=-1" -serial stdio 2>&1 | grep -m3 -E "KVM|Hypervisor|Kernel panic|Linux version" || true
