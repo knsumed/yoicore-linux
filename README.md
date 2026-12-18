@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/yoi-logo.png" alt="yoi logo" width="320">
+  <img src="branding/yoi-logo.png" alt="yoi logo" width="160">
 </p>
 
 # yoiCore-linux
