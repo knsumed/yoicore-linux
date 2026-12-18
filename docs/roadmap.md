@@ -1,0 +1,335 @@
+# yoiCore-linux — MVP Roadmap
+
+| | |
+|---|---|
+| Status | **Draft v0.1**: plan only; the pilot (§3) has not run yet |
+| Horizon | 13 weeks (W1–W13), one maintainer |
+| Companion documents | [`architecture.md`](architecture.md), [`test-plan.md`](test-plan.md) (to be written) |
+
+Weeks are relative: W1 starts when the `build` VM described in
+architecture §13 exists. Every *(est.)* figure is replaced by a measured one
+as soon as it is available. Measurements are recorded in this file, and the
+history is kept in git.
+
+---
+
+## 1. Principles
+
+1. **Measure before widening.** Nothing beyond the 20-package pilot is built
+   until the pilot results (§3) are recorded and the W4 gate (§2, J1) passes.
+2. **Long builds run in the background.** LLVM, GCC and the kernel compile
+   for hours *(est.)*. `yoi` and the installer are written during those
+   builds, which is why J3 overlaps J1/J2.
+3. **Every criterion can be checked by a command.** The command is given
+   next to the criterion. A criterion without a command is not done.
+4. **Scope is cut, not the calendar.** If the schedule slips, the order of
+   cuts is fixed in §5.
+
+---
+
+## 2. Milestones
+
+```
+Week     1   2   3   4   5   6   7   8   9  10  11  12  13
+J0      ███
+J1          ███████████  ◆ W4 gate (pilot results, go / no-go)
+J2                      ███████████
+J3          ·······███████████████████
+J4                                  ███████████
+J5                                              ███████
+Buffer                                                  ███
+```
+
+### J0: Foundations (W1)
+
+**Deliverables:**
+
+- the repository tree (architecture §3.1);
+- the QEMU harness in `tests/vm/`;
+- the `build` VM: Debian stable, 60 GB thin qcow2 with `discard=unmap`.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J0.1 | `build` VM has a 60 GB **virtual** disk in qcow2 | `qemu-img info build.qcow2` → `virtual size: 60 GiB`, `file format: qcow2` |
+| J0.2 | Space is given back to the host after deletion | write 5 GB, delete, `fstrim -av`: `qemu-img info` "disk size" drops by ≥ 4 GB |
+| J0.3 | Host meets LFS host requirements | `bootstrap/check-host.sh` exits 0 |
+| J0.4 | VM resources recorded | `nproc`, `free -g` copied into §3.1 below |
+
+**Compile time:** none.
+
+### J1: LFS stage0, Portage, pilot batch (W2–W4)
+
+**Deliverables:**
+
+- `bootstrap/` builds stage0 (LFS chapters 5–7) with a single command;
+- Portage runs inside the stage0 chroot;
+- the 20 pilot packages are built as signed GPKG packages;
+- `pipeline/measure` records the build data.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J1.1 | stage0 builds unattended | `bootstrap/build-stage0.sh` exits 0, no prompt; log in `bootstrap/logs/` |
+| J1.2 | Portage is usable in stage0 | `chroot stage0 emerge --info` exits 0 |
+| J1.3 | Sandbox is enabled after bootstrap | `emerge --info \| grep FEATURES` contains `sandbox usersandbox` |
+| J1.4 | 20 pilot packages built | `ls $PKGDIR/*/*.gpkg.tar \| wc -l` ≥ 20 |
+| J1.5 | Every binpkg is signed | `gpkg-verify` (pipeline script) reports 20/20 valid |
+| J1.6 | Pilot results recorded | §3.2 filled with measured values, none left as "—" |
+| J1.7 | **W4 gate** | the extrapolation (§3.3) shows peak ≤ 54 GB (60 GB minus 10 % margin): **go**. Otherwise apply the smallest reduction from architecture ADR-5 and record it here. |
+
+**Compile time *(est., 4 vCPU)*:** stage0 1–2 h; pilot 6–10 h (GCC and
+LLVM dominate).
+
+### J2: stage3, repository, signing (W5–W7)
+
+**Deliverables:**
+
+- the `::yoicore` repository holds the whole reference set (§4);
+- the single profile;
+- the stage3 tarball, with Clang as the default compiler;
+- a signed rsync snapshot;
+- the binhost.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J2.1 | Reference set resolves | `emerge -pe @yoicore-reference` exits 0; no masked or missing atom |
+| J2.2 | Reference set size within scope | number of non-virtual packages in J2.1 output between 50 and 100 *(see §4 note)* |
+| J2.3 | Repository is consistent | `pkgcheck scan repo/yoicore` reports 0 errors (warnings allowed) |
+| J2.4 | Clang is the default compiler | in stage3: `emerge --info \| grep '^CC='` → `CC="clang"`; GCC exceptions listed in `package.env` |
+| J2.5 | stage3 produced | `stage3-yoicore-<date>.tar.zst` exists; `tar -tf` contains `usr/bin/yoi`, `usr/bin/emerge` |
+| J2.6 | Repository signature enforced | `emaint sync -r yoicore` succeeds; after editing one file on the rsync server, it **fails** |
+| J2.7 | Binpkg signature enforced | a binpkg with a corrupted signature is rejected by `emerge --getbinpkg` |
+| J2.8 | Reproducibility measured | `tools/repro-check` report added to §3.4 (indicator, not a gate) |
+
+**Compile time *(est., 4 vCPU)*:** `@system` 4–8 h; LLVM toolchain 3–6 h
+(reused from the pilot cache where possible); rest of the reference set
+3–6 h.
+
+### J3: `yoi` v0.1 (W3–W8, in parallel)
+
+**Deliverables:** `yoi install`, `yoi remove`, `yoi update`, `yoi search`
+and `yoi setup`, with built-in help, the fallback ladder and tests.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J3.1 | Unit tests pass without root or Portage | `cd yoi && pytest` exits 0 on a non-Gentoo host |
+| J3.2 | Command mapping fully covered | `pytest --cov=yoi.commands` reports 100 % line coverage |
+| J3.3 | No resolver code | `pytest tests/test_no_resolver.py` passes (static import check) |
+| J3.4 | Help is complete | `yoi --help` and `yoi <cmd> --help` exit 0 for all 5 commands |
+| J3.5 | Real-system behaviour | in a stage3 chroot: install, search, then remove `app-editors/nano`; `yoi update --pretend` exits 0 |
+| J3.6 | Fallback ladder works | test package `yoicore-test/fail-on-v3` (fails unless `-march=x86-64`) installs after one fallback step; the `package.env` entry is written |
+| J3.7 | Policy refusal | `yoi remove sys-libs/glibc` exits 2 without calling `emerge` |
+
+**Compile time:** none beyond J2 (tests use mocks and the binpkg cache).
+
+### J4: live ISO and TUI installer (W8–W10)
+
+**Deliverables:**
+
+- `pipeline/iso` produces a hybrid ISO;
+- `installer/` provides the interactive TUI and the answers-file mode.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J4.1 | ISO boots in BIOS mode | `tests/vm/boot-iso.sh --bios`: serial console shows the login prompt in ≤ 120 s |
+| J4.2 | ISO boots in UEFI mode | same with `--uefi` (OVMF firmware) |
+| J4.3 | ISO size bounded | ISO ≤ 1.5 GB |
+| J4.4 | ISO signed | `gpg --verify SHA256SUMS.asc` and `sha256sum -c` pass |
+| J4.5 | Plan logic tested without disks | `cd installer && pytest` exits 0 |
+| J4.6 | 4 install combinations | answers files {ext4, btrfs} × {BIOS, UEFI}: each installed system reboots to a login prompt |
+| J4.7 | User and sudo | in each installed system, `sudo -l -U <user>` lists `(ALL) ALL`; `root` is locked (`passwd -S root` → `L`) |
+
+**Compile time *(est.)*:** kernel 1–2 h; ISO < 0.5 h.
+
+### J5: end-to-end tests and documentation (W11–W12)
+
+**Deliverables:**
+
+- the three mandatory end-to-end tests (architecture §14) automated;
+- the reference set installed through `yoi`;
+- user and developer documentation.
+
+| # | Criterion | How to check |
+|---|---|---|
+| J5.1 | Bootstrap test | `tests/vm/e2e-bootstrap.sh` from an empty 60 GB disk to stage3, exits 0 |
+| J5.2 | Install test | `tests/vm/e2e-install.sh` exits 0 for the 4 combinations |
+| J5.3 | Package test | `tests/vm/e2e-packages.sh`: every package of the reference set is installed and removed through `yoi`, once from binpkg and once from source (`--source`) for the 20 pilot packages |
+| J5.4 | Disk constraint respected | peak guest usage ≤ 54 GB and qcow2 "disk size" ≤ 60 GB over the full J5.1–J5.3 run (from `measure/*.csv`) |
+| J5.5 | Binary cache effective | full rebuild of the reference set from the local cache < 1 h, 0 packages recompiled (`emerge` output: no `>>> Compiling`) |
+| J5.6 | Docs | README "Getting started" + `docs/` reviewed; every command quoted in them was run |
+
+### Buffer (W13)
+
+The buffer is reserved for slips. If it is unused, the work goes into
+hardening the tests.
+
+**Private release candidate.** No publication without explicit approval.
+
+---
+
+## 3. Pilot batch
+
+### 3.1 Test machine
+
+| Field | Value |
+|---|---|
+| Host CPU | — |
+| VM vCPU / RAM | — *(assumed 4 vCPU / 8 GB)* |
+| Disk | 60 GB qcow2, thin, `discard=unmap` |
+| Host OS of VM | Debian stable (version —) |
+| LFS book version | — |
+| Portage version | — |
+
+### 3.2 Results
+
+**Package selection.** The 20 packages cover the range from small to very
+large, so the extrapolation is not biased toward small ones. Classes: S
+(small), M (medium), L (large).
+
+**Columns.**
+
+- **Time:** wall-clock build time.
+- **Peak:** maximum additional disk space used while the package builds.
+- **Inst.:** installed size (`qsize`).
+- **Pkg:** size of the GPKG binpkg.
+- Estimates are written as ranges; measured values replace the "—".
+
+| # | Package | Class | Time *(est.)* | Time (measured) | Peak *(est.)* | Peak (measured) | Inst. (measured) | Pkg (measured) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | sys-libs/zlib | S | < 1 min | — | < 50 MB | — | — | — |
+| 2 | app-arch/xz-utils | S | 1–2 min | — | < 100 MB | — | — | — |
+| 3 | app-arch/zstd | S | 1–3 min | — | < 100 MB | — | — | — |
+| 4 | app-arch/bzip2 | S | < 1 min | — | < 50 MB | — | — | — |
+| 5 | sys-libs/ncurses | S | 2–4 min | — | < 200 MB | — | — | — |
+| 6 | sys-libs/readline | S | < 1 min | — | < 50 MB | — | — | — |
+| 7 | sys-apps/sed | S | 1–2 min | — | < 100 MB | — | — | — |
+| 8 | sys-apps/grep | S | 1–2 min | — | < 100 MB | — | — | — |
+| 9 | app-shells/bash | M | 2–4 min | — | < 200 MB | — | — | — |
+| 10 | sys-apps/coreutils | M | 3–6 min | — | < 400 MB | — | — | — |
+| 11 | dev-build/make | S | 1–2 min | — | < 100 MB | — | — | — |
+| 12 | sys-apps/util-linux | M | 4–8 min | — | < 500 MB | — | — | — |
+| 13 | dev-libs/openssl | M | 5–10 min | — | < 600 MB | — | — | — |
+| 14 | dev-lang/perl | M | 5–10 min | — | < 600 MB | — | — | — |
+| 15 | dev-lang/python | M | 8–15 min | — | < 1 GB | — | — | — |
+| 16 | sys-libs/glibc | L | 15–30 min | — | 1–2 GB | — | — | — |
+| 17 | sys-devel/gcc | L | 60–120 min | — | 3–5 GB | — | — | — |
+| 18 | llvm-core/llvm | L | 90–180 min | — | 3–6 GB | — | — | — |
+| 19 | llvm-core/clang | L | 60–150 min | — | 3–6 GB | — | — | — |
+| 20 | sys-kernel/vanilla-kernel | L | 40–90 min | — | 2–4 GB | — | — | — |
+| | **Total / max** | | **≈ 5–10 h** | — | **max ≈ 6 GB** | — | — | — |
+
+**Footprint measured after the pilot.**
+
+| Item | Estimate | Measured |
+|---|---|---|
+| Guest `df` used, end of pilot | ≈ 25 GB | — |
+| Guest `df` used, peak during pilot | ≈ 31 GB | — |
+| qcow2 "disk size" on host, peak | ≈ 33 GB | — |
+| ccache size | ≤ 5 GB | — |
+| Source archives for the pilot | ≈ 1 GB | — |
+
+### 3.3 Extrapolation method (filled at W4)
+
+The reference set (§4) is split into the same three classes, S, M and L,
+plus the individually measured L packages.
+
+```
+time_total  = Σ_L measured_time(p)
+            + n_M(ref) × mean_time(M, pilot)
+            + n_S(ref) × mean_time(S, pilot)
+
+peak_total  = baseline (OS + stage3 + distfiles + ccache + binpkgs + ISO work + swap)
+            + max_L measured_peak(p)        # builds are sequential: only the largest peak counts
+```
+
+| Value | Estimate | Extrapolated (W4) | Measured (J5) |
+|---|---|---|---|
+| Reference-set build time, 4 vCPU | 12–25 h | — | — |
+| Reference-set build time, 2 vCPU | 22–45 h | — | — |
+| Peak disk (guest) | ≈ 43 GB | — | — |
+| Margin under 60 GB | ≈ 28 % | — | — |
+| Decision (go / reduction applied) | — | — | — |
+
+### 3.4 Reproducibility indicator (filled at J2)
+
+| Value | Measured |
+|---|---|
+| Pilot packages bit-identical over two builds | — / 20 |
+| Main causes of difference | — |
+
+---
+
+## 4. Reference set (provisional)
+
+**Counting rule.** The 50–100 bound counts **non-virtual packages that are
+compiled**. Dependencies pulled in automatically are included in the count.
+`virtual/*` packages and pure data packages are not counted.
+
+The exact list is fixed at J2 by `emerge -pe @yoicore-reference`. If that
+count exceeds 100, the reductions in §5 apply, in their stated order. The
+groups below give the intent and a rough count.
+
+| Group | Examples | ≈ count |
+|---|---|---|
+| Toolchain | binutils, gcc, glibc, linux-headers, llvm, clang, lld, compiler-rt | 8 |
+| Core userland | baselayout (yoicore), coreutils, util-linux, findutils, grep, sed, gawk, diffutils, file, less, procps, psmisc, shadow, kmod, attr, acl, libcap, pam, libxcrypt | 19 |
+| Shell and libraries | bash, ncurses, readline, zlib, xz-utils, zstd, bzip2, gzip, tar, cpio, openssl, libffi, expat, gmp, mpfr, mpc, libxml2 | 17 |
+| Build tools | make, autoconf, automake, libtool, m4, bison, flex, gettext, patch, pkgconf, meson, ninja/samurai, cmake, perl, python | 15 |
+| Init and boot | openrc, sysvinit, systemd-utils (udev), grub, efibootmgr, vanilla-kernel, dracut, installkernel | 8 |
+| Filesystems | e2fsprogs, btrfs-progs, dosfstools | 3 |
+| Package management | portage, sandbox, gentoolkit, portage-utils, ccache, cpuid2cpuflags, rsync | 7 |
+| Signing | gnupg, libgcrypt, libgpg-error, libassuan, libksba, npth, gemato, openpgp-keys-yoicore | 8 |
+| System and network | sudo, ca-certificates, dhcpcd, iproute2, openssh, nano | 6 |
+| Installer and ISO | dialog, squashfs-tools, libisoburn (xorriso), mtools | 4 |
+| `yoi` | app-admin/yoi | 1 |
+| **Total** | | **≈ 96** |
+
+**Note.** Python and Perl modules pulled in as dependencies may push the
+real count above 100. The first lever is `USE` defaults in the profile that
+avoid optional dependencies. The cuts in §5 come next.
+
+---
+
+## 5. Cut order if late or over budget
+
+The cheapest cuts come first. Each cut is recorded in this file with its
+date and reason.
+
+1. Drop the `--source` half of J5.3 for M packages; keep it for S and L.
+2. Drop `btrfs-progs` from the reference set, and btrfs from the installer
+   menu.
+3. Drop BIOS boot. Keep UEFI only (J4.1 and half of J4.6).
+4. Drop `openssh` and `cmake`, and anything that depends only on them.
+5. Replace building `vanilla-kernel` with a minimal custom kernel config for
+   QEMU only.
+6. Last resort: skip the optional `--emptytree` rebuild of `@system` at J2.
+
+The following are **never cut**:
+
+- live ISO;
+- TUI installer (ext4 + GRUB + user + sudo);
+- building from source;
+- `yoi install`, `yoi remove`, `yoi update` and `yoi search`;
+- GPG verification of the repository and of binpkgs;
+- the 60 GB constraint.
+
+---
+
+## 6. After the MVP (not scheduled)
+
+| Item | Depends on |
+|---|---|
+| Graphical stack (Wayland compositor, Mesa) | MVP; disk budget re-measured |
+| Desktop environment and desktop rolling policy (`sets/base`) | graphical stack |
+| Binary mirrors + signed, expiring index | ADR-2 |
+| A/B updates, Btrfs snapshots | installer v2 |
+| Containers | kernel config, userland tools |
+| Deterministic GPKG, independent rebuilder | ADR-4 |
+| Public repository, website, releases | explicit approval |
+
+---
+
+## 7. Changelog
+
+| Date | Change |
+|---|---|
+| 2026-12-18 | Initial plan (v0.1). Pilot not run. |

@@ -17,7 +17,7 @@ Design phase. Nothing here is usable yet.
 | Area | State |
 |---|---|
 | Architecture | draft: [`docs/architecture.md`](docs/architecture.md) |
-| Roadmap | not written yet |
+| Roadmap | draft: [`docs/roadmap.md`](docs/roadmap.md) |
 | LFS bootstrap | not started |
 | `yoi` | not started |
 | Installer | not started |
