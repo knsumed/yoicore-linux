@@ -118,7 +118,7 @@ def inherited(text: str) -> list[str]:
     code = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
     for m in _INHERIT_RE.finditer(code):
         for tok in m.group(1).split():
-            if tok.startswith("$") or tok in ("\\", "&&", "||") or not re.match(r"^[\w.+-]+$", tok):
+            if tok.startswith("$") or tok in ("\\", "&&", "||", "inherit") or not re.match(r"^[\w.+-]+$", tok):
                 continue
             out.append(tok)
     return out
@@ -230,17 +230,26 @@ def license_names(text: str) -> list[str]:
     return names
 
 
-def copy_licenses(names: list[str], gentoo: Path, repo: Path) -> tuple[list[str], list[str]]:
-    """Copy license texts into repo/licenses; returns (copied, not found)."""
-    ensure_present(gentoo, "licenses")
+def copy_licenses(names: list[str], gentoo: Path, repo: Path,
+                  masters: list[Path] | None = None) -> tuple[list[str], list[str]]:
+    """Copy license texts into repo/licenses; returns (copied, not found).
+    Texts are looked up in `gentoo`, then in its masters (overlays)."""
+    sources = [gentoo, *(masters or [])]
+    for src_repo in sources:
+        if (src_repo / ".git").exists() or not (src_repo / "licenses").exists():
+            try:
+                ensure_present(src_repo, "licenses")
+            except SystemExit:
+                pass  # overlays often have no licenses/ directory
     (repo / "licenses").mkdir(exist_ok=True)
     copied, missing = [], []
     for name in names:
         dst = repo / "licenses" / name
         if dst.exists():
             continue
-        src = gentoo / "licenses" / name
-        if src.exists():
+        src = next((r / "licenses" / name for r in sources
+                    if (r / "licenses" / name).exists()), None)
+        if src is not None:
             shutil.copy2(src, dst)
             copied.append(name)
         else:
@@ -271,19 +280,34 @@ def is_local(path: Path) -> bool:
     return LOCAL_MARKER in head
 
 
-def eclass_closure(names: list[str], eclass_dir: Path) -> list[str]:
+def find_eclass(name: str, eclass_dirs: Path | list[Path]) -> Path | None:
+    """First `name`.eclass in the given directories (overlay first, then masters)."""
+    dirs = [eclass_dirs] if isinstance(eclass_dirs, Path) else eclass_dirs
+    return next((d / f"{name}.eclass" for d in dirs if (d / f"{name}.eclass").exists()), None)
+
+
+def eclass_closure(names: list[str], eclass_dirs: Path | list[Path]) -> list[str]:
     seen: list[str] = []
     stack = list(names)
     while stack:
         name = stack.pop()
         if name in seen:
             continue
-        path = eclass_dir / f"{name}.eclass"
-        if not path.exists():
-            raise SystemExit(f"error: eclass {name} not found in {eclass_dir}")
+        path = find_eclass(name, eclass_dirs)
+        if path is None:
+            where = eclass_dirs if isinstance(eclass_dirs, Path) else " or ".join(map(str, eclass_dirs))
+            raise SystemExit(f"error: eclass {name} not found in {where}")
         seen.append(name)
         stack.extend(inherited(path.read_text()))
     return sorted(seen)
+
+
+def repo_label(path: Path) -> str:
+    """Name of a source repository for IMPORTS: profiles/repo_name, else the directory."""
+    name_file = path / "profiles" / "repo_name"
+    if name_file.exists():
+        return name_file.read_text().strip() or path.name
+    return path.name
 
 
 # --------------------------------------------------------------------------
@@ -299,30 +323,43 @@ def ensure_present(gentoo: Path, relpath: str) -> None:
     if (gentoo / relpath).exists():
         return
     if (gentoo / ".git").exists():
-        subprocess.run(["git", "-C", str(gentoo), "sparse-checkout", "add", relpath],
-                       check=True, capture_output=True)
+        try:
+            subprocess.run(["git", "-C", str(gentoo), "sparse-checkout", "add", relpath],
+                           check=True, capture_output=True)
+        except subprocess.CalledProcessError:
+            pass  # not a sparse checkout: the path really is missing
     if not (gentoo / relpath).exists():
         raise SystemExit(f"error: {relpath} not found in {gentoo}")
 
 
 def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = None,
                    allow_testing: bool = False, dry_run: bool = False,
-                   slot: str | None = None) -> dict:
+                   slot: str | None = None, masters: list[Path] | None = None) -> dict:
     """Import one version.  With `slot`, ADD the best version of that slot next to
     the versions already present (one version per slot actually required)."""
     if atom.count("/") != 1:
         raise SystemExit(f"error: expected category/package, got {atom!r}")
     ensure_present(gentoo, atom)
-    ensure_present(gentoo, "eclass")
+    masters = masters or []
+    eclass_dirs = [gentoo / "eclass"] + [m / "eclass" for m in masters]
+    for m in masters:
+        ensure_present(m, "eclass")
+    if (gentoo / ".git").exists() or not masters:
+        try:
+            ensure_present(gentoo, "eclass")
+        except SystemExit:
+            if not masters:
+                raise
     src = gentoo / atom
     ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing, slot=slot)
     text = ebuild.read_text()
-    eclasses = eclass_closure(inherited(text), gentoo / "eclass")
+    eclasses = eclass_closure(inherited(text), eclass_dirs)
     try:
         commit = git(gentoo, "rev-parse", "HEAD")
     except (subprocess.CalledProcessError, FileNotFoundError):
         commit = "unknown"
-    result = {"atom": atom, "version": ver, "eclasses": eclasses, "commit": commit}
+    result = {"atom": atom, "version": ver, "eclasses": eclasses, "commit": commit,
+              "source": repo_label(gentoo)}
     if dry_run:
         return result
 
@@ -334,7 +371,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
             shutil.rmtree(dst)  # one version per package: replace wholesale
     dst.mkdir(parents=True, exist_ok=True)
     (dst / ebuild.name).write_text(rewrite_keywords(text))
-    copy_licenses(license_names(text), gentoo, repo)
+    copy_licenses(license_names(text), gentoo, repo, masters)
     if (src / "metadata.xml").exists():
         shutil.copy2(src / "metadata.xml", dst / "metadata.xml")
     if (src / "Manifest").exists():
@@ -351,7 +388,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
         if is_local(target):
             kept_local.append(name)  # yoiCore's own version wins
             continue
-        copy_eclass(gentoo / "eclass" / f"{name}.eclass", target)
+        copy_eclass(find_eclass(name, eclass_dirs), target)
     result["kept_local"] = kept_local
 
     category = atom.split("/")[0]
@@ -361,7 +398,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
         cats.write_text("\n".join(sorted(existing + [category])) + "\n")
 
     today = _dt.date.today().isoformat()
-    line = f"{atom}-{ver}\tgentoo@{commit}\t{today}\n"
+    line = f"{atom}-{ver}\t{result['source']}@{commit}\t{today}\n"
     imports = repo / "IMPORTS"
     kept = [l for l in (imports.read_text().splitlines(keepends=True) if imports.exists() else [])
             if slot is not None or not l.startswith(f"{atom}-") or l.startswith("#")]
@@ -397,6 +434,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--slot", help="add the best version of this SLOT next to existing ones")
     ap.add_argument("--allow-testing", action="store_true",
                     help="fall back to ~amd64 when no stable version exists")
+    ap.add_argument("--master", action="append", default=[], type=Path, metavar="DIR",
+                    help="master repository of --gentoo when it is an overlay: eclasses "
+                         "and licenses missing from the overlay are taken from here")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sync-licenses", action="store_true",
                     help="copy the texts of every license used in the repository")
@@ -415,9 +455,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"imported eclasses: {' '.join(copied) or '-'}")
     for atom in args.atoms:
         r = import_package(atom, args.gentoo, args.repo, args.version,
-                           args.allow_testing, args.dry_run, slot=args.slot)
+                           args.allow_testing, args.dry_run, slot=args.slot,
+                           masters=args.master)
         print(f"{'would import' if args.dry_run else 'imported'} {r['atom']}-{r['version']}"
-              f" (eclasses: {' '.join(r['eclasses']) or '-'}) from gentoo@{r['commit'][:12]}")
+              f" (eclasses: {' '.join(r['eclasses']) or '-'}) from {r['source']}@{r['commit'][:12]}")
         if r.get("kept_local"):
             print(f"  kept yoiCore eclasses: {' '.join(r['kept_local'])}")
     return 0

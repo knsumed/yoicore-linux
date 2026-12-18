@@ -15,9 +15,9 @@ Example (see installer/examples/answers.toml):
 
     [system]
     hostname = "yoicore"
-    timezone = "Europe/Paris"
-    locale = "fr_FR.UTF-8"
-    keymap = "fr"
+    timezone = "UTC"
+    locale = "en_US.UTF-8"
+    keymap = "us"
 
     [user]
     name = "tester"

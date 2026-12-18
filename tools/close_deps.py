@@ -72,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", type=Path, default=TOP / "repo" / "yoicore")
     ap.add_argument("--max-iterations", type=int, default=500)
     ap.add_argument("--allow-testing", action="store_true")
+    ap.add_argument("--overlay", action="append", default=[], type=Path, metavar="DIR",
+                    help="third-party repository (master: --gentoo) used for packages "
+                         "Gentoo does not have; its ~amd64 versions are accepted")
     ap.add_argument("--list", type=Path, help="write the resolved merge list here")
     args = ap.parse_args(argv)
 
@@ -81,6 +84,21 @@ def main(argv: list[str] | None = None) -> int:
         return _loop(args, imported)
     finally:
         shutil.rmtree(os.environ["WORKDIR"], ignore_errors=True)
+
+
+def import_from_sources(cp: str, args, slot: str | None) -> dict:
+    """Import from Gentoo; when Gentoo has no such package, from the overlays."""
+    try:
+        return import_gentoo.import_package(cp, args.gentoo, args.repo,
+                                            allow_testing=args.allow_testing, slot=slot)
+    except SystemExit as exc:
+        if f"{cp} not found in" not in str(exc):
+            raise
+        for overlay in args.overlay:
+            if (overlay / cp).is_dir():
+                return import_gentoo.import_package(cp, overlay, args.repo, allow_testing=True,
+                                                    slot=slot, masters=[args.gentoo])
+        raise
 
 
 def _loop(args, imported: list[str]) -> int:
@@ -124,8 +142,7 @@ def _loop(args, imported: list[str]) -> int:
         if not (args.repo / cp).is_dir():
             slot = None  # first version of a package: plain import
         try:
-            r = import_gentoo.import_package(cp, args.gentoo, args.repo,
-                                             allow_testing=args.allow_testing, slot=slot)
+            r = import_from_sources(cp, args, slot)
         except SystemExit as exc:
             print(f"stopped: cannot import {cp}: {exc}", file=sys.stderr)
             return 1

@@ -788,6 +788,12 @@ They can be revisited.
 | C33 | License texts and imported eclasses | `tools/import_gentoo.py` copies the license texts each imported ebuild or eclass names (`--sync-licenses` for the whole tree) and rewrites eclass `KEYWORDS` defaults to `amd64` |
 | C34 | Binpkg verify keyring | one keyring layout for build host and clients: `/etc/portage/gnupg`, public key only, ownertrust on the master key, trustdb checked, world-readable (Portage verifies as `nobody`); created by `pipeline/keys/init-verify-keyring.sh` |
 | C35 | Source archive of yoiCore's own packages | `make dist`: `git archive` of `LICENSE README.md yoi installer` with fixed mtime and `gzip -n` (same sources → same bytes); `make manifest` writes the `DIST` lines |
+| C36 | Build machine while no KVM host is available | GitHub-hosted runners of the private repository (`.github/workflows/bootstrap.yml`): KVM, 2 vCPU, 7 GB RAM, about 45 GB disk after cleanup, jobs of at most 6 h, 2000 free minutes a month. The bootstrap runs as a chain of resumable steps with checkpoints in the Actions cache (`tests/ci/bootstrap-step.sh`). Ubuntu 24.04 runner as seed host (26.04 ships Rust coreutils, rejected by the LFS host check). Test infrastructure only: nothing is published, and the maintainer's own KVM host replaces it when available |
+| C37 | Desktop environment | COSMIC (maintainer's choice; Cinnamon, then Xfce as fallbacks), imported from the third-party `cosmic-overlay` with `tools/import_gentoo.py --master`; live-only dependencies (`pop-theme-meta-9999`) dropped; set `@yoicore-desktop` |
+| C38 | Default language and keyboard | English (`en_US.UTF-8`), US QWERTY, UTC; changed in the installer hub |
+| C39 | Web browser | `www-client/firefox-bin` (Mozilla's official binary, MPL) instead of a 8-12 h source build |
+| C40 | LLVM version | one LLVM for the whole system, slot 22 (`LLVM_SLOT="22"`, newer slots in `use.mask`): Mesa supports LLVM up to 22, COSMIC 22-23; two LLVMs would cost 4-5 h of build each |
+| C41 | Desktop USE flags | global in the single profile (`X wayland elogind dbus udev alsa pipewire opengl vulkan gtk …`), like Gentoo's desktop profile; console-only packages of `@system` opt out in `package.use` when a flag would pull GUI libraries |
 
 ---
 

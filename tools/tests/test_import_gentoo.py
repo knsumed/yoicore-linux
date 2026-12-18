@@ -47,3 +47,37 @@ def test_sync_licenses(tmp_path):
     (pkg / "foo-1.ebuild").write_text(EBUILD)
     copied, missing = ig.sync_licenses(gentoo, repo)
     assert sorted(copied) == sorted(["GPL-2+", "MIT", "BSD", "openssl", "Unicode-3.0"]) and not missing
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def test_import_from_overlay_with_master(tmp_path):
+    """An overlay package whose eclasses and licenses partly live in the master."""
+    overlay, master, repo = tmp_path / "overlay", tmp_path / "gentoo", tmp_path / "repo"
+    _write(overlay / "profiles" / "repo_name", "my-overlay\n")
+    _write(overlay / "eclass" / "ov.eclass", "inherit base\n")
+    _write(master / "eclass" / "base.eclass", '# base\n')
+    _write(master / "licenses" / "MIT", "MIT text")
+    _write(overlay / "app-misc" / "foo" / "foo-1.0.ebuild",
+           'EAPI=8\ninherit ov\nLICENSE="MIT"\nKEYWORDS="~amd64"\n')
+    (repo / "profiles").mkdir(parents=True)
+    r = ig.import_package("app-misc/foo", overlay, repo, allow_testing=True, masters=[master])
+    assert r["eclasses"] == ["base", "ov"] and r["source"] == "my-overlay"
+    assert (repo / "eclass" / "base.eclass").exists() and (repo / "eclass" / "ov.eclass").exists()
+    assert (repo / "licenses" / "MIT").read_text() == "MIT text"
+    assert 'KEYWORDS="amd64"' in (repo / "app-misc" / "foo" / "foo-1.0.ebuild").read_text()
+    assert "\tmy-overlay@" in (repo / "IMPORTS").read_text()
+
+
+def test_missing_eclass_names_all_dirs(tmp_path):
+    import pytest
+    with pytest.raises(SystemExit, match="not found in .* or "):
+        ig.eclass_closure(["nope"], [tmp_path / "a", tmp_path / "b"])
+
+
+def test_inherited_conditional_chain():
+    text = "[[ ${X} == yes ]] && inherit meson-multilib || inherit meson\n"
+    assert ig.inherited(text) == ["meson-multilib", "meson"]

@@ -16,8 +16,6 @@ sys-devel/binutils -debuginfod
 sys-boot/grub -device-mapper
 # tc iptables action: iptables.
 sys-apps/iproute2 -iptables
-# dirmngr TLS (keyserver fetches); verification uses the shipped keys: gnutls, nettle, libtasn1, leancrypto.
-app-crypt/gnupg -ssl
 # qmanifest: gpgme, libb2.
 app-portage/portage-utils -qmanifest
 # Password strength checks: passwdqc.

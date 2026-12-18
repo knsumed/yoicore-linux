@@ -11,9 +11,9 @@ bootloader = "grub"
 
 [system]
 hostname = "yoicore-test"
-timezone = "Europe/Paris"
-locale = "fr_FR.UTF-8"
-keymap = "fr"
+timezone = "UTC"
+locale = "en_US.UTF-8"
+keymap = "us"
 
 [user]
 name = "tester"
