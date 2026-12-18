@@ -1,0 +1,18 @@
+# yoiCore audio production and desktop extras
+gui-terms/foot
+gnome-base/dconf-editor
+app-benchmarks/stress-ng
+media-sound/ardour
+media-sound/hydrogen
+media-sound/qjackctl
+media-sound/qsynth
+media-sound/fluidsynth
+media-sound/rosegarden
+media-sound/mixxx
+media-sound/easytag
+media-sound/picard
+media-sound/soundconverter
+media-plugins/calf
+media-plugins/x42-plugins
+media-sound/sonic-visualiser
+media-sound/kid3
