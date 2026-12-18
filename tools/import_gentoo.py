@@ -392,6 +392,9 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
             kept_local.append(name)  # yoiCore's own version wins
             continue
         copy_eclass(find_eclass(name, eclass_dirs), target)
+    for name in eclasses:  # eclasses can set LICENSE themselves (qt6-build: FDL-1.3)
+        copy_licenses(license_names((repo / "eclass" / f"{name}.eclass").read_text()),
+                      gentoo, repo, masters)
     result["kept_local"] = kept_local
 
     category = atom.split("/")[0]

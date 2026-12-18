@@ -81,3 +81,17 @@ def test_missing_eclass_names_all_dirs(tmp_path):
 def test_inherited_conditional_chain():
     text = "[[ ${X} == yes ]] && inherit meson-multilib || inherit meson\n"
     assert ig.inherited(text) == ["meson-multilib", "meson"]
+
+
+def test_import_copies_licenses_set_by_eclasses(tmp_path):
+    """qt6-build sets LICENSE (FDL-1.3) itself; the ebuild never names it."""
+    gentoo, repo = tmp_path / "gentoo", tmp_path / "repo"
+    _write(gentoo / "eclass" / "qtlike.eclass", 'LICENSE="GPL-2 FDL-1.3"\n')
+    _write(gentoo / "licenses" / "FDL-1.3", "FDL text")
+    _write(gentoo / "licenses" / "GPL-2", "GPL text")
+    _write(gentoo / "dev-qt" / "qtfoo" / "qtfoo-6.0.ebuild",
+           'EAPI=8\ninherit qtlike\nKEYWORDS="amd64"\n')
+    (repo / "profiles").mkdir(parents=True)
+    ig.import_package("dev-qt/qtfoo", gentoo, repo)
+    assert (repo / "licenses" / "FDL-1.3").read_text() == "FDL text"
+    assert (repo / "licenses" / "GPL-2").exists()
