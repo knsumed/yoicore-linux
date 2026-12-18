@@ -36,3 +36,18 @@ app-text/xmlto text
 media-gfx/imagemagick xml
 # PipeWire is the sound server (PulseAudio clients go through pipewire-pulse).
 media-video/pipewire sound-server
+
+# Console base (C41): @system members that the desktop USE flags would turn
+# into GUI programs.  The desktop does not need these variants.
+app-crypt/pinentry -gtk -X -wayland
+sys-auth/polkit -gtk
+sys-apps/groff -X
+sys-process/psmisc -X
+sys-apps/dbus -X
+sys-boot/grub -truetype
+dev-cpp/eigen -opengl
+# docutils (man pages) pulls pillow; font rendering would pull harfbuzz, cairo and X11.
+dev-python/pillow -truetype
+# grub builds its font with freetype; harfbuzz's cairo support is only for the
+# hb-view test tool and would pull cairo and X11 into the base system.
+media-libs/harfbuzz -cairo
