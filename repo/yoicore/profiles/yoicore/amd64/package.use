@@ -143,3 +143,7 @@ media-libs/gd fontconfig
 x11-misc/gammastep -gtk
 # orca: no braille support (avoids brltty and its Python bindings)
 app-accessibility/orca -braille
+
+# --- print set ---
+# hplip: CLI/driver only, no Qt toolbox (avoids avahi python and python gdbm)
+net-print/hplip minimal
