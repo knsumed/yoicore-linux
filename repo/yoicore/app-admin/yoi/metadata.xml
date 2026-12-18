@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		yoi is the package manager of yoiCore-linux. It is a thin front-end:
+		dependency resolution, fetching, building and merging are done by
+		Portage; yoi adds the command-line interface, default policies, a
+		compiler-flag fallback ladder and disk cleanup hooks.
+	</longdescription>
+</pkgmetadata>

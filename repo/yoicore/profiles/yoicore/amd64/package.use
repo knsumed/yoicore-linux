@@ -1,0 +1,28 @@
+# yoiCore-linux — package-specific USE defaults for the single profile.
+# Keep entries justified by a comment; prefer changing global USE in
+# make.defaults when a choice applies to many packages.
+
+# udev and tmpfiles come from systemd-utils on an OpenRC system (LFS ch. 8
+# builds udev from the systemd sources the same way).
+sys-apps/systemd-utils udev tmpfiles
+
+# Minimal @system (roadmap §4 counting rule): drop optional runtime
+# dependencies that a console base system does not need.  Each line removes
+# the packages named in its comment from the runtime closure.
+# debuginfod client/server (elfutils, binutils): curl, libmicrohttpd, json-c, libarchive.
+dev-libs/elfutils -debuginfod -libarchive
+sys-devel/binutils -debuginfod
+# LVM/device-mapper support in grub-probe: lvm2.
+sys-boot/grub -device-mapper
+# tc iptables action: iptables.
+sys-apps/iproute2 -iptables
+# dirmngr TLS (keyserver fetches); verification uses the shipped keys: gnutls, nettle, libtasn1, leancrypto.
+app-crypt/gnupg -ssl
+# qmanifest: gpgme, libb2.
+app-portage/portage-utils -qmanifest
+# Password strength checks: passwdqc.
+sys-auth/pambase -passwdqc
+# Mail to root on sudo failures: virtual/mta, nullmailer.
+app-admin/sudo -sendmail
+# Networking is dhcpcd (installer step "rc-update add dhcpcd"): netifrc.
+sys-apps/openrc -netifrc

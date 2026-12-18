@@ -1,0 +1,5 @@
+# Flags that make no sense on this profile.
+abi_x86_32
+abi_x86_x32
+split-usr
+multilib

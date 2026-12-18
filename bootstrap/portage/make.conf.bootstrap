@@ -1,0 +1,29 @@
+# /etc/portage/make.conf/00-bootstrap.conf inside stage0 (architecture §4).
+# Stage0 has GCC from LFS, not the LLVM toolchain: override the profile's
+# compiler until stage3 has its own Clang.
+CC="gcc"
+CXX="g++"
+CPP="gcc -E"
+LD="ld"
+AR="ar"
+NM="nm"
+RANLIB="ranlib"
+STRIP="strip"
+OBJCOPY="objcopy"
+OBJDUMP="objdump"
+READELF="readelf"
+
+# sys-apps/sandbox is not built yet; bootstrap/stage0-to-stage3.sh enables
+# the sandbox features as soon as it is (roadmap J1.3).
+FEATURES="-sandbox -usersandbox -ipc-sandbox -network-sandbox -pid-sandbox buildpkg clean-logs fail-clean split-log"
+
+DISTDIR="/var/cache/distfiles"
+PKGDIR="/var/cache/binpkgs"
+PORTAGE_TMPDIR="/var/tmp"
+PORT_LOGDIR="/var/log/portage"
+BINPKG_FORMAT="gpkg"
+# zstd is not in stage0; xz is (LFS chapter 6).
+BINPKG_COMPRESS="xz"
+# Downloads happen on the host (pipeline/fetch-distfiles.sh).
+FETCHCOMMAND="false"
+RESUMECOMMAND="false"

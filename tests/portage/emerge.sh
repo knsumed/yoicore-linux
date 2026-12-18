@@ -10,6 +10,8 @@
 #   PORTAGE_SRC  path to a git checkout of Portage (required)
 #   YOI_BASH     bash >= 5.3 (current Portage requires it); default: bash
 #   WORKDIR      scratch directory (default: mktemp -d)
+#   DISTDIR      where source archives go (default: $WORKDIR/distfiles); used by
+#                pipeline/fetch-distfiles.sh to download on the host (architecture §4)
 #
 # Usage: tests/portage/emerge.sh [emerge arguments...]
 #   e.g. tests/portage/emerge.sh --pretend --oneshot sys-libs/zlib
@@ -27,7 +29,7 @@ ln -sfn "${top}/repo/yoicore/profiles/yoicore/amd64" "${cfg}/etc/portage/make.pr
 cat > "${cfg}/etc/portage/make.conf" <<CONF
 FEATURES="-sandbox -usersandbox -userpriv -userfetch -ipc-sandbox -network-sandbox -pid-sandbox"
 PORTAGE_TMPDIR="${WORKDIR}/tmp"
-DISTDIR="${WORKDIR}/distfiles"
+DISTDIR="${DISTDIR:-${WORKDIR}/distfiles}"
 PKGDIR="${WORKDIR}/packages"
 BINPKG_COMPRESS="gzip"
 CONF

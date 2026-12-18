@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# From stage0 (LFS chapters 5-7) to a Portage-built yoiCore stage3
+# (architecture §4, roadmap J1-J2).
+#
+#   1. host    copy ::yoicore and Portage's source into stage0
+#   2. chroot  build and install Portage (meson from the LFS sources)
+#   3. chroot  configure Portage for bootstrap (GCC, no sandbox yet,
+#              package.provided for the LFS temporary tools)
+#   4. host    fetch every source archive (pipeline/fetch-distfiles.sh)
+#   5. chroot  build sys-apps/sandbox, then enable the sandbox features
+#   6. chroot  emerge @system into a clean ROOT (/var/tmp/stage3)
+#   7. stage3  build the LLVM toolchain with GCC, then switch to Clang
+#   8. stage3  (optional, YOI_EMPTYTREE=1) rebuild @system with Clang
+#   9. host    pack stage3-yoicore-<date>.tar.zst + SHA256
+#
+# Resumable: each phase leaves a stamp in $LFS/.yoicore/stamps.
+#
+# Usage (root, after bootstrap/build-stage0.sh):
+#   LFS=/mnt/lfs PORTAGE_SRC=~/src/portage bootstrap/stage0-to-stage3.sh
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+PORTAGE_VERSION=3.0.84
+PORTAGE_URL="https://gitweb.gentoo.org/proj/portage.git/snapshot/portage-${PORTAGE_VERSION}.tar.bz2"
+# SHA512 from the Gentoo Manifest of sys-apps/portage (gentoo@fd46fd02).
+PORTAGE_SHA512=8d89ac990af34da63c120b6fac6b28fa7257aa406364033d9b5f5c2c61c8de2e980acbc98e7aa26e462cb35cfde83dbdff1ff577ea2a7a39f5517feac7290caf
+MESON_TARBALL=meson-1.8.3.tar.gz           # from the LFS 12.4 sources
+STAGE3=/var/tmp/stage3                     # inside stage0
+LLVM_TOOLCHAIN=(llvm-core/llvm llvm-core/clang llvm-core/lld llvm-runtimes/compiler-rt)
+OUT=${OUT:-${YOI_TOP}/work/stage3}
+
+require_root
+stamp_done stage0 || die "stage0 is not complete (run bootstrap/build-stage0.sh first)"
+PORTAGE_CFG=${YOI_TOP}/bootstrap/portage
+
+cleanup() {
+	umount_kernfs "${LFS}${STAGE3}" || true
+	for d in var/db/repos/yoicore var/cache/distfiles var/cache/binpkgs; do
+		if mountpoint -q "${LFS}${STAGE3}/${d}"; then umount "${LFS}${STAGE3}/${d}" || true; fi
+	done
+	umount_kernfs
+}
+trap cleanup EXIT
+
+phase() { # name function
+	if stamp_done "s3-$1"; then return 0; fi
+	msg "phase: $1"
+	logged "s3-$1" "$2" || die "phase $1 failed"
+	stamp_set "s3-$1"
+}
+
+# --- 1 ------------------------------------------------------------------------------
+copy_inputs() {
+	mkdir -p "${LFS}/var/db/repos" "${LFS}/var/cache/distfiles" "${LFS}/var/cache/binpkgs"
+	rm -rf "${LFS}/var/db/repos/yoicore"
+	cp -a "${YOI_TOP}/repo/yoicore" "${LFS}/var/db/repos/yoicore"
+	local tb="${LFS}/sources/portage-${PORTAGE_VERSION}.tar.bz2"
+	[[ -f ${tb} ]] || wget --no-verbose -O "${tb}" "${PORTAGE_URL}"
+	echo "${PORTAGE_SHA512}  ${tb}" | sha512sum --check --quiet
+}
+
+# --- 2 ------------------------------------------------------------------------------
+install_portage() {
+	cat > "${LFS}/.yoicore/portage-install.sh" <<-EOF
+	set -e
+	cd /sources
+	rm -rf meson-src portage-${PORTAGE_VERSION}
+	mkdir meson-src && tar -xf ${MESON_TARBALL} -C meson-src --strip-components=1
+	tar -xf portage-${PORTAGE_VERSION}.tar.bz2
+	cd portage-${PORTAGE_VERSION}
+	python3 /sources/meson-src/meson.py setup --prefix=/usr --sysconfdir=/etc \\
+	    -Dsystem-wide=true -Ddoc=false -Dapidoc=false -Drsync-verify=false build
+	ninja -C build install
+	cd /sources && rm -rf meson-src portage-${PORTAGE_VERSION}
+	# portage user and group (uid/gid 250), written like LFS chapter 7 does:
+	# stage0 has no shadow utilities yet.
+	grep -q '^portage:' /etc/group  || echo 'portage:x:250:' >> /etc/group
+	grep -q '^portage:' /etc/passwd || \\
+	    echo 'portage:x:250:250:portage:/var/lib/portage/home:/usr/bin/false' >> /etc/passwd
+	mkdir -p /var/lib/portage/home && chown 250:250 /var/lib/portage/home
+	emerge --version
+	EOF
+	mount_kernfs
+	in_chroot -e /.yoicore/portage-install.sh
+}
+
+# --- 3 ------------------------------------------------------------------------------
+configure_portage() {
+	local etc="${LFS}/etc/portage"
+	mkdir -p "${etc}/make.conf" "${etc}/repos.conf" "${etc}/profile" "${etc}/env" \
+		"${etc}/package.env"
+	[[ -f "${etc}/make.conf" ]] && die "${etc}/make.conf must be a directory"
+	install -m 0644 "${PORTAGE_CFG}/make.conf.bootstrap" "${etc}/make.conf/00-bootstrap.conf"
+	install -m 0644 "${PORTAGE_CFG}/repos.conf" "${etc}/repos.conf/yoicore.conf"
+	ln -sfn ../../var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
+	{
+		echo "# Generated from bootstrap/portage/stage0-provided.tsv: LFS temporary tools."
+		awk -F'\t' '!/^#/ && NF == 2 { print $2 }' "${PORTAGE_CFG}/stage0-provided.tsv"
+	} > "${etc}/profile/package.provided"
+	echo "MAKEOPTS=\"-j${YOI_JOBS}\"" > "${etc}/make.conf/10-jobs.conf"
+}
+
+# --- 4 ------------------------------------------------------------------------------
+fetch_all() {
+	local bash53
+	bash53=$("${YOI_TOP}/pipeline/host-bash.sh")
+	: "${PORTAGE_SRC:?set PORTAGE_SRC to a Portage checkout (host-side fetch)}"
+	DISTDIR="${LFS}/var/cache/distfiles" YOI_BASH="${bash53}" \
+		"${YOI_TOP}/pipeline/fetch-distfiles.sh" @system "${LLVM_TOOLCHAIN[@]}"
+}
+
+# --- 5 ------------------------------------------------------------------------------
+build_sandbox() {
+	mount_kernfs
+	in_chroot -c "emerge --oneshot --verbose sys-apps/sandbox"
+	cat > "${LFS}/etc/portage/make.conf/20-sandbox.conf" <<-'EOF'
+	# sys-apps/sandbox is installed: re-enable isolation (architecture §7).
+	FEATURES="sandbox usersandbox userpriv network-sandbox ipc-sandbox pid-sandbox"
+	EOF
+	in_chroot -c "emerge --info | grep -E '^FEATURES=.*\\<sandbox\\>.*\\<usersandbox\\>'"
+}
+
+# --- 6 ------------------------------------------------------------------------------
+build_system_root() {
+	mount_kernfs
+	in_chroot -c "emerge --root=${STAGE3} --verbose --oneshot sys-apps/baselayout && \
+	              emerge --root=${STAGE3} --verbose --update --deep --newuse @system"
+}
+
+# --- 7 ------------------------------------------------------------------------------
+stage3_bind() {
+	local s="${LFS}${STAGE3}" d
+	mount_kernfs "${s}"
+	for d in var/db/repos/yoicore var/cache/distfiles var/cache/binpkgs; do
+		mkdir -p "${s}/${d}"
+		mountpoint -q "${s}/${d}" || mount --bind "${LFS}/${d}" "${s}/${d}"
+	done
+	mkdir -p "${s}/etc/portage"
+	cp -a "${LFS}/etc/portage/." "${s}/etc/portage/"
+	rm -f "${s}/etc/portage/profile/package.provided"   # stage3 is complete on its own
+	cp -L /etc/resolv.conf "${s}/etc/resolv.conf" 2>/dev/null || true
+}
+
+build_llvm() {
+	stage3_bind
+	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c \
+		"emerge --verbose --oneshot ${LLVM_TOOLCHAIN[*]}"
+	# Clang is now available: drop the GCC override; the profile's LLVM
+	# toolchain becomes the default (GCC stays for package.bashrc exceptions).
+	rm -f "${LFS}${STAGE3}/etc/portage/make.conf/00-bootstrap.conf"
+	cat > "${LFS}${STAGE3}/etc/portage/make.conf/00-base.conf" <<-'EOF'
+	DISTDIR="/var/cache/distfiles"
+	PKGDIR="/var/cache/binpkgs"
+	PORTAGE_TMPDIR="/var/tmp"
+	PORT_LOGDIR="/var/log/portage"
+	BINPKG_FORMAT="gpkg"
+	BINPKG_COMPRESS="zstd"
+	FEATURES="buildpkg clean-logs fail-clean split-log"
+	EOF
+	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c "emerge --info | grep -E '^CC=\"clang\"'"
+}
+
+# --- 8 ------------------------------------------------------------------------------
+rebuild_with_clang() {
+	stage3_bind
+	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c "emerge --verbose --emptytree @system"
+}
+
+# --- 9 ------------------------------------------------------------------------------
+pack_stage3() {
+	cleanup
+	local date name
+	date=$(date -u +%Y%m%d)
+	name="stage3-yoicore-${date}.tar.zst"
+	mkdir -p "${OUT}"
+	# Remove what must not ship: build logs, caches, temporary files.
+	rm -rf "${LFS}${STAGE3}"/var/tmp/* "${LFS}${STAGE3}"/var/log/portage/* \
+	       "${LFS}${STAGE3}"/var/cache/{distfiles,binpkgs}/*
+	tar --create --numeric-owner --xattrs --xattrs-include='*.*' --acls \
+	    --directory="${LFS}${STAGE3}" . | zstd -T0 -19 -q -o "${OUT}/${name}"
+	(cd "${OUT}" && sha256sum "${name}" > "${name}.sha256")
+	msg "stage3: ${OUT}/${name}"
+}
+
+phase copy-inputs copy_inputs
+phase portage install_portage
+phase configure configure_portage
+phase fetch fetch_all
+phase sandbox build_sandbox
+phase system build_system_root
+phase llvm build_llvm
+if [[ ${YOI_EMPTYTREE:-0} == 1 ]]; then
+	phase emptytree rebuild_with_clang
+fi
+phase pack pack_stage3
+stamp_set stage3

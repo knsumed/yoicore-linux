@@ -125,7 +125,7 @@ def inherited(text: str) -> list[str]:
 
 
 def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
-                   allow_testing: bool = False) -> tuple[str, Path]:
+                   allow_testing: bool = False, slot: str | None = None) -> tuple[str, Path]:
     pkg = pkgdir.name
     candidates: list[tuple[str, Path, list[str]]] = []
     for eb in sorted(pkgdir.glob("*.ebuild")):
@@ -133,6 +133,8 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
         if ver.startswith("9999"):
             continue
         text = eb.read_text()
+        if slot is not None and ebuild_slot(text, ver, pkg) != slot:
+            continue
         kw = keywords(text) or eclass_keywords(inherited(text), pkgdir.parent.parent / "eclass")
         candidates.append((ver, eb, kw))
     if wanted:
@@ -146,10 +148,38 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
         pool = [(v, e) for v, e, kw in candidates if f"~{arch}" in kw]
     if not pool:
         raise SystemExit(
-            f"error: no {'stable ' if not allow_testing else ''}{arch} version in {pkgdir}"
+            f"error: no {'stable ' if not allow_testing else ''}{arch} version"
+            f"{f' with SLOT {slot}' if slot else ''} in {pkgdir}"
             " (use --version or --allow-testing)")
     pool.sort(key=lambda ve: _cmp_key(ve[0]))
     return pool[-1]
+
+
+_SLOT_RE = re.compile(r'^\s*SLOT="?([^"\n]*)"?', re.MULTILINE)
+
+
+def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
+    """Evaluate SLOT for the common forms: literal, ${PV}, $(ver_cut a-b).
+
+    Returns the main slot (before any "/subslot"), or None if it cannot be
+    evaluated statically.
+    """
+    m = _SLOT_RE.search(text)
+    if not m:
+        return None
+    pv = re.sub(r"-r\d+$", "", version)
+    slot = m.group(1).replace("${PV}", pv).replace("${PN}", pn)
+
+    def ver_cut(match):
+        a, _, b = match.group(1).partition("-")
+        parts = re.split(r"[._-]", pv)
+        lo = int(a)
+        hi = int(b) if b else lo
+        return ".".join(parts[lo - 1:hi])
+    slot = re.sub(r"\$\(ver_cut (\d+(?:-\d+)?)\)", ver_cut, slot)
+    if "$" in slot:
+        return None
+    return slot.split("/", 1)[0]
 
 
 _ECLASS_KW_RE = re.compile(r'^:\s*"\$\{KEYWORDS:=(?P<kw>[^}"]*)\}"', re.MULTILINE)
@@ -219,13 +249,16 @@ def ensure_present(gentoo: Path, relpath: str) -> None:
 
 
 def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = None,
-                   allow_testing: bool = False, dry_run: bool = False) -> dict:
+                   allow_testing: bool = False, dry_run: bool = False,
+                   slot: str | None = None) -> dict:
+    """Import one version.  With `slot`, ADD the best version of that slot next to
+    the versions already present (one version per slot actually required)."""
     if atom.count("/") != 1:
         raise SystemExit(f"error: expected category/package, got {atom!r}")
     ensure_present(gentoo, atom)
     ensure_present(gentoo, "eclass")
     src = gentoo / atom
-    ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing)
+    ver, ebuild = choose_version(src, wanted=version, allow_testing=allow_testing, slot=slot)
     text = ebuild.read_text()
     eclasses = eclass_closure(inherited(text), gentoo / "eclass")
     try:
@@ -240,14 +273,19 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
     if dst.exists():
         if any(is_local(e) for e in dst.glob("*.ebuild")):
             raise SystemExit(f"error: {atom} is a yoiCore-maintained fork; refusing to overwrite")
-        shutil.rmtree(dst)  # one version per package: replace wholesale
-    dst.mkdir(parents=True)
+        if slot is None:
+            shutil.rmtree(dst)  # one version per package: replace wholesale
+    dst.mkdir(parents=True, exist_ok=True)
     (dst / ebuild.name).write_text(rewrite_keywords(text))
-    for extra in ("metadata.xml", "Manifest"):
-        if (src / extra).exists():
-            shutil.copy2(src / extra, dst / extra)
+    if (src / "metadata.xml").exists():
+        shutil.copy2(src / "metadata.xml", dst / "metadata.xml")
+    if (src / "Manifest").exists():
+        old_lines = (dst / "Manifest").read_text().splitlines() if (dst / "Manifest").exists() else []
+        new_lines = (src / "Manifest").read_text().splitlines()
+        merged = sorted(set(old_lines) | set(new_lines))
+        (dst / "Manifest").write_text("".join(l + "\n" for l in merged if l))
     if (src / "files").is_dir():
-        shutil.copytree(src / "files", dst / "files")
+        shutil.copytree(src / "files", dst / "files", dirs_exist_ok=True)
     (repo / "eclass").mkdir(exist_ok=True)
     kept_local = []
     for name in eclasses:
@@ -268,7 +306,7 @@ def import_package(atom: str, gentoo: Path, repo: Path, version: str | None = No
     line = f"{atom}-{ver}\tgentoo@{commit}\t{today}\n"
     imports = repo / "IMPORTS"
     kept = [l for l in (imports.read_text().splitlines(keepends=True) if imports.exists() else [])
-            if not l.startswith(f"{atom}-") or l.startswith("#")]
+            if slot is not None or not l.startswith(f"{atom}-") or l.startswith("#")]
     imports.write_text("".join(kept) + line)
     return result
 
@@ -298,6 +336,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", type=Path,
                     default=Path(__file__).resolve().parent.parent / "repo" / "yoicore")
     ap.add_argument("--version", help="import this exact version (single atom only)")
+    ap.add_argument("--slot", help="add the best version of this SLOT next to existing ones")
     ap.add_argument("--allow-testing", action="store_true",
                     help="fall back to ~amd64 when no stable version exists")
     ap.add_argument("--dry-run", action="store_true")
@@ -311,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"imported eclasses: {' '.join(copied) or '-'}")
     for atom in args.atoms:
         r = import_package(atom, args.gentoo, args.repo, args.version,
-                           args.allow_testing, args.dry_run)
+                           args.allow_testing, args.dry_run, slot=args.slot)
         print(f"{'would import' if args.dry_run else 'imported'} {r['atom']}-{r['version']}"
               f" (eclasses: {' '.join(r['eclasses']) or '-'}) from gentoo@{r['commit'][:12]}")
         if r.get("kept_local"):

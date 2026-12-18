@@ -1,0 +1,95 @@
+# yoiCore-linux @system set.
+# The content mirrors the package list of Linux From Scratch chapter 8
+# (LFS 12.4, SysV), mapped to ebuild names, plus what Portage, OpenRC and
+# yoi need.  Lines starting with "*" belong to @system.
+#
+# Ebuilds are imported progressively (roadmap J1/J2); an atom listed here
+# without an ebuild in ::yoicore makes `emerge @system` fail on purpose.
+#
+# Left out of @system on purpose (architecture §16, C21): LFS chapter 8
+# packages that are only needed to build or test other packages
+# (expect, gperf, intltool, XML-Parser, the Python build modules flit-core,
+# packaging, wheel, setuptools, markupsafe, jinja2) and vim (nano is the
+# default editor through virtual/editor).  Portage pulls them in as build
+# dependencies when an ebuild needs them.
+
+# --- LFS ch. 8: toolchain and libraries ---
+*sys-kernel/linux-headers
+*sys-libs/glibc
+*sys-libs/zlib
+*app-arch/bzip2
+*app-arch/xz-utils
+*app-arch/lz4
+*app-arch/zstd
+*sys-apps/file
+*sys-libs/readline
+*sys-devel/m4
+*sys-devel/bc
+*sys-devel/flex
+*sys-devel/binutils
+*dev-libs/gmp
+*dev-libs/mpfr
+*dev-libs/mpc
+*sys-apps/attr
+*sys-apps/acl
+*sys-libs/libcap
+*sys-libs/libxcrypt
+*sys-apps/shadow
+*sys-devel/gcc
+*dev-util/pkgconf
+*sys-libs/ncurses
+*sys-apps/sed
+*sys-process/psmisc
+*sys-devel/gettext
+*sys-devel/bison
+*sys-apps/grep
+*app-shells/bash
+*sys-libs/gdbm
+*dev-libs/expat
+*net-misc/inetutils
+*sys-apps/less
+*dev-lang/perl
+*dev-build/autoconf
+*dev-build/automake
+*dev-libs/openssl
+*dev-libs/elfutils
+*dev-libs/libffi
+*dev-lang/python
+*dev-build/ninja
+*dev-build/meson
+*sys-apps/kmod
+*sys-apps/coreutils
+*sys-apps/diffutils
+*sys-apps/gawk
+*sys-apps/findutils
+*sys-apps/groff
+*sys-boot/grub
+*app-arch/gzip
+*sys-apps/iproute2
+*sys-apps/kbd
+*dev-libs/libpipeline
+*dev-build/make
+*sys-devel/patch
+*app-arch/tar
+*sys-apps/texinfo
+*sys-apps/systemd-utils
+*sys-apps/man-db
+*sys-process/procps
+*sys-apps/util-linux
+*sys-fs/e2fsprogs
+*app-admin/sysklogd
+*sys-apps/sysvinit
+
+# --- yoiCore additions ---
+*sys-apps/baselayout
+*sys-apps/openrc
+*sys-apps/portage
+*sys-apps/sandbox
+*app-admin/yoi
+*sec-keys/openpgp-keys-yoicore
+*app-crypt/gnupg
+*app-admin/sudo
+*app-misc/ca-certificates
+*net-misc/rsync
+*net-misc/dhcpcd
+*sys-libs/pam

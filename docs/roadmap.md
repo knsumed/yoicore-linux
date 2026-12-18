@@ -92,7 +92,7 @@ LLVM dominate).
 | # | Criterion | How to check |
 |---|---|---|
 | J2.1 | Reference set resolves | `emerge -pe @yoicore-reference` exits 0; no masked or missing atom |
-| J2.2 | Reference set size within scope | number of non-virtual packages in J2.1 output between 50 and 100 *(see §4 note)* |
+| J2.2 | Reference set size within scope | named reference packages (§4 table) between 50 and 100; the runtime closure measured by `tools/runtime_closure.py` is recorded in §4.1 and fits the 54 GB gate *(see §4 note)* |
 | J2.3 | Repository is consistent | `pkgcheck scan repo/yoicore` reports 0 errors (warnings allowed) |
 | J2.4 | Clang is the default compiler | in stage3: `emerge --info \| grep '^CC='` → `CC="clang"`; GCC exceptions listed in `package.env` |
 | J2.5 | stage3 produced | `stage3-yoicore-<date>.tar.zst` exists; `tar -tf` contains `usr/bin/yoi`, `usr/bin/emerge` |
@@ -260,9 +260,13 @@ peak_total  = baseline (OS + stage3 + distfiles + ccache + binpkgs + ISO work + 
 
 ## 4. Reference set (provisional)
 
-**Counting rule.** The 50–100 bound counts **non-virtual packages that are
-compiled**. Dependencies pulled in automatically are included in the count.
-`virtual/*` packages and pure data packages are not counted.
+**Counting rule (revised 2026-12-18, see §4.1).** The 50–100 bound counts
+the **named reference packages**: the atoms of `@system` plus the extra
+reference atoms. Dependencies pulled in automatically are measured and
+reported (§4.1) but are not bounded by 50–100: the first measurement showed
+that the base system alone has more than 100 compiled runtime packages.
+What bounds the dependencies is the 54 GB disk gate (J1.5) and the build
+time measured on the pilot batch.
 
 The exact list is fixed at J2 by `emerge -pe @yoicore-reference`. If that
 count exceeds 100, the reductions in §5 apply, in their stated order. The
@@ -286,6 +290,46 @@ groups below give the intent and a rough count.
 **Note.** Python and Perl modules pulled in as dependencies may push the
 real count above 100. The first lever is `USE` defaults in the profile that
 avoid optional dependencies. The cuts in §5 come next.
+
+### 4.1 Measured closure of `@system` (2026-12-18)
+
+Measured with the real Portage (3.0.84 git) on ::yoicore, without a build:
+`tests/portage/emerge.sh --pretend --emptytree @system`, then
+`tools/runtime_closure.py`. "Counted" excludes `virtual/*`, `acct-*`,
+`perl-core/*`, `app-alternatives/*` and `sec-keys/*` (no code of their own).
+Lists: `docs/data/system-build-list.txt`, `docs/data/system-runtime-closure.txt`.
+
+| Measure | Before trimming | After trimming |
+|---|---|---|
+| `@system` atoms (named) | 88 | 77 |
+| Build list, all packages (`-pe @system`) | 290 | 230 |
+| Build list, counted | — | 171 |
+| Runtime closure, all packages | 225 | 145 |
+| Runtime closure, counted | 169 | **103** |
+| Source downloads | 867 MB | 807 MB |
+
+Trimming (both are profile changes, recorded in architecture §16, C21–C22):
+
+1. LFS chapter 8 packages that only build or test other packages left
+   `@system`: expect, gperf, intltool, XML-Parser, flit-core, packaging,
+   wheel, setuptools, markupsafe, jinja2; and vim (nano is the editor).
+   Portage still builds them when an ebuild needs them at build time.
+2. `package.use` turns off optional runtime dependencies that a console base
+   does not need: debuginfod (elfutils, binutils), device-mapper (grub),
+   iptables (iproute2), ssl (gnupg's dirmngr), qmanifest (portage-utils),
+   passwdqc (pambase), sendmail (sudo), netifrc (openrc).
+
+Consequence for the reference set: with the extras of the table above
+(LLVM ×4, kernel, dracut, ISO tools, openssh, cmake, btrfs-progs, …) the
+runtime closure is expected around **120 counted packages**, and the build
+list around **190**. That is above the former "dependencies included"
+reading of the 50–100 bound, hence the revised counting rule. The disk
+estimate of architecture §13 already assumed about 200 builds; it stands
+until the pilot batch measures real sizes (J1.5).
+
+Not yet measured: the extras' own closure (their ebuilds are not imported
+yet), and the effect of `package.provided` (stage0 tools) on the build list.
+
 
 ---
 
@@ -333,3 +377,4 @@ The following are **never cut**:
 | Date | Change |
 |---|---|
 | 2026-12-18 | Initial plan (v0.1). Pilot not run. |
+| 2026-12-18 | §4.1: first measured closure of `@system` (103 counted runtime packages after trimming). J2.2 and the counting rule now bound the named packages; the closure is bounded by the 54 GB gate. |

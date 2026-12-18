@@ -1,0 +1,40 @@
+# seq	context	script	tarball	title
+00	host	00-02-hostreqs.sh	-	Host System Requirements (version-check.sh)
+01	lfs	01-05-binutils-pass1.sh	binutils-2.45.tar.xz	Binutils-2.45 - Pass 1
+02	lfs	02-05-gcc-pass1.sh	gcc-15.2.0.tar.xz	GCC-15.2.0 - Pass 1
+03	lfs	03-05-linux-headers.sh	linux-6.16.1.tar.xz	Linux-6.16.1 API Headers
+04	lfs	04-05-glibc.sh	glibc-2.42.tar.xz	Glibc-2.42
+05	lfs	05-05-gcc-libstdc++.sh	gcc-15.2.0.tar.xz	Libstdc++ from GCC-15.2.0
+06	lfs	06-06-m4.sh	m4-1.4.20.tar.xz	M4-1.4.20
+07	lfs	07-06-ncurses.sh	ncurses-6.5-20250809.tgz	Ncurses-6.5-20250809
+08	lfs	08-06-bash.sh	bash-5.3.tar.gz	Bash-5.3
+09	lfs	09-06-coreutils.sh	coreutils-9.7.tar.xz	Coreutils-9.7
+10	lfs	10-06-diffutils.sh	diffutils-3.12.tar.xz	Diffutils-3.12
+11	lfs	11-06-file.sh	file-5.46.tar.gz	File-5.46
+12	lfs	12-06-findutils.sh	findutils-4.10.0.tar.xz	Findutils-4.10.0
+13	lfs	13-06-gawk.sh	gawk-5.3.2.tar.xz	Gawk-5.3.2
+14	lfs	14-06-grep.sh	grep-3.12.tar.xz	Grep-3.12
+15	lfs	15-06-gzip.sh	gzip-1.14.tar.xz	Gzip-1.14
+16	lfs	16-06-make.sh	make-4.4.1.tar.gz	Make-4.4.1
+17	lfs	17-06-patch.sh	patch-2.8.tar.xz	Patch-2.8
+18	lfs	18-06-sed.sh	sed-4.9.tar.xz	Sed-4.9
+19	lfs	19-06-tar.sh	tar-1.35.tar.xz	Tar-1.35
+20	lfs	20-06-xz.sh	xz-5.8.1.tar.xz	Xz-5.8.1
+21	lfs	21-06-binutils-pass2.sh	binutils-2.45.tar.xz	Binutils-2.45 - Pass 2
+22	lfs	22-06-gcc-pass2.sh	gcc-15.2.0.tar.xz	GCC-15.2.0 - Pass 2
+23	host	23-07-changingowner.sh	-	Changing Ownership
+24	host	24-07-kernfs.sh	-	Preparing Virtual Kernel File Systems
+25	host	25-07-chroot.sh	-	Entering the Chroot Environment
+26	chroot	26-07-creatingdirs.sh	-	Creating Directories
+27	chroot	27-07-createfiles.sh	-	Creating Essential Files and Symlinks
+28	chroot	28-07-gettext.sh	gettext-0.26.tar.xz	Gettext-0.26
+29	chroot	29-07-bison.sh	bison-3.8.2.tar.xz	Bison-3.8.2
+30	chroot	30-07-perl.sh	perl-5.42.0.tar.xz	Perl-5.42.0
+31	chroot	31-07-python.sh	Python-3.13.7.tar.xz	Python-3.13.7
+32	chroot	32-07-texinfo.sh	texinfo-7.2.tar.xz	Texinfo-7.2
+33	chroot	33-07-util-linux.sh	util-linux-2.41.1.tar.xz	Util-linux-2.41.1
+34	chroot	34-07-cleanup.sh	-	Cleaning up and Saving the Temporary System
+35	chroot	35-yc-zlib.sh	zlib-1.3.1.tar.gz	Zlib (stage0 addition for Portage)
+36	chroot	36-yc-bzip2.sh	bzip2-1.0.8.tar.gz	Bzip2 (stage0 addition for Portage)
+37	chroot	37-yc-python.sh	Python-3.13.7.tar.xz	Python rebuilt with zlib and bz2 (stage0 addition)
+38	chroot	38-yc-ninja.sh	ninja-1.13.1.tar.gz	Ninja (stage0 addition for Portage)

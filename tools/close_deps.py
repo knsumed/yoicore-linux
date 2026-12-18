@@ -33,6 +33,7 @@ import import_gentoo  # noqa: E402
 
 _MISSING_RE = re.compile(r'there are no ebuilds to satisfy "([^"]+)"')
 _ECLASS_RE = re.compile(r"([\w+.-]+)\.eclass could not be found by inherit\(\)")
+_CIRCULAR_RE = re.compile(r"Error: circular dependencies")
 _MERGE_RE = re.compile(r"^\[(?:ebuild|binary)\s+[^\]]*\]\s+(\S+)", re.MULTILINE)
 _CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
 
@@ -46,6 +47,12 @@ def atom_to_cp(atom: str) -> str:
     if not m:
         raise ValueError(f"cannot parse atom {atom!r}")
     return m.group(1)
+
+
+def atom_slot(atom: str) -> str | None:
+    """`cat/pkg:4.1.2[foo]` -> '4.1.2'; None without a fixed slot (`:=`, `:*`)."""
+    m = re.search(r":([\w.+-]+)(?:/[\w.+-]*)?=?(?:\[|$)", atom)
+    return m.group(1) if m else None
 
 
 def resolve(targets: list[str]) -> subprocess.CompletedProcess:
@@ -81,9 +88,15 @@ def _loop(args, imported: list[str]) -> int:
         proc = resolve(args.targets)
         out = proc.stdout + proc.stderr
         missing = _MISSING_RE.findall(out)
-        if proc.returncode == 0:
+        # With --emptytree and no stage0, a few build-time cycles remain
+        # (e.g. xz-utils <-> elt-patches).  They are broken during the real
+        # bootstrap by the LFS tools in package.provided (architecture §4),
+        # so a cycle with every atom present counts as resolved.
+        circular = bool(_CIRCULAR_RE.search(out)) and not missing
+        if proc.returncode == 0 or circular:
             cpvs = merge_list(out)
-            print(f"resolved: {len(cpvs)} packages; imported this run: {len(imported)}")
+            note = " (build-time cycle broken by stage0)" if circular else ""
+            print(f"resolved: {len(cpvs)} packages{note}; imported this run: {len(imported)}")
             if args.list:
                 args.list.write_text("".join(c + "\n" for c in cpvs))
             return 0
@@ -102,19 +115,23 @@ def _loop(args, imported: list[str]) -> int:
                   file=sys.stderr)
             return 1
         cp = atom_to_cp(missing[0])
-        if (args.repo / cp).is_dir():
+        slot = atom_slot(missing[0])
+        if (args.repo / cp).is_dir() and slot is None:
             sys.stderr.write(out[-4000:])
             print(f"\nstopped: {cp} exists in ::yoicore but does not satisfy {missing[0]!r}",
                   file=sys.stderr)
             return 1
+        if not (args.repo / cp).is_dir():
+            slot = None  # first version of a package: plain import
         try:
             r = import_gentoo.import_package(cp, args.gentoo, args.repo,
-                                             allow_testing=args.allow_testing)
+                                             allow_testing=args.allow_testing, slot=slot)
         except SystemExit as exc:
             print(f"stopped: cannot import {cp}: {exc}", file=sys.stderr)
             return 1
         imported.append(f"{cp}-{r['version']}")
-        print(f"imported {cp}-{r['version']}  (needed by {missing[0]})", flush=True)
+        extra = f" (additional SLOT {slot})" if slot else ""
+        print(f"imported {cp}-{r['version']}{extra}  (needed by {missing[0]})", flush=True)
     print("stopped: too many iterations", file=sys.stderr)
     return 1
 
