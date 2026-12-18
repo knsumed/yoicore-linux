@@ -612,9 +612,10 @@ Mitigation:
 
 - `sys-apps/baselayout` is built with yoiCore values from
   `branding.eclass`: `os-release` (`ID=yoicore`, no `ID_LIKE`), `/etc/issue`.
-- The logo is chosen by the maintainer (in progress). It must be original:
-  no resemblance to an existing trademark. Its license is an open question
-  (§17).
+- `branding/yoi-logo.png` is the logo (the maintainer's file, never edited).
+  `branding/yoi-ascii.{txt,ans}` is the terminal logo, generated from
+  `branding/yoi-ascii-source.jpg` and drawn in gray; the live ISO prints it
+  before the installer. The artwork license is an open question (§17).
 
 ---
 

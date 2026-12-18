@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/yoi-logo.png" alt="yoi logo" width="320">
+</p>
+
 # yoiCore-linux
 
 yoiCore-linux is a source-based Linux distribution, currently a

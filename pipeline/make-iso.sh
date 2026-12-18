@@ -108,8 +108,11 @@ sed -i 's|^root:[^:]*:|root::|' "${live}/etc/shadow"
 # Autologin on tty1, then start the installer.
 sed -i 's|^c1:.*|c1:12345:respawn:/sbin/agetty --autologin root --noclear 38400 tty1 linux|' \
 	"${live}/etc/inittab"
+# Terminal logo (gray), shown before the installer starts.
+install -D -m 0644 "${top}/branding/yoi-ascii.ans" "${live}/usr/share/yoicore/logo.ans"
 cat > "${live}/root/.bash_profile" <<'EOF'
 if [[ $(tty) == /dev/tty1 && -z ${YOI_NO_INSTALLER:-} ]]; then
+	cat /usr/share/yoicore/logo.ans 2>/dev/null
 	echo "yoiCore-linux live. Starting the installer (Ctrl-C for a shell)..."
 	sleep 2 && yoi-installer
 fi
