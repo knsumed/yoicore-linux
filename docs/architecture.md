@@ -1,0 +1,747 @@
+# yoiCore-linux — Architecture
+
+| | |
+|---|---|
+| Status | **Draft v0.1**: design only; nothing below has been measured yet |
+| Scope | MVP (3 months, one maintainer) |
+| Governance | BDFL |
+| License of this document | GPL-2.0, like the rest of the distribution's own code |
+
+Normative words (**MUST**, **SHOULD**, **MAY**) follow RFC 2119.
+Every number marked *(est.)* is an estimate. The pilot batch in
+[`roadmap.md`](roadmap.md) replaces it with a measurement.
+
+---
+
+## 0. Reference versions
+
+| Component | Reference | Notes |
+|---|---|---|
+| Bootstrap seed | Linux From Scratch, **SysV** edition, latest stable at milestone J1 | We use the SysV edition because the system uses OpenRC, not systemd. Only chapters 5–7 are used (see §4). |
+| Ebuild format | Package Manager Specification (PMS), **EAPI 8** | We use EAPI 8 unless a newer EAPI is the Gentoo default when ebuilds are imported. |
+| Package manager engine | Portage (`sys-apps/portage`), current stable | |
+| Repository signing | GLEP 74 (Manifest files), verified by `gemato` | |
+| Binary package format | GPKG (`BINPKG_FORMAT=gpkg`) | |
+
+---
+
+## 1. Context and goals
+
+yoiCore-linux is a general-purpose desktop Linux distribution for end users,
+currently a personal prototype. It is:
+
+- **seeded** from Linux From Scratch: nothing comes from a third-party binary
+  stage;
+- **managed** by Portage, with Gentoo-compatible ebuilds, USE flags and
+  repository format;
+- **driven** by its own front-end, `yoi`;
+- **branded** independently. Its lineage from LFS and Gentoo is documented,
+  but it does not use their names or logos.
+
+### 1.1 MVP scope
+
+1. A hybrid live ISO (BIOS and UEFI).
+2. A guided TUI installer.
+3. Building packages from source with Portage, through `yoi`.
+4. `yoi install`, `yoi remove`, `yoi update` and `yoi search`.
+5. A reference set of **50–100 packages**. This produces a **console**
+   system: see ADR-3.
+
+### 1.2 Non-goals for the MVP
+
+- A/B or atomic updates.
+- Btrfs snapshots. Btrfs is offered only as a filesystem choice.
+- Containers.
+- A graphical stack or desktop environment (phase 2).
+- Binary mirrors (a single self-hosted host only).
+- Tooling for the hybrid "stable base / rolling desktop" policy. The policy
+  is described, but every MVP package follows the "base" rules.
+- Reproducibility guarantees. Reproducibility is measured, not enforced.
+
+---
+
+## 2. Decision records
+
+### Conflicts between earlier decisions
+
+The decisions taken before this document contain five conflicts. Each is
+listed here because it constrains one of the ADRs.
+
+| ID | Conflict | Resolution |
+|---|---|---|
+| **T1** | The toolchain is LLVM/Clang, but LFS bootstraps with GCC, and glibc is not officially buildable with Clang. | Clang is the default `CC`/`CXX`. GCC stays installed to build glibc, to bootstrap Clang, and as a fallback compiler. Recheck glibc's Clang support at J2. |
+| **T2** | The repository keeps one version per package, but promises full compatibility with Gentoo overlays. | The promise is limited to **format** compatibility (PMS, eclasses, global USE flags). **Content** compatibility is not promised. `SLOT` metadata is left untouched, and an overlay MAY add other slots. An overlay that depends on a slot we do not ship will not resolve; this is documented. |
+| **T3** | The goal is a desktop, but the MVP is limited to 50–100 packages and 60 GB. | The MVP is a console system. Qt, browsers and Rust are out of the MVP. |
+| **T4** | Compiler flags are detected per CPU, but binary packages must be shareable. | Published binpkgs are built for the **x86-64-v2** baseline. Local source builds use the detected level. |
+| **T5** | The test VM uses a thin-provisioned qcow2, which does not shrink when files are deleted. | The disk is attached with `discard=unmap` and `fstrim` runs after each cleanup. Two figures are measured: `df` in the guest and `qemu-img info` on the host. |
+
+### ADR-1: `yoi` is a thin front-end over Portage
+
+**Decision.** `yoi` is written in Python.
+
+- Every action that changes the system calls `emerge` or `emaint` as a
+  subprocess.
+- The Portage Python API is used **read-only**, for `search` and for queries.
+- `yoi` MUST NOT implement or import a dependency resolver: no
+  `_emerge.depgraph`, and no resolver logic of its own.
+
+**Rationale.**
+
+- The Portage resolver is the hardest component to get right. Reimplementing
+  it does not fit three months of work for one person.
+- Calling the stable command-line interface isolates `yoi` from changes in
+  Portage internals.
+
+**Layers that `yoi` adds** (see §10):
+
+- the CLI, its help and messages, and stable exit codes;
+- the default policies (binary first; local build when USE flags differ);
+- flag configuration generated from CPU detection;
+- an automatic fallback ladder when a build fails;
+- disk-cleanup hooks.
+
+**Verification.**
+
+- Unit tests assert the exact `emerge` command line that each verb produces.
+- A static test fails if any `yoi` module imports `_emerge.depgraph`,
+  `_emerge.resolver` or `_emerge.create_depgraph_params`.
+
+### ADR-2: One self-hosted binary host for the MVP, mirrors later
+
+**Decision.** The build machine serves its signed binpkgs as static files
+over HTTP. In the MVP it is reachable only on the LAN or by the test VMs.
+The file layout MUST stay copyable by a plain `rsync` (no server-side logic),
+so that mirrors can be added later.
+
+**Rationale.**
+
+- The budget is 0 €.
+- Packages are signed with GPG, so a mirror does not need to be trusted for
+  integrity.
+- Adding a mirror later takes one `rsync` pull and one entry in
+  `binrepos.conf`. `binrepos.conf` already supports several entries with
+  priorities.
+
+**Accepted risk.** GPG proves integrity, not freshness. A malicious mirror
+could serve old packages (rollback) or stop serving updates (freeze).
+Mitigation after the MVP: a signed index with an expiry date.
+
+### ADR-3: MVP scope versus three months
+
+**Decision.**
+
+- **In the MVP:** live ISO, TUI installer, builds from source, and
+  `yoi install/remove/update/search`, on a console system.
+- **Deferred:** A/B updates, Btrfs snapshots, containers, graphical stack,
+  mirrors.
+
+**Key enabler.** LFS is used **only as a seed**. Chapters 5–7 build the
+cross toolchain and the temporary tools; we call the result "stage0". Portage
+is installed inside the stage0 chroot, and Portage itself builds the final
+system from our ebuilds. This replaces LFS chapter 8 and avoids compiling
+everything twice. See §4.
+
+**Fallback.** If running Portage from stage0 proves impractical, we build
+LFS chapter 8 in full and then run `emerge --emptytree @system`. The build
+time roughly doubles; this cost is known and budgeted in the roadmap.
+
+### ADR-4: Minimal reproducibility for the MVP
+
+**Decision.** The MVP applies the following controls:
+
+- **Sources are locked by hash.** Manifest files already pin every source
+  archive with BLAKE2B and SHA512. In addition, each binpkg records the
+  commit of the ebuild repository it was built from.
+- **Frozen build environment:**
+  - `SOURCE_DATE_EPOCH` is set to the commit date of the ebuild repository;
+  - `TZ=UTC`, `LC_ALL=C.UTF-8` and `umask 022`;
+  - `PORTAGE_TMPDIR` is a fixed path;
+  - builds run as the `portage` user (`userpriv`).
+- **Absolute paths are neutralised**:
+  `-ffile-prefix-map=${WORKDIR}=/usr/src/debug/${CATEGORY}/${PF}` is injected
+  through `/etc/portage/bashrc`.
+- **Fixed flags for published binpkgs:** `-march=x86-64-v2`, never `native`.
+- **Measurement:** `tools/repro-check` builds each of the 20 pilot packages
+  twice, with ccache disabled. It compares the files in each package, ignoring
+  the signature, and reports the percentage that are bit-identical. This is a
+  published indicator, **not** a release gate.
+
+**Later:**
+
+- deterministic GPKG archives (timestamps and file order, to be checked in
+  Portage);
+- reproducible kernel, initramfs and ISO;
+- an independent rebuilder on a second machine;
+- build attestations;
+- diffoscope integration in the tests.
+
+### ADR-5: Feasibility within 60 GB
+
+**Decision.** The budget in §13 (≈ 43 GB *(est.)*) is checked on a pilot
+batch of 20 packages before the scope grows.
+
+If the measured footprint goes over 60 GB, apply the smallest reductions
+first:
+
+1. Lower the ccache cap from 5 GB to 2 GB.
+2. Delete stage0 once stage3 is validated.
+3. Build LLVM with `LLVM_TARGETS="X86"` only.
+4. Delete the ISO work directory as soon as the ISO is produced.
+5. As a last resort, reduce the reference set from 100 to 50 packages.
+
+---
+
+## 3. System overview
+
+```
+ ┌──────────────────────────────────────────────────────────────────────┐
+ │ L5  Installer (TUI)   disk → fs → bootloader → user/sudo → install   │
+ ├──────────────────────────────────────────────────────────────────────┤
+ │ L4  Artifacts         stage3 tarball · signed binhost · live ISO     │
+ ├──────────────────────────────────────────────────────────────────────┤
+ │ L3  yoi               CLI · policies · flag fallback · cleanup hooks │
+ │                       ──────────── calls ────────────▶ emerge/emaint │
+ ├──────────────────────────────────────────────────────────────────────┤
+ │ L2  Repositories      ::yoicore (main) + overlays · profile · keys   │
+ │                       Forgejo (git) ──▶ rsync snapshot (signed)      │
+ ├──────────────────────────────────────────────────────────────────────┤
+ │ L1  Build system      Portage · sandbox · ccache · CPU flags · gpkg  │
+ ├──────────────────────────────────────────────────────────────────────┤
+ │ L0  Bootstrap seed    LFS ch. 5–7 (stage0), built on a host distro   │
+ └──────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.1 Repository layout (this git repository)
+
+```
+yoicore-linux/
+├── README.md, LICENSE                 GPL-2.0
+├── docs/                              architecture, roadmap, test plan
+├── bootstrap/                         L0: LFS stage0 scripts
+├── repo/yoicore/                      L2: main ebuild repository (::yoicore)
+│   ├── metadata/layout.conf
+│   ├── profiles/                      single profile tree + use.desc
+│   ├── eclass/
+│   └── <category>/<package>/
+├── config/portage/                    L1: make.conf templates, bashrc, env/
+├── pipeline/                          L1/L4: build, sign, publish, ISO
+├── yoi/                               L3: package manager front-end + tests
+├── installer/                         L5: TUI installer + tests
+└── tests/vm/                          QEMU test harness
+```
+
+---
+
+## 4. Bootstrap (L0 → stage3)
+
+```
+ host distro (Debian stable VM)
+   │  LFS ch. 5   cross toolchain (binutils, gcc, glibc, libstdc++)
+   │  LFS ch. 6   cross-compiled temporary tools
+   │  LFS ch. 7   chroot, temporary tools (incl. Python, Perl, ...)
+   ▼
+ stage0 (chroot)
+   │  + Portage installed from its source archive, configured for ::yoicore
+   │  + FEATURES="-sandbox -usersandbox", until sys-apps/sandbox is merged
+   │  emerge --oneshot sys-apps/sandbox, then re-enable sandbox features
+   │  emerge @system          (GCC builds; this replaces LFS ch. 8)
+   │  emerge llvm-core/{llvm,clang,lld,compiler-rt}
+   │  switch default CC/CXX to Clang; record GCC-only exceptions
+   │  emerge --emptytree @system (optional; measured in the pilot)
+   ▼
+ stage3 tarball  ──▶  input to the ISO and the installer
+```
+
+Rules:
+
+- **Downloads happen on the host; builds happen in the chroot.** Inside the
+  chroot, `emerge --pretend --fetchonly` lists the URLs it needs. The host
+  downloads them into a shared `DISTDIR`. Portage then checks them against
+  the Manifests as usual. This way stage0 needs neither TLS nor network
+  access.
+- **Stage0 is disposable.** It is deleted once the stage3 is validated
+  (ADR-5).
+- **The host must meet the LFS host requirements.** The bootstrap script
+  checks them first (the `version-check.sh` equivalent).
+
+---
+
+## 5. Toolchain and compiler flags
+
+### 5.1 Compilers
+
+- The profile sets `CC=clang`, `CXX=clang++`, `LD=ld.lld`, `AR=llvm-ar`,
+  `NM=llvm-nm` and `RANLIB=llvm-ranlib`.
+- Some packages are built with GCC. They are listed in
+  `profiles/.../package.env`, pointing to `env/gcc.conf`. At minimum this
+  covers `sys-libs/glibc`, `sys-devel/gcc` itself, and any package added by
+  the fallback ladder.
+
+### 5.2 CPU detection
+
+`yoi setup` (also run by the installer) detects two things:
+
+1. **The x86-64 psABI level.** It parses
+   `/lib64/ld-linux-x86-64.so.2 --help`, which lists the levels as
+   "supported". The highest supported level is written as
+   `-march=x86-64-vN -mtune=generic`.
+2. **`CPU_FLAGS_X86`**, using `cpuid2cpuflags`.
+
+We use the psABI level rather than `-march=native` for three reasons: it is
+stable across CPU microcode and VM CPU models, it is reproducible, and it
+matches the published binpkg baseline (ADR-4).
+
+### 5.3 Fallback ladder (implemented by `yoi`)
+
+| Step | Setting | Applied after |
+|---|---|---|
+| 0 | detected level (e.g. `x86-64-v3`), `-O2`, Clang | — |
+| 1 | `-march=x86-64 -O2`, Clang | build failure at step 0 |
+| 2 | step 1 plus `CC=gcc CXX=g++` | build failure at step 1 |
+| 3 | stop, keep the log, report | build failure at step 2 |
+
+How a step is applied:
+
+1. `yoi` appends `cat/pkg fallback-N.conf` to
+   `/etc/portage/package.env/yoi-fallback`.
+2. It runs `emerge --resume`.
+
+The entries persist and can be listed by the user. Fixing the ebuild is
+still the real fix; the ladder exists so that an update does not stop at the
+first failure.
+
+### 5.4 Published binpkgs
+
+Published binpkgs are built with `-march=x86-64-v2 -O2 -pipe`, with no
+fallback applied silently. A package that needs a fallback is flagged in the
+build report.
+
+---
+
+## 6. Repositories (L2)
+
+### 6.1 Main repository `::yoicore`
+
+- `metadata/layout.conf`:
+  - `masters =` (empty): the repository is self-contained;
+  - `manifest-hashes = BLAKE2B SHA512`;
+  - `thin-manifests = true`;
+  - `sign-manifests = false` (the tree is signed as a whole by the
+    MetaManifest, §9).
+- The repository has its own copies of the needed eclasses, plus
+  `profiles/use.desc`, `use.local.desc` (generated), `license_groups`,
+  `categories` and the `arch.list` file for amd64.
+- **One ebuild per package** (one version). `SLOT` and `SUBSLOT` are kept
+  exactly as imported. `KEYWORDS="amd64"` everywhere.
+- **Global USE flags are identical to Gentoo's**: `profiles/use.desc` is
+  copied as is.
+
+### 6.2 Importing from Gentoo
+
+`tools/import-ebuild cat/pkg` does the following:
+
+1. Copies the latest suitable ebuild, its `files/`, its `metadata.xml` and
+   the eclasses it needs.
+2. Records the origin (Gentoo commit hash, date) in `repo/yoicore/IMPORTS`.
+3. Regenerates the Manifest.
+
+Rules for imported ebuilds:
+
+- Copyright headers **MUST be kept**; GPL-2 requires it.
+- Gentoo branding MUST NOT ship to users. `sys-apps/baselayout`, `os-release`
+  and the default `/etc/issue` are replaced by `sys-apps/yoicore-baselayout`.
+- After import, maintenance is independent; nothing is sent upstream.
+
+### 6.3 Profile
+
+There is a single profile: `profiles/default/linux/amd64/yoicore`. Its
+structure follows Gentoo's 23.0 profiles (llvm, merged-usr, OpenRC); we copy
+the structure, not the branding. It sets:
+
+- one Python target;
+- `USE` defaults suited to a console system;
+- the compiler environment (§5).
+
+### 6.4 Hybrid update policy (described only; not tooled in the MVP)
+
+- **Base** packages (`@system` plus the toolchain) are bumped in scheduled
+  windows: one per quarter after the MVP.
+- **Desktop** packages are bumped continuously.
+
+The mechanism later will be a list in `sets/base` plus CI checks. In the
+MVP, every package follows the "base" rules.
+
+### 6.5 Hosting and sync
+
+```
+ maintainer ──git push──▶ Forgejo (self-hosted, private)
+                             │ post-receive hook / manual
+                             ▼
+                      snapshot builder: checkout → egencache → gemato sign
+                             │
+                             ▼
+                      rsyncd (read-only module "yoicore") ──▶ clients
+```
+
+On the client, `repos.conf` contains:
+
+```
+sync-type = rsync
+sync-rsync-verify-metamanifest = yes
+sync-openpgp-key-path = /usr/share/openpgp-keys/yoicore.asc
+```
+
+Overlays use the same format. Each has its own `repos.conf` entry and may
+be signed with its own key.
+
+---
+
+## 7. Build pipeline (L1)
+
+```
+ ebuild (::yoicore@commit)
+    │ yoi / pipeline/build  (emerge --buildpkg, in a sandbox)
+    ▼
+ PORTAGE_TMPDIR/cat/pkg  ─▶ compile (ccache) ─▶ image ─▶ merge
+    │                                              │
+    │ on success: WORKDIR removed                  └▶ gpkg written to PKGDIR
+    │ on failure: fail-clean (log kept)                 signed (binpkg-signing)
+    ▼
+ post-hook: eclean-dist (when needed) · ccache -c · fstrim · measurement line
+```
+
+`make.conf` (build host):
+
+```
+FEATURES="sandbox usersandbox userpriv network-sandbox ipc-sandbox
+          pid-sandbox ccache buildpkg binpkg-signing gpg-keepalive
+          clean-logs fail-clean split-log"
+BINPKG_FORMAT="gpkg"
+BINPKG_COMPRESS="zstd"
+BINPKG_GPG_SIGNING_KEY="<binpkg subkey fingerprint>"
+CCACHE_DIR="/var/cache/ccache"            # max_size in ccache.conf (5G)
+PORT_LOGDIR="/var/log/portage"
+PORT_LOGDIR_CLEAN='find "${PORT_LOGDIR}" -type f ! -name "summary.log*" -mtime +7 -delete'
+PORTAGE_TMPDIR="/var/tmp"                 # on disk, not tmpfs (RAM-bound VM)
+```
+
+### 7.1 Cleanup policy
+
+These cleanup rules are mandatory.
+
+| What | When | How |
+|---|---|---|
+| Build directory | after each package | Portage default (no `keepwork`) + `fail-clean` |
+| Logs | continuously | `clean-logs` + `PORT_LOGDIR_CLEAN` |
+| Source archives | after each batch, or when free space < 10 GB | `eclean-dist --deep` |
+| ccache | continuous cap | `max_size = 5G` (ADR-5 may lower it to 2G) |
+| Old binpkgs | after each batch | `eclean-pkg --deep` |
+| Thin disk | after each cleanup | `fstrim -av` (needs `discard=unmap`) |
+
+### 7.2 Measurement
+
+`pipeline/measure` runs alongside every build. Every 10 s it writes `df`
+values (used and free) and the package currently building, into
+`measure/<run>.csv`. At the end of the run it records:
+
+- per-package wall time;
+- peak space used;
+- final installed size (`qsize`);
+- binpkg size.
+
+The roadmap's pilot table is generated from these files.
+
+---
+
+## 8. Binary packages
+
+- **Format:** GPKG, a tar containing `metadata.tar.zst`, `image.tar.zst` and
+  `Manifest`, each with a detached signature.
+- **Binhost layout:** `PKGDIR` (`cat/pkg/pkg-ver-N.gpkg.tar`) plus the
+  `Packages` index, served as static files (ADR-2).
+- **Client `binrepos.conf`:**
+
+  ```
+  [yoicore]
+  sync-uri = http://<binhost>/x86-64-v2/
+  priority = 10
+  verify-signature = true
+  ```
+
+- **Default policy:**
+  - `FEATURES="getbinpkg binpkg-request-signature"`;
+  - `EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y"`, so a USE mismatch falls
+    back to a local source build (this is Portage's own behaviour; `yoi` only
+    sets the defaults);
+  - a package without a valid signature is rejected.
+- **Local cache:** packages built locally go into the local `PKGDIR`, so
+  test VMs reuse them (`--usepkg`). A rebuild from the cache MUST NOT
+  recompile anything whose ebuild, USE flags and CFLAGS are unchanged.
+
+---
+
+## 9. Signing and trust chain
+
+```
+ yoiCore master key (certify-only, OFFLINE, backed up on paper + USB)
+   ├── subkey S-repo   signs the ::yoicore MetaManifest (rsync snapshot)
+   ├── subkey S-pkg    signs binpkgs (gpkg)
+   └── subkey S-iso    signs SHA256SUMS of ISO and stage3 releases
+```
+
+| Artifact | Signed by | Verified by | When |
+|---|---|---|---|
+| Repo snapshot | S-repo, via `gemato` (GLEP 74) | `emaint sync` (`sync-rsync-verify-metamanifest`) | every `yoi update` |
+| Source archives | — (hashes in signed Manifests) | Portage, on fetch | every build |
+| Binpkg | S-pkg (`binpkg-signing`) | Portage (`binpkg-request-signature`) | every binary install |
+| ISO / stage3 | S-iso (`SHA256SUMS.asc`) | user, plus the installer for stage3 | download / install |
+
+- **The public key is distributed** by `sec-keys/openpgp-keys-yoicore`,
+  which is part of `@system` and is therefore present in the stage3 and on
+  the ISO.
+- **Only subkeys live on the build machine**, never the master key.
+- **Rotation:** subkeys expire after one year. Before expiry, the keyring
+  package is updated with new subkeys and the old ones are revoked.
+- **Out of scope for the MVP:** rollback and freeze protection (ADR-2) and
+  hardware tokens.
+
+---
+
+## 10. `yoi` (L3)
+
+### 10.1 Commands
+
+| Command | Runs | Notes |
+|---|---|---|
+| `yoi install ATOM…` | `emerge --ask --verbose --getbinpkg ATOM…` | then the fallback ladder on failure |
+| `yoi remove ATOM…` | `emerge --ask --depclean ATOM…` | refuses members of `@system`; no `--unmerge` in the MVP |
+| `yoi update` | `emaint sync -a`, then `emerge --ask -uDN --with-bdeps=y @world`, then `emerge @preserved-rebuild`, then `emerge --ask --depclean` | `--no-sync` skips the sync |
+| `yoi search QUERY` | Portage API `portdbapi` (read-only) | name + description match, output in `yoi`'s own format |
+| `yoi setup` | writes `/etc/portage/make.conf.d/yoi-cpu.conf` | CPU detection (§5.2) |
+| `yoi --help`, `yoi CMD --help` | — | built-in help |
+
+Global options:
+
+| Option | Effect |
+|---|---|
+| `--yes` | drops `--ask` |
+| `--pretend` | passes `--pretend` to `emerge` |
+| `--source` | disables `getbinpkg` |
+| `--dry-run` | prints the `emerge` command instead of running it |
+
+### 10.2 Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | success |
+| 1 | usage error |
+| 2 | refused by policy (e.g. removing `@system`) |
+| 3 | `emerge` failed |
+| 4 | build failed after the full fallback ladder |
+| 5 | sync or signature verification failed |
+
+### 10.3 Structure
+
+```
+yoi/
+├── yoi/cli.py        argparse, help, exit codes
+├── yoi/commands.py   verb → command line (pure functions, unit-tested)
+├── yoi/runner.py     subprocess wrapper (mockable)
+├── yoi/search.py     read-only Portage API
+├── yoi/cpu.py        psABI + CPU_FLAGS detection
+├── yoi/fallback.py   ladder, package.env writer, failure parsing
+└── tests/            pytest; no root, no real emerge needed
+```
+
+### 10.4 Known weak point
+
+The fallback ladder has to find the failing package in `emerge`'s output
+(`ERROR: cat/pkg-ver::repo failed`). That output format is not a stable API.
+Mitigation:
+
+- the parser is isolated in `yoi/fallback.py`;
+- it is covered by recorded output samples;
+- on a parse failure, `yoi` stops with code 3 instead of guessing.
+
+---
+
+## 11. Distribution artifacts (L4)
+
+| Artifact | Built by | Content |
+|---|---|---|
+| `stage3-yoicore-<date>.tar.zst` | `pipeline/stage3` | `@system` + LLVM toolchain + `yoi` + keyring |
+| Kernel | `sys-kernel/vanilla-kernel` (dist-kernel eclass) | upstream kernel, distribution config, built as a binpkg |
+| Initramfs | `dracut` (`dmsquash-live` module for the ISO) | |
+| `yoicore-<date>-x86_64.iso` | `pipeline/iso` | GRUB (BIOS + UEFI) via `grub-mkrescue`/xorriso; squashfs live rootfs; the stage3 tarball; `SHA256SUMS.asc` |
+
+**Branding:**
+
+- `sys-apps/yoicore-baselayout` provides `os-release` (`ID=yoicore`,
+  `ID_LIKE=gentoo`), `/etc/issue` and the GRUB theme.
+- The logo and artwork live in `branding/`. Their license is to be decided;
+  see the open questions in §17.
+
+---
+
+## 12. Installer (L5)
+
+```
+ boot live ISO ─▶ yoi-installer (TUI, `dialog`) ── or ──  --answers file.toml
+        │
+  1. keymap / locale / timezone
+  2. disk       ── list block devices (lsblk --json), confirm wipe
+  3. layout     ── GPT: [1 MiB bios_grub][512 MiB ESP vfat][root]
+  4. filesystem ── ext4 (default) | btrfs (single subvolume, no snapshots)
+  5. bootloader ── GRUB (default): UEFI if /sys/firmware/efi, else BIOS
+  6. hostname
+  7. user       ── name, password, member of wheel; sudo enabled for wheel
+  8. root pw    ── optional (locked by default, sudo is the elevation path)
+  9. summary    ── explicit confirmation, nothing is written before this
+        │
+  install: partition → mkfs → mount → extract stage3 (verify SHA256SUMS.asc)
+           → fstab by UUID → install kernel binpkg + dracut → grub-install
+           → grub-mkconfig → users/sudoers → rc-update (sshd off, net on)
+           → yoi setup (CPU flags) → unmount → reboot prompt
+```
+
+- **Structure:** the interactive front-end and the answers file both
+  produce the same `InstallPlan` object. An executor applies it. The plan
+  can be unit-tested without touching any disk.
+- **Offline:** the installer uses the stage3 on the ISO and does not need
+  the network.
+- **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
+  On failure, the installer unmounts everything and shows the log. No
+  automatic rollback.
+- **Not included:** dual boot, encryption, RAID/LVM, Btrfs snapshot layout,
+  atomic updates.
+
+---
+
+## 13. Test VMs and resource budget
+
+### 13.1 VMs
+
+| VM | Disk | Role |
+|---|---|---|
+| `build` | **60 GB qcow2, thin**, `discard=unmap`; 4 vCPU, 8 GB RAM *(assumed)* | bootstrap, builds, binhost, ISO |
+| `install` | 20 GB qcow2, thin | boots the ISO; automated install over serial console |
+
+**Measured for each run:** `df` inside the guest, `qemu-img info` (actual
+disk size) on the host, and peak space from `pipeline/measure`.
+
+### 13.2 Disk budget (`build` VM) *(est.)*
+
+| Item | GB |
+|---|---|
+| Host OS (Debian minimal + LFS host tools) | 4 |
+| LFS sources + stage0 (deleted after stage3) | 4 |
+| Final rootfs (`@system` + LLVM) | 4 |
+| Source archives (~100 packages) | 3 |
+| Peak build (LLVM/Clang, Release, no debug) | 8 |
+| ccache (cap) | 5 |
+| Binpkgs (zstd) | 2 |
+| Ebuild repository + Forgejo + rsync snapshot | 2 |
+| ISO work directory | 6 |
+| Swap file | 4 |
+| Logs and miscellaneous | 1 |
+| **Total** | **≈ 43** (≈ 28 % margin) |
+
+### 13.3 Build times, 4 vCPU *(est.)*
+
+| Step | 4 vCPU | 2 vCPU |
+|---|---|---|
+| LFS stage0 (ch. 5–7) | 1–2 h | 2–4 h |
+| `@system` through Portage, no tests | 4–8 h | 8–15 h |
+| LLVM + Clang + lld + compiler-rt | 3–6 h | 6–12 h |
+| Kernel (dist config) | 1–2 h | 2–4 h |
+| ISO | < 0.5 h | < 1 h |
+| Full rebuild from the local binpkg cache | < 1 h | < 1.5 h |
+
+---
+
+## 14. Test strategy
+
+The full test plan is in [`test-plan.md`](test-plan.md). The three
+mandatory end-to-end tests are:
+
+1. **Bootstrap test:** the LFS bootstrap runs to stage3 inside the 60 GB
+   QEMU VM, and the footprint is measured.
+2. **Installation test:** the ISO boots in the `install` VM, an answers
+   file drives the installer, and the installed system reboots to a login
+   prompt.
+3. **Package test:** the reference set is installed and removed through
+   `yoi`, from source and from binpkg, in the installed system.
+
+---
+
+## 15. Security considerations
+
+| Topic | MVP position |
+|---|---|
+| Sandbox | Portage `sandbox`, `usersandbox`, `network-sandbox`, `ipc-sandbox` and `pid-sandbox` are on. Builds run as the `portage` user. |
+| Signature verification | Mandatory for both rsync and binpkgs. A failure aborts with exit code 5. |
+| Key material | The master key is offline; only subkeys are on the build host. |
+| `sudo` | `wheel` only. No `NOPASSWD`. `root` is locked by default. |
+| Network services | None enabled by default. `sshd` is installed but not started. |
+| Known gaps | Rollback/freeze attacks (ADR-2), no secure boot, no hardened profile. |
+
+---
+
+## 16. Uncovered choices
+
+These are the simplest options compatible with the decisions already taken.
+They can be revisited.
+
+| # | Topic | Choice |
+|---|---|---|
+| C1 | Host distro for the bootstrap | Debian stable (meets the LFS host requirements; free) |
+| C2 | Language of `yoi` and the installer | Python, the same runtime as Portage |
+| C3 | TUI toolkit | `dialog` (ncurses), driven from Python |
+| C4 | Profile structure | Modelled on Gentoo 23.0 llvm + merged-usr + OpenRC (LFS is merged-usr too) |
+| C5 | Baseline for published binpkgs | x86-64-v2 |
+| C6 | CPU flag detection | psABI level from `ld.so --help`, plus `cpuid2cpuflags`; no `-march=native` |
+| C7 | GCC kept alongside Clang | For glibc, for bootstrapping and as fallback (T1) |
+| C8 | Kernel | `sys-kernel/vanilla-kernel` (dist-kernel, no distro patches) |
+| C9 | Initramfs | dracut |
+| C10 | ISO tooling | `grub-mkrescue` (xorriso) + squashfs; no catalyst |
+| C11 | Main repository name | `yoicore` (`repo/yoicore/`), not `*-overlay`, because it is the master repository |
+| C12 | Python targets | a single target |
+| C13 | Binhost server | any static HTTP server (e.g. darkhttpd); LAN-only in the MVP |
+| C14 | Install source | stage3 tarball on the ISO (offline install) |
+| C15 | Partitioning | GPT with both `bios_grub` and ESP, so one layout boots BIOS and UEFI |
+| C16 | Btrfs layout | single top-level subvolume; no snapshot layout (deferred) |
+| C17 | Install-test VM | separate VM with a 20 GB thin disk; not counted in the 60 GB |
+| C18 | Release versioning | date-based (`YYYY.MM.DD`) |
+| C19 | Test framework | pytest for Python; bash + QEMU serial console for VM tests |
+| C20 | Code hosting during the prototype | private GitHub repository `knsumed/yoicore-linux` for code. Forgejo (self-hosted) is the target host for ebuild repositories (§6.5). |
+
+---
+
+## 17. Risks and open questions
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| glibc cannot be built with Clang | toolchain not "pure LLVM" | GCC exception (T1); recheck at J2 |
+| Portage from stage0 is impractical | +4–8 h per bootstrap | fallback ADR-3 (full LFS ch. 8) |
+| LLVM build time on 2 vCPU | J2 slips | binpkg cache; build once, reuse |
+| `emerge` output format changes | fallback ladder parse errors | isolated parser, fail-safe (§10.4) |
+| One-version repository vs overlays | overlay deps not resolvable | documented limit (T2) |
+| Thin qcow2 growth | false "disk full" | `discard=unmap` + `fstrim` (T5) |
+
+**Open questions** (defaults are applied until they are answered):
+
+1. Real vCPU/RAM of the build VM. Default: 4 vCPU, 8 GB.
+2. Must the install-test VM fit inside the 60 GB? Default: no (C17).
+3. License of the branding artwork. Default: CC BY-SA 4.0.
+
+---
+
+## 18. References
+
+- Linux From Scratch (SysV): <https://www.linuxfromscratch.org/lfs/>
+- Package Manager Specification: <https://projects.gentoo.org/pms/>
+- GLEP 74, full-tree verification using Manifest files:
+  <https://www.gentoo.org/glep/glep-0074.html>
+- Portage `make.conf(5)`, `binrepos.conf` and `repos.conf` man pages
+- x86-64 psABI micro-architecture levels:
+  <https://gitlab.com/x86-psABIs/x86-64-ABI>
