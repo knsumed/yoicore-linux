@@ -1,0 +1,10 @@
+# yoiCore Qt desktop applications (no KDE Frameworks)
+app-editors/featherpad
+x11-terms/qterminal
+app-text/qpdfview
+media-gfx/nomacs
+media-gfx/photoqt
+sci-calculators/qalculate-qt
+media-sound/qmmp
+media-video/smplayer
+gui-apps/qt6ct

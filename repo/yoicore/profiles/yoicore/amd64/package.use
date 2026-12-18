@@ -187,3 +187,13 @@ app-emulation/virt-manager gui
 app-emulation/qemu spice usb usbredir
 # spice-gtk: USB redirection, required by virt-manager[gui]
 net-misc/spice-gtk usbredir
+
+# --- qtapps set ---
+# photoqt: QML video/audio playback needs qtmultimedia[qml]
+dev-qt/qtmultimedia qml
+# photoqt/qtmultimedia: qml support requires qt5compat[qml]
+dev-qt/qt5compat qml
+# photoqt: imagemagick[hdri] required by its imagemagick backend
+media-gfx/imagemagick hdri
+# qpdfview: Qt6 poppler bindings
+app-text/poppler qt6
