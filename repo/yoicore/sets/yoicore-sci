@@ -1,0 +1,13 @@
+# yoiCore documents, writing and science tools
+sci-calculators/qalculate-gtk
+sci-mathematics/pari
+dev-python/pandas
+dev-python/sympy
+app-dicts/aspell-en
+app-dicts/aspell-fr
+app-text/mupdf
+app-text/qpdf
+app-text/pdfgrep
+app-text/pandoc-bin
+app-text/discount
+app-text/cmark

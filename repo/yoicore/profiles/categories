@@ -79,8 +79,10 @@ net-proxy
 net-vpn
 net-wireless
 perl-core
+sci-calculators
 sci-geosciences
 sci-libs
+sci-mathematics
 sci-visualization
 sec-keys
 sys-apps
