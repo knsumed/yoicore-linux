@@ -35,6 +35,9 @@ _MISSING_RE = re.compile(r'there are no ebuilds to satisfy "([^"]+)"')
 _ECLASS_RE = re.compile(r"([\w+.-]+)\.eclass could not be found by inherit\(\)")
 _CIRCULAR_RE = re.compile(r"Error: circular dependencies")
 _MERGE_RE = re.compile(r"^\[(?:ebuild|binary)\s+[^\]]*\]\s+(\S+)", re.MULTILINE)
+_CYCLE_MEMBER_RE = re.compile(r"\(([\w+.-]+/[\w+.-]+)-\d[^\s:,]*(?::[^\s,]*)?::\S+, ebuild scheduled")
+_USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet requirements")
+PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 _CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
 
 
@@ -59,6 +62,31 @@ def resolve(targets: list[str]) -> subprocess.CompletedProcess:
     cmd = [str(TOP / "tests/portage/emerge.sh"), "--pretend", "--emptytree",
            "--color=n", "--nospinner", *targets]
     return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def cycle_members(output: str) -> set[str]:
+    """Package names (cat/pkg) in the circular-dependency report of Portage."""
+    block = output.split("circular dependencies:", 1)[-1].split(" * Note", 1)[0]
+    return set(_CYCLE_MEMBER_RE.findall(block))
+
+
+def stage0_provided(path: Path = PROVIDED_TSV) -> set[str]:
+    """cat/pkg of the LFS tools that stage0 lists in package.provided."""
+    cps = set()
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            cps.add(atom_to_cp("=" + line.split("\t")[1]))
+    return cps
+
+
+def cycle_breakable(output: str, provided: set[str]) -> bool:
+    """A cycle is broken during the real bootstrap only if stage0 provides one
+    of its members (e.g. xz-utils <-> elt-patches); `go` needing `go` is not."""
+    return bool(cycle_members(output) & provided)
+
+
+def needs_use_changes(output: str) -> bool:
+    return bool(_USE_CHANGES_RE.search(output))
 
 
 def merge_list(output: str) -> list[str]:
@@ -110,7 +138,9 @@ def _loop(args, imported: list[str]) -> int:
         # (e.g. xz-utils <-> elt-patches).  They are broken during the real
         # bootstrap by the LFS tools in package.provided (architecture §4),
         # so a cycle with every atom present counts as resolved.
-        circular = bool(_CIRCULAR_RE.search(out)) and not missing
+        circular = (bool(_CIRCULAR_RE.search(out)) and not missing
+                    and not needs_use_changes(out)
+                    and cycle_breakable(out, stage0_provided()))
         if proc.returncode == 0 or circular:
             cpvs = merge_list(out)
             note = " (build-time cycle broken by stage0)" if circular else ""

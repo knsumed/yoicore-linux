@@ -1,0 +1,53 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import close_deps as cd  # noqa: E402
+
+GO_CYCLE = """
+ * Error: circular dependencies:
+
+(dev-lang/go-1.27.4:0/1.27.4::yoicore, ebuild scheduled for merge) depends on
+ (dev-lang/go-1.27.4:0/1.27.4::yoicore, ebuild scheduled for merge) (buildtime)
+"""
+
+XZ_CYCLE = """
+ * Error: circular dependencies:
+
+(app-arch/xz-utils-5.8.1-r1:0/0::yoicore, ebuild scheduled for merge) depends on
+ (dev-build/libtool-2.5.4:2/2::yoicore, ebuild scheduled for merge) (buildtime)
+  (sys-devel/gnuconfig-20250710::yoicore, ebuild scheduled for merge) (buildtime)
+   (app-portage/elt-patches-20250306::yoicore, ebuild scheduled for merge) (buildtime)
+    (app-arch/xz-utils-5.8.1-r1:0/0::yoicore, ebuild scheduled for merge) (buildtime)
+"""
+
+USE_CHANGE = """
+The following USE changes are necessary to proceed:
+ (see "package.use" in the portage(5) man page for more details)
+# required by net-print/libppd-2.1.1::yoicore[postscript]
+>=app-text/ghostscript-gpl-10.08.1 cups
+"""
+
+
+def test_cycle_members():
+    assert cd.cycle_members(GO_CYCLE) == {"dev-lang/go"}
+    assert cd.cycle_members(XZ_CYCLE) == {"app-arch/xz-utils", "dev-build/libtool",
+                                          "sys-devel/gnuconfig", "app-portage/elt-patches"}
+
+
+def test_cycle_breakable_only_through_stage0():
+    provided = {"app-arch/xz-utils", "sys-devel/gcc"}
+    assert cd.cycle_breakable(XZ_CYCLE, provided)
+    assert not cd.cycle_breakable(GO_CYCLE, provided)
+
+
+def test_stage0_provided_reads_repo_list():
+    provided = cd.stage0_provided()
+    assert "sys-devel/gcc" in provided and "app-arch/xz-utils" in provided
+
+
+def test_use_changes_block_resolution():
+    assert cd.needs_use_changes(USE_CHANGE + XZ_CYCLE)
+    assert not cd.needs_use_changes(XZ_CYCLE)

@@ -1,0 +1,19 @@
+# yoiCore developer tools
+dev-build/cmake
+dev-build/meson
+dev-build/ninja
+dev-lang/go
+dev-debug/gdb
+dev-debug/strace
+dev-debug/valgrind
+dev-debug/ltrace
+dev-python/pip
+dev-python/virtualenv
+dev-vcs/git-lfs
+dev-util/ccache
+sys-devel/bc
+app-text/dos2unix
+dev-util/patchutils
+dev-util/pkgconf
+app-editors/nano
+dev-db/sqlite

@@ -794,6 +794,8 @@ They can be revisited.
 | C39 | Web browser | `www-client/firefox-bin` (Mozilla's official binary, MPL) instead of a 8-12 h source build |
 | C40 | LLVM version | one LLVM for the whole system, slot 22 (`LLVM_SLOT="22"`, newer slots in `use.mask`): Mesa supports LLVM up to 22, COSMIC 22-23; two LLVMs would cost 4-5 h of build each |
 | C41 | Desktop USE flags | global in the single profile (`X wayland elogind dbus udev alsa pipewire opengl vulkan gtk …`), like Gentoo's desktop profile; console-only packages of `@system` opt out in `package.use` when a flag would pull GUI libraries |
+| C42 | Go and Lua exceptions | Go is built from source, bootstrapped by Gentoo's prebuilt `dev-lang/go-bootstrap` (BSD, like `rust-bin` for Rust); neovim and its Lua modules use LuaJIT per package (`package.use`), the system Lua stays 5.4 |
+| C43 | Package sets | thematic sets in `repo/yoicore/sets/` (`desktop`, `reference`, `cli`, `apps`, `media`, `net`, `dev`, `fonts`); USE changes for a set go in its own `# --- <theme> set ---` block of `package.use` |
 
 ---
 

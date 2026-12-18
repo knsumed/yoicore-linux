@@ -69,3 +69,15 @@ dev-lua/mpack lua_targets_luajit
 # --- net set ---
 # fwupd seccomp sandboxing requires systemd
 sys-apps/fwupd -seccomp
+# cups-filters (libppd[postscript]) prints through ghostscript's cups driver
+app-text/ghostscript-gpl cups
+
+# --- dev set ---
+# gdb's debuginfod client needs libarchive-enabled elfutils plus extra network libraries
+dev-debug/gdb -debuginfod
+
+# --- kernel ---
+# the distribution kernel builds its initramfs with dracut (USE=initramfs);
+# grub regenerates grub.cfg after each kernel install (GRUB is the default
+# bootloader).
+sys-kernel/installkernel dracut grub
