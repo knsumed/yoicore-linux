@@ -57,3 +57,7 @@ media-libs/harfbuzz -cairo
 >=app-text/poppler-26.09.0 cairo
 # keepassxc needs minizip (via virtual/minizip) for KDBX attachments
 >=sys-libs/zlib-1.4 minizip
+
+# --- net set ---
+# fwupd seccomp sandboxing requires systemd
+sys-apps/fwupd -seccomp
