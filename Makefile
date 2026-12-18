@@ -58,7 +58,9 @@ selftest:
 # Only the source trees go in, with a fixed mtime and gzip -n, so the same
 # sources always give the same bytes (and the same Manifest hashes).
 VERSION    ?= 0.1.0
-DIST_FILES := LICENSE README.md yoi installer
+DIST_FILES := LICENSE README.md yoi installer \
+              branding/README.md branding/yoi-logo.png branding/yoi-logo-transparent.png \
+              branding/yoi-ascii.txt branding/yoi-ascii.ans branding/grub branding/fastfetch
 DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
 DIST_MTIME ?= 2026-01-01T00:00:00Z
 
@@ -70,4 +72,5 @@ dist:
 	@echo "wrote $(DIST)"
 
 manifest: dist
-	$(PYTHON) tools/dist_manifest.py $(DIST) $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer
+	$(PYTHON) tools/dist_manifest.py $(DIST) $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer \
+		$(REPO)/app-misc/yoicore-branding

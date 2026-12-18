@@ -24,6 +24,7 @@ dev-build/cmake
 app-editors/nano
 # Installer and ISO
 app-admin/yoi-installer
+app-misc/yoicore-branding
 sys-fs/squashfs-tools
 dev-libs/libisoburn
 sys-fs/mtools

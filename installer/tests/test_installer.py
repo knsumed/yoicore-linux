@@ -391,7 +391,18 @@ def test_kernel_cmdline_written_before_grub_mkconfig():
 
 def test_no_kernel_cmdline_by_default():
     s = steps.build_steps(make_plan())
-    assert not any(x.kind == "write" and x.path.endswith(("default/grub", "inittab")) for x in s)
+    assert not any(x.kind == "write" and x.path.endswith("inittab") for x in s)
+    assert not any(x.kind == "write" and "GRUB_CMDLINE_LINUX" in x.content for x in s)
+
+
+def test_grub_theme_set_before_grub_mkconfig():
+    """app-misc/yoicore-branding installs the theme; the installer selects it."""
+    s = steps.build_steps(make_plan())
+    titles = [x.title for x in s]
+    w = next(x for x in s if x.kind == "write" and 'GRUB_THEME=' in x.content)
+    assert w.append and w.path.endswith("etc/default/grub")
+    assert 'GRUB_THEME="/usr/share/grub/themes/yoicore/theme.txt"' in w.content
+    assert titles.index(w.title) < titles.index("Write GRUB configuration")
 
 
 @pytest.mark.parametrize("bad", ['quiet"; rm -rf /', "a\nb", "$(reboot)"])

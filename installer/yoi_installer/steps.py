@@ -168,6 +168,11 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                                "\n# Added by yoi-installer (serial console)\n"
                                "s0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100\n",
                                append=True))
+    # The theme comes with app-misc/yoicore-branding (part of the root file system).
+    steps.append(write("Use the yoiCore GRUB theme", t / "etc/default/grub",
+                       "\n# Added by yoi-installer (app-misc/yoicore-branding)\n"
+                       'GRUB_THEME="/usr/share/grub/themes/yoicore/theme.txt"\n'
+                       'GRUB_GFXMODE="1280x800,auto"\n', append=True))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 

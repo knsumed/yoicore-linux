@@ -16,8 +16,8 @@
 #
 # Requirements on the build machine: squashfs-tools, libisoburn (xorriso),
 # mtools, grub (efi-64 + pc platforms), dracut, gnupg; binpkgs of
-# sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel and
-# app-admin/yoi-installer in PKGDIR (built by pipeline/build.sh).
+# sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel,
+# app-misc/yoicore-branding and app-admin/yoi-installer in PKGDIR (built by pipeline/build.sh).
 #
 # Environment:
 #   STAGE3        stage3 tarball (required)
@@ -86,8 +86,9 @@ mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
 # openssh: the installer enables sshd when the answers carry SSH keys
 # (used by the E2E tests to log into the installed system).
+# yoicore-branding: the installer points GRUB_THEME at its GRUB theme.
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
-	net-misc/openssh
+	net-misc/openssh app-misc/yoicore-branding
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf"
