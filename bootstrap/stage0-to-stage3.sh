@@ -127,6 +127,13 @@ refresh_stage0() {
 	# /etc/passwd and /etc/group by hand and only runs pwconv in chapter 8.
 	[[ -f /etc/shadow ]] || pwconv
 	[[ -f /etc/gshadow ]] || grpconv
+	# app-arch/bzip2's pkg_postinst links bzip2, bunzip2 and bzcat to
+	# bzip2-reference unless they are links already; LFS installs them as
+	# files.  Keep LFS's bzip2, as links (app-alternatives/bzip2 is provided).
+	if [[ -f /usr/bin/bzip2 && ! -h /usr/bin/bzip2 ]]; then
+	    mv /usr/bin/bzip2 /usr/bin/bzip2-lfs
+	    for x in bzip2 bunzip2 bzcat; do ln -sfn bzip2-lfs "/usr/bin/${x}"; done
+	fi
 	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
 	# LFS installs it as "tar".
 	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
