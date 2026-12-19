@@ -655,6 +655,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+	media-fonts/outfit
 	x11-base/xwayland
 "
 BDEPEND="virtual/pkgconfig"

@@ -1,6 +1,5 @@
 # advina, the maintainer's own Wayland desktop (alternative to COSMIC),
-# with the programs it calls at run time.  Not packaged yet:
-# brightnessctl and cliphist (not in Gentoo; advina skips those features).
+# with every program it calls at run time (assets/ scripts and src/).
 gui-wm/advina
 x11-base/xwayland
 gui-libs/greetd
@@ -22,3 +21,18 @@ net-misc/curl
 sys-apps/flatpak
 gui-apps/grim
 gui-apps/slurp
+app-misc/brightnessctl
+app-misc/cliphist
+media-fonts/outfit
+app-misc/fastfetch
+sys-auth/polkit
+media-libs/libpulse
+x11-misc/xdg-user-dirs
+gnome-base/gnome-keyring
+gnome-base/gsettings-desktop-schemas
+app-admin/sudo
+sys-apps/dbus
+sys-apps/pciutils
+sys-process/procps
+dev-vcs/git
+net-firewall/ufw
