@@ -419,7 +419,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-backup` | 27 | 330 | rdiff-backup, dar, burp, fsarchiver, snapper, lsyncd, safecopy, extundelete, ext4magic, foremost, par2cmdline, zpaq, lrzip, lzip, plzip, pbzip2, lzop, ncompress, atool, arj, innoextract, cdrtools, dvd+rw-tools, bchunk, ccd2iso, cdrdao, squashfuse |
 | `@yoicore-comm` | 23 | 579 | mutt, alpine, claws-mail, notmuch, fetchmail, getmail, mailutils, procmail, bogofilter, maildrop, abook, khard, calcurse, remind, when, pidgin, mumble, ii, elinks, links, tin, slrn, rtorrent |
 | `@yoicore-edu` | 18 | 556 | tuxpaint (+ stamps), gtypist, klavaro, stellarium, xplanet, xephem, maxima + wxmaxima, octave, iverilog, gtkwave, ngspice, xcircuit, minicom, picocom, avrdude, openocd |
-| all of the above | 603 | 2015 | `@system` stays at 321 |
+| `@yoicore-docs` | 30 | 475 | txt2tags, lowdown, mandoc, man-pages, psutils, xmlto, antiword, wv, unrtf, docx2txt, html-xml-utils, htmltidy, diction, recode, highlight, source-highlight, xpdf, html2text, zathura plugins (mupdf, cb, ps, djvu), dictd + WordNet and V.E.R.A. dictionaries, sdcv, wordnet, mythes, hyphen, translate-shell |
+| all of the above | 633 | 2045 | `@system` stays at 321 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -455,10 +456,15 @@ Gentoo), scalpel, archivemount, fuse-zip, aerc, khal, vdirsyncer, senpai (no sta
 offlineimap, sylpheed, linphone (not in Gentoo), ghdl (needs a gcc Ada toolchain), kicad (wxGTK[webkit],
 OpenCASCADE, boost[python]), gcompris, tuxmath, tuxtype, celestia, xboard, gnubg, pychess (no stable
 keyword), qucs-s, verilator, fritzing (not in Gentoo). stellarium, once dropped for glm's HappyBunny
-license, is in `@yoicore-edu`: glm is `|| ( HappyBunny MIT )`, and MIT satisfies `ACCEPT_LICENSE=@FREE`. nodejs was not attempted.
+license, is in `@yoicore-edu`: glm is `|| ( HappyBunny MIT )`, and MIT satisfies `ACCEPT_LICENSE=@FREE`.
+TeX Live and everything built on it (biber, latexmk, lyx, texstudio, gummi, texmaker, dblatex):
+texlive-core needs `media-libs/harfbuzz[icu]`, and harfbuzz is in `@system`; asciidoctor (no Ruby
+target), docbook-sgml-utils (needs docbook-sgml-dtd-3.1), man-pages-posix (non-free `freedist`),
+pdfarranger and weasyprint (pillow USE changes, pillow is in `@system`), chktex, lacheck, ocrmypdf
+(not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 2043
-packages (2063 ebuilds), 2015 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 2073
+packages (2093 ebuilds), 2045 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
