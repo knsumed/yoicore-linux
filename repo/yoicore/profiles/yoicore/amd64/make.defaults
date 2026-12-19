@@ -77,7 +77,9 @@ LUA_SINGLE_TARGET="lua5-4"
 LLVM_SLOT="22"
 GRUB_PLATFORMS="efi-64 pc"
 INPUT_DEVICES="libinput"
-VIDEO_CARDS="fbdev"
+# GPUs (C53): AMD, Intel and NVIDIA (nouveau in Mesa; x11-drivers/nvidia-drivers
+# in @yoicore-hardware), virtual GPUs for VMs, framebuffer fallback.
+VIDEO_CARDS="amdgpu radeon radeonsi r600 intel i915 nouveau virgl vmware fbdev"
 
 # --- Default USE flags (console system, MVP) --------------------------------
 USE="acl bzip2 crypt iconv ipv6 ncurses nls pam pcre readline seccomp ssl unicode xattr zlib zstd"
@@ -87,7 +89,11 @@ USE="${USE} X wayland elogind dbus udev alsa pipewire opengl vulkan gtk harfbuzz
 BOOTSTRAP_USE="unicode pkg-config xml python_targets_python3_14 python_single_target_python3_14"
 
 # --- Licences ------------------------------------------------------------------
-ACCEPT_LICENSE="-* @FREE"
+# Free software, plus the redistributable firmware and NVIDIA driver licences
+# (maintainer's request 2026-12-19, C53).
+ACCEPT_LICENSE="-* @FREE linux-fw-redistributable intel-ucode NVIDIA-2025 no-source-code"
+# no-source-code: the precompiled GPU kernels of libva-intel-media-driver[redistributable]
+# (hardware video decoding on recent Intel GPUs).
 
 # --- Portage behaviour ---------------------------------------------------------
 CONFIG_PROTECT="/etc"

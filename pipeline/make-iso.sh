@@ -100,7 +100,8 @@ keys=()
 compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null &&
 	keys=(sec-keys/openpgp-keys-yoicore)
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
-	net-misc/openssh app-misc/yoicore-branding "${keys[@]}"
+	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
+	"${keys[@]}"
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf"

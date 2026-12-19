@@ -10,6 +10,9 @@ llvm-runtimes/compiler-rt
 sys-kernel/vanilla-kernel
 sys-kernel/dracut
 sys-kernel/installkernel
+# Firmware and CPU microcode on every installed system (C53)
+sys-kernel/linux-firmware
+sys-firmware/intel-microcode
 # Filesystems
 sys-fs/btrfs-progs
 sys-fs/dosfstools
