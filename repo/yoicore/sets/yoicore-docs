@@ -1,4 +1,4 @@
-# yoiCore TeX, typesetting, documentation and dictionaries
+# yoiCore documentation tools, text conversion, document viewers and dictionaries
 app-text/txt2tags
 app-text/lowdown
 app-text/mandoc
