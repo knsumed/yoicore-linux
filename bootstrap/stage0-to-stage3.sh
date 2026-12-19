@@ -273,7 +273,9 @@ build_system_root() {
 	stage3_config
 	rebuild_stale_perl
 	local into="--config-root=${STAGE3} --root=${STAGE3}"
-	in_chroot -c "emerge ${into} --verbose --oneshot sys-apps/baselayout && \
+	# USE=build: baselayout lays out the empty ROOT, with the merged-/usr links
+	# (/bin -> usr/bin ...); without it the ROOT gets real /bin and /sbin.
+	in_chroot -c "USE=build emerge ${into} --verbose --oneshot sys-apps/baselayout && \
 	              emerge ${into} --verbose --update --deep --newuse @system"
 }
 
@@ -296,6 +298,9 @@ stage3_bind() {
 
 build_llvm() {
 	refresh_stage0
+	# A ROOT begun before baselayout got USE=build has real /bin and /sbin;
+	# the profile masks split-usr.  No-op on a merged root.
+	python3 "${YOI_TOP}/bootstrap/merge-usr.py" "${LFS}${STAGE3}"
 	stage3_bind
 	# Without the bootstrap USE (stage3_bind drops it): rebuild what it changed
 	# (python[build], util-linux[build], pam[-elogind]); the cycles it broke
