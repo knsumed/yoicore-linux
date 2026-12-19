@@ -92,6 +92,41 @@ install_portage() {
 	in_chroot -e /.yoicore/portage-install.sh
 }
 
+# Run before every later phase, not stamped: a build resumed from an older
+# checkpoint gets the current ::yoicore and these stage0 fixes too.
+#  - meson stays installed: package.provided lists it, so that Portage does
+#    not rebuild it with a Python that does not exist yet (dev-lang/python ->
+#    elt-patches -> gentoo-functions -> meson -> dev-lang/python).
+#  - Portage's scripts run the Python they were installed for.  The "system"
+#    phase builds dev-lang/python:3.14 and dev-lang/python-exec into "/", and
+#    python-exec turns /usr/bin/python{,3} into a wrapper for 3.14, which has
+#    no Portage modules.
+refresh_stage0() {
+	rm -rf "${LFS}/var/db/repos/yoicore"
+	cp -a "${YOI_TOP}/repo/yoicore" "${LFS}/var/db/repos/yoicore"
+	cat > "${LFS}/.yoicore/stage0-tools.sh" <<-'EOF'
+	set -euo pipefail
+	meson_tarball=$1
+	pydir=$(echo /usr/lib/python3.*/site-packages/portage)
+	pyver=${pydir#/usr/lib/}; pyver=${pyver%%/*}          # e.g. python3.13
+	[[ -x /usr/bin/${pyver} ]]
+	if [[ ! -f /usr/lib/meson/meson.py ]]; then
+	    rm -rf /usr/lib/meson && mkdir -p /usr/lib/meson
+	    tar -xf "/sources/${meson_tarball}" -C /usr/lib/meson --strip-components=1
+	fi
+	printf '#!/bin/sh\nexec /usr/bin/%s /usr/lib/meson/meson.py "$@"\n' "${pyver}" > /usr/bin/meson
+	chmod 0755 /usr/bin/meson
+	grep -rlE '^#!/usr/bin/env python3?$' /usr/bin /usr/sbin /usr/lib/portage/bin | \
+	    xargs -r grep -l portage | \
+	    xargs -r sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|"
+	meson --version
+	emerge --version
+	EOF
+	mount_kernfs
+	in_chroot -e /.yoicore/stage0-tools.sh "${MESON_TARBALL}"
+	bootstrap_files
+}
+
 # --- 3 ------------------------------------------------------------------------------
 # Files that only exist while @system is built from stage0: the LFS tools as
 # package.provided, and bootstrap-only USE changes that break build cycles.
@@ -119,18 +154,37 @@ configure_portage() {
 	echo "MAKEOPTS=\"-j${YOI_JOBS}\"" > "${etc}/make.conf/10-jobs.conf"
 }
 
+# The stage3 ROOT gets its own configuration root (emerge --config-root): the
+# package.provided above describes stage0's "/" only.  With one configuration
+# for both, Portage would leave glibc, bash, coreutils, ... out of the stage3
+# ("will not be merged because they are listed in package.provided").
+stage3_config() {
+	local etc="${LFS}${STAGE3}/etc/portage"
+	rm -rf "${etc}"
+	mkdir -p "${LFS}${STAGE3}/etc"
+	cp -a "${LFS}/etc/portage" "${etc}"
+	rm -f "${etc}/profile/package.provided"
+	# Absolute: the relative link of stage0 would point inside the ROOT.
+	ln -sfn /var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
+}
+
 # --- 4 ------------------------------------------------------------------------------
 fetch_all() {
 	local bash53
 	bash53=$("${YOI_TOP}/pipeline/host-bash.sh")
 	: "${PORTAGE_SRC:?set PORTAGE_SRC to a Portage checkout (host-side fetch)}"
+	refresh_stage0
+	# yoi, yoi-installer and yoicore-branding are built from `make dist` of
+	# this tree (their SRC_URI host is a placeholder, architecture §6.5).
+	make -s -C "${YOI_TOP}" dist GIT="git -c safe.directory=${YOI_TOP}"
+	install -m 0644 "${YOI_TOP}"/work/dist/yoicore-linux-*.tar.gz "${LFS}/var/cache/distfiles/"
 	DISTDIR="${LFS}/var/cache/distfiles" YOI_BASH="${bash53}" \
 		"${YOI_TOP}/pipeline/fetch-distfiles.sh" @system "${LLVM_TOOLCHAIN[@]}"
 }
 
 # --- 5 ------------------------------------------------------------------------------
 build_sandbox() {
-	mount_kernfs
+	refresh_stage0
 	in_chroot -c "emerge --oneshot --verbose sys-apps/sandbox"
 	cat > "${LFS}/etc/portage/make.conf/20-sandbox.conf" <<-'EOF'
 	# sys-apps/sandbox is installed: re-enable isolation (architecture §7).
@@ -141,10 +195,11 @@ build_sandbox() {
 
 # --- 6 ------------------------------------------------------------------------------
 build_system_root() {
-	bootstrap_files
-	mount_kernfs
-	in_chroot -c "emerge --root=${STAGE3} --verbose --oneshot sys-apps/baselayout && \
-	              emerge --root=${STAGE3} --verbose --update --deep --newuse @system"
+	refresh_stage0
+	stage3_config
+	local into="--config-root=${STAGE3} --root=${STAGE3}"
+	in_chroot -c "emerge ${into} --verbose --oneshot sys-apps/baselayout && \
+	              emerge ${into} --verbose --update --deep --newuse @system"
 }
 
 # --- 7 ------------------------------------------------------------------------------
@@ -163,9 +218,14 @@ stage3_bind() {
 }
 
 build_llvm() {
+	refresh_stage0
 	stage3_bind
+	# Without the bootstrap USE (stage3_bind drops it): rebuild what it changed
+	# (python[build], util-linux[build], pam[-elogind]); the cycles it broke
+	# are now satisfied by installed packages.
 	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c \
-		"emerge --verbose --oneshot --noreplace ${LLVM_TOOLCHAIN[*]}"
+		"emerge --verbose --update --deep --newuse @system && \
+		 emerge --verbose --oneshot --noreplace ${LLVM_TOOLCHAIN[*]}"
 	# Clang is now available: drop the GCC override; the profile's LLVM
 	# toolchain becomes the default (GCC stays for package.bashrc exceptions).
 	rm -f "${LFS}${STAGE3}/etc/portage/make.conf/00-bootstrap.conf"

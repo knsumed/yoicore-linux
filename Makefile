@@ -13,7 +13,7 @@ REPO    := repo/yoicore
 SCRIPTS := $(shell find bootstrap pipeline tests tools -name '*.sh' -not -path 'bootstrap/lfs/*')
 LFS_STEPS := $(shell find bootstrap/lfs -name '*.sh')
 
-.PHONY: check test lint lint-shell lint-ebuilds lint-layout pkgcheck selftest
+.PHONY: check test lint lint-shell lint-ebuilds lint-layout lint-dist pkgcheck selftest
 
 check: test lint
 
@@ -22,7 +22,7 @@ test:
 	cd installer && $(PYTHON) -m pytest -q
 	$(PYTHON) -m pytest -q pipeline/tests tools/tests
 
-lint: lint-shell lint-ebuilds lint-layout
+lint: lint-shell lint-ebuilds lint-layout lint-dist
 
 lint-shell:
 	shellcheck $(SCRIPTS)
@@ -65,14 +65,21 @@ DIST_FILES := LICENSE README.md yoi installer \
               branding/yoi-ascii.txt branding/yoi-ascii.ans branding/grub branding/fastfetch
 DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
 DIST_MTIME ?= 2026-01-01T00:00:00Z
+GIT        ?= git
 
 .PHONY: dist manifest
 dist:
 	mkdir -p work/dist
-	git archive --format=tar --prefix=yoicore-linux-$(VERSION)/ --mtime=$(DIST_MTIME) \
+	$(GIT) archive --format=tar --prefix=yoicore-linux-$(VERSION)/ --mtime=$(DIST_MTIME) \
 		HEAD -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
+DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
+
 manifest: dist
-	$(PYTHON) tools/dist_manifest.py $(DIST) $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer \
-		$(REPO)/app-misc/yoicore-branding
+	$(PYTHON) tools/dist_manifest.py $(DIST) $(DIST_PKGS)
+
+# The bootstrap builds these packages from `make dist` of the commit it runs:
+# their Manifests must match it (commit, then `make manifest`).
+lint-dist: dist
+	$(PYTHON) tools/dist_manifest.py --check $(DIST) $(DIST_PKGS)

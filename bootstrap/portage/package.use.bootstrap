@@ -1,8 +1,18 @@
-# USE changes for the first build of @system from stage0 into the stage3 ROOT
-# only (bootstrap/stage0-to-stage3.sh, phase "system").  Not copied into the
-# stage3: the "emptytree" phase rebuilds these packages with the profile's USE.
+# USE changes for the first build of @system from stage0: into stage0's "/"
+# (build tools) and into the stage3 ROOT (bootstrap/stage0-to-stage3.sh,
+# phases "sandbox" and "system").  Dropped in the "llvm" phase.
 #
 # sys-libs/pam[elogind] and sys-auth/elogind[pam] depend on each other at build
 # time (DEPEND).  pam is built once without elogind; the rebuild inside the
 # stage3 links it to the installed elogind.
 sys-libs/pam -elogind
+#
+# Python is built into stage0's "/" and into the ROOT.  Its build USE drops the
+# dependencies that lead back to it (ca-certificates -> ... -> Portage, gemato).
+dev-lang/python build
+# util-linux[udev] -> virtual/libudev -> systemd-utils -> (BDEPEND) Python ->
+# util-linux: built once without udev.
+sys-apps/util-linux build
+#
+# The "llvm" phase drops this file and runs emerge --newuse @system in the
+# stage3, which rebuilds the packages above with the profile's USE.
