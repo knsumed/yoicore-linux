@@ -152,6 +152,8 @@ bootstrap_files() {
 		awk -F'\t' '!/^#/ && NF == 2 { print $2 }' "${PORTAGE_CFG}/stage0-provided.tsv"
 	} > "${etc}/profile/package.provided"
 	install -m 0644 "${PORTAGE_CFG}/package.use.bootstrap" "${etc}/package.use/00-bootstrap"
+	# Again on every resume, so a checkpoint gets the current version.
+	install -m 0644 "${PORTAGE_CFG}/make.conf.bootstrap" "${etc}/make.conf/00-bootstrap.conf"
 	# sec-keys/openpgp-keys-yoicore installs the maintainer's public key, made
 	# offline by pipeline/keys/init-keys.sh; until it is exported into the
 	# ebuild's files/, leave the package out of @system rather than fail.

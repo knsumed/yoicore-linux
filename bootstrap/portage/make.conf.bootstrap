@@ -27,3 +27,7 @@ BINPKG_COMPRESS="xz"
 # Downloads happen on the host (pipeline/fetch-distfiles.sh).
 FETCHCOMMAND="false"
 RESUMECOMMAND="false"
+# unpacker.eclass picks xz for .lz files only if has_version sees
+# xz-utils >= 5.4, and has_version ignores package.provided: LFS's xz 5.8
+# reads lzip (timezone-data failed on an empty decompressor).
+UNPACKER_LZIP="xz"
