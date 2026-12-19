@@ -224,3 +224,7 @@ sci-visualization/gnuplot wxwidgets
 app-text/texlive extra graphics luatex metapost png science xetex l10n_en l10n_fr
 # XeTeX engine for the xetex collection
 app-text/texlive-core xetex
+
+# --- cad set ---
+# wings: erlang wx bindings (wxwidgets) for the GUI
+dev-lang/erlang wxwidgets
