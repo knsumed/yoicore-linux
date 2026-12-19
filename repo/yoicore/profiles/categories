@@ -63,6 +63,7 @@ kde-frameworks
 kde-plasma
 llvm-core
 llvm-runtimes
+lxqt-base
 mail-client
 mail-filter
 mail-mta

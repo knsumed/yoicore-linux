@@ -261,3 +261,9 @@ sys-fs/lvm2 lvm
 x11-libs/wxGTK tiff gstreamer libnotify sdl
 # grass GUI plots through matplotlib's wxWidgets backend
 dev-python/matplotlib wxwidgets
+
+# --- photo set ---
+# hugin needs vigra with OpenEXR support for HDR image I/O
+media-libs/vigra openexr
+# keep fbida to the framebuffer viewer and exiftran; the Motif ida viewer would need motif[xft]
+media-gfx/fbida -X
