@@ -140,6 +140,15 @@ refresh_stage0() {
 	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
 	# LFS installs it as "tar".
 	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
+	# glibc and gcc ebuilds call the toolchain as ${CHOST}-gcc etc.; LFS's
+	# temporary toolchain has the plain names only.
+	for x in gcc g++ c++ cpp gcc-ar gcc-nm gcc-ranlib ar as ld ld.bfd nm \
+	         objcopy objdump ranlib readelf size strings strip; do
+	    if [[ -e "/usr/bin/${x}" && ! -e "/usr/bin/x86_64-pc-linux-gnu-${x}" ]]; then
+	        ln -s "${x}" "/usr/bin/x86_64-pc-linux-gnu-${x}"
+	    fi
+	done
+	x86_64-pc-linux-gnu-gcc --version | head -n 1
 	gtar --version | head -n 1
 	meson --version
 	emerge --version
