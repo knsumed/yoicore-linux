@@ -228,9 +228,33 @@ build_sandbox() {
 }
 
 # --- 6 ------------------------------------------------------------------------------
+# Rebuilds, in "/", the packages that installed Perl modules for another perl
+# than the current one (a checkpoint made before dev-lang/perl left
+# package.provided has them).  Same job as perl-cleaner --modules, without its
+# reliance on tools stage0 may lack.
+rebuild_stale_perl() {
+	in_chroot <<-'EOF'
+		set -e
+		command -v perl >/dev/null || exit 0
+		vl=$(perl -MConfig -e 'print $Config{vendorlib}')
+		stale=()
+		for f in /var/db/pkg/*/*/CONTENTS; do
+			d=${f%/CONTENTS}; cpv=${d#/var/db/pkg/}
+			[[ ${cpv} == dev-lang/perl-* ]] && continue
+			grep -q '^obj /usr/lib/perl5/' "${f}" || continue
+			grep -q "^obj ${vl}/" "${f}" && continue
+			stale+=("=${cpv}")
+		done
+		(( ${#stale[@]} )) || exit 0
+		echo "Rebuilding for $(perl -e 'print $^V'): ${stale[*]}"
+		emerge --verbose --oneshot "${stale[@]}"
+	EOF
+}
+
 build_system_root() {
 	refresh_stage0
 	stage3_config
+	rebuild_stale_perl
 	local into="--config-root=${STAGE3} --root=${STAGE3}"
 	in_chroot -c "emerge ${into} --verbose --oneshot sys-apps/baselayout && \
 	              emerge ${into} --verbose --update --deep --newuse @system"
