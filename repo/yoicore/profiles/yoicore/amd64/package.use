@@ -228,3 +228,7 @@ app-text/texlive-core xetex
 # --- lang2 set ---
 # fpc: sources installed, required by lazarus
 dev-lang/fpc source
+
+# --- cad set ---
+# wings: erlang wx bindings (wxwidgets) for the GUI
+dev-lang/erlang wxwidgets
