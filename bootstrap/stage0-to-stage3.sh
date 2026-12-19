@@ -306,7 +306,8 @@ build_llvm() {
 	# gcc's pkg_postinst runs gcc-config from "/"; a stage3 built before stage0
 	# had it lacks /etc/env.d/04gcc-*, so ld.so.conf misses libgcc_s.
 	in_chroot -c "emerge --verbose --oneshot --noreplace sys-devel/gcc-config && \
-	              ROOT=${STAGE3}/ gcc-config 1 && ROOT=${STAGE3}/ env-update"
+	              CHOST=x86_64-pc-linux-gnu ROOT=${STAGE3}/ gcc-config 1 && \
+	              PORTAGE_CONFIGROOT=/ ROOT=${STAGE3}/ env-update"
 	stage3_bind
 	# Without the bootstrap USE (stage3_bind drops it): rebuild what it changed
 	# (python[build], util-linux[build], pam[-elogind]); the cycles it broke
