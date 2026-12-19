@@ -247,3 +247,7 @@ media-gfx/imagemagick tiff
 dev-libs/xerces-c icu
 sci-libs/opencascade json
 dev-python/pyside uitools
+
+# --- mobile set ---
+# gphoto2 requires libgphoto2 with EXIF support
+media-libs/libgphoto2 exif
