@@ -134,6 +134,9 @@ refresh_stage0() {
 	    mv /usr/bin/bzip2 /usr/bin/bzip2-lfs
 	    for x in bzip2 bunzip2 bzcat; do ln -sfn bzip2-lfs "/usr/bin/${x}"; done
 	fi
+	# build-docbook-catalog calls "getopt-long" when has_version does not see
+	# util-linux (provided): LFS's getopt is util-linux's.
+	[[ -e /usr/bin/getopt-long ]] || ln -s getopt /usr/bin/getopt-long
 	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
 	# LFS installs it as "tar".
 	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
