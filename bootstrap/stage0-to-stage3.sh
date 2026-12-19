@@ -148,6 +148,14 @@ bootstrap_files() {
 		awk -F'\t' '!/^#/ && NF == 2 { print $2 }' "${PORTAGE_CFG}/stage0-provided.tsv"
 	} > "${etc}/profile/package.provided"
 	install -m 0644 "${PORTAGE_CFG}/package.use.bootstrap" "${etc}/package.use/00-bootstrap"
+	# sec-keys/openpgp-keys-yoicore installs the maintainer's public key, made
+	# offline by pipeline/keys/init-keys.sh; until it is exported into the
+	# ebuild's files/, leave the package out of @system rather than fail.
+	if compgen -G "${LFS}/var/db/repos/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null; then
+		rm -f "${etc}/profile/packages"
+	else
+		echo '-*sec-keys/openpgp-keys-yoicore' > "${etc}/profile/packages"
+	fi
 }
 
 configure_portage() {
@@ -266,6 +274,7 @@ pack_stage3() {
 	mkdir -p "${OUT}"
 	# Client configuration replaces the bootstrap one (architecture §6.5, §8).
 	local etc="${LFS}${STAGE3}/etc/portage"
+	rm -f "${etc}/profile/packages"   # bootstrap_files: no key yet
 	rm -f "${etc}/make.conf/00-base.conf" "${etc}/make.conf/10-jobs.conf" \
 	      "${etc}/make.conf/20-sandbox.conf" "${etc}/repos.conf/yoicore.conf"
 	cp -a "${YOI_TOP}/config/client/etc/portage/." "${etc}/"
