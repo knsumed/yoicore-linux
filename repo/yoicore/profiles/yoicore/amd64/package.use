@@ -51,6 +51,9 @@ dev-python/pillow -truetype
 # grub builds its font with freetype; harfbuzz's cairo support is only for the
 # hb-view test tool and would pull cairo and X11 into the base system.
 media-libs/harfbuzz -cairo
+# TeX Live (texlive-core, XeTeX) needs harfbuzz-icu; maintainer's decision
+# 2026-12-19 (architecture C46): it adds dev-libs/icu to the base system.
+media-libs/harfbuzz icu
 
 # --- apps set ---
 # evince renders PDF pages through poppler's cairo backend
@@ -215,3 +218,9 @@ app-emulation/qemu virtfs
 # --- edu set ---
 # gnuplot: wxWidgets terminal, required by wxmaxima
 sci-visualization/gnuplot wxwidgets
+
+# --- tex set ---
+# TeX Live collections: LaTeX extras, graphics, LuaTeX, XeTeX, MetaPost, science, dvipng, English and French
+app-text/texlive extra graphics luatex metapost png science xetex l10n_en l10n_fr
+# XeTeX engine for the xetex collection
+app-text/texlive-core xetex

@@ -40,6 +40,8 @@ dev-python
 dev-qt
 dev-ruby
 dev-tcltk
+dev-tex
+dev-texlive
 dev-util
 dev-vcs
 games-arcade

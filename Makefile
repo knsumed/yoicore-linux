@@ -12,7 +12,6 @@ REPO    := repo/yoicore
 # syntax-checked only, not shellcheck'ed.
 SCRIPTS := $(shell find bootstrap pipeline tests tools -name '*.sh' -not -path 'bootstrap/lfs/*')
 LFS_STEPS := $(shell find bootstrap/lfs -name '*.sh')
-EBUILDS := $(shell find $(REPO) -name '*.ebuild' -o -name '*.eclass')
 
 .PHONY: check test lint lint-shell lint-ebuilds lint-layout pkgcheck selftest
 
@@ -31,9 +30,11 @@ lint-shell:
 	@fail=0; for f in $(LFS_STEPS); do bash -n "$$f" || fail=1; done; \
 	echo "bash -n: $(words $(LFS_STEPS)) LFS book steps"; exit $$fail
 
+# find | xargs: the list of ebuilds is longer than one command line allows.
 lint-ebuilds:
-	@fail=0; for f in $(EBUILDS); do bash -n "$$f" || fail=1; done; \
-	echo "bash -n: $(words $(EBUILDS)) ebuilds and eclasses"; exit $$fail
+	@find $(REPO) \( -name '*.ebuild' -o -name '*.eclass' \) -print0 | \
+	  xargs -0 -n 200 sh -c 'for f; do bash -n "$$f" || exit 1; done' sh && \
+	echo "bash -n: $$(find $(REPO) \( -name '*.ebuild' -o -name '*.eclass' \) | wc -l) ebuilds and eclasses"
 
 # LFS-based: the profile has no parent (no Gentoo profile underneath).
 lint-layout:
