@@ -275,7 +275,9 @@ build_system_root() {
 	local into="--config-root=${STAGE3} --root=${STAGE3}"
 	# USE=build: baselayout lays out the empty ROOT, with the merged-/usr links
 	# (/bin -> usr/bin ...); without it the ROOT gets real /bin and /sbin.
-	in_chroot -c "USE=build emerge ${into} --verbose --oneshot sys-apps/baselayout && \
+	# gcc-config goes into "/" first: gcc's pkg_postinst runs it for the ROOT.
+	in_chroot -c "emerge --verbose --oneshot --noreplace sys-devel/gcc-config && \
+	              USE=build emerge ${into} --verbose --oneshot sys-apps/baselayout && \
 	              emerge ${into} --verbose --update --deep --newuse @system"
 }
 
@@ -301,6 +303,10 @@ build_llvm() {
 	# A ROOT begun before baselayout got USE=build has real /bin and /sbin;
 	# the profile masks split-usr.  No-op on a merged root.
 	python3 "${YOI_TOP}/bootstrap/merge-usr.py" "${LFS}${STAGE3}"
+	# gcc's pkg_postinst runs gcc-config from "/"; a stage3 built before stage0
+	# had it lacks /etc/env.d/04gcc-*, so ld.so.conf misses libgcc_s.
+	in_chroot -c "emerge --verbose --oneshot --noreplace sys-devel/gcc-config && \
+	              ROOT=${STAGE3}/ gcc-config 1 && ROOT=${STAGE3}/ env-update"
 	stage3_bind
 	# Without the bootstrap USE (stage3_bind drops it): rebuild what it changed
 	# (python[build], util-linux[build], pam[-elogind]); the cycles it broke
