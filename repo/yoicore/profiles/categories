@@ -33,6 +33,7 @@ dev-embedded
 dev-go
 dev-lang
 dev-libs
+dev-lisp
 dev-lua
 dev-perl
 dev-python
@@ -87,7 +88,9 @@ net-voip
 net-vpn
 net-wireless
 perl-core
+sci-astronomy
 sci-calculators
+sci-electronics
 sci-geosciences
 sci-libs
 sci-mathematics

@@ -212,3 +212,6 @@ dev-libs/newt python
 # --- emu set ---
 # qemu: 9p/virtfs host directory sharing, required by nemu
 app-emulation/qemu virtfs
+# --- edu set ---
+# gnuplot: wxWidgets terminal, required by wxmaxima
+sci-visualization/gnuplot wxwidgets

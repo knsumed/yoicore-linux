@@ -418,7 +418,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-emu` | 15 | 520 | mgba, melonds, pcsx2, fbzx, mednaffe, vice, simh, punes, free42, x48, uade, spectemu, qtrvsim, hercules-sdl, nemu (qemu frontend) |
 | `@yoicore-backup` | 27 | 330 | rdiff-backup, dar, burp, fsarchiver, snapper, lsyncd, safecopy, extundelete, ext4magic, foremost, par2cmdline, zpaq, lrzip, lzip, plzip, pbzip2, lzop, ncompress, atool, arj, innoextract, cdrtools, dvd+rw-tools, bchunk, ccd2iso, cdrdao, squashfuse |
 | `@yoicore-comm` | 23 | 579 | mutt, alpine, claws-mail, notmuch, fetchmail, getmail, mailutils, procmail, bogofilter, maildrop, abook, khard, calcurse, remind, when, pidgin, mumble, ii, elinks, links, tin, slrn, rtorrent |
-| all of the above | 585 | 1953 | `@system` stays at 321 |
+| `@yoicore-edu` | 18 | 556 | tuxpaint (+ stamps), gtypist, klavaro, stellarium, xplanet, xephem, maxima + wxmaxima, octave, iverilog, gtkwave, ngspice, xcircuit, minicom, picocom, avrdude, openocd |
+| all of the above | 603 | 2015 | `@system` stays at 321 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -439,8 +440,7 @@ packages), elixir (needs erlang < 29, the only stable erlang is 29.0), thermald 
 docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng, hexchat (not in Gentoo), supertux, wesnoth,
 nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, scummvm,
 frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
-(pillow[webp] would grow `@system` to 298), stellarium (glm has the non-free
-HappyBunny license), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
+(pillow[webp] would grow `@system` to 298), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems), fastapi and nox (no stable keyword),
 fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
 gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
@@ -452,15 +452,18 @@ non-commercial licenses), dosbox-staging, fceux, nestopia, stella, hatari, desmu
 mame, bochs (no stable keyword), retroarch, duckstation, rpcs3, basiliskII (not in Gentoo), lha (non-free license), vorta, kopia, timeshift, pika-backup, partclone (not in
 Gentoo), scalpel, archivemount, fuse-zip, aerc, khal, vdirsyncer, senpai (no stable keyword), gajim
 (needs flit-core < 4), deluge (forces USE python on boost), bitlbee (needs Python 3.13), alot,
-offlineimap, sylpheed, linphone (not in Gentoo). nodejs was not attempted.
+offlineimap, sylpheed, linphone (not in Gentoo), ghdl (needs a gcc Ada toolchain), kicad (wxGTK[webkit],
+OpenCASCADE, boost[python]), gcompris, tuxmath, tuxtype, celestia, xboard, gnubg, pychess (no stable
+keyword), qucs-s, verilator, fritzing (not in Gentoo). stellarium, once dropped for glm's HappyBunny
+license, is in `@yoicore-edu`: glm is `|| ( HappyBunny MIT )`, and MIT satisfies `ACCEPT_LICENSE=@FREE`. nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 1982
-packages (2001 ebuilds), 1953 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 2043
+packages (2063 ebuilds), 2015 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-13 % of Arch's official repositories and 10 % of Gentoo; any Gentoo package can
+13 % of Arch's official repositories and 11 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of
