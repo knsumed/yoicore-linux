@@ -425,7 +425,9 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-lang2` | 23 | 543 | sbcl, clisp, ecl, gcl, guile, chicken, racket, mit-scheme, gauche, tinyscheme, fpc + lazarus, crystal, luajit, fennel, jimtcl, squirrel, swi-prolog, gprolog, tcc, byacc, perltidy, perlcritic |
 | `@yoicore-cad` | 13 | 630 | openscad, librecad, solvespace, povray, wings, gerbv, assimp, opencollada, trimesh, pycollada, cgcode, vtk, freecad |
 | `@yoicore-db` | 18 | 469 | mariadb + connector-c, pgbouncer, pgcli, litecli, sqlitebrowser, unixODBC, etcd, sqlcipher, pspg, mydumper, kyotocabinet, tokyocabinet, leveldb, rocksdb, xapian, rrdtool, mdbtools |
-| all of the above | 724 | 2420 | `@system` is 325 since harfbuzz[icu] (C46) and pillow[webp,tiff,lcms] (C47) |
+| `@yoicore-mobile` | 16 | 393 | android-tools + udev rules, heimdall, libmtp, simple-mtpfs, libimobiledevice, ifuse, usbmuxd, libgphoto2, gphoto2, modemmanager, usb_modeswitch, gammu, ebook-tools, gpodder, f3 |
+| `@yoicore-boot` | 19 | 348 | syslinux, memtest86+, mokutil, sbctl, sbsigntools, tpm2-tss, fscrypt, nilfs-utils, jfsutils, dmraid, thin-provisioning-tools, sdparm, sg3_utils, ms-sys, hwinfo, kexec-tools, zram-init, earlyoom, udisks |
+| all of the above | 759 | 2469 | `@system` is 325 since harfbuzz[icu] (C46) and pillow[webp,tiff,lcms] (C47) |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -469,15 +471,15 @@ weasyprint (pillow[jpeg2k]), chktex, lacheck, ocrmypdf
 influxdb, csvkit (no stable keyword), gforth, haxe, rakudo, janet, chibi-scheme (no stable keyword), julia, ldc2, dmd, chez-scheme,
 gnu-smalltalk (not in Gentoo), ibus and its engines (stable ibus needs dbus[X], dbus is in `@system` with -X; fcitx5
 covers the same languages), aspell-nl (non-free `freedist`), mozc (needs bazel), fcitx-mozc, uni2ascii
-(not in Gentoo). nodejs was not attempted.
+(not in Gentoo). nodejs was not attempted. Mobile set: scrcpy, jmtpfs, go-mtpfs, entangle, bluez-tools and gtkpod (no stable keyword); idevicerestore, gtkam, obexftp, wammu, android-file-transfer (not in Gentoo). Boot set: refind (needs gnu-efi < 4), bcachefs-tools (needs clang 21, not stable), efitools (File-Slurp not stable), os-prober (needs grub[mount], grub is in `@system`), shim (a signed binary), limine and fatresize (no stable keyword).
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 2439
-packages (2462 ebuilds), 2420 of them reachable from the sets above.
+Size compared with other distributions (2026-12-19): `repo/yoicore` has 2487
+packages (2510 ebuilds), 2469 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-15 % of Arch's official repositories and 13 % of Gentoo; any Gentoo package can
+16 % of Arch's official repositories and 13 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of
@@ -538,3 +540,4 @@ The following are **never cut**:
 | 2026-12-19 | C46: `media-libs/harfbuzz icu` in the profile (maintainer's decision) so TeX Live builds; `@system` 321 → 322 (`dev-libs/icu`). `@yoicore-tex` set added. |
 | 2026-12-19 | C47: pillow with webp, tiff and lcms (maintainer's decision); `@system` 322 → 325 (libwebp, tiff, lcms; their OpenGL tools off). inkscape, matplotlib, pdfarranger and freecad added to their sets. |
 | 2026-12-19 | §2.1: chain 50409245817 failed at `fetch` (build-time cycle on the host); `fetch-distfiles.sh` now fetches the whole resolved graph. Local dry run of the `sandbox` and `system` phases (Portage 3.0.84): separate configuration root for the stage3, Python 3.14 built in stage0, meson/Portage/alternatives provided (architecture C48). The yoi source archive is now copied into DISTDIR, and `make lint-dist` checks its Manifest. |
+| 2026-12-19 | §4.2: `@yoicore-mobile` (16) and `@yoicore-boot` (19); all sets resolve to 2469 packages, the repository has 2487 (≈16 % of Arch). §2.1: step 2 of chain 50409245817 passed `fetch`, then failed on `gtar` (not in LFS); the failed `sandbox` phase had been stamped as done, because `set -e` did not hold in phase functions; both fixed. |

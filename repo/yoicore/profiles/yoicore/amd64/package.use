@@ -251,3 +251,7 @@ dev-python/pyside uitools
 # --- mobile set ---
 # gphoto2 requires libgphoto2 with EXIF support
 media-libs/libgphoto2 exif
+
+# --- boot set ---
+# dmraid links against the LVM2 device-mapper library built with the lvm tools.
+sys-fs/lvm2 lvm

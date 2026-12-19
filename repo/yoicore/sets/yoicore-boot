@@ -1,0 +1,20 @@
+# yoiCore boot, firmware, partitioning and disk maintenance
+sys-boot/syslinux
+sys-apps/memtest86+
+sys-boot/mokutil
+app-crypt/sbctl
+app-crypt/sbsigntools
+app-crypt/tpm2-tss
+sys-fs/fscrypt
+sys-fs/nilfs-utils
+sys-fs/jfsutils
+sys-fs/dmraid
+sys-block/thin-provisioning-tools
+sys-apps/sdparm
+sys-apps/sg3_utils
+sys-block/ms-sys
+sys-apps/hwinfo
+sys-apps/kexec-tools
+sys-block/zram-init
+sys-apps/earlyoom
+sys-fs/udisks
