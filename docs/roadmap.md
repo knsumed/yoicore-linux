@@ -385,7 +385,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | Set | Named atoms | Resolved | Content |
 |---|---:|---:|---|
 | `@yoicore-reference` | 21 | 364 | §4 |
-| `@yoicore-desktop` | 2 | 609 | COSMIC 1.12 (`cosmic-base/cosmic-meta`), `firefox-bin` (C37, C39) |
+| `@yoicore-desktop` | 2 | 561 | `@yoicore-advina` (default desktop since 2026-12-19) and `firefox-bin` (C37, C39) |
+| `@yoicore-cosmic` | 1 | 607 | COSMIC 1.12 (`cosmic-base/cosmic-meta`), the previous default, kept as an alternative |
 | `@yoicore-cli` | 23 | 442 | shells, editors (vim, neovim), git, tmux, htop/btop, fastfetch, ripgrep, fd, bat, fzf, jq, nmap… |
 | `@yoicore-apps` | 12 | 543 | thunderbird-bin, keepassxc, transmission, evince, gedit, file-roller, calculator, system monitor, dino, spell checking (en, fr) |
 | `@yoicore-net` | 27 | 524 | NetworkManager, wpa_supplicant, bluez, cups, fwupd, cryptsetup, filesystems, VPN, nftables, chrony… |
@@ -555,4 +556,5 @@ The following are **never cut**:
 | 2026-12-19 | §4.2: `@yoicore-photo` (32), `@yoicore-elec` (24) and `@yoicore-perl` (71); all sets resolve to 2874 packages, the repository has 2891 (≈18 % of Arch, 15 % of Gentoo). |
 | 2026-12-19 | §4.2: `@yoicore-advina` (21): gui-wm/advina 0.1.0_p20261219 (cargo, 610 crates, upstream code untouched) plus xdg-desktop-portal-wlr, wf-recorder (~amd64) and ffmpeg-compat[x264]; all sets resolve to 2884 packages, the repository has 2895. |
 | 2026-12-19 | §4.2: `@yoicore-advina` grows to 36 atoms: every program advina calls; new ebuilds app-misc/brightnessctl 0.5.1, app-misc/cliphist 0.7.0 (EGO_SUM), media-fonts/outfit (advina's default font, now an RDEPEND); net-firewall/ufw imported. brightnessctl and cliphist built and run offline on the build machine. All sets: 2889; repository: 2899. |
+| 2026-12-19 | Default desktop is now advina (maintainer's decision): `@yoicore-desktop` = `@yoicore-advina` + firefox-bin (561 packages); COSMIC moves to `@yoicore-cosmic`. Priority: finish the distribution (stage3, ISO, install) before adding packages. |
 | 2026-12-19 | §2.1: step 3 of chain 50409245817 passed `sandbox` and built 78 packages of `@system`, then stopped at `sec-keys/openpgp-keys-yoicore`: the maintainer's public key has not been made yet (`pipeline/keys/init-keys.sh`, offline). Until it is exported, the bootstrap leaves that package out of `@system` (`-*` in `/etc/portage/profile/packages`, removed from the packed stage3), so the first stage3 ships without yoiCore's key. |
