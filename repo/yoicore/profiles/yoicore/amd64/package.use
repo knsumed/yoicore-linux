@@ -247,3 +247,7 @@ media-gfx/imagemagick tiff
 dev-libs/xerces-c icu
 sci-libs/opencascade json
 dev-python/pyside uitools
+
+# --- boot set ---
+# dmraid links against the LVM2 device-mapper library built with the lvm tools.
+sys-fs/lvm2 lvm
