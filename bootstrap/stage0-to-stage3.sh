@@ -123,6 +123,10 @@ refresh_stage0() {
 	if (( ${#scripts[@]} )); then
 	    sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|" "${scripts[@]}"
 	fi
+	# acct-user/* run usermod, which needs shadow files; LFS chapter 7 writes
+	# /etc/passwd and /etc/group by hand and only runs pwconv in chapter 8.
+	[[ -f /etc/shadow ]] || pwconv
+	[[ -f /etc/gshadow ]] || grpconv
 	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
 	# LFS installs it as "tar".
 	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
