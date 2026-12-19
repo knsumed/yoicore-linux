@@ -39,6 +39,7 @@ dev-perl
 dev-python
 dev-qt
 dev-ruby
+dev-scheme
 dev-tcltk
 dev-tex
 dev-texlive

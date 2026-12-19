@@ -224,3 +224,7 @@ sci-visualization/gnuplot wxwidgets
 app-text/texlive extra graphics luatex metapost png science xetex l10n_en l10n_fr
 # XeTeX engine for the xetex collection
 app-text/texlive-core xetex
+
+# --- lang2 set ---
+# fpc: sources installed, required by lazarus
+dev-lang/fpc source
