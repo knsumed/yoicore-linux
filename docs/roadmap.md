@@ -424,7 +424,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-tex` | 6 | 626 | TeX Live 2024 (`app-text/texlive`: extra, graphics, LuaTeX, XeTeX, MetaPost, science, dvipng, English and French collections), latexmk, biber, TeXstudio, LyX, Gummi |
 | `@yoicore-lang2` | 23 | 543 | sbcl, clisp, ecl, gcl, guile, chicken, racket, mit-scheme, gauche, tinyscheme, fpc + lazarus, crystal, luajit, fennel, jimtcl, squirrel, swi-prolog, gprolog, tcc, byacc, perltidy, perlcritic |
 | `@yoicore-cad` | 13 | 630 | openscad, librecad, solvespace, povray, wings, gerbv, assimp, opencollada, trimesh, pycollada, cgcode, vtk, freecad |
-| all of the above | 706 | 2384 | `@system` is 325 since harfbuzz[icu] (C46) and pillow[webp,tiff,lcms] (C47) |
+| `@yoicore-db` | 18 | 469 | mariadb + connector-c, pgbouncer, pgcli, litecli, sqlitebrowser, unixODBC, etcd, sqlcipher, pspg, mydumper, kyotocabinet, tokyocabinet, leveldb, rocksdb, xapian, rrdtool, mdbtools |
+| all of the above | 724 | 2420 | `@system` is 325 since harfbuzz[icu] (C46) and pillow[webp,tiff,lcms] (C47) |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -464,18 +465,19 @@ target), docbook-sgml-utils (needs docbook-sgml-dtd-3.1), man-pages-posix (non-f
 weasyprint (pillow[jpeg2k]), chktex, lacheck, ocrmypdf
 (not in Gentoo). prusaslicer, superslicer, kicad
 (wxGTK[webkit]), blender (needs Python 3.13), netgen (REQUIRED_USE), gmsh, paraview, librepcb
-(no stable keyword), meshlab, cura, orca-slicer, qcad (not in Gentoo), gforth, haxe, rakudo, janet, chibi-scheme (no stable keyword), julia, ldc2, dmd, chez-scheme,
+(no stable keyword), meshlab, cura, orca-slicer, qcad (not in Gentoo), postgis (stable 3.5 stops at PostgreSQL 17), xapian-omega (pulls libreoffice), mycli, duckdb,
+influxdb, csvkit (no stable keyword), gforth, haxe, rakudo, janet, chibi-scheme (no stable keyword), julia, ldc2, dmd, chez-scheme,
 gnu-smalltalk (not in Gentoo), ibus and its engines (stable ibus needs dbus[X], dbus is in `@system` with -X; fcitx5
 covers the same languages), aspell-nl (non-free `freedist`), mozc (needs bazel), fcitx-mozc, uni2ascii
 (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 2403
-packages (2426 ebuilds), 2384 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 2439
+packages (2462 ebuilds), 2420 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
 in the AUR; Gentoo has 19,450 packages at fd46fd0. yoiCore is therefore about
-15 % of Arch's official repositories and 12 % of Gentoo; any Gentoo package can
+15 % of Arch's official repositories and 13 % of Gentoo; any Gentoo package can
 be added with `tools/import_gentoo.py` (`--master` for overlays, as for COSMIC, C37).
 
 Not measured: build time and disk use of these sets. They are not part of
