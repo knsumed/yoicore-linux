@@ -420,7 +420,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-comm` | 23 | 579 | mutt, alpine, claws-mail, notmuch, fetchmail, getmail, mailutils, procmail, bogofilter, maildrop, abook, khard, calcurse, remind, when, pidgin, mumble, ii, elinks, links, tin, slrn, rtorrent |
 | `@yoicore-edu` | 18 | 556 | tuxpaint (+ stamps), gtypist, klavaro, stellarium, xplanet, xephem, maxima + wxmaxima, octave, iverilog, gtkwave, ngspice, xcircuit, minicom, picocom, avrdude, openocd |
 | `@yoicore-docs` | 30 | 475 | txt2tags, lowdown, mandoc, man-pages, psutils, xmlto, antiword, wv, unrtf, docx2txt, html-xml-utils, htmltidy, diction, recode, highlight, source-highlight, xpdf, html2text, zathura plugins (mupdf, cb, ps, djvu), dictd + WordNet and V.E.R.A. dictionaries, sdcv, wordnet, mythes, hyphen, translate-shell |
-| all of the above | 633 | 2045 | `@system` stays at 321 |
+| `@yoicore-i18n` | 28 | 460 | fcitx5 (+ gtk, qt, configtool, anthy, chinese-addons, hangul, m17n, rime), librime, anthy, unicode-emoji, unicode-data, hunspell and aspell dictionaries for de, es, it, pt, nl, pl, ru, sv |
+| all of the above | 661 | 2092 | `@system` stays at 321 |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -461,10 +462,12 @@ TeX Live and everything built on it (biber, latexmk, lyx, texstudio, gummi, texm
 texlive-core needs `media-libs/harfbuzz[icu]`, and harfbuzz is in `@system`; asciidoctor (no Ruby
 target), docbook-sgml-utils (needs docbook-sgml-dtd-3.1), man-pages-posix (non-free `freedist`),
 pdfarranger and weasyprint (pillow USE changes, pillow is in `@system`), chktex, lacheck, ocrmypdf
+(not in Gentoo). ibus and its engines (stable ibus needs dbus[X], dbus is in `@system` with -X; fcitx5
+covers the same languages), aspell-nl (non-free `freedist`), mozc (needs bazel), fcitx-mozc, uni2ascii
 (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 2073
-packages (2093 ebuilds), 2045 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 2120
+packages (2140 ebuilds), 2092 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
