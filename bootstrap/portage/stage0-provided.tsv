@@ -22,7 +22,6 @@ patch-2.8	sys-devel/patch-2.8
 sed-4.9	sys-apps/sed-4.9
 tar-1.35	app-arch/tar-1.35
 xz-5.8.1	app-arch/xz-utils-5.8.1
-gettext-0.26	sys-devel/gettext-0.26
 bison-3.8.2	sys-devel/bison-3.8.2
 texinfo-7.2	sys-apps/texinfo-7.2
 util-linux-2.41.1	sys-apps/util-linux-2.41.1
@@ -33,6 +32,9 @@ shadow-4.18.0	sys-apps/shadow-4.18.0
 # Not provided: sys-libs/ncurses and app-arch/bzip2.  LFS chapter 6 builds
 # ncurses without pkg-config files, and bzip2.pc is a Gentoo addition: packages
 # built into "/" look them up with pkg-config (readline failed on ncursesw).
+#
+# Not provided: sys-devel/gettext.  LFS chapter 7 installs msgfmt, msgmerge
+# and xgettext only; pam's meson build looks for the gettext program.
 #
 # Not provided: dev-lang/perl.  Something in @system pulls perl 5.44 into "/"
 # anyway, and modules built earlier against LFS's 5.42 land in

@@ -171,6 +171,7 @@ bootstrap_files() {
 		awk -F'\t' '!/^#/ && NF == 2 { print $2 }' "${PORTAGE_CFG}/stage0-provided.tsv"
 	} > "${etc}/profile/package.provided"
 	install -m 0644 "${PORTAGE_CFG}/package.use.bootstrap" "${etc}/package.use/00-bootstrap"
+	install -m 0644 "${PORTAGE_CFG}/package.use.stage0" "${etc}/package.use/01-stage0"
 	# Again on every resume, so a checkpoint gets the current version.
 	install -m 0644 "${PORTAGE_CFG}/make.conf.bootstrap" "${etc}/make.conf/00-bootstrap.conf"
 	# sec-keys/openpgp-keys-yoicore installs the maintainer's public key, made
@@ -205,6 +206,7 @@ stage3_config() {
 	mkdir -p "${LFS}${STAGE3}/etc"
 	cp -a "${LFS}/etc/portage" "${etc}"
 	rm -f "${etc}/profile/package.provided"
+	rm -f "${etc}/package.use/01-stage0"
 	# Absolute: the relative link of stage0 would point inside the ROOT.
 	ln -sfn /var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
 }
@@ -281,6 +283,7 @@ stage3_bind() {
 	cp -a "${LFS}/etc/portage/." "${s}/etc/portage/"
 	rm -f "${s}/etc/portage/profile/package.provided"   # stage3 is complete on its own
 	rm -f "${s}/etc/portage/package.use/00-bootstrap"   # bootstrap-only USE (cycles)
+	rm -f "${s}/etc/portage/package.use/01-stage0"     # stage0-only USE
 	cp -L /etc/resolv.conf "${s}/etc/resolv.conf" 2>/dev/null || true
 }
 

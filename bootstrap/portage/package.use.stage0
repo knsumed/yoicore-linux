@@ -1,0 +1,12 @@
+# USE changes for stage0's "/" only (build tools).  Not copied into the stage3
+# ROOT (stage3_config in bootstrap/stage0-to-stage3.sh), so the stage3 gets
+# the profile's USE for these packages directly.
+#
+# sys-apps/attr[nls] needs gettext at build time; gettext[xattr,acl] needs
+# attr and acl.  gettext goes into "/" first without them.
+sys-devel/gettext -xattr -acl
+#
+# sys-libs/libxcrypt needs perl at build time and perl needs libcrypt.  In
+# "/", LFS's libxcrypt (stage0 step 39) is the host's crypt library: the
+# virtual does not ask for a Portage-built one.
+virtual/libcrypt prefix-guest
