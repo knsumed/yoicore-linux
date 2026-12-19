@@ -40,6 +40,7 @@ _USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet
                              r"|resulting in a slot conflict")
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 BOOTSTRAP_USE = TOP / "bootstrap" / "portage" / "package.use.bootstrap"
+STAGE0_USE = TOP / "bootstrap" / "portage" / "package.use.stage0"
 _CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
 
 
@@ -106,13 +107,15 @@ def cycle_suggestions(output: str) -> set[tuple[str, str]]:
     return {(cp, flag) for cp, flags in _SUGGESTION_RE.findall(output) for flag in flags.split()}
 
 
-def bootstrap_use(path: Path = BOOTSTRAP_USE) -> set[tuple[str, str]]:
-    """(cat/pkg, flag) pairs of the USE changes stage0 builds with (C44)."""
+def bootstrap_use(*paths: Path) -> set[tuple[str, str]]:
+    """(cat/pkg, flag) pairs of the USE changes stage0 builds with (C44):
+    package.use.bootstrap ("/" and ROOT) and package.use.stage0 ("/" only)."""
     pairs = set()
-    for line in path.read_text().splitlines():
-        fields = line.split("#", 1)[0].split()
-        if fields:
-            pairs |= {(atom_to_cp(fields[0]), flag) for flag in fields[1:]}
+    for path in paths or (BOOTSTRAP_USE, STAGE0_USE):
+        for line in path.read_text().splitlines():
+            fields = line.split("#", 1)[0].split()
+            if fields:
+                pairs |= {(atom_to_cp(fields[0]), flag) for flag in fields[1:]}
     return pairs
 
 
