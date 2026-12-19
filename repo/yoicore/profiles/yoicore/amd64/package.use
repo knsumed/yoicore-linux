@@ -267,3 +267,6 @@ dev-python/matplotlib wxwidgets
 media-libs/vigra openexr
 # keep fbida to the framebuffer viewer and exiftran; the Motif ida viewer would need motif[xft]
 media-gfx/fbida -X
+# --- elec set ---
+# kicad: scripting console needs Boost.Python
+dev-libs/boost python
