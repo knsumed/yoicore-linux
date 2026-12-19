@@ -115,7 +115,10 @@ refresh_stage0() {
 	    rm -rf /usr/lib/meson && mkdir -p /usr/lib/meson
 	    tar -xf "/sources/${meson_tarball}" -C /usr/lib/meson --strip-components=1
 	fi
-	printf '#!/bin/sh\nexec /usr/bin/%s /usr/lib/meson/meson.py "$@"\n' "${pyver}" > /usr/bin/meson
+	# Like Gentoo's python-exec wrapper: run on ${EPYTHON} when an ebuild sets
+	# it, so find_installation() targets the Python being built for.
+	printf '#!/bin/sh\npy=/usr/bin/${EPYTHON:-%s}\n[ -x "$py" ] || py=/usr/bin/%s\nexec "$py" /usr/lib/meson/meson.py "$@"\n' \
+	    "${pyver}" "${pyver}" > /usr/bin/meson
 	chmod 0755 /usr/bin/meson
 	# Nothing left to pin after the first run: grep finds no file then.
 	mapfile -t scripts < <(grep -rlE '^#!/usr/bin/env python3?$' \
