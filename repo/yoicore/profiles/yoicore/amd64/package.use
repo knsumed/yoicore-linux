@@ -261,3 +261,7 @@ sys-fs/lvm2 lvm
 x11-libs/wxGTK tiff gstreamer libnotify sdl
 # grass GUI plots through matplotlib's wxWidgets backend
 dev-python/matplotlib wxwidgets
+
+# --- elec set ---
+# kicad: scripting console needs Boost.Python
+dev-libs/boost python
