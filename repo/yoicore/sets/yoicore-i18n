@@ -10,9 +10,6 @@ app-i18n/fcitx-m17n
 app-i18n/fcitx-rime
 app-i18n/librime
 app-i18n/anthy
-dev-libs/hyphen
-app-text/mythes
-app-i18n/translate-shell
 app-i18n/unicode-emoji
 app-i18n/unicode-data
 app-dicts/myspell-de
