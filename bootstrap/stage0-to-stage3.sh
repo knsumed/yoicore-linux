@@ -140,6 +140,8 @@ refresh_stage0() {
 	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
 	# LFS installs it as "tar".
 	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
+	# Likewise "gmake" (sys-devel/make): media-libs/freetype exports GNUMAKE=gmake.
+	[[ -e /usr/bin/gmake ]] || ln -s make /usr/bin/gmake
 	# glibc and gcc ebuilds call the toolchain as ${CHOST}-gcc etc.; LFS's
 	# temporary toolchain has the plain names only.
 	for x in gcc g++ c++ cpp gcc-ar gcc-nm gcc-ranlib ar as ld ld.bfd nm \
