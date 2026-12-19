@@ -116,9 +116,12 @@ refresh_stage0() {
 	fi
 	printf '#!/bin/sh\nexec /usr/bin/%s /usr/lib/meson/meson.py "$@"\n' "${pyver}" > /usr/bin/meson
 	chmod 0755 /usr/bin/meson
-	grep -rlE '^#!/usr/bin/env python3?$' /usr/bin /usr/sbin /usr/lib/portage/bin | \
-	    xargs -r grep -l portage | \
-	    xargs -r sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|"
+	# Nothing left to pin after the first run: grep finds no file then.
+	mapfile -t scripts < <(grep -rlE '^#!/usr/bin/env python3?$' \
+	    /usr/bin /usr/sbin /usr/lib/portage/bin | xargs -r grep -l portage || true)
+	if (( ${#scripts[@]} )); then
+	    sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|" "${scripts[@]}"
+	fi
 	meson --version
 	emerge --version
 	EOF
