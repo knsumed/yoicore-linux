@@ -270,3 +270,7 @@ media-gfx/fbida -X
 # --- elec set ---
 # kicad: scripting console needs Boost.Python
 dev-libs/boost python
+
+# --- advina set ---
+# wf-recorder encodes with libx264 by default
+media-video/ffmpeg-compat x264

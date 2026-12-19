@@ -59,6 +59,7 @@ gnome-extra
 gui-apps
 gui-libs
 gui-terms
+gui-wm
 kde-frameworks
 kde-plasma
 llvm-core
