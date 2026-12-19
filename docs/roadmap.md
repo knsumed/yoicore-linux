@@ -324,8 +324,8 @@ Lists: `docs/data/system-build-list.txt`, `docs/data/system-runtime-closure.txt`
 | Measure | Before trimming | After trimming |
 |---|---|---|
 | `@system` atoms (named) | 88 | 77 |
-| Build list, all packages (`-pe @system`) | 290 (cut at a cycle) | 319 |
-| Build list, counted | — | 247 |
+| Build list, all packages (`-pe @system`) | 290 (cut at a cycle) | 322 |
+| Build list, counted | — | 250 |
 | Runtime closure, all packages | 225 (cut at a cycle) | 201 |
 | Runtime closure, counted | 169 (cut at a cycle) | **147** |
 | Source downloads (cut list: lower bound) | 867 MB | 807 MB |
@@ -343,7 +343,7 @@ Trimming (both are profile changes, recorded in architecture §16, C21–C22):
 
 Consequence for the reference set: with the extras of the table above
 (LLVM ×4, kernel, dracut, ISO tools, openssh, cmake, btrfs-progs, …) the
-runtime closure is **187 counted packages** and the build list **362**
+runtime closure is **187 counted packages** and the build list **365**
 (re-measured on the whole graph; the first estimate, 120 and 190, came from
 the cut list). That is above the former "dependencies included" reading of
 the 50–100 bound, hence the revised counting rule. The disk estimate of
@@ -359,7 +359,7 @@ is `repo/yoicore/sets/yoicore-reference` (`@system` + 20 named atoms).
 | Measure | `@system` | `@yoicore-reference` |
 |---|---|---|
 | Named atoms | 77 | 97 |
-| Build list, all / counted | 319 / 247 | 362 / 285 |
+| Build list, all / counted | 322 / 250 | 365 / 288 |
 | Runtime closure, all / counted | 201 / 147 | 247 / **187** |
 | Source downloads (cut list: lower bound) | 807 MB | 1 041 MB |
 
@@ -376,7 +376,7 @@ build list.
 
 Thematic sets in `repo/yoicore/sets/` (architecture C43). "Resolved" is the
 number of packages in `emerge --pretend --emptytree @set` from an empty
-system (`@system` included, 322 packages), measured with `tools/close_deps.py`
+system (`@system` included, 325 packages), measured with `tools/close_deps.py`
 on the whole resolved graph (no import needed). Counts made before 2026-12-18
 23:30 UTC read the merge list emerge prints, which stops at the first
 build-time cycle broken by stage0, and some sets could not be counted alone
@@ -393,9 +393,9 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-fonts` | 11 | 298 | Noto (+ emoji, CJK), DejaVu, Liberation, Fira, JetBrains Mono, Source Code Pro, Cantarell, Hack |
 | `@yoicore-admin` | 14 | 338 | podman, distrobox, restic, rclone, syncthing, cronie, logrotate, doas, tcpdump, mtr, dig, inxi… |
 | `@yoicore-media` | 8 | 462 | mpv, imv, yt-dlp, pavucontrol, ffmpegthumbnailer, imagemagick, playerctl, sox |
-| `@yoicore-gfx` | 12 | 538 | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils |
+| `@yoicore-gfx` | 13 | 559 | gimp, darktable, eog, gthumb, simple-scan, gparted, baobab, gucharmap, xournalpp, flameshot, gnome-clocks, xdg-utils, inkscape |
 | `@yoicore-cli-extra` | 21 | 357 | starship, atuin, eza, lsd, procs, bottom, git-delta, helix, ranger, nnn, mc, taskwarrior, aria2, httpie, age, pass, parallel, pv, ag, pigz, whois |
-| `@yoicore-office` | 14 | 520 | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune |
+| `@yoicore-office` | 15 | 526 | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune, pdfarranger |
 | `@yoicore-av` | 13 | 558 | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
 | `@yoicore-sec` | 15 | 522 | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
 | `@yoicore-lang` | 18 | 413 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R (headless) |
@@ -403,7 +403,7 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-inet` | 19 | 468 | remmina (RDP, VNC, SSH), filezilla, qbittorrent, weechat, irssi, neomutt, msmtp, isync, lynx, w3m, profanity, lftp, iperf3, speedtest-cli, socat, mosh, sshfs, nfs-utils, wol |
 | `@yoicore-games` | 19 | 472 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |
 | `@yoicore-devtools` | 18 | 499 | meld, tig, ghex, ctags, cscope, cppcheck, doxygen, graphviz, bear, gperf, re2c, quilt, asciidoc, sphinx, editorconfig, mercurial, lldb 22, hyperfine |
-| `@yoicore-sci` | 12 | 443 | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark |
+| `@yoicore-sci` | 13 | 461 | qalculate-gtk, pari, pandas, sympy, aspell (en, fr), mupdf, qpdf, pdfgrep, pandoc-bin, discount, cmark, matplotlib |
 | `@yoicore-wl` | 16 | 472 | wl-clipboard, grim, slurp, swappy, mako, wofi, waypipe, gnome-console, ydotool, gammastep, papirus and adwaita icons, adw-gtk3, espeak-ng, speech-dispatcher, orca (no braille) |
 | `@yoicore-fonts-extra` | 20 | 308 | IBM Plex, Roboto, Ubuntu, Terminus, Inconsolata, Comic Neue, Carlito, Caladea, Symbols Nerd Font, Cascadia Code, Source Sans/Serif, Libertine, Gentium, Unifont, STIX, FreeFont, Font Awesome, Open Sans, URW |
 | `@yoicore-print` | 17 | 507 | hplip (minimal, no binary plugin), gutenprint, foomatic-db + engine, splix, brlaser, cups-pdf, cups-browsed, cups-bjnp, epson-escpr, system-config-printer, sane-airscan, a2ps, enscript, tesseract + tessdata_fast, unpaper |
@@ -423,8 +423,8 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-i18n` | 28 | 460 | fcitx5 (+ gtk, qt, configtool, anthy, chinese-addons, hangul, m17n, rime), librime, anthy, unicode-emoji, unicode-data, hunspell and aspell dictionaries for de, es, it, pt, nl, pl, ru, sv |
 | `@yoicore-tex` | 6 | 626 | TeX Live 2024 (`app-text/texlive`: extra, graphics, LuaTeX, XeTeX, MetaPost, science, dvipng, English and French collections), latexmk, biber, TeXstudio, LyX, Gummi |
 | `@yoicore-lang2` | 23 | 543 | sbcl, clisp, ecl, gcl, guile, chicken, racket, mit-scheme, gauche, tinyscheme, fpc + lazarus, crystal, luajit, fennel, jimtcl, squirrel, swi-prolog, gprolog, tcc, byacc, perltidy, perlcritic |
-| `@yoicore-cad` | 12 | 589 | openscad, librecad, solvespace, povray, wings, gerbv, assimp, opencollada, trimesh, pycollada, cgcode, vtk |
-| all of the above | 702 | 2355 | `@system` is 322 since harfbuzz[icu] (C46) |
+| `@yoicore-cad` | 13 | 630 | openscad, librecad, solvespace, povray, wings, gerbv, assimp, opencollada, trimesh, pycollada, cgcode, vtk, freecad |
+| all of the above | 706 | 2384 | `@system` is 325 since harfbuzz[icu] (C46) and pillow[webp,tiff,lcms] (C47) |
 
 Dropped while building the sets, with the reason: neovim's first attempt
 (fixed by a per-package LuaJIT target, C42), ncdu (needs an unstable zig),
@@ -432,11 +432,10 @@ flatpak (gtk-doc needs docbook-sgml-dtd-3.0), libreoffice-bin (needs
 libxml2 < 2.14), gnome-disk-utility (libcanberra has no gtk3 flag),
 shellcheck (Haskell, no stable keyword), direnv and the Inter font (not in
 Gentoo), uv (heavy Rust build), lxc (needs libcap[static-libs], libcap is in `@system`),
-borgbackup (its msgpack bound conflicts with pip's), inkscape (its pillow[webp,tiff]
-would grow `@system` to 299), gnome-characters and gnome-weather (gjs needs
+borgbackup (its msgpack bound conflicts with pip's), gnome-characters and gnome-weather (gjs needs
 spidermonkey, a second LLVM and Rust), loupe (not in Gentoo); zoxide, micro, duf, zellij, difftastic, ugrep (no stable keyword),
 dust, hyperfine, tealdeer, lazygit, glow, tokei, entr, watchexec (not in Gentoo),
-pdfarranger (pikepdf needs pillow[lcms], and pillow is in `@system`), sl (non-free
+sl (non-free
 license), aisleriot (not in Gentoo), easyeffects (KDE frameworks),
 helvum (needs clang 21), mkvtoolnix (needs Ruby), qpwgraph (no stable keyword),
 lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam_u2f
@@ -444,8 +443,7 @@ lynis (no stable keyword), rkhunter (needs lsof[rpc], lsof is in `@system`), pam
 packages), elixir (needs erlang < 29, the only stable erlang is 29.0), thermald (gtk-doc needs
 docbook-sgml-dtd-3.0), brightnessctl, edid-decode, stress-ng, hexchat (not in Gentoo), supertux, wesnoth,
 nethack, angband, freeciv, pingus, neverball, openttd, sgt-puzzles, scummvm,
-frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), matplotlib
-(pillow[webp] would grow `@system` to 298), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
+frozen-bubble, kakoune (no stable keyword), blobwars (non-free data), hugo and kitty (Go build cycle), kanshi, wayvnc, wf-recorder, ddcui (no stable
 keyword), foot, fuzzel, alacritty, wlr-randr, wtype, cliphist (not in Gentoo), zynaddsubfx (pulls Ruby and ~40 gems), fastapi and nox (no stable keyword),
 fabric, pre-commit, ruff, hatch (not in Gentoo), pcmanfm (no stable keyword),
 gnome-tweaks and gnome-power-manager (docbook-sgml-dtd-3.1), nautilus (localsearch,
@@ -463,16 +461,16 @@ keyword), qucs-s, verilator, fritzing (not in Gentoo). stellarium, once dropped 
 license, is in `@yoicore-edu`: glm is `|| ( HappyBunny MIT )`, and MIT satisfies `ACCEPT_LICENSE=@FREE`.
 dblatex (imagemagick USE changes; TeX Live itself is in `@yoicore-tex` since C46); asciidoctor (no Ruby
 target), docbook-sgml-utils (needs docbook-sgml-dtd-3.1), man-pages-posix (non-free `freedist`),
-pdfarranger and weasyprint (pillow USE changes, pillow is in `@system`), chktex, lacheck, ocrmypdf
-(not in Gentoo). freecad (matplotlib needs pillow[webp]: `@system` 322 → 341), prusaslicer, superslicer, kicad
+weasyprint (pillow[jpeg2k]), chktex, lacheck, ocrmypdf
+(not in Gentoo). prusaslicer, superslicer, kicad
 (wxGTK[webkit]), blender (needs Python 3.13), netgen (REQUIRED_USE), gmsh, paraview, librepcb
 (no stable keyword), meshlab, cura, orca-slicer, qcad (not in Gentoo), gforth, haxe, rakudo, janet, chibi-scheme (no stable keyword), julia, ldc2, dmd, chez-scheme,
 gnu-smalltalk (not in Gentoo), ibus and its engines (stable ibus needs dbus[X], dbus is in `@system` with -X; fcitx5
 covers the same languages), aspell-nl (non-free `freedist`), mozc (needs bazel), fcitx-mozc, uni2ascii
 (not in Gentoo). nodejs was not attempted.
 
-Size compared with other distributions (2026-12-18): `repo/yoicore` has 2381
-packages (2404 ebuilds), 2355 of them reachable from the sets above.
+Size compared with other distributions (2026-12-18): `repo/yoicore` has 2403
+packages (2426 ebuilds), 2384 of them reachable from the sets above.
 Arch Linux has 15,808 binary packages in core + extra + multilib
 (archlinux.org/visualize: core 300, extra 15,324, multilib 184; split packages
 count once per binary, so its number of source packages is lower) and 130,576
@@ -536,3 +534,4 @@ The following are **never cut**:
 | 2026-12-18 | §2.1: bootstrap running on GitHub Actions (C36); J2.3 rerun on the enlarged repository. §4.2: package sets cli, apps, net, dev, fonts, admin, media, gfx and desktop. |
 | 2026-12-18 | §4.1, §4.2 re-measured on the whole resolved graph (`close_deps.py --list`): the merge list emerge prints stops at the first build-time cycle, so earlier counts were low. `@system` is 321 packages (not 279); reference set 361 built, 187 counted at runtime (not 213 / 142). §2.1: chain 50393301005 failed at `emerge --version` (no `/usr/bin/python` in LFS), fixed; failed steps keep their checkpoint. |
 | 2026-12-19 | C46: `media-libs/harfbuzz icu` in the profile (maintainer's decision) so TeX Live builds; `@system` 321 → 322 (`dev-libs/icu`). `@yoicore-tex` set added. |
+| 2026-12-19 | C47: pillow with webp, tiff and lcms (maintainer's decision); `@system` 322 → 325 (libwebp, tiff, lcms; their OpenGL tools off). inkscape, matplotlib, pdfarranger and freecad added to their sets. |

@@ -48,6 +48,12 @@ sys-boot/grub -truetype
 dev-cpp/eigen -opengl
 # docutils (man pages) pulls pillow; font rendering would pull harfbuzz, cairo and X11.
 dev-python/pillow -truetype
+# WebP, TIFF and colour management in pillow, needed by inkscape, matplotlib,
+# pdfarranger and freecad; maintainer's decision 2026-12-19 (architecture C47).
+# Adds libwebp, tiff and lcms to the base system; their OpenGL tools stay off.
+dev-python/pillow webp tiff lcms
+media-libs/libwebp -opengl
+media-libs/tiff -opengl
 # grub builds its font with freetype; harfbuzz's cairo support is only for the
 # hb-view test tool and would pull cairo and X11 into the base system.
 media-libs/harfbuzz -cairo
@@ -232,3 +238,12 @@ dev-lang/fpc source
 # --- cad set ---
 # wings: erlang wx bindings (wxwidgets) for the GUI
 dev-lang/erlang wxwidgets
+
+# --- pillow apps (C47): inkscape, matplotlib, pdfarranger, freecad ---
+# matplotlib's image comparisons read TIFF through imagemagick
+virtual/imagemagick-tools tiff
+media-gfx/imagemagick tiff
+# freecad: xerces-c with ICU transcoding, OpenCASCADE JSON export, PySide UI loader
+dev-libs/xerces-c icu
+sci-libs/opencascade json
+dev-python/pyside uitools

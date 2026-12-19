@@ -11,3 +11,4 @@ app-text/pdfgrep
 app-text/pandoc-bin
 app-text/discount
 app-text/cmark
+dev-python/matplotlib
