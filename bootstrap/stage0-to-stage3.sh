@@ -212,6 +212,7 @@ stage3_config() {
 	cp -a "${LFS}/etc/portage" "${etc}"
 	rm -f "${etc}/profile/package.provided"
 	rm -f "${etc}/package.use/01-stage0"
+	install -m 0644 "${PORTAGE_CFG}/bashrc.stage3" "${etc}/bashrc"
 	# Absolute: the relative link of stage0 would point inside the ROOT.
 	ln -sfn /var/db/repos/yoicore/profiles/yoicore/amd64 "${etc}/make.profile"
 }
@@ -289,6 +290,7 @@ stage3_bind() {
 	rm -f "${s}/etc/portage/profile/package.provided"   # stage3 is complete on its own
 	rm -f "${s}/etc/portage/package.use/00-bootstrap"   # bootstrap-only USE (cycles)
 	rm -f "${s}/etc/portage/package.use/01-stage0"     # stage0-only USE
+	rm -f "${s}/etc/portage/bashrc"                    # bashrc.stage3
 	cp -L /etc/resolv.conf "${s}/etc/resolv.conf" 2>/dev/null || true
 }
 
@@ -332,6 +334,7 @@ pack_stage3() {
 	# Client configuration replaces the bootstrap one (architecture §6.5, §8).
 	local etc="${LFS}${STAGE3}/etc/portage"
 	rm -f "${etc}/profile/packages"   # bootstrap_files: no key yet
+	rm -f "${etc}/bashrc"              # bashrc.stage3
 	rm -f "${etc}/make.conf/00-base.conf" "${etc}/make.conf/10-jobs.conf" \
 	      "${etc}/make.conf/20-sandbox.conf" "${etc}/repos.conf/yoicore.conf"
 	cp -a "${YOI_TOP}/config/client/etc/portage/." "${etc}/"

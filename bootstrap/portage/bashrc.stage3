@@ -1,0 +1,22 @@
+# Portage bashrc for the "system" phase only: the stage3 ROOT's configuration
+# (stage3_config in bootstrap/stage0-to-stage3.sh).  Removed before the "llvm"
+# phase and from the packed stage3.
+#
+# Ebuild phases run in stage0, so "chown man:man ${EROOT}/..." (man-db
+# pkg_preinst) looks the names up in stage0's /etc/passwd, while acct-user
+# packages add them to the ROOT's.  Copy the ROOT's missing users and groups
+# into stage0 before each package is merged.  Names only matter for lookups:
+# stage0 is never shipped.
+yoicore_sync_ids() {
+	[[ ${ROOT:-/} != / ]] || return 0
+	local f line
+	for f in passwd group; do
+		[[ -f ${ROOT%/}/etc/${f} ]] || continue
+		while IFS= read -r line; do
+			[[ -n ${line} ]] || continue
+			grep -q "^${line%%:*}:" "/etc/${f}" || printf '%s\n' "${line}" >> "/etc/${f}"
+		done < "${ROOT%/}/etc/${f}"
+	done
+}
+pre_pkg_preinst() { yoicore_sync_ids; }
+pre_pkg_postinst() { yoicore_sync_ids; }
