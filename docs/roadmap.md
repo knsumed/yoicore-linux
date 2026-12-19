@@ -526,6 +526,7 @@ The following are **never cut**:
 
 | Item | Depends on |
 |---|---|
+| **yoi 2** (first item after the MVP, maintainer's decision 2026-12-19, architecture C50): binary-only package manager in Rust, pacman-like; the client never compiles | MVP finished (stage3, ISO); full signed binhost |
 | Graphical stack (Wayland compositor, Mesa) | MVP; disk budget re-measured |
 | Desktop environment and desktop rolling policy (`sets/base`) | graphical stack |
 | Binary mirrors + signed, expiring index | ADR-2 |
@@ -558,4 +559,5 @@ The following are **never cut**:
 | 2026-12-19 | §4.2: `@yoicore-advina` grows to 36 atoms: every program advina calls; new ebuilds app-misc/brightnessctl 0.5.1, app-misc/cliphist 0.7.0 (EGO_SUM), media-fonts/outfit (advina's default font, now an RDEPEND); net-firewall/ufw imported. brightnessctl and cliphist built and run offline on the build machine. All sets: 2889; repository: 2899. |
 | 2026-12-19 | Default desktop is now advina (maintainer's decision): `@yoicore-desktop` = `@yoicore-advina` + firefox-bin (561 packages); COSMIC moves to `@yoicore-cosmic`. Priority: finish the distribution (stage3, ISO, install) before adding packages. |
 | 2026-12-19 | Image chain (`.github/workflows/images.yml`, `tests/ci/images-step.sh`): from the bootstrap chain's stage3, builds `@yoicore-reference` binpkgs, makes the ISO with `pipeline/make-iso.sh` inside the builder, boot-tests it on the runner (J4.1, J4.2: SeaBIOS and OVMF), then builds `@yoicore-desktop` binpkgs. Unsigned test builds; the ISO is not uploaded. `bootstrap.yml` starts it when the stage3 is packed. Tested: unpack/pack on a dummy stage3; not tested: the build phases. |
+| 2026-12-19 | Decision: yoi 2 in Rust, binary-only (no compilation on user machines), to be built right after the distribution is finished (architecture C50, §6). |
 | 2026-12-19 | §2.1: step 3 of chain 50409245817 passed `sandbox` and built 78 packages of `@system`, then stopped at `sec-keys/openpgp-keys-yoicore`: the maintainer's public key has not been made yet (`pipeline/keys/init-keys.sh`, offline). Until it is exported, the bootstrap leaves that package out of `@system` (`-*` in `/etc/portage/profile/packages`, removed from the packed stage3), so the first stage3 ships without yoiCore's key. |
