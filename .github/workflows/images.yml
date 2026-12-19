@@ -1,0 +1,127 @@
+# Image chain (roadmap J2-J4): stage3 of a finished bootstrap chain ->
+# binpkgs of @yoicore-reference -> live ISO -> binpkgs of @yoicore-desktop.
+# Same step model as bootstrap.yml (tests/ci/images-step.sh).  The ISO is
+# not uploaded (artifact storage is small on a private repository): it is
+# boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the
+# step that makes it, and its size and checksum go to the logs.
+# Test builds only: binpkgs and ISO are unsigned (keys stay offline).
+name: images
+run-name: images ${{ inputs.chain || github.run_id }} step ${{ inputs.step }} (stage3 ${{ inputs.stage3_chain }})
+on:
+  workflow_dispatch:
+    inputs:
+      stage3_chain:
+        description: bootstrap chain whose stage3 to use (cache key stage3-<id>)
+        required: true
+      step:
+        description: step number (1 = from the stage3)
+        default: '1'
+      chain:
+        description: chain id (empty for a new chain)
+        default: ''
+      budget:
+        description: build minutes per step
+        default: '300'
+      max_steps:
+        description: stop the chain after this many steps
+        default: '12'
+      source:
+        description: commit to build from (empty = the commit the chain started on)
+        default: ''
+permissions:
+  contents: read
+  actions: write   # checkpoint caches, dispatch of the next step
+concurrency:
+  group: images
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      CKPT: /mnt/ckpt
+      GH_TOKEN: ${{ github.token }}
+      CHAIN: ${{ inputs.chain || github.run_id }}
+      STEP: ${{ inputs.step }}
+      S3CHAIN: ${{ inputs.stage3_chain }}
+    steps:
+      - name: Source commit of the chain
+        id: src
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          sha=${SOURCE:-$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAIN" --jq .head_sha)}
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "source commit: $sha"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.src.outputs.sha }}
+      - name: Prepare the runner
+        run: |
+          sudo tests/ci/bootstrap-step.sh prepare
+          sudo apt-get -qq install -y qemu-system-x86 ovmf >/dev/null
+          sudo mkdir -p "$CKPT" && sudo chown "$USER" "$CKPT"
+      - name: Restore the stage3
+        if: inputs.step == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ inputs.stage3_chain }}
+          fail-on-cache-miss: true
+      - name: Restore the previous step's checkpoint
+        if: inputs.step != '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: /mnt/ckpt
+          key: img-${{ env.CHAIN }}-none
+          restore-keys: img-${{ env.CHAIN }}-
+          fail-on-cache-miss: true
+      - name: Unpack
+        run: sudo tests/ci/images-step.sh unpack "$CKPT" work/stage3
+      - name: Build
+        id: build
+        run: |
+          sudo tests/ci/images-step.sh build "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+          grep -q '^state=\(done\|continue\)' "$GITHUB_OUTPUT" || exit 1
+      # The ISO exists only in the step that made it (work/iso-out).
+      - name: Boot test of the ISO (J4.1, J4.2)
+        if: ${{ !cancelled() && hashFiles('work/iso-out/*.iso') != '' }}
+        run: |
+          iso=$(ls work/iso-out/*.iso)
+          ls -l work/iso-out | tee -a work/ci/logs/iso.txt
+          sha256sum "$iso" | tee -a work/ci/logs/iso.txt
+          sudo tests/vm/boot-iso.sh --firmware both "$iso" 2>&1 | tee -a work/ci/logs/iso.txt
+          sudo cp work/vm/boot-iso-*.serial.log work/ci/logs/ 2>/dev/null || true
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: images-logs-${{ env.CHAIN }}-step${{ inputs.step }}
+          path: work/ci/logs
+          retention-days: 14
+          compression-level: 9
+      - name: Pack the checkpoint
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
+        run: sudo tests/ci/images-step.sh pack "$CKPT"
+      # The bootstrap checkpoints are not needed once the stage3 exists, and
+      # the cache is limited to 10 GB: drop them, and older image checkpoints.
+      - name: Drop superseded caches
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
+        run: |
+          gh cache list --limit 100 --json key --jq '.[].key' |
+            grep -E '^(lfs-|img-)' | xargs -r -n1 gh cache delete || true
+      - name: Save the checkpoint
+        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/ckpt
+          key: img-${{ env.CHAIN }}-step${{ inputs.step }}
+      - name: Dispatch the next step
+        if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
+        run: |
+          next=$((STEP + 1))
+          jq -n --arg c "$CHAIN" --arg s "$next" --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" \
+            --arg src "${{ inputs.source }}" --arg s3 "$S3CHAIN" \
+            '{ref: "main", inputs: {stage3_chain: $s3, step: $s, chain: $c, budget: $b, max_steps: $m, source: $src}}' |
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/images.yml/dispatches" --input -
+          echo "dispatched step $next of chain $CHAIN"

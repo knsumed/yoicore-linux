@@ -114,3 +114,10 @@ jobs:
             '{ref: "main", inputs: {step: $s, chain: $c, budget: $b, max_steps: $m, source: $src}}' |
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/bootstrap.yml/dispatches" --input -
           echo "dispatched step $next of chain $CHAIN"
+      - name: Start the image chain
+        if: steps.build.outputs.state == 'done'
+        run: |
+          jq -n --arg s3 "$CHAIN" \
+            '{ref: "main", inputs: {stage3_chain: $s3, step: "1", source: ""}}' |
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/images.yml/dispatches" --input -
+          echo "dispatched the image chain on stage3-$CHAIN"
