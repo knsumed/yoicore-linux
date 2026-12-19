@@ -255,3 +255,9 @@ media-libs/libgphoto2 exif
 # --- boot set ---
 # dmraid links against the LVM2 device-mapper library built with the lvm tools.
 sys-fs/lvm2 lvm
+
+# --- gis set ---
+# grass GUI: wxpython requires wxGTK with TIFF, GStreamer media, notifications and SDL sound
+x11-libs/wxGTK tiff gstreamer libnotify sdl
+# grass GUI plots through matplotlib's wxWidgets backend
+dev-python/matplotlib wxwidgets
