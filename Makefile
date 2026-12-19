@@ -57,7 +57,8 @@ selftest:
 	tests/vm/e2e-install.sh --install-only work/vm/fake.iso
 
 # Source archive of yoiCore's own packages (app-admin/yoi, yoi-installer).
-# Only the source trees go in, with a fixed mtime and gzip -n, so the same
+# Only the source trees go in (a tree, not a commit: git archive would store
+# the commit id), with a fixed mtime and gzip -n, so the same
 # sources always give the same bytes (and the same Manifest hashes).
 VERSION    ?= 0.1.0
 DIST_FILES := LICENSE README.md yoi installer \
@@ -71,7 +72,7 @@ GIT        ?= git
 dist:
 	mkdir -p work/dist
 	$(GIT) archive --format=tar --prefix=yoicore-linux-$(VERSION)/ --mtime=$(DIST_MTIME) \
-		HEAD -- $(DIST_FILES) | gzip -n -9 > $(DIST)
+		HEAD^{tree} -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
 DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
