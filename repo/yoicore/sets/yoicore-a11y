@@ -1,0 +1,24 @@
+# yoiCore accessibility: screen reading, speech, braille, magnification, input
+app-accessibility/brltty
+app-accessibility/espeakup
+app-accessibility/yasr
+app-accessibility/flite
+app-accessibility/nfbtrans
+app-accessibility/sphinx2
+dev-libs/liblouis
+app-accessibility/accerciser
+app-accessibility/caribou
+x11-apps/xmag
+x11-misc/xdotool
+x11-misc/xbindkeys
+x11-misc/sxhkd
+gnome-extra/mousetweaks
+x11-misc/screenkey
+x11-misc/xkeycaps
+x11-apps/xkbutils
+x11-apps/xmodmap
+x11-apps/xev
+app-misc/evtest
+x11-misc/xautomation
+x11-misc/unclutter-xfixes
+x11-misc/xsel
