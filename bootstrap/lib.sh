@@ -92,16 +92,20 @@ tarball_dir() {
 }
 
 # Run "$@" with its output appended to a per-step log; keep the exit status.
+# Call it as a plain command, never after "||", "&&", "!" or in an "if": when
+# "$@" is a shell function, bash ignores "set -e" inside it in those contexts,
+# and the function would only report the status of its last command (the
+# "sandbox" phase of chain 50409245817 failed but was stamped as done).  The
+# background subshell is started outside any such context, so "set -e" holds
+# in it; `wait` then collects its status.
 logged() {
 	local name=$1; shift
 	mkdir -p "${YOI_LOGS}"
 	local log="${YOI_LOGS}/${name}.log"
 	local start end rc
 	start=$(date +%s)
-	set +e
-	"$@" >>"${log}" 2>&1
-	rc=$?
-	set -e
+	( set -e; "$@" ) >>"${log}" 2>&1 &
+	wait $! && rc=0 || rc=$?
 	end=$(date +%s)
 	printf '%s\t%s\t%ss\trc=%s\n' "$(date -u +%FT%TZ)" "${name}" "$((end - start))" "${rc}" \
 		>> "${YOI_LOGS}/timings.tsv"

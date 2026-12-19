@@ -48,7 +48,8 @@ trap cleanup EXIT
 phase() { # name function
 	if stamp_done "s3-$1"; then return 0; fi
 	msg "phase: $1"
-	logged "s3-$1" "$2" || die "phase $1 failed"
+	# Plain command (see logged): a failure stops the script here, unstamped.
+	logged "s3-$1" "$2"
 	stamp_set "s3-$1"
 }
 
@@ -122,6 +123,10 @@ refresh_stage0() {
 	if (( ${#scripts[@]} )); then
 	    sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|" "${scripts[@]}"
 	fi
+	# Portage runs GNU tar as "gtar" (Gentoo's app-arch/tar installs it so);
+	# LFS installs it as "tar".
+	[[ -e /usr/bin/gtar ]] || ln -s tar /usr/bin/gtar
+	gtar --version | head -n 1
 	meson --version
 	emerge --version
 	EOF
@@ -188,6 +193,8 @@ fetch_all() {
 # --- 5 ------------------------------------------------------------------------------
 build_sandbox() {
 	refresh_stage0
+	# From an earlier failed attempt: no sandbox binary yet.
+	rm -f "${LFS}/etc/portage/make.conf/20-sandbox.conf"
 	in_chroot -c "emerge --oneshot --verbose sys-apps/sandbox"
 	cat > "${LFS}/etc/portage/make.conf/20-sandbox.conf" <<-'EOF'
 	# sys-apps/sandbox is installed: re-enable isolation (architecture §7).
@@ -270,6 +277,13 @@ pack_stage3() {
 	(cd "${OUT}" && sha256sum "${name}" > "${name}.sha256")
 	msg "stage3: ${OUT}/${name}"
 }
+
+# Before logged() kept "set -e" in phase functions, a failed "sandbox" phase
+# could be stamped as done (chain 50409245817): redo it if sandbox is missing.
+if stamp_done s3-sandbox && ! compgen -G "${LFS}/var/db/pkg/sys-apps/sandbox-*" >/dev/null; then
+	warn "s3-sandbox is stamped but sys-apps/sandbox is not installed: redoing it"
+	rm -f "${YOI_STAMPS}/s3-sandbox.done"
+fi
 
 phase copy-inputs copy_inputs
 phase portage install_portage
