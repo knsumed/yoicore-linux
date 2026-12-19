@@ -1,10 +1,11 @@
 # Image chain (roadmap J2-J4): stage3 of a finished bootstrap chain ->
-# binpkgs of @yoicore-reference -> live ISO -> binpkgs of @yoicore-desktop.
+# binpkgs of @yoicore-reference and @yoicore-desktop -> live ISO carrying them (C51).
 # Same step model as bootstrap.yml (tests/ci/images-step.sh).  The ISO is
 # not uploaded (artifact storage is small on a private repository): it is
 # boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the
 # step that makes it, and its size and checksum go to the logs.
-# Test builds only: binpkgs and ISO are unsigned (keys stay offline).
+# Signed with the maintainer's subkeys when the YOI_SUBKEYS and
+# YOI_KEY_PASSPHRASE secrets exist (docs/signing.md); unsigned test builds otherwise.
 name: images
 run-name: images ${{ inputs.chain || github.run_id }} step ${{ inputs.step }} (stage3 ${{ inputs.stage3_chain }})
 on:
@@ -78,10 +79,23 @@ jobs:
           fail-on-cache-miss: true
       - name: Unpack
         run: sudo tests/ci/images-step.sh unpack "$CKPT" work/stage3
+      # The maintainer's signing subkeys, if set as secrets (docs/signing.md):
+      # written to a private temporary file, read once by images-step.sh.
       - name: Build
         id: build
+        env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
-          sudo tests/ci/images-step.sh build "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+          umask 077
+          keys=()
+          if [ -n "$YOI_SUBKEYS" ]; then
+            printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+            printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+            keys=(YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase")
+          fi
+          sudo env "${keys[@]}" tests/ci/images-step.sh build "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
           grep -q '^state=\(done\|continue\)' "$GITHUB_OUTPUT" || exit 1
       # The ISO exists only in the step that made it (work/iso-out).
       - name: Boot test of the ISO (J4.1, J4.2)

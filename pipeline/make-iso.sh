@@ -23,6 +23,8 @@
 #   STAGE3        stage3 tarball (required)
 #   PKGDIR        binpkgs to install from (default /var/cache/binpkgs)
 #   YOI_ISO_KEY   S-iso subkey fingerprint; unset = unsigned (test builds)
+#   YOI_ISO_DESKTOP  1: put the binpkgs on the medium for the installer's
+#                 "Desktop: advina" (C51); 0 (default): base system only
 #   OUT           output directory (default work/iso-out)
 #   WORK          scratch directory (default work/iso)
 #
@@ -64,6 +66,11 @@ unpack_stage3() { # dir
 	mkdir -p "$1"
 	tar --extract --numeric-owner --xattrs-include='*.*' --acls \
 		--file "${STAGE3}" --directory "$1"
+	# Ebuild repository snapshot (profile, sets): this checkout's, so the
+	# installed system has a valid make.profile before its first sync.
+	rm -rf "$1/var/db/repos/yoicore"
+	mkdir -p "$1/var/db/repos"
+	cp -a "${top}/repo/yoicore" "$1/var/db/repos/yoicore"
 }
 
 emerge_binary() { # root atom...
@@ -87,8 +94,13 @@ echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use
 # openssh: the installer enables sshd when the answers carry SSH keys
 # (used by the E2E tests to log into the installed system).
 # yoicore-branding: the installer points GRUB_THEME at its GRUB theme.
+# openpgp-keys-yoicore: the public key and Portage's verify keyring
+# (/etc/portage/gnupg), once the maintainer has exported the key.
+keys=()
+compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null &&
+	keys=(sec-keys/openpgp-keys-yoicore)
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
-	net-misc/openssh app-misc/yoicore-branding
+	net-misc/openssh app-misc/yoicore-branding "${keys[@]}"
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf"
@@ -162,6 +174,16 @@ mkdir -p "${iso}/LiveOS"
 rm -rf "${live}"/var/tmp/* "${live}"/var/cache/{distfiles,binpkgs}/* "${live}/etc/resolv.conf"
 mksquashfs "${live}" "${iso}/LiveOS/squashfs.img" -comp zstd -Xcompression-level 19 \
 	-noappend -quiet -e boot/initrd-live.img
+
+# --- 4b. desktop binpkgs (architecture C51) --------------------------------------------
+# With YOI_ISO_DESKTOP=1 the binpkgs (their Packages index included) go onto the
+# medium: the installer's "Desktop: advina" emerges @yoicore-desktop from them.
+if [[ ${YOI_ISO_DESKTOP:-0} == 1 ]]; then
+	[[ -f ${PKGDIR}/Packages ]] || die "YOI_ISO_DESKTOP=1 but ${PKGDIR}/Packages is missing"
+	msg "desktop binpkgs on the medium"
+	mkdir -p "${iso}/yoicore/binpkgs"
+	cp -a "${PKGDIR}/." "${iso}/yoicore/binpkgs/"
+fi
 
 # --- 5. payload checksums, ISO -------------------------------------------------------
 sign() { # file -> file.asc with the S-iso subkey

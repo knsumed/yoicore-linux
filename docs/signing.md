@@ -1,0 +1,93 @@
+# Signing keys: what the maintainer does
+
+yoiCore signs three things with one OpenPGP key (architecture §9):
+
+| Subkey | Signs | Checked by |
+|---|---|---|
+| S-repo | the ebuild repository snapshot (MetaManifest) | `emaint sync` |
+| S-pkg | every binpkg | `emerge` (`FEATURES=binpkg-request-signature`) |
+| S-iso | `SHA256SUMS` of the ISO and of the system image | the installer, users |
+
+The **master key** only certifies the subkeys. It never goes online.
+Nobody but the maintainer creates or holds it: the build machine receives the
+secret **subkeys** only, and they can be revoked and replaced by the master key.
+
+Until these steps are done, CI builds are unsigned test builds: the ISO boots,
+but the installer refuses its system image, and installed systems refuse
+unsigned binpkgs.
+
+## 1. Create the key (once, on your own computer)
+
+Needs `gpg` (GnuPG 2.2 or later) and a clone of this repository.
+Use a computer you trust; ideally take it offline for this step.
+
+```sh
+cd yoicore-linux
+pipeline/keys/init-keys.sh
+```
+
+gpg asks for a passphrase four times (master key and three subkeys); use the
+same strong passphrase. The script writes `./yoicore-keys-<date>/`:
+
+| File | What to do with it |
+|---|---|
+| `master-secret.asc` | copy to two offline media (USB sticks), then delete here (`shred -u`) |
+| `revocation.asc` | keep with the master key, offline |
+| `subkeys-secret.asc` | goes to the build machine (step 3) |
+| `public.asc` | goes into the repository (step 2) |
+| `fingerprints.txt` | public; goes into the repository (step 2) |
+
+Check: `cat yoicore-keys-<date>/fingerprints.txt` lists `master`, `S-repo`,
+`S-pkg`, `S-iso`.
+
+## 2. Publish the public key in the repository
+
+```sh
+pipeline/keys/export-public.sh yoicore-keys-<date>/public.asc
+cp yoicore-keys-<date>/fingerprints.txt pipeline/keys/fingerprints.txt
+git add repo/yoicore/sec-keys/openpgp-keys-yoicore pipeline/keys/fingerprints.txt
+git commit -m "keys: yoiCore public key"
+git push
+```
+
+`sec-keys/openpgp-keys-yoicore` then installs the key in `@system`, and its
+`pkg_postinst` builds Portage's verification keyring `/etc/portage/gnupg`.
+
+Check: `grep -c 'BEGIN PGP PUBLIC KEY' repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc` prints 1,
+and `grep -c 'PRIVATE' ...` prints 0 (`export-public.sh` refuses secret keys).
+
+## 3. Give the subkeys to the build machine (GitHub Actions)
+
+In the repository on GitHub: Settings → Secrets and variables → Actions →
+New repository secret, twice:
+
+| Name | Value |
+|---|---|
+| `YOI_SUBKEYS` | the whole content of `subkeys-secret.asc` |
+| `YOI_KEY_PASSPHRASE` | the passphrase |
+
+The image chain (`.github/workflows/images.yml`) writes them to a private
+temporary file, unlocks the subkeys in the builder's `/run` (tmpfs, never in a
+checkpoint) with `pipeline/keys/ci-unlock.sh`, signs binpkgs and the ISO, and
+deletes the files.
+
+Check: the log `images.log` of the next image step contains
+`signing with S-pkg <fpr> S-iso <fpr>`, matching `fingerprints.txt`.
+
+Then delete `subkeys-secret.asc` from your computer, or keep it offline with
+the master key.
+
+## 4. Every year
+
+The subkeys expire after one year. With the master key (offline):
+extend them (`gpg --quick-set-expire <master> 1y <subkey>`), export the public
+key again (step 2) and update the secret (step 3).
+If a subkey leaks: revoke it with the master key, create a new one, steps 2-3.
+
+## Not tested yet
+
+`ci-unlock.sh` and the verification keyring of `openpgp-keys-yoicore` were
+tested with a throwaway key on the development machine (signature made without
+a prompt, then `VALIDSIG` + `TRUST_ULTIMATE` against the keyring). Signing
+inside a real image chain, and installing signed binpkgs, are not tested until
+the key exists.

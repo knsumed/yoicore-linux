@@ -27,6 +27,9 @@ Example (see installer/examples/answers.toml):
     [root]
     password_hash = ""         # empty or absent: root stays locked
 
+    [desktop]
+    name = "none"              # none | advina (from the binpkgs on the medium)
+
     [source]
     rootfs = "/run/yoicore/yoicore-rootfs.tar.zst"
 """
@@ -48,6 +51,7 @@ _ALLOWED = {
     "root": {"password_hash"},
     "source": {"rootfs"},
     "install": {"target"},
+    "desktop": {"name"},
 }
 
 
@@ -88,6 +92,7 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
         keymap=system.get("keymap", "us"),
         user=user,
         root_password_hash=data.get("root", {}).get("password_hash") or None,
+        desktop=data.get("desktop", {}).get("name", "none"),
     )
     if "rootfs" in data.get("source", {}):
         kwargs["rootfs"] = Path(data["source"]["rootfs"])

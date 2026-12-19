@@ -350,6 +350,10 @@ pack_stage3() {
 	rm -f "${etc}/make.conf/00-base.conf" "${etc}/make.conf/10-jobs.conf" \
 	      "${etc}/make.conf/20-sandbox.conf" "${etc}/repos.conf/yoicore.conf"
 	cp -a "${YOI_TOP}/config/client/etc/portage/." "${etc}/"
+	# The ebuild repository was only bind-mounted during the build: ship a
+	# snapshot, or make.profile points nowhere until the first sync.
+	rm -rf "${LFS}${STAGE3}/var/db/repos/yoicore"
+	cp -a "${YOI_TOP}/repo/yoicore" "${LFS}${STAGE3}/var/db/repos/yoicore"
 	# Remove what must not ship: build logs, caches, temporary files.
 	rm -rf "${LFS}${STAGE3}"/var/tmp/* "${LFS}${STAGE3}"/var/log/portage/* \
 	       "${LFS}${STAGE3}"/var/cache/{distfiles,binpkgs}/*

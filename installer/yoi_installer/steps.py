@@ -149,6 +149,10 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
     steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
 
+    # --- 6b. desktop (architecture C51) ------------------------------------------------------------
+    if plan.desktop == "advina":
+        steps += _advina_steps(plan, t)
+
     # --- 7. bootloader -------------------------------------------------------------------------------------
     if plan.firmware == "uefi":
         # --removable installs EFI/BOOT/BOOTX64.EFI: boots without NVRAM entries
@@ -182,6 +186,36 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         run("Unmount everything", "umount", "--recursive", t),
     ]
     return steps
+
+
+GREETD_CONFIG = """# Written by yoi-installer: advina's login screen (gui-wm/advina).
+# If it cannot start, greetd's text login (agreety) comes instead.
+[terminal]
+vt = 7
+
+[default_session]
+command = "sh -c '/usr/bin/advina-compositor --greeter || exec agreety --cmd /bin/sh'"
+user = "greetd"
+"""
+
+
+def _advina_steps(plan: InstallPlan, t: Path) -> list[Step]:
+    """@yoicore-desktop from the binpkgs on the medium, then greetd + advina login."""
+    pkgdir = t / "var/cache/binpkgs"
+    return [
+        run("Create the binpkg directory", "mkdir", "-p", pkgdir),
+        run("Mount the desktop packages of the medium", "mount", "--bind", plan.binpkgs, pkgdir),
+        # --usepkgonly: nothing is compiled; a missing binpkg is an error.
+        chroot(plan, "Install the advina desktop (@yoicore-desktop)", "emerge",
+               "--usepkgonly", "--getbinpkg=n", "--noreplace", "--quiet", "@yoicore-desktop"),
+        run("Unmount the desktop packages", "umount", pkgdir),
+        write("Use advina's login screen", t / "etc/greetd/config.toml", GREETD_CONFIG),
+        chroot(plan, "Let the login screen use the display", "usermod", "--append",
+               "--groups", "seat,video,input", "greetd"),
+        chroot(plan, f"Let {plan.user.name} use the display", "usermod", "--append",
+               "--groups", "seat,video,input", plan.user.name),
+    ] + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
+         for svc in ("dbus", "seatd", "greetd")]
 
 
 def _charset(locale: str) -> str:

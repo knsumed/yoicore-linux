@@ -65,6 +65,8 @@ MENU: list[tuple[str, str] | None] = [
     ("user", "User account"),
     ("ssh", "SSH server"),
     None,
+    ("desktop", "Desktop"),
+    None,
     ("install", "Install"),
     ("abort", "Abort"),
 ]
@@ -89,6 +91,7 @@ class Settings:
     user_name: str | None = None
     user_password: str | None = None
     ssh: bool = False
+    desktop: str = "advina"
 
 
 @dataclass
@@ -142,9 +145,13 @@ class Hub:
     message_style: str = "dim"
     done: bool = False
     plan: InstallPlan | None = None
+    # Desktop binpkgs on the medium (make-iso.sh); without them only "none".
+    binpkgs: Path = Path("/run/yoicore/binpkgs")
 
     def __post_init__(self):
         self.settings.firmware = self.firmware
+        if not (self.binpkgs / "Packages").is_file():
+            self.settings.desktop = "none"
         if len(self.disks) == 1:
             self.settings.disk = self.disks[0].path
 
@@ -261,6 +268,14 @@ class Hub:
         self._choose("Bootloader", [("uefi", "GRUB, UEFI"), ("bios", "GRUB, BIOS (legacy)")],
                      self.settings.firmware, self._set("firmware"))
 
+    def _open_desktop(self):
+        if not (self.binpkgs / "Packages").is_file():
+            self.message = "No desktop packages on this medium: text console only."
+            return
+        self._choose("Desktop", [("advina", "advina (recommended, graphical login)"),
+                                 ("none", "None (text console only)")],
+                     self.settings.desktop, self._set("desktop"))
+
     def _open_hostname(self):
         def done(v):
             try:
@@ -351,7 +366,7 @@ class Hub:
         kw = dict(disk=s.disk, filesystem=s.filesystem, firmware=s.firmware,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
-                  root_password=s.root_password)
+                  root_password=s.root_password, desktop=s.desktop)
         if s.ssh:
             kw["services"] = ("dhcpcd", "sysklogd", "sshd")
         if self.rootfs:
@@ -372,6 +387,7 @@ class Hub:
             "root": "set" if s.root_password else "locked",
             "user": f"{s.user_name} (sudo)" if s.user_name and s.user_password else "not set",
             "ssh": "enabled" if s.ssh else "disabled",
+            "desktop": s.desktop,
         }.get(key, "")
 
     def info(self, key: str) -> list[tuple[str, str]]:
@@ -397,6 +413,8 @@ class Hub:
             lines.append(("Not required: the system image is on this medium.", "dim"))
         elif key == "root":
             lines.append(("Locked by default; the user administers with sudo.", "dim"))
+        elif key == "desktop":
+            lines.append(("Installed from this medium; no network needed.", "dim"))
         elif key == "bootloader":
             lines.append((f"Firmware detected: {self.firmware.upper()}.", "dim"))
         elif key in REQUIRED and self.value(key) == "not set":

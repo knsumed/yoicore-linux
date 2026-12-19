@@ -8,15 +8,18 @@
 #
 #   ref      builds @yoicore-reference (kernel, dracut, GRUB, ISO tools,
 #            installer) as binpkgs;
+#   desktop  builds @yoicore-desktop (advina, C37) as binpkgs;
 #   iso      runs pipeline/make-iso.sh inside the builder: the ISO is made
-#            from the stage3 and those binpkgs only;
-#   desktop  builds @yoicore-desktop (advina, C37) as binpkgs.
+#            from the stage3 and those binpkgs only, and carries the binpkgs
+#            for the installer's "Desktop: advina" (C51).
 #
 # Like the bootstrap chain, each step builds for a time budget, then the
 # builder tree (binpkgs included) is packed into a checkpoint that the next
 # step unpacks.  Phases are stamped in $YOI_BUILDER/.yoicore-ci/stamps.
-# CI builds are test builds: binpkgs and the ISO are not signed (the signing
-# keys stay offline with the maintainer, pipeline/keys/init-keys.sh).
+# Signing: with the maintainer's subkeys (Actions secrets YOI_SUBKEYS and
+# YOI_KEY_PASSPHRASE) binpkgs and ISO are signed; without them it is a test
+# build, unsigned, that the installer refuses.  The master key never leaves
+# the maintainer (pipeline/keys/init-keys.sh).
 #
 # Usage (root):
 #   tests/ci/images-step.sh unpack CKPT_DIR STAGE3_DIR   checkpoint, or else the stage3
@@ -31,7 +34,7 @@ B=${LFS}
 export YOI_LOGS=${YOI_LOGS:-${top}/work/ci/logs}
 export YOI_JOBS=${YOI_JOBS:-$(nproc)}
 STAMPS=${B}/.yoicore-ci/stamps
-PHASES=(ref iso desktop)
+PHASES=(ref desktop iso)
 # shellcheck source=../../bootstrap/lib.sh
 source "${top}/bootstrap/lib.sh"
 
@@ -89,12 +92,41 @@ setup_builder() {
 	cp -L /etc/resolv.conf "${B}/etc/resolv.conf"
 	rm -f "${B}/etc/portage/binrepos.conf/yoicore.conf"
 	mkdir -p "${B}/etc/portage/make.conf" "${B}/var/cache/distfiles" "${B}/var/cache/binpkgs"
+	local sign="-binpkg-signing" key=""
+	if unlock_keys; then
+		sign="binpkg-signing"
+		key="BINPKG_GPG_SIGNING_KEY=\"0x$(sed -n 's/^S-pkg //p' "${B}${KEYRUN}/fingerprints")!\"
+BINPKG_GPG_SIGNING_GPG_HOME=\"${KEYRUN}/gnupg\""
+	fi
 	cat > "${B}/etc/portage/make.conf/90-ci.conf" <<-EOF
-	# tests/ci/images-step.sh: test build, no binhost, unsigned binpkgs.
-	FEATURES="\${FEATURES} -getbinpkg -binpkg-request-signature -binpkg-signing buildpkg"
+	# tests/ci/images-step.sh: no binhost; binpkgs signed only when the
+	# maintainer's subkeys were given (secrets), else a test build.
+	FEATURES="\${FEATURES} -getbinpkg -binpkg-request-signature ${sign} buildpkg"
+	${key}
 	MAKEOPTS="-j${YOI_JOBS}"
 	EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --usepkg --jobs=1 --load-average=${YOI_JOBS}"
 	EOF
+}
+
+# Signing subkeys (architecture §9) from the files named by YOI_SUBKEYS_FILE and
+# YOI_PASSPHRASE_FILE (Actions secrets written by images.yml).  They live in
+# the builder's /run (tmpfs): never in a checkpoint.  Returns 1 without keys.
+KEYRUN=/run/yoicore-keys
+unlock_keys() {
+	[[ -s ${YOI_SUBKEYS_FILE:-} && -s ${YOI_PASSPHRASE_FILE:-} ]] || return 1
+	install -d -m 0700 "${B}${KEYRUN}" "${B}${KEYRUN}/gnupg"
+	install -m 0600 "${YOI_SUBKEYS_FILE}" "${B}${KEYRUN}/subkeys.asc"
+	install -m 0600 "${YOI_PASSPHRASE_FILE}" "${B}${KEYRUN}/passphrase"
+	CHROOT_DIR=${B} in_chroot -c "GNUPGHOME=${KEYRUN}/gnupg /yoicore-src/pipeline/keys/ci-unlock.sh \
+		${KEYRUN}/subkeys.asc ${KEYRUN}/passphrase" > "${B}${KEYRUN}/fingerprints"
+	rm -f "${B}${KEYRUN}/subkeys.asc" "${B}${KEYRUN}/passphrase"
+	# Portage verifies each binpkg right after signing it, with this keyring.
+	local pub
+	pub=$(find "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files" -name '*.asc' 2>/dev/null | sort | tail -1)
+	[[ -n ${pub} ]] || die "subkeys given but no public key in sec-keys/openpgp-keys-yoicore/files"
+	CHROOT_DIR=${B} in_chroot -c "/yoicore-src/pipeline/keys/init-verify-keyring.sh \
+		/yoicore-src/${pub#"${top}/"} /etc/portage/gnupg"
+	log "signing with $(tr '\n' ' ' < "${B}${KEYRUN}/fingerprints")"
 }
 
 phase_ref() {
@@ -102,7 +134,10 @@ phase_ref() {
 }
 
 phase_iso() {
-	CHROOT_DIR=${B} in_chroot -c "cd /yoicore-src && STAGE3=/var/lib/yoicore-ci/stage3.tar.zst \
+	local iso_key=""
+	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
+		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
+	CHROOT_DIR=${B} in_chroot -c "cd /yoicore-src && ${iso_key} STAGE3=/var/lib/yoicore-ci/stage3.tar.zst YOI_ISO_DESKTOP=1 \
 		PKGDIR=/var/cache/binpkgs OUT=/yoicore-src/work/iso-out WORK=/var/tmp/iso \
 		pipeline/make-iso.sh && rm -rf /var/tmp/iso"
 }

@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="greetd login manager"
+supervisor=supervise-daemon
+command="/usr/bin/greetd"
+command_args="--config /etc/greetd/config.toml"
+
+depend() {
+	need localmount
+	use seatd dbus
+	after bootmisc seatd dbus
+}

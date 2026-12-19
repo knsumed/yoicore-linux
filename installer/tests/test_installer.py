@@ -449,3 +449,54 @@ def test_hub_long_summary_lines_wrap_inside_panel():
     assert "rest root" in joined.replace("\n", " ") or "root" in joined
     layout = [i for i, line in enumerate(text) if "Layout:" in line][0]
     assert "│" in text[layout + 1] and text[layout + 1].rstrip().endswith("│")
+
+
+# --- C51: desktop from the binpkgs on the medium -------------------------------------------------
+
+def _titles(plan):
+    return [s.title for s in steps.build_steps(plan)]
+
+
+def test_desktop_advina_steps():
+    plan = answers.plan_from_dict({
+        "disk": {"device": "/dev/vda"},
+        "user": {"name": "tester", "password_hash": "$6$x$y"},
+        "desktop": {"name": "advina"},
+    }, detect_firmware=lambda: "uefi")
+    assert plan.desktop == "advina" and "advina" in plan.summary()
+    st = steps.build_steps(plan)
+    emerge = [s for s in st if "@yoicore-desktop" in s.argv]
+    assert len(emerge) == 1 and "--usepkgonly" in emerge[0].argv
+    titles = [s.title for s in st]
+    assert titles.index("Install the advina desktop (@yoicore-desktop)") < titles.index("Write GRUB configuration")
+    for svc in ("dbus", "seatd", "greetd"):
+        assert f"Enable service {svc}" in titles
+    cfg = [s for s in st if s.title == "Use advina's login screen"][0]
+    assert "advina-compositor --greeter" in cfg.content
+
+
+def test_desktop_none_by_default_in_answers():
+    plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
+    assert plan.desktop == "none"
+    assert not any("@yoicore-desktop" in s.argv for s in steps.build_steps(plan))
+
+
+def test_desktop_invalid():
+    with pytest.raises(PlanError, match="desktop"):
+        answers.plan_from_dict({"disk": {"device": "/dev/vda"},
+                                "user": {"name": "t", "password_hash": "$6$x$y"},
+                                "desktop": {"name": "kde"}}, detect_firmware=lambda: "uefi")
+
+
+def test_hub_offers_advina_by_default():
+    assert hub.Settings().desktop == "advina"
+    assert ("desktop", "Desktop") in hub.ENTRIES
+
+
+def test_hub_desktop_needs_binpkgs(tmp_path):
+    h = hub.Hub(disks=[], binpkgs=tmp_path)
+    assert h.settings.desktop == "none"
+    (tmp_path / "Packages").write_text("")
+    h = hub.Hub(disks=[], binpkgs=tmp_path)
+    assert h.settings.desktop == "advina"
+    assert h.build_plan  # plan is built from settings

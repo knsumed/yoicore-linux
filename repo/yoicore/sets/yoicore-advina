@@ -3,6 +3,7 @@
 gui-wm/advina
 x11-base/xwayland
 gui-libs/greetd
+gui-libs/greetd-openrc
 media-video/pipewire
 media-video/wireplumber
 net-misc/networkmanager

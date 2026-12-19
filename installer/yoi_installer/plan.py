@@ -11,6 +11,8 @@ from pathlib import Path
 FILESYSTEMS = ("ext4", "btrfs")
 FIRMWARES = ("uefi", "bios")
 BOOTLOADERS = ("grub",)
+# Desktops the installer can add from the binpkgs on the medium (architecture C51).
+DESKTOPS = ("none", "advina")
 DEFAULT_GROUPS = ("wheel", "audio", "video", "users")
 
 _HOSTNAME_RE = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
@@ -67,6 +69,9 @@ class InstallPlan:
     # as a serial console, and SSH public keys for the user (enables sshd).
     kernel_cmdline: str = ""
     ssh_authorized_keys: tuple[str, ...] = ()
+    # "advina": install @yoicore-desktop from the binpkgs on the medium.
+    desktop: str = "none"
+    binpkgs: Path = Path("/run/yoicore/binpkgs")
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):
@@ -77,6 +82,8 @@ class InstallPlan:
             raise PlanError(f"firmware must be one of {FIRMWARES}, got {self.firmware!r}")
         if self.bootloader not in BOOTLOADERS:
             raise PlanError(f"bootloader must be one of {BOOTLOADERS}")
+        if self.desktop not in DESKTOPS:
+            raise PlanError(f"desktop must be one of {DESKTOPS}, got {self.desktop!r}")
         if not _HOSTNAME_RE.match(self.hostname):
             raise PlanError(f"invalid hostname: {self.hostname!r}")
         if not re.match(r"^[A-Za-z0-9_+./-]+$", self.timezone) or ".." in self.timezone:
@@ -114,6 +121,7 @@ class InstallPlan:
             f"User:        {u.name if u else '-'}"
             f"{' (administrator via sudo)' if u and u.sudo else ''}",
             f"Root login:  {'password set' if self.root_password_hash or self.root_password else 'locked'}",
+            f"Desktop:     {'advina (graphical login)' if self.desktop == 'advina' else 'none (text console)'}",
             f"System:      {self.rootfs}",
         ]
         if self.kernel_cmdline:
