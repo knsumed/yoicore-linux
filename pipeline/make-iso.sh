@@ -81,7 +81,11 @@ emerge_binary() { # root atom...
 	mount_kernfs "${r}"
 	cp -L /etc/resolv.conf "${r}/etc/resolv.conf" 2>/dev/null || true
 	# --usepkgonly: the ISO never compiles; a missing binpkg is an error.
-	CHROOT_DIR=${r} in_chroot -c "emerge --usepkgonly --getbinpkg=n --verbose --noreplace $*"
+	# Unsigned test builds (no YOI_ISO_KEY) also have unsigned binpkgs: the
+	# stage3 requires signatures, so lift that for this emerge only.
+	local unsigned=""
+	[[ -n ${YOI_ISO_KEY:-} ]] || unsigned='FEATURES="-binpkg-request-signature"'
+	CHROOT_DIR=${r} in_chroot -c "${unsigned} emerge --usepkgonly --getbinpkg=n --verbose --noreplace $*"
 	umount "${r}/var/cache/binpkgs"
 	umount_kernfs "${r}"
 }
