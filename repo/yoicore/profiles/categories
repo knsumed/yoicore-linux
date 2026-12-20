@@ -60,7 +60,9 @@ gui-apps
 gui-libs
 gui-terms
 gui-wm
+kde-apps
 kde-frameworks
+kde-misc
 kde-plasma
 llvm-core
 llvm-runtimes

@@ -296,3 +296,17 @@ media-plugins/grilo-plugins tracker
 gnome-base/nautilus -previewer
 # gnome-calendar: no WebKit OAuth dialog in evolution-data-server
 gnome-extra/evolution-data-server -oauth-gtk3
+
+# --- kdeapps set ---
+# KIO (every KDE application) needs Qt's proxy support; libproxy is already
+# in @yoicore-desktop
+dev-qt/qtbase libproxy
+# okular's PDF backend checks signatures with NSS (already in @yoicore-desktop)
+app-text/poppler nss
+# QML modules used by Kirigami applications (filelight, haruna, partitionmanager)
+kde-frameworks/kconfig qml
+kde-frameworks/sonnet qml
+kde-frameworks/prison qml
+# ktorrent without its QtWebEngine (Chromium) search tab, and without zeroconf
+# (KDNSSD would need avahi's mDNSResponder compatibility)
+net-p2p/ktorrent -webengine -zeroconf
