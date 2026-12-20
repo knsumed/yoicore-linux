@@ -3,7 +3,10 @@
 //! yoi 2: a binary package manager for yoiCore-linux (architecture C50).
 
 pub mod atom;
+pub mod fetch;
+pub mod gpkg;
 pub mod index;
+pub mod merge;
 pub mod resolve;
 pub mod vdb;
 pub mod version;

@@ -195,11 +195,10 @@ impl fmt::Display for Cpv {
 pub fn split_pf(pf: &str) -> Option<(&str, Version)> {
     let bytes = pf.as_bytes();
     for (i, c) in bytes.iter().enumerate() {
-        if *c == b'-' && i > 0 && bytes.get(i + 1).is_some_and(u8::is_ascii_digit) {
-            if let Some(v) = Version::parse(&pf[i + 1..]) {
+        if *c == b'-' && i > 0 && bytes.get(i + 1).is_some_and(u8::is_ascii_digit)
+            && let Some(v) = Version::parse(&pf[i + 1..]) {
                 return Some((&pf[..i], v));
             }
-        }
     }
     None
 }

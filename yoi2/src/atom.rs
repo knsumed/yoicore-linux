@@ -165,21 +165,18 @@ impl Atom {
         if c.category != self.category || c.name != self.name {
             return false;
         }
-        if let Some(slot) = &self.slot {
-            if slot != c.slot {
+        if let Some(slot) = &self.slot
+            && slot != c.slot {
                 return false;
             }
-        }
-        if let Some(sub) = &self.subslot {
-            if sub != c.subslot {
+        if let Some(sub) = &self.subslot
+            && sub != c.subslot {
                 return false;
             }
-        }
-        if let Some(repo) = &self.repo {
-            if repo != c.repo {
+        if let Some(repo) = &self.repo
+            && repo != c.repo {
                 return false;
             }
-        }
         match (&self.op, &self.version) {
             (Some(op), Some(want)) => {
                 let have = c.version;
@@ -270,6 +267,7 @@ impl fmt::Display for Atom {
 }
 
 /// A dependency string after USE reduction.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Dep {
     Atom(Atom),

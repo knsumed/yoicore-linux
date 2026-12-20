@@ -13,7 +13,7 @@ REPO    := repo/yoicore
 SCRIPTS := $(shell find bootstrap pipeline tests tools -name '*.sh' -not -path 'bootstrap/lfs/*')
 LFS_STEPS := $(shell find bootstrap/lfs -name '*.sh')
 
-.PHONY: check test lint lint-shell lint-ebuilds lint-layout lint-dist pkgcheck selftest
+.PHONY: check test test-yoi2 lint lint-shell lint-ebuilds lint-layout lint-dist pkgcheck selftest
 
 check: test lint
 
@@ -21,6 +21,10 @@ test:
 	cd yoi && $(PYTHON) -m pytest -q
 	cd installer && $(PYTHON) -m pytest -q
 	$(PYTHON) -m pytest -q pipeline/tests tools/tests
+
+# yoi 2, the Rust binary package manager (architecture C50); needs cargo.
+test-yoi2:
+	cd yoi2 && cargo test -q && cargo clippy -q --all-targets -- -D warnings
 
 lint: lint-shell lint-ebuilds lint-layout lint-dist
 

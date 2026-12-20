@@ -9,5 +9,14 @@ md-5 = "0.11.0"
 sha1 = "0.11.0"
 sha2 = "0.11.3"
 tar = "0.4.47"
-ureq = "3.6.0"
+ureq = { version = "3.6.0", default-features = false, features = ["rustls", "platform-verifier"] }
 zstd = "0.14.5"
+
+[[bin]]
+name = "yoi"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
