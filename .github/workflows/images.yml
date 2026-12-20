@@ -62,6 +62,9 @@ jobs:
           sudo tests/ci/bootstrap-step.sh prepare
           sudo apt-get -qq install -y qemu-system-x86 ovmf >/dev/null
           sudo mkdir -p "$CKPT" && sudo chown "$USER" "$CKPT"
+          # prepare runs as root and creates work/: the cache restore below
+          # runs as the runner user and must be able to write work/stage3.
+          sudo mkdir -p work/stage3 && sudo chown -R "$USER" work
       - name: Restore the stage3
         if: inputs.step == '1'
         uses: actions/cache/restore@v4
