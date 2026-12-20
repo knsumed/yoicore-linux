@@ -276,3 +276,37 @@ dev-libs/boost python
 media-video/ffmpeg-compat x264
 # advina: seatd runs as an OpenRC service (installer, architecture C51)
 sys-auth/seatd server
+
+# --- wm set ---
+# X.Org server for the X11 window managers (i3, bspwm, openbox...): Gentoo's
+# desktop profile enables "xorg"; ours only has X client libraries.
+x11-base/xorg-server xorg
+# picom: man pages need asciidoctor (Ruby, not packaged)
+x11-misc/picom -doc
+# wayfire needs wlroots with its nested X11 backend; sway must match wlroots
+gui-libs/wlroots x11-backend
+gui-wm/sway x11-backend
+# wf-shell uses gtk4-layer-shell through GObject introspection
+gui-libs/gtk4-layer-shell introspection
+
+# --- gnomeapps set ---
+# gnome-music browses the local library through the Tracker (tinysparql) grilo source
+media-plugins/grilo-plugins tracker
+# nautilus: the previewer (sushi) is written in gjs, whose SpiderMonkey needs LLVM <= 21 (C40)
+gnome-base/nautilus -previewer
+# gnome-calendar: no WebKit OAuth dialog in evolution-data-server
+gnome-extra/evolution-data-server -oauth-gtk3
+
+# --- kdeapps set ---
+# KIO (every KDE application) needs Qt's proxy support; libproxy is already
+# in @yoicore-desktop
+dev-qt/qtbase libproxy
+# okular's PDF backend checks signatures with NSS (already in @yoicore-desktop)
+app-text/poppler nss
+# QML modules used by Kirigami applications (filelight, haruna, partitionmanager)
+kde-frameworks/kconfig qml
+kde-frameworks/sonnet qml
+kde-frameworks/prison qml
+# ktorrent without its QtWebEngine (Chromium) search tab, and without zeroconf
+# (KDNSSD would need avahi's mDNSResponder compatibility)
+net-p2p/ktorrent -webengine -zeroconf
