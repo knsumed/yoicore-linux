@@ -1,9 +1,9 @@
 # Image chain (roadmap J2-J4): stage3 of a finished bootstrap chain ->
 # binpkgs of @yoicore-reference and @yoicore-desktop -> live ISO carrying them (C51).
 # Same step model as bootstrap.yml (tests/ci/images-step.sh).  The ISO is
-# not uploaded (artifact storage is small on a private repository): it is
-# boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the
-# step that makes it, and its size and checksum go to the logs.
+# boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the step
+# that makes it, must stay under 3 GB, and is then published to Cloudflare
+# (R2 + Pages, pipeline/publish-iso.sh) once its secrets exist (docs/publishing.md).
 # Signed with the maintainer's subkeys when the YOI_SUBKEYS and
 # YOI_KEY_PASSPHRASE secrets exist (docs/signing.md); unsigned test builds otherwise.
 name: images
@@ -114,6 +114,25 @@ jobs:
           size=$(stat -c %s "$iso")
           echo "ISO size: $size bytes (limit 3000000000, architecture C51)" | tee -a work/ci/logs/iso.txt
           [ "$size" -le 3000000000 ]
+      - name: Publish the ISO (Cloudflare R2 + Pages, C54)
+        # Only a boot-tested ISO under 3 GB (previous step), and only once the
+        # Cloudflare secrets exist (docs/publishing.md).
+        if: ${{ success() && hashFiles('work/iso-out/*.iso') != '' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+        run: |
+          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_PUBLIC_URL" ]; then
+            echo "Cloudflare secrets not set: ISO not published (docs/publishing.md)"
+            exit 0
+          fi
+          sudo chown -R "$USER" work/iso-out
+          pipeline/publish-iso.sh work/iso-out
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
