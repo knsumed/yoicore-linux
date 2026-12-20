@@ -1,0 +1,23 @@
+#!/bin/sh
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+# /etc/local.d script of the live medium (pipeline/make-iso.sh, live overlay).
+# dmsquash-live mounts the ISO at /run/initramfs/live; the installer reads
+# /run/yoicore (installer/yoi_installer/plan.py).
+ln -sfn /run/initramfs/live/yoicore /run/yoicore
+gpg --batch --quiet --import /usr/share/openpgp-keys/yoicore.asc
+# Unattended install (test plan E2E-2): answers given by QEMU with
+#   -fw_cfg name=opt/yoicore/answers,file=answers.toml
+# The result goes to the serial console, then the machine powers off.
+fw=/sys/firmware/qemu_fw_cfg/by_name/opt/yoicore/answers/raw
+modprobe qemu_fw_cfg 2>/dev/null
+if [ -r "$fw" ]; then
+	cp "$fw" /run/yoicore-answers.toml
+	if yoi-installer --answers /run/yoicore-answers.toml --yes >/dev/ttyS0 2>&1; then
+		echo "YOICORE-INSTALL: OK" >/dev/ttyS0
+	else
+		echo "YOICORE-INSTALL: FAILED" >/dev/ttyS0
+		cat /var/log/yoi-installer.log >/dev/ttyS0
+	fi
+	poweroff
+fi

@@ -22,4 +22,4 @@ name = "tester"
 password_hash = "$6$yoicoretest$asIquwvpevJWg5UxvUa3Tudi35rhZytgoKw2pHdXXVGxlsK8kr6Y1Re7WBwPKxsVcSt6zvn4XX4lfyRc9QTB7."
 
 [source]
-rootfs = "/run/yoicore/yoicore-rootfs.tar.zst"
+rootfs = "/run/yoicore/yoicore-rootfs.squashfs"

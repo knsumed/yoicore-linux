@@ -2,8 +2,9 @@
 # binpkgs of @yoicore-reference and @yoicore-desktop -> live ISO carrying them (C51).
 # Same step model as bootstrap.yml (tests/ci/images-step.sh).  The ISO is
 # boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the step
-# that makes it, must stay under 3 GB, and is then published to Cloudflare
-# (R2 + Pages, pipeline/publish-iso.sh) once its secrets exist (docs/publishing.md).
+# that makes it, must stay under 2 GiB, and is then published with the binhost
+# to the public releases repository (pipeline/publish-release.sh) once the
+# RELEASES_TOKEN secret exists (docs/publishing.md).
 # Signed with the maintainer's subkeys when the YOI_SUBKEYS and
 # YOI_KEY_PASSPHRASE secrets exist (docs/signing.md); unsigned test builds otherwise.
 name: images
@@ -112,27 +113,26 @@ jobs:
           sudo cp work/vm/boot-iso-*.serial.log work/ci/logs/ 2>/dev/null || true
           sudo chown -R "$USER" work/ci/logs
           size=$(stat -c %s "$iso")
-          echo "ISO size: $size bytes (limit 3000000000, architecture C51)" | tee -a work/ci/logs/iso.txt
-          [ "$size" -le 3000000000 ]
-      - name: Publish the ISO (Cloudflare R2 + Pages, C54)
-        # Only a boot-tested ISO under 3 GB (previous step), and only once the
-        # Cloudflare secrets exist (docs/publishing.md).
+          echo "ISO size: $size bytes (limit 2147483647: one GitHub release asset, C54)" | tee -a work/ci/logs/iso.txt
+          [ "$size" -lt 2147483648 ]
+      - name: Publish the ISO and the binhost (GitHub releases, C54)
+        # Only a boot-tested ISO under 2 GiB (previous step), and only once the
+        # RELEASES_TOKEN secret exists (docs/publishing.md).
         if: ${{ success() && hashFiles('work/iso-out/*.iso') != '' }}
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
-          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
-          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          RELEASES_REPO: ${{ vars.RELEASES_REPO }}
         run: |
-          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_PUBLIC_URL" ]; then
-            echo "Cloudflare secrets not set: ISO not published (docs/publishing.md)"
+          if [ -z "$GH_TOKEN" ]; then
+            echo "RELEASES_TOKEN not set: nothing published (docs/publishing.md)"
             exit 0
           fi
           sudo chown -R "$USER" work/iso-out
-          pipeline/publish-iso.sh work/iso-out
+          pipeline/publish-release.sh work/iso-out /mnt/yoi/var/cache/binpkgs
+      # The ISO is not part of the checkpoint: free the runner's disk for it.
+      - name: Drop the ISO from the runner
+        if: always()
+        run: sudo rm -rf work/iso-out
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -144,19 +144,26 @@ jobs:
       - name: Pack the checkpoint
         if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
         run: sudo tests/ci/images-step.sh pack "$CKPT"
-      # The bootstrap checkpoints are not needed once the stage3 exists, and
-      # the cache is limited to 10 GB: drop them, and older image checkpoints.
-      - name: Drop superseded caches
-        if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
-        run: |
-          gh cache list --limit 100 --json key --jq '.[].key' |
-            grep -E '^(lfs-|img-)' | xargs -r -n1 gh cache delete || true
       - name: Save the checkpoint
+        id: save
         if: ${{ !cancelled() && (steps.build.outputs.state == 'continue' || steps.build.outputs.state == 'failed') }}
         uses: actions/cache/save@v4
         with:
           path: /mnt/ckpt
           key: img-${{ env.CHAIN }}-step${{ inputs.step }}
+      # The bootstrap checkpoints are not needed once the stage3 exists, and
+      # the cache is limited to 10 GB: drop them and older image checkpoints,
+      # only once this step's checkpoint is saved (a failed save keeps them).
+      - name: Drop superseded caches
+        if: ${{ !cancelled() && steps.save.outcome == 'success' }}
+        run: |
+          keep="img-$CHAIN-step${{ inputs.step }}"
+          if ! gh cache list --limit 100 --json key --jq '.[].key' | grep -qxF "$keep"; then
+            echo "checkpoint $keep not found in the cache: keeping the older ones"
+            exit 0
+          fi
+          gh cache list --limit 100 --json key --jq '.[].key' |
+            grep -E '^(lfs-|img-)' | grep -vxF "$keep" | xargs -r -n1 gh cache delete || true
       - name: Dispatch the next step
         if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
         run: |

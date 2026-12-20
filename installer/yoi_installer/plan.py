@@ -11,7 +11,7 @@ from pathlib import Path
 FILESYSTEMS = ("ext4", "btrfs")
 FIRMWARES = ("uefi", "bios")
 BOOTLOADERS = ("grub",)
-# Desktops the installer can add from the binpkgs on the medium (architecture C51).
+# Desktops the installer can add from the yoiCore binhost (architecture C51, C54).
 DESKTOPS = ("none", "advina")
 DEFAULT_GROUPS = ("wheel", "audio", "video", "users")
 
@@ -62,16 +62,16 @@ class InstallPlan:
     user: User | None = None
     root_password_hash: str | None = None  # None: root stays locked (sudo is the way in)
     root_password: str | None = None       # plain text (interactive installer only)
-    rootfs: Path = Path("/run/yoicore/yoicore-rootfs.tar.zst")
+    # The system image: the live medium's own squashfs (C54), listed in SHA256SUMS.
+    rootfs: Path = Path("/run/yoicore/yoicore-rootfs.squashfs")
     target: Path = Path("/mnt/yoicore")
     services: tuple[str, ...] = field(default=("dhcpcd", "sysklogd"))
     # Unattended/test installs (test plan E2E-2): extra kernel parameters such
     # as a serial console, and SSH public keys for the user (enables sshd).
     kernel_cmdline: str = ""
     ssh_authorized_keys: tuple[str, ...] = ()
-    # "advina": install @yoicore-desktop from the binpkgs on the medium.
+    # "advina": install @yoicore-desktop from the yoiCore binhost (needs Internet).
     desktop: str = "none"
-    binpkgs: Path = Path("/run/yoicore/binpkgs")
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):

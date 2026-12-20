@@ -2,30 +2,32 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Build the hybrid live ISO (architecture §11, roadmap J4).
+# Build the hybrid live ISO (architecture §11, C54, roadmap J4).
 #
-#   1. target  stage3 + kernel + initramfs tools, from binpkgs only
-#              -> yoicore-rootfs.tar.zst (what the installer unpacks)
-#   2. live    target + yoi-installer + live settings (autologin, no root
-#              password, /run/yoicore link to the ISO payload)
-#   3. initrd  dracut --no-hostonly with dmsquash-live, from the live tree
-#   4. squash  live tree -> LiveOS/squashfs.img (zstd)
-#   5. iso     payload checksums signed first, then grub-mkrescue (BIOS + UEFI, hybrid MBR/GPT), volume YOICORE
+#   1. system  stage3 + kernel + firmware + yoi-installer, from binpkgs only:
+#              the one system image, booted live and unpacked by the installer
+#   2. overlay live-only settings (autologin into the installer, no root
+#              password, hostname, /run/yoicore link to the payload)
+#   3. initrd  dracut --no-hostonly with dmsquash-live and yoicore-live
+#              (pipeline/dracut: copies the overlay over the booted root)
+#   4. squash  system tree -> yoicore/yoicore-rootfs.squashfs (zstd)
+#   5. iso     payload checksums signed first, then grub-mkrescue (BIOS + UEFI,
+#              hybrid MBR/GPT), volume YOICORE
 #   6. sign    SHA256SUMS (+ .asc with the S-iso subkey): one inside the ISO
 #              for the installer, one next to the ISO for downloads
+# The desktop is not on the medium: the installer downloads it from the
+# binhost (C54).
 #
 # Requirements on the build machine: squashfs-tools, libisoburn (xorriso),
 # mtools, grub (efi-64 + pc platforms), dracut, gnupg; binpkgs of
 # sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel,
-# app-misc/yoicore-branding, app-admin/yoi-installer and sys-fs/lvm2 in PKGDIR
-# (built by pipeline/build.sh).
+# app-misc/yoicore-branding, app-admin/yoi-installer, sys-fs/squashfs-tools and
+# sys-fs/lvm2 in PKGDIR (built by pipeline/build.sh).
 #
 # Environment:
 #   STAGE3        stage3 tarball (required)
 #   PKGDIR        binpkgs to install from (default /var/cache/binpkgs)
 #   YOI_ISO_KEY   S-iso subkey fingerprint; unset = unsigned (test builds)
-#   YOI_ISO_DESKTOP  1: put the binpkgs on the medium for the installer's
-#                 "Desktop: advina" (C51); 0 (default): base system only
 #   OUT           output directory (default work/iso-out)
 #   WORK          scratch directory (default work/iso)
 #
@@ -45,7 +47,7 @@ WORK=${WORK:-${top}/work/iso}
 date=$(date -u +%Y%m%d)
 iso_name="yoicore-${date}-x86_64.iso"
 label=YOICORE
-target=${WORK}/target live=${WORK}/live iso=${WORK}/iso
+target=${WORK}/target overlay=${WORK}/live-overlay iso=${WORK}/iso
 
 require_root
 for t in mksquashfs grub-mkrescue xorriso mformat zstd; do
@@ -53,12 +55,9 @@ for t in mksquashfs grub-mkrescue xorriso mformat zstd; do
 done
 
 cleanup() {
-	local r
-	for r in "${target}" "${live}"; do
-		[[ -d ${r} ]] || continue
-		mountpoint -q "${r}/var/cache/binpkgs" && umount "${r}/var/cache/binpkgs"
-		umount_kernfs "${r}" || true
-	done
+	[[ -d ${target} ]] || return 0
+	if mountpoint -q "${target}/var/cache/binpkgs"; then umount "${target}/var/cache/binpkgs"; fi
+	umount_kernfs "${target}" || true
 }
 trap cleanup EXIT
 # A previous, interrupted run may have left a half-built medium tree.
@@ -93,11 +92,14 @@ emerge_binary() { # root atom...
 	umount_kernfs "${r}"
 }
 
-# --- 1. target rootfs -----------------------------------------------------------
-msg "target rootfs"
+# --- 1. system tree ------------------------------------------------------------
+msg "system tree"
 unpack_stage3 "${target}"
 mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
+# The binhost of this checkout (the stage3 may carry an older URL).
+install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
+	"${target}/etc/portage/binrepos.conf/yoicore.conf"
 # installkernel refuses to run dracut in a chroot without a kernel command
 # line; GRUB passes the real one at boot.  Override its check while building
 # (the documented way), and drop the override before packing the tree.
@@ -107,6 +109,9 @@ touch "${target}/${chroot_ok}"
 # openssh: the installer enables sshd when the answers carry SSH keys
 # (used by the E2E tests to log into the installed system).
 # yoicore-branding: the installer points GRUB_THEME at its GRUB theme.
+# yoi-installer: runs on the live medium (one image: installed systems keep it).
+# squashfs-tools: the installer unpacks this image with unsquashfs.
+# lvm2: dmsetup, for the dm module that dracut's dmsquash-live uses.
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
 keys=()
@@ -114,138 +119,68 @@ compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev
 	keys=(sec-keys/openpgp-keys-yoicore)
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
-	"${keys[@]}"
+	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 "${keys[@]}"
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
-rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf" \
-	"${target:?}/${chroot_ok}"
-mkdir -p "${iso}/yoicore"
-tar --create --numeric-owner --xattrs --xattrs-include='*.*' --acls \
-	--directory "${target}" . | zstd -T0 -19 -q -o "${iso}/yoicore/yoicore-rootfs.tar.zst"
+rm -f "${target:?}/${chroot_ok}"
 
-# --- 2. live tree -------------------------------------------------------------------
-msg "live tree"
-rm -rf "${live}"
-cp -a "${target}" "${live}"
-# lvm2: dmsetup, needed by the dm module that dracut's dmsquash-live uses.
-emerge_binary "${live}" app-admin/yoi-installer sys-fs/lvm2
-echo "yoicore-live" > "${live}/etc/hostname"
-printf 'hostname="yoicore-live"\n' > "${live}/etc/conf.d/hostname"
+# --- 2. live overlay ------------------------------------------------------------------
+# Copied over the booted root by the initramfs (pipeline/dracut/90yoicore-live):
+# never part of the image the installer unpacks.
+msg "live overlay"
+[[ -n ${overlay} && ${overlay} != / ]] || die "bad overlay directory"
+rm -rf "${overlay}"
+mkdir -p "${overlay}"/{etc/conf.d,etc/local.d,etc/runlevels/default,root,usr/share/yoicore}
+echo "yoicore-live" > "${overlay}/etc/hostname"
+printf 'hostname="yoicore-live"\n' > "${overlay}/etc/conf.d/hostname"
 # root without password on the live medium only (never on installed systems:
 # the installer locks root, architecture §12).
-sed -i 's|^root:[^:]*:|root::|' "${live}/etc/shadow"
-# Autologin on tty1, then start the installer.
+cp -p "${target}/etc/shadow" "${overlay}/etc/shadow"
+sed -i 's|^root:[^:]*:|root::|' "${overlay}/etc/shadow"
+# Autologin on tty1, then start the installer; serial login prompt (tests).
+cp -p "${target}/etc/inittab" "${overlay}/etc/inittab"
 sed -i 's|^c1:.*|c1:12345:respawn:/sbin/agetty --autologin root --noclear 38400 tty1 linux|' \
-	"${live}/etc/inittab"
+	"${overlay}/etc/inittab"
+echo 's0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100' >> "${overlay}/etc/inittab"
 # Terminal logo (gray), shown before the installer starts.
-install -D -m 0644 "${top}/branding/yoi-ascii.ans" "${live}/usr/share/yoicore/logo.ans"
-cat > "${live}/root/.bash_profile" <<'EOF'
-if [[ $(tty) == /dev/tty1 && -z ${YOI_NO_INSTALLER:-} ]]; then
-	cat /usr/share/yoicore/logo.ans 2>/dev/null
-	echo "yoiCore-linux live. Starting the installer (Ctrl-C for a shell)..."
-	sleep 2 && yoi-installer
-fi
-EOF
+install -m 0644 "${top}/branding/yoi-ascii.ans" "${overlay}/usr/share/yoicore/logo.ans"
+install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profile"
 # dmsquash-live mounts the ISO at /run/initramfs/live; the installer reads
 # /run/yoicore (installer/yoi_installer/plan.py).
-cat > "${live}/etc/local.d/10-yoicore-payload.start" <<'EOF'
-#!/bin/sh
-ln -sfn /run/initramfs/live/yoicore /run/yoicore
-gpg --batch --quiet --import /usr/share/openpgp-keys/yoicore.asc
-# Unattended install (test plan E2E-2): answers given by QEMU with
-#   -fw_cfg name=opt/yoicore/answers,file=answers.toml
-# The result goes to the serial console, then the machine powers off.
-fw=/sys/firmware/qemu_fw_cfg/by_name/opt/yoicore/answers/raw
-modprobe qemu_fw_cfg 2>/dev/null
-if [ -r "$fw" ]; then
-	cp "$fw" /run/yoicore-answers.toml
-	if yoi-installer --answers /run/yoicore-answers.toml --yes >/dev/ttyS0 2>&1; then
-		echo "YOICORE-INSTALL: OK" >/dev/ttyS0
-	else
-		echo "YOICORE-INSTALL: FAILED" >/dev/ttyS0
-		cat /var/log/yoi-installer.log >/dev/ttyS0
-	fi
-	poweroff
-fi
-EOF
-chmod 0755 "${live}/etc/local.d/10-yoicore-payload.start"
-# Serial login prompt (tests), next to the tty1 autologin.
-echo 's0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100' >> "${live}/etc/inittab"
-CHROOT_DIR=${live} in_chroot -c "rc-update add local default && rc-update add dhcpcd default"
+install -m 0755 "${top}/pipeline/live/10-yoicore-payload.start" "${overlay}/etc/local.d/"
+# Services of the live system (rc-update add ... default).
+for svc in local dhcpcd; do
+	[[ -e ${target}/etc/runlevels/default/${svc} ]] ||
+		ln -s "/etc/init.d/${svc}" "${overlay}/etc/runlevels/default/${svc}"
+done
 
 # --- 3. initramfs ---------------------------------------------------------------------
-msg "initramfs (dracut dmsquash-live)"
-mkdir -p "${iso}/boot"
-mount_kernfs "${live}"
-CHROOT_DIR=${live} in_chroot -c "dracut --force --no-hostonly --add 'dmsquash-live' \
-	--omit 'plymouth' --compress zstd --kver ${kver} /boot/initrd-live.img"
-umount_kernfs "${live}"
-mv "${live}/boot/initrd-live.img" "${iso}/boot/initrd.img"
-cp "${live}/boot/vmlinuz-${kver}" "${iso}/boot/vmlinuz" 2>/dev/null ||
-	cp "${live}/usr/lib/modules/${kver}/vmlinuz" "${iso}/boot/vmlinuz"
+msg "initramfs (dracut dmsquash-live yoicore-live)"
+mods=${target}/usr/lib/dracut/modules.d/90yoicore-live
+mkdir -p "${iso}/boot" "${mods}" "${target}/var/tmp/yoicore-live"
+cp -a "${top}/pipeline/dracut/90yoicore-live/." "${mods}/"
+cp -a "${overlay}/." "${target}/var/tmp/yoicore-live/"
+mount_kernfs "${target}"
+CHROOT_DIR=${target} in_chroot -c "YOICORE_LIVE_OVERLAY=/var/tmp/yoicore-live dracut --force \
+	--no-hostonly --add 'dmsquash-live yoicore-live' --omit 'plymouth' --compress zstd \
+	--kver ${kver} /var/tmp/initrd-live.img"
+umount_kernfs "${target}"
+mv "${target}/var/tmp/initrd-live.img" "${iso}/boot/initrd.img"
+rm -rf "${mods}"
+cp "${target}/boot/vmlinuz-${kver}" "${iso}/boot/vmlinuz" 2>/dev/null ||
+	cp "${target}/usr/lib/modules/${kver}/vmlinuz" "${iso}/boot/vmlinuz"
 
 # --- 4. squashfs ------------------------------------------------------------------------
 msg "squashfs"
-mkdir -p "${iso}/LiveOS"
-rm -rf "${live}"/var/tmp/* "${live}"/var/cache/{distfiles,binpkgs}/* "${live}/etc/resolv.conf"
-mksquashfs "${live}" "${iso}/LiveOS/squashfs.img" -comp zstd -Xcompression-level 19 \
-	-noappend -quiet -e boot/initrd-live.img
+mkdir -p "${iso}/yoicore"
+rm -rf "${target:?}"/var/tmp/* "${target:?}"/var/cache/{distfiles,binpkgs}/* "${target:?}/etc/resolv.conf"
+mksquashfs "${target}" "${iso}/yoicore/yoicore-rootfs.squashfs" -comp zstd -Xcompression-level 19 \
+	-noappend -quiet
 
-# --- 4b. desktop binpkgs (architecture C51) --------------------------------------------
-# With YOI_ISO_DESKTOP=1 the binpkgs the installer's "Desktop: advina" needs go
-# onto the medium, with their own Packages index: only those that
-# `emerge --usepkgonly @yoicore-desktop` merges into the target tree (no build-only
-# packages, nothing the rootfs already has).  The dry run also proves that the
-# set resolves from binpkgs alone.
-if [[ ${YOI_ISO_DESKTOP:-0} == 1 ]]; then
-	[[ -f ${PKGDIR}/Packages ]] || die "YOI_ISO_DESKTOP=1 but ${PKGDIR}/Packages is missing"
-	msg "desktop binpkgs on the medium"
-	sel=${iso}/yoicore/binpkgs
-	mkdir -p "${sel}" "${target}/var/cache/binpkgs"
-	mount --bind "${PKGDIR}" "${target}/var/cache/binpkgs"
-	mount_kernfs "${target}"
-	unsigned=""
-	[[ -n ${YOI_ISO_KEY:-} ]] || unsigned='FEATURES="-binpkg-request-signature"'
-	CHROOT_DIR=${target} in_chroot -c "${unsigned} emerge --usepkgonly --getbinpkg=n --noreplace \
-		--pretend --quiet --color=n @yoicore-desktop" > "${WORK}/desktop-binpkgs.txt"
-	umount "${target}/var/cache/binpkgs"
-	# "[binary   N    ] cat/pf::repo  USE=..." -> cat/pf
-	sed -n 's/^\[binary[^]]*\] \([^ :]*\).*/\1/p' "${WORK}/desktop-binpkgs.txt" > "${WORK}/desktop-cpv.txt"
-	[[ -s ${WORK}/desktop-cpv.txt ]] || die "no binpkg selected for @yoicore-desktop"
-	while read -r cpv; do
-		cat=${cpv%%/*} pf=${cpv#*/}
-		# cat/pf-BUILDID (binpkg-multi-instance, as emerge prints it), else any
-		# instance of cat/pf, else the single-instance layout.
-		files=("${PKGDIR}/${cat}"/*/"${pf}".gpkg.tar)
-		[[ -f ${files[0]} ]] ||
-			files=("${PKGDIR}/${cat}"/*/"${pf}"-[0-9]*.gpkg.tar "${PKGDIR}/${cat}/${pf}.gpkg.tar")
-		n=0
-		for f in "${files[@]}"; do
-			[[ -f ${f} ]] || continue
-			install -D -m 0644 "${f}" "${sel}/${f#"${PKGDIR}/"}"
-			n=$((n + 1))
-		done
-		((n)) || die "no binpkg file for ${cpv}"
-	done < "${WORK}/desktop-cpv.txt"
-	# New Packages index for the selection.
-	mount --bind "${sel}" "${target}/var/cache/binpkgs"
-	CHROOT_DIR=${target} in_chroot -c "${unsigned} PKGDIR=/var/cache/binpkgs emaint binhost --fix"
-	umount "${target}/var/cache/binpkgs"
-	umount_kernfs "${target}"
-	[[ -f ${sel}/Packages ]] || die "no Packages index for the desktop binpkgs"
-	msg "$(wc -l < "${WORK}/desktop-cpv.txt") desktop binpkgs selected"
-fi
-
-# Size of each part of the medium (the ISO must stay under 3 GB, C51).
+# Size of each part of the medium (C54: the ISO must fit a GitHub release asset).
 msg "medium sizes"
-du -sh "${iso}/yoicore/yoicore-rootfs.tar.zst" "${iso}/LiveOS/squashfs.img" "${iso}/boot" \
-	"${iso}/yoicore/binpkgs" 2>/dev/null || true
-if [[ -d ${iso}/yoicore/binpkgs ]]; then
-	msg "largest desktop binpkgs"
-	find "${iso}/yoicore/binpkgs" -name '*.gpkg.tar' -printf '%s %P\n' | sort -rn | head -15 |
-		awk '{printf "%7.1f MB  %s\n", $1/1e6, $2}'
-fi
-msg "largest directories of the target tree"
+du -sh "${iso}/yoicore/yoicore-rootfs.squashfs" "${iso}/boot"
+msg "largest directories of the system tree"
 du -x -d 3 -m "${target}" 2>/dev/null | sort -rn | sed -n '2,16p'
 
 # --- 5. payload checksums, ISO -------------------------------------------------------
@@ -253,7 +188,7 @@ sign() { # file -> file.asc with the S-iso subkey
 	gpg --batch --yes --local-user "${YOI_ISO_KEY}!" --armor --detach-sign --output "$1.asc" "$1"
 }
 msg "payload checksums"
-(cd "${iso}/yoicore" && sha256sum yoicore-rootfs.tar.zst > SHA256SUMS)
+(cd "${iso}/yoicore" && sha256sum yoicore-rootfs.squashfs > SHA256SUMS)
 if [[ -n ${YOI_ISO_KEY:-} ]]; then
 	sign "${iso}/yoicore/SHA256SUMS"
 else
@@ -268,10 +203,9 @@ cp "${top}"/branding/grub/{theme.txt,*.png,*.pf2} "${iso}/boot/grub/themes/yoico
 sed "s/@LABEL@/${label}/g" "${top}/branding/grub/grub-live.cfg" > "${iso}/boot/grub/grub.cfg"
 mkdir -p "${OUT}"
 grub-mkrescue --output="${OUT}/${iso_name}" "${iso}" -- -volid "${label}"
-cp "${iso}/yoicore/yoicore-rootfs.tar.zst" "${OUT}/yoicore-rootfs-${date}.tar.zst"
 
 # --- 6. release checksums -------------------------------------------------------------
-(cd "${OUT}" && sha256sum "${iso_name}" "yoicore-rootfs-${date}.tar.zst" > SHA256SUMS)
+(cd "${OUT}" && sha256sum "${iso_name}" > SHA256SUMS)
 if [[ -n ${YOI_ISO_KEY:-} ]]; then
 	sign "${OUT}/SHA256SUMS"
 fi

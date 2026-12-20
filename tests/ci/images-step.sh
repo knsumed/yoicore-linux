@@ -74,7 +74,7 @@ pack() {
 	mkdir -p "${ckpt}"
 	log "packing checkpoint"
 	tar -c --numeric-owner --xattrs --xattrs-include='*' --acls -C "${B}" \
-		--exclude=./var/tmp/portage --exclude=./var/cache/distfiles \
+		--exclude=./var/tmp/portage --exclude=./var/tmp/iso --exclude=./var/cache/distfiles \
 		--exclude=./yoicore-src --exclude=./var/db/repos/yoicore --exclude=./tmp/* . |
 		zstd -T0 -3 -q -o "${ckpt}/builder.tar.zst"
 	chmod 644 "${ckpt}/builder.tar.zst"
@@ -155,7 +155,7 @@ phase_iso() {
 	local iso_key=""
 	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
 		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
-	CHROOT_DIR=${B} in_chroot -c "cd /yoicore-src && ${iso_key} STAGE3=/var/lib/yoicore-ci/stage3.tar.zst YOI_ISO_DESKTOP=1 \
+	CHROOT_DIR=${B} in_chroot -c "cd /yoicore-src && ${iso_key} STAGE3=/var/lib/yoicore-ci/stage3.tar.zst \
 		PKGDIR=/var/cache/binpkgs OUT=/yoicore-src/work/iso-out WORK=/var/tmp/iso \
 		pipeline/make-iso.sh && rm -rf /var/tmp/iso"
 }

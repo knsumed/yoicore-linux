@@ -145,12 +145,14 @@ class Hub:
     message_style: str = "dim"
     done: bool = False
     plan: InstallPlan | None = None
-    # Desktop binpkgs on the medium (make-iso.sh); without them only "none".
-    binpkgs: Path = Path("/run/yoicore/binpkgs")
+
+    def _offline(self) -> bool:
+        # The desktop comes from the yoiCore binhost: it needs Internet.
+        return self.network_status().startswith("offline")
 
     def __post_init__(self):
         self.settings.firmware = self.firmware
-        if not (self.binpkgs / "Packages").is_file():
+        if self._offline():
             self.settings.desktop = "none"
         if len(self.disks) == 1:
             self.settings.disk = self.disks[0].path
@@ -269,8 +271,8 @@ class Hub:
                      self.settings.firmware, self._set("firmware"))
 
     def _open_desktop(self):
-        if not (self.binpkgs / "Packages").is_file():
-            self.message = "No desktop packages on this medium: text console only."
+        if self._offline():
+            self.message = "No network: the desktop is downloaded, so text console only."
             return
         self._choose("Desktop", [("advina", "advina (recommended, graphical login)"),
                                  ("none", "None (text console only)")],

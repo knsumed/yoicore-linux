@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dry-run", action="store_true",
                     help="print every step instead of running it")
     ap.add_argument("--log", type=Path, default=LOG, help=f"log file (default {LOG})")
-    ap.add_argument("--rootfs", type=Path, help="system image to install (tar.zst)")
+    ap.add_argument("--rootfs", type=Path, help="system image to install (squashfs)")
     ap.add_argument("-V", "--version", action="version", version=f"yoi-installer {__version__}")
     return ap
 

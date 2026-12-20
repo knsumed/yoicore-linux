@@ -28,10 +28,10 @@ Example (see installer/examples/answers.toml):
     password_hash = ""         # empty or absent: root stays locked
 
     [desktop]
-    name = "none"              # none | advina (from the binpkgs on the medium)
+    name = "none"              # none | advina (from the yoiCore binhost: needs Internet)
 
     [source]
-    rootfs = "/run/yoicore/yoicore-rootfs.tar.zst"
+    rootfs = "/run/yoicore/yoicore-rootfs.squashfs"
 """
 
 from __future__ import annotations

@@ -44,26 +44,29 @@
   </header>
 
   <section class="card">
-    <h2>Live ISO @DATE@</h2>
-    <a class="btn" href="@ISO_URL@">Download @ISO_NAME@</a>
-    <p class="meta">@ISO_SIZE@ · x86_64 · BIOS and UEFI · built @BUILT@</p>
+    <h2 id="title">Live ISO</h2>
+    <a class="btn" id="download" href="https://github.com/knsumed/yoicore-releases/releases/latest">Download the latest ISO</a>
+    <p class="meta" id="meta">x86_64 · BIOS and UEFI · about 1.5 GB</p>
   </section>
 
-  @STATUS@
+  <section class="card warn" id="unsigned" hidden>
+    <h2>Test build</h2>
+    <p>This ISO is not signed yet: it boots, but its installer refuses to install an unsigned system. Signed builds follow once the maintainer key exists.</p>
+  </section>
 
   <section class="card">
     <h2>Verify the download</h2>
     <p>SHA-256:</p>
-    <pre class="hash">@ISO_SHA256@</pre>
-    <pre>sha256sum @ISO_NAME@</pre>
-    <p class="meta">Checksums: <a href="SHA256SUMS">SHA256SUMS</a>@SUMS_SIG@</p>
+    <pre class="hash" id="sha">listed in SHA256SUMS next to the ISO</pre>
+    <pre>sha256sum --check SHA256SUMS</pre>
+    <p class="meta">All builds: <a href="https://github.com/knsumed/yoicore-releases/releases">github.com/knsumed/yoicore-releases</a></p>
   </section>
 
   <section class="card">
     <h2>Write it to a USB stick</h2>
     <p>Use a stick of 4 GB or more; everything on it is erased. Replace <code>/dev/sdX</code> with the stick (check with <code>lsblk</code>).</p>
-    <pre>sudo dd if=@ISO_NAME@ of=/dev/sdX bs=4M conv=fsync status=progress</pre>
-    <p class="meta">Then boot from the stick. The installer starts on its own; choose “Desktop: advina” for the graphical desktop.</p>
+    <pre>sudo dd if=<span class="isoname">yoicore-&lt;date&gt;-x86_64.iso</span> of=/dev/sdX bs=4M conv=fsync status=progress</pre>
+    <p class="meta">Then boot from the stick. The installer starts on its own; choose “Desktop: advina” for the graphical desktop (downloaded during the installation: an Internet connection is needed).</p>
   </section>
 
   <section class="card">
@@ -79,5 +82,24 @@
     yoiCore-linux is a personal prototype. Its own code is GPL-2.0; each package keeps its own licence.
   </footer>
 </main>
+<script>
+// Latest release of the public releases repository (pipeline/publish-release.sh).
+// Without JavaScript or the GitHub API the links above still work.
+fetch("https://api.github.com/repos/knsumed/yoicore-releases/releases/latest")
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rel => {
+    const iso = rel.assets.find(a => /^yoicore-\d+-x86_64\.iso$/.test(a.name));
+    if (!iso) return;
+    const dl = document.getElementById("download");
+    dl.href = iso.browser_download_url;
+    dl.textContent = "Download " + iso.name;
+    document.getElementById("title").textContent = "Live ISO " + rel.tag_name.replace(/^iso-/, "");
+    document.getElementById("meta").textContent = (iso.size / 1e9).toFixed(2) + " GB · x86_64 · BIOS and UEFI · published " + rel.published_at.slice(0, 10);
+    if (iso.digest) document.getElementById("sha").textContent = iso.digest.replace(/^sha256:/, "");
+    document.querySelectorAll(".isoname").forEach(e => e.textContent = iso.name);
+    if (!rel.assets.some(a => a.name === "SHA256SUMS.asc")) document.getElementById("unsigned").hidden = false;
+  })
+  .catch(() => {});
+</script>
 </body>
 </html>

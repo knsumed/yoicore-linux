@@ -75,8 +75,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
             "SHA256SUMS", cwd=str(rootfs.parent)),
         run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
             "SHA256SUMS", cwd=str(rootfs.parent)),
-        run("Unpack the system", "tar", "--extract", "--preserve-permissions",
-            "--xattrs-include=*.*", "--numeric-owner", "--file", rootfs, "--directory", t),
+        # The medium's own squashfs (C54): the live system boots from it too.
+        run("Unpack the system", "unsquashfs", "-force", "-no-progress", "-dest", t, rootfs),
     ]
 
     # --- 3. configuration files ---------------------------------------------------------
@@ -200,15 +200,13 @@ user = "greetd"
 
 
 def _advina_steps(plan: InstallPlan, t: Path) -> list[Step]:
-    """@yoicore-desktop from the binpkgs on the medium, then greetd + advina login."""
-    pkgdir = t / "var/cache/binpkgs"
+    """@yoicore-desktop from the yoiCore binhost (C54), then greetd + advina login."""
     return [
-        run("Create the binpkg directory", "mkdir", "-p", pkgdir),
-        run("Mount the desktop packages of the medium", "mount", "--bind", plan.binpkgs, pkgdir),
-        # --usepkgonly: nothing is compiled; a missing binpkg is an error.
+        run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
+            t / "etc/resolv.conf"),
+        # --getbinpkgonly: nothing is compiled; a package missing on the binhost is an error.
         chroot(plan, "Install the advina desktop (@yoicore-desktop)", "emerge",
-               "--usepkgonly", "--getbinpkg=n", "--noreplace", "--quiet", "@yoicore-desktop"),
-        run("Unmount the desktop packages", "umount", pkgdir),
+               "--getbinpkgonly", "--noreplace", "--quiet", "@yoicore-desktop"),
         write("Use advina's login screen", t / "etc/greetd/config.toml", GREETD_CONFIG),
         chroot(plan, "Let the login screen use the display", "usermod", "--append",
                "--groups", "seat,video,input", "greetd"),

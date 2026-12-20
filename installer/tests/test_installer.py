@@ -171,7 +171,7 @@ def test_dry_run_prints_everything_and_runs_nothing():
     assert text.count("\n[") + 1 >= len(s)
     assert "sfdisk --wipe always /dev/vda <<< 'label: gpt" in text
     assert "UUID=<UUID of /dev/vda3>\t/\text4" in text
-    assert text.index("wipefs") < text.index("mkfs.ext4") < text.index("tar --extract") \
+    assert text.index("wipefs") < text.index("mkfs.ext4") < text.index("unsquashfs") \
         < text.index("grub-install") < text.index("umount --recursive")
 
 
@@ -199,7 +199,7 @@ def test_failure_stops_and_cleans_up(tmp_path):
     with pytest.raises(InstallError, match="Format root"):
         ex.execute(steps.build_steps(make_plan()), cleanup=cleanup)
     assert seen[-1] == ("umount", "--recursive", "--lazy", "/mnt/yoicore")
-    assert not any(x[0] == "tar" for x in seen)
+    assert not any(x[0] == "unsquashfs" for x in seen)
 
 
 # --- U-INS-7, U-INS-9: interactive menu (hub) collects answers only ----------------------------
@@ -451,7 +451,7 @@ def test_hub_long_summary_lines_wrap_inside_panel():
     assert "│" in text[layout + 1] and text[layout + 1].rstrip().endswith("│")
 
 
-# --- C51: desktop from the binpkgs on the medium -------------------------------------------------
+# --- C51/C54: desktop from the yoiCore binhost -------------------------------------------------
 
 def _titles(plan):
     return [s.title for s in steps.build_steps(plan)]
@@ -466,7 +466,8 @@ def test_desktop_advina_steps():
     assert plan.desktop == "advina" and "advina" in plan.summary()
     st = steps.build_steps(plan)
     emerge = [s for s in st if "@yoicore-desktop" in s.argv]
-    assert len(emerge) == 1 and "--usepkgonly" in emerge[0].argv
+    assert len(emerge) == 1 and "--getbinpkgonly" in emerge[0].argv
+    assert titles_dns_before(st)
     titles = [s.title for s in st]
     assert titles.index("Install the advina desktop (@yoicore-desktop)") < titles.index("Write GRUB configuration")
     for svc in ("dbus", "seatd", "greetd"):
@@ -493,10 +494,23 @@ def test_hub_offers_advina_by_default():
     assert ("desktop", "Desktop") in hub.ENTRIES
 
 
-def test_hub_desktop_needs_binpkgs(tmp_path):
-    h = hub.Hub(disks=[], binpkgs=tmp_path)
+def titles_dns_before(st):
+    titles = [s.title for s in st]
+    return titles.index("Copy the network's DNS settings") < \
+        titles.index("Install the advina desktop (@yoicore-desktop)")
+
+
+def test_hub_desktop_needs_network():
+    h = hub.Hub(disks=[], network_status=lambda: "offline")
     assert h.settings.desktop == "none"
-    (tmp_path / "Packages").write_text("")
-    h = hub.Hub(disks=[], binpkgs=tmp_path)
+    h._open_desktop()
+    assert "No network" in h.message
+    h = hub.Hub(disks=[], network_status=lambda: "connected (eth0)")
     assert h.settings.desktop == "advina"
     assert h.build_plan  # plan is built from settings
+
+
+def test_unpack_from_squashfs():
+    plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
+    unpack = [s for s in steps.build_steps(plan) if s.title == "Unpack the system"][0]
+    assert unpack.argv[0] == "unsquashfs" and str(plan.rootfs).endswith(".squashfs")
