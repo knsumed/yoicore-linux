@@ -288,3 +288,11 @@ gui-libs/wlroots x11-backend
 gui-wm/sway x11-backend
 # wf-shell uses gtk4-layer-shell through GObject introspection
 gui-libs/gtk4-layer-shell introspection
+
+# --- gnomeapps set ---
+# gnome-music browses the local library through the Tracker (tinysparql) grilo source
+media-plugins/grilo-plugins tracker
+# nautilus: the previewer (sushi) is written in gjs, whose SpiderMonkey needs LLVM <= 21 (C40)
+gnome-base/nautilus -previewer
+# gnome-calendar: no WebKit OAuth dialog in evolution-data-server
+gnome-extra/evolution-data-server -oauth-gtk3

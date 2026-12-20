@@ -3061,3 +3061,33 @@ gui-apps/wayland-logout-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 dev-libs/date-3.0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 gui-libs/gtk-layer-shell-0.10.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 dev-libs/libscfg-0.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+media-gfx/loupe-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+app-cdr/brasero-3.12.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-crypt/seahorse-47.0.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-text/papers-50.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+gnome-base/nautilus-50.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+gnome-extra/gnome-calendar-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+gnome-extra/gnome-firmware-49.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-sound/gnome-music-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-sound/lollypop-1.4.48	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-video/totem-43.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-analyzer/gnome-nettool-42.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+x11-terms/gnome-terminal-3.58.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-misc/tinysparql-3.12.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-misc/localsearch-3.12.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-misc/netkit-fingerd-0.17-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/grilo-0.3.19	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-plugins/grilo-plugins-0.3.18-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-plugins/gst-plugins-gtk-1.26.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-libs/gom-0.5.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/libmediaart-1.9.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-libs/liboauth-1.0.3-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-plugins/gst-plugins-pulse-1.26.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/glycin-loaders-2.2.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/glycin-2.1.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+gnome-extra/evolution-data-server-3.60.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-arch/gnome-autoar-0.4.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-libs/gnome-online-accounts-3.58.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-libs/rest-0.10.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+net-libs/libcloudproviders-0.4.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/exempi-2.6.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
