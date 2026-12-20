@@ -96,6 +96,12 @@ setup_builder() {
 	make -s -C "${top}" manifest GIT="git -c safe.directory=${top}"
 	install -D -m 0644 "${top}"/work/dist/yoicore-linux-*.tar.gz -t "${B}/var/cache/distfiles/"
 	rm -f "${B}/etc/portage/binrepos.conf/yoicore.conf"
+	# Until the maintainer exports the public key (docs/signing.md), the key
+	# package has nothing to install: take it out of @system, as make-iso does.
+	mkdir -p "${B}/etc/portage/profile"
+	sed -i '/openpgp-keys-yoicore/d' "${B}/etc/portage/profile/packages" 2>/dev/null || :
+	compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null ||
+		echo '-*sec-keys/openpgp-keys-yoicore' >> "${B}/etc/portage/profile/packages"
 	mkdir -p "${B}/etc/portage/make.conf" "${B}/var/cache/distfiles" "${B}/var/cache/binpkgs"
 	local sign="-binpkg-signing" key=""
 	if unlock_keys; then
