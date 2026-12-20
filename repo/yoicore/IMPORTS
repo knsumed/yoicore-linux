@@ -3415,3 +3415,50 @@ dev-python/gitpython-3.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 dev-python/stevedore-5.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 dev-python/gitdb-4.0.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 dev-python/smmap-6.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+games-action/supertuxkart-1.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-simulation/openttd-15.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-fps/xonotic-0.8.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-arcade/supertux-0.7.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-strategy/warzone2100-4.7.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-puzzle/neverball-1.6.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-action/armagetronad-0.2.9.2.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-strategy/freeorion-0.5.1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-puzzle/sgt-puzzles-20260923	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-board/gnubg-1.08.003-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-board/xboard-4.9.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-engines/scummvm-2026.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-fps/chocolate-doom-3.1.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-puzzle/pingus-0.7.6-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-action/teeworlds-0.7.5-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-simulation/micropolis-1.0_p20250710	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-board/pychess-1.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-rpg/freedroidrpg-1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-strategy/freeciv-3.2.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+games-strategy/lgeneral-1.4.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+dev-games/physfs-3.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+games-util/basis_universal-1.16.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+media-libs/sdl-mixer-1.2.12_p20260511	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl3-ttf-3.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl3-image-3.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl3-mixer-3.2.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl2-net-2.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+games-misc/openmsx-0.4.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-misc/opensfx-1.0.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-misc/opengfx-7.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-util/grfcodec-6.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-util/nml-0.7.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+games-util/catcodec-1.0.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+dev-lang/lua-5.3.6-r102	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl-gfx-2.0.26-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-libs/sdl-image-1.2.12_p20220527-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+app-text/halibut-1.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-fonts/wqy-microhei-0.2.0_beta-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-util/xdelta-3.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-libs/d0_blind_id-1.0_p20201124	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-fonts/font-adobe-100dpi-1.0.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-libs/cglm-0.9.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+media-libs/pnglite-0.1.17-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+media-sound/wavpack-5.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-cpp/libmcpp-2.7.2_p5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+dev-libs/angelscript-2.39.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20	testing
+virtual/jpeg-100-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20

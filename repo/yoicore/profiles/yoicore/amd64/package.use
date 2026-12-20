@@ -322,3 +322,11 @@ media-libs/ganv -graphviz
 # --- security set ---
 # aircrack-ng (airdrop-ng) uses the Python bindings of lorcon
 net-wireless/lorcon python
+
+# --- games-extra set ---
+# gnubg: GTK board (its OpenGL board needs the GUI)
+games-board/gnubg gui
+# freedroidrpg plays its music (Ogg Vorbis) through SDL_mixer 1.2
+media-libs/sdl-mixer vorbis
+# armagetronad, pingus and freedroidrpg load PNG and JPEG images through SDL_image 1.2
+media-libs/sdl-image jpeg png
