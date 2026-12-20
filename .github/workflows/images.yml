@@ -110,6 +110,7 @@ jobs:
           sha256sum "$iso" | tee -a work/ci/logs/iso.txt
           sudo tests/vm/boot-iso.sh --firmware both "$iso" 2>&1 | tee -a work/ci/logs/iso.txt
           sudo cp work/vm/boot-iso-*.serial.log work/ci/logs/ 2>/dev/null || true
+          sudo chown -R "$USER" work/ci/logs
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
