@@ -192,14 +192,57 @@ mksquashfs "${live}" "${iso}/LiveOS/squashfs.img" -comp zstd -Xcompression-level
 	-noappend -quiet -e boot/initrd-live.img
 
 # --- 4b. desktop binpkgs (architecture C51) --------------------------------------------
-# With YOI_ISO_DESKTOP=1 the binpkgs (their Packages index included) go onto the
-# medium: the installer's "Desktop: advina" emerges @yoicore-desktop from them.
+# With YOI_ISO_DESKTOP=1 the binpkgs the installer's "Desktop: advina" needs go
+# onto the medium, with their own Packages index: only those that
+# `emerge --usepkgonly @yoicore-desktop` merges into the target tree (no build-only
+# packages, nothing the rootfs already has).  The dry run also proves that the
+# set resolves from binpkgs alone.
 if [[ ${YOI_ISO_DESKTOP:-0} == 1 ]]; then
 	[[ -f ${PKGDIR}/Packages ]] || die "YOI_ISO_DESKTOP=1 but ${PKGDIR}/Packages is missing"
 	msg "desktop binpkgs on the medium"
-	mkdir -p "${iso}/yoicore/binpkgs"
-	cp -a "${PKGDIR}/." "${iso}/yoicore/binpkgs/"
+	sel=${iso}/yoicore/binpkgs
+	mkdir -p "${sel}" "${target}/var/cache/binpkgs"
+	mount --bind "${PKGDIR}" "${target}/var/cache/binpkgs"
+	mount_kernfs "${target}"
+	unsigned=""
+	[[ -n ${YOI_ISO_KEY:-} ]] || unsigned='FEATURES="-binpkg-request-signature"'
+	CHROOT_DIR=${target} in_chroot -c "${unsigned} emerge --usepkgonly --getbinpkg=n --noreplace \
+		--pretend --quiet --color=n @yoicore-desktop" > "${WORK}/desktop-binpkgs.txt"
+	umount "${target}/var/cache/binpkgs"
+	# "[binary   N    ] cat/pf::repo  USE=..." -> cat/pf
+	sed -n 's/^\[binary[^]]*\] \([^ :]*\).*/\1/p' "${WORK}/desktop-binpkgs.txt" > "${WORK}/desktop-cpv.txt"
+	[[ -s ${WORK}/desktop-cpv.txt ]] || die "no binpkg selected for @yoicore-desktop"
+	while read -r cpv; do
+		cat=${cpv%%/*} pf=${cpv#*/}
+		files=("${PKGDIR}/${cat}"/*/"${pf}"-[0-9]*.gpkg.tar "${PKGDIR}/${cat}/${pf}.gpkg.tar")
+		n=0
+		for f in "${files[@]}"; do
+			[[ -f ${f} ]] || continue
+			install -D -m 0644 "${f}" "${sel}/${f#"${PKGDIR}/"}"
+			n=$((n + 1))
+		done
+		((n)) || die "no binpkg file for ${cpv}"
+	done < "${WORK}/desktop-cpv.txt"
+	# New Packages index for the selection.
+	mount --bind "${sel}" "${target}/var/cache/binpkgs"
+	CHROOT_DIR=${target} in_chroot -c "${unsigned} PKGDIR=/var/cache/binpkgs emaint binhost --fix"
+	umount "${target}/var/cache/binpkgs"
+	umount_kernfs "${target}"
+	[[ -f ${sel}/Packages ]] || die "no Packages index for the desktop binpkgs"
+	msg "$(wc -l < "${WORK}/desktop-cpv.txt") desktop binpkgs selected"
 fi
+
+# Size of each part of the medium (the ISO must stay under 3 GB, C51).
+msg "medium sizes"
+du -sh "${iso}/yoicore/yoicore-rootfs.tar.zst" "${iso}/LiveOS/squashfs.img" "${iso}/boot" \
+	"${iso}/yoicore/binpkgs" 2>/dev/null || true
+if [[ -d ${iso}/yoicore/binpkgs ]]; then
+	msg "largest desktop binpkgs"
+	find "${iso}/yoicore/binpkgs" -name '*.gpkg.tar' -printf '%s %P\n' | sort -rn | head -15 |
+		awk '{printf "%7.1f MB  %s\n", $1/1e6, $2}'
+fi
+msg "largest directories of the target tree"
+du -x -d 3 -m "${target}" 2>/dev/null | sort -rn | sed -n '2,16p'
 
 # --- 5. payload checksums, ISO -------------------------------------------------------
 sign() { # file -> file.asc with the S-iso subkey
