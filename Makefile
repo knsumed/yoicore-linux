@@ -65,7 +65,7 @@ selftest:
 # the commit id), with a fixed mtime and gzip -n, so the same
 # sources always give the same bytes (and the same Manifest hashes).
 VERSION    ?= 0.1.0
-DIST_FILES := LICENSE README.md yoi installer \
+DIST_FILES := LICENSE README.md yoi yoi2 installer \
               branding/README.md branding/yoi-logo.png branding/yoi-logo-transparent.png \
               branding/yoi-ascii.txt branding/yoi-ascii.ans branding/grub branding/fastfetch
 DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
@@ -79,7 +79,7 @@ dist:
 		HEAD^{tree} -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
-DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
+DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi2 $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
 
 manifest: dist
 	$(PYTHON) tools/dist_manifest.py $(DIST) $(DIST_PKGS)
