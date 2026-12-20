@@ -91,6 +91,12 @@ msg "target rootfs"
 unpack_stage3 "${target}"
 mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
+# installkernel refuses to run dracut in a chroot without a kernel command
+# line; GRUB passes the real one at boot.  Override its check while building
+# (the documented way), and drop the override before packing the tree.
+chroot_ok=etc/kernel/preinst.d/05-check-chroot.install
+mkdir -p "${target}/${chroot_ok%/*}"
+touch "${target}/${chroot_ok}"
 # openssh: the installer enables sshd when the answers carry SSH keys
 # (used by the E2E tests to log into the installed system).
 # yoicore-branding: the installer points GRUB_THEME at its GRUB theme.
@@ -104,7 +110,8 @@ emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/
 	"${keys[@]}"
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
-rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf"
+rm -rf "${target}"/var/tmp/* "${target}"/var/cache/distfiles/* "${target}/etc/resolv.conf" \
+	"${target:?}/${chroot_ok}"
 mkdir -p "${iso}/yoicore"
 tar --create --numeric-owner --xattrs --xattrs-include='*.*' --acls \
 	--directory "${target}" . | zstd -T0 -19 -q -o "${iso}/yoicore/yoicore-rootfs.tar.zst"

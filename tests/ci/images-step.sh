@@ -96,6 +96,10 @@ setup_builder() {
 	make -s -C "${top}" manifest GIT="git -c safe.directory=${top}"
 	install -D -m 0644 "${top}"/work/dist/yoicore-linux-*.tar.gz -t "${B}/var/cache/distfiles/"
 	rm -f "${B}/etc/portage/binrepos.conf/yoicore.conf"
+	# installkernel refuses dracut in a chroot without a kernel command line;
+	# the builder never boots its own kernel (documented override).
+	mkdir -p "${B}/etc/kernel/preinst.d"
+	touch "${B}/etc/kernel/preinst.d/05-check-chroot.install"
 	# Until the maintainer exports the public key (docs/signing.md), the key
 	# package has nothing to install: take it out of @system, as make-iso does.
 	mkdir -p "${B}/etc/portage/profile"
