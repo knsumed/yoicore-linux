@@ -318,3 +318,7 @@ sci-chemistry/openbabel -inchi
 # --- audio set ---
 # patchage: ganv without graphviz layout (graphviz[gtk2] would change an existing package)
 media-libs/ganv -graphviz
+
+# --- security set ---
+# aircrack-ng (airdrop-ng) uses the Python bindings of lorcon
+net-wireless/lorcon python
