@@ -60,7 +60,7 @@ jobs:
       - name: Prepare the runner
         run: |
           sudo tests/ci/bootstrap-step.sh prepare
-          sudo apt-get -qq install -y qemu-system-x86 ovmf >/dev/null
+          sudo apt-get -qq install -y qemu-system-x86 ovmf xorriso >/dev/null
           sudo mkdir -p "$CKPT" && sudo chown "$USER" "$CKPT"
           # prepare runs as root and creates work/: the cache restore below
           # runs as the runner user and must be able to write work/stage3.
@@ -104,6 +104,7 @@ jobs:
       - name: Boot test of the ISO (J4.1, J4.2)
         if: ${{ !cancelled() && hashFiles('work/iso-out/*.iso') != '' }}
         run: |
+          set -o pipefail
           iso=$(ls work/iso-out/*.iso)
           ls -l work/iso-out | tee -a work/ci/logs/iso.txt
           sha256sum "$iso" | tee -a work/ci/logs/iso.txt

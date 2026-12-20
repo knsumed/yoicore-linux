@@ -118,6 +118,7 @@ vm_timeout() { # seconds-with-kvm
 
 # Volume label of an ISO image (empty when unreadable).
 vm_iso_label() { # iso
+	command -v xorriso >/dev/null || vm_die "missing xorriso"
 	xorriso -indev "$1" -pvd_info 2>/dev/null | sed -n 's/^Volume Id *: *//p' | tr -d ' '
 }
 
