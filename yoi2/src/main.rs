@@ -12,6 +12,7 @@ use yoi2::fetch::{self, Client, Job};
 use yoi2::index::{cp_of, Index};
 use yoi2::merge::{self, Owners};
 use yoi2::resolve::{Plan, Resolver};
+use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
 
@@ -34,6 +35,7 @@ options:
   --force           remove even if other packages need it
   --jobs N          parallel downloads (default 8)
   --unverified      do not check package signatures
+  --no-scripts      do not run package install scripts
   --time            print how long the command took";
 
 struct Opts {
@@ -44,6 +46,7 @@ struct Opts {
     force: bool,
     jobs: usize,
     unverified: bool,
+    no_scripts: bool,
     time: bool,
     command: String,
     args: Vec<String>,
@@ -58,6 +61,7 @@ fn parse_args() -> Result<Opts, String> {
         force: false,
         jobs: 8,
         unverified: false,
+        no_scripts: false,
         time: false,
         command: String::new(),
         args: Vec::new(),
@@ -71,6 +75,7 @@ fn parse_args() -> Result<Opts, String> {
             "--reinstall" => o.reinstall = true,
             "--force" => o.force = true,
             "--unverified" => o.unverified = true,
+            "--no-scripts" => o.no_scripts = true,
             "--time" => o.time = true,
             "--jobs" => {
                 o.jobs = it
@@ -284,12 +289,13 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
         None => println!(":: signatures not checked (checksums from the package list only)"),
     }
     let mut owners = Owners::load(inst).map_err(|e| e.to_string())?;
+    let scripts = scripts(o);
     let n = plan.steps.len();
     for (k, (s, job)) in plan.steps.iter().zip(&jobs).enumerate() {
         let p = &idx.pkgs[s.pkg];
         println!("({}/{n}) installing {}", k + 1, p.cpv);
         let old = s.replaces.map(|j| &inst[j]);
-        let notes = merge::install(&o.root, &job.dest, p, old, &mut owners)
+        let notes = merge::install(&o.root, &job.dest, p, old, &mut owners, &scripts)
             .map_err(|e| e.to_string())?;
         for note in notes {
             println!("  note: {note}");
@@ -297,6 +303,10 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     }
     ldconfig(&o.root);
     Ok(())
+}
+
+fn scripts(o: &Opts) -> Scripts {
+    if o.no_scripts { Scripts::none() } else { Scripts::detect() }
 }
 
 /// Checks every package, `jobs` at a time; returns the failures.
@@ -394,9 +404,10 @@ fn remove(o: &Opts) -> Result<(), String> {
     }
     let _l = lock(o)?;
     let mut owners = Owners::load(&inst).map_err(|e| e.to_string())?;
+    let scripts = scripts(o);
     for d in doomed {
         println!("removing {}", d.pkg.cpv);
-        for note in merge::remove(&o.root, d, &mut owners).map_err(|e| e.to_string())? {
+        for note in merge::remove(&o.root, d, &mut owners, &scripts).map_err(|e| e.to_string())? {
             println!("  note: {note}");
         }
     }

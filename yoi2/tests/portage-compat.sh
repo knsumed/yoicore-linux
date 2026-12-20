@@ -5,7 +5,8 @@
 # yoi 2 against Portage itself (architecture C50):
 # 1. Portage's own gpkg code makes a package; yoi installs it into a
 #    scratch root; Portage's vartree must then see it; yoi removes it.
-# 2. Portage signs a package with gpg (a throwaway key made here, never the
+# 2. Portage's `ebuild` runs the package's install scripts for yoi.
+# 3. Portage signs a package with gpg (a throwaway key made here, never the
 #    maintainer's); yoi must install it with that key, and refuse it once a
 #    member of the package is altered.
 #
@@ -59,7 +60,38 @@ y remove hello > /dev/null
 [[ -z $(ls -A "${work}/root/var/db/pkg/app-misc" 2> /dev/null) ]]
 echo "portage-compat: unsigned PASS"
 
-# 2. Package signed by Portage; binhost with verify-signature = true.
+# 2. Install scripts: Portage's `ebuild` runs pkg_postinst, pkg_prerm and
+# pkg_postrm on the vdb entry yoi wrote (needs a Portage that runs on this
+# bash: 3.0.84 wants bash 5.3).
+cat > "${work}/hello-1.ebuild" << 'EBUILD'
+EAPI=8
+DESCRIPTION="yoi2 script test"
+SLOT="0"
+pkg_postinst() { echo "postinst ${ROOT}" > "${EROOT}/postinst.marker"; }
+pkg_prerm() { [[ -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/prerm.marker"; }
+pkg_postrm() { [[ ! -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/postrm.marker"; }
+EBUILD
+GPKG_EBUILD=${work}/hello-1.ebuild GPKG_PHASES="postinst postrm prerm" make_gpkg
+index
+mkdir -p "${work}/bin"
+mkdir -p "${work}/tmp"
+printf '#!/bin/sh\nPORTAGE_TMPDIR=%s PYTHONPATH=%s/lib exec python3 %s/bin/ebuild "$@"\n' \
+	"${work}/tmp" "${PORTAGE_SRC}" "${PORTAGE_SRC}" \
+	> "${work}/bin/ebuild"
+chmod 755 "${work}/bin/ebuild"
+export YOI_EBUILD=${work}/bin/ebuild
+y refresh > /dev/null
+y install hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
+grep -qx "postinst ${work}/root" "${work}/root/postinst.marker" ||
+	{ cat "${work}/scripts.log" >&2; exit 1; }
+y remove hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
+[[ -e ${work}/root/prerm.marker && -e ${work}/root/postrm.marker ]] ||
+	{ cat "${work}/scripts.log" >&2; exit 1; }
+[[ ! -e ${work}/root/var/db/pkg/app-misc/hello-1 ]]
+unset YOI_EBUILD
+echo "portage-compat: scripts PASS"
+
+# 3. Package signed by Portage; binhost with verify-signature = true.
 export GNUPGHOME=${work}/gnupg
 mkdir -m 700 "${GNUPGHOME}"
 gpg --batch --quiet --passphrase '' \

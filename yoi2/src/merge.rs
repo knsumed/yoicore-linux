@@ -5,6 +5,7 @@
 //! under /etc (`._cfg0000_` copies), CONTENTS and vdb entries written last.
 
 use crate::gpkg;
+use crate::scripts::Scripts;
 use crate::vdb::{self, Entry, Installed};
 use md5::{Digest, Md5};
 use std::collections::{HashMap, HashSet};
@@ -151,6 +152,7 @@ pub fn install(
     entry: &crate::index::Pkg,
     old: Option<&Installed>,
     owners: &mut Owners,
+    scripts: &Scripts,
 ) -> io::Result<Notes> {
     let expect_cpv = entry.cpv.as_str();
     let mut notes = Notes::new();
@@ -168,6 +170,13 @@ pub fn install(
     fs::create_dir_all(&stage)?;
     let old_contents = old.map(Installed::contents).transpose()?.unwrap_or_default();
     let old_cpv = old.map(|o| o.pkg.cpv.as_str());
+    let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
+    if preinst {
+        notes.push(format!("{cpv}: pkg_preinst not run (only Portage's own merge runs it)"));
+    }
+    if let Some(o) = old {
+        scripts.run(root, &o.dir, "prerm", &mut notes);
+    }
     let result =
         merge_staged(root, pkg, &stage, &cpv, old_cpv, &old_contents, owners, &mut notes);
     let _ = fs::remove_dir_all(&stage);
@@ -192,6 +201,7 @@ pub fn install(
     let dest = cat_dir.join(&pf);
     if let Some(o) = old
         && o.dir.exists() {
+            scripts.run(root, &o.dir, "postrm", &mut notes);
             fs::remove_dir_all(&o.dir)?;
         }
     if dest.exists() {
@@ -203,17 +213,7 @@ pub fn install(
     }
     owners.add(&cpv, &contents);
 
-    let phases = text("DEFINED_PHASES");
-    let scripts: Vec<&str> = phases
-        .split_whitespace()
-        .filter(|p| matches!(*p, "preinst" | "postinst" | "prerm" | "postrm"))
-        .collect();
-    if !scripts.is_empty() {
-        notes.push(format!(
-            "{cpv}: install scripts not run by yoi 2 yet ({}); run `emerge --config` or the ebuild by hand if needed",
-            scripts.join(" ")
-        ));
-    }
+    scripts.run(root, &dest, "postinst", &mut notes);
     Ok(notes)
 }
 
@@ -383,11 +383,18 @@ fn remove_if_present(p: &Path) -> io::Result<()> {
 }
 
 /// Removes an installed package: its files, then its vdb entry.
-pub fn remove(root: &Path, inst: &Installed, owners: &mut Owners) -> io::Result<Notes> {
+pub fn remove(
+    root: &Path,
+    inst: &Installed,
+    owners: &mut Owners,
+    scripts: &Scripts,
+) -> io::Result<Notes> {
     let mut notes = Notes::new();
     let entries = inst.contents()?;
+    scripts.run(root, &inst.dir, "prerm", &mut notes);
     unmerge(root, &inst.pkg.cpv, &entries, owners, &mut notes)?;
     owners.forget(&inst.pkg.cpv, &entries);
+    scripts.run(root, &inst.dir, "postrm", &mut notes);
     fs::remove_dir_all(&inst.dir)?;
     Ok(notes)
 }
@@ -435,7 +442,7 @@ mod tests {
             let mut owners = Owners::load(&self.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            install(&self.root, pkg, &entry, old, &mut owners)
+            install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none())
         }
     }
 
@@ -487,7 +494,7 @@ mod tests {
 
         let inst = env.find("app-misc/foo-2");
         let mut owners = Owners::load(&env.installed()).unwrap();
-        let notes = remove(r, &inst, &mut owners).unwrap();
+        let notes = remove(r, &inst, &mut owners, &Scripts::none()).unwrap();
         assert!(!r.join("usr/bin/foo").exists() && !r.join("usr/bin").exists());
         assert!(r.join("etc/foo.conf").exists(), "changed config kept: {notes:?}");
         assert!(env.installed().is_empty());
@@ -515,8 +522,67 @@ mod tests {
         env.install(&a, "app-misc/a-1", None).unwrap();
         env.install(&b, "app-misc/b-1", None).unwrap();
         let mut owners = Owners::load(&env.installed()).unwrap();
-        remove(&env.root, &env.find("app-misc/a-1"), &mut owners).unwrap();
+        remove(&env.root, &env.find("app-misc/a-1"), &mut owners, &Scripts::none()).unwrap();
         assert!(env.root.join("usr/share/b").exists());
         assert!(!env.root.join("usr/share/a").exists());
+    }
+
+    #[test]
+    fn scripts_run_in_portage_order() {
+        use std::os::unix::fs::PermissionsExt;
+        let env = Env::new("scripts");
+        let log = env.dir.join("calls.log");
+        let fake = env.dir.join("ebuild");
+        fs::write(
+            &fake,
+            format!("#!/bin/sh\nbase=${{1##*/}}\necho \"$2 $base $ROOT\" >> '{}'\n[ \"$2\" != postrm ]\n", log.display()),
+        )
+        .unwrap();
+        fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+        let scripts = Scripts::with(fake);
+        let pkg = |pf: &str, phases: &str, ebuild: bool| {
+            let out = env.dir.join(format!("{pf}.gpkg.tar"));
+            let eb = format!("{pf}.ebuild");
+            let mut meta = vec![("CATEGORY", "app-misc\n"), ("PF", pf), ("SLOT", "0\n"), ("DEFINED_PHASES", phases)];
+            if ebuild {
+                meta.push((eb.as_str(), "EAPI=8\n"));
+            }
+            build::gpkg(&out, pf, &meta, &[("usr", D, 0), ("usr/f", Some(pf), 0o644)]);
+            out
+        };
+        let run = |p: &Path, cpv: &str, old: Option<&Installed>| {
+            let mut owners = Owners::load(&env.installed()).unwrap();
+            let mut entry = crate::index::Pkg::default();
+            entry.set("CPV", cpv);
+            install(&env.root, p, &entry, old, &mut owners, &scripts).unwrap()
+        };
+        let root = format!("{}/", env.root.display());
+
+        let notes = run(&pkg("foo-1", "postinst prerm postrm\n", true), "app-misc/foo-1", None);
+        assert!(notes.is_empty(), "{notes:?}");
+        let old = env.find("app-misc/foo-1");
+        let notes = run(&pkg("foo-2", "preinst postinst prerm\n", true), "app-misc/foo-2", Some(&old));
+        let mut owners = Owners::load(&env.installed()).unwrap();
+        let notes2 = remove(&env.root, &env.find("app-misc/foo-2"), &mut owners, &scripts).unwrap();
+        let calls = fs::read_to_string(&log).unwrap();
+        let want: Vec<String> = [
+            "postinst foo-1.ebuild", // fresh install
+            "prerm foo-1.ebuild",    // upgrade: old prerm, old postrm, new postinst
+            "postrm foo-1.ebuild",
+            "postinst foo-2.ebuild",
+            "prerm foo-2.ebuild",    // removal: foo-2 defines no postrm
+        ]
+        .iter()
+        .map(|c| format!("{c} {root}"))
+        .collect();
+        assert_eq!(calls.lines().collect::<Vec<_>>(), want);
+        assert!(notes.iter().any(|n| n.contains("pkg_preinst not run")), "{notes:?}");
+        assert!(notes.iter().any(|n| n.contains("app-misc/foo-1: pkg_postrm failed")), "{notes:?}");
+        assert!(notes2.is_empty(), "{notes2:?}");
+
+        // A package without its ebuild cannot run scripts: noted, installed.
+        let notes = run(&pkg("bar-1", "postinst\n", false), "app-misc/bar-1", None);
+        assert!(notes.iter().any(|n| n.contains("bar-1.ebuild missing")), "{notes:?}");
+        assert!(env.root.join("var/db/pkg/app-misc/bar-1").is_dir());
     }
 }

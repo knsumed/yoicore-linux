@@ -4,7 +4,8 @@
 
 Usage: python3 portage_gpkg.py IMAGE_DIR OUT.gpkg.tar [SIGNING_KEY]
 With SIGNING_KEY, Portage signs the package (FEATURES=binpkg-signing) with
-that key of the gpg home in $GNUPGHOME.
+that key of the gpg home in $GNUPGHOME. With $GPKG_EBUILD, that file goes in
+the metadata as hello-1.ebuild, and $GPKG_PHASES as DEFINED_PHASES.
 """
 
 import os
@@ -28,6 +29,11 @@ def main(argv):
     else:
         s.features.discard("binpkg-signing")
     md = {"CATEGORY": b"app-misc\n", "PF": b"hello-1\n", "SLOT": b"0\n", "BUILD_ID": b"1\n"}
+    if os.environ.get("GPKG_EBUILD"):
+        with open(os.environ["GPKG_EBUILD"], "rb") as f:
+            md["hello-1.ebuild"] = f.read()
+        md["EAPI"] = b"8\n"
+        md["DEFINED_PHASES"] = os.environ.get("GPKG_PHASES", "").encode() + b"\n"
     gpkg.gpkg(s, "hello-1", out).compress(image, md)
     return 0
 

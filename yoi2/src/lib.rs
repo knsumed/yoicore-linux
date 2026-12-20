@@ -8,6 +8,7 @@ pub mod gpkg;
 pub mod index;
 pub mod merge;
 pub mod resolve;
+pub mod scripts;
 pub mod vdb;
 pub mod verify;
 pub mod version;
