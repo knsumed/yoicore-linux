@@ -90,6 +90,11 @@ setup_builder() {
 	mountpoint -q "${B}/var/db/repos/yoicore" || mount --bind "${top}/repo/yoicore" "${B}/var/db/repos/yoicore"
 	mountpoint -q "${B}/yoicore-src" || mount --bind "${top}" "${B}/yoicore-src"
 	cp -L /etc/resolv.conf "${B}/etc/resolv.conf"
+	# yoi, yoi-installer and yoicore-branding are built from `make dist` of
+	# this checkout (their SRC_URI host is a placeholder, architecture §6.5);
+	# `make manifest` matches their Manifests to it.
+	make -s -C "${top}" manifest GIT="git -c safe.directory=${top}"
+	install -D -m 0644 "${top}"/work/dist/yoicore-linux-*.tar.gz -t "${B}/var/cache/distfiles/"
 	rm -f "${B}/etc/portage/binrepos.conf/yoicore.conf"
 	mkdir -p "${B}/etc/portage/make.conf" "${B}/var/cache/distfiles" "${B}/var/cache/binpkgs"
 	local sign="-binpkg-signing" key=""
