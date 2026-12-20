@@ -214,7 +214,11 @@ if [[ ${YOI_ISO_DESKTOP:-0} == 1 ]]; then
 	[[ -s ${WORK}/desktop-cpv.txt ]] || die "no binpkg selected for @yoicore-desktop"
 	while read -r cpv; do
 		cat=${cpv%%/*} pf=${cpv#*/}
-		files=("${PKGDIR}/${cat}"/*/"${pf}"-[0-9]*.gpkg.tar "${PKGDIR}/${cat}/${pf}.gpkg.tar")
+		# cat/pf-BUILDID (binpkg-multi-instance, as emerge prints it), else any
+		# instance of cat/pf, else the single-instance layout.
+		files=("${PKGDIR}/${cat}"/*/"${pf}".gpkg.tar)
+		[[ -f ${files[0]} ]] ||
+			files=("${PKGDIR}/${cat}"/*/"${pf}"-[0-9]*.gpkg.tar "${PKGDIR}/${cat}/${pf}.gpkg.tar")
 		n=0
 		for f in "${files[@]}"; do
 			[[ -f ${f} ]] || continue
