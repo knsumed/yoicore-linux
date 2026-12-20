@@ -114,6 +114,17 @@ pub mod build {
         metadata: &[(&str, &str)],
         files: &[(&str, Option<&str>, u32)],
     ) {
+        gpkg_signed(out, basename, metadata, files, &|m| m.to_vec())
+    }
+
+    /// Same, with a Manifest of the members passed through `sign`.
+    pub fn gpkg_signed(
+        out: &Path,
+        basename: &str,
+        metadata: &[(&str, &str)],
+        files: &[(&str, Option<&str>, u32)],
+        sign: &dyn Fn(&[u8]) -> Vec<u8>,
+    ) {
         let meta = {
             let mut t = tar::Builder::new(Vec::new());
             dir(&mut t, "metadata");
@@ -144,11 +155,22 @@ pub mod build {
             }
             zstd::encode_all(&t.into_inner().unwrap()[..], 3).unwrap()
         };
+        let members: [(&str, &[u8]); 3] =
+            [("gpkg-1", b""), ("metadata.tar.zst", &meta), ("image.tar.zst", &image)];
+        let mut manifest = String::new();
+        for (n, d) in members {
+            use sha2::Digest;
+            manifest += &format!(
+                "DATA {n} {} SHA512 {}\n",
+                d.len(),
+                crate::merge::hex(&sha2::Sha512::digest(d))
+            );
+        }
         let mut t = tar::Builder::new(std::fs::File::create(out).unwrap());
-        file(&mut t, &format!("{basename}/gpkg-1"), b"", 0o644);
-        file(&mut t, &format!("{basename}/metadata.tar.zst"), &meta, 0o644);
-        file(&mut t, &format!("{basename}/image.tar.zst"), &image, 0o644);
-        file(&mut t, &format!("{basename}/Manifest"), b"", 0o644);
+        for (n, d) in members {
+            file(&mut t, &format!("{basename}/{n}"), d, 0o644);
+        }
+        file(&mut t, &format!("{basename}/Manifest"), &sign(manifest.as_bytes()), 0o644);
         t.into_inner().unwrap().flush().unwrap();
     }
 

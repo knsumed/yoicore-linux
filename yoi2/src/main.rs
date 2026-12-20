@@ -13,6 +13,7 @@ use yoi2::index::{cp_of, Index};
 use yoi2::merge::{self, Owners};
 use yoi2::resolve::{Plan, Resolver};
 use yoi2::vdb::{self, Installed};
+use yoi2::verify::{verify_gpkg, Keyring};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
 
@@ -32,7 +33,7 @@ options:
   --reinstall       install again packages that are up to date
   --force           remove even if other packages need it
   --jobs N          parallel downloads (default 8)
-  --unverified      accept packages without signature check (preview)
+  --unverified      do not check package signatures
   --time            print how long the command took";
 
 struct Opts {
@@ -246,12 +247,16 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
         return Ok(());
     }
     let r = repo(o)?;
-    if r.verify_signature && !o.unverified {
-        return Err("this binhost requires signed packages, and yoi 2 does not check \
-                    signatures yet: use emerge --getbinpkgonly, or --unverified to rely \
-                    on the index checksums only"
-            .into());
-    }
+    let keys = if r.verify_signature && !o.unverified {
+        let path = std::env::var_os("YOI_KEYRING")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| o.root.join("usr/share/openpgp-keys/yoicore.asc"));
+        Some(Keyring::load(&path).map_err(|e| {
+            format!("{e}\n       the binhost requires signed packages: install sec-keys/openpgp-keys-yoicore")
+        })?)
+    } else {
+        None
+    };
     let _l = lock(o)?;
     let cache = cache_dir(o).join("pkgs");
     let jobs: Vec<Job> = plan
@@ -267,6 +272,17 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     if !errors.is_empty() {
         return Err(errors.join("\n       "));
     }
+    match &keys {
+        Some(k) => {
+            println!(":: checking signatures");
+            let paths: Vec<&Path> = jobs.iter().map(|j| j.dest.as_path()).collect();
+            let errors = verify_all(k, &paths, o.jobs);
+            if !errors.is_empty() {
+                return Err(format!("nothing installed:\n       {}", errors.join("\n       ")));
+            }
+        }
+        None => println!(":: signatures not checked (checksums from the package list only)"),
+    }
     let mut owners = Owners::load(inst).map_err(|e| e.to_string())?;
     let n = plan.steps.len();
     for (k, (s, job)) in plan.steps.iter().zip(&jobs).enumerate() {
@@ -281,6 +297,24 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     }
     ldconfig(&o.root);
     Ok(())
+}
+
+/// Checks every package, `jobs` at a time; returns the failures.
+fn verify_all(keys: &Keyring, paths: &[&Path], jobs: usize) -> Vec<String> {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let errors = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|s| {
+        for _ in 0..jobs.min(paths.len()).max(1) {
+            s.spawn(|| {
+                while let Some(p) = paths.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    if let Err(e) = verify_gpkg(p, keys) {
+                        errors.lock().unwrap().push(e);
+                    }
+                }
+            });
+        }
+    });
+    errors.into_inner().unwrap()
 }
 
 fn ldconfig(root: &Path) {

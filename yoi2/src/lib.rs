@@ -9,4 +9,5 @@ pub mod index;
 pub mod merge;
 pub mod resolve;
 pub mod vdb;
+pub mod verify;
 pub mod version;

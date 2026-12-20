@@ -8,6 +8,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 use yoi2::gpkg::build;
+use yoi2::verify::testkey;
 
 struct World {
     dir: PathBuf,
@@ -28,10 +29,21 @@ impl World {
     }
 
     fn publish(&mut self, cpv: &str, rdepend: &str, desc: &str, files: &[(&str, Option<&str>, u32)]) {
+        self.publish_signed(cpv, rdepend, desc, files, &|m| m.to_vec())
+    }
+
+    fn publish_signed(
+        &mut self,
+        cpv: &str,
+        rdepend: &str,
+        desc: &str,
+        files: &[(&str, Option<&str>, u32)],
+        sign: &dyn Fn(&[u8]) -> Vec<u8>,
+    ) {
         let (cat, pf) = cpv.split_once('/').unwrap();
         let flat = format!("{cat}__{pf}-1.gpkg.tar");
         let path = self.dir.join("binhost").join(&flat);
-        build::gpkg(
+        build::gpkg_signed(
             &path,
             pf,
             &[
@@ -42,6 +54,7 @@ impl World {
                 ("DESCRIPTION", &format!("{desc}\n")),
             ],
             files,
+            sign,
         );
         let data = fs::read(&path).unwrap();
         let sha: String = sha2::Sha512::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
@@ -129,8 +142,8 @@ fn full_cycle() {
 }
 
 #[test]
-fn signed_binhost_needs_explicit_preview_flag() {
-    let w = World::new("signed");
+fn signed_binhost() {
+    let mut w = World::new("signed");
     let root = w.root();
     fs::create_dir_all(root.join("etc/portage/binrepos.conf")).unwrap();
     fs::write(
@@ -139,17 +152,37 @@ fn signed_binhost_needs_explicit_preview_flag() {
             w.dir.join("binhost").display()),
     )
     .unwrap();
-    let mut w = w;
-    w.publish("app-misc/hello-1", "", "Says hello", &[("usr", D, 0)]);
-    let run = |args: &[&str]| {
-        let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
-            .arg("--root").arg(&root).arg("--yes").args(args)
-            .env_remove("YOI_BINHOST")
-            .output().unwrap();
+    let key = testkey::generate("yoiCore test <test@yoicore.invalid>");
+    let keyring = w.dir.join("keyring.asc");
+    fs::write(&keyring, testkey::armored_public(&key)).unwrap();
+    let run = |args: &[&str], with_key: bool| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_yoi"));
+        c.arg("--root").arg(&root).arg("--yes").args(args).env_remove("YOI_BINHOST");
+        if with_key {
+            c.env("YOI_KEYRING", &keyring);
+        } else {
+            c.env_remove("YOI_KEYRING");
+        }
+        let out = c.output().unwrap();
         (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
     };
-    assert!(run(&["refresh"]).0);
-    let (ok, err) = run(&["install", "hello"]);
-    assert!(!ok && err.contains("does not check signatures yet"), "{err}");
-    assert!(run(&["--unverified", "install", "hello"]).0);
+
+    // Unsigned package: refused, nothing installed; accepted with --unverified.
+    w.publish("app-misc/plain-1", "", "Unsigned", &[("usr", D, 0), ("usr/plain", Some("p"), 0o644)]);
+    assert!(run(&["refresh"], true).0);
+    let (ok, err) = run(&["install", "plain"], false);
+    assert!(!ok && err.contains("openpgp-keys-yoicore"), "{err}");
+    let (ok, err) = run(&["install", "plain"], true);
+    assert!(!ok && err.contains("Manifest") && err.contains("nothing installed"), "{err}");
+    assert!(w.file("usr/plain").is_none());
+    assert!(run(&["--unverified", "install", "plain"], false).0);
+    assert!(w.file("usr/plain").is_some());
+
+    // Signed package: installed.
+    w.publish_signed("app-misc/signed-1", "", "Signed", &[("usr", D, 0), ("usr/signed", Some("s"), 0o644)],
+        &|m| testkey::clearsign(&key, m));
+    assert!(run(&["refresh"], true).0);
+    let (ok, err) = run(&["install", "signed"], true);
+    assert!(ok, "{err}");
+    assert_eq!(w.file("usr/signed").as_deref(), Some("s"));
 }

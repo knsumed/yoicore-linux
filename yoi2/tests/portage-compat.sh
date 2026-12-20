@@ -2,13 +2,16 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# yoi 2 against Portage itself (architecture C50): Portage's own gpkg code
-# makes a package, yoi installs it into a scratch root, Portage's vartree
-# must then see it, and yoi removes it again.
+# yoi 2 against Portage itself (architecture C50):
+# 1. Portage's own gpkg code makes a package; yoi installs it into a
+#    scratch root; Portage's vartree must then see it; yoi removes it.
+# 2. Portage signs a package with gpg (a throwaway key made here, never the
+#    maintainer's); yoi must install it with that key, and refuse it once a
+#    member of the package is altered.
 #
 # Usage: PORTAGE_SRC=/path/to/portage yoi2/tests/portage-compat.sh
-# Needs: a Portage source checkout, python3, zstd support in Portage,
-# and yoi built (cargo build --release in yoi2/).
+# Needs: a Portage source checkout, python3, gpg, flock, and yoi built
+# (cargo build --release in yoi2/).
 set -euo pipefail
 
 : "${PORTAGE_SRC:?set PORTAGE_SRC to a Portage source checkout}"
@@ -22,36 +25,73 @@ printf 'hi\n' > "${work}/img/usr/bin/hello"
 chmod 755 "${work}/img/usr/bin/hello"
 pkg=${work}/host/app-misc__hello-1-1.gpkg.tar
 
-PYTHONPATH=${PORTAGE_SRC}/lib python3 - "${work}/img" "${pkg}" <<'PYEOF' 2>/dev/null
-import sys
-import portage
-from portage import gpkg
-s = portage.config(clone=portage.settings)
-s["BINPKG_COMPRESS"] = "zstd"
-s.features.discard("binpkg-signing")
-md = {"CATEGORY": b"app-misc\n", "PF": b"hello-1\n", "SLOT": b"0\n", "BUILD_ID": b"1\n"}
-gpkg.gpkg(s, "hello-1", sys.argv[2]).compress(sys.argv[1], md)
-PYEOF
+make_gpkg() {
+	rm -f "${pkg}"
+	PYTHONPATH=${PORTAGE_SRC}/lib python3 "${here}/tests/portage_gpkg.py" \
+		"${work}/img" "${pkg}" "$@" 2> "${work}/portage.log" ||
+		{ cat "${work}/portage.log" >&2; return 1; }
+}
 
-printf 'ARCH: amd64\nREPO: yoicore\nVERSION: 0\n\nBUILD_ID: 1\nCPV: app-misc/hello-1\nPATH: %s\nSHA512: %s\nSIZE: %s\nSLOT: 0\n' \
-	"$(basename "${pkg}")" "$(sha512sum "${pkg}" | cut -d' ' -f1)" "$(stat -c%s "${pkg}")" \
-	> "${work}/host/Packages"
+index() {
+	printf 'ARCH: amd64\nREPO: yoicore\nVERSION: 0\n\nBUILD_ID: 1\nCPV: app-misc/hello-1\nPATH: %s\nSHA512: %s\nSIZE: %s\nSLOT: 0\n' \
+		"$(basename "${pkg}")" "$(sha512sum "${pkg}" | cut -d' ' -f1)" "$(stat -c%s "${pkg}")" \
+		> "${work}/host/Packages"
+}
 
-export YOI_BINHOST=file://${work}/host
 y() { "${yoi}" --root "${work}/root" --yes "$@"; }
+
+# 1. Unsigned package, binhost given by YOI_BINHOST (no signature asked).
+make_gpkg
+index
+export YOI_BINHOST=file://${work}/host
 y refresh > /dev/null
 y install hello > /dev/null
 grep -qx hi "${work}/root/usr/bin/hello"
-
-ROOT=${work}/root/ PYTHONPATH=${PORTAGE_SRC}/lib python3 - <<'PYEOF' 2>/dev/null
+ROOT=${work}/root/ PYTHONPATH=${PORTAGE_SRC}/lib python3 -c '
 import os
 import portage
 vt = portage.db[os.environ["ROOT"]]["vartree"]
 assert vt.dbapi.cpv_all() == ["app-misc/hello-1"], vt.dbapi.cpv_all()
 assert vt.dbapi.aux_get("app-misc/hello-1", ["SLOT", "BUILD_ID"]) == ["0", "1"]
-PYEOF
-
+' 2> /dev/null
 y remove hello > /dev/null
 [[ ! -e ${work}/root/usr/bin/hello ]]
-[[ -z $(ls -A "${work}/root/var/db/pkg/app-misc" 2>/dev/null) ]]
-echo "portage-compat: PASS"
+[[ -z $(ls -A "${work}/root/var/db/pkg/app-misc" 2> /dev/null) ]]
+echo "portage-compat: unsigned PASS"
+
+# 2. Package signed by Portage; binhost with verify-signature = true.
+export GNUPGHOME=${work}/gnupg
+mkdir -m 700 "${GNUPGHOME}"
+gpg --batch --quiet --passphrase '' \
+	--quick-gen-key 'yoi2 compat test <test@yoicore.invalid>' ed25519 sign never
+fpr=$(gpg --batch --with-colons --list-keys | awk -F: '$1=="fpr"{print $10; exit}')
+gpg --batch --armor --export "${fpr}" > "${work}/keyring.asc"
+make_gpkg "${fpr}"
+tar -tf "${pkg}" | grep -q 'hello-1/image.tar.zst.sig'
+tar -xOf "${pkg}" hello-1/Manifest | grep -q 'BEGIN PGP SIGNED MESSAGE'
+index
+unset YOI_BINHOST
+mkdir -p "${work}/root/etc/portage/binrepos.conf"
+printf '[yoicore]\nsync-uri = file://%s\nverify-signature = true\n' "${work}/host" \
+	> "${work}/root/etc/portage/binrepos.conf/yoicore.conf"
+export YOI_KEYRING=${work}/keyring.asc
+y refresh > /dev/null
+y install hello > /dev/null
+grep -qx hi "${work}/root/usr/bin/hello"
+y remove hello > /dev/null
+
+# Alter the image inside the signed package: yoi must refuse it.
+mkdir "${work}/x"
+tar -xf "${pkg}" -C "${work}/x"
+printf 'x' >> "${work}/x/hello-1/image.tar.zst"
+(cd "${work}/x" && tar --format=ustar -cf "${pkg}" hello-1/gpkg-1 hello-1/metadata.tar.zst \
+	hello-1/metadata.tar.zst.sig hello-1/image.tar.zst hello-1/image.tar.zst.sig hello-1/Manifest)
+index
+y refresh > /dev/null
+if out=$(y install hello 2>&1); then
+	echo "portage-compat: FAIL, an altered signed package was installed" >&2
+	exit 1
+fi
+grep -q 'does not match the signed Manifest' <<< "${out}"
+[[ ! -e ${work}/root/usr/bin/hello ]]
+echo "portage-compat: signed PASS"
