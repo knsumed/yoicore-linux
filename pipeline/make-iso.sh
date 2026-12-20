@@ -17,7 +17,8 @@
 # Requirements on the build machine: squashfs-tools, libisoburn (xorriso),
 # mtools, grub (efi-64 + pc platforms), dracut, gnupg; binpkgs of
 # sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel,
-# app-misc/yoicore-branding and app-admin/yoi-installer in PKGDIR (built by pipeline/build.sh).
+# app-misc/yoicore-branding, app-admin/yoi-installer and sys-fs/lvm2 in PKGDIR
+# (built by pipeline/build.sh).
 #
 # Environment:
 #   STAGE3        stage3 tarball (required)
@@ -124,7 +125,8 @@ tar --create --numeric-owner --xattrs --xattrs-include='*.*' --acls \
 msg "live tree"
 rm -rf "${live}"
 cp -a "${target}" "${live}"
-emerge_binary "${live}" app-admin/yoi-installer
+# lvm2: dmsetup, needed by the dm module that dracut's dmsquash-live uses.
+emerge_binary "${live}" app-admin/yoi-installer sys-fs/lvm2
 echo "yoicore-live" > "${live}/etc/hostname"
 printf 'hostname="yoicore-live"\n' > "${live}/etc/conf.d/hostname"
 # root without password on the live medium only (never on installed systems:

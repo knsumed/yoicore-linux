@@ -149,6 +149,9 @@ phase_ref() {
 }
 
 phase_iso() {
+	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
+	# dmsquash-live) is in none of the sets above.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
 	local iso_key=""
 	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
 		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
