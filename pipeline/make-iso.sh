@@ -61,6 +61,8 @@ cleanup() {
 	done
 }
 trap cleanup EXIT
+# A previous, interrupted run may have left a half-built medium tree.
+rm -rf "${iso:?}"
 
 unpack_stage3() { # dir
 	rm -rf "$1"
