@@ -64,6 +64,7 @@ kde-frameworks
 kde-plasma
 llvm-core
 llvm-runtimes
+lxde-base
 lxqt-base
 mail-client
 mail-filter
@@ -127,6 +128,7 @@ x11-libs
 x11-misc
 x11-terms
 x11-themes
+x11-wm
 xfce-base
 xfce-extra
 yoicore-test
