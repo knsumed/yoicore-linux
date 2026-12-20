@@ -2,7 +2,7 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Publish a boot-tested build to the public releases repository (architecture
+# Publish a boot-tested build as releases of the public repository (architecture
 # C54, docs/publishing.md):
 #   - release iso-<date>: the ISO, SHA256SUMS (+ .asc), marked latest;
 #   - release "packages": the binhost (flat binpkgs + Packages index,
@@ -12,7 +12,7 @@
 # Usage: pipeline/publish-release.sh OUTDIR PKGDIR
 # Environment:
 #   GH_TOKEN        token with Contents: write on the releases repository
-#   RELEASES_REPO   owner/name (default knsumed/yoicore-releases)
+#   RELEASES_REPO   owner/name (default knsumed/yoicore-linux)
 # Check: gh release view packages -R "$RELEASES_REPO" lists Packages and the binpkgs;
 #        tools/tests/test_binhost_flat.py.
 set -euo pipefail
@@ -22,7 +22,7 @@ die() { printf 'publish-release: %s\n' "$*" >&2; exit 1; }
 msg() { printf '\033[1;37m>>>\033[0m %s\n' "$*"; }
 
 out=${1:?usage: $0 OUTDIR PKGDIR} pkgdir=${2:?usage: $0 OUTDIR PKGDIR}
-repo=${RELEASES_REPO:-knsumed/yoicore-releases}
+repo=${RELEASES_REPO:-knsumed/yoicore-linux}
 : "${GH_TOKEN:?GH_TOKEN is not set (docs/publishing.md)}"
 command -v gh >/dev/null || die "missing gh"
 

@@ -3,8 +3,8 @@
 # Same step model as bootstrap.yml (tests/ci/images-step.sh).  The ISO is
 # boot-tested on the runner (tests/vm/boot-iso.sh, BIOS and UEFI) in the step
 # that makes it, must stay under 2 GiB, and is then published with the binhost
-# to the public releases repository (pipeline/publish-release.sh) once the
-# RELEASES_TOKEN secret exists (docs/publishing.md).
+# as releases of this repository with the built-in token (pipeline/publish-release.sh,
+# docs/publishing.md).
 # Signed with the maintainer's subkeys when the YOI_SUBKEYS and
 # YOI_KEY_PASSPHRASE secrets exist (docs/signing.md); unsigned test builds otherwise.
 name: images
@@ -31,7 +31,7 @@ on:
         description: commit to build from (empty = the commit the chain started on)
         default: ''
 permissions:
-  contents: read
+  contents: write  # releases of this repository (iso-<date>, packages): built-in token, no secret
   actions: write   # checkpoint caches, dispatch of the next step
 concurrency:
   group: images
@@ -116,17 +116,12 @@ jobs:
           echo "ISO size: $size bytes (limit 2147483647: one GitHub release asset, C54)" | tee -a work/ci/logs/iso.txt
           [ "$size" -lt 2147483648 ]
       - name: Publish the ISO and the binhost (GitHub releases, C54)
-        # Only a boot-tested ISO under 2 GiB (previous step), and only once the
-        # RELEASES_TOKEN secret exists (docs/publishing.md).
+        # Only a boot-tested ISO under 2 GiB (previous step).
         if: ${{ success() && hashFiles('work/iso-out/*.iso') != '' }}
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          RELEASES_REPO: ${{ vars.RELEASES_REPO }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
+          RELEASES_REPO: ${{ vars.RELEASES_REPO || github.repository }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "RELEASES_TOKEN not set: nothing published (docs/publishing.md)"
-            exit 0
-          fi
           sudo chown -R "$USER" work/iso-out
           pipeline/publish-release.sh work/iso-out /mnt/yoi/var/cache/binpkgs
       # The ISO is not part of the checkpoint: free the runner's disk for it.

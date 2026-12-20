@@ -45,7 +45,7 @@
 
   <section class="card">
     <h2 id="title">Live ISO</h2>
-    <a class="btn" id="download" href="https://github.com/knsumed/yoicore-releases/releases/latest">Download the latest ISO</a>
+    <a class="btn" id="download" href="https://github.com/knsumed/yoicore-linux/releases/latest">Download the latest ISO</a>
     <p class="meta" id="meta">x86_64 · BIOS and UEFI · about 1.5 GB</p>
   </section>
 
@@ -59,7 +59,7 @@
     <p>SHA-256:</p>
     <pre class="hash" id="sha">listed in SHA256SUMS next to the ISO</pre>
     <pre>sha256sum --check SHA256SUMS</pre>
-    <p class="meta">All builds: <a href="https://github.com/knsumed/yoicore-releases/releases">github.com/knsumed/yoicore-releases</a></p>
+    <p class="meta">All builds: <a href="https://github.com/knsumed/yoicore-linux/releases">github.com/knsumed/yoicore-linux</a></p>
   </section>
 
   <section class="card">
@@ -85,7 +85,7 @@
 <script>
 // Latest release of the public releases repository (pipeline/publish-release.sh).
 // Without JavaScript or the GitHub API the links above still work.
-fetch("https://api.github.com/repos/knsumed/yoicore-releases/releases/latest")
+fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/latest")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
     const iso = rel.assets.find(a => /^yoicore-\d+-x86_64\.iso$/.test(a.name));

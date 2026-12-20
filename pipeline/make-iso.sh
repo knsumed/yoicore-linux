@@ -27,7 +27,7 @@
 # Environment:
 #   STAGE3        stage3 tarball (required)
 #   PKGDIR        binpkgs to install from (default /var/cache/binpkgs)
-#   YOI_ISO_KEY   S-iso subkey fingerprint; unset = unsigned (test builds)
+#   YOI_ISO_KEY   S-iso subkey fingerprint; unset = unsigned build
 #   OUT           output directory (default work/iso-out)
 #   WORK          scratch directory (default work/iso)
 #
@@ -100,6 +100,14 @@ echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use
 # The binhost of this checkout (the stage3 may carry an older URL).
 install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
 	"${target}/etc/portage/binrepos.conf/yoicore.conf"
+# Unsigned build (no maintainer keys): its binhost is unsigned too, so the
+# installed system takes binpkgs on the strength of HTTPS and the index checksums.
+if [[ -z ${YOI_ISO_KEY:-} ]]; then
+	sed -i 's/^verify-signature = true/verify-signature = false/' \
+		"${target}/etc/portage/binrepos.conf/yoicore.conf"
+	# shellcheck disable=SC2016 # ${FEATURES} is for Portage, not this shell
+	echo 'FEATURES="${FEATURES} -binpkg-request-signature"' > "${target}/etc/portage/make.conf/50-unsigned.conf"
+fi
 # installkernel refuses to run dracut in a chroot without a kernel command
 # line; GRUB passes the real one at boot.  Override its check while building
 # (the documented way), and drop the override before packing the tree.
@@ -192,7 +200,7 @@ msg "payload checksums"
 if [[ -n ${YOI_ISO_KEY:-} ]]; then
 	sign "${iso}/yoicore/SHA256SUMS"
 else
-	warn "YOI_ISO_KEY unset: unsigned build, the installer will refuse it"
+	warn "YOI_ISO_KEY unset: unsigned build (checksums only)"
 fi
 
 msg "iso"
