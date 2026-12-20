@@ -327,7 +327,11 @@ build_llvm() {
 	BINPKG_COMPRESS="zstd"
 	FEATURES="buildpkg clean-logs fail-clean split-log"
 	EOF
-	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c "emerge --info | grep -E '^CC=\"clang\"'"
+	# emerge --info prints only the profile's info_vars (CC is not one of
+	# them, chain 50409245817 step 19): ask Portage for the value itself.
+	# shellcheck disable=SC2016  # expanded inside the chroot
+	CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c '[ "$(portageq envvar CC)" = clang ]'
+	msg "stage3 compiler: $(CHROOT_DIR="${LFS}${STAGE3}" in_chroot -c 'portageq envvar CC CXX LD' 2>/dev/null | tr '\n' ' ')"
 }
 
 # --- 8 ------------------------------------------------------------------------------
