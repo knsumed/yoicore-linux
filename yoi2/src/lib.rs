@@ -1,0 +1,9 @@
+// Copyright 2026 yoiCore-linux contributors
+// SPDX-License-Identifier: GPL-2.0-only
+//! yoi 2: a binary package manager for yoiCore-linux (architecture C50).
+
+pub mod atom;
+pub mod index;
+pub mod resolve;
+pub mod vdb;
+pub mod version;
