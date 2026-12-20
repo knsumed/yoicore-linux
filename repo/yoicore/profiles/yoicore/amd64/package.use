@@ -314,3 +314,7 @@ net-p2p/ktorrent -webengine -zeroconf
 # --- science set ---
 # openbabel: InChI is under the IUPAC-InChi licence, not in @FREE
 sci-chemistry/openbabel -inchi
+
+# --- audio set ---
+# patchage: ganv without graphviz layout (graphviz[gtk2] would change an existing package)
+media-libs/ganv -graphviz
