@@ -123,8 +123,14 @@ touch "${target}/${chroot_ok}"
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
 keys=()
-compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null &&
+if compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null; then
 	keys=(sec-keys/openpgp-keys-yoicore)
+else
+	# No key yet: take it out of @system (as the builder does), or the
+	# @system update below and later ones on installed systems fail.
+	mkdir -p "${target}/etc/portage/profile"
+	echo '-*sec-keys/openpgp-keys-yoicore' >> "${target}/etc/portage/profile/packages"
+fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 "${keys[@]}"
