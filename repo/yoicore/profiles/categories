@@ -144,6 +144,7 @@ virtual
 www-apps
 www-client
 www-misc
+www-plugins
 www-servers
 x11-apps
 x11-base
