@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! `yoi`: install, remove, update and search binary packages (C50).
 
+use std::collections::HashMap;
 use std::fs;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{mpsc, Condvar, Mutex};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -303,18 +306,75 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     let mut owners = Owners::load(inst).map_err(|e| e.to_string())?;
     let scripts = scripts(o);
     let n = plan.steps.len();
-    for (k, (s, job)) in plan.steps.iter().zip(&jobs).enumerate() {
-        let p = &idx.pkgs[s.pkg];
-        println!("({}/{n}) installing {}", k + 1, p.cpv);
-        let old = s.replaces.map(|j| &inst[j]);
-        let notes = merge::install(&o.root, &job.dest, p, old, &mut owners, &scripts)
-            .map_err(|e| e.to_string())?;
-        for note in notes {
-            println!("  note: {note}");
+    let cpv = |k: usize| idx.pkgs[plan.steps[k].pkg].cpv.as_str();
+    // Packages are unpacked ahead, in parallel (bounded), and merged in order.
+    let workers = std::thread::available_parallelism().map_or(2, |w| w.get());
+    let ahead = 2 * workers;
+    let (next, merged, stop) = (AtomicUsize::new(0), AtomicUsize::new(0), AtomicBool::new(false));
+    let gate = (Mutex::new(()), Condvar::new());
+    let wake = || {
+        let _g = gate.0.lock().unwrap();
+        gate.1.notify_all();
+    };
+    let result = std::thread::scope(|sc| {
+        let (tx, rx) = mpsc::channel::<(usize, Result<(), String>)>();
+        for _ in 0..workers.min(n) {
+            let tx = tx.clone();
+            let (next, merged, stop, gate, jobs) = (&next, &merged, &stop, &gate, &jobs);
+            sc.spawn(move || loop {
+                let k = next.fetch_add(1, Ordering::Relaxed);
+                if k >= n {
+                    break;
+                }
+                let mut g = gate.0.lock().unwrap();
+                while k >= merged.load(Ordering::Acquire) + ahead && !stop.load(Ordering::Acquire) {
+                    g = gate.1.wait(g).unwrap();
+                }
+                drop(g);
+                if stop.load(Ordering::Acquire) {
+                    break;
+                }
+                let r = merge::unpack(&o.root, &jobs[k].dest, cpv(k)).map_err(|e| format!("{}: {e}", cpv(k)));
+                let _ = tx.send((k, r));
+            });
+        }
+        drop(tx);
+        let mut ready = HashMap::new();
+        let result = (|| {
+            for (k, (s, job)) in plan.steps.iter().zip(&jobs).enumerate() {
+                let r = loop {
+                    if let Some(r) = ready.remove(&k) {
+                        break r;
+                    }
+                    let (i, r) = rx.recv().map_err(|_| format!("{}: not unpacked", cpv(k)))?;
+                    ready.insert(i, r);
+                };
+                r?;
+                println!("({}/{n}) installing {}", k + 1, cpv(k));
+                let old = s.replaces.map(|j| &inst[j]);
+                let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, true)
+                    .map_err(|e| e.to_string())?;
+                for note in notes {
+                    println!("  note: {note}");
+                }
+                merged.fetch_add(1, Ordering::Release);
+                wake();
+            }
+            Ok::<(), String>(())
+        })();
+        if result.is_err() {
+            stop.store(true, Ordering::Release);
+            wake();
+        }
+        result
+    });
+    if result.is_err() {
+        for k in 0..n {
+            let _ = fs::remove_dir_all(merge::stage_dir(&o.root, cpv(k)));
         }
     }
     ldconfig(&o.root);
-    Ok(())
+    result
 }
 
 fn scripts(o: &Opts) -> Scripts {

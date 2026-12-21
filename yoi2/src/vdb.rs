@@ -141,17 +141,25 @@ fn read_entry(dir: &Path, cat: &str, pf: &str) -> io::Result<Option<Pkg>> {
 
 /// The next value of Portage's global merge counter (`COUNTER`).
 pub fn next_counter(root: &Path) -> io::Result<u64> {
+    let path = root.join("var/cache/edb/counter");
+    // Portage keeps the last value there (and so does yoi): no vdb scan.
+    if let Some(c) = fs::read_to_string(&path).ok().and_then(|c| c.trim().parse::<u64>().ok()) {
+        return Ok(c + 1);
+    }
     let mut max = 0;
     for i in read_all(root)? {
         if let Ok(c) = fs::read_to_string(i.dir.join("COUNTER")) {
             max = max.max(c.trim().parse().unwrap_or(0));
         }
     }
-    let path = root.join("var/cache/edb/counter");
-    if let Ok(c) = fs::read_to_string(&path) {
-        max = max.max(c.trim().parse().unwrap_or(0));
-    }
     Ok(max + 1)
+}
+
+/// Records `counter` as the last one used, as Portage does.
+pub fn set_counter(root: &Path, counter: u64) -> io::Result<()> {
+    let dir = root.join("var/cache/edb");
+    fs::create_dir_all(&dir)?;
+    fs::write(dir.join("counter"), counter.to_string())
 }
 
 #[cfg(test)]
@@ -188,6 +196,8 @@ mod tests {
         assert!(all[0].pkg.use_set().contains("ssl"));
         assert_eq!(all[0].contents().unwrap().len(), 2);
         assert_eq!(next_counter(&root).unwrap(), 42);
+        set_counter(&root, 99).unwrap();
+        assert_eq!(next_counter(&root).unwrap(), 100, "Portage's counter file, no scan");
         fs::remove_dir_all(root).unwrap();
     }
 }

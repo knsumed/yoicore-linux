@@ -145,7 +145,22 @@ fn cfg_name(target: &Path) -> PathBuf {
 /// What one install or remove did that the user should know.
 pub type Notes = Vec<String>;
 
-/// Installs one gpkg into `root`, replacing `old` (same package and slot).
+/// Where [`install`] unpacks the package `cpv` before merging it.
+pub fn stage_dir(root: &Path, cpv: &str) -> PathBuf {
+    root.join(format!("var/tmp/yoi/{}.{}", cpv.replace('/', "--"), std::process::id()))
+}
+
+/// Unpacks the image of `pkg` (the index's `cpv`) into its stage dir; safe
+/// to run ahead of time and in parallel, the merge itself stays in order.
+pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<()> {
+    let stage = stage_dir(root, cpv);
+    let _ = fs::remove_dir_all(&stage);
+    fs::create_dir_all(&stage)?;
+    gpkg::unpack_image(pkg, &stage)
+}
+
+/// Installs one gpkg into `root`, replacing `old` (same package and slot);
+/// `unpacked`: [`unpack`] already ran for it.
 pub fn install(
     root: &Path,
     pkg: &Path,
@@ -153,6 +168,7 @@ pub fn install(
     old: Option<&Installed>,
     owners: &mut Owners,
     scripts: &Scripts,
+    unpacked: bool,
 ) -> io::Result<Notes> {
     let expect_cpv = entry.cpv.as_str();
     let mut notes = Notes::new();
@@ -165,9 +181,7 @@ pub fn install(
         return Err(err(format!("{}: holds {cpv}, the index says {expect_cpv}", pkg.display())));
     }
     let pf = text("PF");
-    let stage = root.join(format!("var/tmp/yoi/{pf}.{}", std::process::id()));
-    let _ = fs::remove_dir_all(&stage);
-    fs::create_dir_all(&stage)?;
+    let stage = stage_dir(root, &cpv);
     let old_contents = old.map(Installed::contents).transpose()?.unwrap_or_default();
     let old_cpv = old.map(|o| o.pkg.cpv.as_str());
     let cat_dir = root.join(vdb::VDB).join(text("CATEGORY"));
@@ -175,7 +189,9 @@ pub fn install(
     let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
     let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
     let result = (|| {
-        gpkg::unpack_image(pkg, &stage)?;
+        if !unpacked {
+            unpack(root, pkg, &cpv)?;
+        }
         if preinst {
             // Portage runs an ebuild only from a repository or the vdb.
             if !dest.exists() {
@@ -212,7 +228,9 @@ pub fn install(
     }
     let lines: String = contents.iter().map(|e| e.line() + "\n").collect();
     fs::write(tmp.join("CONTENTS"), lines)?;
-    fs::write(tmp.join("COUNTER"), vdb::next_counter(root)?.to_string())?;
+    let counter = vdb::next_counter(root)?;
+    fs::write(tmp.join("COUNTER"), counter.to_string())?;
+    vdb::set_counter(root, counter)?;
     if let Some(o) = old
         && o.dir.exists() {
             scripts.run(root, &o.dir, "postrm", &mut notes);
@@ -454,7 +472,7 @@ mod tests {
             let mut owners = Owners::load(&self.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none())
+            install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none(), false)
         }
     }
 
@@ -573,7 +591,7 @@ mod tests {
             let mut owners = Owners::load(&env.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            install(&env.root, p, &entry, old, &mut owners, &scripts).unwrap()
+            install(&env.root, p, &entry, old, &mut owners, &scripts, false).unwrap()
         };
         let root = format!("{}/", env.root.display());
 
