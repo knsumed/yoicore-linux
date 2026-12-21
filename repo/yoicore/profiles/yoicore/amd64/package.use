@@ -382,3 +382,7 @@ www-servers/uwsgi python
 # --- docs-extra set ---
 # man-pages-l10n: at least one language is required; the languages of the i18n set dictionaries (German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian, Swedish)
 app-i18n/man-pages-l10n l10n_de l10n_es l10n_fr l10n_it l10n_nl l10n_pl l10n_pt-BR l10n_ru l10n_sv
+
+# --- pentest set ---
+# autogen (for tcpreplay): libopts is required; Guile 3.0, the only Guile of the repository
+sys-devel/autogen libopts guile_single_target_3-0
