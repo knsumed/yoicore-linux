@@ -330,3 +330,9 @@ games-board/gnubg gui
 media-libs/sdl-mixer vorbis
 # armagetronad, pingus and freedroidrpg load PNG and JPEG images through SDL_image 1.2
 media-libs/sdl-image jpeg png
+
+# --- sysmon set ---
+# duc: its X11 viewer (duc gui) draws with cairo
+sys-apps/duc cairo gui
+# cpu-x: GTK interface only (its ncurses one needs ncurses[tinfo], an @system change)
+sys-apps/cpu-x -ncurses
