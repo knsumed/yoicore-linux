@@ -356,3 +356,9 @@ media-sound/quodlibet gstreamer
 # --- bio set ---
 # emboss: without the PROSITE and REBASE databases (swiss-prot and other non-free licences)
 sci-biology/emboss minimal
+
+# --- chem set ---
+# dssp needs libcifpp's SQLite interface
+sci-libs/libcifpp sqlite
+# fig2dev (chemtool's exporter): without Ghostscript, which would need imagemagick[postscript], a USE change of a package already in the repository
+media-gfx/fig2dev -ghostscript
