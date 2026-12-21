@@ -100,6 +100,36 @@ impl Drop for World {
 const D: Option<&str> = None;
 
 #[test]
+fn several_binhosts() {
+    // The binhost is split over several releases (C54): a package and its
+    // dependency in two of them.
+    let mut w = World::new("shards");
+    w.publish("dev-libs/libgreet-1", "", "Greeting library",
+        &[("usr", D, 0), ("usr/lib64", D, 0), ("usr/lib64/libgreet.so.1", Some("lib1"), 0o755)]);
+    w.publish("app-misc/hello-1", "dev-libs/libgreet", "Says hello",
+        &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/hello", Some("hello 1"), 0o755)]);
+    let (one, two) = (w.dir.join("binhost"), w.dir.join("binhost2"));
+    fs::create_dir_all(&two).unwrap();
+    let index = fs::read_to_string(one.join("Packages")).unwrap();
+    let blocks: Vec<&str> = index.split("\n\n").collect();
+    fs::write(one.join("Packages"), format!("{}\n\n{}", blocks[0], blocks[1])).unwrap();
+    fs::write(two.join("Packages"), format!("{}\n\n{}", blocks[0], blocks[2])).unwrap();
+    fs::rename(one.join("app-misc__hello-1-1.gpkg.tar"), two.join("app-misc__hello-1-1.gpkg.tar")).unwrap();
+    let run = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
+            .arg("--root").arg(w.root()).arg("--yes").args(args)
+            .env("YOI_BINHOST", format!("file://{} file://{}/", one.display(), two.display()))
+            .output().unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    assert!(run(&["refresh"]).contains("2 packages"));
+    run(&["install", "hello"]);
+    assert_eq!(w.file("usr/bin/hello").as_deref(), Some("hello 1"));
+    assert_eq!(w.file("usr/lib64/libgreet.so.1").as_deref(), Some("lib1"));
+}
+
+#[test]
 fn full_cycle() {
     let mut w = World::new("cycle");
     w.publish("dev-libs/libgreet-1", "", "Greeting library",

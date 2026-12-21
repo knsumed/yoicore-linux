@@ -1,0 +1,64 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import binhost_shards as bs  # noqa: E402
+
+HEAD = "ARCH: amd64\nPACKAGES: 9\nTIMESTAMP: 2"
+
+
+def entry(cpv, build, slot="0", time=0):
+    cat, pf = cpv.split("/")
+    pn = pf.rsplit("-", 1)[0]
+    return (f"BUILD_ID: {build}\nBUILD_TIME: {time}\nCPV: {cpv}\n"
+            f"PATH: {cat}__{pn}__{pf}-{build}.gpkg.tar\nSLOT: {slot}")
+
+
+def index(*entries):
+    return HEAD + "\n\n" + "".join(e + "\n\n" for e in entries)
+
+
+def test_key_strips_version_and_subslot():
+    assert bs.key(entry("dev-libs/foo-bar-1.2-r3", 1, "2/2.1")) == ("dev-libs/foo-bar", "2")
+
+
+def test_replace_in_place_new_to_first_with_room_and_keep_others(monkeypatch):
+    monkeypatch.setattr(bs, "ROOM", 2)
+    remote = {
+        "packages": index(entry("a/x-1", 1), entry("a/y-1", 1)),
+        "packages-2": index(entry("b/z-1", 1)),
+    }
+    local = index(entry("b/z-2", 1), entry("c/new-1", 1), entry("a/y-1", 1))
+    out, up, dele = bs.merge(local, remote, ["packages", "packages-2"])
+    assert "CPV: a/x-1" in out["packages"] and "CPV: a/y-1" in out["packages"]
+    assert "CPV: b/z-2" in out["packages-2"] and "CPV: b/z-1" not in out["packages-2"]
+    assert "CPV: c/new-1" in out["packages-2"]
+    assert dele == {"packages": [], "packages-2": ["b__z__z-1-1.gpkg.tar"]}
+    assert up["packages"] == ["a__y__y-1-1.gpkg.tar"]
+    assert "PACKAGES: 2" in out["packages-2"].split("\n\n")[0]
+
+
+def test_no_room_is_an_error(monkeypatch):
+    monkeypatch.setattr(bs, "ROOM", 1)
+    try:
+        bs.merge(index(entry("a/x-1", 1), entry("a/y-1", 1)), {}, ["packages"])
+    except ValueError as exc:
+        assert "add a shard" in str(exc)
+    else:
+        raise AssertionError("expected ValueError")
+
+
+def test_newest_build_wins_and_older_builds_are_deleted():
+    remote = {"packages": index(entry("a/y-1", 1, time=10), entry("a/y-1", 2, time=20))}
+    # The local PKGDIR also has the old build 1 and a newer build 3.
+    local = index(entry("a/y-1", 1, time=10), entry("a/y-1", 3, time=30))
+    out, up, dele = bs.merge(local, remote, ["packages"])
+    assert out["packages"].count("CPV: a/y-1") == 1 and "BUILD_ID: 3" in out["packages"]
+    assert up["packages"] == ["a__y__y-1-3.gpkg.tar"]
+    assert sorted(dele["packages"]) == ["a__y__y-1-1.gpkg.tar", "a__y__y-1-2.gpkg.tar"]
+    # A local build older than the published one does not replace it.
+    out, up, dele = bs.merge(index(entry("a/y-1", 1, time=10)), remote, ["packages"])
+    assert "BUILD_ID: 2" in out["packages"] and up["packages"] == []
+    assert dele["packages"] == ["a__y__y-1-1.gpkg.tar"]

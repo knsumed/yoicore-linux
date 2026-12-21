@@ -30,6 +30,8 @@ pub struct Pkg {
     pub license: String,
     pub repo: String,
     pub defined_phases: String,
+    /// Binhost URI the package comes from (set by `yoi refresh`, not in Packages).
+    pub base: String,
     parsed: OnceLock<Parsed>,
 }
 
@@ -40,9 +42,9 @@ struct Parsed {
     iuse_set: HashSet<String>,
 }
 
-const FIELDS: [&str; 18] = [
+const FIELDS: [&str; 19] = [
     "CPV", "SLOT", "BUILD_ID", "PATH", "SIZE", "SHA512", "BLAKE2B", "SHA1", "MD5", "DESC",
-    "RDEPEND", "PDEPEND", "IDEPEND", "USE", "IUSE", "LICENSE", "REPO", "DEFINED_PHASES",
+    "RDEPEND", "PDEPEND", "IDEPEND", "USE", "IUSE", "LICENSE", "REPO", "DEFINED_PHASES", "YOI_BASE",
 ];
 
 impl Pkg {
@@ -65,6 +67,7 @@ impl Pkg {
             "LICENSE" => &mut self.license,
             "REPO" | "repository" => &mut self.repo,
             "DEFINED_PHASES" => &mut self.defined_phases,
+            "YOI_BASE" => &mut self.base,
             _ => return None,
         })
     }
@@ -89,6 +92,7 @@ impl Pkg {
             "LICENSE" => &self.license,
             "REPO" => &self.repo,
             "DEFINED_PHASES" => &self.defined_phases,
+            "YOI_BASE" => &self.base,
             _ => "",
         };
         v.into()
@@ -275,7 +279,7 @@ impl Index {
 
     // Compact binary copy: magic, header, then each package's fields as
     // length-prefixed strings, in the order of FIELDS.
-    const MAGIC: &'static [u8; 8] = b"YOI2IX01";
+    const MAGIC: &'static [u8; 8] = b"YOI2IX02";
 
     pub fn write_cache(&self, path: &Path) -> io::Result<()> {
         let mut buf = Vec::with_capacity(self.pkgs.len() * 512);

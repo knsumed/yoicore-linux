@@ -1,0 +1,80 @@
+# Binpkgs of every package set (C54): a chain of steps, each from the stage3
+# of a finished bootstrap chain.  The published binhost is the checkpoint: a
+# step fetches what earlier steps built (getbinpkg), builds the next sets in
+# the order of the roadmap table for its time budget, publishes the result
+# (pipeline/publish-binhost.sh) and dispatches the next step.
+# Unsigned until the maintainer's key exists, like the image chain.
+name: binpkgs
+run-name: binpkgs ${{ inputs.chain || github.run_id }} step ${{ inputs.step }} from set ${{ inputs.from }}
+on:
+  workflow_dispatch:
+    inputs:
+      stage3_chain:
+        description: bootstrap chain whose stage3 to use (cache key stage3-<id>)
+        default: '50409245817'
+      from:
+        description: index of the first set to build (tests/ci/images-step.sh set_list)
+        default: '0'
+      step:
+        description: step number
+        default: '1'
+      chain:
+        description: chain id (empty for a new chain)
+        default: ''
+      budget:
+        description: build minutes per step
+        default: '270'
+      max_steps:
+        description: stop the chain after this many steps
+        default: '60'
+permissions:
+  contents: write  # binhost releases (packages, packages-2, ...): built-in token, no secret
+  actions: write   # dispatch of the next step
+concurrency:
+  group: binpkgs
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CHAIN: ${{ inputs.chain || github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the runner
+        run: |
+          sudo tests/ci/bootstrap-step.sh prepare
+          sudo mkdir -p work/stage3 && sudo chown -R "$USER" work
+      - name: Restore the stage3
+        uses: actions/cache/restore@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ inputs.stage3_chain }}
+          fail-on-cache-miss: true
+      - name: Unpack
+        run: sudo tests/ci/images-step.sh unpack /nonexistent work/stage3
+      - name: Build
+        id: build
+        run: |
+          sudo tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+      - name: Publish the binhost (GitHub releases, C54)
+        if: ${{ !cancelled() }}
+        run: |
+          sudo chown -R "$USER" /mnt/yoi/var/cache/binpkgs
+          pipeline/publish-binhost.sh /mnt/yoi/var/cache/binpkgs
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: binpkgs-logs-${{ env.CHAIN }}-step${{ inputs.step }}
+          path: work/ci/logs
+          retention-days: 14
+          compression-level: 9
+      - name: Dispatch the next step
+        if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
+        run: |
+          jq -n --arg c "$CHAIN" --arg s "$(( ${{ inputs.step }} + 1 ))" --arg f "${{ steps.build.outputs.next }}" \
+            --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" --arg s3 "${{ inputs.stage3_chain }}" \
+            '{ref: "main", inputs: {stage3_chain: $s3, from: $f, step: $s, chain: $c, budget: $b, max_steps: $m}}' |
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/binpkgs.yml/dispatches" --input -

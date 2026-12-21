@@ -19,10 +19,14 @@ pub struct Repo {
 }
 
 /// Reads `ROOT/etc/portage/binrepos.conf` (a file or a directory of
-/// `*.conf` files). `YOI_BINHOST` overrides it, for tests and mirrors.
+/// `*.conf` files). `YOI_BINHOST` (URIs separated by spaces) overrides it,
+/// for tests and mirrors.
 pub fn binrepos(root: &Path) -> io::Result<Vec<Repo>> {
-    if let Ok(uri) = std::env::var("YOI_BINHOST") {
-        return Ok(vec![Repo { name: "env".into(), uri, verify_signature: false }]);
+    if let Ok(uris) = std::env::var("YOI_BINHOST") {
+        return Ok(uris
+            .split_whitespace()
+            .map(|u| Repo { name: "env".into(), uri: u.trim_end_matches('/').into(), verify_signature: false })
+            .collect());
     }
     let base = root.join("etc/portage/binrepos.conf");
     let mut files = Vec::new();

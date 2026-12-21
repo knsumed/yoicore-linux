@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Merge a PKGDIR into the binhost, which is split over several releases (C54).
+
+A GitHub release holds at most 1000 assets, so the binhost is a list of
+releases ("shards"), each with its own Packages index and binpkgs; clients list
+them all in binrepos.conf.  This tool merges the local PKGDIR into the current
+shard indexes:
+  - a local package replaces the remote one with the same CP and SLOT, in that
+    package's shard (its old asset is deleted when its name changes);
+  - a new package goes to the first shard with room;
+  - remote packages the PKGDIR does not have are kept (other builds made them).
+
+Usage: binhost_shards.py PKGDIR REMOTEDIR OUTDIR SHARD...
+  REMOTEDIR/<shard>/Packages: current index of each shard (missing = empty).
+  OUTDIR/<shard>/: the new Packages plus a symlink per local binpkg it lists;
+  OUTDIR/<shard>.delete: asset names to delete from that shard.
+Check: tools/tests/test_binhost_shards.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from binhost_flat import flatten  # noqa: E402
+
+# 1000 assets per release, one of them Packages; keep a margin.
+ROOM = 990
+
+
+def blocks(index: str) -> tuple[str, list[str]]:
+    parts = [b for b in index.strip("\n").split("\n\n") if b.strip()]
+    if not parts:
+        return "", []
+    return parts[0], parts[1:]
+
+
+def field(block: str, key: str) -> str:
+    for ln in block.split("\n"):
+        if ln.startswith(key + ": "):
+            return ln[len(key) + 2:]
+    return ""
+
+
+def key(block: str) -> tuple[str, str]:
+    """(CP, SLOT without subslot): one version per package and slot (C43)."""
+    cpv = field(block, "CPV")
+    cat, pf = cpv.split("/", 1)
+    # PF = PN-PV[-rN]: PV starts at the last "-<digit>" that is not -rN.
+    parts = pf.split("-")
+    i = len(parts) - 1
+    if parts[i].startswith("r") and parts[i][1:].isdigit():
+        i -= 1
+    pn = "-".join(parts[:i])
+    return f"{cat}/{pn}", (field(block, "SLOT") or "0").split("/")[0]
+
+
+def merge(local: str, remote: dict[str, str], shards: list[str]):
+    """Return ({shard: index text}, {shard: [assets to upload]}, {shard: [assets to delete]}).
+
+    Per CP and SLOT the newest build (BUILD_TIME, local first on a tie) is
+    kept; every other remote build of it is deleted (binpkg-multi-instance
+    leaves several builds of one version in a PKGDIR)."""
+    header, local_blocks = blocks(local)
+    cands: dict[tuple[str, str], list[tuple[int, int, str, str | None]]] = {}
+    for s in shards:
+        for b in blocks(remote.get(s, ""))[1]:
+            cands.setdefault(key(b), []).append((int(field(b, "BUILD_TIME") or 0), 0, b, s))
+    for b in local_blocks:
+        cands.setdefault(key(b), []).append((int(field(b, "BUILD_TIME") or 0), 1, b, None))
+    entries: dict[str, dict[tuple[str, str], str]] = {s: {} for s in shards}
+    uploads: dict[str, list[str]] = {s: [] for s in shards}
+    deletes: dict[str, list[str]] = {s: [] for s in shards}
+    # Keys already on the binhost first, so new ones only take the room left.
+    for k in sorted(cands, key=lambda k: (all(c[3] is None for c in cands[k]), k)):
+        best = max(cands[k], key=lambda c: (c[0], c[1]))
+        home = next((c[3] for c in cands[k] if c[3] is not None), None)
+        if home is None:
+            home = next((x for x in shards if len(entries[x]) < ROOM), None)
+            if home is None:
+                raise ValueError(f"no room for {field(best[2], 'CPV')}: add a shard to binrepos.conf")
+        entries[home][k] = best[2]
+        if best[3] is None:
+            uploads[home].append(field(best[2], "PATH"))
+        for c in cands[k]:
+            if c[3] is not None and field(c[2], "PATH") != field(best[2], "PATH"):
+                deletes[c[3]].append(field(c[2], "PATH"))
+    out = {}
+    for s in shards:
+        # PACKAGES in the header is the entry count of this index.
+        head = "\n".join(f"PACKAGES: {len(entries[s])}" if ln.startswith("PACKAGES: ") else ln
+                         for ln in header.split("\n"))
+        out[s] = head + "\n\n" + "".join(entries[s][k] + "\n\n" for k in sorted(entries[s]))
+    return out, uploads, deletes
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 5:
+        print(__doc__.split("\n\n")[3], file=sys.stderr)
+        return 2
+    pkgdir, remotedir, outdir, shards = Path(argv[1]), Path(argv[2]), Path(argv[3]), argv[4:]
+    try:
+        local, assets = flatten((pkgdir / "Packages").read_text())
+        remote = {s: (remotedir / s / "Packages").read_text()
+                  for s in shards if (remotedir / s / "Packages").is_file()}
+        index, uploads, deletes = merge(local, remote, shards)
+    except (OSError, ValueError) as exc:
+        print(f"binhost_shards: {exc}", file=sys.stderr)
+        return 1
+    for s in shards:
+        d = outdir / s
+        d.mkdir(parents=True, exist_ok=True)
+        for name in uploads[s]:
+            src = pkgdir / assets[name]
+            if not src.is_file():
+                print(f"binhost_shards: missing {src}", file=sys.stderr)
+                return 1
+            (d / name).unlink(missing_ok=True)
+            (d / name).symlink_to(src.resolve())
+        (d / "Packages").write_text(index[s])
+        (outdir / f"{s}.delete").write_text("".join(n + "\n" for n in deletes[s]))
+        print(f"{s}: {index[s].count(chr(10) + 'CPV: ')} packages, {len(uploads[s])} local")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

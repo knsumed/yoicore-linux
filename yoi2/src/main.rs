@@ -150,25 +150,50 @@ fn lock(o: &Opts) -> Result<fs::File, String> {
     Ok(f)
 }
 
-fn repo(o: &Opts) -> Result<fetch::Repo, String> {
+fn repos(o: &Opts) -> Result<Vec<fetch::Repo>, String> {
     let repos = fetch::binrepos(&o.root).map_err(|e| e.to_string())?;
-    repos
-        .into_iter()
-        .next()
-        .ok_or_else(|| "no binhost in /etc/portage/binrepos.conf".to_string())
+    if repos.is_empty() {
+        return Err("no binhost in /etc/portage/binrepos.conf".to_string());
+    }
+    Ok(repos)
 }
 
+/// Downloads every binhost's Packages (in parallel: the binhost is split over
+/// several releases, C54) and merges them; each package keeps its binhost URI.
 fn refresh(o: &Opts) -> Result<Index, String> {
     let _l = lock(o)?;
-    let r = repo(o)?;
+    let repos = repos(o)?;
     let dir = cache_dir(o);
-    let raw = dir.join("Packages");
-    println!(":: downloading the package list from {}", r.uri);
-    Client::new()
-        .download(&format!("{}/Packages", r.uri), &raw)
-        .map_err(|e| format!("package list: {e}"))?;
-    let text = fs::read_to_string(&raw).map_err(|e| e.to_string())?;
-    let idx = Index::parse_packages(&text)?;
+    println!(":: downloading the package list from {} binhost(s)", repos.len());
+    let texts: Vec<Result<String, String>> = std::thread::scope(|s| {
+        let handles: Vec<_> = repos
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                let raw = dir.join(if i == 0 { "Packages".to_string() } else { format!("Packages-{i}") });
+                s.spawn(move || {
+                    Client::new()
+                        .download(&format!("{}/Packages", r.uri), &raw)
+                        .map_err(|e| format!("package list of {}: {e}", r.uri))?;
+                    fs::read_to_string(&raw).map_err(|e| e.to_string())
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap_or_else(|_| Err("download thread panicked".into()))).collect()
+    });
+    let mut header = Vec::new();
+    let mut pkgs = Vec::new();
+    for (r, text) in repos.iter().zip(texts) {
+        let part = Index::parse_packages(&text?)?;
+        if header.is_empty() {
+            header = part.header;
+        }
+        pkgs.extend(part.pkgs.into_iter().map(|mut p| {
+            p.base = r.uri.clone();
+            p
+        }));
+    }
+    let idx = Index::from_parts(header, pkgs);
     idx.write_cache(&dir.join("index.bin")).map_err(|e| e.to_string())?;
     println!("   {} packages", idx.pkgs.len());
     Ok(idx)
@@ -266,8 +291,8 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     if o.dry_run || !confirm(o, "\nProceed?") {
         return Ok(());
     }
-    let r = repo(o)?;
-    let keys = if r.verify_signature && !o.unverified {
+    let verify = repos(o)?.iter().any(|r| r.verify_signature);
+    let keys = if verify && !o.unverified {
         let path = std::env::var_os("YOI_KEYRING")
             .map(PathBuf::from)
             .unwrap_or_else(|| o.root.join("usr/share/openpgp-keys/yoicore.asc"));
@@ -284,7 +309,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
         .iter()
         .map(|s| {
             let p = &idx.pkgs[s.pkg];
-            Job { pkg: p, url: format!("{}/{}", r.uri, p.path), dest: cache.join(&p.path) }
+            Job { pkg: p, url: format!("{}/{}", p.base, p.path), dest: cache.join(&p.path) }
         })
         .collect();
     println!(":: downloading");

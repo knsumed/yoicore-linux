@@ -25,6 +25,8 @@
 #   tests/ci/images-step.sh unpack CKPT_DIR STAGE3_DIR   checkpoint, or else the stage3
 #   tests/ci/images-step.sh build MINUTES                 prints state=done|continue|failed
 #   tests/ci/images-step.sh pack CKPT_DIR
+#   tests/ci/images-step.sh sets FIRST MINUTES          binpkgs of the sets from index FIRST:
+#                                                       prints next=N and state=continue|done
 # ("prepare" is tests/ci/bootstrap-step.sh prepare.)
 set -euo pipefail
 
@@ -214,10 +216,86 @@ build() {
 	fi
 }
 
+# --- sets: binpkgs of every package set (C54) -------------------------------------
+# A chain of steps, each from the stage3: the published binhost is the
+# checkpoint (getbinpkg), so a step fetches what earlier steps built, builds
+# the next sets in the order of the roadmap table for its time budget, and
+# publishes (pipeline/publish-binhost.sh in .github/workflows/binpkgs.yml).
+SETS_NEXT=${B}/.yoicore-ci/sets-next
+
+set_list() {
+	{
+		# shellcheck disable=SC2016 # backquotes of the Markdown table
+		grep -oE '^\| `@yoicore-[a-z0-9-]+`' "${top}/docs/roadmap.md" | grep -oE 'yoicore-[a-z0-9-]+'
+		find "${top}/repo/yoicore/sets" -maxdepth 1 -type f -printf '%f\n' | sort
+	} | awk '!seen[$0]++' | while read -r s; do
+		[[ -f ${top}/repo/yoicore/sets/${s} ]] && echo "${s}"
+	done
+}
+
+run_sets() {
+	local from=$1 i rc sets
+	setup_builder
+	# The binhost as published: unsigned until the maintainer key exists, like make-iso.
+	install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
+		"${B}/etc/portage/binrepos.conf/yoicore.conf"
+	[[ -s ${B}${KEYRUN}/fingerprints ]] ||
+		sed -i 's/^verify-signature = true/verify-signature = false/' "${B}/etc/portage/binrepos.conf/yoicore.conf"
+	# shellcheck disable=SC2016 # ${FEATURES} is for Portage
+	echo 'FEATURES="${FEATURES} getbinpkg"' > "${B}/etc/portage/make.conf/91-sets.conf"
+	# @system as installed systems have it (make-iso), from the binhost.
+	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system"
+	mapfile -t sets < <(set_list)
+	for ((i = from; i < ${#sets[@]}; i++)); do
+		echo "${i}" > "${SETS_NEXT}"
+		log "set ${i}/${#sets[@]}: @${sets[i]}"
+		rc=0
+		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
+			--load-average=${YOI_JOBS} @${sets[i]}" || rc=$?
+		printf '%s %s\n' "${sets[i]}" "${rc}" >> "${YOI_LOGS}/sets-result.txt"
+		echo "$((i + 1))" > "${SETS_NEXT}"
+	done
+	echo "done" > "${SETS_NEXT}"
+}
+
+build_sets() {
+	local from=$1 minutes=$2 pid waited=0 next
+	mkdir -p "${YOI_LOGS}" "${B}/.yoicore-ci"
+	echo "${from}" > "${SETS_NEXT}"
+	setsid "$0" sets-run "${from}" > "${YOI_LOGS}/sets.log" 2>&1 &
+	pid=$!
+	while kill -0 "${pid}" 2>/dev/null && (( waited < minutes * 60 )); do
+		sleep 30; waited=$((waited + 30))
+	done
+	if kill -0 "${pid}" 2>/dev/null; then
+		log "time budget (${minutes} min) reached: stopping the build"
+		kill -TERM -- "-${pid}" 2>/dev/null || true
+		for _ in $(seq 24); do kill -0 "${pid}" 2>/dev/null || break; sleep 5; done
+		kill -KILL -- "-${pid}" 2>/dev/null || true
+	fi
+	wait "${pid}" 2>/dev/null || true
+	unmount_builder
+	tail -n 30 "${YOI_LOGS}/sets.log" >&2
+	next=$(cat "${SETS_NEXT}")
+	if [[ ${next} == "done" ]]; then
+		echo "state=done"
+		return
+	fi
+	# A set that alone outlasts a whole step would come back forever: skip it.
+	if (( next == from )); then
+		log "no set finished in this step: skipping @$(set_list | sed -n "$((from + 1))p")"
+		next=$((from + 1))
+	fi
+	echo "next=${next}"
+	echo "state=continue"
+}
+
 case ${1:-} in
 	unpack) unpack "${2:?checkpoint dir}" "${3:?stage3 dir}" ;;
 	pack) pack "${2:?checkpoint dir}" ;;
 	build) build "${2:?minutes}" ;;
 	run) run_phases ;;
-	*) sed -n '4,27p' "$0"; exit 1 ;;
+	sets) build_sets "${2:?first set index}" "${3:?minutes}" ;;
+	sets-run) run_sets "${2:?first set index}" ;;
+	*) sed -n '4,29p' "$0"; exit 1 ;;
 esac

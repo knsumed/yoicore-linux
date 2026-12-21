@@ -91,7 +91,8 @@ guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/99-e2e && chmod 0440 /etc/sudoers.d/99-e2e'"
 vm_msg "copying the repository snapshot"
 tar -C "${repo}" -cf - . | guest "sudo rm -rf /var/db/repos/yoicore && sudo mkdir -p /var/db/repos/yoicore && sudo tar -C /var/db/repos/yoicore -xf -"
-guest "sudo sed -i 's|^sync-uri.*|sync-uri = http://10.0.2.2:${http_port}/|' /etc/portage/binrepos.conf/yoicore.conf"
+# One local binhost: drop the other shards ([yoicore-2] ...), point [yoicore] at it.
+guest "sudo sed -i -e '/^\[yoicore-/,\$d' -e 's|^sync-uri.*|sync-uri = http://10.0.2.2:${http_port}/|' /etc/portage/binrepos.conf/yoicore.conf"
 
 # One yoi call per atom; records the result line and keeps the log.
 yoi_step() { # mode atom yoi-args...

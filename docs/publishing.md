@@ -10,14 +10,33 @@ The repository holds two kinds of release:
 - **`iso-<date>`**, marked latest. It contains
   `yoicore-<date>-x86_64.iso`, `SHA256SUMS`, and `SHA256SUMS.asc` once builds
   are signed.
-- **`packages`**. This is the binhost: every binpkg under a flat name, plus
-  the `Packages` index (`tools/binhost_flat.py`). The installer downloads
-  the advina desktop from it, and installed systems use it for updates
-  (`config/client/etc/portage/binrepos.conf`).
+- **`packages`, `packages-2` … `packages-12`**. This is the binhost: every
+  binpkg under a flat name (`tools/binhost_flat.py`). A release holds at most
+  1000 files, so the binpkgs are spread over these shards, each with its own
+  `Packages` index (`tools/binhost_shards.py`). The installer downloads the
+  advina desktop from them, and installed systems use them for updates;
+  `config/client/etc/portage/binrepos.conf` lists every shard, and Portage
+  and yoi read them all.
 
 The image chain (`.github/workflows/images.yml`, `pipeline/publish-release.sh`)
 publishes only an ISO that booted in BIOS and UEFI and is under 2 GiB (the
 limit for a GitHub release asset).
+
+The binpkg chain (`.github/workflows/binpkgs.yml`,
+`tests/ci/images-step.sh sets`) builds the package sets, in the order of the
+roadmap table, one time-boxed step after another. Each step starts from the
+stage3, takes what earlier steps published from the binhost, builds the next
+sets and publishes (`pipeline/publish-binhost.sh`). Both chains merge into
+the binhost: a package replaces the one with the same name and slot, and
+packages a build does not have are kept. Start it with:
+
+```
+gh workflow run binpkgs.yml -R knsumed/yoicore-linux
+```
+
+(defaults: the current stage3, from the first set). A set that alone takes
+longer than a whole step is skipped. The result of each set is in the
+step's log artifact (`sets-result.txt`: set name and emerge's exit code).
 
 The download page lives at `site/index.html`, served by Cloudflare Pages
 (project `yoicore`, so the address is `https://yoicore.pages.dev`). It reads
@@ -43,7 +62,8 @@ change the URLs in `binrepos.conf` and `site/index.html`.
 - The image chain step that makes the ISO logs
   `published: https://github.com/knsumed/yoicore-linux/releases/tag/iso-<date>`.
 - `curl -sL https://github.com/knsumed/yoicore-linux/releases/download/packages/Packages | head`
-  prints the index header.
+  prints the index header (same for `packages-2` … once they hold binpkgs).
+- `yoi refresh` on an installed system counts the packages of every shard.
 - On an installed system, `emerge --getbinpkgonly --pretend @yoicore-desktop`
   resolves from the binhost.
 - `https://yoicore.pages.dev` shows the release's file name, size and SHA-256.
