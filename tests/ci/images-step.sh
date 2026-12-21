@@ -152,6 +152,10 @@ phase_iso() {
 	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
 	# dmsquash-live) is in none of the sets above.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
+	# Our own packages keep version 0.1.0 while their sources (make dist of
+	# this checkout) change: rebuild them, or --usepkg reuses a stale binpkg.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --usepkg=n \
+		app-admin/yoi app-admin/yoi-installer app-misc/yoicore-branding"
 	local iso_key=""
 	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
 		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
