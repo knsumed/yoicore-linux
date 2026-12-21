@@ -15,25 +15,28 @@
 #      lists (ALL) ALL, `passwd -S root` shows L (locked);
 #   4. delete the disk (mandatory cleanup) unless --keep.
 #
-# The ISO must be signed with a key the live system trusts (YOI_ISO_KEY when
-# running pipeline/make-iso.sh), otherwise the installer refuses the payload.
+# A signed ISO (YOI_ISO_KEY) has its signature checked; an unsigned one only
+# its SHA256SUMS (C54).
 #
 # Usage: tests/vm/e2e-install.sh [--fs ext4|btrfs|all] [--firmware bios|uefi|all]
-#                                [--install-only] [--keep] ISO
+#                                [--desktop none|advina] [--install-only] [--keep] ISO
+#   --desktop advina  install @yoicore-desktop from the binhost (needs Internet),
+#                     then check advina, greetd and its services on the disk
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-fs_list=(ext4 btrfs) fw_list=(bios uefi) install_only=0 keep=0 iso=
+fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none install_only=0 keep=0 iso=
 while (($#)); do
 	case $1 in
 	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
 	--firmware) [[ $2 == all ]] || fw_list=("$2"); shift 2 ;;
+	--desktop) desktop=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
@@ -64,6 +67,7 @@ run_one() { # fs fw
 	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
+	    -e "s|^name = \"none\"|name = \"${desktop}\"|" \
 	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"
 	fwargs=$(vm_firmware_args "${fw}" "${name}")
 
@@ -78,7 +82,7 @@ run_one() { # fs fw
 		-display none -serial file:"${log}" -no-reboot \
 		-daemonize -pidfile "${pidf}"
 	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
-	vm_wait_serial "${log}" "YOICORE-INSTALL: " "$(vm_timeout 1800)" "${qpid}" ||
+	vm_wait_serial "${log}" "YOICORE-INSTALL: " "$(vm_timeout 3600)" "${qpid}" ||
 		{ kill "${qpid}" 2>/dev/null; return 1; }
 	if ! grep -qa "YOICORE-INSTALL: OK" "${log}"; then
 		vm_msg "${name}: installer reported FAILED (see ${log})"
@@ -123,6 +127,13 @@ run_one() { # fs fw
 		"$(guest "echo ${password} | sudo -S -p '' -l -U tester")" || out=1
 	check "passwd -S root" "root L" \
 		"$(guest "echo ${password} | sudo -S -p '' passwd -S root")" || out=1
+	if [[ ${desktop} == advina ]]; then
+		check "advina compositor" "yes" "$(guest 'test -x /usr/bin/advina-compositor && echo yes')" || out=1
+		# shellcheck disable=SC2016 # expanded in the guest
+		check "services in default" "dbus seatd greetd" \
+			"$(guest 'for s in dbus seatd greetd; do [ -e /etc/runlevels/default/$s ] && printf "%s " $s; done')" || out=1
+		check "greetd running" "started" "$(guest 'rc-service greetd status' 2>&1)" || out=1
+	fi
 	guest "echo ${password} | sudo -S -p '' poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || out=1
 	return "${out}"

@@ -15,6 +15,10 @@ timezone = "UTC"
 locale = "en_US.UTF-8"
 keymap = "us"
 
+[desktop]
+# "none" here; e2e-install.sh --desktop advina switches it.
+name = "none"
+
 [user]
 name = "tester"
 password_hash = "$6$yoicoretest$asIquwvpevJWg5UxvUa3Tudi35rhZytgoKw2pHdXXVGxlsK8kr6Y1Re7WBwPKxsVcSt6zvn4XX4lfyRc9QTB7."
