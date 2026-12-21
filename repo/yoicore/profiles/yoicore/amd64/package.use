@@ -366,3 +366,9 @@ media-gfx/fig2dev -ghostscript
 # hostname(1): OpenRC's hostname service calls it; without it the system keeps
 # the kernel's default name (found by tests/vm/e2e-install.sh)
 sys-apps/coreutils hostname
+
+# --- container set ---
+# docker-credential-helpers: one store is required; the Secret Service one (libsecret)
+app-containers/docker-credential-helpers keyring
+# apptainer: with its setuid starter; without it, it needs e2fsprogs[fuse], a USE change of a package already in the repository
+app-containers/apptainer suid
