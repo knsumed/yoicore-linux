@@ -244,7 +244,8 @@ run_sets() {
 	# shellcheck disable=SC2016 # ${FEATURES} is for Portage
 	echo 'FEATURES="${FEATURES} getbinpkg"' > "${B}/etc/portage/make.conf/91-sets.conf"
 	# @system as installed systems have it (make-iso), from the binhost.
-	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system"
+	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system" ||
+		log "@system update failed: building the sets anyway"
 	mapfile -t sets < <(set_list)
 	for ((i = from; i < ${#sets[@]}; i++)); do
 		echo "${i}" > "${SETS_NEXT}"
@@ -259,7 +260,7 @@ run_sets() {
 }
 
 build_sets() {
-	local from=$1 minutes=$2 pid waited=0 next
+	local from=$1 minutes=$2 pid waited=0 next timeout=0
 	mkdir -p "${YOI_LOGS}" "${B}/.yoicore-ci"
 	echo "${from}" > "${SETS_NEXT}"
 	setsid "$0" sets-run "${from}" > "${YOI_LOGS}/sets.log" 2>&1 &
@@ -272,6 +273,7 @@ build_sets() {
 		kill -TERM -- "-${pid}" 2>/dev/null || true
 		for _ in $(seq 24); do kill -0 "${pid}" 2>/dev/null || break; sleep 5; done
 		kill -KILL -- "-${pid}" 2>/dev/null || true
+		timeout=1
 	fi
 	wait "${pid}" 2>/dev/null || true
 	unmount_builder
@@ -279,6 +281,11 @@ build_sets() {
 	next=$(cat "${SETS_NEXT}")
 	if [[ ${next} == "done" ]]; then
 		echo "state=done"
+		return
+	fi
+	if (( ! timeout )); then
+		log "the set build stopped before its time budget"
+		echo "state=failed"
 		return
 	fi
 	# A set that alone outlasts a whole step would come back forever: skip it.
