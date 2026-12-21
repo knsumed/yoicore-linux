@@ -92,6 +92,10 @@ setup_builder() {
 	mountpoint -q "${B}/var/db/repos/yoicore" || mount --bind "${top}/repo/yoicore" "${B}/var/db/repos/yoicore"
 	mountpoint -q "${B}/yoicore-src" || mount --bind "${top}" "${B}/yoicore-src"
 	cp -L /etc/resolv.conf "${B}/etc/resolv.conf"
+	# The profile sets LC_MESSAGES=C.UTF-8: without that locale, setlocale()
+	# fails and Python tools such as sphinx-build stop (fish's man pages).
+	CHROOT_DIR=${B} in_chroot -c 'locale -a 2>/dev/null | grep -qix "c\.utf-\?8" ||
+		localedef -i C -f UTF-8 C.UTF-8' || log "C.UTF-8 locale could not be generated"
 	# yoi, yoi-installer and yoicore-branding are built from `make dist` of
 	# this checkout (their SRC_URI host is a placeholder, architecture §6.5);
 	# `make manifest` matches their Manifests to it.
@@ -276,6 +280,10 @@ build_sets() {
 		timeout=1
 	fi
 	wait "${pid}" 2>/dev/null || true
+	# Keep the build logs of failed packages (artifact names cannot hold ':').
+	mkdir -p "${YOI_LOGS}/failed"
+	grep -rl --include='*.log' ' ERROR: .* failed' "${B}/var/log/portage/build" 2>/dev/null |
+		while read -r f; do cp "${f}" "${YOI_LOGS}/failed/$(basename "${f}" | tr ':' '_')"; done
 	unmount_builder
 	tail -n 30 "${YOI_LOGS}/sets.log" >&2
 	next=$(cat "${SETS_NEXT}")

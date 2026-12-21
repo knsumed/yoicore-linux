@@ -101,7 +101,8 @@ src_install() {
 	rmdir "${ED}"/var/lib/xfsprogs "${ED}"/var/lib || die
 
 	if ! use static-libs; then
-		rm "${ED}/usr/$(get_libdir)/libhandle.a" || die
+		# yoiCore: the clang build may not produce it
+		rm -f "${ED}/usr/$(get_libdir)/libhandle.a" || die
 	fi
 
 	find "${ED}" -name '*.la' -delete || die
