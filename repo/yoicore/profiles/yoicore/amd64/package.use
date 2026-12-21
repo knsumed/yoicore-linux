@@ -404,3 +404,7 @@ dev-db/postgis postgres_targets_postgres18
 # --- sdr set ---
 # gnuradio: the network blocks are required by gqrx
 net-wireless/gnuradio network
+
+# --- laptop set ---
+# suspend (uswsusp): s2disk is linked statically; without compression and encryption it needs no static libgcrypt, libgpg-error and lzo
+sys-power/suspend -crypt -lzo
