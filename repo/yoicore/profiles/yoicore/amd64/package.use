@@ -386,3 +386,9 @@ app-i18n/man-pages-l10n l10n_de l10n_es l10n_fr l10n_it l10n_nl l10n_pl l10n_pt-
 # --- pentest set ---
 # autogen (for tcpreplay): libopts is required; Guile 3.0, the only Guile of the repository
 sys-devel/autogen libopts guile_single_target_3-0
+
+# --- games3 set ---
+# minetest (Luanti): one Lua target is required; LuaJIT, already in the repository for neovim (C42)
+games-engines/minetest lua_single_target_luajit
+# megaglest: the map editor and model viewer need xorg-server[xvfb] at build time
+games-strategy/megaglest -editor -model-viewer
