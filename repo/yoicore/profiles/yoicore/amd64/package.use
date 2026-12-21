@@ -392,3 +392,7 @@ sys-devel/autogen libopts guile_single_target_3-0
 games-engines/minetest lua_single_target_luajit
 # megaglest: the map editor and model viewer need xorg-server[xvfb] at build time
 games-strategy/megaglest -editor -model-viewer
+
+# --- fonts-code set ---
+# efl (for terminology): one Lua target is required; LuaJIT, already in the repository for neovim (C42)
+dev-libs/efl lua_single_target_luajit
