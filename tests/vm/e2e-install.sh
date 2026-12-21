@@ -12,7 +12,7 @@
 #      on ttyS0 and powers off;
 #   3. boot the installed disk: "login:" on ttyS0 within 180 s, then over SSH:
 #      root file system type, firmware mode, hostname, `sudo -l -U tester`
-#      lists (ALL) ALL, `passwd -S root` shows L (locked);
+#      lists (ALL : ALL) ALL, `passwd -S root` shows L (locked);
 #   4. delete the disk (mandatory cleanup) unless --keep.
 #
 # A signed ISO (YOI_ISO_KEY) has its signature checked; an unsigned one only
@@ -123,7 +123,7 @@ run_one() { # fs fw
 	check "root file system" "${fs}" "$(guest findmnt -no FSTYPE /)" || out=1
 	check "firmware mode" "${fw}" "${efi}" || out=1
 	check "hostname" "yoicore-e2e" "$(guest hostname)" || out=1
-	check "sudo -l -U tester" "(ALL) ALL" \
+	check "sudo -l -U tester" "(ALL : ALL) ALL" \
 		"$(guest "echo ${password} | sudo -S -p '' -l -U tester")" || out=1
 	check "passwd -S root" "root L" \
 		"$(guest "echo ${password} | sudo -S -p '' passwd -S root")" || out=1

@@ -110,7 +110,7 @@
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
-| Pass | serial console shows `login:` within 180 s; `sudo -l -U tester` lists `(ALL) ALL`; `passwd -S root` shows `L` |
+| Pass | serial console shows `login:` within 180 s; `sudo -l -U tester` lists `(ALL : ALL) ALL`; `passwd -S root` shows `L` |
 
 ### E2E-3: Reference set via `yoi`
 

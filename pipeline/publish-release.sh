@@ -44,20 +44,24 @@ gh release view packages -R "${repo}" >/dev/null 2>&1 ||
 	gh release create packages -R "${repo}" --title "Binary packages (binhost)" --latest=false \
 		--notes "Binhost of yoiCore-linux: Portage fetches Packages and the binpkgs listed in it."
 have=$(mktemp)
-gh release view packages -R "${repo}" --json assets --jq '.assets[].name' | sort > "${have}"
-# Upload what is new (binpkg names carry their build id: an existing name is
-# the same file), the index last so it never points at a missing asset.
+rid=$(gh api "repos/${repo}/releases/tags/packages" --jq .id)
+gh api --paginate "repos/${repo}/releases/${rid}/assets?per_page=100" \
+	--jq '.[] | "\(.name) \(.digest // "")"' | sort > "${have}"
+# Upload what is new or differs: a rebuild from the same checkpoint can reuse
+# a binpkg name (same build id) with other bytes; the index goes last so it
+# never points at a missing or stale asset.
 new=()
 while read -r f; do
-	grep -qxF "${f}" "${have}" || new+=("${flat}/${f}")
+	grep -qxF "${f} sha256:$(sha256sum "${flat}/${f}" | cut -d' ' -f1)" "${have}" ||
+		new+=("${flat}/${f}")
 done < <(find "${flat}" -name '*.gpkg.tar' -printf '%f\n' | sort)
 msg "binhost: ${count} binpkgs, ${#new[@]} to upload"
 for ((i = 0; i < ${#new[@]}; i += 20)); do
-	gh release upload packages -R "${repo}" "${new[@]:i:20}"
+	gh release upload packages -R "${repo}" --clobber "${new[@]:i:20}"
 done
 gh release upload packages -R "${repo}" --clobber "${flat}/Packages"
 # Drop binpkgs the index no longer lists.
-while read -r f; do
+while read -r f _; do
 	[[ ${f} == *.gpkg.tar && ! -e ${flat}/${f} ]] || continue
 	gh release delete-asset packages "${f}" -R "${repo}" --yes
 done < "${have}"
@@ -67,7 +71,7 @@ rm -f "${have}"
 tag=iso-${date}
 notes="Live ISO of ${date}, boot-tested in BIOS and UEFI. Check it with: sha256sum --check SHA256SUMS"
 [[ -f ${out}/SHA256SUMS.asc ]] ||
-	notes+=$'\n\n'"Test build, not signed: it boots, but its installer refuses to install an unsigned system."
+	notes+=$'\n\n'"Test build, not signed: the installer checks only SHA256SUMS, and packages are trusted over HTTPS from GitHub."
 files=("${iso}" "${out}/SHA256SUMS")
 [[ -f ${out}/SHA256SUMS.asc ]] && files+=("${out}/SHA256SUMS.asc")
 if gh release view "${tag}" -R "${repo}" >/dev/null 2>&1; then

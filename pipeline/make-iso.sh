@@ -128,6 +128,9 @@ compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 "${keys[@]}"
+# @system as the builder has it: the stage3 may predate a profile change
+# (USE) or an update, and the binhost's packages were built against these.
+emerge_binary "${target}" --update --deep --changed-use @system
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"

@@ -152,6 +152,9 @@ phase_iso() {
 	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
 	# dmsquash-live) is in none of the sets above.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
+	# @system with this checkout's profile (USE changes since the stage3),
+	# as binpkgs that make-iso then installs over the stage3's packages.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --update --deep --newuse @system"
 	# Our own packages keep version 0.1.0 while their sources (make dist of
 	# this checkout) change: rebuild them, or --usepkg reuses a stale binpkg.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --usepkg=n \

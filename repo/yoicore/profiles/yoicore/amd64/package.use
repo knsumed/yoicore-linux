@@ -362,3 +362,7 @@ sci-biology/emboss minimal
 sci-libs/libcifpp sqlite
 # fig2dev (chemtool's exporter): without Ghostscript, which would need imagemagick[postscript], a USE change of a package already in the repository
 media-gfx/fig2dev -ghostscript
+# --- system ---
+# hostname(1): OpenRC's hostname service calls it; without it the system keeps
+# the kernel's default name (found by tests/vm/e2e-install.sh)
+sys-apps/coreutils hostname
