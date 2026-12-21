@@ -20,7 +20,7 @@ const USAGE: &str = "usage: yoi [options] <command> [names...]
 
 commands:
   update            download the package list, then update every package
-  install NAME...   install packages and what they need
+  install NAME...   install packages and what they need (@set: a whole set)
   remove NAME...    remove packages
   search WORD...    find packages by name or description
   info NAME         show a package
@@ -208,8 +208,20 @@ fn install(o: &Opts) -> Result<(), String> {
     let inst = installed(o)?;
     let mut r = Resolver::new(&idx, &inst);
     r.reinstall = o.reinstall;
-    let targets = o
-        .args
+    let mut words = yoi2::sets::expand(&o.root, &o.args)?;
+    // Installed from the system image but not on the binhost (the base
+    // system): nothing to do for it.
+    words.retain(|w| {
+        let Ok(a) = Atom::parse(w) else { return true };
+        let kept = !w.contains('/')
+            || idx.contains_cp(&a.cp())
+            || !inst.iter().any(|i| a.matches(&i.pkg.candidate()));
+        if !kept {
+            println!("{w} is installed (not in the package list)");
+        }
+        kept
+    });
+    let targets = words
         .iter()
         .map(|w| r.target_atom(w))
         .collect::<Result<Vec<Atom>, String>>()?;
@@ -422,7 +434,10 @@ fn search(o: &Opts) -> Result<(), String> {
     for p in idx.search(&o.args) {
         let cp = cp_of(&p.cpv);
         let mark = if inst.iter().any(|i| cp_of(&i.pkg.cpv) == cp) { " [installed]" } else { "" };
-        let _ = writeln!(out, "{cp} {}{mark}\n    {}", p.cpv().version, p.desc);
+        let _ = writeln!(out, "{cp} {}{mark}", p.cpv().version);
+        if !p.desc.is_empty() {
+            let _ = writeln!(out, "    {}", p.desc);
+        }
     }
     Ok(())
 }

@@ -170,20 +170,35 @@ pub fn install(
     fs::create_dir_all(&stage)?;
     let old_contents = old.map(Installed::contents).transpose()?.unwrap_or_default();
     let old_cpv = old.map(|o| o.pkg.cpv.as_str());
+    let cat_dir = root.join(vdb::VDB).join(text("CATEGORY"));
+    let dest = cat_dir.join(&pf);
     let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
-    if preinst {
-        notes.push(format!("{cpv}: pkg_preinst not run (only Portage's own merge runs it)"));
-    }
-    if let Some(o) = old {
-        scripts.run(root, &o.dir, "prerm", &mut notes);
-    }
-    let result =
-        merge_staged(root, pkg, &stage, &cpv, old_cpv, &old_contents, owners, &mut notes);
+    let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
+    let result = (|| {
+        gpkg::unpack_image(pkg, &stage)?;
+        if preinst {
+            // Portage runs an ebuild only from a repository or the vdb.
+            if !dest.exists() {
+                fs::create_dir_all(&dest)?;
+                early = true;
+                for (k, v) in &meta {
+                    fs::write(dest.join(k), v)?;
+                }
+            }
+            scripts.preinst(root, &dest, &stage.join("image"), &stage.join("portage-tmp"), &mut notes);
+        }
+        if let Some(o) = old {
+            scripts.run(root, &o.dir, "prerm", &mut notes);
+        }
+        merge_staged(root, &stage, &cpv, old_cpv, &old_contents, owners, &mut notes)
+    })();
     let _ = fs::remove_dir_all(&stage);
+    if result.is_err() && early {
+        let _ = fs::remove_dir_all(&dest);
+    }
     let contents = result?;
 
-    // The vdb entry, written last: Portage sees the package only now.
-    let cat_dir = root.join(vdb::VDB).join(text("CATEGORY"));
+    // The vdb entry, complete, written last: Portage sees the package only now.
     fs::create_dir_all(&cat_dir)?;
     let tmp = cat_dir.join(format!("-yoi-new-{pf}"));
     let _ = fs::remove_dir_all(&tmp);
@@ -198,7 +213,6 @@ pub fn install(
     let lines: String = contents.iter().map(|e| e.line() + "\n").collect();
     fs::write(tmp.join("CONTENTS"), lines)?;
     fs::write(tmp.join("COUNTER"), vdb::next_counter(root)?.to_string())?;
-    let dest = cat_dir.join(&pf);
     if let Some(o) = old
         && o.dir.exists() {
             scripts.run(root, &o.dir, "postrm", &mut notes);
@@ -220,7 +234,6 @@ pub fn install(
 #[allow(clippy::too_many_arguments)]
 fn merge_staged(
     root: &Path,
-    pkg: &Path,
     stage: &Path,
     cpv: &str,
     old_cpv: Option<&str>,
@@ -228,7 +241,6 @@ fn merge_staged(
     owners: &Owners,
     notes: &mut Notes,
 ) -> io::Result<Vec<Entry>> {
-    gpkg::unpack_image(pkg, stage)?;
     let image = stage.join("image");
     let mut tree = Vec::new();
     if image.exists() {
@@ -535,19 +547,26 @@ mod tests {
         let fake = env.dir.join("ebuild");
         fs::write(
             &fake,
-            format!("#!/bin/sh\nbase=${{1##*/}}\necho \"$2 $base $ROOT\" >> '{}'\n[ \"$2\" != postrm ]\n", log.display()),
+            format!(
+                "#!/bin/sh\nbase=${{1##*/}}\necho \"$2 $base $ROOT\" >> '{}'\n\
+                 [ \"$2\" != preinst ] || [ -d \"$PORTAGE_TMPDIR\"/portage/*/\"${{base%.ebuild}}\"/image/usr ] || exit 1\n\
+                 [ \"$2\" != postrm ]\n",
+                log.display()
+            ),
         )
         .unwrap();
         fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
         let scripts = Scripts::with(fake);
-        let pkg = |pf: &str, phases: &str, ebuild: bool| {
+        let pkg = |cat: &str, pf: &str, phases: &str, ebuild: bool| {
             let out = env.dir.join(format!("{pf}.gpkg.tar"));
             let eb = format!("{pf}.ebuild");
-            let mut meta = vec![("CATEGORY", "app-misc\n"), ("PF", pf), ("SLOT", "0\n"), ("DEFINED_PHASES", phases)];
+            let cat = format!("{cat}\n");
+            let mut meta = vec![("CATEGORY", cat.as_str()), ("PF", pf), ("SLOT", "0\n"), ("DEFINED_PHASES", phases)];
             if ebuild {
                 meta.push((eb.as_str(), "EAPI=8\n"));
             }
-            build::gpkg(&out, pf, &meta, &[("usr", D, 0), ("usr/f", Some(pf), 0o644)]);
+            let file = format!("usr/{cat}");
+            build::gpkg(&out, pf, &meta, &[("usr", D, 0), (file.trim(), Some(pf), 0o644)]);
             out
         };
         let run = |p: &Path, cpv: &str, old: Option<&Installed>| {
@@ -558,16 +577,17 @@ mod tests {
         };
         let root = format!("{}/", env.root.display());
 
-        let notes = run(&pkg("foo-1", "postinst prerm postrm\n", true), "app-misc/foo-1", None);
+        let notes = run(&pkg("app-misc", "foo-1", "postinst prerm postrm\n", true), "app-misc/foo-1", None);
         assert!(notes.is_empty(), "{notes:?}");
         let old = env.find("app-misc/foo-1");
-        let notes = run(&pkg("foo-2", "preinst postinst prerm\n", true), "app-misc/foo-2", Some(&old));
+        let notes = run(&pkg("app-misc", "foo-2", "preinst postinst prerm\n", true), "app-misc/foo-2", Some(&old));
         let mut owners = Owners::load(&env.installed()).unwrap();
         let notes2 = remove(&env.root, &env.find("app-misc/foo-2"), &mut owners, &scripts).unwrap();
         let calls = fs::read_to_string(&log).unwrap();
         let want: Vec<String> = [
             "postinst foo-1.ebuild", // fresh install
-            "prerm foo-1.ebuild",    // upgrade: old prerm, old postrm, new postinst
+            "preinst foo-2.ebuild",  // upgrade: new preinst, old prerm and postrm, new postinst
+            "prerm foo-1.ebuild",
             "postrm foo-1.ebuild",
             "postinst foo-2.ebuild",
             "prerm foo-2.ebuild",    // removal: foo-2 defines no postrm
@@ -576,12 +596,18 @@ mod tests {
         .map(|c| format!("{c} {root}"))
         .collect();
         assert_eq!(calls.lines().collect::<Vec<_>>(), want);
-        assert!(notes.iter().any(|n| n.contains("pkg_preinst not run")), "{notes:?}");
-        assert!(notes.iter().any(|n| n.contains("app-misc/foo-1: pkg_postrm failed")), "{notes:?}");
+        assert_eq!(notes, ["app-misc/foo-1: pkg_postrm failed (exit status: 1)"]);
         assert!(notes2.is_empty(), "{notes2:?}");
 
+        // A fresh install runs preinst too (acct-group creates its group there).
+        let _ = fs::remove_file(&log);
+        let notes = run(&pkg("acct-group", "seat-1", "preinst postinst\n", true), "acct-group/seat-1", None);
+        assert!(notes.is_empty(), "{notes:?}");
+        let calls = fs::read_to_string(&log).unwrap();
+        assert_eq!(calls.lines().collect::<Vec<_>>(), [format!("preinst seat-1.ebuild {root}"), format!("postinst seat-1.ebuild {root}")]);
+
         // A package without its ebuild cannot run scripts: noted, installed.
-        let notes = run(&pkg("bar-1", "postinst\n", false), "app-misc/bar-1", None);
+        let notes = run(&pkg("app-misc", "bar-1", "postinst\n", false), "app-misc/bar-1", None);
         assert!(notes.iter().any(|n| n.contains("bar-1.ebuild missing")), "{notes:?}");
         assert!(env.root.join("var/db/pkg/app-misc/bar-1").is_dir());
     }

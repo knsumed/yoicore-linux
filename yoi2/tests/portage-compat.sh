@@ -60,32 +60,38 @@ y remove hello > /dev/null
 [[ -z $(ls -A "${work}/root/var/db/pkg/app-misc" 2> /dev/null) ]]
 echo "portage-compat: unsigned PASS"
 
-# 2. Install scripts: Portage's `ebuild` runs pkg_postinst, pkg_prerm and
+# 2. Install scripts: Portage's `ebuild` runs pkg_preinst on the unpacked
+# image (a file it adds is merged and owned), then pkg_postinst, pkg_prerm and
 # pkg_postrm on the vdb entry yoi wrote (needs a Portage that runs on this
 # bash: 3.0.84 wants bash 5.3).
 cat > "${work}/hello-1.ebuild" << 'EBUILD'
 EAPI=8
 DESCRIPTION="yoi2 script test"
 SLOT="0"
+pkg_preinst() { echo pre > "${ED}/usr/bin/hello.pre" || die; }
 pkg_postinst() { echo "postinst ${ROOT}" > "${EROOT}/postinst.marker"; }
 pkg_prerm() { [[ -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/prerm.marker"; }
 pkg_postrm() { [[ ! -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/postrm.marker"; }
 EBUILD
-GPKG_EBUILD=${work}/hello-1.ebuild GPKG_PHASES="postinst postrm prerm" make_gpkg
+GPKG_EBUILD=${work}/hello-1.ebuild GPKG_PHASES="postinst postrm preinst prerm" make_gpkg
 index
 mkdir -p "${work}/bin"
 mkdir -p "${work}/tmp"
-printf '#!/bin/sh\nPORTAGE_TMPDIR=%s PYTHONPATH=%s/lib exec python3 %s/bin/ebuild "$@"\n' \
+# shellcheck disable=SC2016 # ${PORTAGE_TMPDIR...} is for the wrapper
+printf '#!/bin/sh\nPORTAGE_TMPDIR=${PORTAGE_TMPDIR:-%s} PYTHONPATH=%s/lib exec python3 %s/bin/ebuild "$@"\n' \
 	"${work}/tmp" "${PORTAGE_SRC}" "${PORTAGE_SRC}" \
 	> "${work}/bin/ebuild"
 chmod 755 "${work}/bin/ebuild"
 export YOI_EBUILD=${work}/bin/ebuild
 y refresh > /dev/null
 y install hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
-grep -qx "postinst ${work}/root" "${work}/root/postinst.marker" ||
-	{ cat "${work}/scripts.log" >&2; exit 1; }
+if ! grep -qx pre "${work}/root/usr/bin/hello.pre" ||
+	! grep -qx "postinst ${work}/root" "${work}/root/postinst.marker"; then
+	cat "${work}/scripts.log" >&2
+	exit 1
+fi
 y remove hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
-[[ -e ${work}/root/prerm.marker && -e ${work}/root/postrm.marker ]] ||
+[[ -e ${work}/root/prerm.marker && -e ${work}/root/postrm.marker && ! -e ${work}/root/usr/bin/hello.pre ]] ||
 	{ cat "${work}/scripts.log" >&2; exit 1; }
 [[ ! -e ${work}/root/var/db/pkg/app-misc/hello-1 ]]
 unset YOI_EBUILD

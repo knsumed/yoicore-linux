@@ -1,0 +1,56 @@
+//! Package sets (`@yoicore-desktop`): the yoiCore repository's `sets/`
+//! files, as Portage reads them. pacman calls them groups.
+
+use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
+
+pub const SETS: &str = "var/db/repos/yoicore/sets";
+
+/// Replaces every `@name` in `words` with the atoms of its set file (sets
+/// inside sets too); other words pass through unchanged.
+pub fn expand(root: &Path, words: &[String]) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    for w in words {
+        add(root, w, &mut seen, &mut out)?;
+    }
+    Ok(out)
+}
+
+fn add(root: &Path, word: &str, seen: &mut HashSet<String>, out: &mut Vec<String>) -> Result<(), String> {
+    let Some(name) = word.strip_prefix('@') else {
+        out.push(word.to_string());
+        return Ok(());
+    };
+    if !seen.insert(name.to_string()) {
+        return Ok(());
+    }
+    let file = root.join(SETS).join(name);
+    let text = fs::read_to_string(&file).map_err(|e| format!("@{name}: no such set ({}: {e})", file.display()))?;
+    for line in text.lines() {
+        let line = line.split('#').next().unwrap_or("").trim();
+        if !line.is_empty() {
+            add(root, line, seen, out)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_sets_expand_once() {
+        let root = std::env::temp_dir().join(format!("yoi-sets-{}", std::process::id()));
+        let dir = root.join(SETS);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("desk"), "# comment\n@base\nwww-client/firefox-bin\n\n@base\n").unwrap();
+        fs::write(dir.join("base"), "gui-wm/advina # the desktop\n").unwrap();
+        let words = ["@desk".to_string(), "app-misc/x".to_string()];
+        assert_eq!(expand(&root, &words).unwrap(), ["gui-wm/advina", "www-client/firefox-bin", "app-misc/x"]);
+        assert!(expand(&root, &["@nope".to_string()]).unwrap_err().contains("@nope: no such set"));
+        fs::remove_dir_all(&root).unwrap();
+    }
+}

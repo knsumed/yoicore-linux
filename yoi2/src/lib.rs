@@ -9,6 +9,7 @@ pub mod index;
 pub mod merge;
 pub mod resolve;
 pub mod scripts;
+pub mod sets;
 pub mod vdb;
 pub mod verify;
 pub mod version;

@@ -33,7 +33,7 @@ pub struct Resolver<'a> {
     planned: HashMap<(String, String), usize>,
     planned_by_cp: HashMap<String, Vec<usize>>,
     order: Vec<usize>,
-    blockers: Vec<(Atom, String)>,
+    blockers: Vec<(Atom, String, HashSet<String>)>,
     errors: Vec<String>,
     pub reinstall: bool,
 }
@@ -192,7 +192,7 @@ impl<'a> Resolver<'a> {
 
     fn resolve_atom(&mut self, a: &Atom, use_flags: &HashSet<String>, parent: &str) {
         if a.blocker != Blocker::None {
-            self.blockers.push((a.clone(), parent.to_string()));
+            self.blockers.push((a.clone(), parent.to_string(), use_flags.clone()));
             return;
         }
         if self.satisfied_atom(a, use_flags) {
@@ -259,8 +259,10 @@ impl<'a> Resolver<'a> {
             .filter_map(|&i| self.installed_same_slot(&self.index.pkgs[i]))
             .collect();
         // Blockers of the new packages against everything that will be there.
-        for (b, parent) in &self.blockers {
-            let hit = |p: &Pkg| p.cpv != *parent && b.matches(&p.candidate());
+        for (b, parent, use_flags) in &self.blockers {
+            let hit = |p: &Pkg| {
+                p.cpv != *parent && b.matches(&p.candidate()) && b.use_ok(use_flags, &p.candidate())
+            };
             for &i in &self.order {
                 if hit(&self.index.pkgs[i]) {
                     self.errors.push(format!("{parent} blocks {}", self.index.pkgs[i].cpv));
@@ -281,12 +283,14 @@ impl<'a> Resolver<'a> {
             if replaced.contains(&j) || !inst.pkg.rdepend.contains('!') {
                 continue;
             }
-            let Ok(deps) = Dep::parse(&inst.pkg.rdepend, inst.pkg.use_set()) else { continue };
+            let use_flags = inst.pkg.use_set();
+            let Ok(deps) = Dep::parse(&inst.pkg.rdepend, use_flags) else { continue };
             let mut atoms = Vec::new();
             Dep::atoms(&deps, &mut atoms);
             for b in atoms.into_iter().filter(|a| a.blocker != Blocker::None) {
                 for &i in &self.order {
-                    if b.matches(&self.index.pkgs[i].candidate()) {
+                    let c = self.index.pkgs[i].candidate();
+                    if b.matches(&c) && b.use_ok(use_flags, &c) {
                         self.errors.push(format!(
                             "the installed {} blocks {}",
                             inst.pkg.cpv, self.index.pkgs[i].cpv
@@ -419,6 +423,20 @@ mod tests {
             .install(&atoms(&["app-misc/blk"]))
             .unwrap_err();
         assert!(err[0].contains("blocks the installed dev-libs/b-1"), "{err:?}");
+    }
+
+    #[test]
+    fn blockers_honour_use_dependencies() {
+        // libglvnd's `!media-libs/mesa[-libglvnd(+)]`: only a mesa without the flag is blocked.
+        let idx = index(&[
+            ("app-misc/off-1", "0", "!dev-libs/b[-ssl] dev-libs/b"),
+            ("app-misc/on-1", "0", "!dev-libs/b[ssl(+)] dev-libs/b"),
+            ("dev-libs/b-1", "0", ""),
+        ]);
+        let plan = Resolver::new(&idx, &[]).install(&atoms(&["app-misc/off"])).unwrap();
+        assert_eq!(names(&idx, &plan), ["dev-libs/b-1", "app-misc/off-1"]);
+        let err = Resolver::new(&idx, &[]).install(&atoms(&["app-misc/on"])).unwrap_err();
+        assert!(err[0].contains("app-misc/on-1 blocks dev-libs/b-1"), "{err:?}");
     }
 
     #[test]

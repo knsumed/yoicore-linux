@@ -43,6 +43,28 @@ impl Scripts {
     /// Runs `phase` of the package installed in `vdb_dir` if it defines
     /// it. A failure is noted, not fatal: the files are already in place.
     pub fn run(&self, root: &Path, vdb_dir: &Path, phase: &str, notes: &mut Notes) {
+        self.run_in(root, vdb_dir, phase, None, notes);
+    }
+
+    /// pkg_preinst on the unpacked `image` before it is merged, as Portage
+    /// does: its build dir, under `tmp`, gets `image` as `${D}`.
+    pub fn preinst(&self, root: &Path, vdb_dir: &Path, image: &Path, tmp: &Path, notes: &mut Notes) {
+        let build = vdb_dir
+            .parent()
+            .and_then(Path::file_name)
+            .zip(vdb_dir.file_name())
+            .map(|(cat, pf)| tmp.join("portage").join(cat).join(pf));
+        let linked = build.as_ref().is_some_and(|b| {
+            fs::create_dir_all(b).is_ok() && std::os::unix::fs::symlink(image, b.join("image")).is_ok()
+        });
+        if !linked {
+            notes.push(format!("{}: pkg_preinst not run (no build dir in {})", vdb_dir.display(), tmp.display()));
+            return;
+        }
+        self.run_in(root, vdb_dir, "preinst", Some(tmp), notes);
+    }
+
+    fn run_in(&self, root: &Path, vdb_dir: &Path, phase: &str, tmp: Option<&Path>, notes: &mut Notes) {
         if !defines(vdb_dir, phase) {
             return;
         }
@@ -64,7 +86,12 @@ impl Scripts {
         if !root_s.ends_with('/') {
             root_s.push('/');
         }
-        let status = Command::new(ebuild).arg(&file).arg(phase).env("ROOT", &root_s).status();
+        let mut cmd = Command::new(ebuild);
+        cmd.arg(&file).arg(phase).env("ROOT", &root_s);
+        if let Some(t) = tmp {
+            cmd.env("PORTAGE_TMPDIR", t);
+        }
+        let status = cmd.status();
         match status {
             Ok(s) if s.success() => {}
             Ok(s) => notes.push(format!("{cpv}: pkg_{phase} failed ({s})")),
