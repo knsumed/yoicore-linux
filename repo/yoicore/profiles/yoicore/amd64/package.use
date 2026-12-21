@@ -366,6 +366,8 @@ media-gfx/fig2dev -ghostscript
 # hostname(1): OpenRC's hostname service calls it; without it the system keeps
 # the kernel's default name (found by tests/vm/e2e-install.sh)
 sys-apps/coreutils hostname
+# so net-tools must not install its own (they block each other)
+sys-apps/net-tools -hostname
 
 # --- container set ---
 # docker-credential-helpers: one store is required; the Secret Service one (libsecret)
