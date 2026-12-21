@@ -41,7 +41,10 @@ _USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 BOOTSTRAP_USE = TOP / "bootstrap" / "portage" / "package.use.bootstrap"
 STAGE0_USE = TOP / "bootstrap" / "portage" / "package.use.stage0"
-_CPV_RE = re.compile(r"^([\w+.-]+/[\w+-]+?)-(\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)(?:::\S+)?$")
+# PMS version: letters only as one trailing letter or a suffix, so a name part
+# like "-75dpi" (media-fonts/font-adobe-75dpi) is not read as a version.
+_VER = r"\d+(?:\.\d+)*[a-z]?(?:_(?:alpha|beta|pre|rc|p)\d*)*(?:-r\d+)?"
+_CPV_RE = re.compile(rf"^([\w+.-]+/[\w+-]+?)-({_VER})(?:::\S+)?$")
 
 
 def atom_to_cp(atom: str) -> str:
@@ -49,7 +52,7 @@ def atom_to_cp(atom: str) -> str:
     a = re.sub(r"^[<>=~!]+", "", atom)
     a = re.split(r"[:\[]", a, maxsplit=1)[0]
     a = a.rstrip("*")
-    m = re.match(r"^([\w+.-]+/[\w+-]+?)(?:-\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)?$", a)
+    m = re.match(rf"^([\w+.-]+/[\w+-]+?)(?:-{_VER})?$", a)
     if not m:
         raise ValueError(f"cannot parse atom {atom!r}")
     return m.group(1)

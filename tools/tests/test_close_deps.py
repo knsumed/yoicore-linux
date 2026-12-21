@@ -95,3 +95,10 @@ def test_cycle_broken_by_bootstrap_use():
     assert not cd.cycle_breakable(PAM_CYCLE, set(), set())
     assert not cd.cycle_breakable(GO_CYCLE, set(), {("sys-libs/pam", "-elogind")})
     assert ("sys-libs/pam", "-elogind") in cd.bootstrap_use()
+
+
+def test_atom_to_cp_keeps_name_parts_that_look_like_versions():
+    assert cd.atom_to_cp("media-fonts/font-adobe-75dpi") == "media-fonts/font-adobe-75dpi"
+    assert cd.atom_to_cp(">=media-fonts/font-adobe-75dpi-1.0.4:0") == "media-fonts/font-adobe-75dpi"
+    assert cd.atom_to_cp("=dev-libs/foo-1.2.3_rc1-r2") == "dev-libs/foo"
+    assert cd.atom_to_cp("x11-libs/gtk+-3.24.5b") == "x11-libs/gtk+"
