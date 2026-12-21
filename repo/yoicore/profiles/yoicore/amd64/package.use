@@ -374,3 +374,7 @@ sys-apps/net-tools -hostname
 app-containers/docker-credential-helpers keyring
 # apptainer: with its setuid starter; without it, it needs e2fsprogs[fuse], a USE change of a package already in the repository
 app-containers/apptainer suid
+
+# --- web-dev set ---
+# uwsgi: at least one language plugin is required; Python, already in @system
+www-servers/uwsgi python

@@ -137,6 +137,7 @@ sys-process
 virtual
 www-apps
 www-client
+www-misc
 www-servers
 x11-apps
 x11-base
