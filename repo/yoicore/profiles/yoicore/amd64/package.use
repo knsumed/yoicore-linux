@@ -400,3 +400,7 @@ dev-libs/efl lua_single_target_luajit
 # --- maps set ---
 # postgis (for osm2pgsql): one PostgreSQL target is required; 18, the only PostgreSQL of the repository
 dev-db/postgis postgres_targets_postgres18
+
+# --- sdr set ---
+# gnuradio: the network blocks are required by gqrx
+net-wireless/gnuradio network
