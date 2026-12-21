@@ -4361,3 +4361,39 @@ dev-python/sphinxcontrib-jquery-4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20e
 dev-python/mdit-py-plugins-0.7.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-python/accessible-pygments-0.0.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-python/sphinx-basic-ng-1.0.0_beta2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+app-misc/tty-clock-2.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-arcade/ascii-invaders-1.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-arcade/cavezofphear-0.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-arcade/netris-0.52-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-arcade/nibbles-0.0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-board/gnushogi-1.4.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-board/phalanx-22-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/bsd-games-3.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/bsod-0.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/fortune-mod-bofh-excuses-1.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/fortune-mod-kernelcookies-9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/gtklife-5.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/ponysay-3.0.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/rfksay-0.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/robotfindskitten-2.8284271.702	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/typespeed-0.6.5-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/usolitaire-0.2.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+games-misc/wumpus-1.4-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-misc/xcowsay-1.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+games-misc/xpenguins-3.2.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-puzzle/bastet-0.43.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-puzzle/freesweep-1.0.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-puzzle/greedy-0.2.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-puzzle/nudoku-5.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-puzzle/tint-0.03b-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-roguelike/angband-4.2.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-roguelike/moria-5.7.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+games-roguelike/nethack-5.0.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+x11-misc/xaos-4.3.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xdaliclock-2.48	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xdesktopwaves-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xfishtank-2.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xlockmore-5.71	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xmountains-2.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+x11-misc/xteddy-2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+acct-group/gamestat-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
