@@ -342,3 +342,9 @@ sys-apps/cpu-x -ncurses
 sci-astronomy/sextractor -modelfit
 # kstars draws its charts with Qt Graphs in 3D
 dev-qt/qtgraphs quick3d
+
+# --- retro set ---
+# dosbox-staging: without the Roland SC-55 emulation (its XMAME licence is not in @FREE)
+games-emulation/dosbox-staging -sc55
+# odamex: without the odalaunch server browser (it needs wxGTK[curl], a USE change of a package already in the repository)
+games-engines/odamex -odalaunch
