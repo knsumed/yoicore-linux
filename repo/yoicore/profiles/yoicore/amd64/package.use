@@ -396,3 +396,7 @@ games-strategy/megaglest -editor -model-viewer
 # --- fonts-code set ---
 # efl (for terminology): one Lua target is required; LuaJIT, already in the repository for neovim (C42)
 dev-libs/efl lua_single_target_luajit
+
+# --- maps set ---
+# postgis (for osm2pgsql): one PostgreSQL target is required; 18, the only PostgreSQL of the repository
+dev-db/postgis postgres_targets_postgres18
