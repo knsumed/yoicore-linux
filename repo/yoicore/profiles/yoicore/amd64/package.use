@@ -348,3 +348,7 @@ dev-qt/qtgraphs quick3d
 games-emulation/dosbox-staging -sc55
 # odamex: without the odalaunch server browser (it needs wxGTK[curl], a USE change of a package already in the repository)
 games-engines/odamex -odalaunch
+
+# --- music set ---
+# quodlibet: plays through GStreamer, already in the repository, instead of xine-lib
+media-sound/quodlibet gstreamer
