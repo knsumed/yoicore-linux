@@ -26,6 +26,6 @@ jobs:
           ls -l /dev/kvm
       - name: Boot test with KVM
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y qemu-system-x86 >/dev/null
+          { sudo apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 >/dev/null
           timeout 60 qemu-system-x86_64 -accel kvm -m 256 -display none -no-reboot \
             -kernel /boot/vmlinuz-$(uname -r) -append "console=ttyS0 panic=-1" -serial stdio 2>&1 | grep -m3 -E "KVM|Hypervisor|Kernel panic|Linux version" || true
