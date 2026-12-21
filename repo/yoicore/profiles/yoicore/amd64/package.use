@@ -352,3 +352,7 @@ games-engines/odamex -odalaunch
 # --- music set ---
 # quodlibet: plays through GStreamer, already in the repository, instead of xine-lib
 media-sound/quodlibet gstreamer
+
+# --- bio set ---
+# emboss: without the PROSITE and REBASE databases (swiss-prot and other non-free licences)
+sci-biology/emboss minimal
