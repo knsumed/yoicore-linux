@@ -4014,3 +4014,45 @@ media-gfx/pstoedit-3.75	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 dev-libs/libmcfp-1.4.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sci-libs/libcifpp-10.0.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-gfx/fig2dev-3.2.9a-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/algol68g-3.14.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/eisl-5.69	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/f2c-20240312	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/gforth-1.0.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/gnucobol-3.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/hare-0.26.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/icon-9.5.24b-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/janet-1.42.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/jsonnet-0.22.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/lfe-2.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/luau-0.747	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/maude-3.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/micropython-1.25.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/mlton-20180207	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/moarvm-2026.09	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/nelua-20240113	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/pcc-1.1.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/polyml-5.9.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/qore-1.19.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/rakudo-2026.09	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/regina-rexx-3.9.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/smlnj-110.99.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/typescript-6.0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lisp/clozurecl-1.13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-scheme/bigloo-4.5b-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-scheme/chez-10.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-scheme/gambit-4.9.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-scheme/stklos-26.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-tcltk/bwidget-1.10.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-tcltk/itcl-4.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-tcltk/tcllib-2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-tcltk/tkcon-2.7.11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-tcltk/tklib-0.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-tcltk/tdom-0.9.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/nqp-2026.09	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-libs/pcc-libs-1.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-libs/libtecla-1.6.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+sci-libs/buddy-2.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/harec-0.26.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+sys-devel/qbe-1.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-libs/libf2c-20240130	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/elixir-1.20.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
