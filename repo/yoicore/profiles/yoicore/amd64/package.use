@@ -336,3 +336,9 @@ media-libs/sdl-image jpeg png
 sys-apps/duc cairo gui
 # cpu-x: GTK interface only (its ncurses one needs ncurses[tinfo], an @system change)
 sys-apps/cpu-x -ncurses
+
+# --- astro set ---
+# sextractor: no model fitting, which needs ATLAS (a CPU-tuned BLAS build)
+sci-astronomy/sextractor -modelfit
+# kstars draws its charts with Qt Graphs in 3D
+dev-qt/qtgraphs quick3d
