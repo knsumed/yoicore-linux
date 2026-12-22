@@ -15,6 +15,7 @@ IUSE="X test"
 RESTRICT="!test? ( test )"
 
 RDEPEND="
+	dev-libs/json-glib
 	>=dev-libs/glib-2.80:2
 	>=gui-libs/gtk-4.12.2:4[X?]
 	>=gui-libs/libadwaita-1.8:1

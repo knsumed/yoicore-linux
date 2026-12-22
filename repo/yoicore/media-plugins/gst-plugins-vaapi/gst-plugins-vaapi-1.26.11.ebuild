@@ -64,6 +64,7 @@ RDEPEND="
 		x11-libs/libXrender[${MULTILIB_USEDEP}] )
 "
 DEPEND="${RDEPEND}"
+BDEPEND="wayland? ( dev-util/wayland-scanner )"
 
 multilib_src_configure() {
 	GST_PLUGINS_NOAUTO="wayland"

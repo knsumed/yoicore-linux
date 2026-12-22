@@ -30,7 +30,7 @@ RDEPEND="
 	dev-python/tornado[${PYTHON_USEDEP}]
 "
 BDEPEND="
-	dev-python/jupyter-builder[${PYTHON_USEDEP}]
+	dev-python/hatch-jupyter-builder[${PYTHON_USEDEP}]
 	test? (
 		dev-python/jsonschema[${PYTHON_USEDEP}]
 		dev-python/notebook[${PYTHON_USEDEP}]

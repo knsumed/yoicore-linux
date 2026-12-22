@@ -237,15 +237,15 @@ set_list() {
 	done
 }
 
-# One set.  A package that makes emerge refuse the whole set is set aside and built alone after it,
+# build_set NAME FILE OPTIONS: one set.  A package that makes emerge refuse the whole set is set aside and built alone after it,
 # without being installed: what it blocks may be there.
 build_set() {
-	local file=${top}/repo/yoicore/sets/$1 out rc=0 p found aside=()
+	local name=$1 file=$2 opts=$3 out rc=0 p found aside=()
 	out=$(mktemp)
 	for _ in $(seq 20); do
 		rc=0
-		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
-			--load-average=${YOI_JOBS} ${aside[*]/#/--exclude=} @$1" 2>&1 | tee "${out}" || rc=$?
+		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going ${opts} --jobs=3 \
+			--load-average=${YOI_JOBS} ${aside[*]/#/--exclude=} @${name}" 2>&1 | tee "${out}" || rc=$?
 		(( rc )) || break
 		found=$(python3 "${top}/tools/emerge_culprit.py" "${file}" < "${out}")
 		[[ -n ${found} && " ${aside[*]} " != *" ${found} "* ]] || break
@@ -279,9 +279,10 @@ run_sets() {
 	# Checked by pkg_pretend, before any dependency is installed (kokkos, pxz, ucx).
 	CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --noreplace llvm-runtimes/openmp" ||
 		log "no OpenMP runtime: building the sets anyway"
-	if [[ ${from} == */* ]]; then # packages to try, not a set index
-		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
-			--load-average=${YOI_JOBS} ${from}" || log "some packages failed"
+	if [[ ${from} == */* ]]; then # packages to try, not a set index; rebuilt when the stage3 has them
+		mkdir -p "${B}/etc/portage/sets"
+		tr ' ' '\n' <<< "${from}" > "${B}/etc/portage/sets/ci-list"
+		build_set ci-list "${B}/etc/portage/sets/ci-list" --oneshot || log "some packages failed"
 		echo "done" > "${SETS_NEXT}"
 		return
 	fi
@@ -290,7 +291,7 @@ run_sets() {
 		echo "${i}" > "${SETS_NEXT}"
 		log "set ${i}/${#sets[@]}: @${sets[i]}"
 		rc=0
-		build_set "${sets[i]}" || rc=$?
+		build_set "${sets[i]}" "${top}/repo/yoicore/sets/${sets[i]}" --noreplace || rc=$?
 		printf '%s %s\n' "${sets[i]}" "${rc}" >> "${YOI_LOGS}/sets-result.txt"
 		echo "$((i + 1))" > "${SETS_NEXT}"
 	done

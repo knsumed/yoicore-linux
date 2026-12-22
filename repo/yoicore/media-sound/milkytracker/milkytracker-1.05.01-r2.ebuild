@@ -29,6 +29,7 @@ DEPEND="${RDEPEND}"
 PATCHES=(
 	"${FILESDIR}"/${PN}-1.04.00-cxx-std.patch
 	"${FILESDIR}"/${P}-cmake4.patch # bug 957762
+	"${FILESDIR}"/${P}-fix-incomplete-type-RtMidiIn.patch # bug 985348
 )
 
 src_prepare() {

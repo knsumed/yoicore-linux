@@ -430,3 +430,5 @@ sci-libs/linux-gpib -modules
 # No Lua version it accepts is in the profile.
 sci-astronomy/celestia -lua
 net-firewall/xtables-addons xtables_addons_account xtables_addons_asn xtables_addons_condition xtables_addons_geoip xtables_addons_iface xtables_addons_ipp2p xtables_addons_pknock xtables_addons_psd xtables_addons_quota2 xtables_addons_tarpit
+# Its Python bindings need mpi4py.
+sci-chemistry/gromacs -python -gmxapi

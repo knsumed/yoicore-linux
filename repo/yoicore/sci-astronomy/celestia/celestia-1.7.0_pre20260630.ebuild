@@ -69,6 +69,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.7.0-cmake_lua_version-r1.patch
 )
 
+pkg_setup() {
+	use lua && lua-single_pkg_setup
+}
+
 src_prepare() {
 	mv "${WORKDIR}"/CelestiaContent-${COMMIT_ID_DATA} content || die
 	cmake_src_prepare

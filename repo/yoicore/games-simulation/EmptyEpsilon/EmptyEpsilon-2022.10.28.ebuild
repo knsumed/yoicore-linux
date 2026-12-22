@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake
+inherit cmake flag-o-matic
 
 # basis_universal version
 MY_BU_VER="1_15_update2"
@@ -75,6 +75,8 @@ src_prepare() {
 }
 
 src_configure() {
+	append-cppflags -DGLM_ENABLE_EXPERIMENTAL
+
 	local version=( $(ver_rs 1- ' ') )
 	local mycmakeargs=(
 		-DSERIOUS_PROTON_DIR="${WORKDIR}/SeriousProton-EE-${PV}/"

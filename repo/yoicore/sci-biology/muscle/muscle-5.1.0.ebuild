@@ -14,7 +14,11 @@ LICENSE="public-domain"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="!sci-libs/libmuscle"
+DEPEND="llvm-runtimes/openmp"
+RDEPEND="
+	${DEPEND}
+	!sci-libs/libmuscle
+"
 
 PATCHES=(
 	"${FILESDIR}"/0001-Makefile-fix-horribleness-so-that-it-respects-build-.patch

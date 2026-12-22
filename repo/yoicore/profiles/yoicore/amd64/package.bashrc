@@ -44,12 +44,24 @@ dev-lua/lanes  gcc.bashrc
 dev-libs/mimetic  gcc.bashrc
 app-emulation/uade  gcc.bashrc
 media-libs/libggi  gcc.bashrc
-sci-libs/atlas  gcc.bashrc
 sci-astronomy/wcstools  gcc.bashrc
 dev-games/clanlib  gcc.bashrc
 dev-libs/tvision  gcc.bashrc
 net-libs/xdp-tools  gcc.bashrc
 x11-misc/lineak-defaultplugin  gcc.bashrc
+sys-block/vdo  gcc.bashrc
+dev-debug/systemtap  gcc.bashrc
+sys-boot/lilo  gcc.bashrc
+dev-libs/dietlibc  gcc.bashrc
+sys-apps/fwupd-efi  gcc.bashrc
+media-sound/tagtool  gcc.bashrc
+app-misc/gnuit  gcc.bashrc
+app-forensics/zzuf  gcc.bashrc
+app-cdr/dvdisaster  gcc.bashrc
+sci-electronics/spice  gcc.bashrc
+sci-mathematics/picosat  gcc.bashrc
+media-sound/mcdp  gcc.bashrc
+media-sound/gigedit  gcc.bashrc
 # Old C code that needs softer diagnostics.
 app-editors/curses-hexedit  legacy-c.bashrc
 media-gfx/xpaint  legacy-c.bashrc
@@ -76,3 +88,9 @@ sci-biology/pals  legacy-cxx.bashrc
 media-video/cclive  legacy-cxx.bashrc
 app-crypt/md5deep  legacy-cxx.bashrc
 x11-libs/gtkmathview  legacy-cxx.bashrc
+media-sound/sexypsf  legacy-c.bashrc
+sci-libs/atlas  legacy-c.bashrc
+media-gfx/autopano-sift-C  legacy-cxx.bashrc
+app-admin/lnav  legacy-cxx.bashrc
+media-gfx/hugin  legacy-cxx.bashrc
+media-plugins/caps-plugins  legacy-cxx.bashrc

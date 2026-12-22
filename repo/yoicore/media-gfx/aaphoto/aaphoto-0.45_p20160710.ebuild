@@ -24,6 +24,12 @@ RDEPEND="${DEPEND}
 	llvm-runtimes/openmp
 "
 
+src_prepare() {
+	default
+	# Clang's OpenMP runtime.
+	grep -rlZ -e -lgomp . | xargs -0 sed -i 's/-lgomp/-lomp/g' || die
+}
+
 pkg_pretend() {
 	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp
 }

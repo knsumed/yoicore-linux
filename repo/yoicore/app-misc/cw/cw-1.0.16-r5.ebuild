@@ -53,7 +53,7 @@ src_install() {
 
 	doman man/cwu.1
 	doman man/cwe.1
-	newman man/cw.1 color-wrapper
+	newman man/cw.1 color-wrapper.1
 	dodoc CHANGES CONTRIB INSTALL README PLATFORM doc/README*
 
 	dobin bin/{cwu,colorcfg}

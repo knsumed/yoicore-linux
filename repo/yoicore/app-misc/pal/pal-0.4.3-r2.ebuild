@@ -46,7 +46,7 @@ src_prepare() {
 }
 
 src_compile() {
-	emake -C src CC="$(tc-getCC)" OPT="${CFLAGS}" LDOPT="${LDFLAGS}"
+	emake -C src CC="$(tc-getCC)" OPT="${CFLAGS} -DFunction=rl_command_func_t" LDOPT="${LDFLAGS}"
 }
 
 src_install() {

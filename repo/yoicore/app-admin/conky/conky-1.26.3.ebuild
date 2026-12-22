@@ -18,11 +18,9 @@ KEYWORDS="amd64"
 IUSE="apcupsd bundled-toluapp cmus colour-name-map curl doc extras hddtemp ical
 	iconv imlib intel-backlight iostats irc lua-cairo lua-cairo-xlib
 	lua-imlib lua-rsvg math moc mouse-events mpd mysql ncurses nvidia
-	+portmon pulseaudio rss systemd test thinkpad truetype wayland webserver
-	wifi X xinerama xinput xmms2"
+	nvidia-nvml +portmon pulseaudio rss systemd test thinkpad truetype
+	wayland webserver wifi X xinerama xmms2"
 RESTRICT="!test? ( test )"
-
-# Note: toluapp is bundled in conky since 1.11.2
 
 COMMON_DEPEND="
 	curl? ( net-misc/curl )
@@ -108,17 +106,17 @@ python_check_deps() {
 
 REQUIRED_USE="
 	${LUA_REQUIRED_USE}
-	imlib? ( X )
+	imlib? ( || ( X wayland ) )
 	lua-cairo? ( || ( X wayland ) bundled-toluapp )
 	lua-cairo-xlib? ( X  bundled-toluapp )
 	lua-imlib? ( X bundled-toluapp )
 	lua-rsvg? ( || ( X wayland ) bundled-toluapp )
 	mouse-events? ( X wayland )
 	nvidia? ( X )
+	?? ( nvidia nvidia-nvml )
 	rss? ( curl )
 	truetype? ( X )
 	xinerama? ( X )
-	xinput? ( X )
 "
 
 CONFIG_CHECK="~IPV6"
@@ -158,7 +156,6 @@ src_configure() {
 			-DOWN_WINDOW=yes
 			-DBUILD_XDAMAGE=yes
 			-DBUILD_XFIXES=yes
-			-DBUILD_ARGB=yes
 			-DBUILD_XDBE=yes
 			-DBUILD_XSHAPE=yes
 			-DBUILD_X11=yes
@@ -201,6 +198,7 @@ src_configure() {
 		-DBUILD_MYSQL=$(usex mysql)
 		-DBUILD_NCURSES=$(usex ncurses)
 		-DBUILD_NVIDIA=$(usex nvidia)
+		-DBUILD_NVIDIA_NVML=$(usex nvidia-nvml)
 		-DBUILD_OLD_CONFIG=yes
 		-DBUILD_PORT_MONITORS=$(usex portmon)
 		-DBUILD_PULSEAUDIO=$(usex pulseaudio)
@@ -210,12 +208,13 @@ src_configure() {
 		-DBUILD_WLAN=$(usex wifi)
 		-DBUILD_XFT=$(usex truetype)
 		-DBUILD_XINERAMA=$(usex xinerama)
-		-DBUILD_XINPUT=$(usex xinput)
 		-DBUILD_XMMS2=$(usex xmms2)
 		-DDOC_PATH=/usr/share/doc/${PF}
 		-DMAINTAINER_MODE=no
 		-DRELEASE=yes
 		-DUSE_CCACHE=OFF
+		-DGEDIT_LANGUAGE_SPECS_DIR=share/gtksourceview-4/language-specs
+		-DVIM_RUNTIME_DIR=share/vim/vimfiles
 	)
 
 	if use doc || use extras; then
@@ -227,22 +226,6 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
-
-	if use extras; then
-		insinto /usr/share/vim/vimfiles/ftdetect
-		doins "${S}"/extras/vim/ftdetect/conkyrc.vim
-
-		insinto /usr/share/vim/vimfiles/syntax
-		doins "${BUILD_DIR}"/extras/vim/syntax/conkyrc.vim
-
-		insinto /usr/share/nano/
-		doins "${BUILD_DIR}"/extras/nano/conky.nanorc
-
-		insinto /usr/share/gtksourceview-4/language-specs
-		doins "${S}"/extras/gedit/conky.lang
-
-		rm -r "${ED}"/{nano,vim} || die
-	fi
 
 	readme.gentoo_create_doc
 }
