@@ -70,6 +70,8 @@ src_configure() {
 	# https://www.spinics.net/lists/linux-xfs/msg30272.html
 	local myconf=(
 		--enable-static
+		# yoiCore: libdir is lib, but configure picks lib64 from clang's search path.
+		--disable-lib64
 		# Doesn't do anything beyond adding -flto (bug #930947).
 		--disable-lto
 		# The default value causes double 'lib'
@@ -101,8 +103,7 @@ src_install() {
 	rmdir "${ED}"/var/lib/xfsprogs "${ED}"/var/lib || die
 
 	if ! use static-libs; then
-		# yoiCore: the clang build may not produce it
-		rm -f "${ED}/usr/$(get_libdir)/libhandle.a" || die
+		rm "${ED}/usr/$(get_libdir)/libhandle.a" || die
 	fi
 
 	find "${ED}" -name '*.la' -delete || die
