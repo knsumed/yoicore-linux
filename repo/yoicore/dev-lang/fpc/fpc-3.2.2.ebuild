@@ -198,7 +198,8 @@ src_install() {
 	case ${ARCH} in
 		amd64|arm64)
 			mkdir -p "${ED}"/usr/$(get_libdir) || die
-			mv "${ED}"/usr/lib/*.so "${ED}/usr/$(get_libdir)/" || die
+			[[ $(get_libdir) == lib ]] ||
+				mv "${ED}"/usr/lib/*.so "${ED}/usr/$(get_libdir)/" || die
 			;;
 	esac
 }

@@ -106,6 +106,8 @@ LC_MESSAGES="C.UTF-8"
 # autoconf 2.73 builds C with -std=gnu23 when the compiler has it; C23 has no
 # K&R function definitions, which older code uses (a2ps, gnugo).  C11 stays.
 ac_cv_prog_cc_c23="no"
+# Clang folds away the calloc(0) test; glibc returns a pointer (barcode).
+ac_cv_func_calloc_0_nonnull="yes"
 
 # Downloads (distfiles and binpkgs) with curl: wget is not packaged in
 # ::yoicore, and Portage's built-in default uses wget.

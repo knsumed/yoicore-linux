@@ -52,6 +52,12 @@ pkg_pretend() {
 	fi
 }
 
+src_prepare() {
+	# This workaround for old kernel headers hides IFF_UP with current ones.
+	sed -i 's/^#ifdef NM_NET_IF_FIX$/#if 0/' src/nm_network.c || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	# -DNM_WITH_QEMU: Do not embbed qemu.
 	local mycmakeargs=(
