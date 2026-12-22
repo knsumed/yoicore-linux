@@ -28,7 +28,7 @@ on:
         default: ''
       budget:
         description: build minutes per step
-        default: '270'
+        default: '225'  # leaves two hours to publish: lock, hourly API quota
       max_steps:
         description: stop the chain after this many steps
         default: '60'
@@ -82,7 +82,10 @@ jobs:
       - name: Dispatch the next step
         if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
         run: |
-          jq -n --arg c "$CHAIN" --arg s "$(( ${{ inputs.step }} + 1 ))" --arg f "${{ steps.build.outputs.next }}" \
+          next=$(jq -n --arg c "$CHAIN" --arg s "$(( ${{ inputs.step }} + 1 ))" --arg f "${{ steps.build.outputs.next }}" \
             --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" --arg s3 "${{ inputs.stage3_chain }}" --arg t "${{ inputs.to }}" \
-            '{ref: "main", inputs: {stage3_chain: $s3, from: $f, to: $t, step: $s, chain: $c, budget: $b, max_steps: $m}}' |
-            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/binpkgs.yml/dispatches" --input -
+            '{ref: "main", inputs: {stage3_chain: $s3, from: $f, to: $t, step: $s, chain: $c, budget: $b, max_steps: $m}}')
+          # The API quota can be used up: try again until the job times out.
+          until gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/binpkgs.yml/dispatches" --input - <<<"$next"; do
+            sleep 60
+          done

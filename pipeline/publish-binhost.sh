@@ -27,6 +27,27 @@ repo=${RELEASES_REPO:-knsumed/yoicore-linux}
 command -v gh >/dev/null || die "missing gh"
 [[ -f ${pkgdir}/Packages ]] || die "no Packages in ${pkgdir}"
 
+# Wait for the hourly API quota (all jobs share it): running out in the middle
+# of an upload loses the build.  Reading the quota is free.
+quota() {
+	local left reset
+	while read -r left reset < <(gh api rate_limit --jq '.resources.core | "\(.remaining) \(.reset)"' 2>/dev/null) &&
+		[[ ${left} =~ ^[0-9]+$ && ${reset} =~ ^[0-9]+$ ]] && ((left < 200)); do
+		msg "API quota used up: waiting until $(date -u -d "@${reset}" +%R) UTC"
+		sleep $((reset > EPOCHSECONDS ? reset - EPOCHSECONDS + 5 : 30))
+	done
+}
+retry() {
+	local n
+	for n in 1 2 3 4 5; do
+		quota
+		"$@" && return
+		msg "attempt ${n} failed: $1 $2 $3"
+		sleep $((n * 30))
+	done
+	return 1
+}
+
 mapfile -t shards < <(sed -n 's|^sync-uri = .*/releases/download/||p' \
 	"${top}/config/client/etc/portage/binrepos.conf/yoicore.conf")
 ((${#shards[@]})) || die "no shard in binrepos.conf"
@@ -37,16 +58,22 @@ trap 'rm -rf "${work}"' EXIT
 # --- lock: creating a ref is atomic; it points at a tag object naming its run ---
 lock_ref=repos/${repo}/git/ref/tags/binhost-lock
 lock_refs=repos/${repo}/git/refs
+quota
 lock_sha=$(gh api "repos/${repo}/git/tags" -f tag=binhost-lock \
 	-f message="${GITHUB_RUN_ID:-local}" -f type=commit \
 	-f object="$(gh api "repos/${repo}/commits/HEAD" --jq .sha)" --jq .sha)
-holder() { gh api "${lock_ref}" --jq .object.sha 2>/dev/null || true; }
+holder() { # empty when there is no lock (gh prints the error body on stdout)
+	local h
+	if h=$(gh api "${lock_ref}" --jq .object.sha 2>/dev/null); then echo "${h}"; fi
+}
 unlock() {
 	rm -rf "${work}"
-	[[ $(holder) != "${lock_sha}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock"
+	[[ $(holder) != "${lock_sha}" ]] || retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
 }
 locked=0
-for ((i = 0; i < 90; i++)); do
+# A publisher ahead may wait an hour for the quota.
+for ((i = 0; i < 100; i++)); do
+	quota
 	if gh api "${lock_refs}" -f ref=refs/tags/binhost-lock -f sha="${lock_sha}" >/dev/null 2>&1; then
 		trap unlock EXIT
 		sleep 5 # another waiter may have removed this lock instead of a dead run's
@@ -61,7 +88,7 @@ for ((i = 0; i < 90; i++)); do
 		continue
 	fi
 	msg "waiting for the publisher of run ${run:-?}"
-	sleep 30
+	sleep 60
 done
 ((locked)) || die "the binhost lock is still held (tag binhost-lock)"
 
@@ -83,6 +110,7 @@ for s in "${shards[@]}"; do
 	gh release view "${s}" -R "${repo}" >/dev/null 2>&1 ||
 		gh release create "${s}" -R "${repo}" --title "Binary packages (binhost, ${s})" --latest=false \
 			--notes "Part of the yoiCore-linux binhost: Portage and yoi fetch Packages and the binpkgs listed in it (config/client/etc/portage/binrepos.conf)."
+	quota
 	rid[${s}]=$(gh api "repos/${repo}/releases/tags/${s}" --jq .id)
 	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
 	gh api --paginate "repos/${repo}/releases/${rid[${s}]}/assets?per_page=100" \
@@ -94,17 +122,19 @@ for s in "${shards[@]}"; do
 	done < <(find "${work}/out/${s}" -name '*.gpkg.tar' -printf '%f\n' | sort)
 	msg "${s}: ${#new[@]} binpkgs to upload"
 	for ((i = 0; i < ${#new[@]}; i += 20)); do
-		gh release upload "${s}" -R "${repo}" --clobber "${new[@]:i:20}"
+		retry gh release upload "${s}" -R "${repo}" --clobber "${new[@]:i:20}"
 	done
 done
 for s in "${shards[@]}"; do
-	gh release upload "${s}" -R "${repo}" --clobber "${work}/out/${s}/Packages"
+	retry gh release upload "${s}" -R "${repo}" --clobber "${work}/out/${s}/Packages"
 done
+# Delete what the new index does not list: replaced binpkgs, and those of a
+# publisher that died before its index.
 for s in "${shards[@]}"; do
+	{ echo Packages; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	while read -r f; do
-		if [[ -n ${f} ]] && grep -q "^${f} " "${work}/${s}.have"; then
-			gh release delete-asset "${s}" "${f}" -R "${repo}" --yes
-		fi
-	done < "${work}/out/${s}.delete"
+		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes ||
+			msg "left behind: ${s}/${f}" # harmless: the index does not list it
+	done < <(cut -d' ' -f1 "${work}/${s}.have" | sort | comm -23 - "${work}/${s}.keep")
 done
 msg "binhost: https://github.com/${repo}/releases/tag/${shards[0]} (+$((${#shards[@]} - 1)) shards)"
