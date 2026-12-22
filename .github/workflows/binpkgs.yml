@@ -65,6 +65,7 @@ jobs:
           pipeline/publish-binhost.sh /mnt/yoi/var/cache/binpkgs
       - name: Logs
         if: always()
+        continue-on-error: true # the binpkgs are published: go on without the logs
         uses: actions/upload-artifact@v4
         with:
           name: binpkgs-logs-${{ env.CHAIN }}-step${{ inputs.step }}
