@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -8,7 +8,7 @@ inherit autotools linux-mod-r1 flag-o-matic pam systemd tmpfiles toolchain-funcs
 
 MY_PV=${PV/_/}
 MY_P="${PN}-${MY_PV}"
-KERNEL_LIMIT=6.13
+KERNEL_LIMIT=7.3
 
 DESCRIPTION="The OpenAFS distributed file system"
 HOMEPAGE="https://www.openafs.org/"
@@ -62,21 +62,14 @@ RDEPEND="
 		selinux? ( sec-policy/selinux-afs )"
 
 PATCHES=(
-		"${FILESDIR}"/0001-autoconf-use-AC_CHECK_TOOL-for-as-and-ld.patch
 		"${FILESDIR}"/0002-pam-paths.patch
 		"${FILESDIR}"/0003-fbsd.patch
-		"${FILESDIR}"/0004-sparc.patch
 		"${FILESDIR}"/0005-uname.patch
-		"${FILESDIR}"/0006-resolv.patch
-		"${FILESDIR}"/0007-afsauthent-symbols.patch
 		"${FILESDIR}"/0008-flags.patch
-		"${FILESDIR}"/0009-docbook2pdf.patch
-		"${FILESDIR}"/0010-libperl.patch
+		"${FILESDIR}"/0017-docbook2pdf.patch
 		"${FILESDIR}"/0011-xbsa.patch
 		"${FILESDIR}"/0012-xml-dtd.patch
-		"${FILESDIR}"/0013-kernel-cc-ld.patch
-		"${FILESDIR}"/0014-upstream-struct-init.patch
-		"${FILESDIR}"/0015-upstream-struct-desiginated-init.patch
+		"${FILESDIR}"/0016-kernel-cc-ld.patch
 )
 # see https://bugs.gentoo.org/943641
 # Upstream performs uses customized autoconf routines to check for
@@ -238,11 +231,11 @@ src_install() {
 		fi
 
 		# move lwp stuff around #200674 #330061
-		mv "${ED}"/usr/include/{lwp,lock,timer}.h "${ED}"/usr/include/afs/ || die
+		mv "${ED}"/usr/include/{lock,lwp,timer}.h "${ED}"/usr/include/afs/ || die
 		mv "${ED}"/usr/$(get_libdir)/liblwp* "${ED}"/usr/$(get_libdir)/afs/ || die
 		# update paths to the relocated lwp headers
 		sed -ri \
-				-e '/^#include <(lwp|lock|timer).h>/s:<([^>]*)>:<afs/\1>:' \
+				-e '/^#include <(lock,lwp|timer).h>/s:<([^>]*)>:<afs/\1>:' \
 				"${ED}"/usr/include/*.h \
 				"${ED}"/usr/include/*/*.h \
 				|| die
@@ -269,11 +262,13 @@ src_install() {
 		newinitd "${OPENRCDIR}"/openafs-server.initd openafs-server
 		newconfd "${OPENRCDIR}"/openafs-server.confd openafs-server
 		dotmpfiles "${SYSTEMDDIR}"/tmpfiles.d/openafs-client.conf
-		systemd_dounit "${SYSTEMDDIR}"/openafs-client.service
+		systemd_newunit "${SYSTEMDDIR}"/01-openafs-client.service openafs-client.service
 		systemd_dounit "${SYSTEMDDIR}"/openafs-server.service
-		systemd_install_serviced "${SYSTEMDDIR}"/openafs-client.service.conf
+
 		systemd_install_serviced "${SYSTEMDDIR}"/openafs-server.service.conf
 
+		exeinto /usr/libexec/openafs
+		doexe "${SYSTEMDDIR}"/openafs-client-systemd-helper.sh
 		# used directories: client
 		keepdir /etc/openafs
 
@@ -315,8 +310,12 @@ pkg_postinst() {
 		elog "The documentation can be found at:"
 		elog "  https://wiki.gentoo.org/wiki/OpenAFS"
 		elog
+		elog "openafs-1.8.15 introduced a helper script for the systemd"
+		elog "openafs-client service."
+		elog
 		elog "Systemd users should run emerge --config ${CATEGORY}/${PN} before"
 		elog "first use and whenever ${EROOT}/etc/openafs/cacheinfo is edited."
+
 }
 
 pkg_config() {
@@ -329,20 +328,22 @@ pkg_config() {
 		[[ -z ${CACHESIZE} ]] && die "Failed to parse ${EROOT}/etc/openafs/cacheinfo."
 
 		if [[ ${CACHESIZE} -lt 131070 ]]; then
-				AFSD_CACHE_ARGS="-stat 300 -dcache 100 -daemons 2 -volumes 50"
+			AFSD_CACHE_ARGS="-stat 300 -dcache 100 -daemons 2 -volumes 50"
 		elif [[ ${CACHESIZE} -lt 524288 ]]; then
-				AFSD_CACHE_ARGS="-stat 2000 -dcache 800 -daemons 3 -volumes 70"
+			AFSD_CACHE_ARGS="-stat 2000 -dcache 800 -daemons 3 -volumes 70"
 		elif [[ ${CACHESIZE} -lt 1048576 ]]; then
-				AFSD_CACHE_ARGS="-stat 2800 -dcache 2400 -daemons 5 -volumes 128"
+			AFSD_CACHE_ARGS="-stat 2800 -dcache 2400 -daemons 5 -volumes 128"
 		elif [[ ${CACHESIZE} -lt 2209715 ]]; then
-				AFSD_CACHE_ARGS="-stat 3600 -dcache 3600 -daemons 5 -volumes 196 -files 50000"
+			AFSD_CACHE_ARGS="-stat 3600 -dcache 3600 -daemons 5 -volumes 196 -files 50000"
 		else
-				AFSD_CACHE_ARGS="-stat 4000 -dcache 4000 -daemons 6 -volumes 256 -files 50000"
+			AFSD_CACHE_ARGS="-stat 4000 -dcache 4000 -daemons 6 -volumes 256 -files 50000"
 		fi
 
 		# Replace existing env var if exists, else append line
 		grep -q "^Environment=\"AFSD_CACHE_ARGS=" "${SERVICED_FILE}" && \
-				sed -i "s/^Environment=\"AFSD_CACHE_ARGS=.*/Environment=\"AFSD_CACHE_ARGS=${AFSD_CACHE_ARGS}\"/" "${SERVICED_FILE}" || \
-				sed -i "$ a\Environment=\"AFSD_CACHE_ARGS=${AFSD_CACHE_ARGS}\"" "${SERVICED_FILE}" || \
+				sed -i "s/^Environment=\"AFSD_CACHE_ARGS=.*/Environment=\"AFSD_CACHE_ARGS=${AFSD_CACHE_ARGS}\"/" \
+					"${SERVICED_FILE}" || \
+				sed -i "$ a\Environment=\"AFSD_CACHE_ARGS=${AFSD_CACHE_ARGS}\"" \
+					"${SERVICED_FILE}" || \
 				die "Updating ${SERVICED_FILE} failed."
 }

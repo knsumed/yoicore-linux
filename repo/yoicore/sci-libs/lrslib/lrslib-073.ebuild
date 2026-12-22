@@ -16,6 +16,7 @@ KEYWORDS="amd64"
 IUSE="gmp mpi"
 
 RDEPEND="
+	llvm-runtimes/openmp
 	gmp? (
 		dev-libs/gmp:0=
 		mpi? ( virtual/mpi )

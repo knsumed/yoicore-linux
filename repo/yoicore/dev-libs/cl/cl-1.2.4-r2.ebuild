@@ -16,9 +16,7 @@ RDEPEND="
 	dev-util/rebar:0
 	virtual/opencl
 "
-DEPEND="${RDEPEND}
-	dev-util/opencl-headers
-"
+DEPEND="${RDEPEND}"
 
 S="${WORKDIR}"/${PN}-${P}
 

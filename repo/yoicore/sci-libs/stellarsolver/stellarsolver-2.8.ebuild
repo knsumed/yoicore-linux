@@ -22,6 +22,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	cmake_src_prepare
+	# open() with O_CREAT needs a mode.
+	sed -i 's/open(fname, O_RDWR | O_CREAT)/open(fname, O_RDWR | O_CREAT, 0600)/' \
+		stellarsolver/astrometry/qfits-an/qfits_memory.c || die
+}
+
 src_configure() {
 	# bug #862930
 	filter-lto

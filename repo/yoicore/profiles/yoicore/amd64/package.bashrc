@@ -43,6 +43,13 @@ net-libs/wvstreams  gcc.bashrc
 dev-lua/lanes  gcc.bashrc
 dev-libs/mimetic  gcc.bashrc
 app-emulation/uade  gcc.bashrc
+media-libs/libggi  gcc.bashrc
+sci-libs/atlas  gcc.bashrc
+sci-astronomy/wcstools  gcc.bashrc
+dev-games/clanlib  gcc.bashrc
+dev-libs/tvision  gcc.bashrc
+net-libs/xdp-tools  gcc.bashrc
+x11-misc/lineak-defaultplugin  gcc.bashrc
 # Old C code that needs softer diagnostics.
 app-editors/curses-hexedit  legacy-c.bashrc
 media-gfx/xpaint  legacy-c.bashrc
@@ -61,3 +68,11 @@ mail-filter/bmf  legacy-c.bashrc
 net-misc/netpipes  legacy-c.bashrc
 app-misc/rox-filer  legacy-c.bashrc
 x11-libs/dnd  legacy-c.bashrc
+net-irc/unrealircd  legacy-c.bashrc
+app-crypt/chntpw  legacy-c.bashrc
+media-sound/mangler  legacy-cxx.bashrc
+media-libs/intel-hybrid-codec-driver  legacy-cxx.bashrc
+sci-biology/pals  legacy-cxx.bashrc
+media-video/cclive  legacy-cxx.bashrc
+app-crypt/md5deep  legacy-cxx.bashrc
+x11-libs/gtkmathview  legacy-cxx.bashrc

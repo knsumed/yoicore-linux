@@ -16,6 +16,13 @@ DEPEND="dev-libs/jansson:=
 	dev-libs/avro-c"
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	default
+	# stdlib.h has its own once_flag and call_once since glibc 2.43.
+	grep -rlE 'once_flag|call_once' src --include='*.[ch]' |
+		xargs sed -i -E 's/\b(once_flag|call_once)\b/tct_\1/g' || die
+}
+
 src_install() {
 	default
 	# NIH reinvention of autoconf does not support autotools options

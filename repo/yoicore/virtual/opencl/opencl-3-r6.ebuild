@@ -10,6 +10,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	dev-util/opencl-headers
 	>=dev-libs/opencl-icd-loader-2023.02.06[${MULTILIB_USEDEP}]
 "
 

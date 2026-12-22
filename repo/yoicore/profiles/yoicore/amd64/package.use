@@ -419,3 +419,14 @@ dev-libs/protobuf libupb
 # Gentoo forces it: build systems look for libtinfo (libgnt, brltty).  libncursesw
 # links to it, so what was built before keeps working.
 sys-libs/ncurses tinfo
+# OpenMP is checked before its runtime can be installed.
+dev-cpp/kokkos -openmp
+# nls needs one language chosen in LINGUAS at build time.
+app-admin/webalizer -nls
+# Downloads the Vulkan headers during the build; OpenGL remains.
+games-strategy/warzone2100 -vulkan
+# Its drivers are in the kernel since 6.13.
+sci-libs/linux-gpib -modules
+# No Lua version it accepts is in the profile.
+sci-astronomy/celestia -lua
+net-firewall/xtables-addons xtables_addons_account xtables_addons_asn xtables_addons_condition xtables_addons_geoip xtables_addons_iface xtables_addons_ipp2p xtables_addons_pknock xtables_addons_psd xtables_addons_quota2 xtables_addons_tarpit

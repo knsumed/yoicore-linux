@@ -25,6 +25,12 @@ PATCHES=(
 	"${FILESDIR}"/${P}-r5-makefile-fixes.patch
 )
 
+src_prepare() {
+	default
+	# A macro in current GLib, which declares it anyway.
+	sed -i '/^extern gchar\* g_string_free/d' src20/gkrellsun.c || die
+}
+
 src_configure() {
 	PLUGIN_SO=( src20/gkrellsun$(get_modname) )
 	default

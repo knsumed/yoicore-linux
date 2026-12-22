@@ -78,6 +78,7 @@ src_configure() {
 	local version=( $(ver_rs 1- ' ') )
 	local mycmakeargs=(
 		-DSERIOUS_PROTON_DIR="${WORKDIR}/SeriousProton-EE-${PV}/"
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5
 		-DCPACK_PACKAGE_VERSION="${PV}"
 		-DCPACK_PACKAGE_VERSION_MAJOR="${version[0]}"
 		-DCPACK_PACKAGE_VERSION_MINOR="${version[1]}"

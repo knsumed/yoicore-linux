@@ -42,7 +42,7 @@ PATCHES=(
 
 src_compile() {
 	strip-flags
-	append-cxxflags -std=c++17
+	append-cxxflags -std=c++17 -include string
 	escons \
 		AR="$(tc-getAR)" \
 		CXX="$(tc-getCXX)" \

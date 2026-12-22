@@ -35,6 +35,8 @@ DOCS=(
 )
 
 src_configure() {
-	tc-export CC CXX RANLIB AR
+	tc-export CC RANLIB AR
+	# Its C++ test has no return type for main; Clang cannot be told to accept that.
+	export CXX="${CHOST}-g++ -fpermissive"
 	econf --with-x
 }

@@ -1,7 +1,7 @@
 # Copyright 2021-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit toolchain-funcs
 
@@ -21,8 +21,10 @@ RDEPEND="
 	app-arch/lz4
 "
 
+PATCHES=( "${FILESDIR}"/bitshuffle-0.5.2-better-translation-for-move_mask.patch )
+
 src_prepare() {
-	cp "${FILESDIR}/${P}-Makefile" "Makefile" || die "Failed to copy Makefile"
+	cp "${FILESDIR}"/bitshuffle-0.3.5-Makefile "Makefile" || die "Failed to copy Makefile"
 	default
 }
 

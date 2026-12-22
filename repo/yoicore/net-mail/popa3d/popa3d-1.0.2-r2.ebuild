@@ -86,6 +86,8 @@ src_prepare() {
 }
 
 src_configure() {
+	append-cflags -include crypt.h
+
 	sed -i \
 		-e "s:^\(#define MAX_SESSIONS\) .*$:\1 ${MAX_SESSIONS}:" \
 		-e "s:^\(#define MAX_SESSIONS_PER_SOURCE\).*$:\1 ${MAX_SESSIONS_PER_SOURCE}:" \
