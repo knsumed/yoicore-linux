@@ -65,6 +65,9 @@ src_prepare() {
 	# Keep tests in ${T}
 	sed -i -e "s#\"/tmp#\"${T}#g" test/test*.cpp || die
 
+	# Qt 6.12 no longer includes it indirectly.
+	sed -i '1i #include <QFileInfo>' src/gui/tray/asyncimageresponse.cpp || die
+
 	cmake_src_prepare
 }
 

@@ -15,7 +15,7 @@ on:
         description: bootstrap chain whose stage3 to use (cache key stage3-<id>)
         default: '50409245817'
       from:
-        description: index of the first set to build (tests/ci/images-step.sh set_list)
+        description: index of the first set to build (tests/ci/images-step.sh set_list), or a list of packages
         default: '0'
       to:
         description: stop before the set of this index

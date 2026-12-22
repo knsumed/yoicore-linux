@@ -51,6 +51,8 @@ DEPEND="${COMMONDEPEND}
 
 #PATCHES=( "${FILESDIR}/${P}-terraserver.patch" "${FILESDIR}/${P}-c23.patch" )
 
+BDEPEND="dev-util/xxd"
+
 src_prepare() {
 	default
 	eautoreconf

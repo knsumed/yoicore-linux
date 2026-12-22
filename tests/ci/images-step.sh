@@ -247,9 +247,17 @@ run_sets() {
 		sed -i 's/^verify-signature = true/verify-signature = false/' "${B}/etc/portage/binrepos.conf/yoicore.conf"
 	# shellcheck disable=SC2016 # ${FEATURES} is for Portage
 	echo 'FEATURES="${FEATURES} getbinpkg"' > "${B}/etc/portage/make.conf/91-sets.conf"
+	# The kernel of the builder says nothing about the user's.
+	echo 'CHECKCONFIG_DONOTHING="1"' >> "${B}/etc/portage/make.conf/91-sets.conf"
 	# @system as installed systems have it (make-iso), from the binhost.
 	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system" ||
 		log "@system update failed: building the sets anyway"
+	if [[ ${from} == */* ]]; then # packages to try, not a set index
+		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
+			--load-average=${YOI_JOBS} ${from}" || log "some packages failed"
+		echo "done" > "${SETS_NEXT}"
+		return
+	fi
 	mapfile -t sets < <(set_list)
 	for ((i = from; i < ${#sets[@]} && i < to; i++)); do
 		echo "${i}" > "${SETS_NEXT}"
@@ -287,7 +295,7 @@ build_sets() {
 	unmount_builder
 	tail -n 30 "${YOI_LOGS}/sets.log" >&2
 	next=$(cat "${SETS_NEXT}")
-	if [[ ${next} == "done" ]]; then
+	if [[ ${next} == "done" || ${from} == */* ]]; then
 		echo "state=done"
 		return
 	fi

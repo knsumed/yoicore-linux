@@ -23,6 +23,9 @@ DOCS=(
 	changelog.txt
 )
 
+RDEPEND="virtual/opengl"
+DEPEND="${RDEPEND}"
+
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_EXAMPLE="no"

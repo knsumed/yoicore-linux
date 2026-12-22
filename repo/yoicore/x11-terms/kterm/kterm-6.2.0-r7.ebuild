@@ -55,12 +55,12 @@ src_configure() {
 src_compile() {
 	local myemakeargs=(
 		CC="$(tc-getCC)"
-		CDEBUGFLAGS="${CFLAGS}"
+		CDEBUGFLAGS="${CFLAGS} -std=gnu89"
 		LOCAL_LDFLAGS="${LDFLAGS}"
 		TERMCAPLIB="$("$(tc-getPKG_CONFIG)" --libs ncurses)"
 		XAPPLOADDIR="${EPREFIX}/usr/share/X11/app-defaults"
 	)
-	emake "${myemakeargs[@]}"
+	emake -j1 "${myemakeargs[@]}" # kfontlist.c is not declared as a dependency
 }
 
 src_install() {

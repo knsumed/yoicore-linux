@@ -3,6 +3,8 @@
 
 EAPI=7
 
+inherit autotools
+
 MY_P=${P/editor}
 
 DESCRIPTION="File viewer, editor and analyzer for text, binary, and executable files"
@@ -31,6 +33,11 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-2.1.0-tinfo.patch
 	"${FILESDIR}"/${PN}-2.1.0-gcc-6-uchar.patch
 )
+
+src_prepare() {
+	default
+	eautoreconf # the shipped files ask for automake 1.16
+}
 
 src_configure() {
 	econf \

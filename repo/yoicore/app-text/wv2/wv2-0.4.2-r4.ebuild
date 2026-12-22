@@ -27,6 +27,12 @@ PATCHES=(
 
 DOCS=( AUTHORS ChangeLog README RELEASE THANKS TODO )
 
+src_prepare() {
+	# Reads the LOCATION property (gone in CMake 4) to write a .la file we delete.
+	sed -i '/CREATE_LIBTOOL_FILE/Id' src/CMakeLists.txt || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	# Due to ICU 59 requiring C++11 now
 	append-cxxflags -std=c++11

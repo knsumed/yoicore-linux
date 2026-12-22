@@ -28,6 +28,12 @@ DEPEND="${RDEPEND}
 	media-libs/ladspa-sdk
 "
 
+src_prepare() {
+	default
+	# There is no -lcurses, and libreadline already links to ncurses (as in Gentoo's -r1).
+	sed -i 's/-lreadline -lcurses/-lreadline/' configure || die
+}
+
 src_configure() {
 	PKG_CONFIG=pkg-config \
 	econf --without-gtk2 \

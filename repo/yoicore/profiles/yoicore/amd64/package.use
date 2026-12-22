@@ -415,3 +415,7 @@ www-servers/civetweb cxx
 
 # protobuf 31: libprotoc does not build without libupb (Gentoo requires it from 33 on).
 dev-libs/protobuf libupb
+
+# Gentoo forces it: build systems look for libtinfo (libgnt, brltty).  libncursesw
+# links to it, so what was built before keeps working.
+sys-libs/ncurses tinfo

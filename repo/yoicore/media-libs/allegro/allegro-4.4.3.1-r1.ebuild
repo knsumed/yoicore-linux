@@ -54,6 +54,10 @@ src_prepare() {
 	sed -i \
 		-e "s:allegro-\${ALLEGRO_VERSION}:${PF}:" \
 		docs/CMakeLists.txt || die
+
+	# CMake 4 refuses to read properties of add-ons that USE turned off.
+	sed -i '/^    foreach(name ${PKG_CONFIG_FILES})/a if(NOT TARGET ${name})\ncontinue()\nendif()' \
+		CMakeLists.txt || die
 }
 
 src_configure() {

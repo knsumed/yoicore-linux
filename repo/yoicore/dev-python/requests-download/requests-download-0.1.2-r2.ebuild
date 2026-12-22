@@ -35,3 +35,19 @@ BDEPEND="
 RESTRICT="test"
 
 DOCS=( README.rst )
+
+python_prepare_all() {
+	# flit_core 4 only reads the standard [project] table.
+	cat > pyproject.toml <<-EOF || die
+		[build-system]
+		requires = ["flit_core"]
+		build-backend = "flit_core.buildapi"
+
+		[project]
+		name = "requests_download"
+		readme = "README.rst"
+		dependencies = ["requests"]
+		dynamic = ["version", "description"]
+	EOF
+	distutils-r1_python_prepare_all
+}
