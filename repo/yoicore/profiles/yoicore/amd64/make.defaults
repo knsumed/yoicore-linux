@@ -103,6 +103,9 @@ UNINSTALL_IGNORE="/lib/modules/* /var/run /var/lock"
 ENV_UNSET="DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY XDG_CACHE_HOME XDG_CONFIG_DIRS XDG_CONFIG_HOME XDG_DATA_DIRS XDG_DATA_HOME XDG_STATE_HOME XDG_RUNTIME_DIR PERL_MM_OPT PERL5LIB PERL5OPT PERL_MB_OPT PERL_CORE PERLPREFIX GOBIN GOPATH CARGO_HOME"
 PYTHONDONTWRITEBYTECODE="1"
 LC_MESSAGES="C.UTF-8"
+# autoconf 2.73 builds C with -std=gnu23 when the compiler has it; C23 has no
+# K&R function definitions, which older code uses (a2ps, gnugo).  C11 stays.
+ac_cv_prog_cc_c23="no"
 
 # Downloads (distfiles and binpkgs) with curl: wget is not packaged in
 # ::yoicore, and Portage's built-in default uses wget.

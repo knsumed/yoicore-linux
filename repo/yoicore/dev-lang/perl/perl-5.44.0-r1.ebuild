@@ -548,6 +548,13 @@ src_configure() {
 	declare -a myconf
 
 	export LC_ALL="C"
+	# yoiCore: Configure's LC_ALL probe needs a non-C locale.  Without one (our
+	# stage3) it records the wrong syntax, and perl panics in setlocale().
+	if use elibc_glibc; then
+		mkdir "${T}/locales" || die
+		localedef -i C -f UTF-8 "${T}/locales/C.UTF-8" || die
+		local -x LOCPATH="${T}/locales"
+	fi
 	[[ ${COLUMNS:-1} -ge 1 ]] || unset COLUMNS # bug #394091
 
 	# Perl has problems compiling with -Os in your flags with glibc

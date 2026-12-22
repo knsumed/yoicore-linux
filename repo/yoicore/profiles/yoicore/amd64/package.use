@@ -412,3 +412,6 @@ sys-power/suspend -crypt -lzo
 # --- clibs set ---
 # civetweb (for prometheus-cpp): its C++ interface is required
 www-servers/civetweb cxx
+
+# protobuf 31: libprotoc does not build without libupb (Gentoo requires it from 33 on).
+dev-libs/protobuf libupb

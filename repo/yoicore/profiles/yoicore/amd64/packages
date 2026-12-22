@@ -81,6 +81,8 @@
 *sys-apps/sysvinit
 
 # --- yoiCore additions ---
+# In Gentoo's @system: build systems call it without declaring it (stone-soup).
+*sys-apps/which
 *sys-apps/baselayout
 *sys-apps/openrc
 *sys-apps/portage
