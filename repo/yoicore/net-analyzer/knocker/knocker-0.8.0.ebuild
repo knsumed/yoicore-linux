@@ -20,6 +20,14 @@ PATCHES=(
 
 DOCS=( AUTHORS BUGS ChangeLog NEWS README TO-DO )
 
+BDEPEND="dev-build/automake"
+
+src_prepare() {
+	default
+	# Links to an automake that is long gone.
+	cp --remove-destination "${BROOT}"/usr/share/automake-*/{install-sh,missing,mkinstalldirs} . || die
+}
+
 src_configure() {
 	tc-export CC
 	default

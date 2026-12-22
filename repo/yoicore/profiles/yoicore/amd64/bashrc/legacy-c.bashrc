@@ -1,3 +1,3 @@
-# Old C code: pointer type mismatches are warnings again, and the fields of
+# Old C code: pointer type mismatches and missing includes are warnings again, and the fields of
 # ncurses' WINDOW are visible.
-export CFLAGS="${CFLAGS} -Wno-error=incompatible-pointer-types -DNCURSES_OPAQUE=0"
+export CFLAGS="${CFLAGS} -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -DNCURSES_OPAQUE=0"

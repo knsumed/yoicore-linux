@@ -34,6 +34,8 @@ sci-electronics/gspiceui  gcc.bashrc
 sci-electronics/xoscope  gcc.bashrc
 sys-boot/syslinux  gcc.bashrc
 sys-firmware/seabios  gcc.bashrc
+sys-boot/mbr  gcc.bashrc
+x11-plugins/gkrellsun  gcc.bashrc
 # Old C code that needs softer diagnostics.
 app-editors/curses-hexedit  legacy-c.bashrc
 media-gfx/xpaint  legacy-c.bashrc
@@ -42,3 +44,5 @@ net-analyzer/sniffit  legacy-c.bashrc
 net-mail/gnubiff  legacy-c.bashrc
 sci-geosciences/foxtrotgps  legacy-c.bashrc
 x11-plugins/wmbinclock  legacy-c.bashrc
+app-misc/oneko  legacy-c.bashrc
+x11-plugins/wmmaiload  legacy-c.bashrc
