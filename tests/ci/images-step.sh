@@ -25,7 +25,7 @@
 #   tests/ci/images-step.sh unpack CKPT_DIR STAGE3_DIR   checkpoint, or else the stage3
 #   tests/ci/images-step.sh build MINUTES                 prints state=done|continue|failed
 #   tests/ci/images-step.sh pack CKPT_DIR
-#   tests/ci/images-step.sh sets FIRST MINUTES          binpkgs of the sets from index FIRST:
+#   tests/ci/images-step.sh sets FIRST MINUTES [END]    binpkgs of the sets from index FIRST to END-1:
 #                                                       prints next=N and state=continue|done
 # ("prepare" is tests/ci/bootstrap-step.sh prepare.)
 set -euo pipefail
@@ -238,7 +238,7 @@ set_list() {
 }
 
 run_sets() {
-	local from=$1 i rc sets
+	local from=$1 to=$2 i rc sets
 	setup_builder
 	# The binhost as published: unsigned until the maintainer key exists, like make-iso.
 	install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
@@ -251,7 +251,7 @@ run_sets() {
 	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system" ||
 		log "@system update failed: building the sets anyway"
 	mapfile -t sets < <(set_list)
-	for ((i = from; i < ${#sets[@]}; i++)); do
+	for ((i = from; i < ${#sets[@]} && i < to; i++)); do
 		echo "${i}" > "${SETS_NEXT}"
 		log "set ${i}/${#sets[@]}: @${sets[i]}"
 		rc=0
@@ -264,10 +264,10 @@ run_sets() {
 }
 
 build_sets() {
-	local from=$1 minutes=$2 pid waited=0 next timeout=0
+	local from=$1 minutes=$2 to=$3 pid waited=0 next timeout=0
 	mkdir -p "${YOI_LOGS}" "${B}/.yoicore-ci"
 	echo "${from}" > "${SETS_NEXT}"
-	setsid "$0" sets-run "${from}" > "${YOI_LOGS}/sets.log" 2>&1 &
+	setsid "$0" sets-run "${from}" "${to}" > "${YOI_LOGS}/sets.log" 2>&1 &
 	pid=$!
 	while kill -0 "${pid}" 2>/dev/null && (( waited < minutes * 60 )); do
 		sleep 30; waited=$((waited + 30))
@@ -310,7 +310,7 @@ case ${1:-} in
 	pack) pack "${2:?checkpoint dir}" ;;
 	build) build "${2:?minutes}" ;;
 	run) run_phases ;;
-	sets) build_sets "${2:?first set index}" "${3:?minutes}" ;;
-	sets-run) run_sets "${2:?first set index}" ;;
+	sets) build_sets "${2:?first set index}" "${3:?minutes}" "${4:-9999}" ;;
+	sets-run) run_sets "${2:?first set index}" "${3:?end index}" ;;
 	*) sed -n '4,29p' "$0"; exit 1 ;;
 esac

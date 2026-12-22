@@ -12,7 +12,10 @@ shard indexes:
   - a new package goes to the first shard with room;
   - remote packages the PKGDIR does not have are kept (other builds made them).
 
-Usage: binhost_shards.py PKGDIR REMOTEDIR OUTDIR SHARD...
+Usage: binhost_shards.py [--keep-published] PKGDIR REMOTEDIR OUTDIR SHARD...
+  --keep-published: a local build equivalent to the published one does not
+  replace it (parallel chains build the same package; the others still have the
+  published file in their index).
   REMOTEDIR/<shard>/Packages: current index of each shard (missing = empty).
   OUTDIR/<shard>/: the new Packages plus a symlink per local binpkg it lists;
   OUTDIR/<shard>.delete: asset names to delete from that shard.
@@ -58,7 +61,12 @@ def key(block: str) -> tuple[str, str]:
     return f"{cat}/{pn}", (field(block, "SLOT") or "0").split("/")[0]
 
 
-def merge(local: str, remote: dict[str, str], shards: list[str]):
+def same_build(a: str, b: str) -> bool:
+    return all(field(a, k) == field(b, k)
+               for k in ("CPV", "USE", "SLOT", "DEPEND", "RDEPEND", "PDEPEND", "PROVIDES", "REQUIRES"))
+
+
+def merge(local: str, remote: dict[str, str], shards: list[str], keep_published: bool = False):
     """Return ({shard: index text}, {shard: [assets to upload]}, {shard: [assets to delete]}).
 
     Per CP and SLOT the newest build (BUILD_TIME, local first on a tie) is
@@ -77,6 +85,8 @@ def merge(local: str, remote: dict[str, str], shards: list[str]):
     # Keys already on the binhost first, so new ones only take the room left.
     for k in sorted(cands, key=lambda k: (all(c[3] is None for c in cands[k]), k)):
         best = max(cands[k], key=lambda c: (c[0], c[1]))
+        if keep_published and best[3] is None:
+            best = next((c for c in cands[k] if c[3] is not None and same_build(c[2], best[2])), best)
         home = next((c[3] for c in cands[k] if c[3] is not None), None)
         if home is None:
             home = next((x for x in shards if len(entries[x]) < ROOM), None)
@@ -98,6 +108,8 @@ def merge(local: str, remote: dict[str, str], shards: list[str]):
 
 
 def main(argv: list[str]) -> int:
+    keep = "--keep-published" in argv
+    argv = [a for a in argv if a != "--keep-published"]
     if len(argv) < 5:
         print(__doc__.split("\n\n")[3], file=sys.stderr)
         return 2
@@ -106,7 +118,7 @@ def main(argv: list[str]) -> int:
         local, assets = flatten((pkgdir / "Packages").read_text())
         remote = {s: (remotedir / s / "Packages").read_text()
                   for s in shards if (remotedir / s / "Packages").is_file()}
-        index, uploads, deletes = merge(local, remote, shards)
+        index, uploads, deletes = merge(local, remote, shards, keep)
     except (OSError, ValueError) as exc:
         print(f"binhost_shards: {exc}", file=sys.stderr)
         return 1

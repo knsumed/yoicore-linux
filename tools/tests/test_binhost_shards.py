@@ -62,3 +62,12 @@ def test_newest_build_wins_and_older_builds_are_deleted():
     out, up, dele = bs.merge(index(entry("a/y-1", 1, time=10)), remote, ["packages"])
     assert "BUILD_ID: 2" in out["packages"] and up["packages"] == []
     assert dele["packages"] == ["a__y__y-1-1.gpkg.tar"]
+
+
+def test_keep_published_only_when_the_build_is_equivalent():
+    remote = {"packages": index(entry("a/y-1", 1, time=10))}
+    out, up, dele = bs.merge(index(entry("a/y-1", 2, time=20)), remote, ["packages"], True)
+    assert "BUILD_ID: 1" in out["packages"] and up["packages"] == dele["packages"] == []
+    other = entry("a/y-1", 2, time=20) + "\nUSE: ssl"
+    out, up, dele = bs.merge(index(other), remote, ["packages"], True)
+    assert "BUILD_ID: 2" in out["packages"] and dele["packages"] == ["a__y__y-1-1.gpkg.tar"]

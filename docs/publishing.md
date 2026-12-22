@@ -26,7 +26,10 @@ The binpkg chain (`.github/workflows/binpkgs.yml`,
 `tests/ci/images-step.sh sets`) builds the package sets, in the order of the
 roadmap table, one time-boxed step after another. Each step starts from the
 stage3, takes what earlier steps published from the binhost, builds the next
-sets and publishes (`pipeline/publish-binhost.sh`). Both chains merge into
+sets and publishes (`pipeline/publish-binhost.sh`). Several chains can
+build ranges of the sets at once (inputs `from` and `to`, an empty `chain`);
+they publish one at a time, under the tag `binhost-lock`. A lock left by a
+finished run is removed by the next publisher. All chains merge into
 the binhost: a package replaces the one with the same name and slot, and
 packages a build does not have are kept. Start it with:
 

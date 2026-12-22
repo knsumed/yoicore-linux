@@ -3,6 +3,8 @@
 # step fetches what earlier steps built (getbinpkg), builds the next sets in
 # the order of the roadmap table for its time budget, publishes the result
 # (pipeline/publish-binhost.sh) and dispatches the next step.
+# Several chains can run at once on ranges of the sets (from, to): publishing
+# takes a lock, and deps built twice keep the published binpkg.
 # Unsigned until the maintainer's key exists, like the image chain.
 name: binpkgs
 run-name: binpkgs ${{ inputs.chain || github.run_id }} step ${{ inputs.step }} from set ${{ inputs.from }}
@@ -15,6 +17,9 @@ on:
       from:
         description: index of the first set to build (tests/ci/images-step.sh set_list)
         default: '0'
+      to:
+        description: stop before the set of this index
+        default: '9999'
       step:
         description: step number
         default: '1'
@@ -31,7 +36,7 @@ permissions:
   contents: write  # binhost releases (packages, packages-2, ...): built-in token, no secret
   actions: write   # dispatch of the next step
 concurrency:
-  group: binpkgs
+  group: binpkgs-${{ inputs.chain || github.run_id }}
   cancel-in-progress: false
 jobs:
   build:
@@ -57,9 +62,11 @@ jobs:
       - name: Build
         id: build
         run: |
-          sudo tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" | tee -a "$GITHUB_OUTPUT"
+          sudo tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
       - name: Publish the binhost (GitHub releases, C54)
         if: ${{ !cancelled() }}
+        env:
+          KEEP_PUBLISHED: 1
         run: |
           sudo chown -R "$USER" /mnt/yoi/var/cache/binpkgs
           pipeline/publish-binhost.sh /mnt/yoi/var/cache/binpkgs
@@ -76,6 +83,6 @@ jobs:
         if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
         run: |
           jq -n --arg c "$CHAIN" --arg s "$(( ${{ inputs.step }} + 1 ))" --arg f "${{ steps.build.outputs.next }}" \
-            --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" --arg s3 "${{ inputs.stage3_chain }}" \
-            '{ref: "main", inputs: {stage3_chain: $s3, from: $f, step: $s, chain: $c, budget: $b, max_steps: $m}}' |
+            --arg b "${{ inputs.budget }}" --arg m "${{ inputs.max_steps }}" --arg s3 "${{ inputs.stage3_chain }}" --arg t "${{ inputs.to }}" \
+            '{ref: "main", inputs: {stage3_chain: $s3, from: $f, to: $t, step: $s, chain: $c, budget: $b, max_steps: $m}}' |
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/binpkgs.yml/dispatches" --input -

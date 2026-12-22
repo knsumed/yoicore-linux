@@ -10,7 +10,9 @@
 # index never lists a missing file.
 #
 # Usage: pipeline/publish-binhost.sh PKGDIR
-# Environment: GH_TOKEN (Contents: write), RELEASES_REPO (default knsumed/yoicore-linux)
+# Environment: GH_TOKEN (Contents: write), RELEASES_REPO (default knsumed/yoicore-linux),
+#   KEEP_PUBLISHED=1 (equivalent builds do not replace published ones)
+# Publishers run one at a time: the tag "binhost-lock" is the lock.
 # Check: tools/tests/test_binhost_shards.py; after a run, each shard's
 #        Packages lists only assets of that release.
 set -euo pipefail
@@ -31,13 +33,50 @@ mapfile -t shards < <(sed -n 's|^sync-uri = .*/releases/download/||p' \
 
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
+
+# --- lock: creating a ref is atomic; it points at a tag object naming its run ---
+lock_ref=repos/${repo}/git/ref/tags/binhost-lock
+lock_refs=repos/${repo}/git/refs
+lock_sha=$(gh api "repos/${repo}/git/tags" -f tag=binhost-lock \
+	-f message="${GITHUB_RUN_ID:-local}" -f type=commit \
+	-f object="$(gh api "repos/${repo}/commits/HEAD" --jq .sha)" --jq .sha)
+holder() { gh api "${lock_ref}" --jq .object.sha 2>/dev/null || true; }
+unlock() {
+	rm -rf "${work}"
+	[[ $(holder) != "${lock_sha}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock"
+}
+locked=0
+for ((i = 0; i < 90; i++)); do
+	if gh api "${lock_refs}" -f ref=refs/tags/binhost-lock -f sha="${lock_sha}" >/dev/null 2>&1; then
+		trap unlock EXIT
+		sleep 5 # another waiter may have removed this lock instead of a dead run's
+		if [[ $(holder) == "${lock_sha}" ]]; then locked=1; break; fi
+	fi
+	h=$(holder)
+	run=$([[ -z ${h} ]] || gh api "repos/${repo}/git/tags/${h}" --jq .message 2>/dev/null || true)
+	if [[ ${run} =~ ^[0-9]+ ]] &&
+		[[ $(gh api "repos/${repo}/actions/runs/${BASH_REMATCH[0]}" --jq .status 2>/dev/null) == completed ]]; then
+		msg "removing the lock of finished run ${BASH_REMATCH[0]}"
+		[[ $(holder) != "${h}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock" || true
+		continue
+	fi
+	msg "waiting for the publisher of run ${run:-?}"
+	sleep 30
+done
+((locked)) || die "the binhost lock is still held (tag binhost-lock)"
+
 for s in "${shards[@]}"; do
 	mkdir -p "${work}/remote/${s}"
-	# A shard that does not exist yet is empty.
-	curl -fsSL "https://github.com/${repo}/releases/download/${s}/Packages" \
-		-o "${work}/remote/${s}/Packages" 2>/dev/null || rm -f "${work}/remote/${s}/Packages"
+	# A shard that does not exist yet (404) is empty; any other error would lose its index.
+	code=$(curl -sSL --retry 5 --retry-all-errors -w '%{http_code}' -o "${work}/remote/${s}/Packages" \
+		"https://github.com/${repo}/releases/download/${s}/Packages") || die "cannot read the index of ${s}"
+	case ${code} in
+		200) ;;
+		404) rm -f "${work}/remote/${s}/Packages" ;;
+		*) die "HTTP ${code} for the index of ${s}" ;;
+	esac
 done
-python3 "${top}/tools/binhost_shards.py" "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
+python3 "${top}/tools/binhost_shards.py" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
 
 declare -A rid
 for s in "${shards[@]}"; do
