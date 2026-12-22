@@ -15,7 +15,6 @@ dev-util/statifier  gcc.bashrc
 dev-vcs/gitg  gcc.bashrc
 games-puzzle/einstein  gcc.bashrc
 games-puzzle/gweled  gcc.bashrc
-media-gfx/engauge  gcc.bashrc
 media-gfx/povray  gcc.bashrc
 media-libs/alsa-oss  gcc.bashrc
 media-libs/devil  gcc.bashrc
@@ -35,15 +34,13 @@ sci-electronics/xoscope  gcc.bashrc
 sys-boot/syslinux  gcc.bashrc
 sys-firmware/seabios  gcc.bashrc
 sys-boot/mbr  gcc.bashrc
-x11-plugins/gkrellsun  gcc.bashrc
+x11-plugins/gkrellsun  gcc-gnu17.bashrc
 app-misc/klavaro  gcc.bashrc
 mail-filter/procmail  gcc.bashrc
-media-gfx/tuxpaint  gcc.bashrc
-dev-lisp/gcl  gcc.bashrc
+dev-lisp/gcl  gcc-gnu17.bashrc
 dev-lisp/clisp  gcc.bashrc
 net-libs/wvstreams  gcc.bashrc
 dev-lua/lanes  gcc.bashrc
-x11-misc/netwmpager  gcc.bashrc
 dev-libs/mimetic  gcc.bashrc
 app-emulation/uade  gcc.bashrc
 # Old C code that needs softer diagnostics.
@@ -58,3 +55,9 @@ app-misc/oneko  legacy-c.bashrc
 x11-plugins/wmmaiload  legacy-c.bashrc
 sci-electronics/xcircuit  legacy-c.bashrc
 dev-tcltk/tcl3d  legacy-c.bashrc
+x11-terms/kterm  legacy-c.bashrc
+app-i18n/skkfep  legacy-c.bashrc
+mail-filter/bmf  legacy-c.bashrc
+net-misc/netpipes  legacy-c.bashrc
+app-misc/rox-filer  legacy-c.bashrc
+x11-libs/dnd  legacy-c.bashrc

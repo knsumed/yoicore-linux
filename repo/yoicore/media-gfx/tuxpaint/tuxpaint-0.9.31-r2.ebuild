@@ -41,6 +41,13 @@ PATCHES=(
 	"${FILESDIR}"/${PF}-Makefile.patch
 )
 
+src_prepare() {
+	default
+	# It is modified (upstream fixed it later).
+	sed -i 's/^\(extern \)\?const char \*lang_prefix, \*short_lang_prefix;/\1const char *lang_prefix; \1char *short_lang_prefix;/' \
+		src/i18n.[ch] || die
+}
+
 src_compile() {
 	emake CC="$(tc-getCC)" GENTOO_LIBDIR="$(get_libdir)" PF="${PF}"
 }

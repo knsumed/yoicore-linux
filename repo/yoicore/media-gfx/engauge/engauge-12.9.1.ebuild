@@ -42,6 +42,10 @@ src_prepare() {
 	sed -e "s:engauge-digitizer/engauge.qhc:${PF}/engauge.qhc:" \
 		-i src/Help/HelpWindow.cpp || die
 
+	# Clang refuses [[noreturn]] after the declarator; Qt's flags rule GCC out.
+	sed -e 's/^#define NO_RETURN_VALUE Q_NORETURN/#define NO_RETURN_VALUE __attribute__((noreturn))/' \
+		-i src/Logger/LoggerUpload.h || die
+
 	# This otherwise overrides user CFLAGS
 	sed -e '/QMAKE_CXXFLAGS_WARN_ON/s/-O1//' \
 		-i engauge.pro || die

@@ -29,7 +29,7 @@ BDEPEND="
 src_configure() {
 	# econf doesn't work
 	tc-export CC
-	./configure --prefix=/usr || die
+	LD="${CC}" ./configure --prefix=/usr || die
 }
 
 src_compile() {

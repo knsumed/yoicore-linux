@@ -30,6 +30,8 @@ RDEPEND="
 
 src_prepare() {
 	default
+	# C++20 deletes the output of wide strings to narrow streams.
+	sed -i 's/std::cerr << L"/std::wcerr << L"/' main.cpp || die
 	eapply "${FILESDIR}"/${PN}-2.0-as-needed.patch
 	sed -i \
 		-e "/PREFIX/s:/usr/local:/usr:" \

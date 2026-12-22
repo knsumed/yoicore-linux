@@ -54,7 +54,7 @@ DEPEND="
 "
 BDEPEND="
 	dev-qt/qttools:6[linguist]
-	dolphin? ( >=kde-frameworks/extra-cmake-modules-5.106.0 )
+	>=kde-frameworks/extra-cmake-modules-6.0.0
 "
 
 PATCHES=(

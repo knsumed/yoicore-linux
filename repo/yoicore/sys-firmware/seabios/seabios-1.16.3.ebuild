@@ -95,7 +95,7 @@ src_configure() {
 _emake() {
 	LANG=C \
 	emake V=1 \
-		CPP="$(tc-getPROG CPP cpp)" \
+		CPP="${CHOST}-cpp" \
 		CC="$(tc-getCC)" \
 		LD="$(tc-getLD)" \
 		AR="$(tc-getAR)" \

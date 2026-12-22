@@ -56,6 +56,8 @@ src_compile() {
 		mytargets="${mytargets} mtink mtinkc";
 	fi
 
+	# libXpm is used but not linked; it comes before the objects.
+	use X && LDFLAGS+=" -Wl,--push-state,--no-as-needed,-lXpm,--pop-state"
 	export CFLAGS LDFLAGS
 	emake ${mytargets}
 }
