@@ -114,7 +114,12 @@ for s in "${shards[@]}"; do
 	rid[${s}]=$(gh api "repos/${repo}/releases/tags/${s}" --jq .id)
 	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
 	gh api --paginate "repos/${repo}/releases/${rid[${s}]}/assets?per_page=100" \
-		--jq '.[] | "\(.name) \(.digest // "")"' | sort > "${work}/${s}.have"
+		--jq '.[] | "\(.id) \(.state) \(.name) \(.digest // "")"' > "${work}/${s}.assets"
+	# An upload cut short leaves an asset that gh does not see but that keeps its name taken.
+	while read -r id; do
+		retry gh api -X DELETE "repos/${repo}/releases/assets/${id}"
+	done < <(awk '$2 != "uploaded" {print $1}' "${work}/${s}.assets")
+	awk '$2 == "uploaded" {print $3, $4}' "${work}/${s}.assets" | sort > "${work}/${s}.have"
 	new=()
 	while read -r f; do
 		grep -qxF "${f} sha256:$(sha256sum "${work}/out/${s}/${f}" | cut -d' ' -f1)" "${work}/${s}.have" ||
