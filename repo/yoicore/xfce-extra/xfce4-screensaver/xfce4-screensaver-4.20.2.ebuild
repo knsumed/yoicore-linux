@@ -57,6 +57,7 @@ DEPEND+="
 	)
 "
 BDEPEND="
+	wayland? ( dev-util/wayland-scanner )
 	dev-util/glib-utils
 	sys-apps/dbus
 	>=sys-devel/gettext-0.19.8

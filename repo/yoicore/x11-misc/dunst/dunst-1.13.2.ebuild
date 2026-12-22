@@ -35,6 +35,7 @@ DEPEND="
 RDEPEND="${DEPEND}"
 
 BDEPEND="
+	wayland? ( dev-util/wayland-scanner )
 	dev-lang/perl
 	virtual/pkgconfig
 	wayland? ( dev-libs/wayland-protocols )

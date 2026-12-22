@@ -87,6 +87,7 @@ BDEPEND="
 	virtual/pkgconfig
 	gtk-doc? (  dev-util/gtk-doc )
 	vala? ( $(vala_depend) )
+	wayland? ( dev-util/wayland-scanner )
 "
 
 PATCHES=(

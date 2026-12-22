@@ -34,7 +34,10 @@ RDEPEND="
 	${COMMON_DEPEND}
 	!gui-libs/wlroots[tinywl(-)]
 "
-BDEPEND="virtual/pkgconfig"
+BDEPEND="
+	dev-util/wayland-scanner
+	virtual/pkgconfig
+"
 
 if [[ ${PV} != 9999 ]]; then
 	BDEPEND+=" verify-sig? ( sec-keys/openpgp-keys-emersion )"

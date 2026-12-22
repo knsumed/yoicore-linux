@@ -23,6 +23,7 @@ REQUIRED_USE="|| ( wayland X )"
 RESTRICT="!test? ( test )"
 
 BDEPEND="
+	wayland? ( dev-util/wayland-scanner )
 	sys-devel/bison
 	>=sys-devel/flex-2.5.39
 	virtual/pkgconfig

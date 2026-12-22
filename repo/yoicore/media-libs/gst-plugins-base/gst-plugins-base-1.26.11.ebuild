@@ -90,7 +90,7 @@ DEPEND="${RDEPEND}
 	dev-util/glib-utils
 	X? ( x11-base/xorg-proto )
 "
-BDEPEND="verify-sig? ( sec-keys/openpgp-keys-tpm )"
+BDEPEND="wayland? ( dev-util/wayland-scanner ) verify-sig? ( sec-keys/openpgp-keys-tpm )"
 
 DOCS=( AUTHORS NEWS README.md RELEASE )
 VERIFY_SIG_OPENPGP_KEY_PATH=/usr/share/openpgp-keys/tpm.asc

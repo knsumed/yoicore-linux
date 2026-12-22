@@ -66,6 +66,7 @@ RDEPEND="
 	x11-misc/xkeyboard-config
 "
 BDEPEND="
+	dev-util/wayland-scanner
 	>=dev-libs/wayland-protocols-1.41
 	>=dev-build/meson-1.3
 	virtual/pkgconfig

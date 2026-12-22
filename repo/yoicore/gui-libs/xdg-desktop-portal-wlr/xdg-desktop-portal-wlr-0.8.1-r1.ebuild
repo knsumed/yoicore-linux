@@ -39,6 +39,7 @@ RDEPEND="
 	sys-apps/xdg-desktop-portal
 "
 BDEPEND="
+	dev-util/wayland-scanner
 	>=dev-libs/wayland-protocols-1.24
 	virtual/pkgconfig
 "

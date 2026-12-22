@@ -345,6 +345,7 @@ RDEPEND="
 unset COMMON_DEPEND
 
 BDEPEND="
+	wayland? ( dev-util/wayland-scanner )
 	dev-util/patchelf
 	virtual/pkgconfig
 	cuda? ( dev-util/nvidia-cuda-toolkit:= )
