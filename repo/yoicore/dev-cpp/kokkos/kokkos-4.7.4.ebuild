@@ -24,7 +24,9 @@ IUSE="cuda +openmp test"
 RESTRICT="!test? ( test )"
 
 DEPEND="sys-apps/hwloc:="
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	openmp? ( llvm-runtimes/openmp )
+"
 
 #
 # Try to translate the "${CUDAARCHS}" number coming from __nvcc_device_query

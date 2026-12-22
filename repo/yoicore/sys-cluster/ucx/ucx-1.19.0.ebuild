@@ -17,6 +17,7 @@ KEYWORDS="amd64"
 IUSE="+openmp"
 
 RDEPEND="
+	openmp? ( llvm-runtimes/openmp )
 	sys-libs/binutils-libs:=
 "
 DEPEND="${RDEPEND}"

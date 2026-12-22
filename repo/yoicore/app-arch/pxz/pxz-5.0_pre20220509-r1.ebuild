@@ -15,7 +15,10 @@ SLOT="0"
 KEYWORDS="amd64"
 
 # Needs the library from xz-utils
-RDEPEND="app-arch/xz-utils"
+RDEPEND="
+	app-arch/xz-utils
+	llvm-runtimes/openmp
+"
 DEPEND="${RDEPEND}"
 
 PATCHES=(

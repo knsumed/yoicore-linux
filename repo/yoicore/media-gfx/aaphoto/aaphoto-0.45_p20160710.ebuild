@@ -20,7 +20,9 @@ DEPEND="
 	media-libs/libjpeg-turbo:=
 	media-libs/libpng:=
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	llvm-runtimes/openmp
+"
 
 pkg_pretend() {
 	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp

@@ -237,6 +237,30 @@ set_list() {
 	done
 }
 
+# One set.  A package that makes emerge refuse the whole set is set aside and built alone after it,
+# without being installed: what it blocks may be there.
+build_set() {
+	local file=${top}/repo/yoicore/sets/$1 out rc=0 p found aside=()
+	out=$(mktemp)
+	for _ in $(seq 20); do
+		rc=0
+		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
+			--load-average=${YOI_JOBS} ${aside[*]/#/--exclude=} @$1" 2>&1 | tee "${out}" || rc=$?
+		(( rc )) || break
+		found=$(python3 "${top}/tools/emerge_culprit.py" "${file}" < "${out}")
+		[[ -n ${found} && " ${aside[*]} " != *" ${found} "* ]] || break
+		log "set aside: ${found}"
+		read -ra found <<< "${found}"
+		aside+=("${found[@]}")
+	done
+	rm -f "${out}"
+	for p in "${aside[@]}"; do
+		CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --onlydeps ${p} && emerge --buildpkgonly ${p}" ||
+			{ log "failed alone: ${p}"; rc=1; }
+	done
+	return "${rc}"
+}
+
 run_sets() {
 	local from=$1 to=$2 i rc sets
 	setup_builder
@@ -252,6 +276,9 @@ run_sets() {
 	# @system as installed systems have it (make-iso), from the binhost.
 	CHROOT_DIR=${B} in_chroot -c "emerge --update --deep --newuse @system" ||
 		log "@system update failed: building the sets anyway"
+	# Checked by pkg_pretend, before any dependency is installed (kokkos, pxz, ucx).
+	CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --noreplace llvm-runtimes/openmp" ||
+		log "no OpenMP runtime: building the sets anyway"
 	if [[ ${from} == */* ]]; then # packages to try, not a set index
 		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
 			--load-average=${YOI_JOBS} ${from}" || log "some packages failed"
@@ -263,8 +290,7 @@ run_sets() {
 		echo "${i}" > "${SETS_NEXT}"
 		log "set ${i}/${#sets[@]}: @${sets[i]}"
 		rc=0
-		CHROOT_DIR=${B} in_chroot -c "emerge --keep-going --noreplace --jobs=3 \
-			--load-average=${YOI_JOBS} @${sets[i]}" || rc=$?
+		build_set "${sets[i]}" || rc=$?
 		printf '%s %s\n' "${sets[i]}" "${rc}" >> "${YOI_LOGS}/sets-result.txt"
 		echo "$((i + 1))" > "${SETS_NEXT}"
 	done

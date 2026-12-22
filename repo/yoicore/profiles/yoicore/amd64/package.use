@@ -419,8 +419,8 @@ dev-libs/protobuf libupb
 # Gentoo forces it: build systems look for libtinfo (libgnt, brltty).  libncursesw
 # links to it, so what was built before keeps working.
 sys-libs/ncurses tinfo
-# OpenMP is checked before its runtime can be installed.
-dev-cpp/kokkos -openmp
+# Refuses to build with Clang otherwise.
+app-forensics/honggfuzz clang
 # nls needs one language chosen in LINGUAS at build time.
 app-admin/webalizer -nls
 # Downloads the Vulkan headers during the build; OpenGL remains.
