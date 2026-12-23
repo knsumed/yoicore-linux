@@ -518,3 +518,5 @@ dev-libs/folks eds
 media-libs/glycin vala
 gnome-extra/evolution-data-server vala
 dev-libs/libical vala
+# for gnome-extra/gnome-user-share
+www-servers/apache apache2_modules_auth_digest apache2_modules_authn_file apache2_modules_dav apache2_modules_authz_groupfile apache2_modules_dav_fs
