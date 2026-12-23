@@ -21,8 +21,8 @@
 # Requirements on the build machine: squashfs-tools, libisoburn (xorriso),
 # mtools, grub (efi-64 + pc platforms), dracut, gnupg; binpkgs of
 # sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel,
-# app-misc/yoicore-branding, app-admin/yoi-installer, sys-fs/squashfs-tools and
-# sys-fs/lvm2 in PKGDIR (built by pipeline/build.sh).
+# app-misc/yoicore-branding, app-admin/yoi-installer, sys-fs/squashfs-tools,
+# sys-fs/lvm2, sys-fs/btrfs-progs and net-wireless/iwd in PKGDIR (built by pipeline/build.sh).
 #
 # Environment:
 #   STAGE3        stage3 tarball (required)
@@ -120,6 +120,9 @@ touch "${target}/${chroot_ok}"
 # yoi-installer: runs on the live medium (one image: installed systems keep it).
 # squashfs-tools: the installer unpacks this image with unsquashfs.
 # lvm2: dmsetup, for the dm module that dracut's dmsquash-live uses.
+# btrfs-progs: the installer offers btrfs (mkfs.btrfs).
+# iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
+# the live medium only: with advina, NetworkManager uses wpa_supplicant.
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
 keys=()
@@ -133,7 +136,8 @@ else
 fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
-	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 "${keys[@]}"
+	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
+	sys-fs/btrfs-progs "${keys[@]}"
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
@@ -166,7 +170,7 @@ install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profi
 # /run/yoicore (installer/yoi_installer/plan.py).
 install -m 0755 "${top}/pipeline/live/10-yoicore-payload.start" "${overlay}/etc/local.d/"
 # Services of the live system (rc-update add ... default).
-for svc in local dhcpcd; do
+for svc in local dhcpcd dbus iwd; do
 	[[ -e ${target}/etc/runlevels/default/${svc} ]] ||
 		ln -s "/etc/init.d/${svc}" "${overlay}/etc/runlevels/default/${svc}"
 done

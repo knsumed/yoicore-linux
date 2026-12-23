@@ -17,7 +17,8 @@ running system is marked **(not tested)**.
 ## Installing
 
 Download, check and boot the ISO as shown in the [README](../README.md#try-it).
-Use a **wired** connection: the ISO has no Wi-Fi tool. The boot menu has two
+A wired connection works by itself; for Wi-Fi, see
+[below](#wi-fi-during-the-installation). The boot menu has two
 entries, the installer and a shell without it. The live system logs in as root
 without a password; the installed one does not.
 
@@ -41,6 +42,21 @@ medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
 
 If it fails, the installer unmounts the disk, prints the failed step, and
 keeps the details in `/var/log/yoi-installer.log` of the live system.
+
+### Wi-Fi during the installation
+
+With ISOs made after 2026-12-23 **(not tested on a real Wi-Fi card)**: press
+Ctrl+Alt+F2, log in as `root` (no password) and type:
+
+```sh
+iwctl station list                       # the name of your card, usually wlan0
+iwctl station wlan0 get-networks
+iwctl station wlan0 connect "NAME"       # asks for the password
+```
+
+Go back with Ctrl+Alt+F1 and choose the desktop in the menu: it is set to "none"
+when the installer starts without a network. The installed system does not
+keep the Wi-Fi password; see [Network](#network).
 
 ## Packages
 
@@ -207,16 +223,34 @@ As for LightDM, with `gnome-base/gdm` and `DISPLAYMANAGER="gdm"`. SDDM
 
 ## Network
 
-The installer enables `dhcpcd`: a wired connection needs nothing. For Wi-Fi,
-use NetworkManager, which advina already installs, instead:
+A wired connection needs nothing. Only one program may manage the network:
+
+- **With advina**, the installer enables NetworkManager. Choose your Wi-Fi in
+  advina's settings, or with `nmtui` in a terminal.
+- **Without a desktop**, it enables `dhcpcd`. For Wi-Fi, add `iwd`, which is
+  installed but not enabled, then use `sudo iwctl` as
+  [during the installation](#wi-fi-during-the-installation):
+
+  ```sh
+  sudo rc-update add dbus default
+  sudo rc-update add iwd default
+  sudo reboot
+  ```
+
+To change to NetworkManager (another desktop, or advina installed with an ISO of
+2026-12-23 or before, which enabled `dhcpcd`):
 
 ```sh
 sudo yoi install net-misc/networkmanager    # not needed with advina
 sudo rc-update del dhcpcd default
+sudo rc-update del iwd default              # if you enabled it
 sudo rc-update add dbus default
 sudo rc-update add NetworkManager default
+sudo usermod -aG plugdev "$USER"            # add networks without a password
+# only with an ISO of 2026-12-23 or before: let D-Bus start the Wi-Fi service
+sudo chown root:messagebus /usr/libexec/dbus-daemon-launch-helper
+sudo chmod 4110 /usr/libexec/dbus-daemon-launch-helper
 sudo reboot
-sudo nmtui                                  # after the reboot
 ```
 
 ## Graphics drivers and firmware
@@ -235,9 +269,12 @@ kernel.
 
 - It supports the GTX 16 and RTX series and later. For the GTX 750, 900 and
   10 series NVIDIA stopped at 580, which is not packaged.
-- The package disables nouveau, the free driver, **even when the card is too old
-  for it**. On such a card, put `#` before the `blacklist nouveau` line of
-  `/etc/modprobe.d/nvidia.conf` and reboot **(not tested)**.
+- When the driver refuses the card, or does not fit the kernel, the system loads
+  nouveau, the free driver, instead. This comes with version `595.112.07-r3` of the package
+  **(not tested on a real card)**. With an earlier one, put `#` before the
+  `blacklist nouveau` line of `/etc/modprobe.d/nvidia.conf` and reboot.
+  nouveau cannot raise the clock of the 900 and 10 series: fine for a desktop,
+  slow for games.
 - The modules fit one kernel. Update kernel and driver together, and check
   after installing: `ls /lib/modules/*/video/nvidia.ko` must list the
   kernel that `uname -r` shows after a reboot.
@@ -282,7 +319,7 @@ There are no snapshots and no automatic rollback; back up your files.
 | `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
-| The installer offers no desktop | no network was found: connect a cable and restart `yoi-installer` |
+| The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
 | No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |

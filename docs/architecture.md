@@ -666,9 +666,10 @@ Mitigation:
  10. summary    ── explicit confirmation, nothing is written before this
         │
   install: partition → mkfs → mount → verify and unpack the system image
-           → fstab by UUID → locale, users/sudoers → rc-update (sshd off,
-           net on) → yoi setup (CPU flags) → desktop → grub-install
-           → grub-mkconfig → unmount → reboot prompt
+           → fstab by UUID → locale, users/sudoers → rc-update (sshd off;
+           dhcpcd, or NetworkManager with advina) → yoi setup (CPU flags)
+           → desktop → grub-install → grub-mkconfig → unmount
+           → reboot prompt
 ```
 
 - **Interface:** one hub screen (Python stdlib `curses`, no `dialog`): a
@@ -688,6 +689,7 @@ Mitigation:
   can be unit-tested without touching any disk.
 - **Offline:** the base system comes from the ISO and does not need the
   network. The desktop does (C54): offline, only the text console is offered.
+  Without a cable, the network entry explains how to use Wi-Fi (`iwctl`, C69).
 - **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
   On failure, the installer unmounts everything and shows the log. No
   automatic rollback.
@@ -843,6 +845,8 @@ They can be revisited.
 | C63 | Hyprland and niri | Maintainer's request (2026-12-23). niri, xwayland-satellite and fuzzel are imported from GURU. Gentoo no longer has Hyprland, and its community overlay is on a host that refuses the build machine, so the 16 Hypr recipes are our own, written from the upstream build files. Without systemd and without hyprpm, which compiles plugins on the user's machine (C50). Sessions run through `dbus-run-session` |
 | C64 | Lua 5.5 beside Lua 5.4 | Hyprland embeds Lua 5.5. `dev-lang/lua55` is a static library with its own headers and pkg-config file, not a slot of `dev-lang/lua`: packages that take any Lua would move to a new slot, and the system Lua stays 5.4 (C42) |
 | C65 | Rules of the large import | From 2026-12-23, packages of the stable Gentoo tree are imported in bulk by a script that resolves each one first. Refused: a licence that forbids redistribution (the binhost could not publish it), a package that would change an option or a version of the base system for everyone, systemd, the .NET SDK, a second LLVM (C40). Redistributable but non-free licences are accepted one by one in `ACCEPT_LICENSE` (FatFs, fping, JSON, unRAR) |
+| C68 | NVIDIA cards that the driver refuses | nvidia-drivers 595 blacklists nouveau, but its kernel module only drives cards with a GSP (Turing and later) and its probe fails on the others: they had no driver. A udev rule of the package (`81-nvidia-nouveau.rules`, revision -r3 of ours) runs after udev has tried the matching modules and loads nouveau by name, which a blacklist does not stop, when an NVIDIA display device still has no driver. No list of card IDs to maintain; each card is judged alone (hybrid laptops, two cards), nothing happens without an NVIDIA card, and it also covers modules that do not fit the kernel. An import of a new version must keep the rule. Rejected: a choice in the installer (wrong once the card changes). The 580 branch, which supports Maxwell and Pascal, is in Gentoo, but it installs the same files as 595: a second version of the package (against §6.1), 400 MB and another set of kernel modules at each kernel update. Not added |
+| C69 | One network manager, Wi-Fi | advina's Wi-Fi page calls `nmcli`: with advina the installer enables NetworkManager (which starts wpa_supplicant through D-Bus) **instead of** dhcpcd, and puts the user in `plugdev`, whose members may add networks. Without a desktop, dhcpcd as before. The ISO gets `net-wireless/iwd` (about 1 MB with its libraries; NetworkManager with nmtui would add 22 MB): iwd and dbus run on the live medium only, `iwctl` joins the network, dhcpcd gets the address, and the installer explains the command. The Wi-Fi password is not copied to the installed system |
 
 ---
 

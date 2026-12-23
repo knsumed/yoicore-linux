@@ -156,8 +156,8 @@ phase_ref() {
 
 phase_iso() {
 	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
-	# dmsquash-live) is in none of the sets above.
-	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
+	# dmsquash-live) and iwd (Wi-Fi) are in none of the sets above.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2 net-wireless/iwd"
 	# @system with this checkout's profile (USE changes since the stage3),
 	# as binpkgs that make-iso then installs over the stage3's packages.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --update --deep --newuse @system"
