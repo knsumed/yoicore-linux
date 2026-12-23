@@ -506,3 +506,15 @@ dev-qt/qtbase cups
 # for kde-apps/kaccounts-integration
 dev-qt/qtwebengine qml
 dev-qt/qtwebchannel qml
+# for kde-apps/kdenetwork-filesharing
+dev-libs/qcoro qml
+net-libs/ngtcp2 gnutls
+# for kde-misc/kweather
+dev-qt/qtcharts qml
+# for gnome-extra/cinnamon-session
+media-libs/libcanberra pulseaudio
+# for gnome-extra/gnome-contacts
+dev-libs/folks eds
+media-libs/glycin vala
+gnome-extra/evolution-data-server vala
+dev-libs/libical vala
