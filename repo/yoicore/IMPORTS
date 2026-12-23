@@ -4054,7 +4054,6 @@ dev-lang/elixir-1.20.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-2
 dev-cpp/argparse-3.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 dev-cpp/benchmark-1.9.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-cpp/expected-lite-0.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-dev-cpp/glaze-5.5.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-cpp/magic_enum-0.9.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-cpp/parallel-hashmap-2.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 dev-cpp/range-v3-0.12.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -10729,7 +10728,6 @@ app-emacs/yasnippet-snippets-1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8
 app-emulation/diskimage-builder-3.41.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-emulation/dxvk-3.1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-emulation/glean-1.24.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-app-emulation/guestfs-tools-1.54.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/ocaml-gettext-0.4.2-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/ocaml-gettext-stub-0.4.2-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/base-0.16.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -10747,7 +10745,6 @@ app-i18n/imsettings-1.8.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	202
 x11-libs/libgxim-0.5.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-i18n/jfbterm-0.4.7-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-i18n/multiskkserv-20100128	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-app-i18n/poedit-3.8.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-i18n/scim-1.4.18-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-i18n/scim-anthy-1.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-i18n/scim-hangul-0.4.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11000,3 +10997,40 @@ dev-lang/zig-bin-0.16.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 app-eselect/eselect-zig-2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-libs/Ice-3.7.10-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-libs/OpenNI-1.5.7.10-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-text/docbook-sgml-dtd-3.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-sgml-dtd-4.0-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-sgml-dtd-4.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-sgml-dtd-4.2-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-sgml-dtd-4.3-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-sgml-dtd-4.4-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-text/docbook-xml-simple-dtd-1.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+app-text/docbook-xml-simple-dtd-4.1.2.4-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+dev-lang/spidermonkey-140.17.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-i18n/ibus-1.5.34-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/cinnamon-6.6.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/cjs-140.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/cinnamon-control-center-6.6.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/gnome-color-manager-3.36.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-text/docbook-sgml-utils-0.6.14-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gnome-control-center-50.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gnome-shell-50.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+dev-libs/gjs-1.88.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gdm-50.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+acct-group/gdm-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+acct-user/gdm-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+acct-user/gdm-greeter-1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gnome-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gnome-core-apps-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/gnome-shell-extensions-50.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-base/gnome-extra-apps-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/gnome-characters-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/gnome-weather-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/sushi-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gnome-extra/gnome-tweaks-49.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-eselect/eselect-gnome-shell-extensions-20180306-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gui-wm/niri-26.04	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/xwayland-satellite-0.8.3-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/fuzzel-1.15.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+dev-cpp/sdbus-c++-2.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
+dev-cpp/glaze-6.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
+app-arch/unrar-7.3.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23

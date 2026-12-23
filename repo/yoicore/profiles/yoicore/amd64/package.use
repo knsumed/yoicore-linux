@@ -632,16 +632,12 @@ app-admin/pass emacs
 app-editors/emacs tree-sitter
 # for app-emacs/vterm
 app-editors/emacs dynamic-loading
-# for app-emulation/guestfs-tools
-app-emulation/libguestfs perl
 # for app-emulation/protontricks
 app-emulation/winetricks gui
 # for app-forensics/rkhunter
 sys-process/lsof rpc
 # for app-i18n/dbskkd-cdb
 app-i18n/skk-jisyo cdb
-# for app-i18n/poedit
-x11-libs/wxGTK webkit
 # for app-i18n/scim-anthy
 app-i18n/scim gtk3
 # for app-office/libreoffice
@@ -692,3 +688,7 @@ dev-libs/keystone python
 dev-util/unicorn python
 # for dev-embedded/arduino
 dev-util/astyle java
+# for gnome-base/gnome-control-center
+net-fs/samba client
+# for gnome-base/gnome-shell
+gnome-base/gnome-control-center networkmanager

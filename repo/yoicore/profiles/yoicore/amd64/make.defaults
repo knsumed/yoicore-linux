@@ -92,8 +92,8 @@ BOOTSTRAP_USE="unicode pkg-config xml python_targets_python3_14 python_single_ta
 # --- Licences ------------------------------------------------------------------
 # Free software, plus the redistributable firmware and NVIDIA driver licences
 # (maintainer's request 2026-12-19, C53).
-ACCEPT_LICENSE="-* @FREE linux-fw-redistributable intel-ucode NVIDIA-2025 no-source-code FatFs fping JSON"
-# FatFs, fping: BSD-like.  JSON: MIT plus "for Good, not Evil".  All three allow redistribution.
+ACCEPT_LICENSE="-* @FREE linux-fw-redistributable intel-ucode NVIDIA-2025 no-source-code FatFs fping JSON unRAR"
+# FatFs, fping: BSD-like.  unRAR: free redistribution, no RAR compressor may be made from it.  JSON: MIT plus "for Good, not Evil".  All three allow redistribution.
 # no-source-code: the precompiled GPU kernels of libva-intel-media-driver[redistributable]
 # (hardware video decoding on recent Intel GPUs).
 
