@@ -28,6 +28,7 @@ app-portage
 app-shells
 app-text
 app-vim
+app-xemacs
 cosmic-base
 dev-build
 dev-cpp
@@ -38,6 +39,7 @@ dev-erlang
 dev-games
 dev-gap
 dev-go
+dev-java
 dev-lang
 dev-libs
 dev-lisp

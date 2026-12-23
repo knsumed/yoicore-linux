@@ -440,3 +440,52 @@ x11-libs/fltk static-libs
 media-video/mkvtoolnix gui
 # kstars needs calib3d, which OpenCV builds only with features2d.
 media-libs/opencv features2d
+# for app-text/bibletime
+app-text/sword icu curl
+# for app-text/llpp
+dev-ml/lablgl glut
+# for games-puzzle/skladnik
+net-dns/avahi mdnsresponder-compat
+# for app-backup/deja-dup
+gnome-base/gvfs fuse
+# for app-containers/lxc
+sys-libs/libcap static-libs
+# for app-containers/incus
+dev-libs/raft lz4
+dev-util/xdelta lzma
+sys-fs/squashfs-tools lzma
+# for media-sound/easyeffects
+dev-libs/libportal qt6
+# for media-sound/elisa
+kde-frameworks/kfilemetadata taglib
+# for media-sound/paprefs
+media-video/pipewire gsettings
+# for media-sound/sound-juicer
+gnome-base/gvfs cdda
+# for media-video/aegisub
+dev-lang/luajit lua52compat
+# for media-video/cheese
+media-libs/gst-plugins-base theora
+# for media-video/kooha
+media-video/pipewire gstreamer
+# for dev-vcs/gitolite
+acct-user/git gitolite
+# for dev-util/premake
+dev-lua/luasocket lua_targets_lua5-3
+# for dev-util/watchman
+dev-cpp/glog gflags
+# for dev-util/flatpak-builder
+dev-libs/appstream compose
+# for app-misc/golly
+x11-libs/wxGTK curl
+# for app-misc/lcdproc
+media-libs/gd tiff
+# for dev-db/phpmyadmin
+dev-lang/php mysqli fpm
+# for dev-db/phpmyadmin
+app-eselect/eselect-php fpm
+# for app-office/gnucash
+app-office/gnucash guile_single_target_3-0
+# for app-emulation/wine-vanilla: its 32-bit part is Windows code, no 32-bit Linux library.
+app-emulation/wine-gecko abi_x86_32 abi_x86_64
+dev-util/mingw64-toolchain abi_x86_32
