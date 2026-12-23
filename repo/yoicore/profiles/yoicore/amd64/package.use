@@ -438,3 +438,5 @@ games-util/basis_universal opencl
 x11-libs/fltk static-libs
 # The graphical interface is what most people want from it.
 media-video/mkvtoolnix gui
+# kstars needs calib3d, which OpenCV builds only with features2d.
+media-libs/opencv features2d

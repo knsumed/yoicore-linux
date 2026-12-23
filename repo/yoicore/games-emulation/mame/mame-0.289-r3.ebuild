@@ -61,6 +61,9 @@ src_compile() {
 
 		OSD=sdl3
 
+		# Clang ignores the precompiled header here, which -Werror refuses.
+		PRECOMPILE=0
+
 		OVERRIDE_AR="$(tc-getAR)"
 		OVERRIDE_CC="$(tc-getCC)"
 		OVERRIDE_CXX="$(tc-getCXX)"

@@ -42,6 +42,8 @@ RDEPEND="${DEPEND}
 	qt6? ( dev-qt/qttranslations:6 )
 	vde? ( net-misc/vde )
 "
+# Qt's Vulkan classes need them; qtbase itself brings them only when compiled.
+DEPEND+=" qt6? ( dev-util/vulkan-headers )"
 BDEPEND="
 	virtual/pkgconfig
 	qt6? (

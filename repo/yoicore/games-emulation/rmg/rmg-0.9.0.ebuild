@@ -43,6 +43,8 @@ DEPEND="
 	netplay? ( dev-qt/qtwebsockets:6 )
 "
 RDEPEND="${DEPEND}"
+# Qt's Vulkan classes need them; qtbase itself brings them only when compiled.
+DEPEND+=" dev-util/vulkan-headers"
 BDEPEND="
 	virtual/pkgconfig
 	dynarec? ( dev-lang/nasm )

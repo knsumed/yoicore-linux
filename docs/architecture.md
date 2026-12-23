@@ -812,6 +812,7 @@ They can be revisited.
 | C57 | Packages that refuse the whole set | emerge builds nothing when one package fails its `pkg_pretend` or blocks another one. The set builder sets that package aside (`tools/emerge_culprit.py`), builds the rest, then builds it alone with `--buildpkgonly`; blockers stay in force on installed systems |
 | C58 | Binaries of the base system | What the stage3 brought (glibc, bash, python, LLVM: 334 packages) had no binary package, so a binary-only system could not install or upgrade it. It is rebuilt in the builder from a package list (`--oneshot`) rather than packed with quickpkg, which would drop or leak configuration files changed there |
 | C59 | Libraries that a package links to without declaring them | Harmless when compiling, broken on a binary-only system: `tools/binhost_links.py` compares the sonames in the binhost's indexes with the declared dependencies. What it finds is added to `RDEPEND` and `DEPEND` for good, instead of patching each build system to stop looking for the library |
+| C60 | Can every published package be installed without compiling | `tools/binhost_deps.py` checks the run-time dependencies of all published packages (version, slot, USE) against what is published. Static check of the indexes: it does not install anything, and does not see file collisions or blockers |
 
 ---
 
