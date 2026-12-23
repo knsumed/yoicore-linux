@@ -123,6 +123,8 @@ set -ex
 ls /usr/share/wayland-sessions /usr/share/xsessions || true
 dir=wayland-sessions type=wayland start=
 if [ -n "$2" ]; then dir=xsessions type=x11 start=startx; fi
+# GNOME expects the session bus from its login screen, GDM.
+[ "$1" != gnome ] || start=dbus-run-session
 f=/usr/share/$dir/$1.desktop
 cat "$f"
 exec_=$(sed -n 's/^Exec=//p' "$f" | head -1)
