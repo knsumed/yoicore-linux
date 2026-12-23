@@ -41,6 +41,16 @@ gh workflow run binpkgs.yml -R knsumed/yoicore-linux
 longer than a whole step is skipped. The result of each set is in the
 step's log artifact (`sets-result.txt`: set name and emerge's exit code).
 
+`from` also takes a list of packages (`cat/pkg cat/pkg:slot …`). When a list
+runs out of time and `max_steps` is not 1, the next step builds the same list
+again with the compiler cache of the step before (architecture C61). A run can
+end in success although packages failed: read the published indexes and the
+`failed` logs, not only the conclusion.
+
+Two checks of what is published, both on the concatenated `Packages` indexes:
+`tools/binhost_deps.py` (can everything be installed from binaries, C60) and
+`tools/binhost_links.py` (undeclared libraries, C59).
+
 The download page lives at `site/index.html`, served by Cloudflare Pages
 (project `yoicore`, so the address is `https://yoicore.pages.dev`). It reads
 the latest release from the GitHub API, so the page never needs redeploying

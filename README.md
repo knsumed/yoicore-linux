@@ -4,39 +4,98 @@
 
 # yoiCore-linux
 
-yoiCore-linux is a source-based Linux distribution, currently a
-**personal prototype**:
+yoiCore-linux is a general-purpose desktop Linux distribution for x86_64,
+installed from **binary packages**. It is a **personal prototype** made by
+one maintainer.
 
-- seeded from **Linux From Scratch**;
-- managed by **Portage** with Gentoo-compatible ebuilds;
-- driven by its own package manager front-end, **`yoi`**.
+- Seeded from **Linux From Scratch**, not from another distribution's binaries.
+- **Portage** and EAPI 8 ebuilds underneath; its own front-end, **`yoi`**, on top.
+- **Clang/LLVM 22** as the default compiler (GCC where a package needs it),
+  glibc, **OpenRC**, no systemd.
+- Default desktop: **advina**. Others can be installed from the repository.
 
 It is not affiliated with Gentoo or with the Linux From Scratch project. Its
 lineage from both is documented in the [architecture](docs/architecture.md).
 
-## Status
-
-Design phase. Nothing here is usable yet.
+## Status (2026-12-23)
 
 | Area | State |
 |---|---|
-| Architecture | draft: [`docs/architecture.md`](docs/architecture.md) |
-| Roadmap | draft: [`docs/roadmap.md`](docs/roadmap.md) |
-| LFS bootstrap | not started |
-| `yoi` | not started |
-| Installer | not started |
+| Live ISO | published; boot-tested in QEMU with BIOS and UEFI |
+| Installation | tested in QEMU/KVM on ext4: BIOS and UEFI, and UEFI with advina |
+| Packages | about 9,900 binary packages published, for about 11,000 recipes |
+| advina | installed and its login service started in a test; the session itself is not checked automatically |
+| Other desktops | none has been started in a test yet; GNOME, KDE Plasma, Cinnamon, XFCE, MATE and LXQt are still being built |
+| `yoi` | Python front-end over Portage, on the ISO; its successor in Rust ([`yoi2/`](yoi2)) is not shipped yet |
 
-## Key choices
+Know this before you try it:
 
-- **Base system:** glibc, OpenRC, x86_64 only. Clang is the default
-  compiler; GCC is kept where it is required.
-- **Packages:** EAPI 8 ebuilds and global USE flags identical to Gentoo's,
-  with one version per package. Binary packages are GPKG, signed with GPG.
-- **`yoi`:** `yoi install`, `yoi remove`, `yoi update` and `yoi search`.
-  It is a thin front-end; Portage does the dependency resolution.
+- **Nothing is signed yet.** The maintainer's keys do not exist, so the ISO
+  and the packages are protected only by HTTPS and SHA-256 checksums.
+- **There is no update server for the recipes yet**: `yoi update` needs the
+  manual step given in the [user guide](docs/user-guide.md#updating).
+- The installer **erases a whole disk**. It has no dual boot, encryption or RAID.
+- It has been tested in virtual machines, not on a range of real computers.
+  Use a virtual machine or a spare computer.
+
+## Try it
+
+Requirements: a 64-bit x86 processor with x86-64-v2 (most since 2009), 2 GB
+of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection.
+
+1. Download `yoicore-<date>-x86_64.iso` and `SHA256SUMS` from the
+   [latest release](https://github.com/knsumed/yoicore-linux/releases/latest)
+   (also at <https://yoicore.pages.dev>) into one directory, and check them:
+
+   ```sh
+   sha256sum --check SHA256SUMS
+   ```
+
+2. Boot it in QEMU:
+
+   ```sh
+   qemu-img create -f qcow2 yoicore.qcow2 30G
+   qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 4 -m 4G \
+     -drive file=yoicore.qcow2,if=virtio,format=qcow2 -vga virtio \
+     -nic user,model=virtio-net-pci \
+     -cdrom yoicore-<date>-x86_64.iso -boot d
+   ```
+
+   or write it to a USB stick of 4 GB or more (this erases the stick):
+
+   ```sh
+   sudo dd if=yoicore-<date>-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+   ```
+
+3. The installer starts by itself. Then install programs:
+
+   ```sh
+   yoi search editor
+   sudo yoi install app-editors/nano
+   ```
+
+The [user guide](docs/user-guide.md) covers the installation, packages
+(with a pacman table), desktops, drivers, updates and troubleshooting.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [User guide](docs/user-guide.md) | install and use the system |
+| [Architecture](docs/architecture.md) | how it is built, and every decision |
+| [Roadmap](docs/roadmap.md) | milestones, package sets, changelog with test results |
+| [Test plan](docs/test-plan.md) | what is tested and how |
+| [Publishing](docs/publishing.md), [signing](docs/signing.md) | releases, binary packages, keys |
+
+## Development
+
+```sh
+make test    # unit tests of yoi, the installer and the tools
+make lint    # shell scripts, ebuilds, repository layout, source archive
+```
 
 ## License
 
 The distribution's own code (scripts, tools, configuration) is licensed
 under the [GNU GPL, version 2](LICENSE). Packages keep their upstream
-licenses.
+licenses. The artwork is CC BY-SA 4.0.
