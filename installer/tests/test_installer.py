@@ -526,6 +526,32 @@ def test_hub_network_texts():
     assert "iwctl" not in screen(h)
 
 
+def test_screen_repaints_without_a_key(monkeypatch):
+    """The network comes up while the user waits: the screen shows it."""
+    import curses
+    from yoi_installer import screen as tui
+    h = hub.Hub(DISKS, network_status=lambda: "offline")
+    seen = []
+
+    class Win:
+        def timeout(self, ms):
+            self.wait = ms
+
+        def get_wch(self):
+            assert self.wait > 0        # else it blocks until a key is pressed
+            h.done = len(seen) == 2
+            raise curses.error("no input")
+
+        def __getattr__(self, name):
+            return lambda *args: None
+
+    monkeypatch.setattr(curses, "curs_set", lambda n: None)
+    monkeypatch.setattr(tui, "init_styles", dict)
+    monkeypatch.setattr(tui, "paint", lambda *args: seen.append(h.network_status()))
+    tui._loop(Win(), h)
+    assert len(seen) == 2
+
+
 def test_unpack_from_squashfs():
     plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
     unpack = [s for s in steps.build_steps(plan) if s.title == "Unpack the system"][0]

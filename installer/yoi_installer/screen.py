@@ -107,6 +107,7 @@ def _loop(win, hub: Hub) -> None:
     # some terminals (serial consoles, emulators) handle those sequences badly.
     win.idlok(False)
     win.idcok(False)
+    win.timeout(2000)       # repaint without a key: a cable or Wi-Fi may come up
     while not hub.done:
         paint(win, hub, styles)
         try:

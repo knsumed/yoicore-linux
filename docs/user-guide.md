@@ -27,7 +27,7 @@ search a list with `/`. Entries marked `*` are required.
 
 | Entry | Default | Notes |
 |---|---|---|
-| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | |
+| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the text console of the installed system; the installer and advina's login screen use the US one |
 | Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased** |
 | Filesystem | ext4 | btrfs is offered, but only ext4 was tested with the real ISO |
 | Bootloader | GRUB, for the firmware detected | |
@@ -53,6 +53,11 @@ iwctl station list                       # the name of your card, usually wlan0
 iwctl station wlan0 get-networks
 iwctl station wlan0 connect "NAME"       # asks for the password
 ```
+
+The keys act as on a US keyboard. If yours is different, type `loadkeys fr` (your
+layout) before `iwctl`, so that the Wi-Fi password is right. This changes the
+installer's keyboard too. Before you install advina, type `loadkeys us`: its login
+screen starts with the US layout, and your password must be typed the same way.
 
 Go back with Ctrl+Alt+F1 and choose the desktop in the menu: it is set to "none"
 when the installer starts without a network. The installed system does not
@@ -275,6 +280,9 @@ kernel.
   `blacklist nouveau` line of `/etc/modprobe.d/nvidia.conf` and reboot.
   nouveau cannot raise the clock of the 900 and 10 series: fine for a desktop,
   slow for games.
+- From `-r3` on, `blacklist nouveau` no longer keeps nouveau off a card without a
+  driver (for example one reserved for a virtual machine). To do that, put
+  `install nouveau /bin/false` in `/etc/modprobe.d/no-nouveau.conf`.
 - The modules fit one kernel. Update kernel and driver together, and check
   after installing: `ls /lib/modules/*/video/nvidia.ko` must list the
   kernel that `uname -r` shows after a reboot.
