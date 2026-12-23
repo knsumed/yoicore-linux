@@ -23,6 +23,7 @@ RDEPEND="
 	>=dev-libs/hyprlang-0.6.8:=
 	>=gui-libs/aquamarine-0.16.0:=
 	>=gui-libs/hyprcursor-0.1.14:=
+	>=gui-libs/hyprwire-0.3.1:=
 	>=gui-libs/hyprutils-0.14.5:=
 	dev-cpp/muParser:=
 	dev-libs/glib:2

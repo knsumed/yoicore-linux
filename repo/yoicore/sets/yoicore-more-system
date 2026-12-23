@@ -55,7 +55,6 @@ mail-filter/scmail
 mail-mta/courier
 mail-mta/esmtp
 mail-mta/exim
-mail-mta/netqmail
 mail-mta/opensmtpd
 mail-mta/sendmail
 mail-mta/ssmtp
@@ -142,10 +141,8 @@ net-libs/signond
 net-libs/socket_wrapper
 net-libs/telepathy-glib
 net-mail/amavis-logwatch
-net-mail/autorespond
 net-mail/courier-imap
 net-mail/dot-forward
-net-mail/ezmlm-idx
 net-mail/lbdb
 net-mail/mailgraph
 net-mail/mess822
@@ -153,15 +150,10 @@ net-mail/nmzmail
 net-mail/pfqueue
 net-mail/poppassd_ceti
 net-mail/postfix-logwatch
-net-mail/qmail-autoresponder
-net-mail/qmail-notify
-net-mail/qmailadmin
-net-mail/qmhandle
 net-mail/queue-repair
 net-mail/relay-ctrl
 net-mail/safecat
 net-mail/smtptools
-net-mail/vpopmail
 net-misc/asterisk
 net-misc/asterisk-base
 net-misc/asterisk-core-sounds

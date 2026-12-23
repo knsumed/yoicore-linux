@@ -12,9 +12,9 @@ The **master key** only certifies the subkeys. It never goes online.
 Nobody but the maintainer creates or holds it: the build machine receives the
 secret **subkeys** only, and they can be revoked and replaced by the master key.
 
-Until these steps are done, CI builds are unsigned test builds: the ISO boots,
-but the installer refuses its system image, and installed systems refuse
-unsigned binpkgs.
+Until these steps are done, CI builds are unsigned test builds: the installer
+checks only `SHA256SUMS`, and the systems it installs accept unsigned binpkgs
+([publishing.md](publishing.md#signing)).
 
 ## 1. Create the key (once, on your own computer)
 

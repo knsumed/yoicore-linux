@@ -64,3 +64,7 @@ src_install() {
 	insinto /usr/share/dbus-1/services
 	doins "${FILESDIR}/org.freedesktop.Notifications.service"
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" mate-base/mate-desktop mate-base/mate-panel"
+DEPEND+=" mate-base/mate-desktop mate-base/mate-panel"
