@@ -94,6 +94,10 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.2.1-adjust-python-installation.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/imath:="
+DEPEND+=" dev-libs/imath:="
+
 pkg_setup() {
 	use python && python-single-r1_pkg_setup
 }

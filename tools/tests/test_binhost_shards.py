@@ -71,3 +71,13 @@ def test_keep_published_only_when_the_build_is_equivalent():
     other = entry("a/y-1", 2, time=20) + "\nUSE: ssl"
     out, up, dele = bs.merge(index(other), remote, ["packages"], True)
     assert "BUILD_ID: 2" in out["packages"] and dele["packages"] == ["a__y__y-1-1.gpkg.tar"]
+
+
+def test_replacement_moves_when_the_release_cannot_hold_both_files(monkeypatch):
+    monkeypatch.setattr(bs, "PEAK", 3)
+    remote = {"packages": index(entry("a/x-1", 1), entry("a/y-1", 1))}
+    local = index(entry("a/x-2", 1), entry("a/y-2", 1))
+    out, up, dele = bs.merge(local, remote, ["packages", "packages-2"])
+    assert up == {"packages": ["a__x__x-2-1.gpkg.tar"], "packages-2": ["a__y__y-2-1.gpkg.tar"]}
+    assert "CPV: a/y" not in out["packages"] and "CPV: a/y-2" in out["packages-2"]
+    assert dele["packages"] == ["a__x__x-1-1.gpkg.tar", "a__y__y-1-1.gpkg.tar"]

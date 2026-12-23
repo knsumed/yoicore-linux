@@ -120,6 +120,12 @@ for s in "${shards[@]}"; do
 		retry gh api -X DELETE "repos/${repo}/releases/assets/${id}"
 	done < <(awk '$2 != "uploaded" {print $1}' "${work}/${s}.assets")
 	awk '$2 == "uploaded" {print $3, $4}' "${work}/${s}.assets" | sort > "${work}/${s}.have"
+	# Files that neither the current nor the new index lists (a publisher died
+	# before its index) take room that binhost_shards.py does not count.
+	while read -r f; do
+		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes
+	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vx Packages |
+		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
 	while read -r f; do
 		grep -qxF "${f} sha256:$(sha256sum "${work}/out/${s}/${f}" | cut -d' ' -f1)" "${work}/${s}.have" ||
@@ -133,8 +139,7 @@ done
 for s in "${shards[@]}"; do
 	retry gh release upload "${s}" -R "${repo}" --clobber "${work}/out/${s}/Packages"
 done
-# Delete what the new index does not list: replaced binpkgs, and those of a
-# publisher that died before its index.
+# Delete what the new index does not list any more: the replaced binpkgs.
 for s in "${shards[@]}"; do
 	{ echo Packages; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	while read -r f; do

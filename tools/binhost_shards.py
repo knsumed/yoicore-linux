@@ -8,7 +8,8 @@ releases ("shards"), each with its own Packages index and binpkgs; clients list
 them all in binrepos.conf.  This tool merges the local PKGDIR into the current
 shard indexes:
   - a local package replaces the remote one with the same CP and SLOT, in that
-    package's shard (its old asset is deleted when its name changes);
+    package's shard (its old asset is deleted when its name changes), or in
+    another one when that release has no room for both files meanwhile;
   - a new package goes to the first shard with room;
   - remote packages the PKGDIR does not have are kept (other builds made them).
 
@@ -32,6 +33,8 @@ from binhost_flat import flatten  # noqa: E402
 
 # 1000 assets per release, one of them Packages; keep a margin.
 ROOM = 990
+# Binpkgs a release can hold while new files are there and the old ones still are.
+PEAK = 997
 
 
 def blocks(index: str) -> tuple[str, list[str]]:
@@ -82,22 +85,33 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
     entries: dict[str, dict[tuple[str, str], str]] = {s: {} for s in shards}
     uploads: dict[str, list[str]] = {s: [] for s in shards}
     deletes: dict[str, list[str]] = {s: [] for s in shards}
-    # Keys already on the binhost first, so new ones only take the room left.
-    for k in sorted(cands, key=lambda k: (all(c[3] is None for c in cands[k]), k)):
-        best = max(cands[k], key=lambda c: (c[0], c[1]))
-        if keep_published and best[3] is None:
-            best = next((c for c in cands[k] if c[3] is not None and same_build(c[2], best[2])), best)
-        home = next((c[3] for c in cands[k] if c[3] is not None), None)
-        if home is None:
-            home = next((x for x in shards if len(entries[x]) < ROOM), None)
-            if home is None:
-                raise ValueError(f"no room for {field(best[2], 'CPV')}: add a shard to binrepos.conf")
+    held = {s: {field(b, "PATH") for b in blocks(remote.get(s, ""))[1]} for s in shards}
+
+    def put(k, best, home):
         entries[home][k] = best[2]
         if best[3] is None:
             uploads[home].append(field(best[2], "PATH"))
+            held[home].add(field(best[2], "PATH"))
         for c in cands[k]:
-            if c[3] is not None and field(c[2], "PATH") != field(best[2], "PATH"):
+            if c[3] is not None and (c[3], field(c[2], "PATH")) != (home, field(best[2], "PATH")):
                 deletes[c[3]].append(field(c[2], "PATH"))
+
+    # Keys already on the binhost first, so new ones only take the room left.
+    homeless = []
+    for k in sorted(cands):
+        best = max(cands[k], key=lambda c: (c[0], c[1]))
+        if keep_published and best[3] is None:
+            best = next((c for c in cands[k] if c[3] is not None and same_build(c[2], best[2])), best)
+        home = best[3] or next((c[3] for c in cands[k] if c[3] is not None), None)
+        if home is None or (best[3] is None and len(held[home] | {field(best[2], "PATH")}) > PEAK):
+            homeless.append((k, best))
+        else:
+            put(k, best, home)
+    for k, best in homeless:
+        home = next((x for x in shards if len(entries[x]) < ROOM and len(held[x]) < PEAK), None)
+        if home is None:
+            raise ValueError(f"no room for {field(best[2], 'CPV')}: add a shard to binrepos.conf")
+        put(k, best, home)
     out = {}
     for s in shards:
         # PACKAGES in the header is the entry count of this index.
