@@ -180,7 +180,7 @@ SH
 logs() {
 	guest "cat /var/tmp/session.log" >"${out}/session.log" 2>&1 || true
 	guest "ps -eo user,pid,ppid,comm,args --forest" >"${out}/ps.log" 2>&1 || true
-	guest "sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
+	guest "sudo grep -h -e pam_openrc -e greetd -e elogind /var/log/auth.log /var/log/syslog; sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
 	guest "sh -c 'cat \$XDG_RUNTIME_DIR/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
 	guest cat terminal.log >"${out}/terminal.log" 2>&1 || true
 }
