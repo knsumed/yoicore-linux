@@ -563,3 +563,7 @@ net-libs/gtk-vnc pulseaudio
 net-misc/spice-gtk vala
 # for net-misc/gnome-remote-desktop
 x11-wm/mutter screencast
+# for gnome-base/gnome-control-center
+net-fs/samba client
+# for gnome-base/gnome-shell
+gnome-base/gnome-control-center networkmanager
