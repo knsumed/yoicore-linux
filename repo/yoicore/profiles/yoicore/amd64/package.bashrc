@@ -73,7 +73,6 @@ app-misc/oneko  legacy-c.bashrc
 x11-plugins/wmmaiload  legacy-c.bashrc
 sci-electronics/xcircuit  legacy-c.bashrc
 dev-tcltk/tcl3d  legacy-c.bashrc
-x11-terms/kterm  legacy-c.bashrc
 app-i18n/skkfep  legacy-c.bashrc
 mail-filter/bmf  legacy-c.bashrc
 net-misc/netpipes  legacy-c.bashrc
@@ -88,7 +87,6 @@ media-video/cclive  legacy-cxx.bashrc
 app-crypt/md5deep  legacy-cxx.bashrc
 x11-libs/gtkmathview  legacy-cxx.bashrc
 media-sound/sexypsf  legacy-c.bashrc
-sci-libs/atlas  legacy-c.bashrc
 media-gfx/autopano-sift-C  legacy-cxx.bashrc
 app-admin/lnav  legacy-cxx.bashrc
 media-gfx/hugin  legacy-cxx.bashrc
@@ -111,3 +109,7 @@ app-text/llpp  gcc.bashrc
 media-sound/moc  gcc.bashrc
 dev-util/gnome-builder  legacy-c.bashrc
 dev-cpp/fbthrift  libatomic.bashrc
+app-editors/ee  termio.bashrc
+app-editors/aee  termio.bashrc
+app-misc/splitvt  termio.bashrc
+x11-terms/kterm  termio.bashrc

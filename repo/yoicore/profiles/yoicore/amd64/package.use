@@ -692,3 +692,7 @@ dev-util/astyle java
 net-fs/samba client
 # for gnome-base/gnome-shell
 gnome-base/gnome-control-center networkmanager
+
+# LuaJIT only, or no lua5-4 support
+dev-debug/sysdig lua_single_target_luajit -lua_single_target_lua5-4
+sci-astronomy/celestia lua_single_target_luajit -lua_single_target_lua5-4

@@ -57,6 +57,9 @@ src_prepare() {
 }
 
 src_configure() {
+	# configure reuses this name for a directory of the installed server; clang would write there.
+	export -n TMPDIR
+
 	local myeconfargs=(
 		--with-bindir="${EPREFIX}"/usr/bin
 		--with-cachedir="${EPREFIX}"/var/lib/${PN}

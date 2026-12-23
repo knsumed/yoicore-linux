@@ -297,6 +297,12 @@ DEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/below"
 
+src_prepare() {
+	default
+	# The BPF program converts between versions of a kernel structure.
+	sed -i 's/ \*mms = mm;/ *mms = (const void *)mm;/' below/src/bpf/exitstat.bpf.c || die
+}
+
 src_configure() {
 	export ZSTD_SYS_USE_PKG_CONFIG=1
 

@@ -15,7 +15,7 @@ KEYWORDS="amd64"
 
 RDEPEND="
 	app-text/libpaper:=
-	dev-libs/libpcre2
+	dev-libs/libpcre
 	media-libs/fontconfig
 	media-libs/freetype
 	media-libs/libjpeg-turbo:=
@@ -59,6 +59,9 @@ src_prepare() {
 
 	# Fix build with freetype-2.5
 	sed -i "s|^\(#[ \t]*include[ \t]*<\)freetype/|\1|" appFrame/appFontConfig.c || die
+
+	# FreeType is called directly but never linked
+	sed -i 's/-lm$/-lfreetype -lm/' Ted/makefile.in || die
 
 	mkdir lib || die
 }

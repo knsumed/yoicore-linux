@@ -4,3 +4,7 @@
 # Selects Windows files only.
 app-emulation/wine-gecko -abi_x86_32
 dev-util/mingw64-toolchain -abi_x86_32
+
+# Needs ATLAS, which is not in this repository.
+media-libs/opencv atlas
+sci-astronomy/sextractor modelfit test

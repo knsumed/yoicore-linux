@@ -50,6 +50,8 @@ src_prepare() {
 	fi
 	default
 
+	# The Fortran symbol test relies on implicit int.
+	sed -i 's/"main(){ FF(); return 0; }"/"void FF(void); int main(void){ FF(); return 0; }"/' configure.in || die
 	eautoreconf
 }
 

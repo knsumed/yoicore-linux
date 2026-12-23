@@ -70,6 +70,7 @@ src_unpack() {
 src_prepare() {
 	sed -i -e 's/warn(/message(WARNING /' man/CMakeLists.txt || die
 	eapply "${S}"/debian/patches/*.patch
+	sed -i '1{/^$/d}' man/add/pt.add || die # po4a wants its header first
 	cmake_src_prepare
 }
 

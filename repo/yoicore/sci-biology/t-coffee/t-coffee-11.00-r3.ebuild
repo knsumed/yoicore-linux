@@ -30,6 +30,12 @@ PATCHES=(
 	"${FILESDIR}"/${P}-makefile.patch
 )
 
+src_prepare() {
+	default
+	# Its own lgamma_r is not the one of libm.
+	sed -i 's/\<lgamma_r\>/tc_lgamma_r/g' t_coffee_source/dp_lib/evaluate_dirichlet.{c,h} || die
+}
+
 src_configure() {
 	# -Werror=strict-aliasing
 	# https://bugs.gentoo.org/862327

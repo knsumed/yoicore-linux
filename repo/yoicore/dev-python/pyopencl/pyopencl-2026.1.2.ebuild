@@ -54,6 +54,12 @@ EPYTEST_PLUGINS=()
 EPYTEST_XDIST=1
 distutils_enable_tests pytest
 
+src_prepare() {
+	# nanobind 3: none() takes no argument
+	sed -i 's/\.none(true)/.none()/g' src/*.{cpp,hpp} || die
+	distutils-r1_src_prepare
+}
+
 python_configure_all() {
 	DISTUTILS_ARGS=(
 		-DPYOPENCL_ENABLE_GL=$(usex opengl)

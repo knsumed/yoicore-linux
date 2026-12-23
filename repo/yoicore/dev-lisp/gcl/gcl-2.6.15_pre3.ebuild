@@ -34,6 +34,12 @@ PATCHES=(
 )
 S="${WORKDIR}"/${PN}-Version_2_6_15pre3/${PN}
 
+src_prepare() {
+	default
+	# bsearch, strchr, ... are generic macros in glibc 2.43.
+	sed -i -E 's/^(.*extern .*\*)(bsearch|memchr|strchr|strrchr|strstr|strpbrk) \(/\1(\2) (/' h/protoize.h || die
+}
+
 src_configure() {
 	filter-lto # bug #931082
 	strip-flags

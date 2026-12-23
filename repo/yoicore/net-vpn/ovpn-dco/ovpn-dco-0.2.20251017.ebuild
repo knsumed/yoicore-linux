@@ -34,6 +34,12 @@ pkg_setup() {
 	linux-mod-r1_pkg_setup
 }
 
+src_prepare() {
+	default
+	# Linux 6.18.y dropped the unused last argument of recvmsg.
+	sed -i 's/int flags, int \*addr_len)/int flags)/' drivers/net/ovpn-dco/tcp.c || die
+}
+
 src_configure() {
 	# Causes build failures because it builds with -pg,
 	# bug #907744

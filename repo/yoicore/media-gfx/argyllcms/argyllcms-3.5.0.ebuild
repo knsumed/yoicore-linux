@@ -43,7 +43,7 @@ src_compile() {
 	# the shared libraries by default on the command line _before_ the object to be built...
 	echo "STDLIBS += -ldl -lrt -lX11 -lXext -lXxf86vm -lXinerama -lXrandr -lXau -lXdmcp -lXss -ltiff -ljpeg ;" >> Jamtop
 
-	append-cflags -DUNIX -D_THREAD_SAFE -std=gnu89
+	append-cflags -DUNIX -D_THREAD_SAFE -std=gnu89 -fno-strict-aliasing
 
 	sed \
 		-e 's:CCFLAGS:CFLAGS:g' \

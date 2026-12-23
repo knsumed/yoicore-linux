@@ -53,6 +53,8 @@ src_prepare() {
 	default
 
 	mv configure.{in,ac} || die
+	# csin is a C99 function that Clang knows.
+	sed -i 's/\<csin\>/c_sin/g' {ssh,web}mitm.c || die
 	eautoreconf
 }
 

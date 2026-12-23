@@ -38,6 +38,9 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# Clang rejects this unused template constructor.
+	sed -i -z 's/    template <int numLayouts>\n    AudioPluginInstance (const short [^\n]*\n//' \
+		JUCE/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h || die
 	sed -e "s|/usr/lib/|/usr/$(get_libdir)/|" -i Makefile || die "Failed to fix libdir"
 	sed -e "s|^\(CHANGES.*\)/|\1-${PVR}|" -i Makefile || die "Failed to fix doc path"
 }

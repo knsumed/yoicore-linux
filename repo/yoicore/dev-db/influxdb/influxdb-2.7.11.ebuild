@@ -248,7 +248,19 @@ src_compile() {
 
 	cd "${S}" || die
 
-	export PKG_CONFIG="${WORKDIR}/go-mod/github.com/influxdata/pkg-config@v0.2.11/pkg-config"
+	# Go refuses the LLVM bitcode that Rust leaves in the static library this tool builds.
+	cat > "${T}"/pkg-config <<-EOF || die
+		#!/bin/sh
+		out=\$("${WORKDIR}/go-mod/github.com/influxdata/pkg-config@v0.2.11/pkg-config" "\$@") || exit
+		for a in \${out}; do
+			case \${a} in
+				*.a) llvm-objcopy --remove-section=.llvmbc --remove-section=.llvmcmd "\${a}" || exit ;;
+			esac
+		done
+		echo "\${out}"
+	EOF
+	chmod +x "${T}"/pkg-config || die
+	export PKG_CONFIG="${T}/pkg-config"
 	ego generate ./static
 	GOBIN="${S}/bin" \
 		ego install \

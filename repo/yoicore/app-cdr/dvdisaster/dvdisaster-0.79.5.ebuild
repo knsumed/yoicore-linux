@@ -37,6 +37,9 @@ DOCS=( CHANGELOG CREDITS.en README README.MODIFYING TODO TRANSLATION.HOWTO )
 
 src_prepare() {
 	default
+	# its test programs print without declaring printf
+	sed -i '/conftest.c <<EOF/{n;/^int main\|<glib.h>/i #include <stdio.h>
+	}' scripts/bash-based-configure || die
 	sed -i -e "s@CC=gcc@CC=$(tc-getCC)@" scripts/bash-based-configure || die
 }
 

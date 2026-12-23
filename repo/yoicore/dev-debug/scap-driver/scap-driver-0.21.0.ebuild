@@ -16,18 +16,17 @@ KEYWORDS="amd64"
 
 BDEPEND="
 	dev-libs/uthash
-	virtual/zlib:=
 	virtual/libelf:=
+	virtual/zlib:=
 "
 
 CONFIG_CHECK="HAVE_SYSCALL_TRACEPOINTS ~TRACEPOINTS"
 
 # We need to specify the driver version manually since we do not use a git tree.
-# This version can be found as git tag on the same commit as the libs version.
-DRIVER_VERSION="8.0.0+driver"
+# This version can usually be found as git tag on the same commit as the libs version.
+DRIVER_VERSION="8.1.0+driver"
 
 PATCHES=(
-	"${FILESDIR}"/libs-0.20.0-fix-driver-and-bpf-makefile-for-kernel-6.13.patch
 	"${FILESDIR}"/libs-0.20.0-properly-use-LD.patch
 )
 
@@ -40,6 +39,7 @@ src_configure() {
 		-DUSE_BUNDLED_UTHASH=OFF
 		-DUSE_BUNDLED_ZLIB=OFF
 		-DCREATE_TEST_TARGETS=OFF
+		-DMINIMAL_BUILD=ON # else it clones grpc
 		-DDRIVER_VERSION="${DRIVER_VERSION}"
 	)
 
