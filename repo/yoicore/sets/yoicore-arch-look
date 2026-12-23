@@ -1,0 +1,23 @@
+# yoiCore: Themes, icons and fonts that Arch users expect
+media-fonts/atkinson-hyperlegible
+media-fonts/lato
+media-fonts/libertinus
+media-fonts/monaspace
+media-fonts/nerdfonts
+media-fonts/nunito
+media-fonts/overpass
+x11-themes/colloid-gtk-theme
+x11-themes/dracula-gtk
+x11-themes/elementary-icon-theme
+x11-themes/graphite-gtk-theme
+x11-themes/kvantum
+x11-themes/nordic
+x11-themes/orchis-theme
+x11-themes/qogir-icon-theme
+x11-themes/qogir-theme
+x11-themes/smplayer-skins
+x11-themes/sweet
+x11-themes/tela-circle-icon-theme
+x11-themes/vimix-cursors
+x11-themes/vimix-gtk-themes
+x11-themes/whitesur-icon-theme

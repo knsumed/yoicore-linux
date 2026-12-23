@@ -13,3 +13,14 @@ pub mod sets;
 pub mod vdb;
 pub mod verify;
 pub mod version;
+pub mod world;
+
+/// `println!` that does not stop the program when nobody reads any more
+/// (`yoi update | head`): an install must go on to its end.
+#[macro_export]
+macro_rules! say {
+    ($($a:tt)*) => {{
+        use std::io::Write;
+        let _ = writeln!(std::io::stdout(), $($a)*);
+    }};
+}

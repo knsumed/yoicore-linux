@@ -692,3 +692,56 @@ dev-util/astyle java
 net-fs/samba client
 # for gnome-base/gnome-shell
 gnome-base/gnome-control-center networkmanager
+# for app-backup/timeshift
+x11-libs/xapp vala
+# for gui-apps/quickshell
+dev-cpp/cpptrace unwind
+# for gui-apps/swaync
+gui-libs/gtk4-layer-shell vala
+# for media-video/shotcut
+media-libs/mlt xml ffmpeg sdl frei0r jack
+# for app-benchmarks/kdiskmark
+sys-block/fio aio
+# for www-misc/kiwix-desktop
+net-misc/aria2 bittorrent xmlrpc metalink
+# for media-video/syncplay
+dev-python/qtpy pyside6
+media-video/vlc lua
+# for media-sound/whipper
+media-sound/sox flac
+# for sci-mathematics/giac
+sci-mathematics/pari threads
+# for games-roguelike/cataclysm-dda
+media-libs/sdl2-mixer vorbis
+# for net-wireless/urh
+net-wireless/gnuradio zeromq
+dev-python/pyqt6 testlib
+# for media-sound/mopidy
+media-plugins/gst-plugins-meta mp3 ogg flac
+# for games-simulation/simutrans
+media-sound/fluidsynth sdl
+# for gui-apps/nwg-hello
+gui-libs/gtk-layer-shell introspection
+# for net-im/kaidan
+net-libs/qxmpp gstreamer omemo
+# for games-arcade/rocksndiamonds
+media-libs/sdl2-mixer mp3
+media-libs/sdl2-image gif
+# for games-arcade/performous
+media-libs/aubio fftw blas
+# for app-admin/flatseal
+sys-apps/flatpak introspection
+# for dev-tex/culmus-latex
+media-fonts/culmus fancy
+# for dev-texlive/texlive-langchinese
+app-text/texlive-core cjk
+# for dev-python/cypari2
+sci-mathematics/pari gmp doc
+# for dev-python/flask-compress
+app-arch/brotli python
+# for dev-python/pyacoustid
+dev-python/audioread ffmpeg
+# for dev-python/pyls-spyder
+dev-python/python-lsp-server all-plugins
+# for dev-python/pytest-qt
+dev-python/qtpy testlib

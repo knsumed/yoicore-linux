@@ -74,6 +74,7 @@ games-strategy
 games-util
 gnome-base
 gnome-extra
+gnustep-base
 gui-apps
 gui-libs
 gui-terms
@@ -99,7 +100,9 @@ media-radio
 media-sound
 media-tv
 media-video
+mpv-plugin
 net-analyzer
+net-client
 net-dialup
 net-dns
 net-firewall
@@ -120,6 +123,7 @@ net-voip
 net-vpn
 net-wireless
 perl-core
+phosh-base
 sci-astronomy
 sci-biology
 sci-calculators

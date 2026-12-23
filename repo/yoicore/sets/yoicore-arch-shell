@@ -1,0 +1,18 @@
+# yoiCore: Shells, prompts and shell plugins that Arch users expect
+app-shells/bash-preexec
+app-shells/direnv
+app-shells/elvish
+app-shells/fast-syntax-highlighting
+app-shells/fisher
+app-shells/fzf-tab
+app-shells/grml-zsh-config
+app-shells/nvm
+app-shells/sheldon
+app-shells/spaceship-prompt
+app-shells/tide
+app-shells/vivid
+app-shells/xonsh
+app-shells/zsh-autocomplete
+app-shells/zsh-autosuggestions
+app-shells/zsh-history-substring-search
+app-shells/zsh-you-should-use
