@@ -28,3 +28,19 @@ def test_other_failures_name_nobody():
     out = (" * ERROR: app-editors/ted-2.23-r3::yoicore failed (compile phase):\n"
            '[blocks b      ] a/x ("a/x" is soft blocking a/y-1)\n')
     assert ec.culprits(out, {"a/x", "app-editors/ted"}) == []
+
+
+def test_a_member_of_a_dependency_cycle():
+    out = (" * Error: circular dependencies:\n"
+           "(virtual/qmail-1.03-r1:0/0::yoicore, ebuild scheduled for merge) depends on\n"
+           " (mail-mta/netqmail-1.06-r14:0/0::yoicore, ebuild scheduled for merge) (runtime)\n"
+           "   (net-mail/vpopmail-5.4.33-r9:0/0::yoicore, ebuild scheduled for merge) (runtime)\n")
+    assert ec.culprits(out, {"mail-mta/netqmail", "net-mail/other"}) == ["mail-mta/netqmail"]
+
+
+def test_a_member_that_needs_an_excluded_package():
+    out = ("- mail-mta/netqmail-1.06-r14::yoicore (masked by: exclude option)\n\n"
+           '(dependency required by "virtual/qmail-1.03-r1::yoicore" [ebuild])\n'
+           '(dependency required by "net-mail/qmhandle-1.3.2-r1::yoicore" [ebuild])\n'
+           '(dependency required by "@ci-list" [argument])\n')
+    assert ec.culprits(out, {"net-mail/qmhandle", "a/b"}) == ["net-mail/qmhandle"]
