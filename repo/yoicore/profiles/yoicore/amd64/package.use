@@ -520,3 +520,46 @@ gnome-extra/evolution-data-server vala
 dev-libs/libical vala
 # for gnome-extra/gnome-user-share
 www-servers/apache apache2_modules_auth_digest apache2_modules_authn_file apache2_modules_dav apache2_modules_authz_groupfile apache2_modules_dav_fs
+# for xfce-extra/xfce4-notes-plugin
+xfce-base/libxfce4ui vala
+xfce-base/libxfce4util vala
+xfce-base/xfce4-panel vala introspection
+xfce-base/xfconf vala
+# for x11-wm/enlightenment
+dev-libs/efl drm
+# for x11-themes/fedora-backgrounds
+media-gfx/imagemagick jpegxl
+# for x11-misc/openbox-menu
+x11-wm/openbox imlib
+# for x11-misc/shutter
+virtual/imagemagick-tools perl
+media-gfx/imagemagick perl
+# for x11-misc/urxvt-font-size
+x11-terms/rxvt-unicode perl
+# for media-gfx/gnome-photos
+media-libs/gegl raw
+# for media-sound/flac123
+media-libs/flac ogg
+# for media-sound/pulseaudio-daemon
+media-plugins/alsa-plugins pulseaudio
+# for media-video/rage
+media-plugins/gst-plugins-meta ffmpeg
+# for media-plugins/frei0r-plugins
+media-libs/opencv contribdnn contrib
+# for media-plugins/photoqt-extensions
+media-gfx/photoqt extensions
+# for media-libs/ctl
+media-libs/openexr threads
+# for media-libs/libsvgtiny
+net-libs/libdom xml
+# for media-radio/js8call
+sci-libs/fftw fortran
+# for media-tv/dtv-scan-tables
+media-libs/libv4l dvb
+# for net-misc/electrum
+dev-python/pyqt6 multimedia quick
+# for net-misc/gnome-connections
+net-libs/gtk-vnc pulseaudio
+net-misc/spice-gtk vala
+# for net-misc/gnome-remote-desktop
+x11-wm/mutter screencast
