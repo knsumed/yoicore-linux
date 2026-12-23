@@ -111,3 +111,5 @@ app-text/llpp  gcc.bashrc
 media-sound/moc  gcc.bashrc
 dev-util/gnome-builder  legacy-c.bashrc
 dev-cpp/fbthrift  libatomic.bashrc
+media-sound/jack-audio-connection-kit  legacy-cxx.bashrc
+sys-apps/utempter  legacy-c.bashrc
