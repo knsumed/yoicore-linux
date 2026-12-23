@@ -563,3 +563,132 @@ net-libs/gtk-vnc pulseaudio
 net-misc/spice-gtk vala
 # for net-misc/gnome-remote-desktop
 x11-wm/mutter screencast
+# for net-misc/libteam
+dev-libs/libnl utils
+# for net-misc/netopeer2
+net-libs/libssh server
+# for net-misc/rygel
+net-libs/gupnp-av vala
+media-libs/libmediaart vala
+# for net-misc/smb4k
+net-fs/samba cups
+# for net-im/ejabberd
+media-libs/gd webp
+# for net-im/neochat
+dev-qt/qtspeech qml
+# for net-p2p/biglybt
+dev-java/swt cairo
+# for net-p2p/deluge
+net-libs/libtorrent-rasterbar python
+# for net-vpn/networkmanager-strongswan
+net-vpn/strongswan networkmanager
+# for net-mail/mailgraph
+net-analyzer/rrdtool perl graph
+# for net-firewall/firewalld
+net-firewall/nftables python xtables
+# for net-analyzer/cacti
+dev-lang/php mysql pdo sockets
+# for net-analyzer/pnp4nagios
+dev-lang/php gd
+# for net-news/rssguard
+dev-qt/qtmultimedia gstreamer
+# for www-client/firefox
+media-libs/libvpx postproc
+# for www-client/qutebrowser
+dev-python/pyqt6 webchannel
+# for www-apps/mediawiki
+dev-lang/php calendar xmlreader intl sqlite
+# for www-apps/phpsysinfo
+dev-lang/php xslt
+# for www-apps/selfoss
+dev-lang/php curl
+# for mail-client/mutt-wizard
+mail-client/neomutt sasl notmuch
+# for app-admin/mongosh-bin
+dev-libs/cyrus-sasl kerberos
+# for app-containers/containers-common
+net-firewall/iptables nftables
+# for app-crypt/adcli
+net-nds/openldap sasl
+# for app-crypt/certbot-apache
+app-crypt/certbot certbot-apache
+# for app-crypt/certbot-dns-dnsimple
+app-crypt/certbot certbot-dns-dnsimple
+# for app-crypt/certbot-dns-nsone
+app-crypt/certbot certbot-dns-nsone
+# for app-crypt/certbot-nginx
+app-crypt/certbot certbot-nginx
+# for app-emacs/dap-mode
+app-editors/emacs gif
+# for app-emacs/exwm
+app-editors/emacs gui
+# for app-emacs/exwm
+app-emacs/emacs-common gui
+# for app-emacs/nxml-libvirt-schemas
+dev-java/ant junit
+# for app-emacs/pass
+app-admin/pass emacs
+# for app-emacs/scala-ts-mode
+app-editors/emacs tree-sitter
+# for app-emacs/vterm
+app-editors/emacs dynamic-loading
+# for app-emulation/guestfs-tools
+app-emulation/libguestfs perl
+# for app-emulation/protontricks
+app-emulation/winetricks gui
+# for app-forensics/rkhunter
+sys-process/lsof rpc
+# for app-i18n/dbskkd-cdb
+app-i18n/skk-jisyo cdb
+# for app-i18n/poedit
+x11-libs/wxGTK webkit
+# for app-i18n/scim-anthy
+app-i18n/scim gtk3
+# for app-office/libreoffice
+dev-libs/xmlsec nss
+# for app-portage/mgorny-dev-scripts
+dev-libs/tree-sitter-bash python
+# for app-text/flpsed
+app-text/ghostscript-gpl X
+# for app-vim/ctx
+app-editors/vim perl
+# for app-vim/gundo
+app-editors/vim python
+# for sys-apps/policycoreutils
+sys-libs/libselinux python
+sys-process/audit python
+# for sys-apps/razercommander
+x11-libs/gdk-pixbuf gif
+# for sys-auth/AusweisApp
+dev-qt/qtscxml qml
+dev-qt/qtwebsockets qml
+# for sys-auth/sssd
+net-dns/bind gssapi
+net-nds/openldap experimental
+# for sys-process/gnome-usage
+net-misc/networkmanager vala
+app-misc/tinysparql vala
+# for sys-process/tiptop
+dev-libs/libpfm static-libs
+# for sys-process/usbtop
+net-libs/libpcap usb
+# for sci-libs/cantera
+app-text/doxygen dot
+# for sci-libs/flexiblas
+sci-libs/lapack deprecated
+# for sci-libs/netcdf-cxx
+sci-libs/netcdf logging
+# for sci-mathematics/polymake
+sci-libs/bliss gmp
+# for sci-mathematics/why3-for-spark
+dev-ml/lablgtk sourceview
+# for dev-db/pg-gvm
+dev-db/postgresql uuid
+# for dev-debug/bpftrace
+dev-libs/libbpf static-libs
+# for dev-debug/gef
+dev-libs/capstone python
+dev-libs/keystone python
+dev-util/unicorn python
+# for dev-embedded/arduino
+dev-util/astyle java

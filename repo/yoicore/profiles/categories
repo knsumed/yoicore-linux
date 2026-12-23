@@ -46,6 +46,7 @@ dev-lisp
 dev-lua
 dev-ml
 dev-perl
+dev-php
 dev-python
 dev-qt
 dev-ruby
