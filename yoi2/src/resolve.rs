@@ -5,7 +5,7 @@
 //! when they already satisfy a dependency (architecture C50).
 
 use crate::atom::{Atom, Blocker, Dep};
-use crate::index::{cp_of, Index, Pkg};
+use crate::index::{cp_of, main_ones, Index, Pkg};
 use crate::vdb::Installed;
 use std::collections::{HashMap, HashSet};
 
@@ -36,6 +36,8 @@ pub struct Resolver<'a> {
     blockers: Vec<(Atom, String, HashSet<String>)>,
     errors: Vec<String>,
     pub reinstall: bool,
+    /// `category/name` of the packages the user keeps at their version.
+    pub held: HashSet<String>,
 }
 
 impl<'a> Resolver<'a> {
@@ -54,6 +56,7 @@ impl<'a> Resolver<'a> {
             blockers: Vec::new(),
             errors: Vec::new(),
             reinstall: false,
+            held: HashSet::new(),
         }
     }
 
@@ -63,14 +66,21 @@ impl<'a> Resolver<'a> {
         if word.contains('/') {
             let a = Atom::parse(word)?;
             if !self.index.contains_cp(&a.cp()) {
-                return Err(format!("{}: not in the repository", a.cp()));
+                return Err(format!("{}: not in the repository{}", a.cp(), self.did_you_mean(&a.name)));
             }
             return Ok(a);
         }
-        match self.index.cps_named(word).as_slice() {
-            [] => Err(format!("{word}: not in the repository (try: yoi search {word})")),
+        match main_ones(self.index.cps_named(word)).as_slice() {
+            [] => Err(format!("{word}: not in the repository{}", self.did_you_mean(word))),
             [one] => Atom::parse(one),
             many => Err(format!("{word} is ambiguous: {}", many.join(", "))),
+        }
+    }
+
+    fn did_you_mean(&self, name: &str) -> String {
+        match self.index.near(name).as_slice() {
+            [] => format!(" (try: yoi search {name})"),
+            near => format!(". Did you mean {}?", near.join(", ")),
         }
     }
 
@@ -117,7 +127,9 @@ impl<'a> Resolver<'a> {
             let p = &self.index.pkgs[i];
             let newer = p.cpv().version > cur.cpv().version
                 || (p.cpv().version == cur.cpv().version && p.build_id_num() > cur.build_id_num());
-            if newer {
+            if newer && self.held.contains(cp) {
+                plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
+            } else if newer {
                 self.pick(i, &cur.cpv.clone());
             }
         }
@@ -149,6 +161,14 @@ impl<'a> Resolver<'a> {
             }
             return;
         }
+        if self.held.contains(&cp)
+            && let Some(j) = self.installed_same_slot(p) {
+                self.errors.push(format!(
+                    "{} (needed by {parent}) would replace {}, which is held (yoi unhold {cp})",
+                    p.cpv, self.installed[j].pkg.cpv
+                ));
+                return;
+            }
         self.planned.insert(key, i);
         self.planned_by_cp.entry(cp).or_default().push(i);
         let use_flags = p.use_set().clone();
@@ -303,6 +323,11 @@ impl<'a> Resolver<'a> {
             self.errors.dedup();
             return Err(self.errors);
         }
+        let gone: HashSet<usize> = replaced;
+        let new: Vec<&Pkg> = self.order.iter().map(|&i| &self.index.pkgs[i]).collect();
+        for (user, what) in broken_without(self.installed, &gone, &new) {
+            plan.warnings.push(format!("{user} needs {what}, which this change takes away"));
+        }
         plan.steps = self
             .order
             .iter()
@@ -310,6 +335,98 @@ impl<'a> Resolver<'a> {
             .collect();
         Ok(plan)
     }
+}
+
+fn holds(d: &Dep, ok: &dyn Fn(&Atom) -> bool) -> bool {
+    match d {
+        Dep::Atom(a) => a.blocker != Blocker::None || ok(a),
+        Dep::All(v) => v.iter().all(|d| holds(d, ok)),
+        Dep::AnyOf(v) => v.iter().any(|d| holds(d, ok)),
+    }
+}
+
+fn deps_of(p: &Pkg) -> Result<Vec<Dep>, String> {
+    Dep::parse(&format!("{} {} {}", p.rdepend, p.pdepend, p.idepend), p.use_set())
+}
+
+fn show(d: &Dep) -> String {
+    match d {
+        Dep::Atom(a) => a.to_string(),
+        Dep::All(v) => v.iter().map(show).collect::<Vec<_>>().join(" and "),
+        Dep::AnyOf(v) => v.iter().map(show).collect::<Vec<_>>().join(" or "),
+    }
+}
+
+/// What stops working when the packages at `gone` leave and `new` arrive:
+/// (installed package, dependency it had and loses).
+pub fn broken_without(installed: &[Installed], gone: &HashSet<usize>, new: &[&Pkg]) -> Vec<(String, String)> {
+    let mut lost: HashSet<&str> = HashSet::new();
+    let mut by_cp: HashMap<&str, Vec<(&Pkg, bool, bool)>> = HashMap::new(); // package, before, after
+    for (j, i) in installed.iter().enumerate() {
+        let cp = cp_of(&i.pkg.cpv);
+        by_cp.entry(cp).or_default().push((&i.pkg, true, !gone.contains(&j)));
+        if gone.contains(&j) {
+            lost.insert(cp);
+        }
+    }
+    for p in new {
+        by_cp.entry(cp_of(&p.cpv)).or_default().push((p, false, true));
+    }
+    let mut out = Vec::new();
+    for (j, user) in installed.iter().enumerate() {
+        if gone.contains(&j) {
+            continue;
+        }
+        let Ok(deps) = deps_of(&user.pkg) else { continue };
+        for d in &deps {
+            let mut atoms = Vec::new();
+            Dep::atoms(std::slice::from_ref(d), &mut atoms);
+            if !atoms.iter().any(|a| lost.contains(a.cp().as_str())) {
+                continue;
+            }
+            let flags = user.pkg.use_set();
+            let sat = |after: bool| {
+                holds(d, &|a| {
+                    by_cp.get(a.cp().as_str()).is_some_and(|v| {
+                        v.iter().any(|(p, b, n)| {
+                            (if after { *n } else { *b })
+                                && a.matches(&p.candidate())
+                                && a.use_ok(flags, &p.candidate())
+                        })
+                    })
+                })
+            };
+            if sat(false) && !sat(true) {
+                out.push((user.pkg.cpv.clone(), show(d)));
+            }
+        }
+    }
+    out
+}
+
+/// The installed packages at `start` and all they need, directly or not.
+/// Every installed member of a `||` group counts as needed.
+pub fn reach(installed: &[Installed], start: impl IntoIterator<Item = usize>) -> Result<HashSet<usize>, String> {
+    let mut by_cp: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (j, i) in installed.iter().enumerate() {
+        by_cp.entry(cp_of(&i.pkg.cpv)).or_default().push(j);
+    }
+    let mut todo: Vec<usize> = start.into_iter().collect();
+    let mut seen: HashSet<usize> = todo.iter().copied().collect();
+    while let Some(j) = todo.pop() {
+        let p = &installed[j].pkg;
+        let deps = deps_of(p).map_err(|e| format!("{}: {e}", p.cpv))?;
+        let mut atoms = Vec::new();
+        Dep::atoms(&deps, &mut atoms);
+        for a in atoms.into_iter().filter(|a| a.blocker == Blocker::None) {
+            for &k in by_cp.get(a.cp().as_str()).into_iter().flatten() {
+                if a.matches(&installed[k].pkg.candidate()) && seen.insert(k) {
+                    todo.push(k);
+                }
+            }
+        }
+    }
+    Ok(seen)
 }
 
 /// Same version and same build of a package.
