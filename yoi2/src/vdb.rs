@@ -10,6 +10,9 @@ use std::path::{Path, PathBuf};
 
 pub const VDB: &str = "var/db/pkg";
 
+/// Marks an entry made only so that `pkg_preinst` can run: not installed.
+pub const UNFINISHED: &str = ".yoi-unfinished";
+
 /// Files of a vdb entry that yoi reads, and the index field each fills.
 const FILES: [(&str, &str); 11] = [
     ("SLOT", "SLOT"),
@@ -124,7 +127,7 @@ pub fn read_all(root: &Path) -> io::Result<Vec<Installed>> {
 
 fn read_entry(dir: &Path, cat: &str, pf: &str) -> io::Result<Option<Pkg>> {
     let cpv = format!("{cat}/{pf}");
-    if crate::version::Cpv::parse(&cpv).is_none() {
+    if crate::version::Cpv::parse(&cpv).is_none() || dir.join(UNFINISHED).exists() {
         return Ok(None);
     }
     let mut p = Pkg::default();

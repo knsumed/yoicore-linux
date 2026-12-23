@@ -238,9 +238,10 @@ set_list() {
 }
 
 # build_set NAME FILE OPTIONS: one set.  A package that makes emerge refuse the whole set is set aside and built alone after it,
-# without being installed: what it blocks may be there.
+# without being installed: what it blocks may be there.  When emerge refuses a set
+# without a member to blame (a conflict between dependencies), each half is tried.
 build_set() {
-	local name=$1 file=$2 opts=$3 out rc=0 p found aside=()
+	local name=$1 file=$2 opts=$3 out rc=0 p found aside=() started members half i
 	out=$(mktemp)
 	for _ in $(seq 20); do
 		rc=0
@@ -253,7 +254,23 @@ build_set() {
 		read -ra found <<< "${found}"
 		aside+=("${found[@]}")
 	done
+	started=$(grep -ac '^>>> \(Emerging\|Installing\|Completed\|Failed\)' "${out}" || true)
 	rm -f "${out}"
+	if (( rc && ! started )); then
+		mapfile -t members < <(grep -E '^[^#[:space:]]' "${file}" | grep -vxFf <(printf '%s\n' "${aside[@]:-none}"))
+		if (( ${#members[@]} > 1 )); then
+			rc=0 half=$(( (${#members[@]} + 1) / 2 ))
+			log "${name}: refused as a whole, trying two halves of ${#members[@]}"
+			mkdir -p "${B}/etc/portage/sets"
+			for i in 0 1; do
+				p=${B}/etc/portage/sets/ci-part${i}-${BASHPID}-${#members[@]}
+				printf '%s\n' "${members[@]:i * half:half}" > "${p}"
+				build_set "${p##*/}" "${p}" "${opts}" || rc=1
+			done
+		else
+			log "refused: ${members[*]}"
+		fi
+	fi
 	for p in "${aside[@]}"; do
 		CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --onlydeps ${p} && emerge --buildpkgonly ${p}" ||
 			{ log "failed alone: ${p}"; rc=1; }

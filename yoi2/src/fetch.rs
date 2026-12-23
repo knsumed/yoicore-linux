@@ -6,8 +6,9 @@
 use crate::index::Pkg;
 use crate::merge::hex;
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -83,35 +84,70 @@ impl Client {
             .tls_config(tls)
             .proxy(ureq::Proxy::try_from_env())
             .timeout_connect(Some(Duration::from_secs(20)))
-            .timeout_recv_body(Some(Duration::from_secs(600)))
             .user_agent(concat!("yoi/", env!("CARGO_PKG_VERSION")))
             .build()
             .new_agent();
         Client { agent }
     }
 
-    /// Copies `uri` (http, https or file) to `dest` through `dest.part`.
-    pub fn download(&self, uri: &str, dest: &Path) -> io::Result<u64> {
+    /// Copies `uri` (http, https or file) of about `size` bytes to `dest`
+    /// through `dest.part`. A missing file is `ErrorKind::NotFound`.
+    pub fn download(&self, uri: &str, dest: &Path, size: u64) -> io::Result<()> {
+        self.fetch(uri, dest, size, None).map(|_| ())
+    }
+
+    /// Downloads a package list unless the copy at `dest` is still current;
+    /// returns whether it changed. `dest.etag` remembers which one it is.
+    pub fn refresh(&self, uri: &str, dest: &Path) -> io::Result<bool> {
+        let tag_file = dest.with_extension("etag");
+        let known = fs::read_to_string(&tag_file).ok().filter(|_| dest.exists());
+        let tag = known.as_deref().and_then(|t| t.strip_prefix(uri)?.strip_prefix('\n'));
+        let Some(new) = self.fetch(uri, dest, 0, tag)? else { return Ok(false) };
+        if new.is_empty() {
+            let _ = fs::remove_file(&tag_file);
+        } else {
+            fs::write(&tag_file, format!("{uri}\n{new}"))?;
+        }
+        Ok(true)
+    }
+
+    /// The ETag of what was downloaded; `None`: the server says that `tag`
+    /// is still current.
+    fn fetch(&self, uri: &str, dest: &Path, size: u64, tag: Option<&str>) -> io::Result<Option<String>> {
         let part = dest.with_extension("part");
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)?;
         }
-        let mut out = fs::File::create(&part)?;
-        let n = if let Some(path) = uri.strip_prefix("file://") {
-            io::copy(&mut fs::File::open(path)?, &mut out)?
+        let mut etag = String::new();
+        let mut body: Box<dyn Read> = if let Some(path) = uri.strip_prefix("file://") {
+            Box::new(fs::File::open(path).map_err(|e| io::Error::new(e.kind(), format!("{uri}: {e}")))?)
         } else {
-            let resp = self
-                .agent
-                .get(uri)
-                .call()
-                .map_err(|e| io::Error::other(format!("{uri}: {e}")))?;
-            let mut body = resp.into_body();
-            io::copy(&mut body.as_reader(), &mut out)?
+            // The whole body has a time limit: a big package on a slow line
+            // (20 kB/s) must still fit.
+            let limit = Duration::from_secs(600 + size / 20_000);
+            let mut req = self.agent.get(uri).config().timeout_recv_body(Some(limit)).build();
+            if let Some(t) = tag {
+                req = req.header("If-None-Match", t);
+            }
+            let resp = req.call().map_err(|e| match e {
+                ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}: not found")),
+                e => io::Error::other(format!("{uri}: {e}")),
+            })?;
+            if resp.status() == 304 {
+                return Ok(None);
+            }
+            if let Some(t) = resp.headers().get("etag").and_then(|t| t.to_str().ok()) {
+                etag = t.to_string();
+            }
+            Box::new(resp.into_body().into_reader())
         };
-        out.flush()?;
+        let mut out = fs::File::create(&part)?;
+        io::copy(&mut body, &mut out).inspect_err(|_| {
+            let _ = fs::remove_file(&part);
+        })?;
         drop(out);
         fs::rename(&part, dest)?;
-        Ok(n)
+        Ok(Some(etag))
     }
 }
 
@@ -168,6 +204,7 @@ pub struct Job<'a> {
 /// the cache with the right checksum are not downloaded again.
 pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool) -> Vec<String> {
     let next = Mutex::new(0usize);
+    let done = AtomicUsize::new(0);
     let errors = Mutex::new(Vec::new());
     std::thread::scope(|s| {
         for _ in 0..jobs.max(1).min(list.len().max(1)) {
@@ -179,13 +216,26 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool) -> Vec
                 };
                 let Some(job) = list.get(i) else { break };
                 if job.dest.exists() && verify(&job.dest, job.pkg).is_ok() {
+                    done.fetch_add(1, Ordering::Relaxed);
                     continue;
                 }
-                let r = client
-                    .download(&job.url, &job.dest)
-                    .and_then(|_| verify(&job.dest, job.pkg));
+                let get = || {
+                    client.download(&job.url, &job.dest, job.pkg.size).and_then(|_| verify(&job.dest, job.pkg))
+                };
+                let mut r = get();
+                for wait in [1, 4] {
+                    match &r {
+                        // A cut line or a busy server; the rest will not change.
+                        Err(e) if e.kind() == io::ErrorKind::Other && !job.url.starts_with("file:") => {
+                            std::thread::sleep(Duration::from_secs(wait));
+                            r = get();
+                        }
+                        _ => break,
+                    }
+                }
+                let n = done.fetch_add(1, Ordering::Relaxed) + 1;
                 match r {
-                    Ok(()) if !quiet => println!("  downloaded {}", job.pkg.cpv),
+                    Ok(()) if !quiet => crate::say!("  ({n}/{}) downloaded {}", list.len(), job.pkg.cpv),
                     Ok(()) => {}
                     Err(e) => {
                         let _ = fs::remove_file(&job.dest);
@@ -217,6 +267,38 @@ mod tests {
                 verify_signature: true
             }]
         );
+    }
+
+    #[test]
+    fn a_list_that_did_not_change_is_not_downloaded_again() {
+        use std::io::{BufRead, BufReader, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", server.local_addr().unwrap());
+        let asked = std::thread::spawn(move || {
+            let answers = ["200 OK\r\nETag: \"one\"", "304 Not Modified", "200 OK\r\nETag: \"two\"", "404 Not Found"];
+            answers.map(|a| {
+                let (mut c, _) = server.accept().unwrap();
+                let tag = BufReader::new(&c)
+                    .lines()
+                    .map_while(|l| l.ok().filter(|l| !l.is_empty()))
+                    .find_map(|l| l.to_lowercase().strip_prefix("if-none-match: ").map(str::to_string));
+                let body = if a.starts_with("200") { "list" } else { "" };
+                write!(c, "HTTP/1.1 {a}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+                tag
+            })
+        });
+        let dir = std::env::temp_dir().join(format!("yoi2-etag-{}", std::process::id()));
+        // No proxy: the server is this test.
+        let client = Client { agent: ureq::Agent::config_builder().proxy(None).build().new_agent() };
+        let (uri, dest) = (format!("{base}/Packages"), dir.join("Packages"));
+        assert!(client.refresh(&uri, &dest).unwrap());
+        assert!(!client.refresh(&uri, &dest).unwrap());
+        assert_eq!(fs::read(&dest).unwrap(), b"list");
+        assert!(client.refresh(&uri, &dest).unwrap());
+        assert_eq!(client.refresh(&uri, &dest).unwrap_err().kind(), io::ErrorKind::NotFound);
+        let one = Some("\"one\"".to_string());
+        assert_eq!(asked.join().unwrap(), [None, one.clone(), one, Some("\"two\"".into())]);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
