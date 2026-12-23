@@ -18,14 +18,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SETTLE=${SETTLE:-40}
 desktop=${1:?usage: $0 DESKTOP ISO} iso=${2:?usage: $0 DESKTOP ISO}
-x11=
+x11='' bare=''
+# bare: nothing on the screen until a program opens.
 # process: its name as in /proc/PID/comm (15 characters)
 case ${desktop} in
 	advina) atoms="@yoicore-desktop" process=advina-composit session=advina ;;
 	hyprland) atoms="@yoicore-wayland-tiling" process=Hyprland session=hyprland ;;
 	niri) atoms="gui-wm/niri gui-apps/xwayland-satellite gui-apps/fuzzel gui-apps/waybar gui-terms/alacritty" process=niri session=niri ;;
 	sway) atoms="gui-wm/sway gui-apps/swaybg gui-apps/wmenu" process=sway session=sway ;;
-	labwc) atoms="gui-wm/labwc" process=labwc session=labwc ;;
+	labwc) bare=1 atoms="gui-wm/labwc" process=labwc session=labwc ;;
 	cosmic) atoms="cosmic-base/cosmic-meta" process=cosmic-comp session=cosmic ;;
 	kde) atoms="kde-plasma/plasma-desktop kde-plasma/plasma-workspace kde-plasma/kwin" process=kwin_wayland session=plasma ;;
 	gnome) atoms="gnome-base/gnome-shell gnome-base/gnome-session" process=gnome-shell session=gnome-wayland ;;
@@ -34,7 +35,7 @@ case ${desktop} in
 	cinnamon) x11=1 atoms="gnome-extra/cinnamon" process=cinnamon session=cinnamon ;;
 	lxqt) x11=1 atoms="lxqt-base/lxqt-meta" process=lxqt-session session=lxqt ;;
 	i3) x11=1 atoms="x11-wm/i3 x11-misc/i3status" process=i3 session=i3 ;;
-	openbox) x11=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
+	openbox) x11=1 bare=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
 	*) vm_die "unknown desktop ${desktop}" ;;
 esac
 # What the login screen, the terminal of the second screenshot and X need.
@@ -61,7 +62,7 @@ port=$(vm_free_port)
 # 3D for the guest (virgl) on the host's software renderer: niri and advina
 # refuse a graphics card without it.
 export DISPLAY=:77
-Xvfb "${DISPLAY}" -screen 0 1280x800x24 >"${out}/xvfb.log" 2>&1 &
+Xvfb "${DISPLAY}" -screen 0 1920x1200x24 >"${out}/xvfb.log" 2>&1 &
 xpid=$!
 sleep 2
 # shellcheck disable=SC2046 # argument lists printed by the helpers
@@ -70,7 +71,7 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
 	-serial file:"${out}/boot.log" \
-	-daemonize -pidfile "${VM_WORK}/desktop.pid"
+	-monitor unix:"${VM_WORK}/monitor",server,nowait -daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
 trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
 
@@ -80,7 +81,8 @@ greetd_config() { # as the installer writes it; agreety replaces advina's when a
 	PYTHONPATH=${VM_TOP}/installer python3 -c 'from yoi_installer.steps import GREETD_CONFIG; print(GREETD_CONFIG)'
 }
 screenshot() { # name
-	import -window root "${out}/$1.png"
+	# SDL centres its first, 640x480 window, which then grows.
+	import -window root -crop 1280x800+640+360 +repage "${out}/$1.png"
 	local colours
 	colours=$(identify -format %k "${out}/$1.png")
 	vm_msg "$1.png: ${colours} colours"
@@ -145,7 +147,19 @@ greetd_config | guest "sudo tee /etc/greetd/config.toml" >/dev/null
 if [[ ${desktop} == advina ]]; then
 	guest "sudo rc-service greetd restart" >>"${out}/setup.log" 2>&1
 	sleep "${SETTLE}"
-	screenshot login || vm_msg "the login screen looks empty"
+	screenshot login || verdict FAIL "the login screen is empty"
+	# The password of answers-e2e.toml, typed.
+	python3 - "${VM_WORK}/monitor" <<'PY'
+import socket, sys, time
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+for key in [*"yoicore", "minus", *"test", "ret"]:
+    s.sendall(f"sendkey {key}\n".encode())
+    time.sleep(0.3)
+PY
+	sleep "${SETTLE}"
+	screenshot password || true
+	guest "pgrep -u tester -x ${process}" >/dev/null || verdict FAIL "the password does not open the session"
 fi
 root >>"${out}/setup.log" 2>&1 <<'SH' || verdict FAIL "greetd does not start (setup.log)"
 set -ex
@@ -174,7 +188,7 @@ for ((i = 0; i < 60; i += 3)); do
 done
 sleep "${SETTLE}"
 ok=1
-screenshot session || ok=0
+screenshot session || [[ ${bare} ]] || ok=0
 if [[ ${x11} ]]; then
 	guest "DISPLAY=:0 setsid -f xterm -fa DejaVuSansMono -e sh -c 'fastfetch; sleep 600' >terminal.log 2>&1" || true
 else
