@@ -147,6 +147,16 @@ cat >> /etc/greetd/config.toml <<EOS
 command = "/usr/local/bin/test-session"
 user = "tester"
 EOS
+: DIAG
+loginctl || true
+dbus-send --system --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.StartServiceByName string:org.freedesktop.login1 uint32:0 || true
+ps -e | grep elogind || true
+/usr/lib/elogind/elogind & sleep 3; loginctl || true
+ldd /usr/lib/security/pam_elogind.so || true
+ls -la /run/systemd /run/user /sys/fs/cgroup | head -40 || true
+grep -rhE 'elogind|pam|dbus' /var/log/*log* | tail -40 || true
+su - tester -c 'env; loginctl' || true
+: ENDDIAG
 rc-service greetd stop || true
 rm -f /run/greetd.run
 rc-service greetd start
