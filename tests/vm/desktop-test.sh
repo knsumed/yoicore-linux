@@ -101,6 +101,10 @@ vm_msg "installing ${atoms}"
 # shellcheck disable=SC2086 # a list
 root ${atoms} >"${out}/emerge.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (emerge.log)"
 touch /root/before
+# iso-20261223: D-Bus cannot start services (elogind), its helper has LFS's group.
+if [ "$(stat -c %G /usr/libexec/dbus-daemon-launch-helper)" != messagebus ]; then
+	emerge --getbinpkgonly --oneshot --color=n sys-apps/dbus
+fi
 emerge --getbinpkgonly --binpkg-respect-use=n --noreplace --update --verbose --color=n "$@"
 SH
 root >"${out}/missing-libraries.log" 2>&1 <<'SH' || true
@@ -147,16 +151,6 @@ cat >> /etc/greetd/config.toml <<EOS
 command = "/usr/local/bin/test-session"
 user = "tester"
 EOS
-: DIAG
-loginctl || true
-dbus-send --system --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.StartServiceByName string:org.freedesktop.login1 uint32:0 || true
-ps -e | grep elogind || true
-/usr/lib/elogind/elogind & sleep 3; loginctl || true
-ldd /usr/lib/security/pam_elogind.so || true
-ls -la /run/systemd /run/user /sys/fs/cgroup | head -40 || true
-grep -rhE 'elogind|pam|dbus' /var/log/*log* | tail -40 || true
-su - tester -c 'env; loginctl' || true
-: ENDDIAG
 rc-service greetd stop || true
 rm -f /run/greetd.run
 rc-service greetd start
