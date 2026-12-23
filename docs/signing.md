@@ -4,7 +4,7 @@ yoiCore signs three things with one OpenPGP key (architecture §9):
 
 | Subkey | Signs | Checked by |
 |---|---|---|
-| S-repo | the ebuild repository snapshot (MetaManifest) | `emaint sync` |
+| S-repo | the commit of the branch `recipes` | `emaint sync` |
 | S-pkg | every binpkg | `emerge` (`FEATURES=binpkg-request-signature`) |
 | S-iso | `SHA256SUMS` of the ISO and of the system image | the installer, users |
 
@@ -72,7 +72,14 @@ checkpoint) with `pipeline/keys/ci-unlock.sh`, signs binpkgs and the ISO, and
 deletes the files.
 
 Check: the log `images.log` of the next image step contains
-`signing with S-pkg <fpr> S-iso <fpr>`, matching `fingerprints.txt`.
+`signing with S-repo <fpr> S-pkg <fpr> S-iso <fpr>`, matching `fingerprints.txt`.
+
+The recipes workflow (`.github/workflows/recipes.yml`) uses the same secrets.
+Start it once by hand before the first signed ISO
+(`gh workflow run recipes.yml -R knsumed/yoicore-linux`): a system installed
+from a signed ISO refuses unsigned recipes. Check: GitHub shows the commit of
+the branch `recipes`, and `git log -1 --format=%GK origin/recipes` prints the
+S-repo key.
 
 Then delete `subkeys-secret.asc` from your computer, or keep it offline with
 the master key.
@@ -88,6 +95,8 @@ If a subkey leaks: revoke it with the master key, create a new one, steps 2-3.
 
 `ci-unlock.sh` and the verification keyring of `openpgp-keys-yoicore` were
 tested with a throwaway key on the development machine (signature made without
-a prompt, then `VALIDSIG` + `TRUST_ULTIMATE` against the keyring). Signing
+a prompt, then `VALIDSIG` + `TRUST_ULTIMATE` against the keyring). So was the
+signed recipes commit: `emaint sync` took it, and refused an unsigned one and
+one signed by another key. Signing
 inside a real image chain, and installing signed binpkgs, are not tested until
 the key exists.

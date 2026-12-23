@@ -95,27 +95,22 @@ to compile: the processor flags it adds differ from the published packages.
 
 ## Updating
 
-The distribution has no server for the recipes yet, so `yoi update` alone stops
-with "repository sync or signature verification failed; nothing was
-updated". Until then, fetch the recipes from the public repository
-(**not signed**: you trust HTTPS and GitHub), then update without the sync:
-
 ```sh
-cd /var/db/repos
-sudo sh -c 'mkdir yoicore.new &&
-  curl -fL https://github.com/knsumed/yoicore-linux/archive/refs/heads/main.tar.gz |
-  tar -xz -C yoicore.new --strip-components=3 yoicore-linux-main/repo/yoicore &&
-  mv yoicore yoicore.old && mv yoicore.new yoicore && rm -r yoicore.old'
-sudo yoi update --no-sync
+sudo yoi update
 ```
 
-The download was tried; a full update of an installed system was **(not
-tested)**. Preview it first with `yoi update -p`. The recipes can be ahead
-of the published binaries, so read the list for `[ebuild ...]` lines.
+This fetches the recipes (about 36 MB the first time, then only what changed) from the
+branch `recipes` of the public repository, then updates every package. They are
+**not signed yet**: you trust HTTPS and GitHub. The first time, Portage lists
+every directory as "Removing": it replaces the copy that came with the ISO.
 
-Also refresh the recipes this way to see packages and sets added after your
-ISO was made. The first `yoi search` afterwards is slow: Portage reads every
-recipe once.
+A recipe is published before its binary is built, so read the list for
+`[ebuild ...]` lines before you accept: those are compiled on your machine. You
+can answer no and try again some days later. To only fetch the recipes, and see
+packages and sets added since, run `sudo emaint sync --auto`; `yoi update -p`
+then shows what an update would do.
+
+Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
 
 The last step of `yoi update` proposes to remove packages nothing needs, old
 kernels included. Answer no until you have rebooted into the new kernel.
@@ -123,6 +118,27 @@ kernels included. Answer no until you have rebooted into the new kernel.
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Merge them with
 `sudo dispatch-conf`.
+
+### Systems installed from `iso-20261223` or older
+
+Their settings name a server that never existed, and `yoi update` stops with
+"repository sync or signature verification failed; nothing was updated". Do this once:
+
+```sh
+sudo yoi install dev-vcs/git
+cd /var/db/repos
+sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
+sudo mv yoicore yoicore.old
+sudo mv yoicore.new yoicore
+sudo curl -fL -o /etc/portage/repos.conf/yoicore.conf \
+  https://raw.githubusercontent.com/knsumed/yoicore-linux/main/config/client/etc/portage/repos.conf/yoicore.conf
+sudo sed -i '/verify-commit-signature/s/true/false/' /etc/portage/repos.conf/yoicore.conf
+sudo emaint sync --auto
+```
+
+The last line must end with "returned code = 0"; then delete `yoicore.old`.
+The settings file also stops Portage from fetching Gentoo's own repository, which
+would mix its packages with these.
 
 ## Choosing a desktop
 
@@ -278,7 +294,7 @@ There are no snapshots and no automatic rollback; back up your files.
 
 | Problem | What to do |
 |---|---|
-| `yoi update`: sync or signature verification failed | expected for now: see [Updating](#updating) |
+| `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older) |
 | `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |

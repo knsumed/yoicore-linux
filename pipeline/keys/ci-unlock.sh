@@ -9,7 +9,7 @@
 #   2. let gpg-agent keep the passphrase (allow-preset-passphrase) and preset
 #      it for every secret subkey, so Portage (binpkgs) and make-iso.sh
 #      (SHA256SUMS) can sign unattended;
-#   3. print "S-pkg <fpr>" and "S-iso <fpr>" (creation order of
+#   3. print "S-repo <fpr>", "S-pkg <fpr>" and "S-iso <fpr>" (creation order of
 #      pipeline/keys/init-keys.sh: S-repo, S-pkg, S-iso).
 #
 # Usage: pipeline/keys/ci-unlock.sh SUBKEYS.asc PASSPHRASE-FILE
@@ -50,5 +50,6 @@ for s in "${subs[@]}"; do
 done
 # Check that signing works without a prompt.
 echo test | gpg --batch --pinentry-mode error --local-user "${subs[1]%% *}!" --sign >/dev/null
+echo "S-repo ${subs[0]%% *}"
 echo "S-pkg ${subs[1]%% *}"
 echo "S-iso ${subs[2]%% *}"
