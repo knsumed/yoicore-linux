@@ -38,8 +38,8 @@ PATCHES=(
 	"${FILESDIR}"/${P}-Fix-implicit-function-declaration-on-Perl-5.44.patch)
 
 # Linked whenever the build finds them.
-RDEPEND+=" net-dns/libidn"
-DEPEND+=" net-dns/libidn"
+RDEPEND+=" net-dns/libidn media-gfx/qrencode:="
+DEPEND+=" net-dns/libidn media-gfx/qrencode:="
 
 src_configure() {
 	# perl scriping module support is also broken in 7.0.0. Yay for QA failures.

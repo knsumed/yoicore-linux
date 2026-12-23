@@ -106,3 +106,6 @@ app-emulation/fs-uae  legacy-cxx.bashrc
 x11-libs/fox  legacy-cxx.bashrc
 media-video/dvgrab  legacy-cxx.bashrc
 sci-biology/t-coffee  legacy-cxx.bashrc
+dev-cpp/folly  gcc.bashrc
+app-text/llpp  legacy-c.bashrc
+media-sound/moc  legacy-c.bashrc

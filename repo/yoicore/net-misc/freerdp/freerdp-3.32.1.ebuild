@@ -113,8 +113,8 @@ RDEPEND="${COMMON_DEPEND}
 "
 
 # Linked whenever the build finds them.
-RDEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr"
-DEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr"
+RDEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr media-sound/sndio:="
+DEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr media-sound/sndio:="
 
 option() {
 	usex "$1" ON OFF

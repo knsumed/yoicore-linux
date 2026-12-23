@@ -489,3 +489,7 @@ app-office/gnucash guile_single_target_3-0
 # for app-emulation/wine-vanilla: its 32-bit part is Windows code, no 32-bit Linux library.
 app-emulation/wine-gecko abi_x86_32 abi_x86_64
 dev-util/mingw64-toolchain abi_x86_32
+# Its Perl build cannot use Clang's linker options.
+app-emulation/libguestfs -perl
+# for dev-qt/qtwebengine
+dev-libs/libxml2 icu

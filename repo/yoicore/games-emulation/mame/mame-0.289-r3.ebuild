@@ -49,6 +49,10 @@ DEPEND="
 
 DOCS=( README.md )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXinerama"
+DEPEND+=" x11-libs/libXinerama"
+
 src_prepare() {
 	default
 	rm -R 3rdparty/{asio,expat,flac,glm,libjpeg,portaudio,portmidi,pugixml,rapidjson,utf8proc,zlib,zstd}/ || die

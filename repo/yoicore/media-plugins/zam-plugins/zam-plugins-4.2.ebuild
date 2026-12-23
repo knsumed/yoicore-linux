@@ -40,8 +40,8 @@ RDEPEND="${DEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 # Linked whenever the build finds them.
-RDEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor"
-DEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor"
+RDEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor media-libs/libsdl2"
+DEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor media-libs/libsdl2"
 
 zam_emake() {
 	emake PREFIX=/usr LIBDIR=$(get_libdir) VERBOSE=true \

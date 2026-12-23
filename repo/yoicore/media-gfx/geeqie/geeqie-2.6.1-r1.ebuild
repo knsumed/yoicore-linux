@@ -54,8 +54,8 @@ PATCHES=( "${FILESDIR}"/${PN}-2.5-test-ancillary.patch
 	)
 
 # Linked whenever the build finds them.
-RDEPEND+=" sys-libs/libunwind"
-DEPEND+=" sys-libs/libunwind"
+RDEPEND+=" sys-libs/libunwind dev-libs/imath:= media-libs/openexr:= media-libs/libwebp:="
+DEPEND+=" sys-libs/libunwind dev-libs/imath:= media-libs/openexr:= media-libs/libwebp:="
 
 pkg_setup() {
 	# Do not require setting LUA_SINGLE_TARGET if lua is not used
