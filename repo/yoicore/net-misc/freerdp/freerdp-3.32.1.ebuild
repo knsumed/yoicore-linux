@@ -34,6 +34,7 @@ BDEPEND+="
 	virtual/pkgconfig
 	app-text/docbook-xsl-stylesheets
 	dev-libs/libxslt
+	dev-util/wayland-scanner
 "
 COMMON_DEPEND="
 	dev-libs/openssl:0=

@@ -219,8 +219,8 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 RESTRICT="test"
 
 # Linked whenever the build finds them.
-RDEPEND+=" dev-libs/libaio sys-libs/libcap-ng sys-apps/keyutils sys-libs/libselinux net-libs/libslirp app-emulation/spice dev-libs/libusb:1"
-DEPEND+=" dev-libs/libaio sys-libs/libcap-ng sys-apps/keyutils sys-libs/libselinux net-libs/libslirp app-emulation/spice dev-libs/libusb:1"
+RDEPEND+=" dev-libs/libaio sys-libs/libcap-ng sys-apps/keyutils sys-libs/libselinux net-libs/libslirp app-emulation/spice dev-libs/libusb:1 sys-libs/liburing:= sys-apps/usbredir media-sound/sndio:="
+DEPEND+=" dev-libs/libaio sys-libs/libcap-ng sys-apps/keyutils sys-libs/libselinux net-libs/libslirp app-emulation/spice dev-libs/libusb:1 sys-libs/liburing:= sys-apps/usbredir media-sound/sndio:="
 
 pkg_pretend() {
 	# The XSM policy gets installed into /boot

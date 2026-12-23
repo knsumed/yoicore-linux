@@ -59,10 +59,23 @@ jobs:
           fail-on-cache-miss: true
       - name: Unpack
         run: sudo tests/ci/images-step.sh unpack /nonexistent work/stage3
+      # A package list on several steps keeps its compiler cache (an artifact:
+      # the Actions cache is small and would push the stage3 out).
+      - name: Restore the compiler cache
+        if: contains(inputs.from, '/') && inputs.step != '1'
+        run: |
+          name=ccache-$CHAIN-step$(( ${{ inputs.step }} - 1 ))
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '.artifacts[0].workflow_run.id')
+          gh run download "$run" -n "$name" -D work/ccache
+          sudo mkdir -p /mnt/yoi/var/cache/ccache
+          sudo tar -xf work/ccache/ccache.tar -C /mnt/yoi/var/cache/ccache
+          rm -r work/ccache
       - name: Build
         id: build
+        env:
+          YOI_CCACHE: ${{ contains(inputs.from, '/') && inputs.max_steps != '1' && '1' || '' }}
         run: |
-          sudo tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
+          sudo --preserve-env=YOI_CCACHE tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
       - name: Publish the binhost (GitHub releases, C54)
         if: ${{ !cancelled() }}
         env:
@@ -79,6 +92,19 @@ jobs:
           path: work/ci/logs
           retention-days: 14
           compression-level: 9
+      - name: Pack the compiler cache
+        if: contains(inputs.from, '/') && steps.build.outputs.state == 'continue'
+        run: |
+          sudo tar -cf ccache.tar -C /mnt/yoi/var/cache/ccache .
+          ls -lh ccache.tar
+      - name: Keep the compiler cache
+        if: contains(inputs.from, '/') && steps.build.outputs.state == 'continue'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccache-${{ env.CHAIN }}-step${{ inputs.step }}
+          path: ccache.tar
+          retention-days: 3
+          compression-level: 0
       - name: Dispatch the next step
         if: steps.build.outputs.state == 'continue' && fromJSON(inputs.step) < fromJSON(inputs.max_steps)
         run: |

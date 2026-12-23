@@ -493,3 +493,16 @@ dev-util/mingw64-toolchain abi_x86_32
 app-emulation/libguestfs -perl
 # for dev-qt/qtwebengine
 dev-libs/libxml2 icu
+# for kde-plasma/discover
+dev-libs/appstream qt6
+# for kde-plasma/krdp
+net-misc/freerdp server
+# for kde-plasma/kscreen
+kde-frameworks/kimageformats avif
+# for kde-plasma/kwin
+x11-base/xwayland libei
+# for kde-plasma/plasma-integration
+dev-qt/qtbase cups
+# for kde-apps/kaccounts-integration
+dev-qt/qtwebengine qml
+dev-qt/qtwebchannel qml

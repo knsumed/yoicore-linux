@@ -107,5 +107,7 @@ x11-libs/fox  legacy-cxx.bashrc
 media-video/dvgrab  legacy-cxx.bashrc
 sci-biology/t-coffee  legacy-cxx.bashrc
 dev-cpp/folly  gcc.bashrc
-app-text/llpp  legacy-c.bashrc
-media-sound/moc  legacy-c.bashrc
+app-text/llpp  gcc.bashrc
+media-sound/moc  gcc.bashrc
+dev-util/gnome-builder  legacy-c.bashrc
+dev-cpp/fbthrift  libatomic.bashrc

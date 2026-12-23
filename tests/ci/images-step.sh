@@ -282,6 +282,15 @@ run_sets() {
 	if [[ ${from} == */* ]]; then # packages to try, not a set index; rebuilt when the stage3 has them
 		mkdir -p "${B}/etc/portage/sets"
 		tr ' ' '\n' <<< "${from}" > "${B}/etc/portage/sets/ci-list"
+		if [[ -n ${YOI_CCACHE:-} ]]; then # a package that outlasts a step: the next one replays its compiler runs
+			CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --noreplace dev-util/ccache &&
+				for c in clang{,++}{,-22}; do ln -sf /usr/bin/ccache /usr/lib/ccache/bin/\$c; done"
+			mkdir -p "${B}/var/cache/ccache"
+			printf 'max_size = 8G\ncompiler_check = content\nsloppiness = pch_defines,time_macros,include_file_mtime,include_file_ctime\n' \
+				> "${B}/var/cache/ccache/ccache.conf"
+			# shellcheck disable=SC2016 # ${FEATURES} is for Portage
+			printf 'FEATURES="${FEATURES} ccache"\nCCACHE_DIR="/var/cache/ccache"\n' >> "${B}/etc/portage/make.conf/91-sets.conf"
+		fi
 		build_set ci-list "${B}/etc/portage/sets/ci-list" --oneshot || log "some packages failed"
 		echo "done" > "${SETS_NEXT}"
 		return
@@ -322,6 +331,11 @@ build_sets() {
 	unmount_builder
 	tail -n 30 "${YOI_LOGS}/sets.log" >&2
 	next=$(cat "${SETS_NEXT}")
+	if [[ ${from} == */* && ${next} != "done" ]] && (( timeout )); then
+		echo "next=${from}" # the list again: what is published is fetched
+		echo "state=continue"
+		return
+	fi
 	if [[ ${next} == "done" || ${from} == */* ]]; then
 		echo "state=done"
 		return
