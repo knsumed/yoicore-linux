@@ -10245,3 +10245,7 @@ gnome-extra/gnome-weather-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2
 gnome-extra/sushi-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 gnome-extra/gnome-tweaks-49.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-eselect/eselect-gnome-shell-extensions-20180306-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+gui-wm/niri-26.04	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/xwayland-satellite-0.8.3-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/fuzzel-1.15.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+dev-cpp/sdbus-c++-2.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing

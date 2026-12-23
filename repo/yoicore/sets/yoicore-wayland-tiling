@@ -1,0 +1,11 @@
+# yoiCore: Hyprland with its tools, and niri
+gui-apps/fuzzel
+gui-apps/hypridle
+gui-apps/hyprland-guiutils
+gui-apps/hyprlock
+gui-apps/hyprpaper
+gui-apps/hyprpicker
+gui-apps/xwayland-satellite
+gui-libs/xdg-desktop-portal-hyprland
+gui-wm/hyprland
+gui-wm/niri
