@@ -203,6 +203,10 @@ impl Index {
             if Cpv::parse(&p.cpv).is_none() {
                 return Err(format!("invalid CPV '{}' in the index", p.cpv));
             }
+            // It becomes a file name of the cache.
+            if p.path.starts_with('/') || p.path.split('/').any(|c| c == "..") {
+                return Err(format!("{}: unsafe path '{}' in the index", p.cpv, p.path));
+            }
             pkgs.push(p);
         }
         Ok(Index::from_parts(header, pkgs))
@@ -256,8 +260,14 @@ impl Index {
         out
     }
 
+    /// Names close to `name`, for a mistyped word; closest first, three at most.
+    pub fn near(&self, name: &str) -> Vec<String> {
+        nearest(name, self.by_cp.keys().filter_map(|cp| cp.rsplit('/').next()))
+    }
+
     /// Packages whose name or description contains every term (any case),
-    /// one entry per `category/name`, best version.
+    /// one entry per `category/name`, best version: the packages with that
+    /// name first, then those with the words in their name.
     pub fn search(&self, terms: &[String]) -> Vec<&Pkg> {
         let terms: Vec<String> = terms.iter().map(|t| t.to_lowercase()).collect();
         let mut out: Vec<&Pkg> = self
@@ -273,7 +283,15 @@ impl Index {
                     .then_some(best)
             })
             .collect();
-        out.sort_by(|a, b| a.cpv.cmp(&b.cpv));
+        out.sort_by_cached_key(|p| {
+            let name = p.cpv().name.to_lowercase();
+            let rank = match &terms[..] {
+                [t] if *t == name => 0,
+                t if t.iter().all(|t| name.contains(t.as_str())) => 1,
+                _ => 2,
+            };
+            (rank, &p.cpv)
+        });
         out
     }
 
@@ -327,6 +345,61 @@ impl Index {
         }
         Ok(Index::from_parts(header, pkgs))
     }
+}
+
+/// Categories whose packages carry the name of the program they belong to:
+/// accounts, stand-ins, language modules, editor and desktop plugins.
+const SIDE: [&str; 15] = [
+    "acct-group", "acct-user", "app-alternatives", "app-emacs", "app-vim", "dev-haskell", "dev-java", "dev-lua",
+    "dev-ml", "dev-perl", "dev-php", "dev-python", "dev-ruby", "virtual", "x11-plugins",
+];
+
+/// `docker` means the program, not its Python module or its system user:
+/// of several packages with one name, the only one that is not a side
+/// package; all of them when that does not decide.
+pub fn main_ones(cps: Vec<&str>) -> Vec<&str> {
+    let main: Vec<&str> =
+        cps.iter().copied().filter(|cp| !SIDE.contains(&cp.split('/').next().unwrap_or(""))).collect();
+    if main.len() == 1 { main } else { cps }
+}
+
+/// The words of `list` that look like `word`: a letter or two away, or
+/// starting with it.
+pub fn nearest<'a>(word: &str, list: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let word = word.to_lowercase();
+    let far = word.chars().count().div_ceil(4).min(2);
+    let mut found: Vec<(usize, &str)> = list
+        .filter_map(|w| {
+            let d = distance(&word, &w.to_lowercase());
+            if d <= far {
+                Some((d, w))
+            } else {
+                (word.len() > 2 && w.starts_with(&word)).then(|| (far + w.len() - word.len(), w))
+            }
+        })
+        .collect();
+    found.sort();
+    found.dedup();
+    found.into_iter().take(3).map(|(_, w)| w.to_string()).collect()
+}
+
+/// Letters to add, drop, change or swap between `a` and `b`.
+fn distance(a: &str, b: &str) -> usize {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut rows = vec![(0..=b.len()).collect::<Vec<usize>>()];
+    for i in 1..=a.len() {
+        let mut row = vec![i];
+        for j in 1..=b.len() {
+            let mut d = (rows[i - 1][j] + 1).min(row[j - 1] + 1);
+            d = d.min(rows[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]));
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                d = d.min(rows[i - 2][j - 2] + 1);
+            }
+            row.push(d);
+        }
+        rows.push(row);
+    }
+    rows[a.len()][b.len()]
 }
 
 pub fn cp_of(cpv: &str) -> &str {
@@ -427,6 +500,25 @@ SIZE: 5
         assert_eq!(hits, ["dev-libs/foo-1.1"]);
         assert_eq!(idx.search(&["tools".into()]).len(), 1);
         assert!(idx.search(&["nothing".into()]).is_empty());
+    }
+
+    #[test]
+    fn the_program_before_its_modules() {
+        let docker = vec!["app-containers/docker", "app-emacs/docker", "dev-python/docker"];
+        assert_eq!(main_ones(docker), ["app-containers/docker"]);
+        let dolphin = vec!["games-emulation/dolphin", "kde-apps/dolphin"];
+        assert_eq!(main_ones(dolphin.clone()), dolphin);
+        assert_eq!(main_ones(vec!["acct-user/man", "virtual/man"]).len(), 2);
+    }
+
+    #[test]
+    fn near_names() {
+        let names = ["firefox-bin", "vlc", "hyprland", "hypridle", "git", "gitg", "zsh"];
+        let near = |w| nearest(w, names.iter().copied());
+        assert_eq!(near("hyprlnad"), ["hyprland"]);
+        assert_eq!(near("firefox"), ["firefox-bin"]);
+        assert_eq!(near("gti"), ["git"]);
+        assert!(near("blender").is_empty());
     }
 
     #[test]
