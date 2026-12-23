@@ -436,3 +436,5 @@ sci-chemistry/gromacs -python -gmxapi
 games-util/basis_universal opencl
 # odamex reads FLTK's CMake targets, which name the static library.
 x11-libs/fltk static-libs
+# The graphical interface is what most people want from it.
+media-video/mkvtoolnix gui

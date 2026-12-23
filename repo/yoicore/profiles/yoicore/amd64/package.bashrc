@@ -93,7 +93,7 @@ media-gfx/autopano-sift-C  legacy-cxx.bashrc
 app-admin/lnav  legacy-cxx.bashrc
 media-gfx/hugin  legacy-cxx.bashrc
 media-plugins/caps-plugins  legacy-cxx.bashrc
-sci-chemistry/moldy  gcc.bashrc
+sci-chemistry/moldy  legacy-c.bashrc
 dev-lang/gforth  gcc.bashrc
 app-emulation/dosemu  gcc.bashrc
 games-emulation/rmg  gcc.bashrc
@@ -105,3 +105,4 @@ sci-biology/primer3  legacy-cxx.bashrc
 app-emulation/fs-uae  legacy-cxx.bashrc
 x11-libs/fox  legacy-cxx.bashrc
 media-video/dvgrab  legacy-cxx.bashrc
+sci-biology/t-coffee  legacy-cxx.bashrc

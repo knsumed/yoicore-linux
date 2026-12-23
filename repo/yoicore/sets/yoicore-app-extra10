@@ -20,6 +20,7 @@ app-i18n/zinnia-tomoe
 app-office/drawio-desktop-bin
 app-office/joplin-desktop
 app-office/onlyoffice-bin
+app-office/libreoffice-bin
 app-portage/elsw
 app-portage/gentoopm
 app-i18n/yaskkserv

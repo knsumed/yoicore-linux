@@ -45,6 +45,7 @@ RDEPEND="${DEPEND}
 BDEPEND="
 	virtual/pkgconfig
 	qt6? (
+		dev-qt/qttools:6[linguist]
 		dev-util/wayland-scanner
 		kde-frameworks/extra-cmake-modules
 	)

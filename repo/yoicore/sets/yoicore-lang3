@@ -17,6 +17,7 @@ dev-lang/gnucobol
 dev-lang/algol68g
 dev-lang/f2c
 dev-lang/qore
+dev-lang/ruby
 dev-lang/eisl
 dev-lang/maude
 dev-lang/nelua
