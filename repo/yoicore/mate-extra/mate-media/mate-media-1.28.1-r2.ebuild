@@ -37,3 +37,7 @@ DEPEND="${COMMON_DEPEND}
 	>=sys-devel/gettext-0.19.8
 	virtual/pkgconfig
 "
+
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libcanberra-gtk3 media-libs/libcanberra mate-base/mate-desktop mate-base/mate-panel media-libs/libmatemixer"
+DEPEND+=" media-libs/libcanberra-gtk3 media-libs/libcanberra mate-base/mate-desktop mate-base/mate-panel media-libs/libmatemixer"

@@ -731,3 +731,17 @@ media-libs/sdl2-image gif
 media-libs/aubio fftw blas
 # for app-admin/flatseal
 sys-apps/flatpak introspection
+# for dev-tex/culmus-latex
+media-fonts/culmus fancy
+# for dev-texlive/texlive-langchinese
+app-text/texlive-core cjk
+# for dev-python/cypari2
+sci-mathematics/pari gmp doc
+# for dev-python/flask-compress
+app-arch/brotli python
+# for dev-python/pyacoustid
+dev-python/audioread ffmpeg
+# for dev-python/pyls-spyder
+dev-python/python-lsp-server all-plugins
+# for dev-python/pytest-qt
+dev-python/qtpy testlib

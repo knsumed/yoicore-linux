@@ -38,6 +38,11 @@ currently a personal prototype. It is:
 - **branded** independently. Its lineage from LFS and Gentoo is documented,
   but it does not use their names or logos.
 
+This document records the design in the order it was decided. The sections
+describe the MVP plan; where a later decision changed it, the section says so
+and names the decision (C-numbers, §16). The current state is in the
+[README](../README.md) and in the changelog of the [roadmap](roadmap.md).
+
 ### 1.1 MVP scope
 
 1. A hybrid live ISO (BIOS and UEFI).
@@ -52,7 +57,7 @@ currently a personal prototype. It is:
 - A/B or atomic updates.
 - Btrfs snapshots. Btrfs is offered only as a filesystem choice.
 - Containers.
-- A graphical stack or desktop environment (phase 2).
+- A graphical stack or desktop environment (phase 2; done since: C37, C62, C63).
 - Binary mirrors (a single self-hosted host only).
 - Tooling for the hybrid "stable base / rolling desktop" policy. The policy
   is described, but every MVP package follows the "base" rules.
@@ -107,6 +112,8 @@ listed here because it constrains one of the ADRs.
   `_emerge.resolver` or `_emerge.create_depgraph_params`.
 
 ### ADR-2: One self-hosted binary host for the MVP, mirrors later
+
+**Superseded by C54:** the binhost is a set of public GitHub releases.
 
 **Decision.** The build machine serves its signed binpkgs as static files
 over HTTP. In the MVP it is reachable only on the LAN or by the test VMs.
@@ -232,7 +239,11 @@ yoicore-linux/
 │                                      cleanup, repro, ISO
 ├── tools/                             Gentoo import, closures, repro check
 ├── yoi/                               L3: package manager front-end + tests
+├── yoi2/                              L3: its successor in Rust (C50), not shipped yet
 ├── installer/                         L5: curses TUI installer + tests
+├── branding/, site/                   artwork, GRUB theme; download page
+├── .github/workflows/                 CI chains: bootstrap, images, binpkgs, install test
+├── tests/ci/                          the steps those chains run
 └── tests/vm/                          QEMU harness (+ selftest/ fake ISO)
 ```
 
@@ -288,10 +299,10 @@ Rules:
 
 - The profile sets `CC=clang`, `CXX=clang++`, `LD=ld.lld`, `AR=llvm-ar`,
   `NM=llvm-nm` and `RANLIB=llvm-ranlib`.
-- Some packages are built with GCC. They are listed in
-  `profiles/.../package.env`, pointing to `env/gcc.conf`. At minimum this
-  covers `sys-libs/glibc`, `sys-devel/gcc` itself, and any package added by
-  the fallback ladder.
+- Some packages are built with GCC. They are listed in the profile's
+  `package.bashrc`, pointing to `bashrc/gcc.bashrc`: `sys-libs/glibc`,
+  `sys-devel/gcc` itself, binutils, and those Clang refuses (C56). The
+  fallback ladder of a user's machine uses `/etc/portage/package.env` (§5.3).
 
 ### 5.2 CPU detection
 
@@ -354,7 +365,7 @@ build report.
 
 ### 6.2 Importing from Gentoo
 
-`tools/import-ebuild cat/pkg` does the following:
+`tools/import_gentoo.py cat/pkg` does the following:
 
 1. Copies the latest suitable ebuild, its `files/`, its `metadata.xml` and
    the eclasses it needs.
@@ -364,8 +375,8 @@ build report.
 Rules for imported ebuilds:
 
 - Copyright headers **MUST be kept**; GPL-2 requires it.
-- Gentoo branding MUST NOT ship to users. `sys-apps/baselayout`, `os-release`
-  and the default `/etc/issue` are replaced by `sys-apps/yoicore-baselayout`.
+- Gentoo branding MUST NOT ship to users. `os-release` and the default
+  `/etc/issue` come from our `sys-apps/baselayout` (§11).
 - After import, maintenance is independent; nothing is sent upstream.
 
 ### 6.3 Profile
@@ -376,18 +387,20 @@ not derived from Gentoo). It is written from scratch and sets:
 
 - EAPI 8, `ARCH=amd64`, `LIBDIR_amd64="lib"` (LFS layout), full
   `USE_EXPAND` / `USE_EXPAND_VALUES_*` lists so imported ebuilds resolve;
-- one Python target; `USE` defaults suited to a console system;
+- one Python target; `USE` defaults for a desktop, console packages opt out (C41);
 - the compiler environment (§5): Clang by default, GCC exceptions in
   `package.bashrc`;
 - `FETCHCOMMAND` / `RESUMECOMMAND` with **curl** (wget is not packaged);
-- `packages`: the `@system` set (77 named atoms + curl), trimmed as recorded
+- `packages`: the `@system` set (79 named atoms), trimmed as recorded
   in C21–C22; `package.use`: optional runtime dependencies turned off.
 
 Branding: `eclass/branding.eclass` is yoiCore's own version (never
 overwritten by imports); `os-release` has `ID=yoicore` and **no `ID_LIKE`**.
 
-Sets: `sets.conf` declares `@yoicore-reference` (the MVP reference set,
-roadmap §4) and `@yoicore-pilot` (the 20 pilot packages, roadmap §3).
+Sets: every file of `sets/` is a set `@<file name>` (`sets.conf`), among
+them `@yoicore-reference` (the MVP reference set, roadmap §4),
+`@yoicore-pilot` (the 20 pilot packages, roadmap §3) and `@yoicore-desktop`
+(C37). The full list is in roadmap §4.2.
 
 ### 6.4 Hybrid update policy (described only; not tooled in the MVP)
 
@@ -399,6 +412,11 @@ The mechanism later will be a list in `sets/base` plus CI checks. In the
 MVP, every package follows the "base" rules.
 
 ### 6.5 Hosting and sync
+
+**Not in service yet.** No server exports the snapshot and no key signs it:
+`repos.conf` points at the placeholder `forge.yoicore.invalid`, so
+`emaint sync`, and with it `yoi update` without `--no-sync`, fails. The manual
+replacement is in the [user guide](user-guide.md#updating). The design:
 
 ```
  maintainer ──git push──▶ Forgejo (self-hosted, private)
@@ -491,13 +509,13 @@ The roadmap's pilot table is generated from these files.
 
 - **Format:** GPKG, a tar containing `metadata.tar.zst`, `image.tar.zst` and
   `Manifest`, each with a detached signature.
-- **Binhost layout:** `PKGDIR` (`cat/pkg/pkg-ver-N.gpkg.tar`) plus the
-  `Packages` index, served as static files (ADR-2).
-- **Client `binrepos.conf`:**
+- **Binhost layout:** flat file names spread over the GitHub releases
+  `packages`, `packages-2` … (C54), each with its own `Packages` index.
+- **Client `binrepos.conf`:** one entry per release,
 
   ```
   [yoicore]
-  sync-uri = http://<binhost>/x86-64-v2/
+  sync-uri = https://github.com/knsumed/yoicore-linux/releases/download/packages
   priority = 10
   verify-signature = true
   ```
@@ -507,7 +525,8 @@ The roadmap's pilot table is generated from these files.
   - `EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y"`, so a USE mismatch falls
     back to a local source build (this is Portage's own behaviour; `yoi` only
     sets the defaults);
-  - a package without a valid signature is rejected.
+  - a package without a valid signature is rejected, except on systems
+    installed from an unsigned ISO, which is every ISO so far (C54).
 - **Local cache:** packages built locally go into the local `PKGDIR`, so
   test VMs reuse them (`--usepkg`). A rebuild from the cache MUST NOT
   recompile anything whose ebuild, USE flags and CFLAGS are unchanged.
@@ -549,6 +568,10 @@ The roadmap's pilot table is generated from these files.
 
 ## 10. `yoi` (L3)
 
+This is the Python front-end, which every system has today. `yoi2/` replaces
+it later (C50); it is not installed, because its package depends on the
+maintainer's public key.
+
 ### 10.1 Commands
 
 | Command | Runs | Notes |
@@ -557,7 +580,7 @@ The roadmap's pilot table is generated from these files.
 | `yoi remove ATOM…` | `emerge --ask --depclean ATOM…` | refuses members of `@system`; no `--unmerge` in the MVP |
 | `yoi update` | `emaint sync -a`, then `emerge --ask -uDN --with-bdeps=y @world`, then `emerge @preserved-rebuild`, then `emerge --ask --depclean` | `--no-sync` skips the sync |
 | `yoi search QUERY` | Portage API `portdbapi` (read-only) | name + description match, output in `yoi`'s own format |
-| `yoi setup` | writes `/etc/portage/make.conf.d/yoi-cpu.conf` | CPU detection (§5.2) |
+| `yoi setup` | writes `/etc/portage/make.conf/50-yoi-cpu.conf` | CPU detection (§5.2) |
 | `yoi --help`, `yoi CMD --help` | — | built-in help |
 
 Global options:
@@ -568,6 +591,7 @@ Global options:
 | `--pretend` | passes `--pretend` to `emerge` |
 | `--source` | disables `getbinpkg` |
 | `--dry-run` | prints the `emerge` command instead of running it |
+| `--quiet` | drops `--verbose` |
 
 ### 10.2 Exit codes
 
@@ -612,7 +636,7 @@ Mitigation:
 | `stage3-yoicore-<date>.tar.zst` | `bootstrap/stage0-to-stage3.sh` | `@system` + LLVM toolchain + `yoi` + keyring |
 | Kernel | `sys-kernel/vanilla-kernel` (dist-kernel eclass) | upstream kernel, distribution config, built as a binpkg |
 | Initramfs | `dracut` (`dmsquash-live` module for the ISO) | |
-| `yoicore-<date>-x86_64.iso` | `pipeline/make-iso.sh` | GRUB (BIOS + UEFI) via `grub-mkrescue`/xorriso, volume `YOICORE`, menu on screen and on ttyS0; dracut `dmsquash-live` initramfs; `LiveOS/squashfs.img` (zstd); `yoicore/yoicore-rootfs.tar.zst` (stage3 + kernel + dracut + openssh, from binpkgs only) and its signed `SHA256SUMS` |
+| `yoicore-<date>-x86_64.iso` | `pipeline/make-iso.sh` | GRUB (BIOS + UEFI) via `grub-mkrescue`/xorriso, volume `YOICORE`, menu on screen and on ttyS0; dracut `dmsquash-live` + `yoicore-live` initramfs; `yoicore/yoicore-rootfs.squashfs` (zstd: stage3 + kernel + firmware + dracut + openssh + installer, from binpkgs only), booted live and unpacked by the installer (C54), and its `SHA256SUMS`, signed once the keys exist |
 
 **Branding:**
 
@@ -638,18 +662,19 @@ Mitigation:
   6. hostname
   7. user       ── name, password, member of wheel; sudo enabled for wheel
   8. root pw    ── optional (locked by default, sudo is the elevation path)
-  9. summary    ── explicit confirmation, nothing is written before this
+  9. desktop    ── advina, from the binhost (default when online) | none
+ 10. summary    ── explicit confirmation, nothing is written before this
         │
-  install: partition → mkfs → mount → extract stage3 (verify SHA256SUMS.asc)
-           → fstab by UUID → install kernel binpkg + dracut → grub-install
-           → grub-mkconfig → users/sudoers → rc-update (sshd off, net on)
-           → yoi setup (CPU flags) → unmount → reboot prompt
+  install: partition → mkfs → mount → verify and unpack the system image
+           → fstab by UUID → locale, users/sudoers → rc-update (sshd off,
+           net on) → yoi setup (CPU flags) → desktop → grub-install
+           → grub-mkconfig → unmount → reboot prompt
 ```
 
 - **Interface:** one hub screen (Python stdlib `curses`, no `dialog`): a
   grouped menu on the left (network, keyboard, language, timezone, disk,
   filesystem, bootloader, hostname, root password, user, SSH server,
-  install, abort), an Info panel on the right, a key bar at the bottom.
+  desktop, install, abort), an Info panel on the right, a key bar at the bottom.
   Required entries are marked `*`. Gray theme (256-color grays; black on
   light gray on the 8-color Linux console); yellow only for warnings. The
   hub is a state machine that produces draw operations, so it is unit
@@ -661,8 +686,8 @@ Mitigation:
 - **Structure:** the interactive front-end and the answers file both
   produce the same `InstallPlan` object. An executor applies it. The plan
   can be unit-tested without touching any disk.
-- **Offline:** the installer uses the stage3 on the ISO and does not need
-  the network.
+- **Offline:** the base system comes from the ISO and does not need the
+  network. The desktop does (C54): offline, only the text console is offered.
 - **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
   On failure, the installer unmounts everything and shows the log. No
   automatic rollback.
@@ -738,7 +763,7 @@ mandatory end-to-end tests are:
 | Topic | MVP position |
 |---|---|
 | Sandbox | Portage `sandbox`, `usersandbox`, `network-sandbox`, `ipc-sandbox` and `pid-sandbox` are on. Builds run as the `portage` user. |
-| Signature verification | Mandatory for both rsync and binpkgs. A failure aborts with exit code 5. |
+| Signature verification | Designed as mandatory for both rsync and binpkgs; a failed sync aborts with exit code 5. **Off until the maintainer's keys exist** (C54): the ISO and the binpkgs are protected by HTTPS and SHA-256 only. |
 | Key material | The master key is offline; only subkeys are on the build host. |
 | `sudo` | `wheel` only. No `NOPASSWD`. `root` is locked by default. |
 | Network services | None enabled by default. `sshd` is installed but not started. |
@@ -765,14 +790,14 @@ They can be revisited.
 | C10 | ISO tooling | `grub-mkrescue` (xorriso) + squashfs; no catalyst |
 | C11 | Main repository name | `yoicore` (`repo/yoicore/`), not `*-overlay`, because it is the master repository |
 | C12 | Python targets | a single target |
-| C13 | Binhost server | any static HTTP server (e.g. darkhttpd); LAN-only in the MVP |
-| C14 | Install source | stage3 tarball on the ISO (offline install) |
+| C13 | Binhost server | any static HTTP server (e.g. darkhttpd); LAN-only in the MVP. Superseded by C54 |
+| C14 | Install source | stage3 tarball on the ISO (offline install). Since C54, the live system's own squashfs |
 | C15 | Partitioning | GPT with both `bios_grub` and ESP, so one layout boots BIOS and UEFI |
 | C16 | Btrfs layout | single top-level subvolume; no snapshot layout (deferred) |
 | C17 | Install-test VM | separate VM with a 20 GB thin disk; not counted in the 60 GB |
 | C18 | Release versioning | date-based (`YYYY.MM.DD`) |
 | C19 | Test framework | pytest for Python; bash + QEMU serial console for VM tests |
-| C20 | Code hosting during the prototype | private GitHub repository `knsumed/yoicore-linux` for code. Forgejo (self-hosted) is the target host for ebuild repositories (§6.5). |
+| C20 | Code hosting during the prototype | GitHub repository `knsumed/yoicore-linux` for code (private at first, public since 2026-12-20, C54). Forgejo (self-hosted) is the target host for ebuild repositories (§6.5). |
 | C21 | `@system` content | LFS chapter 8 packages used only to build others (expect, gperf, intltool, XML-Parser, Python build backends, jinja2) and vim are left out; Portage pulls them at build time when needed |
 | C22 | Optional runtime dependencies | turned off in `package.use` when a console base does not need them (debuginfod, device-mapper in grub, iptables in iproute2, ssl in gnupg, qmanifest, passwdqc, sendmail, netifrc, man in btrfs-progs) |
 | C23 | Package counting for the 50–100 target | named reference packages are counted (virtuals, acct-*, perl-core, app-alternatives, sec-keys excluded); the full closure is reported separately against the 54 GB gate |
@@ -795,24 +820,29 @@ They can be revisited.
 | C40 | LLVM version | one LLVM for the whole system, slot 22 (`LLVM_SLOT="22"`, newer slots in `use.mask`): Mesa supports LLVM up to 22, COSMIC 22-23; two LLVMs would cost 4-5 h of build each |
 | C41 | Desktop USE flags | global in the single profile (`X wayland elogind dbus udev alsa pipewire opengl vulkan gtk …`), like Gentoo's desktop profile; console-only packages of `@system` opt out in `package.use` when a flag would pull GUI libraries |
 | C42 | Go and Lua exceptions | Go is built from source, bootstrapped by Gentoo's prebuilt `dev-lang/go-bootstrap` (BSD, like `rust-bin` for Rust); neovim and its Lua modules use LuaJIT per package (`package.use`), the system Lua stays 5.4 |
-| C43 | Package sets | thematic sets in `repo/yoicore/sets/` (`desktop`, `wl`, `gtkapps`, `qtapps`, `reference`, `cli`, `cli-extra`, `cli3`, `apps`, `office`, `media`, `av`, `gfx`, `net`, `inet`, `sec`, `dev`, `devtools`, `lang`, `lang2`, `python`, `admin`, `server`, `db`, `virt`, `vm`, `hw`, `boot`, `mobile`, `print`, `studio`, `cad`, `games`, `emu`, `backup`, `comm`, `edu`, `docs`, `tex`, `i18n`, `sci`, `fonts`, `fonts-extra`, `devops`, `wm`, `gnomeapps`, `kdeapps`, `science`, `audio`, `security`, `games-extra`, `writing`, `sysmon`, `net-extra`, `astro`, `math`, `retro`, `files`, `shell`, `music`, `video-extra`, `bio`, `chem`, `lang3`, `dev-libs`, `container`, `mail`, `crypto`, `data`, `web-dev`, `fun`, `fonts-intl`, `x11-utils`, `gtk-extra`, `docs-extra`, `pentest`, `netsrv`, `backup-extra`, `games3`, `fonts-code`, `pylibs`, `maps`, `sdr`, `perl-libs`, `laptop`, `codecs`, `net-clients`, `spell`, `lua-tcl`, `text`, `pylibs2`, `aspell`, `pylibs3`, `clibs`, `tree-sitter`, `x11-misc`, `sysadmin`, `perl-libs2`, `clibs2`, `perl-libs3`, `pylibs4`, `netlibs`, `medialibs`, `perl-libs4`, `pylibs5`, `medialibs2`, `devutils`, `rustgo`, `pytest`, `pytestlibs`, `doctools`, `sound-extra`, `graphics-extra`, `sys-extra`, `app-extra`, `sound-extra2`, `graphics-extra2`, `sys-extra2`, `app-extra2`, `sound-extra3`, `x11-extra`, `sys-extra3`, `app-extra3`, `perl-extra`, `python-extra`, `sound-extra4`, `x11-extra2`, `sys-extra4`, `app-extra4`, `perl-extra2`, `python-extra2`, `x11-extra3`, `sys-extra5`, `app-extra5`, `perl-extra3`, `python-extra3`, `net-extra2`, `x11-extra4`, `sys-extra6`, `app-extra6`, `perl-extra4`, `python-extra4`, `net-extra3`, `vim-extra`, `vim-extra2`, `perl-extra5`, `python-extra5`, `x11-extra5`, `app-extra7`, `emacs-extra`, `emacs-extra2`, `vim-extra3`, `perl-extra6`, `python-extra6`, `x11-extra6`, `emacs-extra3`, `emacs-extra4`, `emacs-extra5`, `perl-extra7`, `python-extra7`, `libs-extra`, `net-extra4`, `net-extra5`, `sys-extra7`, `media-extra`, `dev-extra`, `fonts-extra2`, `emacs-extra6`, `perl-extra8`, `python-extra8`, `libs-extra2`, `x11-extra7`, `app-extra8`, `emacs-extra7`, `perl-extra9`, `python-extra9`, `libs-extra3`, `x11-extra8`, `app-extra9`, `gui-extra`, `kde-extra`, `dev-extra2`, `sci-extra`, `net-extra6`, `media-extra2`, `emacs-extra8`, `fonts-extra3`, `x11-extra9`, `libs-extra4`, `python-extra10`, `app-extra10`, `net-extra7`, `kde-extra2`, `sci-extra2`, `media-extra3`, `sys-extra8`, `gui-extra2`, `emacs-extra9`, `perl-extra10`, `python-extra11`, `libs-extra5`, `app-extra11`, `x11-extra10`, `net-extra8`, `net-extra9`, `media-extra4`, `sys-extra9`, `sci-extra3`, `dev-extra3`); USE changes for a set go in its own `# --- <theme> set ---` block of `package.use` |
+| C43 | Package sets | thematic sets in `repo/yoicore/sets/` (`desktop`, `wl`, `gtkapps`, `qtapps`, `reference`, `cli`, `cli-extra`, `cli3`, `apps`, `office`, `media`, `av`, `gfx`, `net`, `inet`, `sec`, `dev`, `devtools`, `lang`, `lang2`, `python`, `admin`, `server`, `db`, `virt`, `vm`, `hw`, `boot`, `mobile`, `print`, `studio`, `cad`, `games`, `emu`, `backup`, `comm`, `edu`, `docs`, `tex`, `i18n`, `sci`, `fonts`, `fonts-extra`, `devops`, `wm`, `gnomeapps`, `kdeapps`, `science`, `audio`, `security`, `games-extra`, `writing`, `sysmon`, `net-extra`, `astro`, `math`, `retro`, `files`, `shell`, `music`, `video-extra`, `bio`, `chem`, `lang3`, `dev-libs`, `container`, `mail`, `crypto`, `data`, `web-dev`, `fun`, `fonts-intl`, `x11-utils`, `gtk-extra`, `docs-extra`, `pentest`, `netsrv`, `backup-extra`, `games3`, `fonts-code`, `pylibs`, `maps`, `sdr`, `perl-libs`, `laptop`, `codecs`, `net-clients`, `spell`, `lua-tcl`, `text`, `pylibs2`, `aspell`, `pylibs3`, `clibs`, `tree-sitter`, `x11-misc`, `sysadmin`, `perl-libs2`, `clibs2`, `perl-libs3`, `pylibs4`, `netlibs`, `medialibs`, `perl-libs4`, `pylibs5`, `medialibs2`, `devutils`, `rustgo`, `pytest`, `pytestlibs`, `doctools`, `sound-extra`, `graphics-extra`, `sys-extra`, `app-extra`, `sound-extra2`, `graphics-extra2`, `sys-extra2`, `app-extra2`, `sound-extra3`, `x11-extra`, `sys-extra3`, `app-extra3`, `perl-extra`, `python-extra`, `sound-extra4`, `x11-extra2`, `sys-extra4`, `app-extra4`, `perl-extra2`, `python-extra2`, `x11-extra3`, `sys-extra5`, `app-extra5`, `perl-extra3`, `python-extra3`, `net-extra2`, `x11-extra4`, `sys-extra6`, `app-extra6`, `perl-extra4`, `python-extra4`, `net-extra3`, `vim-extra`, `vim-extra2`, `perl-extra5`, `python-extra5`, `x11-extra5`, `app-extra7`, `emacs-extra`, `emacs-extra2`, `vim-extra3`, `perl-extra6`, `python-extra6`, `x11-extra6`, `emacs-extra3`, `emacs-extra4`, `emacs-extra5`, `perl-extra7`, `python-extra7`, `libs-extra`, `net-extra4`, `net-extra5`, `sys-extra7`, `media-extra`, `dev-extra`, `fonts-extra2`, `emacs-extra6`, `perl-extra8`, `python-extra8`, `libs-extra2`, `x11-extra7`, `app-extra8`, `emacs-extra7`, `perl-extra9`, `python-extra9`, `libs-extra3`, `x11-extra8`, `app-extra9`, `gui-extra`, `kde-extra`, `dev-extra2`, `sci-extra`, `net-extra6`, `media-extra2`, `emacs-extra8`, `fonts-extra3`, `x11-extra9`, `libs-extra4`, `python-extra10`, `app-extra10`, `net-extra7`, `kde-extra2`, `sci-extra2`, `media-extra3`, `sys-extra8`, `gui-extra2`, `emacs-extra9`, `perl-extra10`, `python-extra11`, `libs-extra5`, `app-extra11`, `x11-extra10`, `net-extra8`, `net-extra9`, `media-extra4`, `sys-extra9`, `sci-extra3`, `dev-extra3`, `popular`, `kde`, `desktops`, `wayland-tiling`, `more`, `more-dev`, `more-system`, `more-apps`); USE changes for a set go in its own `# --- <theme> set ---` block of `package.use` |
 | C44 | Build cycles of the first `@system` build | broken the way Gentoo's stage builds do: `sys-libs/pam -elogind` only while `@system` is built from stage0 (`bootstrap/portage/package.use.bootstrap`, removed from the stage3, whose `--emptytree` rebuild restores it); libxcrypt and shadow added to stage0 (LFS ch. 8 steps 39-40) so `acct-*` packages find `groupadd`/`useradd` on the build host. Found by resolving `@system` with `package.provided` and no `--emptytree` |
 | C45 | Testing (`~amd64`) imports | stable versions by default; a version that is only `~amd64` upstream is imported (`--allow-testing` or `--version`) only when no stable version exists and the package is needed (kernel C27, COSMIC C37, tree-sitter for neovim, the QEMU/libvirt VM stack, at the maintainer's "do what is best", 2026-12-18). Such lines carry a 4th column `testing` in `repo/yoicore/IMPORTS`, written by `import_gentoo.py`, because the ebuild's KEYWORDS is rewritten to `amd64`; `grep -c testing$ IMPORTS` lists them. Extended 2026-12-21 (simplest option compatible with one version per package): a testing version is also taken when the stable one cannot work with the versions already in the repository (Elixir 1.20 for Erlang 29, libpqxx 7.10 for Python 3.14); the reverse case pins an older stable version (BCFtools 1.23.1 for htslib 1.23, doctest 2.4 for Rspamd) |
 | C46 | harfbuzz with ICU in the base system | `media-libs/harfbuzz icu` in the profile's `package.use`, so that TeX Live (texlive-core, XeTeX) can be built: it adds `dev-libs/icu` to `@system` (321 → 322 packages, about 10 minutes of build). Maintainer's decision, 2026-12-19, after `@yoicore-tex` was first dropped for it |
 | C47 | pillow image formats in the base system | `dev-python/pillow webp tiff lcms` in the profile, with `media-libs/libwebp -opengl` and `media-libs/tiff -opengl` so that no X11 or OpenGL library follows: `@system` grows by libwebp, tiff and lcms (322 → 325). It unblocks inkscape, matplotlib, pdfarranger and freecad. Maintainer's decision, 2026-12-19 |
 | C48 | Two configuration roots for the stage3 build | Stage0's `/etc/portage` describes stage0's "/" only (LFS tools in `package.provided`, plus meson, Portage and the six `app-alternatives` whose LFS program already exists); the stage3 ROOT gets its own copy without `package.provided` (`emerge --config-root=/var/tmp/stage3 --root=/var/tmp/stage3`). With one configuration, Portage left glibc, bash and coreutils out of the stage3. `dev-lang/python` is no longer provided: LFS has 3.13, the profile targets 3.14, `package.provided` ignores slots and `has_version` ignores `package.provided`; Python 3.14 is built into "/" with `USE=build` (and util-linux with `USE=build`), and the "llvm" phase rebuilds both with the profile's USE. Portage's scripts are pinned to the Python they were installed for. Found by a local dry run of the "sandbox" and "system" phases with Portage 3.0.84 before the CI reached them. Simplest option compatible with C36 |
 | C49 | advina packaged as an optional desktop | `gui-wm/advina` builds the maintainer's own desktop exactly as published (snapshot of commit da10573, MIT), with no patch; advina is the default desktop since the maintainer's decision of 2026-12-19 (`@yoicore-desktop` includes `@yoicore-advina`; C37). The distfile is the snapshot made by `git archive` + `gzip -n` because this build machine cannot download GitHub's archive; the Manifest must be checked against GitHub's own tarball at the first fetch. The Makefile's optional font download is skipped (no network in the sandbox): the font comes from `media-fonts/outfit` (found through fontconfig). brightnessctl, cliphist and the Outfit font are not in Gentoo and have yoiCore's own ebuilds; their distfiles, like advina's, are `git archive` snapshots whose Manifest lines must be checked against GitHub's tarballs at the first fetch. Simplest option compatible with the maintainer's request (2026-12-19) |
-| C50 | yoi 2: binary package manager in Rust | Maintainer's decision (2026-12-19), scheduled right after the MVP: user machines never compile. The build machine keeps Portage and the ebuilds and publishes signed GPKG binpkgs and their index; `yoi` 2 is a Rust client in the style of pacman: download the index, resolve dependencies (simple, one version per package), verify signatures (Sequoia, no external gpg), detect file conflicts, unpack, record installed packages in `/var/db/pkg` so Portage stays usable. Install scripts (`pkg_*` phases) are run by Portage's own `ebuild` command on the vdb entry yoi writes (the binpkg carries the ebuild and its saved build environment), so no second script format is needed. Consequences: USE flags are fixed by the binhost, as on Arch (this replaces "local builds" and per-user USE flags for clients); the binhost must hold every package of the sets. Commands are plain words (maintainer's choice, 2026-12-19): `yoi install`, `remove`, `update`, `search`, no pacman-style flags. Final goal (maintainer, 2026-12-19): a system used like Arch, with a package manager faster than pacman, measured on the same machine against pacman for: index refresh, install of one package with its dependencies, full update, search; the comparison and its numbers go into the roadmap when yoi 2 exists (parallel downloads, parallel signature checks and decompression, a compact binary index). Repository goal: a large binary repository like Arch's official one (15,808 packages, 2026-12-19; yoiCore has 2899 packages), grown set by set after the MVP; every package in it must have a signed binpkg, so the build capacity of the binhost (free CI runners, C36) is the limit to measure. Replaces the Python `yoi` v0.1. Started 2026-12-20 in `yoi2/` (binary `yoi`). Choices made there: no command-line or serialisation crates (hand-written argument parsing and binary index cache `YOI2IX01`, for start-up time); binhost read from `binrepos.conf` (first repository) or `YOI_BINHOST`; collisions as Portage's default `protect-owned` (a file of another package stops the install, an unowned file is replaced with a note); `CONFIG_PROTECT=/etc` minus `/etc/env.d` as in the profile, changed files get a `._cfg0000_` copy; signatures checked with Sequoia (pure Rust crypto, no gpg): the gpkg `Manifest` is clear-signed and gives size and SHA512 of every member, so yoi checks the Manifest signature against `/usr/share/openpgp-keys/yoicore.asc` (from `sec-keys/openpgp-keys-yoicore`) and every member against it, and skips the per-member `.sig` files, which add nothing to that; all packages of a transaction are checked before the first is installed; `--unverified` skips the check (index checksums only); install scripts (2026-12-20): `pkg_postinst` after the vdb entry is written, `pkg_prerm` and `pkg_postrm` of the removed or replaced version around its unmerge (upgrade order as Portage: new preinst, merge, old prerm, old postrm, new postinst), each through `ebuild <vdb>/<PF>.ebuild <phase>` with `ROOT` set to `--root`; the command comes from `YOI_EBUILD` or `PATH`, `--no-scripts` turns them off; a failing or impossible script is reported, never fatal (the files are already in place); `pkg_preinst` (2026-12-21) runs on the unpacked image before the merge: the vdb entry is written first (Portage runs an ebuild only from a repository or the vdb; removed again if the merge fails) and `PORTAGE_TMPDIR` points at a build dir whose `image` is yoi's unpacked image, so `${D}` is the image (needed: `x11-misc/xkeyboard-config` renames `xkb.workaround` there, `acct-group`/`acct-user` create the group or user there); blockers honour USE dependencies (`!media-libs/mesa[-libglvnd(+)]`); `yoi install @set` reads the set from `/var/db/repos/yoicore/sets` (sets inside sets too), and a set member installed from the system image but absent from the binhost counts as done; `REPLACING_VERSIONS` is not passed, so scripts act as on a first install; `ldconfig` runs after each transaction. |
+| C50 | yoi 2: binary package manager in Rust | Maintainer's decision (2026-12-19), scheduled right after the MVP: user machines never compile. The build machine keeps Portage and the ebuilds and publishes signed GPKG binpkgs and their index; `yoi` 2 is a Rust client in the style of pacman: download the index, resolve dependencies (simple, one version per package), verify signatures (Sequoia, no external gpg), detect file conflicts, unpack, record installed packages in `/var/db/pkg` so Portage stays usable. Install scripts (`pkg_*` phases) are run by Portage's own `ebuild` command on the vdb entry yoi writes (the binpkg carries the ebuild and its saved build environment), so no second script format is needed. Consequences: USE flags are fixed by the binhost, as on Arch (this replaces "local builds" and per-user USE flags for clients); the binhost must hold every package of the sets. Commands are plain words (maintainer's choice, 2026-12-19): `yoi install`, `remove`, `update`, `search`, no pacman-style flags. Final goal (maintainer, 2026-12-19): a system used like Arch, with a package manager faster than pacman, measured on the same machine against pacman for: index refresh, install of one package with its dependencies, full update, search; the comparison and its numbers go into the roadmap when yoi 2 exists (parallel downloads, parallel signature checks and decompression, a compact binary index). Repository goal: a large binary repository like Arch's official one (15,808 packages, 2026-12-19; yoiCore has 2899 packages), grown set by set after the MVP; every package in it must have a signed binpkg, so the build capacity of the binhost (free CI runners, C36) is the limit to measure. Replaces the Python `yoi` v0.1. Started 2026-12-20 in `yoi2/` (binary `yoi`). Choices made there: no command-line or serialisation crates (hand-written argument parsing and binary index cache `YOI2IX01`, for start-up time); binhost read from `binrepos.conf` (first repository) or `YOI_BINHOST`; collisions as Portage's default `protect-owned` (a file of another package stops the install, an unowned file is replaced with a note); `CONFIG_PROTECT=/etc` minus `/etc/env.d` as in the profile, changed files get a `._cfg0000_` copy; signatures checked with Sequoia (pure Rust crypto, no gpg): the gpkg `Manifest` is clear-signed and gives size and SHA512 of every member, so yoi checks the Manifest signature against `/usr/share/openpgp-keys/yoicore.asc` (from `sec-keys/openpgp-keys-yoicore`) and every member against it, and skips the per-member `.sig` files, which add nothing to that; all packages of a transaction are checked before the first is installed; `--unverified` skips the check (index checksums only); install scripts (2026-12-20): `pkg_postinst` after the vdb entry is written, `pkg_prerm` and `pkg_postrm` of the removed or replaced version around its unmerge (upgrade order as Portage: new preinst, merge, old prerm, old postrm, new postinst), each through `ebuild <vdb>/<PF>.ebuild <phase>` with `ROOT` set to `--root`; the command comes from `YOI_EBUILD` or `PATH`, `--no-scripts` turns them off; a failing or impossible script is reported, never fatal (the files are already in place); `pkg_preinst` (2026-12-21) runs on the unpacked image before the merge: the vdb entry is written first (Portage runs an ebuild only from a repository or the vdb; removed again if the merge fails) and `PORTAGE_TMPDIR` points at a build dir whose `image` is yoi's unpacked image, so `${D}` is the image (needed: `x11-misc/xkeyboard-config` renames `xkb.workaround` there, `acct-group`/`acct-user` create the group or user there); blockers honour USE dependencies (`!media-libs/mesa[-libglvnd(+)]`); `yoi install @set` reads the set from `/var/db/repos/yoicore/sets` (sets inside sets too), and a set member installed from the system image but absent from the binhost counts as done; `REPLACING_VERSIONS` is not passed, so scripts act as on a first install; `ldconfig` runs after each transaction. Daily use (2026-12-23): a release of `binrepos.conf` that answers 404 is an empty one (C54 lists releases that are still to come), and the refresh fails only when all of them are missing; lists are asked for with their ETag; what the user asks for is recorded in Portage's own `/var/lib/portage/world` and `world_sets`, so `emerge --depclean` and `yoi unneeded` agree on what must stay; base-system packages (`packages` of the profile) are not removed without `--force`; held packages are in `/etc/yoi/hold`; configuration files follow pacman's rule: the new default replaces a file only when the user did not change it, and gives a `._cfg0000_` copy only when the default itself changed; a file of a package that the same transaction replaces may move to another package; one lock from before the installed packages are read until the end; a name shared by a program and its modules, accounts or plugins means the program (`docker`, not `dev-python/docker`). |
 | C51 | Desktop on the ISO | Maintainer's choice (2026-12-19): the ISO stays a base system and carries the binpkgs of `@yoicore-reference` and `@yoicore-desktop` (`make-iso.sh` with `YOI_ISO_DESKTOP=1`); the installer's "Desktop" entry (default advina when the medium has binpkgs, else none) emerges `@yoicore-desktop` with `--usepkgonly`, writes `/etc/greetd/config.toml` (advina's login screen, `agreety` as fallback) and enables dbus, seatd (`sys-auth/seatd server`) and greetd (OpenRC service from `gui-libs/greetd-openrc`, ours: Gentoo ships only a systemd unit); the user and greetd join seat, video, input. advina's own `advina-use-greeter` is not used: it calls systemctl. The ISO grows beyond the 1.5 GB of J4.3 (measured when built). The stage3 and the ISO trees now carry a snapshot of the ebuild repository (it was only bind-mounted during the build, which left `make.profile` dangling) |
 | C52 | Signing keys and future hosting | Maintainer's choices (2026-12-19): the maintainer creates the key with `docs/signing.md`; the secret subkeys reach CI as Actions secrets and are unlocked in the builder's `/run` (`pipeline/keys/ci-unlock.sh`), never in a checkpoint; without them CI makes unsigned test builds. `sec-keys/openpgp-keys-yoicore` builds `/etc/portage/gnupg` in `pkg_postinst`. Binhost and repository will be hosted on Codeberg (Forgejo, non-profit) once publishing is approved; nothing is published before that |
 | C53 | Firmware and GPU drivers | Maintainer's request (2026-12-19): `@yoicore-hardware` (in `@yoicore-desktop`) = linux-firmware, intel-microcode, sof-firmware, wireless-regdb, nvidia-drivers (595, kernel modules built against the vanilla kernel), egl-wayland/egl-gbm, nvidia-vaapi-driver (~amd64, C45), Intel VA-API drivers, vulkan-loader; linux-firmware and intel-microcode are also in `@yoicore-reference` and in every installed system (`make-iso.sh` target). `VIDEO_CARDS` covers AMD, Intel, nouveau, virgl, vmware and fbdev; Mesa's Intel drivers need `mesa_clc`, so libclc 22.1.8 and spirv-llvm-translator 22.1.8 are pinned to the LLVM slot of C40. `ACCEPT_LICENSE` adds linux-fw-redistributable, intel-ucode, NVIDIA-2025 and no-source-code (precompiled Intel GPU kernels) to @FREE; alsa-firmware (freedist, old sound cards) is left out. The ISO's system image grows by the firmware (measured when built) |
-| C54 | Light ISO, desktop from the binhost, publishing | Maintainer's requests (2026-12-20): the ISO stays at or under 3 GB, and in practice under 2 GiB because GitHub limits a release asset to 2 GiB; CI checks this after the boot test. The medium holds **one** system image, `yoicore/yoicore-rootfs.squashfs`, which the live system boots (dracut `rd.live.dir`/`rd.live.squashimg`) and the installer unpacks with `unsquashfs` after checking `SHA256SUMS`. Live-only settings (autologin into the installer, root without a password, hostname, payload link, serial getty) live in the initramfs (`pipeline/dracut/90yoicore-live`) and are copied over the booted root, so they never reach installed systems. As a result, installed systems also carry `yoi-installer`, `squashfs-tools` and `lvm2`. The advina desktop is **not** on the medium, which supersedes C51's binpkgs-on-the-medium: the installer installs `@yoicore-desktop` with `emerge --getbinpkgonly` from the binhost and needs Internet; with no network, the installer's menu offers only the text console. The binhost and the ISOs are the `packages` and `iso-<date>` releases of the development repository `knsumed/yoicore-linux`, public since 2026-12-20, published with GitHub's built-in token and no secret (maintainer's request « sans secret », 2026-12-20; `knsumed/yoicore-releases` keeps only the logo used by the site). Without the maintainer's keys, builds are unsigned: the installer skips the signature check when `SHA256SUMS.asc` is absent and installed systems accept unsigned binpkgs (`docs/publishing.md`); signing comes back by adding the key secrets (`pipeline/publish-release.sh`; flat asset names through the index's PATH field, `tools/binhost_flat.py`; at most 1000 assets per release, so the binhost is split over the releases `packages`, `packages-2` … `packages-12`, each with its own index, which `binrepos.conf` lists and Portage and yoi 2 both read; `tools/binhost_shards.py` merges a build into them without dropping other builds' packages). The package sets are built by the binpkg chain (`.github/workflows/binpkgs.yml`, maintainer's request « compile et publie les paquets binaires », 2026-12-21): time-boxed steps from the stage3 that use the published binhost as their checkpoint. Download page: `site/index.html` on Cloudflare Pages (`yoicore.pages.dev`), free and without a payment method. Cloudflare R2 was dropped because it asks for a payment method even on its free tier. This is the maintainer's explicit choice and overrides, for publishing, the brief's rule against proprietary platforms and C52's Codeberg hosting. Not covered yet: the ebuild repository sync (`repos.conf`) still points at the placeholder host |
+| C54 | Light ISO, desktop from the binhost, publishing | Maintainer's requests (2026-12-20): the ISO stays at or under 3 GB, and in practice under 2 GiB because GitHub limits a release asset to 2 GiB; CI checks this after the boot test. The medium holds **one** system image, `yoicore/yoicore-rootfs.squashfs`, which the live system boots (dracut `rd.live.dir`/`rd.live.squashimg`) and the installer unpacks with `unsquashfs` after checking `SHA256SUMS`. Live-only settings (autologin into the installer, root without a password, hostname, payload link, serial getty) live in the initramfs (`pipeline/dracut/90yoicore-live`) and are copied over the booted root, so they never reach installed systems. As a result, installed systems also carry `yoi-installer`, `squashfs-tools` and `lvm2`. The advina desktop is **not** on the medium, which supersedes C51's binpkgs-on-the-medium: the installer installs `@yoicore-desktop` with `emerge --getbinpkgonly` from the binhost and needs Internet; with no network, the installer's menu offers only the text console. The binhost and the ISOs are the `packages` and `iso-<date>` releases of the development repository `knsumed/yoicore-linux`, public since 2026-12-20, published with GitHub's built-in token and no secret (maintainer's request « sans secret », 2026-12-20; `knsumed/yoicore-releases` keeps only the logo used by the site). Without the maintainer's keys, builds are unsigned: the installer skips the signature check when `SHA256SUMS.asc` is absent and installed systems accept unsigned binpkgs (`docs/publishing.md`); signing comes back by adding the key secrets (`pipeline/publish-release.sh`; flat asset names through the index's PATH field, `tools/binhost_flat.py`; at most 1000 assets per release, so the binhost is split over the releases `packages`, `packages-2` … `packages-20` (12 before 2026-12-23), each with its own index, which `binrepos.conf` lists and Portage and yoi 2 both read; `tools/binhost_shards.py` merges a build into them without dropping other builds' packages). The package sets are built by the binpkg chain (`.github/workflows/binpkgs.yml`, maintainer's request « compile et publie les paquets binaires », 2026-12-21): time-boxed steps from the stage3 that use the published binhost as their checkpoint. Download page: `site/index.html` on Cloudflare Pages (`yoicore.pages.dev`), free and without a payment method. Cloudflare R2 was dropped because it asks for a payment method even on its free tier. This is the maintainer's explicit choice and overrides, for publishing, the brief's rule against proprietary platforms and C52's Codeberg hosting. Not covered yet: the ebuild repository sync (`repos.conf`) still points at the placeholder host |
 | C55 | Build defaults learnt from the first binary builds | perl: Configure guesses the syntax of `LC_ALL` with a non-C locale; the stage3 has none, so perl panicked in `setlocale()` under C.UTF-8 (help2man). The ebuild generates one for the build (`LOCPATH`). C: autoconf 2.73 picks `-std=gnu23`, which rejects K&R definitions; `ac_cv_prog_cc_c23=no` in the profile keeps the compiler's default (C17 with Clang 22). A package that needs C23 must ask for it in its ebuild. protobuf 31: `libupb` on, libprotoc does not build without it. `sys-apps/which` joins `@system`, as in Gentoo: build systems call it without declaring it |
 | C56 | Packages Clang refuses | Old packages that only GCC accepts are built with GCC (`package.bashrc`, the T1 exception), instead of patching each of them: few users, dead upstreams. Old C with pointer mismatches, implicit `int` or access to ncurses' `WINDOW` gets softer flags (`legacy-c.bashrc`); `gcc-gnu17.bashrc` is GCC without C23; `legacy-cxx.bashrc` accepts `register` and glued literals. `sys-libs/ncurses[tinfo]` is on, as Gentoo forces it. aee, ee, splitvt and kterm stay broken: they need `struct sgttyb` or `struct termio`, which glibc 2.43 removed |
-| C57 | Packages that refuse the whole set | emerge builds nothing when one package fails its `pkg_pretend` or blocks another one. The set builder sets that package aside (`tools/emerge_culprit.py`), builds the rest, then builds it alone with `--buildpkgonly`; blockers stay in force on installed systems |
+| C57 | Packages that refuse the whole set | emerge builds nothing when one package fails its `pkg_pretend` or blocks another one. The set builder sets that package aside (`tools/emerge_culprit.py`), builds the rest, then builds it alone with `--buildpkgonly`; blockers stay in force on installed systems. Since 2026-12-23 also for a member of a dependency cycle, or one that needs a package already set aside |
 | C58 | Binaries of the base system | What the stage3 brought (glibc, bash, python, LLVM: 334 packages) had no binary package, so a binary-only system could not install or upgrade it. It is rebuilt in the builder from a package list (`--oneshot`) rather than packed with quickpkg, which would drop or leak configuration files changed there |
 | C59 | Libraries that a package links to without declaring them | Harmless when compiling, broken on a binary-only system: `tools/binhost_links.py` compares the sonames in the binhost's indexes with the declared dependencies. What it finds is added to `RDEPEND` and `DEPEND` for good, instead of patching each build system to stop looking for the library |
 | C60 | Can every published package be installed without compiling | `tools/binhost_deps.py` checks the run-time dependencies of all published packages (version, slot, USE) against what is published. Static check of the indexes: it does not install anything, and does not see file collisions or blockers |
+| C61 | Packages that take longer than one CI job | A job lasts at most 6 hours; qtwebengine did not fit in 5 h 15. A chain started with a package list (not a set) that runs out of time saves its compiler cache (ccache, 8 GB at most) as a run artifact kept 3 days, and the next step restores it and starts the list again; finished packages come from the binhost. An artifact rather than the Actions cache, which is small: it would push the stage3 out. Not seen at work yet on 2026-12-23 |
+| C62 | KDE Plasma, GNOME, Cinnamon, XFCE, MATE, LXQt | Offered beside advina, all without systemd: Plasma without drkonqi (it needs systemd), GNOME 50 with gnome-session-openrc. Session bus and seats come from dbus and elogind; `sys-apps/dbus` stays without X11 (C41), so the packages that ask for `dbus[X]` (kdesu-gui, ibus, gnome-session-openrc) are edited: that flag only adds the X11 autolaunch of a bus, which elogind sessions have already. Login screens: greetd, or GDM, SDDM and LightDM through `gui-libs/display-manager-init`. `dev-lang/spidermonkey` 140 is allowed LLVM 22 and Rust 1.98, which upstream has not declared (C40). Resolved, none started yet |
+| C63 | Hyprland and niri | Maintainer's request (2026-12-23). niri, xwayland-satellite and fuzzel are imported from GURU. Gentoo no longer has Hyprland, and its community overlay is on a host that refuses the build machine, so the 16 Hypr recipes are our own, written from the upstream build files. Without systemd and without hyprpm, which compiles plugins on the user's machine (C50). Sessions run through `dbus-run-session` |
+| C64 | Lua 5.5 beside Lua 5.4 | Hyprland embeds Lua 5.5. `dev-lang/lua55` is a static library with its own headers and pkg-config file, not a slot of `dev-lang/lua`: packages that take any Lua would move to a new slot, and the system Lua stays 5.4 (C42) |
+| C65 | Rules of the large import | From 2026-12-23, packages of the stable Gentoo tree are imported in bulk by a script that resolves each one first. Refused: a licence that forbids redistribution (the binhost could not publish it), a package that would change an option or a version of the base system for everyone, systemd, the .NET SDK, a second LLVM (C40). Redistributable but non-free licences are accepted one by one in `ACCEPT_LICENSE` (FatFs, fping, JSON, unRAR) |
 
 ---
 
