@@ -692,3 +692,18 @@ dev-util/astyle java
 net-fs/samba client
 # for gnome-base/gnome-shell
 gnome-base/gnome-control-center networkmanager
+# for dev-tex/culmus-latex
+media-fonts/culmus fancy
+# for dev-texlive/texlive-langchinese
+app-text/texlive-core cjk
+# for dev-python/cypari2
+sci-mathematics/pari gmp doc
+# for dev-python/flask-compress
+app-arch/brotli python
+# for dev-python/pyacoustid
+dev-python/audioread ffmpeg
+# for dev-python/pyls-spyder
+dev-python/python-lsp-server all-plugins
+# for dev-python/pytest-qt
+dev-python/qtpy testlib
+dev-python/pyqt6 testlib
