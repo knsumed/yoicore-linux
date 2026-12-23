@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: QEMU and KVM
+        timeout-minutes: 10
         run: |
           # A broken third-party source (403) must not skip the install.
           { sudo apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-system-gui \

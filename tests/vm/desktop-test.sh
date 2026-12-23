@@ -29,11 +29,12 @@ case ${desktop} in
 	labwc) bare=1 atoms="gui-wm/labwc" process=labwc session=labwc ;;
 	cosmic) atoms="cosmic-base/cosmic-meta" process=cosmic-comp session=cosmic ;;
 	kde) atoms="kde-plasma/plasma-desktop kde-plasma/plasma-workspace kde-plasma/kwin" process=kwin_wayland session=plasma ;;
-	gnome) atoms="gnome-base/gnome-shell gnome-base/gnome-session" process=gnome-shell session=gnome-wayland ;;
+	gnome) atoms="gnome-base/gnome-shell gnome-base/gnome-session" process=gnome-shell session=gnome ;;
 	xfce) x11=1 atoms="xfce-base/xfce4-meta" process=xfce4-session session=xfce ;;
 	mate) x11=1 atoms="mate-base/mate" process=mate-session session=mate ;;
 	cinnamon) x11=1 atoms="gnome-extra/cinnamon" process=cinnamon session=cinnamon ;;
-	lxqt) x11=1 atoms="lxqt-base/lxqt-meta" process=lxqt-session session=lxqt ;;
+	lxqt) x11=1 atoms="lxqt-base/lxqt-meta x11-wm/openbox" process=lxqt-session session=lxqt ;;
+	lxqt-wayland) atoms="lxqt-base/lxqt-meta" process=lxqt-session session=lxqt-wayland ;;
 	i3) x11=1 atoms="x11-wm/i3 x11-misc/i3status" process=i3 session=i3 ;;
 	openbox) x11=1 bare=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
 	*) vm_die "unknown desktop ${desktop}" ;;

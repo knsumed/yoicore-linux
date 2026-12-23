@@ -64,3 +64,6 @@ RDEPEND="
 		!wayland? ( kde-plasma/kwin-x11:6 )
 	)
 "
+# yoiCore: with USE=wayland the X11 session has no window manager (this KWin
+# is for Wayland only): it shows an empty list to choose from.
+RDEPEND+=" wayland? ( x11-wm/openbox )"
