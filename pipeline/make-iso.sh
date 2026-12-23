@@ -142,6 +142,7 @@ emerge_binary "${target}" --update --deep --changed-use @system
 chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
 # A stage3 bootstrapped before 2026-12-24 gave this helper LFS's group id (18):
 # D-Bus could start no service, elogind first, so no desktop session.
+# shellcheck disable=SC2016 # expanded in the chroot
 chroot "${target}" sh -c 'f=/usr/libexec/dbus-daemon-launch-helper; [ ! -e "$f" ] ||
 	{ chown root:messagebus "$f" && chmod 4110 "$f"; }'
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)

@@ -285,7 +285,7 @@ x11-base/xorg-server xorg
 x11-misc/picom -doc
 # wayfire needs wlroots with its nested X11 backend; sway must match wlroots
 gui-libs/wlroots x11-backend
-gui-wm/sway x11-backend
+gui-wm/sway x11-backend wallpapers
 # wf-shell uses gtk4-layer-shell through GObject introspection
 gui-libs/gtk4-layer-shell introspection
 

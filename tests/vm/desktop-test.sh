@@ -58,15 +58,21 @@ verdict() { # PASS|FAIL reason
 
 disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
 port=$(vm_free_port)
+# 3D for the guest (virgl) on the host's software renderer: niri and advina
+# refuse a graphics card without it.
+export DISPLAY=:77
+Xvfb "${DISPLAY}" -screen 0 1280x800x24 >"${out}/xvfb.log" 2>&1 &
+xpid=$!
+sleep 2
 # shellcheck disable=SC2046 # argument lists printed by the helpers
 qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-smp "${VM_CPUS}" -m "${VM_RAM}" $(vm_disk_args "${disk}") -boot c \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
-	-vga none -device virtio-vga,xres=1280,yres=800 -device virtio-tablet-pci -display none \
-	-serial file:"${out}/boot.log" -monitor unix:"${VM_WORK}/monitor",server,nowait \
+	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
+	-serial file:"${out}/boot.log" \
 	-daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
-trap 'kill "${qpid}" 2>/dev/null || true' EXIT
+trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
 
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 root() { guest sudo bash -s "$@"; } # script on stdin
@@ -74,13 +80,7 @@ greetd_config() { # as the installer writes it; agreety replaces advina's when a
 	PYTHONPATH=${VM_TOP}/installer python3 -c 'from yoi_installer.steps import GREETD_CONFIG; print(GREETD_CONFIG)'
 }
 screenshot() { # name
-	python3 - "${VM_WORK}/monitor" "${out}/$1.png" <<'PY'
-import socket, sys, time
-s = socket.socket(socket.AF_UNIX)
-s.connect(sys.argv[1])
-s.sendall(f"screendump -f png {sys.argv[2]}\n".encode())
-time.sleep(3)
-PY
+	import -window root "${out}/$1.png"
 	local colours
 	colours=$(identify -format %k "${out}/$1.png")
 	vm_msg "$1.png: ${colours} colours"
@@ -134,9 +134,12 @@ exec $start $exec_
 EOS
 sed -i '1a exec >/var/tmp/session.log 2>\&1' /usr/local/bin/test-session
 chmod 755 /usr/local/bin/test-session
-for g in seat video input; do usermod --append --groups $g tester; done
-for g in seat video input; do usermod --append --groups $g greetd; done
-for s in dbus seatd; do rc-update add $s default; rc-service $s start; done
+for u in tester greetd; do
+	for g in seat video input; do ! getent group $g || usermod --append --groups $g $u; done
+done
+for s in dbus seatd; do
+	[ ! -e /etc/init.d/$s ] || { rc-update add $s default; rc-service $s start; }
+done
 SH
 greetd_config | guest "sudo tee /etc/greetd/config.toml" >/dev/null
 if [[ ${desktop} == advina ]]; then
@@ -160,7 +163,7 @@ logs() {
 	guest "cat /var/tmp/session.log" >"${out}/session.log" 2>&1 || true
 	guest "ps -eo user,pid,ppid,comm,args --forest" >"${out}/ps.log" 2>&1 || true
 	guest "sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
-	guest "sh -c 'cat \$XDG_RUNTIME_DIR/hypr/*/hyprland.log'" >"${out}/hyprland.log" 2>/dev/null || rm -f "${out}/hyprland.log"
+	guest "sh -c 'cat \$XDG_RUNTIME_DIR/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
 	guest cat terminal.log >"${out}/terminal.log" 2>&1 || true
 }
 pid=
