@@ -125,6 +125,8 @@ Their settings name a server that never existed, and `yoi update` stops with
 "repository sync or signature verification failed; nothing was updated". Do this once:
 
 ```sh
+sudo rm -rf /var/db/repos/gentoo
+sudo chown -R root:root /etc/portage
 sudo yoi install dev-vcs/git
 cd /var/db/repos
 sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
@@ -137,8 +139,11 @@ sudo emaint sync --auto
 ```
 
 The last line must end with "returned code = 0"; then delete `yoicore.old`.
-The settings file also stops Portage from fetching Gentoo's own repository, which
-would mix its packages with these.
+
+The first line removes Gentoo's own repository, which `yoi update` fetched on
+these systems: Portage would take newer packages from it and mix them with
+these. The new settings file stops Portage from fetching it again. The second
+line takes the settings back from user number 1001, who owned them by mistake.
 
 ## Choosing a desktop
 
@@ -294,7 +299,7 @@ There are no snapshots and no automatic rollback; back up your files.
 
 | Problem | What to do |
 |---|---|
-| `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older) |
+| `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off) and no other update is running: `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
 | `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |

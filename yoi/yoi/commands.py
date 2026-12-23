@@ -60,7 +60,7 @@ def remove(atoms: list[str], opts: Options) -> list[str]:
 
 def sync() -> list[str]:
     # Signature verification is configured in repos.conf
-    # (sync-rsync-verify-metamanifest); a failed check makes emaint fail.
+    # (sync-git-verify-commit-signature); a failed check makes emaint fail.
     return [EMAINT, "sync", "--auto"]
 
 

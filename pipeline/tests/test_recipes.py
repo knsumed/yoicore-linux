@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 PIPELINE = Path(__file__).resolve().parents[1]
 # Stands in for Portage's egencache: one cache entry per ebuild, stale ones removed.
 EGENCACHE = """#!/bin/bash
@@ -19,10 +21,12 @@ done
 """
 
 
+@pytest.mark.skipif(shutil.which("gpg") is None, reason="gpg not installed")
 def test_publish_then_sync_a_seeded_copy(tmp_path):
     env = {**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}", "CACHE_SEEN": str(tmp_path / "seen"),
-           "GIT_CONFIG_GLOBAL": "/dev/null"}
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GNUPGHOME": str(tmp_path / "gnupg")}
     env.pop("PORTAGE_SRC", None)
+    env.pop("YOI_REPO_KEY", None)
 
     def run(*cmd, cwd=tmp_path):
         return subprocess.run(cmd, cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
@@ -74,3 +78,18 @@ def test_publish_then_sync_a_seeded_copy(tmp_path):
     run("git", "reset", "--merge", f"refs/remotes/{upstream}", cwd=system)
     assert run("git", "rev-parse", "HEAD", cwd=system) == second
     assert sorted(str(p.relative_to(system)) for p in system.rglob("*") if p.is_file() and ".git" not in p.parts) == files()
+
+    # A key that arrives after the recipes, or replaces another one, signs the same tree.
+    (tmp_path / "gnupg").mkdir(mode=0o700)
+    for name in ("old", "new"):
+        run("gpg", "--batch", "--passphrase", "", "--quick-gen-key", f"{name} test key", "ed25519", "sign", "never")
+        keys = run("gpg", "--batch", "--with-colons", "--list-keys", f"{name} test key")
+        env["YOI_REPO_KEY"] = next(line.split(":")[9] for line in keys.splitlines() if line.startswith("fpr:"))
+        out, signed = publish("same recipes, other key")
+        assert "published" in out
+        assert run("git", "log", "-1", "--format=%GF", "recipes", cwd=remote) == env["YOI_REPO_KEY"]
+        assert "nothing changed" in publish("same recipes, same key")[0]
+    env.pop("YOI_REPO_KEY")
+    out, same = publish("no key: the signed commit stays")
+    assert "nothing changed" in out and same == signed
+    run("gpgconf", "--kill", "all")

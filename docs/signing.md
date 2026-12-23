@@ -75,7 +75,7 @@ Check: the log `images.log` of the next image step contains
 `signing with S-repo <fpr> S-pkg <fpr> S-iso <fpr>`, matching `fingerprints.txt`.
 
 The recipes workflow (`.github/workflows/recipes.yml`) uses the same secrets.
-Start it once by hand before the first signed ISO
+Start it once by hand before the first signed ISO, and after replacing a subkey
 (`gh workflow run recipes.yml -R knsumed/yoicore-linux`): a system installed
 from a signed ISO refuses unsigned recipes. Check: GitHub shows the commit of
 the branch `recipes`, and `git log -1 --format=%GK origin/recipes` prints the

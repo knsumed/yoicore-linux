@@ -353,8 +353,8 @@ build report.
   - `masters =` (empty): the repository is self-contained;
   - `manifest-hashes = BLAKE2B SHA512`;
   - `thin-manifests = true`;
-  - `sign-manifests = false` (the tree is signed as a whole by the
-    MetaManifest, §9).
+  - `sign-manifests = false` (the tree is signed as a whole by its git
+    commit, §6.5).
 - The repository has its own copies of the needed eclasses, plus
   `profiles/use.desc`, `use.local.desc` (generated), `license_groups`,
   `categories` and the `arch.list` file for amd64.

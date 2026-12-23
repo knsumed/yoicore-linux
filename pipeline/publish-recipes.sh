@@ -54,7 +54,10 @@ cached=$(find metadata/md5-cache -mindepth 2 -type f | wc -l)
 
 git add --all --force
 new=$(git write-tree)
-if [[ ${new} == "${previous}" ]]; then
+# The same recipes are published again when the key did not sign them yet:
+# systems from a signed ISO refuse a commit without its signature.
+if [[ ${new} == "${previous}" ]] &&
+	[[ -z ${YOI_REPO_KEY:-} || $(git log -1 --format=%GF FETCH_HEAD) == "${YOI_REPO_KEY}" ]]; then
 	echo "recipes: nothing changed (${ebuilds} ebuilds)"
 	exit 0
 fi

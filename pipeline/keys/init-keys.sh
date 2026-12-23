@@ -4,7 +4,7 @@
 #
 # Create the yoiCore key hierarchy (architecture §9):
 #   master key   certify-only, ed25519, no expiry   -> stays OFFLINE
-#   S-repo       signing subkey, 1 year             -> ::yoicore MetaManifest
+#   S-repo       signing subkey, 1 year             -> commit of the branch recipes
 #   S-pkg        signing subkey, 1 year             -> binpkgs (gpkg)
 #   S-iso        signing subkey, 1 year             -> SHA256SUMS of ISO/stage3
 #

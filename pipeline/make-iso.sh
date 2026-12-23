@@ -72,9 +72,10 @@ unpack_stage3() { # dir
 	# installed system has a valid make.profile before its first sync.
 	rm -rf "$1/var/db/repos/yoicore"
 	mkdir -p "$1/var/db/repos"
-	# Owned by root, not by the user of the checkout: on the installed system
-	# that number could be a person's account.
-	cp -a --no-preserve=ownership "${top}/repo/yoicore" "$1/var/db/repos/yoicore"
+	cp -a "${top}/repo/yoicore" "$1/var/db/repos/yoicore"
+	# Both keep the number of the checkout's user (the stage3's /etc/portage
+	# too): on the installed system that could be a person's account.
+	chown -R 0:0 "$1/etc/portage" "$1/var/db/repos/yoicore"
 }
 
 emerge_binary() { # root atom...
