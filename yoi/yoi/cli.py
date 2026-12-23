@@ -10,25 +10,25 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from yoi import __version__, commands, cpu, fallback, policy
+from yoi import __version__, binhost, commands, cpu, fallback, policy
 from yoi.errors import (EMERGE_FAILED, FALLBACK_EXHAUSTED, OK, SYNC_FAILED, USAGE,
-                        YoiError)
-from yoi.runner import DryRunner, Runner, SubprocessRunner
+                        NotResolved, YoiError)
+from yoi.runner import INTERRUPTED, DryRunner, Runner, SubprocessRunner
 from yoi import search as search_mod
 
 DESCRIPTION = """\
 yoi — package manager of yoiCore-linux.
 
-yoi installs binary packages when they match your USE flags and builds from
-source otherwise.  Dependency resolution, downloads, builds and installation
-are done by Portage; yoi adds defaults, a compiler-flag fallback and cleanup.
+yoi installs binary packages and compiles only with --source.  Dependency
+resolution, downloads, builds and installation are done by Portage; yoi adds
+defaults, a compiler-flag fallback and cleanup.
 """
 
 EPILOG = """\
 examples:
   yoi search editor           find packages whose name or description matches
   yoi install app-editors/nano
-  yoi install --source nano   build from source even if a binary exists
+  yoi install --source nano   build nano on this machine
   yoi remove nano
   yoi update                  sync, update everything, clean up
   yoi update --pretend        show what an update would do
@@ -38,6 +38,8 @@ exit codes:
   0 success   1 usage error   2 refused by policy   3 emerge failed
   4 build failed after every fallback step   5 sync/signature check failed
 """
+
+NO_INDEX = "the list of binary packages could not be downloaded; check the network"
 
 
 @dataclass
@@ -53,7 +55,7 @@ class Context:
         return self.paths.eroot / "etc/portage/make.profile"
 
     def say(self, msg: str) -> None:
-        print(msg, file=self.out)
+        print(msg, file=self.out, flush=True)   # keeps its place between emerge's lines
 
 
 # --------------------------------------------------------------------------
@@ -65,14 +67,17 @@ def merge_with_fallback(ctx: Context, argv: list[str]) -> int:
     before = fallback.resume_signature(ctx.paths)
     rc = ctx.runner.run(argv)
     while rc != 0:
-        if ctx.dry_run or ctx.opts.pretend:
-            return EMERGE_FAILED
+        if rc == INTERRUPTED or rc < 0:      # rc < 0: killed by a signal
+            raise YoiError("emerge was stopped", EMERGE_FAILED)
         after = fallback.resume_signature(ctx.paths)
+        if ctx.opts.pretend or after == before:
+            raise NotResolved()
         head = fallback.resume_head(ctx.paths)
-        if head is None or after == before:
-            # Nothing was being built (resolution error, answer "No", ...):
-            # never guess, just report emerge's failure.
-            return EMERGE_FAILED
+        if head is None:
+            # Nothing was being built: a download, a file collision, ...
+            raise YoiError("some packages could not be downloaded or installed; see above.\n"
+                           "Run the same command again, or continue with: sudo emerge --resume",
+                           EMERGE_FAILED)
         cp = fallback.cpv_to_cp(head)
         step = fallback.next_step(ctx.paths, cp)
         if step is None:
@@ -83,13 +88,63 @@ def merge_with_fallback(ctx: Context, argv: list[str]) -> int:
         ctx.say(f"yoi: {head} failed to build; retrying with fallback step {step} "
                 f"({'generic x86-64 flags' if step == 1 else 'generic flags + GCC'})")
         fallback.write_step(ctx.paths, cp, step)
-        before = after
+        # A resumed merge that fails again leaves the same list: that is a failure too.
+        before = None
         rc = ctx.runner.run(commands.resume(ctx.opts))
     return OK
 
 
+def ensure_compiler(ctx: Context) -> None:
+    vdb = ctx.paths.eroot / "var/db/pkg"
+    if all(any(vdb.glob(f"{cp}-[0-9]*")) for cp in commands.TOOLCHAIN):
+        return
+    ctx.say("yoi: the compiler is not installed; installing it first")
+    if ctx.runner.run(commands.compiler(ctx.opts)) != 0:
+        raise YoiError("the compiler could not be installed", EMERGE_FAILED)
+
+
+def open_binhost() -> binhost.Binhost | None:
+    try:
+        return binhost.Binhost()
+    except ImportError:
+        return None
+
+
+def no_binary(packages: list[str], command: str, what: str = "no binary package fits") -> str:
+    return (f"{what}: {', '.join(packages)}\n"
+            "yoi compiles only when you ask. To build on this machine (it can take hours):\n"
+            f"  {command}")
+
+
+def no_fit(what: str, command: str) -> str:
+    return (f"{what}; emerge's messages above say why.\n"
+            "After a download error, run the same command again. After \"no binary packages\"\n"
+            "or \"use flag\", you can build on this machine (it can take hours):\n"
+            f"  {command}")
+
+
 def cmd_install(ctx: Context, atoms: list[str]) -> int:
-    return merge_with_fallback(ctx, commands.install(atoms, ctx.opts))
+    argv = commands.install(atoms, ctx.opts)
+    if ctx.opts.source:
+        ensure_compiler(ctx)
+        return merge_with_fallback(ctx, argv)
+    try:
+        return merge_with_fallback(ctx, argv)
+    except NotResolved as exc:
+        command = "sudo yoi install --source "
+        index = open_binhost()
+        if index and not index.reachable:
+            raise YoiError(NO_INDEX, EMERGE_FAILED) from exc
+        missing, unknown = index.missing(atoms) if index else ([], [])
+        if unknown:
+            raise YoiError(f"no package named {', '.join(unknown)}; try: yoi search WORD",
+                           EMERGE_FAILED) from exc
+        if missing:
+            wanted = [a for a in atoms if a.startswith("@") or index.missing([a])[0]]
+            raise YoiError(no_binary(missing, command + " ".join(wanted)),
+                           EMERGE_FAILED) from exc
+        raise YoiError(no_fit("nothing was installed", command + " ".join(atoms)),
+                       EMERGE_FAILED) from exc
 
 
 def cmd_remove(ctx: Context, atoms: list[str]) -> int:
@@ -98,19 +153,58 @@ def cmd_remove(ctx: Context, atoms: list[str]) -> int:
     return OK if rc == 0 else EMERGE_FAILED
 
 
+def update_world(ctx: Context, argv: list[str]) -> int:
+    try:
+        return merge_with_fallback(ctx, argv)
+    except NotResolved as exc:
+        if ctx.opts.source:
+            raise
+        # One new package of @system without a binary stops emerge: leave it out.
+        index = open_binhost()
+        if index and not index.reachable:
+            raise YoiError(NO_INDEX, EMERGE_FAILED) from exc
+        present, absent = index.system() if index else ([], [])
+        if not absent:
+            raise YoiError(no_fit("the update is not complete", "sudo yoi update --source"),
+                           EMERGE_FAILED) from exc
+        ctx.say("yoi: " + no_binary(absent, "sudo yoi update --source")
+                + "\nyoi: updating everything else")
+        return merge_with_fallback(ctx, [*argv[:-1], "--oneshot", "@selected", *present])
+
+
 def cmd_update(ctx: Context, do_sync: bool) -> int:
-    for name, argv in commands.update(ctx.opts, do_sync=do_sync):
+    for name, argv in commands.update(ctx.opts, do_sync=do_sync, kernel=os.uname().release):
         if name == "sync":
             if ctx.runner.run(argv) != 0:
                 raise YoiError("repository sync or signature verification failed; "
                                "nothing was updated", SYNC_FAILED)
-        elif name in ("world", "preserved-rebuild"):
-            rc = merge_with_fallback(ctx, argv)
-            if rc != OK:
-                return rc
+            continue
+        if name == "world":
+            if ctx.opts.source:
+                ensure_compiler(ctx)
+            rc = update_world(ctx, argv)
+        elif name == "preserved-rebuild":
+            try:
+                rc = merge_with_fallback(ctx, argv)
+            except NotResolved:
+                if ctx.opts.source:
+                    raise
+                ctx.say("yoi: some packages still use old libraries and have no new binary "
+                        "yet; the old libraries stay")
+                continue
         else:
-            if ctx.runner.run(argv) != 0:
-                return EMERGE_FAILED
+            rc = ctx.runner.run(argv)
+            if rc == INTERRUPTED:        # the update is done; the cleanup is optional
+                ctx.say("yoi: updated; nothing was removed")
+                rc = OK
+        if rc != OK:
+            return EMERGE_FAILED
+    if not ctx.opts.source and not ctx.dry_run:
+        index = open_binhost()
+        kept = index.kept_back() if index else []
+        if kept:
+            ctx.say("yoi: " + no_binary(kept, "sudo yoi update --source --no-sync",
+                                        "no binary package fits the new version, kept"))
     return OK
 
 
@@ -167,10 +261,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", metavar="COMMAND")
 
     p = sub.add_parser("install", parents=[common], help="install packages",
-                       description="Install packages (binary if available, else from source).")
+                       description="Install binary packages.")
     p.add_argument("atoms", nargs="+", metavar="PACKAGE")
     p.add_argument("-s", "--source", action="store_true",
-                   help="build from source; never use binary packages")
+                   help="build the named packages on this machine, and what they "
+                        "need that has no binary")
 
     p = sub.add_parser("remove", parents=[common], help="remove packages",
                        description="Remove packages that nothing else depends on. "
@@ -183,7 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
                                    "remove packages that are no longer needed.")
     p.add_argument("--no-sync", action="store_true", help="do not sync the repositories first")
     p.add_argument("-s", "--source", action="store_true",
-                   help="build from source; never use binary packages")
+                   help="also build, on this machine, what has no binary package")
 
     p = sub.add_parser("search", parents=[common], help="search packages",
                        description="Search package names and descriptions.")
@@ -211,6 +306,11 @@ def main(argv: list[str] | None = None, runner: Runner | None = None,
     opts = commands.Options(yes=args.yes, pretend=args.pretend,
                             source=getattr(args, "source", False),
                             verbose=not args.quiet)
+    if (runner is None and not (args.dry_run or args.pretend) and args.command != "search"
+            and os.geteuid() != 0):
+        print(f"yoi: {args.command} changes the system; run it as root: sudo yoi ...",
+              file=sys.stderr)
+        return USAGE
     if runner is None:
         runner = DryRunner(out) if args.dry_run else SubprocessRunner()
     eroot = Path(os.environ.get("EROOT", os.environ.get("ROOT", "/")))
@@ -230,5 +330,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None,
     except YoiError as exc:
         print(f"yoi: {exc}", file=sys.stderr)
         return exc.code
+    except KeyboardInterrupt:
+        return INTERRUPTED
     ap.error(f"unknown command {args.command}")  # pragma: no cover
     return USAGE  # pragma: no cover

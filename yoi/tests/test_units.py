@@ -55,6 +55,8 @@ def test_resume_head_corrupt(tmp_path):
 
 @pytest.mark.parametrize("cpv,cp", [("sys-libs/ncurses-6.5_p20250809", "sys-libs/ncurses"),
                                     ("dev-lang/python-3.14.10_p1", "dev-lang/python"),
+                                    ("media-fonts/font-adobe-75dpi-1.0.4",
+                                     "media-fonts/font-adobe-75dpi"),
                                     ("x11-libs/gtk+-3.24.41-r1", "x11-libs/gtk+")])
 def test_cpv_to_cp(cpv, cp):
     assert fallback.cpv_to_cp(cpv) == cp
@@ -78,6 +80,7 @@ def test_steps_progress(tmp_path):
                                      ("=dev-lang/python-3.14*", "dev-lang/python"),
                                      ("sys-apps/portage:0/3[ipc]", "sys-apps/portage"),
                                      ("nano", "nano"),
+                                     ("font-adobe-75dpi", "font-adobe-75dpi"),
                                      ("app-editors/nano::yoicore", "app-editors/nano")])
 def test_atom_cp(atom, cp):
     assert policy.atom_cp(atom) == cp

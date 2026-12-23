@@ -42,7 +42,7 @@ ENV_FILES = {
     ),
 }
 
-_CPV_RE = re.compile(r"^(?P<cp>[\w+.-]+/[\w+-]+?)-\d")
+_CPV_RE = re.compile(r"^(?P<cp>[\w+.-]+/[\w+-]+)-\d[^-]*(?:-r\d+)?$")
 _ENTRY_RE = re.compile(r"^(?P<cp>\S+)\s+yoi-fallback-(?P<step>\d)\.conf\s*$")
 
 
@@ -73,7 +73,8 @@ def cpv_to_cp(cpv: str) -> str:
 
 
 def resume_head(paths: Paths) -> str | None:
-    """cpv at the head of Portage's resume list (the failed package), if any."""
+    """cpv at the head of Portage's resume list, if that package was being built.
+    A binary package that failed has nothing to gain from other compiler flags."""
     try:
         data = json.loads(paths.mtimedb.read_text())
     except (OSError, ValueError):
@@ -83,7 +84,7 @@ def resume_head(paths: Paths) -> str | None:
     for entry in mergelist:
         # entries look like ["ebuild", "/", "cat/pkg-1.0", "merge"]
         if isinstance(entry, list) and len(entry) >= 4 and entry[3] == "merge":
-            return entry[2]
+            return entry[2] if entry[0] == "ebuild" else None
     return None
 
 

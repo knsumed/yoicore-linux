@@ -57,7 +57,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Install without questions | `sudo yoi install -y NAME` | `pacman -S --noconfirm` |
 | Show what would happen | `yoi install -p NAME` | `pacman -Sp` |
 | Remove | `sudo yoi remove NAME...` | `pacman -R` |
-| Remove what nothing needs any more | `sudo emerge --depclean --ask` | `pacman -Rns $(pacman -Qdtq)` |
+| Remove what nothing needs any more | `sudo emerge --ask --depclean --with-bdeps=n` | `pacman -Rns $(pacman -Qdtq)` |
 | Update everything | see [Updating](#updating) | `pacman -Syu` |
 | List installed packages | `qlist -Iv` | `pacman -Q` |
 | Files of a package | `qlist NAME` | `pacman -Ql` |
@@ -72,22 +72,27 @@ from gentoolkit; every installation has both. There is no equivalent of
 `pacman -F` (search the files of packages that are not installed).
 
 `yoi remove` refuses packages of the base system, and removes nothing when
-another package still needs the one you named.
+another package still needs the one you named. It does not remove a whole
+set: run `sudo emerge --ask --deselect @SET`, then remove what nothing needs
+any more.
 
 ### Binary or source?
 
-`yoi` prefers a binary package, but **builds from source** when none is
-published or when your build options (USE flags) differ from the published
-ones. Before you accept, look at the list: `[binary ...]` is downloaded,
-`[ebuild ...]` is compiled. To never compile, create
-`/etc/portage/make.conf/90-local.conf` with:
+`yoi` installs binary packages only. When none is published, or when your
+build options (USE flags) differ from the published ones, it installs nothing,
+names the packages and prints the command that builds them:
 
 ```sh
-EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y --getbinpkgonly"
+sudo yoi install --source NAME
 ```
 
-A package without a binary is then an error instead of a long build. Remove
-the line before using `yoi install --source`.
+This compiles the packages you name, and what they need when it has no
+binary. It can take hours; it installs the compiler first if it is missing.
+In the list, `[binary ...]` is downloaded and `[ebuild ...]` is compiled.
+
+An older version of this guide proposed `--getbinpkgonly` in
+`/etc/portage/make.conf/90-local.conf`. Remove that line: `yoi` does not need
+it, and it blocks `--source`.
 
 `yoi setup` writes the compiler flags for your processor; the installer already
 ran it. Do not install `cpuid2cpuflags` and run it again unless you want
@@ -109,16 +114,23 @@ sudo sh -c 'mkdir yoicore.new &&
 sudo yoi update --no-sync
 ```
 
-The download was tried; a full update of an installed system was **(not
-tested)**. Preview it first with `yoi update -p`. The recipes can be ahead
-of the published binaries, so read the list for `[ebuild ...]` lines.
+Preview it with `yoi update -p`. Nothing is compiled: when a recipe is newer
+than the published binary, the installed version stays and `yoi` names it at
+the end. `yoi update --source` builds those too.
+
+The first update of an ISO downloads several hundred megabytes, because the
+base system was published again since. This was tried on the system of an ISO
+in a chroot, not yet on an installed machine. Until the maintainer's signing
+key exists, every update also names `sec-keys/openpgp-keys-yoicore`: ignore it.
 
 Also refresh the recipes this way to see packages and sets added after your
 ISO was made. The first `yoi search` afterwards is slow: Portage reads every
 recipe once.
 
-The last step of `yoi update` proposes to remove packages nothing needs, old
-kernels included. Answer no until you have rebooted into the new kernel.
+The last step of `yoi update` proposes to remove packages nothing needs any
+more. The first time this includes the compiler and other build tools (about
+140 packages), which only `--source` needs and installs again. The kernel that
+is running is kept; older ones are removed. Answering no is safe.
 
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Merge them with
@@ -279,7 +291,8 @@ There are no snapshots and no automatic rollback; back up your files.
 | Problem | What to do |
 |---|---|
 | `yoi update`: sync or signature verification failed | expected for now: see [Updating](#updating) |
-| `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
+| "no binary package fits" | see [Binary or source?](#binary-or-source) |
+| "some packages could not be downloaded" (404) | the binaries are being published again: try later |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
 | The installer offers no desktop | no network was found: connect a cable and restart `yoi-installer` |

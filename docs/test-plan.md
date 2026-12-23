@@ -30,15 +30,16 @@
 | ID | What | Status |
 |---|---|---|
 | U-YOI-1 | Each verb maps to the exact `emerge`/`emaint` argv (install, remove, update, search fallback, setup) | [auto] |
-| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` disables binpkgs, `--dry-run` prints without running | [auto] |
+| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` allows building, `--dry-run` prints without running | [auto] |
 | U-YOI-3 | `remove` refuses `@system` members with exit 2 and never calls the runner | [auto] |
 | U-YOI-4 | `update` runs sync → world → preserved-rebuild → depclean in order; `--no-sync` skips sync; stops at first failure | [auto] |
 | U-YOI-5 | Exit codes match architecture §10.2 | [auto] |
 | U-YOI-6 | CPU detection: psABI level parsed from recorded `ld.so --help` samples (glibc 2.33+ format), `v1` fallback when unparseable | [auto] |
-| U-YOI-7 | Fallback ladder: failed atom parsed from recorded `emerge` output; `package.env` entry written; ladder stops at step 3 with exit 4; unparseable output → exit 3 without retry | [auto] |
+| U-YOI-7 | Fallback ladder: failed package read from a recorded resume list (`mtimedb`); `package.env` entry written; ladder stops at step 3 with exit 4; unreadable list, refused answer or failed download → exit 3 without retry | [auto] |
 | U-YOI-8 | **No resolver**: no module imports `_emerge.depgraph`, `_emerge.resolver`, `_emerge.create_depgraph_params` | [auto] |
 | U-YOI-9 | `--help` works for the main command and every subcommand | [auto] |
 | U-YOI-10 | `search` formats results from a fake repository index | [auto] |
+| U-YOI-11 | Binary only (C70): a package without a binary, an unknown name and no network each give their own message; `update` leaves out an `@system` package without a binary; `--source` installs the compiler first; changes need root | [auto], with a fake `Binhost` |
 
 ### 2.2 Installer
 

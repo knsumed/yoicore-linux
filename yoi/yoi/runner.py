@@ -15,6 +15,9 @@ import sys
 from typing import Protocol
 
 
+INTERRUPTED = 130      # Ctrl-C; emerge also returns it when the answer is No
+
+
 class Runner(Protocol):
     def run(self, argv: list[str]) -> int: ...
 
@@ -27,7 +30,7 @@ class SubprocessRunner:
             print(f"yoi: command not found: {argv[0]} (is Portage installed?)", file=sys.stderr)
             return 127
         except KeyboardInterrupt:
-            return 130
+            return INTERRUPTED
 
 
 class DryRunner:

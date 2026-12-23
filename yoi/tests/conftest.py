@@ -40,5 +40,13 @@ def out():
     return io.StringIO()
 
 
+@pytest.fixture(autouse=True)
+def no_portage(monkeypatch):
+    """The CLI tests never query the Portage of the test machine."""
+    def unavailable():
+        raise ImportError("no portage")
+    monkeypatch.setattr("yoi.binhost.Binhost", unavailable)
+
+
 def put_mtimedb(eroot: Path, name: str = "mtimedb-failed.json"):
     shutil.copy(DATA / name, eroot / "var/cache/edb/mtimedb")

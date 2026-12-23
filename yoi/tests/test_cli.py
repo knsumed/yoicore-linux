@@ -42,14 +42,75 @@ def test_version(eroot, out, capsys):
 def test_install_success(eroot, out):
     rc, r = run(["install", "--yes", "app-editors/nano"], eroot, out)
     assert rc == errors.OK
-    assert r.calls == [["emerge", "--verbose", "--getbinpkg", "--binpkg-respect-use=y",
-                        "app-editors/nano"]]
+    assert r.calls == [["emerge", "--verbose", "--getbinpkg", "--usepkgonly",
+                        "--binpkg-respect-use=y", "app-editors/nano"]]
 
 
 def test_install_failure_without_build_is_exit_3(eroot, out):
     # e.g. resolution error or user answered "No": no resume list appears
     rc, r = run(["install", "nano"], eroot, out, FakeRunner(codes=[1]))
     assert rc == errors.EMERGE_FAILED and len(r.calls) == 1
+
+
+class FakeBinhost:
+    """What yoi.binhost would answer: zig has a recipe but no binary."""
+
+    reachable = True
+
+    def missing(self, args):
+        return (["dev-lang/zig"] if {"zig", "@langs"} & set(args) else [],
+                [a for a in args if a == "typo"])
+
+    def system(self):
+        return ["sys-apps/sed"], ["sys-apps/new"]
+
+    def kept_back(self):
+        return ["app-editors/nano-9.3 (recipe: 9.4)"]
+
+
+@pytest.fixture
+def fake_binhost(monkeypatch):
+    monkeypatch.setattr("yoi.binhost.Binhost", FakeBinhost)
+
+
+@pytest.mark.parametrize("args,message", [
+    (["nano", "zig"], "no binary package fits: dev-lang/zig"),
+    (["nano", "zig"], "  sudo yoi install --source zig\n"),
+    (["@langs"], "  sudo yoi install --source @langs\n"),
+    (["typo"], "no package named typo"),
+    (["nano"], "After a download error"),
+])
+def test_install_without_binary_says_what_to_do(args, message, eroot, out, capsys, fake_binhost):
+    rc, r = run(["install", *args], eroot, out, FakeRunner(codes=[1]))
+    assert rc == errors.EMERGE_FAILED and len(r.calls) == 1
+    assert message in capsys.readouterr().err
+
+
+def test_install_without_network(eroot, out, capsys, fake_binhost, monkeypatch):
+    monkeypatch.setattr(FakeBinhost, "reachable", False)
+    assert run(["install", "zig"], eroot, out, FakeRunner(codes=[1]))[0] == errors.EMERGE_FAILED
+    assert "check the network" in capsys.readouterr().err
+
+
+def test_install_answer_no_is_not_explained(eroot, out, capsys, fake_binhost):
+    assert run(["install", "zig"], eroot, out, FakeRunner(codes=[130]))[0] == errors.EMERGE_FAILED
+    assert "no binary" not in capsys.readouterr().err
+
+
+def test_source_installs_the_compiler_first(eroot, out):
+    _, r = run(["install", "--yes", "--source", "nano"], eroot, out)
+    assert r.calls[0][-2:] == ["llvm-core/clang", "llvm-core/lld"] and len(r.calls) == 2
+    for name in ("clang-22.1.8", "lld-22.1.8-r1"):
+        (eroot / "var/db/pkg/llvm-core" / name).mkdir(parents=True)
+    assert len(run(["install", "--yes", "--source", "nano"], eroot, out)[1].calls) == 1
+
+
+def test_changes_need_root(eroot, out, capsys, monkeypatch):
+    monkeypatch.setattr("os.geteuid", lambda: 1000)
+    monkeypatch.setattr("subprocess.call", lambda argv: pytest.fail("ran emerge"))
+    for argv in (["install", "nano"], ["remove", "nano"], ["update"], ["setup"]):
+        assert cli.main(argv, paths=fallback.Paths(eroot), out=out) == errors.USAGE
+        assert "sudo yoi" in capsys.readouterr().err
 
 
 def test_dry_run_runs_nothing(eroot, out):
@@ -83,8 +144,9 @@ def _touch_resume(eroot, n):
 
 
 def test_fallback_ladder_exhausted_is_exit_4(eroot, out):
+    # emerge --resume writes the same list again when the package fails again
     runner = FakeRunner(codes=[1, 1, 1],
-                        effects=[_touch_resume(eroot, i) for i in range(3)])
+                        effects=[_touch_resume(eroot, i) for i in (0, 1, 1)])
     rc, r = run(["install", "--yes", "nano"], eroot, out, runner)
     assert rc == errors.FALLBACK_EXHAUSTED
     assert len(r.calls) == 3          # initial + resume step 1 + resume step 2
@@ -97,6 +159,18 @@ def test_unchanged_resume_list_is_not_a_new_failure(eroot, out):
     put_mtimedb(eroot)                 # stale resume list from an earlier run
     rc, r = run(["install", "--yes", "nano"], eroot, out, FakeRunner(codes=[1]))
     assert rc == errors.EMERGE_FAILED and len(r.calls) == 1
+    assert not (eroot / "etc/portage/package.env/yoi-fallback").exists()
+
+
+@pytest.mark.parametrize("rc,binary", [(130, False), (-15, False), (1, True)])
+def test_no_fallback_after_ctrl_c_or_for_a_binary(rc, binary, eroot, out):
+    def effect():
+        put_mtimedb(eroot)
+        p = eroot / "var/cache/edb/mtimedb"
+        if binary:
+            p.write_text(p.read_text().replace('"ebuild"', '"binary"'))
+    code, r = run(["install", "--yes", "nano"], eroot, out, FakeRunner([rc], [effect]))
+    assert code == errors.EMERGE_FAILED and len(r.calls) == 1
     assert not (eroot / "etc/portage/package.env/yoi-fallback").exists()
 
 
@@ -118,7 +192,7 @@ def test_remove_system_refused_without_calling_emerge(atom, eroot, out):
 def test_remove_regular_package(eroot, out):
     rc, r = run(["remove", "--yes", "app-editors/nano"], eroot, out)
     assert rc == errors.OK
-    assert r.calls == [["emerge", "--depclean", "--verbose", "app-editors/nano"]]
+    assert r.calls == [["emerge", "--depclean", "--with-bdeps=n", "--verbose", "app-editors/nano"]]
 
 
 def test_remove_failure_is_exit_3(eroot, out):
@@ -148,6 +222,24 @@ def test_update_world_failure_stops(eroot, out):
 def test_update_depclean_failure(eroot, out):
     rc, r = run(["update", "--yes", "--no-sync"], eroot, out, FakeRunner(codes=[0, 0, 1]))
     assert rc == errors.EMERGE_FAILED and len(r.calls) == 3
+
+
+def test_update_cleanup_refused_is_success(eroot, out):
+    rc, _ = run(["update", "--no-sync"], eroot, out, FakeRunner(codes=[0, 0, 130]))
+    assert rc == errors.OK
+
+
+def test_update_leaves_out_a_system_package_without_binary(eroot, out, fake_binhost):
+    rc, r = run(["update", "--yes", "--no-sync"], eroot, out, FakeRunner(codes=[1]))
+    assert rc == errors.OK and len(r.calls) == 4
+    assert r.calls[1][-3:] == ["--oneshot", "@selected", "sys-apps/sed"]
+    assert "no binary package fits: sys-apps/new" in out.getvalue()
+    assert "kept: app-editors/nano-9.3 (recipe: 9.4)" in out.getvalue()
+
+
+def test_update_old_libraries_without_new_binary(eroot, out):
+    rc, r = run(["update", "--yes", "--no-sync"], eroot, out, FakeRunner(codes=[0, 1]))
+    assert rc == errors.OK and len(r.calls) == 3
 
 
 def test_update_pretend_no_sync(eroot, out):
@@ -201,9 +293,11 @@ def test_search_without_portage_falls_back_to_emerge(eroot, out, monkeypatch):
 
 def test_main_without_runner_uses_subprocess(eroot, out, monkeypatch):
     seen = []
+    monkeypatch.setattr("os.geteuid", lambda: 0)
     monkeypatch.setattr("subprocess.call", lambda argv: seen.append(argv) or 0)
     rc = cli.main(["remove", "--yes", "app-editors/nano"], paths=fallback.Paths(eroot), out=out)
-    assert rc == errors.OK and seen == [["emerge", "--depclean", "--verbose", "app-editors/nano"]]
+    assert rc == errors.OK and seen == [
+        ["emerge", "--depclean", "--with-bdeps=n", "--verbose", "app-editors/nano"]]
 
 
 def test_missing_emerge_binary(monkeypatch):
