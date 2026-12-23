@@ -125,6 +125,7 @@ dir=wayland-sessions type=wayland start=
 if [ -n "$2" ]; then dir=xsessions type=x11 start=startx; fi
 # GNOME expects the session bus from its login screen, GDM.
 [ "$1" != gnome ] || start=dbus-run-session
+[ "$1" != gnome ] || patch -d /etc/user/init.d -p3 < /var/db/repos/yoicore/gnome-base/gnome-session-openrc/files/gnome-session-openrc-50.0-openrc-services.patch # TEMPORARY
 f=/usr/share/$dir/$1.desktop
 cat "$f"
 exec_=$(sed -n 's/^Exec=//p' "$f" | head -1)
