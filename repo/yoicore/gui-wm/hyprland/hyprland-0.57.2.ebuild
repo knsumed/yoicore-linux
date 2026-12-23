@@ -50,7 +50,7 @@ RDEPEND="
 "
 DEPEND="
 	${RDEPEND}
-	dev-cpp/glaze
+	>=dev-cpp/glaze-6
 	>=dev-lang/lua55-5.5.1
 	>=dev-libs/hyprland-protocols-0.8.0
 	>=dev-libs/wayland-protocols-1.49

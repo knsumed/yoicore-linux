@@ -45,3 +45,10 @@ src_configure() {
 	local mycmakeargs=( -DBUILD_TESTING=OFF )
 	cmake_src_configure
 }
+
+src_prepare() {
+	# hyprgraphics 0.9 has an SPixelBuffer too.
+	sed -i -e 's/^std::expected<SPixelBuffer,/std::expected<Hyprtoolkit::SPixelBuffer,/' \
+		src/screencopy/WaylandScreencopyFrame.cpp || die
+	cmake_src_prepare
+}
