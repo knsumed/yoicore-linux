@@ -10,19 +10,20 @@
 # second one has a terminal window opened in the session.
 #
 # Usage: tests/vm/desktop-test.sh DESKTOP ISO
-# DESKTOP: a name of the table below.  advina goes through the installer.
+# DESKTOP: a name of the table below.  The installer's own way to install
+# advina is the business of e2e-install.sh --desktop advina.
 # Output: work/vm/desktop-<name>/{verdict.txt,*.png,*.log}
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SETTLE=${SETTLE:-40}
 desktop=${1:?usage: $0 DESKTOP ISO} iso=${2:?usage: $0 DESKTOP ISO}
-installer=none x11=
+x11=
 # process: its name as in /proc/PID/comm (15 characters)
 case ${desktop} in
-	advina) installer=advina atoms="" process=advina-composit session=advina ;;
+	advina) atoms="@yoicore-desktop" process=advina-composit session=advina ;;
 	hyprland) atoms="@yoicore-wayland-tiling" process=Hyprland session=hyprland ;;
-	niri) atoms="gui-wm/niri gui-apps/xwayland-satellite gui-apps/fuzzel gui-apps/waybar" process=niri session=niri ;;
+	niri) atoms="gui-wm/niri gui-apps/xwayland-satellite gui-apps/fuzzel gui-apps/waybar gui-terms/alacritty" process=niri session=niri ;;
 	sway) atoms="gui-wm/sway gui-apps/swaybg gui-apps/wmenu" process=sway session=sway ;;
 	labwc) atoms="gui-wm/labwc" process=labwc session=labwc ;;
 	cosmic) atoms="cosmic-base/cosmic-meta" process=cosmic-comp session=cosmic ;;
@@ -52,7 +53,7 @@ verdict() { # PASS|FAIL reason
 	[[ $1 == PASS ]]
 }
 
-"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios --desktop "${installer}" \
+"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios --desktop none \
 	--install-only --keep "${iso}" || verdict FAIL "the installation failed"
 
 disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
@@ -69,6 +70,9 @@ trap 'kill "${qpid}" 2>/dev/null || true' EXIT
 
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 root() { guest sudo bash -s "$@"; } # script on stdin
+greetd_config() { # as the installer writes it; agreety replaces advina's when absent
+	PYTHONPATH=${VM_TOP}/installer python3 -c 'from yoi_installer.steps import GREETD_CONFIG; print(GREETD_CONFIG)'
+}
 screenshot() { # name
 	python3 - "${VM_WORK}/monitor" "${out}/$1.png" <<'PY'
 import socket, sys, time
@@ -88,11 +92,6 @@ vm_wait_serial "${out}/boot.log" "login:" "$(vm_timeout 180)" "${qpid}" || verdi
 vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || verdict FAIL "no SSH"
 guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/test'"
 
-if [[ ${installer} != none ]]; then
-	sleep "${SETTLE}"
-	screenshot login || vm_msg "the login screen looks empty"
-fi
-
 # The recipes and the binhost list of this checkout: the ISO can be older.
 tar -C "${VM_TOP}/repo" -cz yoicore | guest "sudo rm -rf /var/db/repos/yoicore && sudo tar -xzC /var/db/repos --no-same-owner"
 sed 's/^verify-signature = true/verify-signature = false/' \
@@ -102,7 +101,7 @@ vm_msg "installing ${atoms}"
 # shellcheck disable=SC2086 # a list
 root ${atoms} >"${out}/emerge.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (emerge.log)"
 touch /root/before
-emerge --getbinpkgonly --noreplace --update --verbose --color=n "$@"
+emerge --getbinpkgonly --binpkg-respect-use=n --noreplace --update --verbose --color=n "$@"
 SH
 root >"${out}/missing-libraries.log" 2>&1 <<'SH' || true
 find /usr/bin /usr/lib /usr/libexec -cnewer /root/before -type f \( -perm -u+x -o -name '*.so*' \) |
@@ -122,6 +121,7 @@ cat "$f"
 exec_=$(sed -n 's/^Exec=//p' "$f" | head -1)
 [ -z "$2" ] || exec_=$(command -v ${exec_%% *})
 names=$(sed -n 's/^DesktopNames=//p' "$f" | tr ';' ':' | sed 's/:$//')
+mkdir -p /usr/local/bin
 cat > /usr/local/bin/test-session <<EOS
 #!/bin/sh
 export XDG_SESSION_TYPE=$type XDG_CURRENT_DESKTOP=${names:-$1} XDG_SESSION_DESKTOP=$1
@@ -131,17 +131,22 @@ EOS
 sed -i '1a exec >/var/tmp/session.log 2>\&1' /usr/local/bin/test-session
 chmod 755 /usr/local/bin/test-session
 for g in seat video input; do usermod --append --groups $g tester; done
-cat > /etc/greetd/config.toml <<EOS
-[terminal]
-vt = 7
-[default_session]
-command = "agreety --cmd /bin/sh"
-user = "greetd"
+for g in seat video input; do usermod --append --groups $g greetd; done
+for s in dbus seatd; do rc-update add $s default; rc-service $s start; done
+SH
+greetd_config | guest "sudo tee /etc/greetd/config.toml" >/dev/null
+if [[ ${desktop} == advina ]]; then
+	guest "sudo rc-service greetd restart" >>"${out}/setup.log" 2>&1
+	sleep "${SETTLE}"
+	screenshot login || vm_msg "the login screen looks empty"
+fi
+root >>"${out}/setup.log" 2>&1 <<'SH' || verdict FAIL "greetd does not start (setup.log)"
+set -ex
+cat >> /etc/greetd/config.toml <<EOS
 [initial_session]
 command = "/usr/local/bin/test-session"
 user = "tester"
 EOS
-for s in dbus seatd; do rc-update add $s default; rc-service $s start; done
 rc-service greetd stop || true
 rm -f /run/greetd.run
 rc-service greetd start

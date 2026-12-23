@@ -467,6 +467,7 @@ def test_desktop_advina_steps():
     st = steps.build_steps(plan)
     emerge = [s for s in st if "@yoicore-desktop" in s.argv]
     assert len(emerge) == 1 and "--getbinpkgonly" in emerge[0].argv
+    assert "--binpkg-respect-use=n" in emerge[0].argv
     assert titles_dns_before(st)
     titles = [s.title for s in st]
     assert titles.index("Install the advina desktop (@yoicore-desktop)") < titles.index("Write GRUB configuration")

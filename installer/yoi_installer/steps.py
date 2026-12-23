@@ -209,8 +209,11 @@ def _advina_steps(plan: InstallPlan, t: Path) -> list[Step]:
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
         # --getbinpkgonly: nothing is compiled; a package missing on the binhost is an error.
+        # respect-use=n: the binhost moves on after the ISO; a package rebuilt with
+        # another option must not block the installation.
         chroot(plan, "Install the advina desktop (@yoicore-desktop)", "emerge",
-               "--getbinpkgonly", "--noreplace", "--quiet", "@yoicore-desktop"),
+               "--getbinpkgonly", "--binpkg-respect-use=n", "--noreplace", "--quiet",
+               "@yoicore-desktop"),
         write("Use advina's login screen", t / "etc/greetd/config.toml", GREETD_CONFIG),
         chroot(plan, "Let the login screen use the display", "usermod", "--append",
                "--groups", "seat,video,input", "greetd"),
