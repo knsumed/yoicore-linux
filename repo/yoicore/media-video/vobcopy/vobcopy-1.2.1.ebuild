@@ -15,6 +15,10 @@ KEYWORDS="amd64"
 
 DEPEND="media-libs/libdvdread:0="
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libdvdread"
+DEPEND+=" media-libs/libdvdread"
+
 src_configure() {
 	eautoreconf
 	econf

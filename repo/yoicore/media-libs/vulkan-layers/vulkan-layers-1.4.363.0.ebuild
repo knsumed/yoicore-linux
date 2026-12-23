@@ -45,6 +45,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.4.335.0-tests-no-static.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-util/vulkan-utility-libraries"
+DEPEND+=" dev-util/vulkan-utility-libraries"
+
 multilib_src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"

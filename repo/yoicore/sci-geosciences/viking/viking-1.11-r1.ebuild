@@ -53,6 +53,10 @@ DEPEND="${COMMONDEPEND}
 
 BDEPEND="dev-util/xxd"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libzip"
+DEPEND+=" dev-libs/libzip"
+
 src_prepare() {
 	default
 	eautoreconf

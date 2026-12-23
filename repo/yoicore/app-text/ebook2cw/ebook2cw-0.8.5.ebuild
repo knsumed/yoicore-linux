@@ -17,6 +17,10 @@ DEPEND="
 	media-libs/libogg
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libvorbis media-sound/lame media-libs/libogg"
+DEPEND+=" media-libs/libvorbis media-sound/lame media-libs/libogg"
+
 src_prepare() {
 	# avoid prestripping of 'qrq' binary
 	sed -i -e "s/install -s -m/install -m/" Makefile || die

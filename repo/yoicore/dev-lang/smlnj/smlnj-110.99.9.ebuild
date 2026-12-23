@@ -111,7 +111,8 @@ src_compile() {
 	local config_opts=( )
 	use amd64 && config_opts+=( "-default 64" )  # force 64-bit build for amd64
 
-	SMLNJ_HOME="${S}" ./config/install.sh ${config_opts[@]} ||
+	# Its makefiles lack the dependency on the generated headers.
+	MAKEFLAGS=-j1 SMLNJ_HOME="${S}" ./config/install.sh ${config_opts[@]} ||
 		die "compilation failed"
 }
 

@@ -27,6 +27,10 @@ DEPEND="
 	${RDEPEND}
 	x11-base/xorg-proto"
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/munt-mt32emu"
+DEPEND+=" media-libs/munt-mt32emu"
+
 src_prepare() {
 	default
 

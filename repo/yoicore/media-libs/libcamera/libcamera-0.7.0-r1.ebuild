@@ -83,6 +83,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-disable-problematic-tests.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libglvnd"
+DEPEND+=" media-libs/libglvnd"
+
 python_check_deps() {
 	python_has_version "dev-python/jinja2[${PYTHON_USEDEP}]" &&
 	python_has_version "dev-python/ply[${PYTHON_USEDEP}]" &&

@@ -432,3 +432,7 @@ sci-astronomy/celestia -lua
 net-firewall/xtables-addons xtables_addons_account xtables_addons_asn xtables_addons_condition xtables_addons_geoip xtables_addons_iface xtables_addons_ipp2p xtables_addons_pknock xtables_addons_psd xtables_addons_quota2 xtables_addons_tarpit
 # Its Python bindings need mpi4py.
 sci-chemistry/gromacs -python -gmxapi
+# It links to OpenCL whenever it finds it: declare it.
+games-util/basis_universal opencl
+# odamex reads FLTK's CMake targets, which name the static library.
+x11-libs/fltk static-libs

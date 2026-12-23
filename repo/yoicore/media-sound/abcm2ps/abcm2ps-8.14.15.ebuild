@@ -22,6 +22,10 @@ DEPEND="
 	)"
 RDEPEND="${DEPEND}"
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/pango"
+DEPEND+=" x11-libs/pango"
+
 src_configure() {
 	econf \
 		--enable-a4 \

@@ -54,6 +54,10 @@ RDEPEND="
 
 REQUIRED_USE="!minimal? ( || ( mariadb mysql postgres ) )"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libedit"
+DEPEND+=" dev-libs/libedit"
+
 src_configure() {
 	local mycmakeargs=(
 		-DICINGA2_UNITY_BUILD=$(usex jumbo-build)

@@ -112,6 +112,10 @@ RDEPEND="${COMMON_DEPEND}
 	smartcard? ( app-crypt/p11-kit )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr"
+DEPEND+=" dev-libs/uriparser dev-libs/jansson x11-libs/libXrandr"
+
 option() {
 	usex "$1" ON OFF
 }

@@ -39,6 +39,7 @@ DEPEND="${RDEPEND}
 "
 BDEPEND="
 	dev-python/cython[${PYTHON_USEDEP}]
+	dev-python/versioneer[${PYTHON_USEDEP}]
 "
 
 distutils_enable_tests pytest

@@ -66,6 +66,10 @@ PATCHES=(
 	"${FILESDIR}/${P}-error-constants.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-sound/sndio"
+DEPEND+=" media-sound/sndio"
+
 pkg_setup() {
 	use lua && lua-single_pkg_setup
 }

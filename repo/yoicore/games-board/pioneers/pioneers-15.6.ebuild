@@ -35,6 +35,10 @@ DOCS=( AUTHORS ChangeLog README TODO NEWS )
 
 PATCHES=( "${FILESDIR}/${P}-slibtool.patch" )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libcanberra"
+DEPEND+=" media-libs/libcanberra"
+
 src_configure() {
 	gnome2_src_configure \
 		$(use_enable nls) \

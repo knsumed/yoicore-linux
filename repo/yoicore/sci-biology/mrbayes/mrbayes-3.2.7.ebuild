@@ -26,6 +26,9 @@ src_configure() {
 		"$(use_with mpi)" \
 		"$(use_with readline)" \
 		"$(use_enable debug )" \
+		--disable-sse \
+		--disable-avx \
+		--disable-fma \
 		# configure checks cpuid and enables fma{3,4}, sse{1..4} if detected.
 		# Configure options only allow disabling the auto-detection, but do not
 		# actually allow toggling the individual cpu instruction sets. The only

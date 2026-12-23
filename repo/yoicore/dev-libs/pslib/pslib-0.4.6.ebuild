@@ -32,6 +32,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-0.4.6-Fix-implicit-function-declarations.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/giflib"
+DEPEND+=" media-libs/giflib"
+
 src_prepare() {
 	default
 	eautoreconf

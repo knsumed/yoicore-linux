@@ -27,6 +27,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-fix-c99.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libogg media-libs/libvorbis"
+DEPEND+=" media-libs/libogg media-libs/libvorbis"
+
 src_prepare() {
 	default
 	eautoreconf

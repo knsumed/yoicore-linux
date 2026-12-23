@@ -52,6 +52,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-0.6.31-conf-intrinsic.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXpm"
+DEPEND+=" x11-libs/libXpm"
+
 src_prepare() {
 	default
 

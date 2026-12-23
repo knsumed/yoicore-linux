@@ -54,6 +54,10 @@ BDEPEND="
 	python? ( ${PYTHON_DEPS} )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/glu"
+DEPEND+=" media-libs/glu"
+
 pkg_setup() {
 	use python && python-single-r1_pkg_setup
 }

@@ -106,6 +106,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-libdisplay-info-0.3.0.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/pango"
+DEPEND+=" x11-libs/pango"
+
 src_configure() {
 	local emesonargs=(
 		$(meson_use drm backend-drm)

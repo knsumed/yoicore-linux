@@ -41,6 +41,10 @@ declare -A BUNDLED=(
 	[x265_12bit]="https://github.com/HandBrake/HandBrake-contribs/releases/download/contribs2/x265-snapshot-20260216-13309.tar.gz;x265"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libdrm"
+DEPEND+=" x11-libs/libdrm"
+
 bundle_src_uri() {
 	local name
 	for name in "${!BUNDLED[@]}"; do

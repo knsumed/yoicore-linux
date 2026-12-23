@@ -16,6 +16,10 @@ CMAKE_MAKEFILE_GENERATOR=emake
 
 inherit cmake fortran-2 distutils-r1 # docs
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libjpeg-turbo"
+DEPEND+=" media-libs/libjpeg-turbo"
+
 convert_month() {
 	local months=( "" Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec )
 	echo ${months[${1#0}]}

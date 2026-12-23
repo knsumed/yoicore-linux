@@ -40,6 +40,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.6.1-gcc13.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/tre"
+DEPEND+=" dev-libs/tre"
+
 src_prepare() {
 	default
 

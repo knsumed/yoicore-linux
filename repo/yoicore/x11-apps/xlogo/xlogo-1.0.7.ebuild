@@ -22,3 +22,7 @@ DEPEND="${RDEPEND}
 	x11-base/xorg-proto"
 
 XORG_CONFIGURE_OPTIONS=( --with-render )
+
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libxkbfile"
+DEPEND+=" x11-libs/libxkbfile"

@@ -49,6 +49,10 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libcanberra-gtk3"
+DEPEND+=" media-libs/libcanberra-gtk3"
+
 src_configure() {
 	local myconf=(
 		$(use_enable wayland)

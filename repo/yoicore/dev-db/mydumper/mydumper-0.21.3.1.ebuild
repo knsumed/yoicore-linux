@@ -48,6 +48,10 @@ PATCHES=(
 	"${FILESDIR}/${PN}-0.16-cmake-docs.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-db/mariadb-connector-c"
+DEPEND+=" dev-db/mariadb-connector-c"
+
 python_check_deps() {
 	python_has_version \
 		"dev-python/accessible-pygments[${PYTHON_USEDEP}]" \

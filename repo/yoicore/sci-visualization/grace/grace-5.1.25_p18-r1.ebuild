@@ -45,6 +45,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-config.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libtirpc"
+DEPEND+=" net-libs/libtirpc"
+
 pkg_setup() {
 	fortran-2_pkg_setup
 }

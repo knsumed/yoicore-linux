@@ -35,6 +35,10 @@ RDEPEND="${DEPEND}"
 
 DOCS=( "README.md" "README.Android" "TODO" "syscalls.txt" )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libnl media-libs/mesa media-libs/libglvnd"
+DEPEND+=" dev-libs/libnl media-libs/mesa media-libs/libglvnd"
+
 pkg_pretend() {
 	if use apparmor; then
 		CONFIG_CHECK="SECURITY_APPARMOR"

@@ -36,6 +36,10 @@ DOCS=(
 	doc/keepalived.conf.SYNOPSIS doc/NOTE_vrrp_vmac.txt
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-firewall/iptables net-libs/libnftnl"
+DEPEND+=" net-firewall/iptables net-libs/libnftnl"
+
 src_prepare() {
 	default
 	eautoreconf

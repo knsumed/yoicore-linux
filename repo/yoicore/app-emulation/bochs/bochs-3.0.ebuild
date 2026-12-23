@@ -39,6 +39,10 @@ BDEPEND="
 	doc? ( app-text/docbook-sgml-utils )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libltdl"
+DEPEND+=" dev-libs/libltdl"
+
 src_prepare() {
 	default
 

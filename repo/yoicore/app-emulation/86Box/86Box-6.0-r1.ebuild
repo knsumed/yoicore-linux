@@ -44,7 +44,10 @@ RDEPEND="${DEPEND}
 "
 BDEPEND="
 	virtual/pkgconfig
-	qt6? ( kde-frameworks/extra-cmake-modules )
+	qt6? (
+		dev-util/wayland-scanner
+		kde-frameworks/extra-cmake-modules
+	)
 "
 
 src_configure() {

@@ -38,6 +38,10 @@ FILECAPS=(
 	-M u-s cap_dac_override,cap_sys_admin,cap_net_bind_service,cap_sys_rawio+ep usr/bin/readcd
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-sound/sndio"
+DEPEND+=" media-sound/sndio"
+
 cdrtools_os() {
 	local os="linux"
 	[[ ${CHOST} == *-darwin* ]] && os="mac-os10"

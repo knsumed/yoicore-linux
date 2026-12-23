@@ -17,6 +17,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-3.2.1-Fix-implicit-function-declaration.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-video/pipewire"
+DEPEND+=" media-video/pipewire"
+
 src_prepare() {
 	default
 

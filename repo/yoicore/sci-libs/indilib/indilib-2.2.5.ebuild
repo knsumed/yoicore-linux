@@ -41,6 +41,10 @@ DEPEND="${RDEPEND}
 	test? ( >=dev-cpp/gtest-1.8.0 )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" sci-astronomy/erfa"
+DEPEND+=" sci-astronomy/erfa"
+
 src_configure() {
 	lto-guarantee-fat
 

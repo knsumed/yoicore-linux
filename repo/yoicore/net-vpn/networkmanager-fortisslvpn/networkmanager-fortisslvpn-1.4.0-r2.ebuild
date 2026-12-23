@@ -41,6 +41,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.4.0-ppp-2.5.0-{1,2,3}.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libnma x11-libs/gtk+ app-crypt/libsecret net-misc/networkmanager gui-libs/gtk"
+DEPEND+=" net-libs/libnma x11-libs/gtk+ app-crypt/libsecret net-misc/networkmanager gui-libs/gtk"
+
 src_prepare() {
 	# Fix deprecated location, #709450
 	sed -i 's|/appdata|/metainfo|g' Makefile.{in,am} || die

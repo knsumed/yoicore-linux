@@ -31,7 +31,7 @@ RDEPEND="
 		media-libs/libsdl2[joystick,sound,video]
 		media-libs/sdl2-mixer
 		net-misc/curl
-		>=x11-libs/fltk-1.4.3-r1:1=
+		>=x11-libs/fltk-1.4.3-r1:1=[static-libs]
 		x11-libs/libX11
 		portmidi? ( media-libs/portmidi )
 	)

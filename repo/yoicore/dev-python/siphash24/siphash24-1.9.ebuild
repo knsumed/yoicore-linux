@@ -28,3 +28,7 @@ BDEPEND="
 "
 
 distutils_enable_tests unittest
+
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/c-siphash"
+DEPEND+=" dev-libs/c-siphash"

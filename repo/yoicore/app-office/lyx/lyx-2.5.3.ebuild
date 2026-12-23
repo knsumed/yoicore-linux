@@ -100,6 +100,10 @@ PATCHES=(
 	"${FILESDIR}"/lyx-2.4.4-prefer-xdg-open.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-text/enchant app-text/aspell"
+DEPEND+=" app-text/enchant app-text/aspell"
+
 pkg_setup() {
 	python-single-r1_pkg_setup
 	font_pkg_setup

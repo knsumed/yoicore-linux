@@ -38,6 +38,10 @@ PATCHES=(
 	"${FILESDIR}"/glabels-gcc14.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-gfx/qrencode"
+DEPEND+=" media-gfx/qrencode"
+
 src_configure() {
 	gnome2_src_configure \
 		$(use_with eds libebook)

@@ -35,6 +35,10 @@ BDEPEND="
 # There is no automatic test suite, only an interactive test application
 RESTRICT="test"
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/lcms media-libs/tiff"
+DEPEND+=" media-libs/lcms media-libs/tiff"
+
 src_configure() {
 	local emesonargs=(
 		-Denable-test=false

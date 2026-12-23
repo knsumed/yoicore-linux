@@ -37,6 +37,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-cstdlib.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-arch/libarchive"
+DEPEND+=" app-arch/libarchive"
+
 pkg_pretend() {
 	[[ ${MERGE_TYPE} != binary ]] && use openmp && tc-check-openmp
 }

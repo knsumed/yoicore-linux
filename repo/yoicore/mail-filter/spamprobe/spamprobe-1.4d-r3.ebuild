@@ -31,6 +31,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-gcc11-const-comp.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" sys-libs/db"
+DEPEND+=" sys-libs/db"
+
 src_configure() {
 	econf \
 		$(use_with gif) \

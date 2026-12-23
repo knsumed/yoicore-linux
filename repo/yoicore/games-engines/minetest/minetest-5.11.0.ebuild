@@ -73,6 +73,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-5.9.1-no_upstream_optflags.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXi"
+DEPEND+=" x11-libs/libXi"
+
 src_prepare() {
 	cmake_src_prepare
 

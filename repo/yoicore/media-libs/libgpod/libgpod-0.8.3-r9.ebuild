@@ -44,6 +44,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-pixbuf.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libusb"
+DEPEND+=" dev-libs/libusb"
+
 src_prepare() {
 	default
 	eautoreconf

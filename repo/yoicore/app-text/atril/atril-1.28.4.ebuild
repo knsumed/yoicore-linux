@@ -73,6 +73,10 @@ BDEPEND="
 # Until we figure out how to run successfully, don't run tests
 RESTRICT="test"
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-arch/libarchive"
+DEPEND+=" app-arch/libarchive"
+
 python_check_deps() {
 	use test && python_has_version "dev-util/dogtail[${PYTHON_USEDEP}]"
 }

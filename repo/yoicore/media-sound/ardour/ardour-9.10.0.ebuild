@@ -101,6 +101,10 @@ PATCHES=(
 	"${FILESDIR}/${PN}-8.12-fix_fftranscode.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libjpeg-turbo"
+DEPEND+=" media-libs/libjpeg-turbo"
+
 src_prepare() {
 	default
 

@@ -97,6 +97,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-3.6.5-boost-1.87.0.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXinerama"
+DEPEND+=" x11-libs/libXinerama"
+
 pkg_setup() {
 	use lua && lua-single_pkg_setup
 }

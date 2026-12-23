@@ -32,6 +32,10 @@ REQUIRED_USE="xrandr? ( xinerama )"
 
 DOCS=( AUTHORS README.md stalonetrayrc.sample )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXrandr"
+DEPEND+=" x11-libs/libXrandr"
+
 src_configure() {
 	meson_src_configure \
 		$(meson_use debug dump_window_information) \

@@ -55,6 +55,10 @@ REQUIRED_USE="python? ( ${PYTHON_REQUIRED_USE} )"
 
 DOCS=( authors.txt README TODO )
 
+# Linked whenever the build finds them.
+RDEPEND+=" llvm-runtimes/openmp"
+DEPEND+=" llvm-runtimes/openmp"
+
 pkg_pretend() {
 	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp
 }

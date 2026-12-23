@@ -55,7 +55,6 @@ sys-boot/lilo  gcc.bashrc
 dev-libs/dietlibc  gcc.bashrc
 sys-apps/fwupd-efi  gcc.bashrc
 media-sound/tagtool  gcc.bashrc
-app-misc/gnuit  gcc.bashrc
 app-forensics/zzuf  gcc.bashrc
 app-cdr/dvdisaster  gcc.bashrc
 sci-electronics/spice  gcc.bashrc
@@ -94,3 +93,15 @@ media-gfx/autopano-sift-C  legacy-cxx.bashrc
 app-admin/lnav  legacy-cxx.bashrc
 media-gfx/hugin  legacy-cxx.bashrc
 media-plugins/caps-plugins  legacy-cxx.bashrc
+sci-chemistry/moldy  gcc.bashrc
+dev-lang/gforth  gcc.bashrc
+app-emulation/dosemu  gcc.bashrc
+games-emulation/rmg  gcc.bashrc
+games-emulation/atari800  gcc.bashrc
+app-misc/gnuit  gcc-gnu17.bashrc
+sci-chemistry/psi  legacy-cxx.bashrc
+sci-biology/clustalw  legacy-cxx.bashrc
+sci-biology/primer3  legacy-cxx.bashrc
+app-emulation/fs-uae  legacy-cxx.bashrc
+x11-libs/fox  legacy-cxx.bashrc
+media-video/dvgrab  legacy-cxx.bashrc

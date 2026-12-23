@@ -34,6 +34,10 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXrandr"
+DEPEND+=" x11-libs/libXrandr"
+
 src_configure() {
 	CMAKE_BUILD_TYPE=$(usex debug Debug)
 

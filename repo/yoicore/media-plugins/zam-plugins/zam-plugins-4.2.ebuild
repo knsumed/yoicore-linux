@@ -39,6 +39,10 @@ DEPEND="media-libs/ladspa-sdk
 RDEPEND="${DEPEND}"
 BDEPEND="virtual/pkgconfig"
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor"
+DEPEND+=" x11-libs/libXrandr media-libs/libpulse x11-libs/libXcursor"
+
 zam_emake() {
 	emake PREFIX=/usr LIBDIR=$(get_libdir) VERBOSE=true \
 		BASE_OPTS="" SKIP_STRIPPING=true \

@@ -46,6 +46,10 @@ RDEPEND="${DEPEND}"
 
 PATCHES=( "${FILESDIR}/${P}-gsf-buildfix.patch" )
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-text/libstaroffice"
+DEPEND+=" app-text/libstaroffice"
+
 src_configure() {
 	local myeconfargs=(
 		--disable-werror

@@ -59,6 +59,10 @@ DOCS=(
 	doc/rxvt-tabbed
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXmu"
+DEPEND+=" x11-libs/libXmu"
+
 src_prepare() {
 	default
 

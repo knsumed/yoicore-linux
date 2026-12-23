@@ -87,6 +87,10 @@ PATCHES=(
 
 MAKEOPTS+=" -j1"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libusb"
+DEPEND+=" dev-libs/libusb"
+
 pkg_setup() {
 	use uinput && CONFIG_CHECK="~INPUT_UINPUT"
 	python-single-r1_pkg_setup

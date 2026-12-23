@@ -132,6 +132,10 @@ RDEPEND="
 # dev-perl/DBD-MariaDB is needed by some scripts installed by MySQL
 PDEPEND="perl? ( dev-perl/DBD-MariaDB )"
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-arch/snappy"
+DEPEND+=" app-arch/snappy"
+
 mysql_init_vars() {
 	MY_SHAREDSTATEDIR=${MY_SHAREDSTATEDIR="${EPREFIX}/usr/share/mariadb"}
 	MY_SYSCONFDIR=${MY_SYSCONFDIR="${EPREFIX}/etc/mysql"}

@@ -19,6 +19,10 @@ DOCS=( AUTHORS DEBUGGING FAQ INSTALL NEWS README THANKS
 	UPGRADING ChangeLog
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libnsl"
+DEPEND+=" net-libs/libnsl"
+
 src_configure() {
 	econf \
 		$(use_enable debug)

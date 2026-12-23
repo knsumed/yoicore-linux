@@ -44,6 +44,10 @@ PATCHES=(
 	"${WORKDIR}"/${P}-screensavers.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXScrnSaver"
+DEPEND+=" x11-libs/libXScrnSaver"
+
 src_prepare() {
 	default
 

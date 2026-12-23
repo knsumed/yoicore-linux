@@ -32,6 +32,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-automake-linking-libdl.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXtst"
+DEPEND+=" x11-libs/libXtst"
+
 src_prepare() {
 	default
 

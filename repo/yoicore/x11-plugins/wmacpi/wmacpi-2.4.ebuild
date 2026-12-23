@@ -19,6 +19,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-makefile.patch
 	)
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libdockapp"
+DEPEND+=" x11-libs/libdockapp"
+
 src_compile() {
 	emake CC="$(tc-getCC)"
 }

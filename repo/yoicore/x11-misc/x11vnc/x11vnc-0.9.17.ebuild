@@ -45,6 +45,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-implicit-function-declaration.patch # https://github.com/LibVNC/x11vnc/pull/268
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/cairo"
+DEPEND+=" x11-libs/cairo"
+
 src_prepare() {
 	default
 	eautoreconf

@@ -53,6 +53,10 @@ PATCHES=( "${FILESDIR}"/${PN}-2.5-test-ancillary.patch
 	"${FILESDIR}"/${PN}-2.6-start_thumbnail.patch
 	)
 
+# Linked whenever the build finds them.
+RDEPEND+=" sys-libs/libunwind"
+DEPEND+=" sys-libs/libunwind"
+
 pkg_setup() {
 	# Do not require setting LUA_SINGLE_TARGET if lua is not used
 	use lua && lua-single_pkg_setup

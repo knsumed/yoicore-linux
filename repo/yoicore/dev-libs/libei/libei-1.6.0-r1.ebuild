@@ -45,6 +45,10 @@ PATCHES=(
 	"${FILESDIR}"/1.6.0-util-explicitly-reject-rejecting-negative-numbers-in.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libxkbcommon"
+DEPEND+=" x11-libs/libxkbcommon"
+
 python_check_deps() {
 	if use test; then
 		python_has_version \

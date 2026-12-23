@@ -58,6 +58,10 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 	statvfs64
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libXrandr"
+DEPEND+=" x11-libs/libXrandr"
+
 src_prepare() {
 	default
 	eautoreconf

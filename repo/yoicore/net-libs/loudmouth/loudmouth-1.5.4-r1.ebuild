@@ -29,6 +29,10 @@ BDEPEND="
 
 PATCHES=( "${FILESDIR}"/${PN}-1.5.4-freeaddrinfo-musl.patch )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libnsl"
+DEPEND+=" net-libs/libnsl"
+
 src_configure() {
 	local SSL=no
 	use ssl && SSL=$(usex gnutls gnutls openssl)

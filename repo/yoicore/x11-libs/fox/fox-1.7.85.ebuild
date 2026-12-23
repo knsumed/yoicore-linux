@@ -54,6 +54,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.7.85-fix-metaclass-header.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-print/cups"
+DEPEND+=" net-print/cups"
+
 src_prepare() {
 	default
 	eautoreconf

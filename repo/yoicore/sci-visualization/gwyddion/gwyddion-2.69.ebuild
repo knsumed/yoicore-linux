@@ -48,6 +48,10 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.62-automagic.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/libwebp"
+DEPEND+=" media-libs/libwebp"
+
 src_prepare() {
 	default
 	eautoreconf

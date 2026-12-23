@@ -22,3 +22,7 @@ BDEPEND="
 	virtual/pkgconfig
 	app-text/asciidoc
 "
+
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/jansson"
+DEPEND+=" dev-libs/jansson"

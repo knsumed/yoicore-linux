@@ -144,6 +144,10 @@ src_prepare() {
 	sed -i -e 's|Lua "5.3" REQUIRED|Lua "5.4" EXACT|g' \
 		cmake/ConkyPlatformChecks.cmake || die "ConkyPlatformChecks.cmake"
 
+	# It asks for libc++ with Clang; the system has GCC's library.
+	grep -rlZ -e -stdlib=libc++ --include=CMakeLists.txt --include='*.cmake' . |
+		xargs -0 -r sed -i 's/-stdlib=libc++//g' || die
+
 	cmake_src_prepare
 	xdg_environment_reset
 }
