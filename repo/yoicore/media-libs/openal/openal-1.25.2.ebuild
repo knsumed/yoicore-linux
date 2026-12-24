@@ -60,6 +60,8 @@ src_prepare() {
 	cmake_src_prepare
 	# bug #883407
 	hprefixify alc/alconfig.cpp || die
+	# yoiCore: Clang refuses std::variant of libstdc++ in functions marked nonblocking
+	sed -i -e '/-Werror=function-effects/d' CMakeLists.txt || die
 }
 
 multilib_src_configure() {
