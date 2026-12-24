@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from binhost_links import undeclared  # noqa: E402
+from binhost_links import brought, undeclared  # noqa: E402
 
 INDEX = """CPV: sys-libs/glibc-2.43
 PROVIDES: x86_64: libc.so.6
@@ -34,7 +34,7 @@ def test_only_the_undeclared_library_is_reported():
 def test_an_any_of_group_brings_its_first_published_alternative():
     index = INDEX + """
 CPV: sys-libs/terminal-1.0
-RDEPEND: || ( app-misc/none app-misc/plain ( media-libs/ocl app-misc/plain ) )
+RDEPEND: || ( app-misc/none:0/1 app-misc/plain:0/5 ( media-libs/ocl app-misc/plain ) )
 
 CPV: app-misc/plain-1.0
 
@@ -56,3 +56,15 @@ REQUIRES: x86_64: libgone.so.1 libdevel.so
 """
     assert ("app-misc/stale", "libgone.so.1", "-") in undeclared(index, {"sys-libs/glibc"})
     assert not [line for line in undeclared(index, {"sys-libs/glibc"}) if "libdevel.so" in line]
+
+
+def test_a_subslot_is_no_package():
+    index = """CPV: dev-libs/lib-1.0
+PROVIDES: x86_64: libx.so.6
+
+CPV: app-misc/user-1.0
+RDEPEND: || ( dev-libs/lib:0/6 dev-libs/lib:0/5 )
+REQUIRES: x86_64: libx.so.6
+"""
+    assert undeclared(index, set()) == []
+    assert brought("|| ( dev-libs/lib:0/6 dev-libs/lib:0/5 )", {"dev-libs/lib"}) == {"dev-libs/lib"}
