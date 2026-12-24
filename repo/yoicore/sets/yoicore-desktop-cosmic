@@ -3,5 +3,6 @@
 app-arch/file-roller
 cosmic-base/cosmic-greeter
 cosmic-base/cosmic-meta
+cosmic-base/cosmic-store
 gnome-base/gnome-keyring
 x11-themes/adw-gtk3

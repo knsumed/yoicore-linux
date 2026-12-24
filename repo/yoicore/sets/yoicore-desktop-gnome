@@ -6,6 +6,7 @@ gnome-base/gnome
 gnome-base/gnome-control-center
 gnome-base/gnome-shell
 gnome-extra/gnome-shell-extension-appindicator
+gnome-extra/gnome-software
 gnome-extra/gnome-tweaks
 gui-apps/gnome-console
 gui-libs/display-manager-init

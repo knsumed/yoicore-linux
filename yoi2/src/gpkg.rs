@@ -65,6 +65,9 @@ pub fn read_metadata(path: &Path) -> io::Result<BTreeMap<String, Vec<u8>>> {
 
 /// Unpacks the image of a gpkg into `dest`: files end up in `dest/image/`.
 /// Owners, modes and extended attributes (file capabilities) are kept.
+///
+/// Files get the numbers of the machine that built them; `dest/ids` has the
+/// names, for `merge` to look up once the accounts of this system exist.
 pub fn unpack_image(path: &Path, dest: &Path) -> io::Result<()> {
     let mut outer = tar::Archive::new(File::open(path)?);
     for entry in outer.entries()? {
@@ -83,8 +86,15 @@ pub fn unpack_image(path: &Path, dest: &Path) -> io::Result<()> {
                 // leave `dest`.
                 std::fs::create_dir_all(dest)?;
                 let mut dirs = Vec::new();
+                let mut ids = std::collections::BTreeSet::new();
                 for f in inner.entries()? {
                     let mut f = f?;
+                    let h = f.header();
+                    for (kind, id, name) in [("u", h.uid(), h.username()), ("g", h.gid(), h.groupname())] {
+                        if let (Ok(id), Ok(Some(name))) = (id, name) && id != 0 && !name.is_empty() {
+                            ids.insert(format!("{kind} {id} {name}\n"));
+                        }
+                    }
                     match f.header().entry_type() {
                         tar::EntryType::Directory => dirs.push(f),
                         // Neither CONTENTS nor the tar crate has them.
@@ -101,6 +111,7 @@ pub fn unpack_image(path: &Path, dest: &Path) -> io::Result<()> {
                 for mut d in dirs {
                     d.unpack_in(dest)?;
                 }
+                std::fs::write(dest.join("ids"), ids.into_iter().collect::<String>())?;
                 return Ok(());
             }
             Some("unsupported") => {

@@ -267,9 +267,9 @@ def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
 def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     """The desktop's set from the yoiCore binhost (C54), its login screen and services."""
     login = DESKTOPS[plan.desktop][1]
-    # @yoicore-desktop is advina with @yoicore-hardware (drivers).
+    # @yoicore-desktop is advina with @yoicore-hardware (drivers) and flatpak.
     sets = (("@yoicore-desktop",) if plan.desktop == "advina"
-            else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware"))
+            else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware", "sys-apps/flatpak"))
     # greetd's compositors reach the display through seatd, the others through elogind.
     # plugdev: NetworkManager lets its members add networks without a password.
     groups = "seat,video,input,plugdev" if login == "greetd" else "plugdev"

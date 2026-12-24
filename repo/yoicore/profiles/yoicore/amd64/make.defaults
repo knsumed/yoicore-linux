@@ -97,6 +97,8 @@ USE="${USE} X wayland elogind dbus udev alsa pipewire opengl vulkan gtk harfbuzz
 # Kernel modules (nvidia-drivers, zfs-kmod...) name the kernel they were built
 # for: an update brings both or neither (C78).
 USE="${USE} dist-kernel"
+# Flathub applications: the software centres of GNOME and KDE, the portal (C80).
+USE="${USE} flatpak"
 BOOTSTRAP_USE="unicode pkg-config xml python_targets_python3_14 python_single_target_python3_14"
 
 # --- Licences ------------------------------------------------------------------

@@ -120,6 +120,11 @@ src_install() {
 	# resolve conflict with acct-user/flatpak for #856706
 	rm -rf "${ED}/usr/lib/sysusers.d"
 
+	# yoiCore: Flathub is there from the start (C80); "flatpak remote-modify
+	# --disable flathub" turns it off.
+	insinto /usr/share/flatpak/remotes.d
+	doins "${FILESDIR}"/flathub.flatpakrepo
+
 	if use systemd; then
 	   systemd_dounit "${FILESDIR}"/flatpak-update.{service,timer}
 	fi

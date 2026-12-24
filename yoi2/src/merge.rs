@@ -490,6 +490,10 @@ pub fn install(
         let mut tree = Vec::new();
         if image.exists() {
             walk(&image, "", &mut tree)?;
+            if own_by_name(root, &stage, &tree)? {
+                tree.clear();
+                walk(&image, "", &mut tree)?;
+            }
         }
         let contents = tree.iter().map(|(rel, m)| image_entry(&image, rel, m)).collect::<io::Result<Vec<_>>>()?;
         let mut real = Real::new(root);
@@ -582,6 +586,42 @@ pub fn install(
     scripts.run(root, &dest, "postinst", if preinst { &same_tmp } else { &[] }, &mut notes);
     let _ = fs::remove_dir_all(&stage);
     Ok(notes)
+}
+
+/// Gives the files of `stage/image` to the users and groups of `root` with
+/// the names they had on the build machine, whose numbers can be others'
+/// here. A name that is unknown here keeps its number, as with Portage.
+fn own_by_name(root: &Path, stage: &Path, tree: &[(String, fs::Metadata)]) -> io::Result<bool> {
+    let ids = fs::read_to_string(stage.join("ids")).unwrap_or_default();
+    let here = |kind: &str, name: &str| -> Option<u32> {
+        let file = if kind == "u" { "etc/passwd" } else { "etc/group" };
+        let text = fs::read_to_string(root.join(file)).ok()?;
+        text.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(':')?.split(':').nth(1)?.parse().ok())
+    };
+    let mut other = HashMap::new();
+    for l in ids.lines() {
+        let mut w = l.splitn(3, ' ');
+        if let (Some(kind), Some(Ok(id)), Some(name)) = (w.next(), w.next().map(str::parse::<u32>), w.next())
+            && let Some(new) = here(kind, name).filter(|n| *n != id)
+        {
+            other.insert((kind == "u", id), new);
+        }
+    }
+    let mut changed = false;
+    for (rel, m) in tree {
+        let (uid, gid) = (other.get(&(true, m.uid())).copied(), other.get(&(false, m.gid())).copied());
+        if uid.is_none() && gid.is_none() || !crate::gpkg::is_root() {
+            continue;
+        }
+        let path = stage.join("image").join(rel.trim_start_matches('/'));
+        // shortcut: loses file capabilities, which packages set in postinst (fcaps.eclass).
+        lchown(&path, uid, gid)?;
+        if !m.is_symlink() {
+            fs::set_permissions(&path, m.permissions())?; // chown clears setuid
+        }
+        changed = true;
+    }
+    Ok(changed)
 }
 
 /// Writes these files of a directory (`None`: no such file) and returns what
@@ -1002,6 +1042,32 @@ mod tests {
         assert!(!r.join("usr/bin/foo").exists() && !r.join("usr/bin").exists());
         assert!(r.join("etc/foo.conf").exists(), "changed config kept: {notes:?}");
         assert!(env.installed().is_empty());
+    }
+
+    #[test]
+    fn owners_go_by_name() {
+        use std::os::unix::fs::PermissionsExt;
+        if !crate::gpkg::is_root() {
+            return;
+        }
+        let env = Env::new("names");
+        let (stage, helper) = (env.dir.join("stage"), env.dir.join("stage/image/helper"));
+        fs::create_dir_all(stage.join("image")).unwrap();
+        fs::write(&helper, "x").unwrap();
+        fs::write(stage.join("image/other"), "x").unwrap();
+        lchown(&helper, Some(0), Some(18)).unwrap();
+        lchown(stage.join("image/other"), Some(77), Some(0)).unwrap();
+        fs::set_permissions(&helper, fs::Permissions::from_mode(0o4110)).unwrap();
+        // Group 18 is another one here; user 77 has no account.
+        fs::write(stage.join("ids"), "g 18 messagebus\nu 77 nobody-here\n").unwrap();
+        fs::create_dir_all(env.root.join("etc")).unwrap();
+        fs::write(env.root.join("etc/group"), "audio:x:18:\nmessagebus:x:101:\n").unwrap();
+        let mut tree = Vec::new();
+        walk(&stage.join("image"), "", &mut tree).unwrap();
+        assert!(own_by_name(&env.root, &stage, &tree).unwrap());
+        let m = fs::metadata(&helper).unwrap();
+        assert_eq!((m.uid(), m.gid(), m.mode() & 0o7777), (0, 101, 0o4110));
+        assert_eq!(fs::metadata(stage.join("image/other")).unwrap().uid(), 77);
     }
 
     #[test]

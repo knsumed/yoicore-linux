@@ -118,6 +118,23 @@ An older version of this guide proposed `--getbinpkgonly` in
 ran it. Do not install `cpuid2cpuflags` and run it again unless you want
 to compile: the processor flags it adds differ from the published packages.
 
+### Flatpak applications
+
+Every desktop comes with Flatpak, and [Flathub](https://flathub.org) is set up:
+use it for programs that yoiCore does not package. In GNOME, KDE and COSMIC the
+software centre (Software, Discover, COSMIC Store) shows them. In a terminal:
+
+```sh
+flatpak search spotify
+flatpak install flathub com.spotify.Client
+flatpak update                 # yoi update does not touch these
+flatpak uninstall com.spotify.Client
+```
+
+A new program is in the menu after the next login at the latest. Without a
+desktop from the installer: `sudo yoi install flatpak`. To do without Flathub:
+`sudo flatpak remote-modify --disable flathub`.
+
 ## Updating
 
 ```sh
@@ -206,7 +223,7 @@ If a set is unknown, [refresh the recipes](#updating) first. Install the set and
 enable what every desktop needs:
 
 ```sh
-sudo yoi install @yoicore-desktop-xfce @yoicore-hardware
+sudo yoi install @yoicore-desktop-xfce @yoicore-hardware sys-apps/flatpak
 sudo rc-update add elogind boot
 for s in dbus NetworkManager bluetooth power-profiles-daemon; do sudo rc-update add $s default; done
 sudo rc-update del dhcpcd default      # NetworkManager replaces it

@@ -9,6 +9,8 @@
 #               layout is also set for X11 and Wayland;
 #   packages    yoi install, run and yoi remove three small packages; the
 #               message for an unknown name;
+#   flatpak     a program from Flathub, which is there from the start, is
+#               installed and runs in its sandbox as a plain user;
 #   signatures  tests/vm/signature-check.sh; SKIP on an unsigned system;
 #   update      yoi update: the recipes are those of the branch "recipes",
 #               the system boots again.
@@ -90,6 +92,20 @@ packages() {
 }
 
 # shellcheck disable=SC2317 # called by run_case
+flatpak() {
+	local app=org.gnome.Mahjongg seen
+	guest "sudo yoi install --yes sys-apps/flatpak" || { why="yoi install fails"; return 1; }
+	guest "flatpak remotes | grep flathub" || { why="Flathub is not set up"; return 1; }
+	guest "sudo rc-service dbus start; sudo flatpak install -y --noninteractive flathub ${app}" ||
+		{ why="flatpak install fails"; return 1; }
+	seen=$(guest "dbus-run-session flatpak run --command=sh ${app} -c 'id -u; ls /etc/portage; gnome-mahjongg --version'" 2>&1) || true
+	echo "${seen}"
+	[[ ${seen} == *"gnome-mahjongg "[0-9]* ]] || { why="${app} does not run"; return 1; }
+	[[ ${seen} == *"/etc/portage"*"No such file"* ]] || { why="no sandbox: ${app} sees the system"; return 1; }
+	why="${app} from Flathub installed; runs in its sandbox"
+}
+
+# shellcheck disable=SC2317 # called by run_case
 update() {
 	local head branch merged
 	# The branch can be published again during the update: its commit before or after.
@@ -118,6 +134,7 @@ run_case() { # function (not in a subshell: update starts another QEMU)
 }
 run_case keyboard
 run_case packages
+run_case flatpak
 if guest "test -e /etc/portage/make.conf/50-unsigned.conf"; then
 	result signatures SKIP "the installed system is not signed: nothing was checked"
 elif guest "sudo bash -s" <"${VM_TOP}/tests/vm/signature-check.sh" >"${out}/signatures.log" 2>&1; then
