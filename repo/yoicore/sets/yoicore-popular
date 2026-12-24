@@ -262,6 +262,7 @@ sys-fs/composefs
 sys-fs/dfrs
 sys-fs/encfs
 sys-fs/libldm
+sys-kernel/zen-sources
 sys-power/batsignal
 sys-power/tlpui
 sys-process/criu
