@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Precision time daemon for shairport-sync"
+command="/usr/sbin/nqptp"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+
+depend() {
+	need net
+	before shairport-sync
+}

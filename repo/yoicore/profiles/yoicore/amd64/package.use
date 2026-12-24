@@ -976,3 +976,31 @@ net-misc/asterisk blocks
 dev-db/pgvector postgres_targets_postgres18
 # The extension is for GNOME Shell 42.
 x11-misc/gpaste -gnome -introspection
+# yoicore-popular: kdenlive renders titles with Qt through MLT
+media-libs/mlt qt6
+# kamoso records from webcams
+media-plugins/gst-plugins-meta v4l theora
+# gnome-boxes adds a smartcard reader to its machines
+app-emulation/qemu smartcard
+app-emulation/spice smartcard
+net-misc/spice-gtk smartcard
+# calligra, qgis and drumstick build Qt Designer plugins
+dev-qt/qttools designer qml
+# intel-compute-runtime: OpenCL; Level Zero 1.35 is newer than what it accepts
+dev-libs/intel-compute-runtime -level-zero
+# moonlight: ffmpeg is built without VA-API; decoding through Vulkan
+net-misc/moonlight -vaapi vulkan
+# lilypond: Guile 3.0, the only Guile of the repository
+media-sound/lilypond guile_single_target_3-0
+# tigervnc: its viewer needs FLTK 1.3, the repository has 1.4
+net-misc/tigervnc -viewer
+# qgis
+sci-libs/gdal spatialite sqlite geos
+x11-libs/qwt polar
+gnome-extra/aisleriot guile_single_target_3-0
+app-text/sigil -plugins
+app-emulation/open-vm-tools -resolutionkms
+www-apps/nextcloud -imagemagick
+dev-games/mygui -ogre
+sci-physics/bullet double-precision
+sys-apps/i2c-tools python
