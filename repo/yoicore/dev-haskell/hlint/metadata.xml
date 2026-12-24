@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>haskell@gentoo.org</email>
+		<name>Gentoo Haskell</name>
+	</maintainer>
+	<use>
+		<flag name="ghc-lib">Force dependency on ghc-lib-parser even if GHC API in the ghc package is supported</flag>
+		<flag name="gpl">Use GPL libraries, specifically hscolour</flag>
+		<flag name="hsyaml">Use HsYAML instead of yaml</flag>
+		<flag name="threads">Build with support for multithreaded execution</flag>
+	</use>
+	<upstream>
+		<remote-id type="hackage">hlint</remote-id>
+		<remote-id type="github">ndmitchell/hlint</remote-id>
+	</upstream>
+</pkgmetadata>

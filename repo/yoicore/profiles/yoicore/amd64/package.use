@@ -784,3 +784,5 @@ x11-wm/enlightenment bluetooth networkmanager sound xwayland
 # missing; Clang uses GNUstep's own (libdispatch, already here, blocks its default)
 gnustep-base/gnustep-make libobjc2 native-exceptions
 gnustep-base/libobjc2 libdispatch
+# for dev-haskell/hpack: the hpack program itself
+dev-haskell/hpack executable
