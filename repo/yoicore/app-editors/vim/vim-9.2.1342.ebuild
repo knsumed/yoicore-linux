@@ -78,6 +78,7 @@ BDEPEND="
 	>=dev-build/autoconf-2.71
 	lua? ( ${LUA_DEPS} )
 	nls? ( sys-devel/gettext )
+	wayland? ( dev-util/wayland-scanner )
 "
 PDEPEND="!minimal? ( app-vim/gentoo-syntax )"
 

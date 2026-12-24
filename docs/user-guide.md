@@ -17,7 +17,8 @@ running system is marked **(not tested)**.
 ## Installing
 
 Download, check and boot the ISO as shown in the [README](../README.md#try-it).
-Use a **wired** connection: the ISO has no Wi-Fi tool. The boot menu has two
+A wired connection works by itself; for Wi-Fi, see
+[below](#wi-fi-during-the-installation). The boot menu has two
 entries, the installer and a shell without it. The live system logs in as root
 without a password; the installed one does not.
 
@@ -26,7 +27,7 @@ search a list with `/`. Entries marked `*` are required.
 
 | Entry | Default | Notes |
 |---|---|---|
-| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | |
+| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the text console of the installed system; the installer and advina's login screen use the US one |
 | Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased** |
 | Filesystem | ext4 | btrfs is offered, but only ext4 was tested with the real ISO |
 | Bootloader | GRUB, for the firmware detected | |
@@ -41,6 +42,26 @@ medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
 
 If it fails, the installer unmounts the disk, prints the failed step, and
 keeps the details in `/var/log/yoi-installer.log` of the live system.
+
+### Wi-Fi during the installation
+
+With ISOs made after 2026-12-23 **(not tested on a real Wi-Fi card)**: press
+Ctrl+Alt+F2, log in as `root` (no password) and type:
+
+```sh
+iwctl station list                       # the name of your card, usually wlan0
+iwctl station wlan0 get-networks
+iwctl station wlan0 connect "NAME"       # asks for the password
+```
+
+The keys act as on a US keyboard. If yours is different, type `loadkeys fr` (your
+layout) before `iwctl`, so that the Wi-Fi password is right. This changes the
+installer's keyboard too. Before you install advina, type `loadkeys us`: its login
+screen starts with the US layout, and your password must be typed the same way.
+
+Go back with Ctrl+Alt+F1 and choose the desktop in the menu: it is set to "none"
+when the installer starts without a network. The installed system does not
+keep the Wi-Fi password; see [Network](#network).
 
 ## Packages
 
@@ -57,7 +78,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Install without questions | `sudo yoi install -y NAME` | `pacman -S --noconfirm` |
 | Show what would happen | `yoi install -p NAME` | `pacman -Sp` |
 | Remove | `sudo yoi remove NAME...` | `pacman -R` |
-| Remove what nothing needs any more | `sudo emerge --depclean --ask` | `pacman -Rns $(pacman -Qdtq)` |
+| Remove what nothing needs any more | `sudo emerge --ask --depclean --with-bdeps=n` | `pacman -Rns $(pacman -Qdtq)` |
 | Update everything | see [Updating](#updating) | `pacman -Syu` |
 | List installed packages | `qlist -Iv` | `pacman -Q` |
 | Files of a package | `qlist NAME` | `pacman -Ql` |
@@ -72,22 +93,31 @@ from gentoolkit; every installation has both. There is no equivalent of
 `pacman -F` (search the files of packages that are not installed).
 
 `yoi remove` refuses packages of the base system, and removes nothing when
-another package still needs the one you named.
+another package still needs the one you named. It does not remove a whole
+set: run `sudo emerge --ask --deselect @SET`, then remove what nothing needs
+any more.
 
 ### Binary or source?
 
-`yoi` prefers a binary package, but **builds from source** when none is
-published or when your build options (USE flags) differ from the published
-ones. Before you accept, look at the list: `[binary ...]` is downloaded,
-`[ebuild ...]` is compiled. To never compile, create
-`/etc/portage/make.conf/90-local.conf` with:
+`yoi` installs binary packages only. When none is published, or when your
+build options (USE flags) differ from the published ones, it installs nothing
+and prints the command that builds:
 
 ```sh
-EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y --getbinpkgonly"
+sudo yoi install --source NAME
 ```
 
-A package without a binary is then an error instead of a long build. Remove
-the line before using `yoi install --source`.
+`yoi` names the packages without a binary when they are among those you asked
+for. When it is a package that they need, `yoi` says so in general terms and
+the name is in emerge's message just above.
+
+`--source` compiles the packages you name, and what they need when it has no
+binary. It can take hours; it installs the compiler first if it is missing.
+In the list, `[binary ...]` is downloaded and `[ebuild ...]` is compiled.
+
+An older version of this guide proposed `--getbinpkgonly` in
+`/etc/portage/make.conf/90-local.conf`. Remove that line: `yoi` does not need
+it, and it blocks `--source`.
 
 `yoi setup` writes the compiler flags for your processor; the installer already
 ran it. Do not install `cpuid2cpuflags` and run it again unless you want
@@ -95,34 +125,68 @@ to compile: the processor flags it adds differ from the published packages.
 
 ## Updating
 
-The distribution has no server for the recipes yet, so `yoi update` alone stops
-with "repository sync or signature verification failed; nothing was
-updated". Until then, fetch the recipes from the public repository
-(**not signed**: you trust HTTPS and GitHub), then update without the sync:
-
 ```sh
-cd /var/db/repos
-sudo sh -c 'mkdir yoicore.new &&
-  curl -fL https://github.com/knsumed/yoicore-linux/archive/refs/heads/main.tar.gz |
-  tar -xz -C yoicore.new --strip-components=3 yoicore-linux-main/repo/yoicore &&
-  mv yoicore yoicore.old && mv yoicore.new yoicore && rm -r yoicore.old'
-sudo yoi update --no-sync
+sudo yoi update
 ```
 
-The download was tried; a full update of an installed system was **(not
-tested)**. Preview it first with `yoi update -p`. The recipes can be ahead
-of the published binaries, so read the list for `[ebuild ...]` lines.
+This fetches the recipes (about 36 MB the first time, then only what changed) from the
+branch `recipes` of the public repository, then updates every package. They are
+**not signed yet**: you trust HTTPS and GitHub. The first time, Portage lists
+every directory as "Removing": it replaces the copy that came with the ISO.
 
-Also refresh the recipes this way to see packages and sets added after your
-ISO was made. The first `yoi search` afterwards is slow: Portage reads every
-recipe once.
+Preview it with `yoi update -p`. Nothing is compiled: when a recipe is newer
+than the published binary, the installed version stays and `yoi` names it at
+the end. `yoi update --source` builds those too, except yoiCore's own packages
+(`app-admin/yoi`, `app-admin/yoi-installer`, `app-misc/yoicore-branding`):
+their source has no public address yet, so the command stops there. Wait for
+their binaries.
 
-The last step of `yoi update` proposes to remove packages nothing needs, old
-kernels included. Answer no until you have rebooted into the new kernel.
+The first update of an ISO downloads several hundred megabytes, because the
+base system was published again since. This was tried on the system of an ISO
+in a chroot, not yet on an installed machine.
+
+To only fetch the recipes, and see packages and sets added since, run
+`sudo emaint sync --auto`.
+
+Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
+
+The last step of `yoi update` proposes to remove packages nothing needs any
+more. The first time this includes the compiler and other build tools (about
+140 packages), which only `--source` needs and installs again. The kernel that
+is running is kept; older ones are removed. Answering no is safe.
 
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Merge them with
 `sudo dispatch-conf`.
+
+### Systems installed from `iso-20261223` or older
+
+Their settings name a server that never existed, and `yoi update` stops with
+"repository sync or signature verification failed; nothing was updated". Do this once:
+
+```sh
+sudo rm -rf /var/db/repos/gentoo
+sudo chown -R root:root /etc/portage
+sudo yoi install dev-vcs/git
+cd /var/db/repos
+sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
+sudo mv yoicore yoicore.old
+sudo mv yoicore.new yoicore
+sudo emerge --oneshot sys-apps/dbus sys-apps/portage
+sudo curl -fL -o /etc/portage/repos.conf/yoicore.conf \
+  https://raw.githubusercontent.com/knsumed/yoicore-linux/main/config/client/etc/portage/repos.conf/yoicore.conf
+sudo sed -i '/verify-commit-signature/s/true/false/' /etc/portage/repos.conf/yoicore.conf
+sudo emaint sync --auto
+```
+
+The last line must end with "returned code = 0"; then delete `yoicore.old`.
+
+The first line removes Gentoo's own repository, which `yoi update` fetched on
+these systems: Portage would take newer packages from it and mix them with
+these. The new `sys-apps/portage` no longer knows that repository. The second
+line takes the settings back from user number 1001, who owned them by mistake.
+Reinstalling `sys-apps/dbus` repairs the file that kept every desktop session
+from starting on these ISOs.
 
 ## Choosing a desktop
 
@@ -207,16 +271,34 @@ As for LightDM, with `gnome-base/gdm` and `DISPLAYMANAGER="gdm"`. SDDM
 
 ## Network
 
-The installer enables `dhcpcd`: a wired connection needs nothing. For Wi-Fi,
-use NetworkManager, which advina already installs, instead:
+A wired connection needs nothing. Only one program may manage the network:
+
+- **With advina**, the installer enables NetworkManager. Choose your Wi-Fi in
+  advina's settings, or with `nmtui` in a terminal.
+- **Without a desktop**, it enables `dhcpcd`. For Wi-Fi, add `iwd`, which is
+  installed but not enabled, then use `sudo iwctl` as
+  [during the installation](#wi-fi-during-the-installation):
+
+  ```sh
+  sudo rc-update add dbus default
+  sudo rc-update add iwd default
+  sudo reboot
+  ```
+
+To change to NetworkManager (another desktop, or advina installed with an ISO of
+2026-12-23 or before, which enabled `dhcpcd`):
 
 ```sh
 sudo yoi install net-misc/networkmanager    # not needed with advina
 sudo rc-update del dhcpcd default
+sudo rc-update del iwd default              # if you enabled it
 sudo rc-update add dbus default
 sudo rc-update add NetworkManager default
+sudo usermod -aG plugdev "$USER"            # add networks without a password
+# only with an ISO of 2026-12-23 or before: let D-Bus start the Wi-Fi service
+sudo chown root:messagebus /usr/libexec/dbus-daemon-launch-helper
+sudo chmod 4110 /usr/libexec/dbus-daemon-launch-helper
 sudo reboot
-sudo nmtui                                  # after the reboot
 ```
 
 ## Graphics drivers and firmware
@@ -235,9 +317,15 @@ kernel.
 
 - It supports the GTX 16 and RTX series and later. For the GTX 750, 900 and
   10 series NVIDIA stopped at 580, which is not packaged.
-- The package disables nouveau, the free driver, **even when the card is too old
-  for it**. On such a card, put `#` before the `blacklist nouveau` line of
-  `/etc/modprobe.d/nvidia.conf` and reboot **(not tested)**.
+- When the driver refuses the card, or does not fit the kernel, the system loads
+  nouveau, the free driver, instead. This comes with version `595.112.07-r3` of the package
+  **(not tested on a real card)**. With an earlier one, put `#` before the
+  `blacklist nouveau` line of `/etc/modprobe.d/nvidia.conf` and reboot.
+  nouveau cannot raise the clock of the 900 and 10 series: fine for a desktop,
+  slow for games.
+- From `-r3` on, `blacklist nouveau` no longer keeps nouveau off a card without a
+  driver (for example one reserved for a virtual machine). To do that, put
+  `install nouveau /bin/false` in `/etc/modprobe.d/no-nouveau.conf`.
 - The modules fit one kernel. Update kernel and driver together, and check
   after installing: `ls /lib/modules/*/video/nvidia.ko` must list the
   kernel that `uname -r` shows after a reboot.
@@ -278,11 +366,12 @@ There are no snapshots and no automatic rollback; back up your files.
 
 | Problem | What to do |
 |---|---|
-| `yoi update`: sync or signature verification failed | expected for now: see [Updating](#updating) |
-| `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
+| `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off) and no other update is running: `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
+| "no binary package fits" | if it adds that a part of the list could not be downloaded, or emerge prints "HTTP Error 404", the binaries are being published again: try later. Otherwise see [Binary or source?](#binary-or-source) |
+| "some packages could not be downloaded" (404) | the binaries are being published again: try later |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
-| The installer offers no desktop | no network was found: connect a cable and restart `yoi-installer` |
+| The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
 | No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |

@@ -23,8 +23,7 @@ src_install() {
 	insinto /usr/share/grub/themes/yoicore
 	doins grub/theme.txt grub/*.png grub/*.pf2
 
-	# System-wide fastfetch config ($XDG_CONFIG_DIRS defaults to /etc/xdg);
-	# it reads its logo from /usr/share/yoicore/yoi-ascii.txt.
+	# System-wide fastfetch config ($XDG_CONFIG_DIRS defaults to /etc/xdg).
 	insinto /etc/xdg/fastfetch
 	doins fastfetch/config.jsonc
 

@@ -30,15 +30,16 @@
 | ID | What | Status |
 |---|---|---|
 | U-YOI-1 | Each verb maps to the exact `emerge`/`emaint` argv (install, remove, update, search fallback, setup) | [auto] |
-| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` disables binpkgs, `--dry-run` prints without running | [auto] |
+| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` allows building, `--dry-run` prints without running | [auto] |
 | U-YOI-3 | `remove` refuses `@system` members with exit 2 and never calls the runner | [auto] |
 | U-YOI-4 | `update` runs sync → world → preserved-rebuild → depclean in order; `--no-sync` skips sync; stops at first failure | [auto] |
 | U-YOI-5 | Exit codes match architecture §10.2 | [auto] |
 | U-YOI-6 | CPU detection: psABI level parsed from recorded `ld.so --help` samples (glibc 2.33+ format), `v1` fallback when unparseable | [auto] |
-| U-YOI-7 | Fallback ladder: failed atom parsed from recorded `emerge` output; `package.env` entry written; ladder stops at step 3 with exit 4; unparseable output → exit 3 without retry | [auto] |
+| U-YOI-7 | Fallback ladder: failed package read from a recorded resume list (`mtimedb`) and from `emerge.log`; `package.env` entry written; ladder stops at step 3 with exit 4; unreadable list, refused answer, failed download (binary or source) or failed installation → exit 3 without retry; an identical list left by a Ctrl-C does not stop the ladder | [auto] |
 | U-YOI-8 | **No resolver**: no module imports `_emerge.depgraph`, `_emerge.resolver`, `_emerge.create_depgraph_params` | [auto] |
 | U-YOI-9 | `--help` works for the main command and every subcommand | [auto] |
 | U-YOI-10 | `search` formats results from a fake repository index | [auto] |
+| U-YOI-11 | Binary only (C70): a package without a binary, an unknown name and no network each give their own message, as does a missing part of the binhost's list; Ctrl-C waits for emerge; `update` leaves out an `@system` package without a binary; `--source` installs the compiler first; changes need root | [auto], with a fake `Binhost` |
 
 ### 2.2 Installer
 
@@ -58,6 +59,7 @@
 |---|---|---|
 | U-PIPE-1 | `measure_report.py` summarises a recorded measurement CSV | [auto] |
 | U-PIPE-2 | `gpkg_verify.py`: a GPKG signed with a throwaway key is valid; a flipped byte in `image`/`metadata`, a missing member, a missing `.sig`, no Manifest, a wrong key and a wrong `--signer` are each rejected with exit 1; no package → exit 2 | [auto] |
+| U-PIPE-5 | `publish-recipes.sh` publishes one commit with the cache, reuses the previous cache, does nothing when nothing changed, signs again when the key is new or replaced; `seed-recipes.sh` makes a plain copy syncable with the git commands Portage runs | [auto] |
 | U-TOOL-1 | `import_gentoo.py`: eclass `KEYWORDS` rewritten to `amd64`; license names parsed (PMS name syntax, nested groups); licenses copied (also those set by eclasses, e.g. qt6-build's FDL-1.3), missing ones reported; overlay imports with `--master` | [auto] |
 | U-TOOL-2 | `repro_check.py` compares two builds | [auto] |
 | U-TOOL-3 | `close_deps.py`: a circular dependency counts as resolved only when stage0 (`bootstrap/portage/stage0-provided.tsv`) provides one of its members and Portage asks for no USE change and reports no slot conflict (`go` needing `go`, a `USE changes are necessary` report and two versions of one slot are not resolved) | [auto] |
@@ -83,7 +85,7 @@
 | I-1 | In a stage3 chroot: `yoi search nano`, `yoi install --yes app-editors/nano`, `yoi remove --yes app-editors/nano` | [planned] (J3) |
 | I-2 | `yoi update --pretend` exits 0 on a freshly synced tree | [planned] (J3) |
 | I-3 | Fallback ladder on the test package `yoicore-test/fail-on-v3` | [planned] (J3). The package exists and is masked; checked with real Portage (`ebuild … compile`): dies with `-march=x86-64-v3`, builds with `-march=x86-64` |
-| I-4 | `emaint sync` fails when one file of the rsync snapshot is altered | [planned] (J2) |
+| I-4 | `emaint sync` refuses a `recipes` commit that is unsigned or signed by another key, and leaves the tree as it was | run by hand on the unpacked ISO system with a throwaway key, 2026-12-23: PASS |
 | I-5 | `emerge --getbinpkg` rejects a binpkg whose signature is corrupted | [planned] (J2) |
 | I-6 | Portage (`binpkg-signing`, S-pkg test subkey, verify keyring from `pipeline/keys/init-verify-keyring.sh`) builds a signed GPKG of `fail-on-v3`; `gpkg_verify.py` accepts it and rejects tampered copies | run by hand on the development host, 2026-12-18: PASS (no chroot needed) |
 

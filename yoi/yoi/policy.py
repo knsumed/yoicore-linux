@@ -10,7 +10,7 @@ from pathlib import Path
 from yoi.errors import POLICY, YoiError
 
 _ATOM_CP_RE = re.compile(
-    r"^[<>=~!]*(?P<cp>(?:[\w+.-]+/)?[\w+-]+?)(?:-\d[\w.]*(?:_[a-z]+\d*)*(?:-r\d+)?)?\*?"
+    r"^[<>=~!]*(?P<cp>(?:[\w+.-]+/)?[\w+-]+?)(?:-\d+(?:\.\d+)*[a-z]?(?:_[a-z]+\d*)*(?:-r\d+)?)?\*?"
     r"(?::[^\[]*)?(?:\[.*\])?$"
 )
 
@@ -56,14 +56,17 @@ def system_set(profile: Path) -> set[str]:
 
 
 def check_remove(atoms: list[str], profile: Path) -> None:
-    """Refuse to remove members of @system (exit code 2)."""
+    """Refuse to remove sets and members of @system (exit code 2)."""
+    sets = [a for a in atoms if a.startswith("@")]
+    if sets:
+        raise YoiError(
+            f"yoi does not remove a whole set ({', '.join(sets)}): name its packages, or run\n"
+            f"  sudo emerge --ask --deselect {' '.join(sets)}\n"
+            "  sudo emerge --ask --depclean", POLICY)
     system = system_set(profile)
     names = {cp.split("/", 1)[1]: cp for cp in system}
     refused = []
     for atom in atoms:
-        if atom.startswith("@"):  # removing a whole set is never what is meant
-            refused.append(atom)
-            continue
         cp = atom_cp(atom)
         if cp in system or ("/" not in cp and cp in names):
             refused.append(atom)

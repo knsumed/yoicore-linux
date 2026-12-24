@@ -118,6 +118,10 @@ my_python_check_deps() {
 src_prepare() {
 	default
 
+	# yoiCore: the default names Gentoo's repository. Every emerge warned that
+	# its directory is missing, and a sync would fetch it and mix it with ours.
+	sed -e '/^\[gentoo\]/,$d' -e 's/^main-repo = .*/main-repo = yoicore/' -i cnf/repos.conf || die
+
 	if use prefix-guest; then
 		sed -e "s|^\(main-repo = \).*|\\1gentoo_prefix|" \
 			-e "s|^\\[gentoo\\]|[gentoo_prefix]|" \

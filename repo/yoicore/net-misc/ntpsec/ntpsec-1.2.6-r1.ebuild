@@ -195,3 +195,7 @@ pkg_postinst() {
 	einfo "it but PPS probably won't work unless you have a UART"
 	einfo "GPS that actually provides PPS messages."
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" net-dns/avahi[mdnsresponder-compat]"
+DEPEND+=" net-dns/avahi[mdnsresponder-compat]"

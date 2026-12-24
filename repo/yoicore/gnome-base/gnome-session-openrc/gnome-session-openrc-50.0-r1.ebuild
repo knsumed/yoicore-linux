@@ -29,4 +29,5 @@ BDEPEND="
 PATCHES=(
 	# TODO: Drop by 50.1
 	"${FILESDIR}"/0001-leader-Get-DCONF_PROFILE-from-gdm-s-.config-environm.patch
+	"${FILESDIR}"/${P}-openrc-services.patch
 )

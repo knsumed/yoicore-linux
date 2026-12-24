@@ -56,3 +56,7 @@ src_install() {
 	# package provides .pc files
 	find "${ED}" -name '*.la' -delete || die
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libtirpc:="
+DEPEND+=" net-libs/libtirpc:="

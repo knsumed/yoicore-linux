@@ -5,7 +5,7 @@ EAPI=8
 
 MODULES_OPTIONAL_IUSE=+modules
 inherit desktop dot-a eapi9-pipestatus eapi9-ver flag-o-matic linux-mod-r1
-inherit readme.gentoo-r1 systemd toolchain-funcs unpacker user-info
+inherit readme.gentoo-r1 systemd toolchain-funcs udev unpacker user-info
 
 MODULES_KERNEL_MAX=7.3
 NV_URI="https://download.nvidia.com/XFree86/"
@@ -333,6 +333,8 @@ documentation that is installed alongside this README."
 
 		insinto /etc/modprobe.d
 		newins "${FILESDIR}"/nvidia-595.conf nvidia.conf
+		# yoiCore: nouveau for the cards this driver refuses (C68)
+		udev_dorules "${FILESDIR}"/81-nvidia-nouveau.rules
 
 		# used for gpu verification with binpkgs (not kept, see pkg_preinst)
 		insinto /usr/share/nvidia
@@ -502,6 +504,7 @@ pkg_preinst() {
 
 pkg_postinst() {
 	linux-mod-r1_pkg_postinst
+	udev_reload
 
 	readme.gentoo_print_elog
 
@@ -553,4 +556,8 @@ pkg_postinst() {
 		elog "3. nvidia-drm.modeset=1 was removed from nvidia.conf because it is now"
 		elog "   default enabled regardless (new NVIDIA default)"
 	fi
+}
+
+pkg_postrm() {
+	udev_reload
 }

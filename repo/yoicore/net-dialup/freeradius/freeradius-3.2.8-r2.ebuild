@@ -325,3 +325,7 @@ pkg_preinst() {
 		elog "to start the radiusd service."
 	fi
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" app-metrics/collectd"
+DEPEND+=" app-metrics/collectd"

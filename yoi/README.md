@@ -5,14 +5,14 @@ dependencies itself: every change to the system is made by Portage.
 
 ```
 yoi search QUERY        search package names and descriptions
-yoi install PACKAGE...  install (binary if it matches your USE flags, else source)
+yoi install PACKAGE...  install binary packages (--source: build on this machine)
 yoi remove PACKAGE...   remove packages nothing depends on (@system is refused)
 yoi update              sync (signature checked), update @world, clean up
 yoi setup               detect the CPU and write compiler flags
 ```
 
 Common options: `--yes`, `--pretend`, `--dry-run`, `--quiet`;
-`install` and `update` also accept `--source`.
+`install` and `update` also accept `--source`; without it nothing is compiled.
 
 See `docs/architecture.md` (§10) for the design and `docs/test-plan.md`
 for the tests.
