@@ -6,9 +6,10 @@
 # 1. Portage's own gpkg code makes a package; yoi installs it into a
 #    scratch root; Portage's vartree must then see it; yoi removes it.
 # 2. Portage's `ebuild` runs the package's install scripts for yoi.
-# 3. Portage signs a package with gpg (a throwaway key made here, never the
-#    maintainer's); yoi must install it with that key, and refuse it once a
-#    member of the package is altered.
+# 3. Portage signs a package with gpg (throwaway keys made here with
+#    pipeline/keys/init-keys.sh, never the maintainer's); yoi must install it
+#    with that key, and refuse it once a member of the package is altered or
+#    the subkey is revoked.
 #
 # Usage: PORTAGE_SRC=/path/to/portage yoi2/tests/portage-compat.sh
 # Needs: a Portage source checkout, python3, gpg, flock, and yoi built
@@ -39,9 +40,10 @@ index() {
 		> "${work}/host/Packages"
 }
 
-y() { "${yoi}" --root "${work}/root" --yes "$@"; }
+unverified=--unverified
+y() { "${yoi}" --root "${work}/root" --yes ${unverified} "$@"; }
 
-# 1. Unsigned package, binhost given by YOI_BINHOST (no signature asked).
+# 1. Unsigned package, binhost given by YOI_BINHOST.
 make_gpkg
 index
 export YOI_BINHOST=file://${work}/host
@@ -118,15 +120,17 @@ echo "portage-compat: scripts PASS"
 # 3. Package signed by Portage; binhost with verify-signature = true.
 export GNUPGHOME=${work}/gnupg
 mkdir -m 700 "${GNUPGHOME}"
-gpg --batch --quiet --passphrase '' \
-	--quick-gen-key 'yoi2 compat test <test@yoicore.invalid>' ed25519 sign never
-fpr=$(gpg --batch --with-colons --list-keys | awk -F: '$1=="fpr"{print $10; exit}')
-gpg --batch --armor --export "${fpr}" > "${work}/keyring.asc"
-make_gpkg "${fpr}"
+"${here}/../pipeline/keys/init-keys.sh" --no-passphrase --out "${work}/keys" > /dev/null 2>&1
+gpg --batch --quiet --import "${work}/keys/master-secret.asc"
+master=$(sed -n 's/^master *//p' "${work}/keys/fingerprints.txt")
+printf '%s:6:\n' "${master}" | gpg --batch --quiet --import-ownertrust # Portage checks what it signed
+cp "${work}/keys/public.asc" "${work}/keyring.asc"
+make_gpkg "$(sed -n 's/^S-pkg *//p' "${work}/keys/fingerprints.txt")!"
 tar -tf "${pkg}" | grep -q 'hello-1/image.tar.zst.sig'
 tar -xOf "${pkg}" hello-1/Manifest | grep -q 'BEGIN PGP SIGNED MESSAGE'
 index
 unset YOI_BINHOST
+unverified=
 mkdir -p "${work}/root/etc/portage/binrepos.conf"
 printf '[yoicore]\nsync-uri = file://%s\nverify-signature = true\n' "${work}/host" \
 	> "${work}/root/etc/portage/binrepos.conf/yoicore.conf"
@@ -135,6 +139,18 @@ y refresh > /dev/null
 y install hello > /dev/null
 grep -qx hi "${work}/root/usr/bin/hello"
 y remove hello > /dev/null
+
+# The same package once its subkey (the second one, S-pkg) is revoked.
+printf '%s\n' 'key 2' revkey y 1 '' y save |
+	gpg --no-tty --quiet --pinentry-mode loopback --passphrase '' --command-fd 0 --status-fd 3 \
+		--edit-key "${master}" 3> /dev/null 2>&1
+gpg --batch --armor --export "${master}" > "${work}/revoked.asc"
+if out=$(YOI_KEYRING=${work}/revoked.asc y install hello 2>&1); then
+	echo "portage-compat: FAIL, a package of a revoked key was installed" >&2
+	exit 1
+fi
+grep -q 'revoked' <<< "${out}"
+[[ ! -e ${work}/root/usr/bin/hello ]]
 
 # Alter the image inside the signed package: yoi must refuse it.
 mkdir "${work}/x"

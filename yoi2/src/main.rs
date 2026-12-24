@@ -423,7 +423,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             .map(PathBuf::from)
             .unwrap_or_else(|| o.root.join("usr/share/openpgp-keys/yoicore.asc"));
         Some(Keyring::load(&path).map_err(|e| {
-            format!("{e}\n       the binhost requires signed packages: install sec-keys/openpgp-keys-yoicore")
+            format!("signatures cannot be checked without the key of sec-keys/openpgp-keys-yoicore ({e})")
         })?)
     } else {
         None
@@ -447,10 +447,14 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     match &keys {
         Some(k) => {
             say!(":: checking signatures");
-            let paths: Vec<&Path> = jobs.iter().map(|j| j.dest.as_path()).collect();
-            let errors = verify_all(k, &paths, o.jobs);
-            if !errors.is_empty() {
-                return Err(format!("nothing installed:\n       {}", errors.join("\n       ")));
+            let mut errors = verify_all(k, &jobs, o.jobs);
+            errors.sort();
+            if let Some(first) = errors.first() {
+                let more = match errors.len() - 1 {
+                    0 => String::new(),
+                    n => format!(" (and {n} more packages fail this check)"),
+                };
+                return Err(format!("nothing was installed, because {first}{more}"));
             }
         }
         None => say!(":: signatures not checked (checksums from the package list only)"),
@@ -608,15 +612,15 @@ fn scripts(o: &Opts) -> Scripts {
 }
 
 /// Checks every package, `jobs` at a time; returns the failures.
-fn verify_all(keys: &Keyring, paths: &[&Path], jobs: usize) -> Vec<String> {
+fn verify_all(keys: &Keyring, list: &[Job], jobs: usize) -> Vec<String> {
     let next = std::sync::atomic::AtomicUsize::new(0);
     let errors = std::sync::Mutex::new(Vec::new());
     std::thread::scope(|s| {
-        for _ in 0..jobs.min(paths.len()).max(1) {
+        for _ in 0..jobs.min(list.len()).max(1) {
             s.spawn(|| {
-                while let Some(p) = paths.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
-                    if let Err(e) = verify_gpkg(p, keys) {
-                        errors.lock().unwrap().push(e);
+                while let Some(j) = list.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    if let Err(e) = verify_gpkg(&j.dest, keys) {
+                        errors.lock().unwrap().push(format!("{} {e}", j.pkg.cpv));
                     }
                 }
             });
