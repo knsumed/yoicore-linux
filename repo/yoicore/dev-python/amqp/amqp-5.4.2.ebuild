@@ -22,21 +22,50 @@ IUSE="extras"
 RDEPEND="
 	>=dev-python/vine-5.0.0[${PYTHON_USEDEP}]
 "
+BDEPEND="
+	test? (
+		net-misc/rabbitmq-server
+	)
+"
 
 distutils_enable_sphinx docs \
 	'>=dev-python/sphinx-celery-2.1.3'
 EPYTEST_PLUGINS=( pytest-rerunfailures )
 distutils_enable_tests pytest
 
-EPYTEST_IGNORE=(
-	# rmq tests require a rabbitmq instance
-	/integration/test_rmq.py
-)
-
 EPYTEST_DESELECT=(
 	# fails when gssapi is installed (how does that test make sense?!)
 	t/unit/test_sasl.py::test_SASL::test_gssapi_missing
 )
+
+src_test() {
+	einfo "Starting rabbitmq"
+	# TODO: enable TLS?
+	local -x RABBITMQ_LOG_BASE="${T}/rabbitmq/log"
+	local -x RABBITMQ_MNESIA_BASE="${T}/rabbitmq/mnesia"
+	local -x RABBITMQ_LOGS="${T}/rabbitmq.log"
+	local -x RABBITMQ_PID_FILE="${T}/rabbitmq.pid"
+	local -x RABBITMQ_ENABLED_PLUGINS_FILE="${T}/rabbitmq/enabled_plugins"
+	/usr/libexec/rabbitmq/rabbitmq-server -p 5672:5672 &
+
+	einfo "Waiting for rabbitmq to fully load"
+	local i
+	for (( i = 0; i < 60; i++ )); do
+		{ echo >/dev/tcp/localhost/5672 ; } &> /dev/null && break
+		sleep 1
+	done
+	[[ ${i} -lt 60 ]] || die "rabbitmq failed to start within 60 seconds"
+	einfo "rabbitmq is ready"
+
+	distutils-r1_src_test
+
+	einfo "Stopping rabbitmq"
+	kill "$(<"${RABBITMQ_PID_FILE}")" || die
+}
+
+python_test() {
+	epytest -k "not tls"
+}
 
 python_install_all() {
 	if use extras; then

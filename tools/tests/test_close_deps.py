@@ -125,6 +125,7 @@ def test_allow_python314(tmp_path):
         assert not cd.allow_python314(eb)
     eb.write_text("PYTHON_COMPAT=( python3_{10..12} )\n")
     assert not cd.allow_python314(eb)
+    assert cd.allow_python314(eb, 12) and "{10..14}" in eb.read_text()
 
 
 def test_matches():

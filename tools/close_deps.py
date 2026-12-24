@@ -41,6 +41,7 @@ _USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet
 _REQUIRER_RE = re.compile(r'\(dependency required by "([^"\s]+?)(?:::\S+)?" \[ebuild\]\)')
 _UNMET_RE = re.compile(r"has unmet requirements\.\n- (\S+?)::")
 _BUILT_WITH_RE = re.compile(r'no ebuilds built with USE flags to satisfy "([^"]+)"')
+_KEYWORD_RE = re.compile(r"^- (\S+?)::\S+ \(masked by: missing keyword\)", re.M)
 MAX_OTHER_VERSIONS = 8
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 BOOTSTRAP_USE = TOP / "bootstrap" / "portage" / "package.use.bootstrap"
@@ -190,6 +191,8 @@ def culprits(output: str) -> list[str]:
         cps.append(atom_to_cp("=" + m.group(1)))
     for atom in _BUILT_WITH_RE.findall(output) + _MISSING_RE.findall(output):
         cps.append(atom_to_cp(atom))
+    if m := _KEYWORD_RE.search(output):
+        cps.insert(0, atom_to_cp("=" + m.group(1)))
     if m := _REQUIRER_RE.search(output):
         cps.append(atom_to_cp("=" + m.group(1)))
     return list(dict.fromkeys(cps))
@@ -249,15 +252,17 @@ _PYTHON_COMPAT_RE = re.compile(r"^\s*PYTHON_COMPAT=\([^)]*\)", re.M)
 PYTHON_NOTE = "# yoiCore: our only Python is 3.14\n"
 
 
-def allow_python314(ebuild: Path) -> bool:
-    """Add 3.14, our only Python, to an ebuild whose newest is 3.13."""
+def allow_python314(ebuild: Path, newest: int = 13) -> bool:
+    """Add 3.14, our only Python, to an ebuild whose newest is 3.13 (or `newest`)."""
     text = ebuild.read_text()
     m = _PYTHON_COMPAT_RE.search(text)
     if not m or "14" in m.group(0):
         return False
-    new = re.sub(r"\.\.13\}", "..14}", m.group(0))
-    new = re.sub(r"\b13\}", "13,14}", new) if new == m.group(0) else new
-    new = re.sub(r"python3_13(?!t)", "python3_{13..14}", new) if new == m.group(0) else new
+    new = re.sub(rf"\.\.{newest}\}}", "..14}", m.group(0))
+    if new == m.group(0):
+        new = re.sub(rf"\b{newest}\}}", f"{newest},14}}", new)
+    if new == m.group(0):
+        new = re.sub(rf"python3_{newest}(?!t)", f"python3_{{{newest}..14}}", new)
     if new == m.group(0):
         return False
     ebuild.write_text(text[:m.start()] + PYTHON_NOTE + new + text[m.end():])
@@ -271,7 +276,7 @@ def _loop(args, imported: list[str]) -> int:
 
     def try_other_version(out: str) -> bool:
         """Import another version of the package that fails, when it is new in this run."""
-        if not args.other_versions or "have been masked" in out:
+        if not args.other_versions or "license(s)" in out:
             return False
         for cp in culprits(out):
             while versions.get(cp):
@@ -282,13 +287,16 @@ def _loop(args, imported: list[str]) -> int:
                     continue
                 print(f"other version: {cp}-{ver}", flush=True)
                 return True
-            if cp in versions and "python3_13" in out and cp not in python314:
+            # 3.12 only when Python is a build tool: the build itself is then the test.
+            build_tool = re.search(r'dev-lang/python:3\.1[23]', out)
+            if cp in versions and ("python3_13" in out or build_tool) and cp not in python314:
                 python314.add(cp)
                 versions[cp] = other_versions(cp, "", args)
                 if not versions[cp]:
                     continue
                 import_from_sources(cp, args, None, versions[cp].pop(0))
-                if any([allow_python314(eb) for eb in (args.repo / cp).glob("*.ebuild")]):
+                if any([allow_python314(eb) or (build_tool and allow_python314(eb, 12))
+                        for eb in (args.repo / cp).glob("*.ebuild")]):
                     print(f"python3_14 added: {cp}", flush=True)
                     versions[cp] = []
                     return True

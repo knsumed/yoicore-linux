@@ -1121,3 +1121,10 @@ media-video/vdr menuorg
 media-video/vdr permashift
 # for media-plugins/vdr-serial
 acct-user/vdr serial
+mail-client/roundcube sqlite
+games-engines/instead lua_single_target_luajit
+dev-games/ogre glslang egl-only
+sci-libs/pcl usb vtk qt6
+net-wireless/wpa_supplicant p2p wps
+app-editors/neovim -nvimpager
+sys-boot/grub mount
