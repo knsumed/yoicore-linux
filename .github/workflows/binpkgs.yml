@@ -159,7 +159,6 @@ jobs:
       - name: Publish
         env:
           KEEP_PUBLISHED: 1
-          DEAD_JOB: build
           YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
           YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |

@@ -103,6 +103,16 @@ unlock() {
 		gh api -X DELETE "${lock_refs}/tags/binhost-lock" || # at once: 200 calls are left for this
 		retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
 }
+# over "RUN JOB": that job has ended.  A run goes on after a job that was killed
+# (publish-again of binpkgs.yml), and may wait for a runner behind those that
+# wait for this lock.  The jobs of a matrix share one name: all must have ended.
+over() {
+	local id=${1%% *} job=${1#* }
+	[[ ${id} =~ ^[0-9]+$ ]] || return 1
+	[[ $(gh api "repos/${repo}/actions/runs/${id}" --jq .status 2>/dev/null) == completed ||
+		$(gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=100" 2>/dev/null |
+			jq --arg job "${job}" '[.jobs[] | select(.name == $job or (.name | startswith($job + " ("))) | .status] | length > 0 and all(. == "completed")') == true ]]
+}
 locked=0
 # A publisher ahead may wait an hour for the quota.  Every publisher shares that
 # quota, so waiting must not use it: git tells for free whether the lock exists.
@@ -120,9 +130,7 @@ for ((i = 0; i < 120; i++)); do
 	fi
 	h=$(holder)
 	run=$([[ -z ${h} ]] || gh api "repos/${repo}/git/tags/${h}" --jq .message 2>/dev/null || true)
-	# DEAD_JOB: a job of this run that is over (binpkgs.yml).
-	if [[ ${run} =~ ^[0-9]+ ]] &&
-		[[ ${run} == "${GITHUB_RUN_ID:-} ${DEAD_JOB:-none}" || $(gh api "repos/${repo}/actions/runs/${BASH_REMATCH[0]}" --jq .status 2>/dev/null) == completed ]]; then
+	if over "${run}"; then
 		msg "removing the lock of finished run ${run}"
 		[[ $(holder) != "${h}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock" || true
 		continue

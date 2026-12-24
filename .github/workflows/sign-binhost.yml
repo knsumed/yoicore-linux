@@ -13,6 +13,7 @@ on:
         default: '50409245817'
 permissions:
   contents: write # binhost releases
+  actions: read # is the publisher that holds the lock still there?
 concurrency:
   group: sign-binhost
   cancel-in-progress: false
