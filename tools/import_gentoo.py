@@ -181,6 +181,7 @@ def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
         lo = int(a)
         hi = int(b) if b else lo
         return ".".join(parts[lo - 1:hi])
+    slot = re.sub(r"\$\{PV:(\d+):(\d+)\}", lambda x: pv[int(x[1]):int(x[1]) + int(x[2])], slot)
     slot = re.sub(r"\$\(ver_cut (\d+(?:-\d+)?)\)", ver_cut, slot)
     if "$" in slot:
         return None

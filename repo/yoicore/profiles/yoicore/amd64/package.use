@@ -999,3 +999,8 @@ net-mail/notmuch python
 dev-lang/php postgres
 # for app-misc/liquidctl
 sys-apps/i2c-tools python
+dev-qt/qttools designer qml
+net-libs/libwebsockets socks5 http-proxy
+media-video/ffmpeg xvid theora vorbis
+dev-ruby/mysql2 mariadb
+dev-libs/xapian-bindings python
