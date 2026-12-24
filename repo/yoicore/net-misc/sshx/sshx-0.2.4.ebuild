@@ -276,6 +276,12 @@ KEYWORDS="amd64"
 
 BDEPEND="dev-libs/protobuf"
 
+src_configure() {
+	# An error by default since Rust 1.92.
+	export RUSTFLAGS="${RUSTFLAGS} -Adependency_on_unit_never_type_fallback"
+	cargo_src_configure
+}
+
 src_install() {
 	dobin "$(cargo_target_dir)"/sshx{,-server}
 }

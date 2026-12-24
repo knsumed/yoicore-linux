@@ -21,3 +21,9 @@ RDEPEND=">=media-libs/libprojectm-3.1.12:0=
 	virtual/opengl"
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
+
+src_prepare() {
+	cmake_src_prepare
+	# libvisual.h redefines NULL, which the C++ headers cannot take.
+	sed -i '1i #include <memory>\n#include <mutex>' src/actor_projectM.cpp || die
+}

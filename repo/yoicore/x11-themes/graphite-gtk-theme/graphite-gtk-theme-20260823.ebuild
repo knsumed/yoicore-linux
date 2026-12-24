@@ -20,6 +20,12 @@ BDEPEND="
 	dev-libs/glib:2
 "
 
+src_prepare() {
+	default
+	# The theme switcher would be written to the live system.
+	sed -i 's/ && install_app$//' install.sh || die
+}
+
 src_install() {
 	dodir /usr/share/themes
 	./install.sh -d "${ED}/usr/share/themes" || die

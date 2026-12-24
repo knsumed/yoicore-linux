@@ -71,6 +71,8 @@ src_prepare() {
 	default
 
 	sed -i -e '/mgp_version =/s, (.*), ('${MY_SNAP}'),' mgp.c || die
+	# Built without CFLAGS.
+	sed -i -e 's/^main(/int main(/' -e '1i #include <ctype.h>' ctlwords.c || die
 
 	if ! use imlib; then
 		eapply "${FILESDIR}"/${PN}-1.13a-libpng15.patch

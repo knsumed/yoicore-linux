@@ -54,7 +54,10 @@ RDEPEND="
 	opencl? (
 		dev-libs/opencl-icd-loader
 	)
-	vulkan? ( media-libs/vulkan-loader )
+	vulkan? (
+		media-libs/shaderc
+		media-libs/vulkan-loader
+	)
 	rocm? (
 		>=dev-util/hip-${ROCM_MIN_VERSION}:=
 		>=sci-libs/hipBLAS-${ROCM_MIN_VERSION}:=
@@ -87,6 +90,9 @@ pkg_setup() {
 src_prepare() {
 	cmake_src_prepare
 
+	# Use the installed shaderc instead of downloading one.
+	sed -i 's/^ggml_vk_add_shaderc()/add_library(ggml-vulkan::shaderc INTERFACE IMPORTED)\n'\
+'target_link_libraries(ggml-vulkan::shaderc INTERFACE shaderc_shared)/' src/ggml-vulkan/CMakeLists.txt || die
 	if use cuda; then
 		cuda_src_prepare
 		filter-lto #bug 983121

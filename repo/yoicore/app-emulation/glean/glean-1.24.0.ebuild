@@ -32,7 +32,7 @@ distutils_enable_tests unittest
 
 python_install_all() {
 	distutils-r1_python_install_all
-	edo "${EPYTHON}" "${S}/glean/install.py"
+	edo "${EPYTHON}" -m glean.install
 }
 
 pkg_postinst() {

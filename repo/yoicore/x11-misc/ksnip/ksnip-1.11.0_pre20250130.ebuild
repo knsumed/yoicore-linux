@@ -35,6 +35,12 @@ BDEPEND="
 	dev-qt/qttools:6[linguist]
 "
 
+src_prepare() {
+	cmake_src_prepare
+	# Since Qt 6.10 the private targets have a package of their own.
+	sed -i '/^find_package(Qt${QT_MAJOR_VERSION} /a find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)' CMakeLists.txt || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_TESTS=$(usex test)

@@ -13,6 +13,7 @@ KEYWORDS="amd64"
 IUSE=""
 
 BDEPEND="
+	dev-util/intltool
 	sys-devel/gettext
 	virtual/pkgconfig
 "

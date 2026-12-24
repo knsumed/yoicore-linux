@@ -15,6 +15,9 @@ RDEPEND="
 	app-shells/fish
 "
 
+# The Makefile only serves development and downloads its tools.
+src_compile() { :; }
+
 src_install() {
 	local d
 	for d in completions conf.d functions; do

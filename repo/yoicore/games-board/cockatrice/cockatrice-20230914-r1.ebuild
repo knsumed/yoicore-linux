@@ -47,6 +47,12 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.9.0-support-protobuf-23.patch"
 )
 
+src_prepare() {
+	cmake_src_prepare
+	# The containers of Qt compare const elements.
+	sed -i 's/operator==(const PlayerReference &other)$/& const/' common/server_player_reference.h || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_SHARED_LIBS=OFF # This is need because [upstream's CMake needs fixing]

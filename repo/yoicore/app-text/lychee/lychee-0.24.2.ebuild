@@ -568,6 +568,7 @@ KEYWORDS="amd64"
 
 BDEPEND="
 	dev-build/cmake
+	dev-vcs/git
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"

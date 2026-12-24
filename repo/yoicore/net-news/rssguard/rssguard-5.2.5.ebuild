@@ -57,6 +57,11 @@ pkg_pretend() {
 	fi
 }
 
+src_prepare() {
+	cmake_src_prepare
+	sed -i '/^#include <QFileIconProvider>/a #include <QFileInfo>' src/librssguard/gui/messagesview.cpp || die
+}
+
 src_configure() {
 	grep -q "^#define APP_DB_SCHEMA_VERSION\s*\"${SLOT#0/}\"$" \
 		src/librssguard/definitions/definitions.h ||

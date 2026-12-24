@@ -29,6 +29,8 @@ src_prepare() {
 }
 
 src_compile() {
+	# The headers of the wide character curses.
+	local -x CFLAGS="${CFLAGS} $(pkg-config --cflags ncursesw)"
 	emake PARALLEL="--jobs $(makeopts_jobs) --no-strip --very-verbose"
 }
 

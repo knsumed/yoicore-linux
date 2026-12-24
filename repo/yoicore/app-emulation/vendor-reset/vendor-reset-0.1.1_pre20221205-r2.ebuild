@@ -30,6 +30,12 @@ PATCHES=(
 	"${FILESDIR}/${PN}-0.1.1-fix-build-on-kernel-6.8.patch"
 )
 
+src_prepare() {
+	default
+	# Linux 6.12 moved the header, 6.8 dropped strlcpy().
+	sed -i -e 's:asm/unaligned.h:linux/unaligned.h:' -e 's/strlcpy(/strscpy(/' src/amd/amdgpu/atom.c || die
+}
+
 src_compile() {
 	local modlist=( vendor-reset )
 	local modargs=( KDIR="${KV_OUT_DIR}" )
