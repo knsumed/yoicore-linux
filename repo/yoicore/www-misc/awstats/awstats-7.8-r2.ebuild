@@ -16,6 +16,7 @@ KEYWORDS="amd64"
 IUSE="geoip ipv6 selinux"
 
 RDEPEND="
+	dev-perl/libwww-perl
 	>=dev-lang/perl-5.6.1
 	dev-perl/URI
 	virtual/perl-Time-Local

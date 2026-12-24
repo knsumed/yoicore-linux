@@ -23,6 +23,7 @@ IUSE="brotli io-uring libh2o +mruby zstd"
 RDEPEND="acct-group/h2o
 	acct-user/h2o
 	dev-lang/perl
+	dev-perl/JSON
 	dev-libs/openssl:0=
 	sys-libs/libcap
 	!sci-libs/libh2o

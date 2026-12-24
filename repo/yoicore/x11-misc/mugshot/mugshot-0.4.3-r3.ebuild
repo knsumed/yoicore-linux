@@ -31,6 +31,7 @@ RDEPEND="
 	dev-python/pycairo[${PYTHON_USEDEP}]
 	sys-apps/accountsservice
 	sys-apps/shadow
+	x11-libs/gtk+:3[introspection]
 	gnome? ( gnome-base/gnome-control-center )
 	libreoffice? (
 		|| (

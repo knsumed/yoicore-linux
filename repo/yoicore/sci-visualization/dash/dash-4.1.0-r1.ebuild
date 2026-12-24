@@ -26,6 +26,8 @@ IUSE="compress diskcache"
 RESTRICT="test"
 
 RDEPEND="
+	dev-python/pyyaml[${PYTHON_USEDEP}]
+	dev-python/coloredlogs[${PYTHON_USEDEP}]
 	dev-python/flask[${PYTHON_USEDEP}]
 	dev-python/importlib-metadata[${PYTHON_USEDEP}]
 	dev-python/nest-asyncio[${PYTHON_USEDEP}]

@@ -42,6 +42,7 @@ IUSE="cuda examples extra gzip hip lammps-memalign mpi opencl openmp python test
 RESTRICT="test"
 
 RDEPEND="
+	openmp? ( llvm-runtimes/openmp )
 	app-arch/gzip
 	dev-cpp/eigen:=
 	media-libs/libpng:0

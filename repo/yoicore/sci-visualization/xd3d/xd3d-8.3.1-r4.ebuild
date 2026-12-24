@@ -14,7 +14,10 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="doc examples"
 
-RDEPEND="x11-libs/libXpm"
+RDEPEND="
+	app-shells/tcsh
+	x11-libs/libXpm
+"
 DEPEND="${RDEPEND}"
 BDEPEND="app-shells/tcsh"
 
