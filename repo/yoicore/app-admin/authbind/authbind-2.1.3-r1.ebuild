@@ -28,7 +28,7 @@ src_configure() {
 		-e "s|^lib_dir=.*|lib_dir=\$(prefix)/$(get_libdir)|" \
 		-e "s|^libexec_dir=.*|libexec_dir=\$(prefix)/libexec/authbind|" \
 		-e "s|^SHARED_LDFLAGS=.*|SHARED_LDFLAGS=${LDFLAGS}|" \
-		-e '/-shared/{s|$(LD)|$(CC)|;s|-soname |-Wl,-soname,|}' \
+		-e '/-shared/{s|$(LD)|$(CC)|;s|-soname |-nostartfiles -Wl,-soname,|}' \
 		Makefile || die "sed failed"
 
 	sed -i \

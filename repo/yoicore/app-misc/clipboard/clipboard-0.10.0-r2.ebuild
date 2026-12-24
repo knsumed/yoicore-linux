@@ -27,6 +27,11 @@ DEPEND="X? ( x11-libs/libXext )
 RDEPEND="${DEPEND}"
 BDEPEND="wayland? ( dev-util/wayland-scanner )"
 
+src_prepare() {
+	cmake_src_prepare
+	sed -i '/^#include <cstring>/i #include <climits>' src/cbwayland/src/fd.cpp || die # SSIZE_MAX
+}
+
 src_configure() {
 	local mycmakeargs=(
 		"-DCMAKE_INSTALL_LIBDIR=$(get_libdir)"

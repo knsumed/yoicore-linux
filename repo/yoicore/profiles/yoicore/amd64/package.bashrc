@@ -117,16 +117,16 @@ dev-scheme/mit-scheme  gcc.bashrc
 app-cdr/dvdisaster  gcc.bashrc
 media-sound/jack-audio-connection-kit  legacy-cxx.bashrc legacy-c.bashrc
 sys-apps/utempter  legacy-c.bashrc
-dev-perl/Compiler-Lexer  legacy-xs.bashrc
-dev-perl/mecab-perl  legacy-xs.bashrc
+dev-perl/Compiler-Lexer  legacy-cxx-cflags.bashrc
+dev-perl/mecab-perl  legacy-cxx-cflags.bashrc
 app-misc/sphinx  legacy-cxx.bashrc
 net-irc/muh  legacy-c.bashrc
 app-office/magicpoint  legacy-c.bashrc
 mail-filter/mapson  legacy-c.bashrc
 mail-mta/netqmail  legacy-c.bashrc
 net-ftp/pureadmin  legacy-c.bashrc
-dev-libs/OpenNI  legacy-cxx.bashrc
-dev-libs/OpenNI2  legacy-cxx.bashrc
+dev-libs/OpenNI  legacy-cxx-cflags.bashrc
+dev-libs/OpenNI2  legacy-cxx-cflags.bashrc
 dev-ruby/mecab-ruby  legacy-cxx.bashrc
 games-puzzle/cuyo  legacy-cxx.bashrc
 sci-biology/piler  legacy-cxx.bashrc
@@ -148,7 +148,7 @@ budgie-base/budgie-control-center  legacy-c.bashrc
 games-arcade/berusky  legacy-cxx.bashrc
 games-strategy/gigalomania  legacy-cxx.bashrc
 sys-cluster/legion  legacy-cxx.bashrc
-net-analyzer/nsat  legacy-cxx.bashrc
+net-analyzer/nsat  legacy-cxx-cflags.bashrc
 games-emulation/libretro-dosbox  legacy-cxx.bashrc
 dev-util/open-vcdiff  legacy-cxx.bashrc
 games-arcade/sdlsasteroids  legacy-cxx.bashrc

@@ -35,6 +35,12 @@ PATCHES=(
 	"${FILESDIR}/${PN}-0.7.0-musl-locale.patch"
 )
 
+src_prepare() {
+	default
+	# renamed in tidy-html5
+	sed -i 's/<buffio.h>/<tidybuffio.h>/' lib/parse.c || die
+}
+
 src_configure() {
 	local checksum=
 

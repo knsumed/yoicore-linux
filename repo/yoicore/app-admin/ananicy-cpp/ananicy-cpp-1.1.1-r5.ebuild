@@ -53,7 +53,7 @@ pkg_setup() {
 
 src_prepare() {
 	cmake_src_prepare
-	sed -i '1i #include <unistd.h>' src/platform/linux/process.cpp || die # getpid
+	sed -i '1i #include <unistd.h>' src/platform/linux/{debug,process}.cpp || die # getpid
 }
 
 src_configure() {

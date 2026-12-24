@@ -33,6 +33,9 @@ distutils_enable_tests unittest
 python_prepare_all() {
 	# the script runs as __main__, which is no package
 	sed -i "s/ires.files(__name__)/ires.files('glean')/" glean/install.py || die
+	# install the OpenRC service, but leave it to the user to add it to a runlevel
+	sed -i -e "s|os.path.exists('/etc/gentoo-release')|True|" \
+		-e "s|subprocess.call(\['rc-update'.*|pass|" glean/install.py || die
 	distutils-r1_python_prepare_all
 }
 

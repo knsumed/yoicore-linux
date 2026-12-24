@@ -25,7 +25,9 @@ DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 src_compile() {
-	emake CXX="$(tc-getCXX)" CXXFLAGS="${CXXFLAGS}" LDFLAGS="${LDFLAGS}"
+	# from the environment: the makefile adds its libraries to LDFLAGS
+	tc-export CXX
+	emake
 }
 
 src_install() {
