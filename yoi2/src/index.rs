@@ -106,7 +106,7 @@ impl Pkg {
         } else if key == "BUILD_TIME" {
             self.build_time = value.trim().parse().unwrap_or(0);
         } else if let Some(f) = self.field_mut(key) {
-            // The list is not signed: no control character of it may reach
+            // The list may be unsigned: no control character of it may reach
             // the terminal (`search`, `info`, error messages).
             *f = value.replace(char::is_control, " ");
         }

@@ -8,7 +8,7 @@
 
 use openpgp::cert::prelude::*;
 use openpgp::parse::stream::{
-    MessageLayer, MessageStructure, VerificationError, VerificationHelper, VerifierBuilder,
+    DetachedVerifierBuilder, MessageLayer, MessageStructure, VerificationError, VerificationHelper, VerifierBuilder,
 };
 use openpgp::parse::Parse;
 use openpgp::policy::StandardPolicy;
@@ -58,6 +58,16 @@ impl Keyring {
         let mut text = Vec::new();
         v.read_to_end(&mut text).map_err(|e| format!("has a bad signature: {e}"))?;
         Ok(text)
+    }
+
+    /// Checks `sig`, a signature kept beside `data` (`Packages.asc`), by the
+    /// same rules.
+    pub fn verify_detached(&self, data: &[u8], sig: &[u8]) -> Result<(), String> {
+        let policy = StandardPolicy::new();
+        DetachedVerifierBuilder::from_bytes(sig)
+            .and_then(|b| b.with_policy(&policy, None, Helper { certs: self.certs.clone() }))
+            .and_then(|mut v| v.verify_bytes(data))
+            .map_err(|e| format!("has a bad signature: {e}"))
     }
 }
 
@@ -190,6 +200,14 @@ pub mod testkey {
 
     /// Signs at `time`, even with an expired or revoked key.
     pub fn clearsign_at(cert: &Cert, text: &[u8], time: std::time::SystemTime) -> Vec<u8> {
+        sign(cert, text, time, |s| s.cleartext())
+    }
+
+    pub fn detached(cert: &Cert, data: &[u8]) -> Vec<u8> {
+        sign(cert, data, std::time::SystemTime::now(), |s| s.detached())
+    }
+
+    fn sign(cert: &Cert, text: &[u8], time: std::time::SystemTime, kind: fn(Signer) -> Signer) -> Vec<u8> {
         let p = StandardPolicy::new();
         let key = cert
             .keys()
@@ -205,7 +223,8 @@ pub mod testkey {
             .expect("keypair");
         let mut out = Vec::new();
         let message = Message::new(&mut out);
-        let mut signer = Signer::new(message, key).expect("signer").creation_time(time).cleartext().build().expect("build");
+        let signer = Signer::new(message, key).expect("signer").creation_time(time);
+        let mut signer = kind(signer).build().expect("build");
         signer.write_all(text).expect("write");
         signer.finalize().expect("finalize");
         out

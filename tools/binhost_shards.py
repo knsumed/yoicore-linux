@@ -6,7 +6,8 @@
 A GitHub release holds at most 1000 assets, so the binhost is a list of
 releases ("shards"), each with its own Packages index and binpkgs; clients list
 them all in binrepos.conf.  This tool merges the local PKGDIR into the current
-shard indexes:
+shard indexes (each names its release, YOI_RELEASE, and has a later TIMESTAMP
+than the one it replaces: yoi 2 checks both under the signature, C75):
   - a local package replaces the remote one with the same CP and SLOT, in that
     package's shard (its old asset is deleted when its name changes), or in
     another one when that release has no room for both files meanwhile;
@@ -26,15 +27,17 @@ Check: tools/tests/test_binhost_shards.py
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binhost_flat import flatten  # noqa: E402
 
-# 1000 assets per release, one of them Packages; keep a margin.
+# 1000 assets per release, up to five of them Packages, Packages.asc, their
+# successors (.new) and Packages.sums; keep a margin.
 ROOM = 990
 # Binpkgs a release can hold while new files are there and the old ones still are.
-PEAK = 997
+PEAK = 995
 
 
 def blocks(index: str) -> tuple[str, list[str]]:
@@ -114,10 +117,11 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
         put(k, best, home)
     out = {}
     for s in shards:
-        # PACKAGES in the header is the entry count of this index.
-        head = "\n".join(f"PACKAGES: {len(entries[s])}" if ln.startswith("PACKAGES: ") else ln
-                         for ln in header.split("\n"))
-        out[s] = head + "\n\n" + "".join(entries[s][k] + "\n\n" for k in sorted(entries[s]))
+        # The header of the build machine, except what is about this index.
+        before = int(field(blocks(remote.get(s, ""))[0], "TIMESTAMP") or 0)
+        own = {"PACKAGES": len(entries[s]), "TIMESTAMP": max(int(time.time()), before + 1), "YOI_RELEASE": s}
+        head = [ln for ln in header.split("\n") if ln.split(": ", 1)[0] not in own]
+        out[s] = "\n".join(head + [f"{k}: {v}" for k, v in own.items()]) + "\n\n" + "".join(entries[s][k] + "\n\n" for k in sorted(entries[s]))
     return out, uploads, deletes
 
 

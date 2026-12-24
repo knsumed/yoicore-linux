@@ -74,6 +74,23 @@ the ISO has no `SHA256SUMS.asc`, the installer then checks only
 Adding the `YOI_SUBKEYS` and `YOI_KEY_PASSPHRASE` secrets makes the next
 build signed, with signature checks back on, and nothing else to change.
 
+With the same secrets `pipeline/publish-binhost.sh` signs the package lists
+(`Packages.asc`, architecture C75). The publish steps of `binpkgs.yml`,
+`images.yml` and `sign-binhost.yml` pass it the secrets; it keeps them out of
+the environment of the programs it starts, unlocks the key in memory
+(`/dev/shm`) for the seconds that signing takes, and checks each signature
+against the public key in `sec-keys/openpgp-keys-yoicore` before it uploads
+anything. The first run with the secrets replaces and signs the lists of all
+releases. Without the secrets nothing is signed, and a list that changes loses
+its signature: yoi 2 systems that saw a signed one then refuse it, so never
+publish to the public binhost without them again. Once every release has a
+signature, set `REQUIRE_SIGNATURE` in `yoi2/src/lists.rs` to `true`: yoi 2 then
+refuses a release without one instead of printing a note.
+
+`Packages.sums` in the release `packages` lists the SHA256 of every list, for
+yoi 2 only. It says `being replaced` while a publisher works, and after one
+that died there; the next one writes it again.
+
 Optional: to publish elsewhere, set the variable `RELEASES_REPO`
 (`owner/name`) and the secret `RELEASES_TOKEN` (Contents: write on it), and
 change the URLs in `binrepos.conf` and `site/index.html`.
@@ -84,6 +101,8 @@ change the URLs in `binrepos.conf` and `site/index.html`.
   `published: https://github.com/knsumed/yoicore-linux/releases/tag/iso-<date>`.
 - `curl -sL https://github.com/knsumed/yoicore-linux/releases/download/packages/Packages | head`
   prints the index header (same for `packages-2` … once they hold binpkgs).
+- `gpgv --keyring KEYS Packages.asc Packages`, on the two files of a release,
+  prints `Good signature` (KEYS: `gpg --dearmor` of the public key).
 - `yoi refresh` on an installed system counts the packages of every shard.
 - On an installed system, `emerge --getbinpkgonly --pretend @yoicore-desktop`
   resolves from the binhost.

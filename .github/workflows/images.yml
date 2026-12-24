@@ -121,6 +121,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
           RELEASES_REPO: ${{ vars.RELEASES_REPO || github.repository }}
+          # For the signature of the package lists (C75).
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
           sudo chown -R "$USER" work/iso-out
           pipeline/publish-release.sh work/iso-out /mnt/yoi/var/cache/binpkgs

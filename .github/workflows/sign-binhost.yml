@@ -76,6 +76,9 @@ jobs:
           rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
           sudo chown -R "$USER" work/sign
       - name: Publish
+        env: # for the signature of the package lists (C75)
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
           n=$(python3 tools/binhost_signed_index.py work/index work/sign)
           echo "$n binpkgs signed"

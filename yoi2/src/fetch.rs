@@ -65,6 +65,12 @@ fn parse_binrepos(text: &str, repos: &mut Vec<Repo>) {
     repos.retain(|r| !r.uri.is_empty());
 }
 
+/// The longest wait for the next bytes of an answer.
+const SILENCE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 15 });
+
+/// Bytes of a package list or a signature; today's lists have at most 2 MB.
+const MAX_LIST: u64 = 64 << 20;
+
 pub struct Client {
     agent: ureq::Agent,
 }
@@ -77,78 +83,149 @@ impl Default for Client {
 
 impl Client {
     pub fn new() -> Client {
+        Client::through(ureq::Proxy::try_from_env())
+    }
+
+    /// Without a proxy: the servers of the tests.
+    #[cfg(test)]
+    pub(crate) fn direct() -> Client {
+        Client::through(None)
+    }
+
+    fn through(proxy: Option<ureq::Proxy>) -> Client {
         let tls = ureq::tls::TlsConfig::builder()
             .root_certs(ureq::tls::RootCerts::PlatformVerifier)
             .build();
         let agent = ureq::Agent::config_builder()
             .tls_config(tls)
-            .proxy(ureq::Proxy::try_from_env())
-            .timeout_connect(Some(Duration::from_secs(20)))
+            .proxy(proxy)
+            // A new attempt is quicker than a line that went silent.
+            .timeout_connect(Some(Duration::from_secs(8)))
+            .timeout_per_read(Some(SILENCE))
+            .max_idle_connections(64)
+            .max_idle_connections_per_host(32)
             .user_agent(concat!("yoi/", env!("CARGO_PKG_VERSION")))
             .build()
             .new_agent();
         Client { agent }
     }
 
-    /// Copies `uri` (http, https or file) of about `size` bytes to `dest`
-    /// through `dest.part`. A missing file is `ErrorKind::NotFound`.
-    pub fn download(&self, uri: &str, dest: &Path, size: u64) -> io::Result<()> {
-        self.fetch(uri, dest, size, None).map(|_| ())
+    /// A small file, and the tag that names this version of it. With the
+    /// `tag` of the one we have (empty: the server gives none), `None`: it did
+    /// not change.
+    pub fn get(&self, uri: &str, tag: Option<&str>) -> io::Result<Option<(Vec<u8>, String)>> {
+        retry(uri, || {
+            let Some((body, tag)) = self.open(uri, 0, tag)? else { return Ok(None) };
+            let mut data = Vec::new();
+            body.take(MAX_LIST + 1).read_to_end(&mut data).map_err(|e| io::Error::other(format!("{uri}: {e}")))?;
+            if data.len() as u64 > MAX_LIST {
+                return Err(io::Error::new(io::ErrorKind::FileTooLarge, format!("{uri}: too big")));
+            }
+            Ok(Some((data, tag)))
+        })
     }
 
-    /// Downloads a package list unless the copy at `dest` is still current;
-    /// returns whether it changed. `dest.etag` remembers which one it is.
-    pub fn refresh(&self, uri: &str, dest: &Path) -> io::Result<bool> {
-        let tag_file = dest.with_extension("etag");
-        let known = fs::read_to_string(&tag_file).ok().filter(|_| dest.exists());
-        let tag = known.as_deref().and_then(|t| t.strip_prefix(uri)?.strip_prefix('\n'));
-        let Some(new) = self.fetch(uri, dest, 0, tag)? else { return Ok(false) };
-        if new.is_empty() {
-            let _ = fs::remove_file(&tag_file);
-        } else {
-            fs::write(&tag_file, format!("{uri}\n{new}"))?;
+    /// What `uri` gives, and its tag; `None`: `tag` is still current.
+    fn open(&self, uri: &str, size: u64, tag: Option<&str>) -> io::Result<Option<(Box<dyn Read>, String)>> {
+        if let Some(path) = uri.strip_prefix("file://") {
+            let f = fs::File::open(path).map_err(|e| io::Error::new(e.kind(), format!("{uri}: {e}")))?;
+            return Ok(Some((Box::new(f), String::new())));
         }
-        Ok(true)
+        // The whole body has a time limit: a big package on a slow line
+        // (20 kB/s) must still fit.
+        let limit = Duration::from_secs(600 + size / 20_000);
+        let ask = |url: &str, redirects: u32| {
+            let mut req = self
+                .agent
+                .get(url)
+                .config()
+                .timeout_recv_body(Some(limit))
+                .max_redirects(redirects)
+                .max_redirects_will_error(redirects > 0)
+                .build();
+            if let Some(t) = tag.filter(|t| t.starts_with(['"', 'W'])) {
+                req = req.header("If-None-Match", t);
+            }
+            req.call().map_err(|e| match e {
+                ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}: not found")),
+                e => io::Error::other(format!("{uri}: {e}")),
+            })
+        };
+        let header = |r: &ureq::http::Response<ureq::Body>, name| {
+            r.headers().get(name).and_then(|v| v.to_str().ok()).unwrap_or("").to_string()
+        };
+        let mut resp = ask(uri, 0)?;
+        let mut new = String::new();
+        if resp.status().is_redirection() && resp.status() != 304 {
+            let to = header(&resp, "location");
+            if let Some(asset) = github_asset(&to) {
+                if tag == Some(asset) {
+                    return Ok(None);
+                }
+                new = asset.to_string();
+            }
+            // Read to its end, or the connection cannot be used again.
+            let _ = io::copy(&mut resp.into_body().into_reader().take(1 << 16), &mut io::sink());
+            // An address relative to `uri` is ureq's business.
+            resp = ask(if to.starts_with("https://") { &to } else { uri }, 10)?;
+        }
+        if resp.status() == 304 {
+            return Ok(None);
+        }
+        if new.is_empty() {
+            new = header(&resp, "etag");
+        }
+        Ok(Some((Box::new(resp.into_body().into_reader()), new)))
     }
 
-    /// The ETag of what was downloaded; `None`: the server says that `tag`
-    /// is still current.
-    fn fetch(&self, uri: &str, dest: &Path, size: u64, tag: Option<&str>) -> io::Result<Option<String>> {
+    /// Copies `uri` (http, https or file) of about `size` bytes to `dest`
+    /// through `dest.part`.
+    fn save(&self, uri: &str, dest: &Path, size: u64) -> io::Result<()> {
         let part = dest.with_extension("part");
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)?;
         }
-        let mut etag = String::new();
-        let mut body: Box<dyn Read> = if let Some(path) = uri.strip_prefix("file://") {
-            Box::new(fs::File::open(path).map_err(|e| io::Error::new(e.kind(), format!("{uri}: {e}")))?)
-        } else {
-            // The whole body has a time limit: a big package on a slow line
-            // (20 kB/s) must still fit.
-            let limit = Duration::from_secs(600 + size / 20_000);
-            let mut req = self.agent.get(uri).config().timeout_recv_body(Some(limit)).build();
-            if let Some(t) = tag {
-                req = req.header("If-None-Match", t);
-            }
-            let resp = req.call().map_err(|e| match e {
-                ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}: not found")),
-                e => io::Error::other(format!("{uri}: {e}")),
-            })?;
-            if resp.status() == 304 {
-                return Ok(None);
-            }
-            if let Some(t) = resp.headers().get("etag").and_then(|t| t.to_str().ok()) {
-                etag = t.to_string();
-            }
-            Box::new(resp.into_body().into_reader())
+        let Some((body, _)) = self.open(uri, size, None)? else {
+            return Err(io::Error::other(format!("{uri}: no answer")));
         };
         let mut out = fs::File::create(&part)?;
-        io::copy(&mut body, &mut out).inspect_err(|_| {
+        io::copy(&mut Named(body, uri), &mut out).inspect_err(|_| {
             let _ = fs::remove_file(&part);
         })?;
         drop(out);
-        fs::rename(&part, dest)?;
-        Ok(Some(etag))
+        fs::rename(&part, dest)
     }
+}
+
+/// GitHub answers with the address of the file itself, `/…/<id of the upload>`
+/// and a passing signature: the same address is the same file, so the second
+/// request, to another host, is not needed.
+fn github_asset(location: &str) -> Option<&str> {
+    let (host, _) = location.strip_prefix("https://")?.split_once('/')?;
+    let path = location["https://".len() + host.len()..].split('?').next()?;
+    (host.ends_with(".githubusercontent.com") && path.starts_with("/github-production-release-asset")).then_some(path)
+}
+
+/// Read errors name the address, and are the line's: not the disk's.
+struct Named<'a>(Box<dyn Read>, &'a str);
+
+impl Read for Named<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.0.read(buf).map_err(|e| io::Error::other(format!("{}: {e}", self.1)))
+    }
+}
+
+/// A cut line or a busy server: twice more. The rest will not change.
+fn retry<T>(uri: &str, get: impl Fn() -> io::Result<T>) -> io::Result<T> {
+    let mut r = get();
+    for wait in [1, 4] {
+        if uri.starts_with("file:") || !r.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::Other) {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(wait));
+        r = get();
+    }
+    r
 }
 
 /// Checks size and the strongest checksum the index gives.
@@ -219,20 +296,9 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool) -> Vec
                     done.fetch_add(1, Ordering::Relaxed);
                     continue;
                 }
-                let get = || {
-                    client.download(&job.url, &job.dest, job.pkg.size).and_then(|_| verify(&job.dest, job.pkg))
-                };
-                let mut r = get();
-                for wait in [1, 4] {
-                    match &r {
-                        // A cut line or a busy server; the rest will not change.
-                        Err(e) if e.kind() == io::ErrorKind::Other && !job.url.starts_with("file:") => {
-                            std::thread::sleep(Duration::from_secs(wait));
-                            r = get();
-                        }
-                        _ => break,
-                    }
-                }
+                let r = retry(&job.url, || {
+                    client.save(&job.url, &job.dest, job.pkg.size).and_then(|_| verify(&job.dest, job.pkg))
+                });
                 let n = done.fetch_add(1, Ordering::Relaxed) + 1;
                 match r {
                     Ok(()) if !quiet => crate::say!("  ({n}/{}) downloaded {}", list.len(), job.pkg.cpv),
@@ -303,18 +369,57 @@ mod tests {
                 tag
             })
         });
-        let dir = std::env::temp_dir().join(format!("yoi2-etag-{}", std::process::id()));
-        // No proxy: the server is this test.
-        let client = Client { agent: ureq::Agent::config_builder().proxy(None).build().new_agent() };
-        let (uri, dest) = (format!("{base}/Packages"), dir.join("Packages"));
-        assert!(client.refresh(&uri, &dest).unwrap());
-        assert!(!client.refresh(&uri, &dest).unwrap());
-        assert_eq!(fs::read(&dest).unwrap(), b"list");
-        assert!(client.refresh(&uri, &dest).unwrap());
-        assert_eq!(client.refresh(&uri, &dest).unwrap_err().kind(), io::ErrorKind::NotFound);
+        let client = Client::direct();
+        let uri = format!("{base}/Packages");
+        let (data, tag) = client.get(&uri, None).unwrap().unwrap();
+        assert_eq!((&data[..], &tag[..]), (&b"list"[..], "\"one\""));
+        assert!(client.get(&uri, Some(&tag)).unwrap().is_none());
+        let (_, two) = client.get(&uri, Some(&tag)).unwrap().unwrap();
+        assert_eq!(client.get(&uri, Some(&two)).unwrap_err().kind(), io::ErrorKind::NotFound);
         let one = Some("\"one\"".to_string());
         assert_eq!(asked.join().unwrap(), [None, one.clone(), one, Some("\"two\"".into())]);
-        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_address_of_a_github_file_is_its_tag() {
+        use std::io::{BufRead, BufReader, Write};
+        let to = "https://objects.githubusercontent.com/github-production-release-asset-2e65be/15/7081-uuid?X-Amz-Date=1";
+        let tag = "/github-production-release-asset-2e65be/15/7081-uuid";
+        assert_eq!(github_asset(to), Some(tag));
+        for other in ["https://example.org/github-production-release-asset/1/2", "/github-production-release-asset/1/2",
+            "https://objects.githubusercontent.com/other", "http://objects.githubusercontent.com/github-production-release-asset/1"] {
+            assert_eq!(github_asset(other), None);
+        }
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let uri = format!("http://{}/Packages", server.local_addr().unwrap());
+        let asked = std::thread::spawn(move || {
+            let (mut c, _) = server.accept().unwrap();
+            let lines = BufReader::new(&c).lines().map_while(|l| l.ok().filter(|l| !l.is_empty())).collect::<Vec<_>>();
+            write!(c, "HTTP/1.1 302 Found\r\nLocation: {to}\r\nContent-Length: 0\r\n\r\n").unwrap();
+            lines
+        });
+        assert!(Client::direct().get(&uri, Some(tag)).unwrap().is_none());
+        assert!(!asked.join().unwrap().iter().any(|l| l.to_lowercase().starts_with("if-none-match")));
+    }
+
+    #[test]
+    fn a_silent_or_cut_line_is_tried_again() {
+        use std::io::{BufRead, BufReader, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let uri = format!("http://{}/a", server.local_addr().unwrap());
+        let served = std::thread::spawn(move || {
+            let mut open = Vec::new();
+            for sent in ["pay", "payl", "payload"] {
+                let (mut c, _) = server.accept().unwrap();
+                BufReader::new(&c).lines().map_while(|l| l.ok().filter(|l| !l.is_empty())).for_each(drop);
+                write!(c, "HTTP/1.1 200 OK\r\nContent-Length: 7\r\n\r\n{sent}").unwrap();
+                if sent == "pay" {
+                    open.push(c); // silent; the second one is closed too early
+                }
+            }
+        });
+        assert_eq!(Client::direct().get(&uri, None).unwrap().unwrap().0, b"payload");
+        served.join().unwrap();
     }
 
     #[test]

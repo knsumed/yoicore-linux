@@ -7,15 +7,19 @@
 # config/client/etc/portage/binrepos.conf lists.  tools/binhost_shards.py
 # decides what goes where; this script talks to GitHub.  Order: every new
 # binpkg first, then the indexes, then deletion of replaced binpkgs, so an
-# index never lists a missing file.
+# index never lists a missing file.  With the maintainer's subkeys each index
+# gets a signature, Packages.asc, by S-pkg (C75); without them there is none.
 #
 # Usage: pipeline/publish-binhost.sh PKGDIR
 # Environment: GH_TOKEN (Contents: write), RELEASES_REPO (default knsumed/yoicore-linux),
-#   KEEP_PUBLISHED=1 (equivalent builds do not replace published ones)
+#   KEEP_PUBLISHED=1 (equivalent builds do not replace published ones),
+#   YOI_SUBKEYS and YOI_KEY_PASSPHRASE (docs/signing.md; empty: no signature)
 # Publishers run one at a time: the tag "binhost-lock" is the lock.
-# Check: tools/tests/test_binhost_shards.py; after a run, each shard's
+# Check: tools/tests/test_publish_binhost.py, test_binhost_shards.py; after a run, each shard's
 #        Packages lists only assets of that release.
 set -euo pipefail
+# Kept from every program started here; only sign_indexes uses them.
+export -n YOI_SUBKEYS YOI_KEY_PASSPHRASE
 
 top=$(cd "$(dirname "$0")/.." && pwd)
 die() { printf 'publish-binhost: %s\n' "$*" >&2; exit 1; }
@@ -48,12 +52,39 @@ retry() {
 	return 1
 }
 
+# --- signature of the indexes (C75) ---
+# signed_right DIR: DIR/Packages.asc is a signature of DIR/Packages by the published key.
+signed_right() {
+	[[ -s $1/Packages.asc && -s ${work}/public.gpg ]] &&
+		gpgv --quiet --keyring "${work}/public.gpg" "$1/Packages.asc" "$1/Packages" 2>/dev/null
+}
+# In a subshell of its own: the keyring lives in memory (/dev/shm), for the
+# seconds that signing takes.
+sign_indexes() (
+	umask 077
+	GNUPGHOME=$(mktemp -d /dev/shm/yoi-sign.XXXXXX)
+	export GNUPGHOME
+	trap 'gpgconf --kill gpg-agent || true; rm -rf "${GNUPGHOME}"' EXIT
+	printf '%s\n' "${YOI_SUBKEYS}" > "${GNUPGHOME}/subkeys"
+	printf '%s' "${YOI_KEY_PASSPHRASE:-}" > "${GNUPGHOME}/passphrase"
+	fpr=$("${top}/pipeline/keys/ci-unlock.sh" "${GNUPGHOME}/subkeys" "${GNUPGHOME}/passphrase" | sed -n 's/^S-pkg //p')
+	rm "${GNUPGHOME}/subkeys" "${GNUPGHOME}/passphrase"
+	[[ -n ${fpr} ]] || die "no S-pkg among the subkeys"
+	for s in "${shards[@]}"; do
+		gpg --batch --quiet --pinentry-mode error --local-user "${fpr}!" --armor --detach-sign \
+			--output "${work}/out/${s}/Packages.asc" "${work}/out/${s}/Packages"
+		signed_right "${work}/out/${s}" || die "the signature of ${s} does not match the published key"
+	done
+)
+
 mapfile -t shards < <(sed -n 's|^sync-uri = .*/releases/download/||p' \
 	"${top}/config/client/etc/portage/binrepos.conf/yoicore.conf")
 ((${#shards[@]})) || die "no shard in binrepos.conf"
 
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
+public=$(find "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files" -name '*.asc' 2>/dev/null | sort | tail -1)
+[[ -z ${public} ]] || gpg --batch --quiet --dearmor < "${public}" > "${work}/public.gpg"
 
 # --- lock: creating a ref is atomic; it points at a tag object naming its run ---
 lock_ref=repos/${repo}/git/ref/tags/binhost-lock
@@ -105,8 +136,18 @@ for s in "${shards[@]}"; do
 				rm -f "${work}/remote/${s}/Packages" ;;
 		*) die "HTTP ${code} for the index of ${s}" ;;
 	esac
+	curl -fsSL --retry 5 -o "${work}/remote/${s}/Packages.asc" \
+		"https://github.com/${repo}/releases/download/${s}/Packages.asc" 2>/dev/null ||
+		rm -f "${work}/remote/${s}/Packages.asc"
 done
 python3 "${top}/tools/binhost_shards.py" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
+signed=()
+if [[ -n ${YOI_SUBKEYS:-} ]]; then
+	sign_indexes
+	signed=(Packages.asc)
+	msg "indexes signed"
+fi
+unset YOI_SUBKEYS YOI_KEY_PASSPHRASE
 
 declare -A rid
 for s in "${shards[@]}"; do
@@ -127,7 +168,7 @@ for s in "${shards[@]}"; do
 	# before its index) take room that binhost_shards.py does not count.
 	while read -r f; do
 		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes
-	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.new)?' |
+	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.asc)?(\.new)?|Packages\.sums' |
 		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
 	while read -r f; do
@@ -142,26 +183,61 @@ done
 # --clobber deletes an asset before it uploads the new one, and a client that
 # comes in between finds no package: upload beside it, then delete and rename.
 same_index() { cmp -s <(grep -v '^TIMESTAMP: ' "$1") <(grep -v '^TIMESTAMP: ' "$2"); }
-asset_id() { gh api --paginate "repos/${repo}/releases/${rid[$1]}/assets?per_page=100" --jq ".[] | select(.name == \"$2\") | .id"; }
+# The signature follows at once.  Between the two, yoi 2 finds the right one
+# under its .new name.
 swap_index() {
-	local old new
-	new=$(asset_id "$1" Packages.new) && old=$(asset_id "$1" Packages) || return 1
-	[[ -n ${new} ]] || { [[ -n ${old} ]]; return; } # renamed by an attempt that lost its answer
-	[[ -z ${old} ]] || gh api -X DELETE "repos/${repo}/releases/assets/${old}" || return 1
-	gh api -X PATCH "repos/${repo}/releases/assets/${new}" -f name=Packages >/dev/null
+	local assets=repos/${repo}/releases/assets list name old new
+	list=$(gh api --paginate "repos/${repo}/releases/${rid[$1]}/assets?per_page=100" --jq '.[] | "\(.name) \(.id)"') || return 1
+	for name in Packages "${signed[@]}"; do
+		new=$(sed -n "s/^${name}\.new //p" <<< "${list}") old=$(sed -n "s/^${name} //p" <<< "${list}")
+		if [[ -z ${new} ]]; then
+			[[ -n ${old} ]] || return 1
+			continue # renamed by an attempt that lost its answer
+		fi
+		[[ -z ${old} ]] || gh api -X DELETE "${assets}/${old}" || return 1
+		gh api -X PATCH "${assets}/${new}" -f name="${name}" >/dev/null || return 1
+	done
+	((${#signed[@]})) && return
+	while read -r old; do # the signature of the old index
+		gh api -X DELETE "${assets}/${old}" </dev/null || return 1
+	done < <(sed -n 's/^Packages\.asc\(\.new\)\? //p' <<< "${list}")
 }
+# Packages.sums in the first release: the SHA256 of every index, so that one
+# request tells yoi 2 which ones changed.  No sums while they are replaced, nor
+# after a publisher that died there: clients then ask every release.
+sums() { retry gh release upload "${shards[0]}" -R "${repo}" --clobber "${work}/Packages.sums"; }
+replaced=0
 for s in "${shards[@]}"; do
 	if [[ -f ${work}/remote/${s}/Packages ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
 		same_index "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages"; then
-		continue
+		# An index and its signature are always replaced together: a client whose
+		# index did not change need not ask for the signature.
+		if signed_right "${work}/remote/${s}" ||
+			[[ ! -f ${work}/remote/${s}/Packages.asc && ${#signed[@]} == 0 ]]; then
+			cp "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages"
+			continue
+		fi
 	fi
-	cp "${work}/out/${s}/Packages" "${work}/Packages.new"
-	retry gh release upload "${s}" -R "${repo}" --clobber "${work}/Packages.new"
+	if ((!replaced)); then
+		echo "being replaced" > "${work}/Packages.sums"
+		sums
+		replaced=1
+	fi
+	new=()
+	for f in Packages "${signed[@]}"; do
+		cp "${work}/out/${s}/${f}" "${work}/${f}.new"
+		new+=("${work}/${f}.new")
+	done
+	retry gh release upload "${s}" -R "${repo}" --clobber "${new[@]}"
 	retry swap_index "${s}"
 done
+(cd "${work}/out" && sha256sum "${shards[@]/%//Packages}" | sed 's|/Packages$||') > "${work}/Packages.sums"
+if ((replaced)) || ! grep -qxF "Packages.sums sha256:$(sha256sum "${work}/Packages.sums" | cut -d' ' -f1)" "${work}/${shards[0]}.have"; then
+	sums
+fi
 # Delete what the new index does not list any more: the replaced binpkgs.
 for s in "${shards[@]}"; do
-	{ echo Packages; echo Packages.new; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
+	{ printf '%s\n' Packages{,.asc}{,.new} Packages.sums; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	while read -r f; do
 		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
