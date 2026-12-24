@@ -1,4 +1,4 @@
-# yoiCore: Hyprland with its tools, and niri
+# yoiCore: Hyprland with its tools, and niri, each with the terminal of its default configuration
 gui-apps/fuzzel
 gui-apps/hypridle
 gui-apps/hyprland-guiutils
@@ -7,5 +7,7 @@ gui-apps/hyprpaper
 gui-apps/hyprpicker
 gui-apps/xwayland-satellite
 gui-libs/xdg-desktop-portal-hyprland
+gui-terms/alacritty
 gui-wm/hyprland
 gui-wm/niri
+x11-terms/kitty

@@ -1,0 +1,58 @@
+yoiCore: with OpenRC 0.64 the session stopped as soon as GNOME Shell was ready:
+its service replaced OpenRC's PATH by the session's (ebegin and eend were not
+found, so the start counted as failed), and gnome-settings-daemon, a service
+without a command, failed to start.
+
+diff -ru a/data/openrc/gnome-settings-daemon b/data/openrc/gnome-settings-daemon
+--- a/data/openrc/gnome-settings-daemon
++++ b/data/openrc/gnome-settings-daemon
+@@ -1,6 +1,5 @@
+ #!/sbin/openrc-run
+ 
+-supervisor=supervise-daemon
+ description="GNOME Settings Daemon"
+ #pidfile="/tmp/gnome-shell.pid"
+ 
+@@ -23,3 +22,12 @@
+ #	need gsd-wwan
+ #	need gsd-xsettings
+ }
++
++# Only a group of the services above: without this OpenRC reports a failure.
++start() {
++	:
++}
++
++stop() {
++	:
++}
+diff -ru a/data/openrc/gnome-shell b/data/openrc/gnome-shell
+--- a/data/openrc/gnome-shell
++++ b/data/openrc/gnome-shell
+@@ -31,6 +31,10 @@
+ 
+ 	# Now we'll get the environ from that
+ 	while read -d $'\0' line ; do
+-		export "${line}"
++		case ${line} in
++			# ebegin, eend... of OpenRC are found through PATH
++			PATH=*) PATH="${PATH}:${line#PATH=}" ;;
++			*) export "${line}" ;;
++		esac
+ 	done < /proc/$(cat ${_gsl_file})/environ
+ }
+diff -ru a/data/openrc/gnome-shell.gnome-login b/data/openrc/gnome-shell.gnome-login
+--- a/data/openrc/gnome-shell.gnome-login
++++ b/data/openrc/gnome-shell.gnome-login
+@@ -31,6 +31,10 @@
+ 
+ 	# Now we'll get the environ from that
+ 	while read -d $'\0' line ; do
+-		export "${line}"
++		case ${line} in
++			# ebegin, eend... of OpenRC are found through PATH
++			PATH=*) PATH="${PATH}:${line#PATH=}" ;;
++			*) export "${line}" ;;
++		esac
+ 	done < /proc/$(cat ${_gsl_file})/environ
+ }
