@@ -9,7 +9,8 @@ S=${WORKDIR}/${P/z/Z}
 
 DESCRIPTION="Zipper is a tool for inspecting and extracting compressed archives"
 HOMEPAGE="https://gap.nongnu.org/zipper"
-SRC_URI="https://savannah.nongnu.org/download/gap/${P/z/Z}.tar.gz"
+# yoiCore: savannah.nongnu.org/download now answers with its file list
+SRC_URI="mirror://nongnu/gap/${P/z/Z}.tar.gz"
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"

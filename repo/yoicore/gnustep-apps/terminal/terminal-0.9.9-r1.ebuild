@@ -7,7 +7,8 @@ inherit gnustep-2
 
 DESCRIPTION="A terminal emulator for GNUstep"
 HOMEPAGE="http://www.nongnu.org/gap/terminal/"
-SRC_URI="https://savannah.nongnu.org/download/gap/${P/t/T}.tar.gz"
+# yoiCore: savannah.nongnu.org/download now answers with its file list
+SRC_URI="mirror://nongnu/gap/${P/t/T}.tar.gz"
 S=${WORKDIR}/${P/t/T}
 
 LICENSE="GPL-2"

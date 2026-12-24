@@ -6,7 +6,8 @@ inherit gnustep-2
 
 DESCRIPTION="Apple Addressbook work alike (standalone and for GNUMail)"
 HOMEPAGE="http://gap.nongnu.org/addresses/"
-SRC_URI="https://savannah.nongnu.org/download/gap/${P/a/A}.tar.gz"
+# yoiCore: savannah.nongnu.org/download now answers with its file list
+SRC_URI="mirror://nongnu/gap/${P/a/A}.tar.gz"
 
 S="${WORKDIR}/${P/a/A}"
 LICENSE="LGPL-2.1"

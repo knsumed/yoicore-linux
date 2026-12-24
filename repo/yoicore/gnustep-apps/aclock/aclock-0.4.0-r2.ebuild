@@ -7,7 +7,8 @@ inherit gnustep-2
 MY_P="${P/ac/AC}"
 DESCRIPTION="Analog dockapp clock for GNUstep"
 HOMEPAGE="http://gap.nongnu.org/aclock/"
-SRC_URI="https://savannah.nongnu.org/download/gap/${MY_P}.tar.gz"
+# yoiCore: savannah.nongnu.org/download now answers with its file list
+SRC_URI="mirror://nongnu/gap/${MY_P}.tar.gz"
 
 S="${WORKDIR}/${MY_P}"
 LICENSE="GPL-2+"
