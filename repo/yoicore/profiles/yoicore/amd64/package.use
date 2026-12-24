@@ -1004,3 +1004,8 @@ www-apps/nextcloud -imagemagick
 dev-games/mygui -ogre
 sci-physics/bullet double-precision
 sys-apps/i2c-tools python
+# --- compat set ---
+# kismet talks to remote capture sources through the client side; adds no dependency
+net-libs/libwebsockets client
+# mitmproxy: its eBPF program is compiled with the core library from source
+dev-lang/rust-bin rust-src
