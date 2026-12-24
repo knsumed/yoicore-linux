@@ -471,8 +471,11 @@ def test_desktop_advina_steps():
     assert titles_dns_before(st)
     titles = [s.title for s in st]
     assert titles.index("Install the advina desktop (@yoicore-desktop)") < titles.index("Write GRUB configuration")
-    for svc in ("dbus", "seatd", "greetd"):
+    for svc in ("dbus", "seatd", "greetd", "NetworkManager"):
         assert f"Enable service {svc}" in titles
+    # C69: one network manager only, and the user may add Wi-Fi networks
+    assert "Enable service dhcpcd" not in titles and "Enable service sysklogd" in titles
+    assert any("plugdev" in s.argv[-2] for s in st if s.argv[-1:] == ("tester",))
     cfg = [s for s in st if s.title == "Use advina's login screen"][0]
     assert "advina-compositor --greeter" in cfg.content
 
@@ -481,6 +484,8 @@ def test_desktop_none_by_default_in_answers():
     plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
     assert plan.desktop == "none"
     assert not any("@yoicore-desktop" in s.argv for s in steps.build_steps(plan))
+    titles = _titles(plan)
+    assert "Enable service dhcpcd" in titles and "Enable service NetworkManager" not in titles
 
 
 def test_desktop_invalid():
@@ -509,6 +514,43 @@ def test_hub_desktop_needs_network():
     h = hub.Hub(disks=[], network_status=lambda: "connected (eth0)")
     assert h.settings.desktop == "advina"
     assert h.build_plan  # plan is built from settings
+
+
+def test_hub_network_texts():
+    h = hub.Hub(DISKS, network_status=lambda: "offline")
+    goto(h, "network")
+    assert 'iwctl station wlan0 connect "NAME"' in screen(h, 80)
+    goto(h, "desktop")
+    assert "Downloaded during the installation" in screen(h)
+    h = hub.Hub(DISKS, network_status=lambda: "connected (eth0)")
+    goto(h, "network")
+    assert "iwctl" not in screen(h)
+
+
+def test_screen_repaints_without_a_key(monkeypatch):
+    """The network comes up while the user waits: the screen shows it."""
+    import curses
+    from yoi_installer import screen as tui
+    h = hub.Hub(DISKS, network_status=lambda: "offline")
+    seen = []
+
+    class Win:
+        def timeout(self, ms):
+            self.wait = ms
+
+        def get_wch(self):
+            assert self.wait > 0        # else it blocks until a key is pressed
+            h.done = len(seen) == 2
+            raise curses.error("no input")
+
+        def __getattr__(self, name):
+            return lambda *args: None
+
+    monkeypatch.setattr(curses, "curs_set", lambda n: None)
+    monkeypatch.setattr(tui, "init_styles", dict)
+    monkeypatch.setattr(tui, "paint", lambda *args: seen.append(h.network_status()))
+    tui._loop(Win(), h)
+    assert len(seen) == 2
 
 
 def test_unpack_from_squashfs():

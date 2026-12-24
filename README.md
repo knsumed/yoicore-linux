@@ -41,7 +41,9 @@ Know this before you try it:
 ## Try it
 
 Requirements: a 64-bit x86 processor with x86-64-v2 (most since 2009), 2 GB
-of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection.
+of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection
+(ISOs made after 2026-12-23 also
+[support Wi-Fi](docs/user-guide.md#wi-fi-during-the-installation)).
 
 1. Download `yoicore-<date>-x86_64.iso` and `SHA256SUMS` from the
    [latest release](https://github.com/knsumed/yoicore-linux/releases/latest)
