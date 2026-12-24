@@ -128,3 +128,14 @@ vm_iso_label() { # iso
 vm_free_port() {
 	python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'
 }
+
+# Send the lines of stdin to a QEMU monitor socket.  "sendkey q" presses the
+# key that is q on a US keyboard; the guest's layout decides what it types.
+vm_monitor() { # socket
+	python3 -c 'import socket, sys, time
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+for line in sys.stdin:
+    s.sendall(line.encode())
+    time.sleep(0.3)' "$1"
+}

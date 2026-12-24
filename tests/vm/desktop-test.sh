@@ -164,14 +164,7 @@ if [[ ${desktop} == advina ]]; then
 	sleep "${SETTLE}"
 	screenshot login || verdict FAIL "the login screen is empty"
 	# The password of answers-e2e.toml, typed.
-	python3 - "${VM_WORK}/monitor" <<'PY'
-import socket, sys, time
-s = socket.socket(socket.AF_UNIX)
-s.connect(sys.argv[1])
-for key in [*"yoicore", "minus", *"test", "ret"]:
-    s.sendall(f"sendkey {key}\n".encode())
-    time.sleep(0.3)
-PY
+	printf 'sendkey %s\n' y o i c o r e minus t e s t ret | vm_monitor "${VM_WORK}/monitor"
 	sleep "${SETTLE}"
 	screenshot password || true
 	guest "pgrep -u tester -x ${process}" >/dev/null || verdict FAIL "the password does not open the session"

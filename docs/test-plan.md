@@ -108,7 +108,7 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-install.sh` — install phase **run** against the harness self-test image (all 4 combinations + a negative run); with the real ISO [script] |
+| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs only against the harness self-test image |
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
@@ -123,6 +123,37 @@
 | Steps | for each atom in `@yoicore-reference` not already installed: `yoi install --yes`, check `qlist -I`, `yoi remove --yes` (unless in `@system`); then the 20 pilot packages again with `--source` |
 | Pass | 100 % of atoms install; 0 signature errors; logs kept for failures |
 
+### E2E-4: Desktop sessions
+
+| | |
+|---|---|
+| Script | `tests/vm/desktop-test.sh DESKTOP ISO` (`desktop-test.yml`), **run**: 14 desktops, KDE Plasma included, open a session and a terminal |
+| Steps | install the ISO → install the desktop from the public binhost → start its session through greetd → open a terminal → screenshots |
+| Pass | the same compositor or X session still runs, the terminal is open, no screenshot is empty |
+
+### E2E-5: Use of an installed system
+
+| | |
+|---|---|
+| Script | `tests/vm/system-test.sh ISO` (`install-test.yml`, test `system`) [script] |
+| Setup | the ISO installed with `keymap = "fr"` (ext4, BIOS), Internet in the guest |
+| Output | one line per case in `results.txt`: PASS, FAIL or SKIP; a SKIP is not a PASS |
+
+| Case | What is done | Pass |
+|---|---|---|
+| keyboard | QEMU presses physical keys on tty1: name, password with "-" (key 6 in French), then a command with a, q, z, w, m, "-" and 1 | the command ran as typed in French; `00-keyboard.conf` and `02keyboard` say "fr" |
+| packages | `yoi install` of tree, htop and figlet, run them, `yoi remove`; `yoi install no-such-program` | programs run, then are gone; the unknown name gives exit 3 and "no package named …" |
+| signatures | `tests/vm/signature-check.sh` in the guest: the published recipes, the same in an unsigned commit; figlet without signatures, with one changed byte, and untouched | only the published commit and the untouched package are accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
+| update | `yoi update`, then power off and boot | recipes = commit of the branch `recipes`, before or after the update; no `Compiling` in `emerge.log`; login prompt and SSH after the boot |
+
+### E2E-6: ISO file
+
+`tests/vm/verify-iso.sh DIR`, run by both workflows before every test
+[script]: the ISO is listed in `SHA256SUMS` and matches; when
+`SHA256SUMS.asc` exists, it is a good signature of the key in
+`repo/yoicore/sec-keys/openpgp-keys-yoicore/files/`; without it the signature
+is a SKIP.
+
 ### Harness self-test
 
 | ID | What | Status |
@@ -134,18 +165,27 @@
 
 ---
 
-## 6. What remains untested (as of v0.1)
+## 6. What was run, and what remains untested (2026-12-24)
 
-- The build VM exists and boots (60 GB thin qcow2, Debian seed host, TCG
-  here); only the first three bootstrap phases have run in it. stage0,
-  stage3, the real ISO, E2E-2 on a real install and E2E-3 have not run (no
-  KVM on the development host; TCG is too slow for a full build).
-- The bootstrap scripts are checked only for syntax and lint.
-- The ebuilds in `repo/yoicore` are checked with `bash -n` and pkgcheck,
-  and resolved by Portage (`emerge -pe`), but apart from `fail-on-v3` none
-  has been built.
-- `yoi` and the installer are tested against mocks and recorded outputs,
-  not against a real Portage.
+Run on real builds:
+
+- The bootstrap and the package builds, in the CI; the resulting ISO boots
+  with BIOS and UEFI.
+- `iso-20261224` installed in a VM in the CI: UEFI and BIOS without a desktop,
+  UEFI with advina.
+- 14 desktops, KDE Plasma included, opened a session and a terminal in a VM.
+
+Not tested yet:
+
+- **Real hardware**: nothing was run on a real PC (checklist: §8).
+- **Signatures on an installed system**: no signed ISO exists yet, so the
+  case `signatures` of E2E-5 and the signature part of E2E-6 report SKIP.
+- The other cases of E2E-5: written, no CI run yet.
+- Installation on btrfs with the real ISO, on a disk that holds another
+  system, on NVMe or SATA (the VMs use a virtio disk).
+- E2E-3 (the whole reference set through `yoi`, and `--source`).
+- In a VM the desktops use a virtual graphics card: no AMD, Intel or NVIDIA
+  driver was tried.
 
 ## 7. How to run
 
@@ -155,4 +195,56 @@ make lint      # L2: shellcheck, bash -n on ebuilds, repository layout
 make pkgcheck  # S-4 / J2.3 gate (needs pkgcheck and bash >= 5.3 in PATH)
 make check     # both
 make selftest KERNEL=... FW_CFG_KO=...   # harness self-test (QEMU)
+tests/vm/verify-iso.sh DIR               # E2E-6: DIR holds the ISO and SHA256SUMS
+tests/vm/system-test.sh ISO              # E2E-5 (KVM, Internet)
 ```
+
+On GitHub: Actions → `install-test` → Run workflow. `tests` is a JSON list of
+`bios`, `uefi`, `advina`, `system`; `tag` is the release (empty: the latest).
+
+## 8. Checklist for a real PC
+
+For anyone with a spare PC; about one hour. **The installation erases the
+whole disk you choose**: use a PC without data you need, or unplug its other
+disks. yoiCore does not support Secure Boot: turn it off in the firmware setup.
+
+1. Download the ISO and `SHA256SUMS` from the latest release, into the same
+   folder. Check them: `sha256sum --check SHA256SUMS` must say `OK`.
+2. Write the ISO to a USB stick (it is erased), for example with balenaEtcher,
+   or with Rufus in "DD" mode. Start the PC from the stick (boot menu: often
+   F12, F9 or Esc).
+3. Install with the desktop you want, restart without the stick, log in.
+4. Go through the table. Write OK, "does not work" or "not tried" for each line.
+
+| # | Try this | It works when |
+|---|---|---|
+| 1 | Start from the USB stick | the installer appears |
+| 2 | Restart after the installation | the login screen or prompt appears |
+| 3 | Type your password with the keyboard layout you chose | you are logged in |
+| 4 | Graphics: move windows, play a video, plug in a second screen | right resolution, no flicker or freeze |
+| 5 | Wi-Fi: connect, then open a web page; then with a network cable | the page opens |
+| 6 | Sound: loudspeakers, headphones, microphone | you hear it; the recording is audible |
+| 7 | Brightness keys and volume keys | brightness and volume change |
+| 8 | Suspend (close the lid or use the menu), wait 1 minute, wake up | screen, Wi-Fi and sound come back |
+| 9 | USB: a mouse, then a stick in every port | each is recognised, files can be copied |
+| 10 | Touchpad, webcam, Bluetooth, if there are any | they respond |
+| 11 | `sudo yoi update`, then restart | no error; the PC starts again |
+
+What to report (an issue on GitHub):
+
+- the name of the ISO file, and the brand and model of the PC;
+- UEFI or BIOS: `ls /sys/firmware/efi` lists files on UEFI;
+- the desktop you installed, and the table with your answers;
+- for each line that does not work: what you did, what you saw (a photo of the
+  screen is fine), and whether it happens every time;
+- the output of these commands, as files:
+
+```sh
+lspci -k > pci.txt                          # devices and their drivers
+sudo dmesg > dmesg.txt                      # messages of the kernel
+sudo tail -n 300 /var/log/messages > messages.txt
+```
+
+Read the files before you send them: they can hold the names of your networks
+and the serial numbers of your devices. Never send a password.
+

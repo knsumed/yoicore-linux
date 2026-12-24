@@ -37,8 +37,8 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p work/iso && cd work/iso
-          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p SHA256SUMS
-          sha256sum --check SHA256SUMS
+          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
+          ../../tests/vm/verify-iso.sh .
       - name: Start ${{ matrix.desktop }}
         env:
           DESKTOP: ${{ matrix.desktop }}
