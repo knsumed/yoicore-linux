@@ -1,0 +1,16 @@
+# yoiCore: Science, electronics and machine learning that Arch users expect
+sci-calculators/numbat
+sci-electronics/pulseview
+sci-electronics/sigrok-cli
+sci-electronics/verilator
+sci-libs/dlib
+sci-libs/libsigrok
+sci-libs/libsigrokdecode
+sci-mathematics/cryptominisat
+sci-mathematics/giac
+sci-mathematics/rink
+sci-misc/praat
+sci-ml/aichat
+sci-ml/llama-cpp
+sci-ml/ollama
+sci-visualization/labplot

@@ -40,27 +40,29 @@ impl World {
         files: &[(&str, Option<&str>, u32)],
         sign: &dyn Fn(&[u8]) -> Vec<u8>,
     ) {
+        self.publish_as(cpv, &format!("RDEPEND: {rdepend}\nDESCRIPTION: {desc}\nSLOT: 0"), files, sign)
+    }
+
+    /// `fields`: `KEY: value` lines for the package and the index.
+    fn publish_as(&mut self, cpv: &str, fields: &str, files: &[(&str, Option<&str>, u32)], sign: &dyn Fn(&[u8]) -> Vec<u8>) {
         let (cat, pf) = cpv.split_once('/').unwrap();
         let flat = format!("{cat}__{pf}-1.gpkg.tar");
         let path = self.dir.join("binhost").join(&flat);
+        let mut meta = vec![("CATEGORY", format!("{cat}\n")), ("PF", format!("{pf}\n"))];
+        meta.extend(fields.lines().filter_map(|l| l.split_once(": ")).map(|(k, v)| (k, format!("{v}\n"))));
         build::gpkg_signed(
             &path,
             pf,
-            &[
-                ("CATEGORY", &format!("{cat}\n")),
-                ("PF", &format!("{pf}\n")),
-                ("SLOT", "0\n"),
-                ("RDEPEND", &format!("{rdepend}\n")),
-                ("DESCRIPTION", &format!("{desc}\n")),
-            ],
+            &meta.iter().map(|(k, v)| (*k, v.as_str())).collect::<Vec<_>>(),
             files,
             sign,
         );
         let data = fs::read(&path).unwrap();
         let sha: String = sha2::Sha512::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
         self.entries.push(format!(
-            "BUILD_ID: 1\nCPV: {cpv}\nDESC: {desc}\nPATH: {flat}\nRDEPEND: {rdepend}\nSHA512: {sha}\nSIZE: {}\nSLOT: 0\n",
-            data.len()
+            "BUILD_ID: 1\nCPV: {cpv}\nPATH: {flat}\nSHA512: {sha}\nSIZE: {}\n{}\n",
+            data.len(),
+            fields.replace("DESCRIPTION: ", "DESC: ")
         ));
         let index = format!("ARCH: amd64\nREPO: yoicore\nVERSION: 0\n\n{}", self.entries.join("\n"));
         fs::write(self.dir.join("binhost/Packages"), index).unwrap();
@@ -215,4 +217,318 @@ fn signed_binhost() {
     let (ok, err) = run(&["install", "signed"], true);
     assert!(ok, "{err}");
     assert_eq!(w.file("usr/signed").as_deref(), Some("s"));
+}
+
+// --- what must never lose the user's data --------------------------------
+
+#[test]
+fn missing_shards_are_empty() {
+    // binrepos.conf lists releases that do not exist yet (C54).
+    let mut w = World::new("missing");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("1"), 0o644)]);
+    let run = |uris: String| {
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
+            .arg("--root").arg(w.root()).arg("refresh").env("YOI_BINHOST", uris).output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned()
+            + &String::from_utf8_lossy(&out.stderr))
+    };
+    let (here, none) = (w.dir.join("binhost"), w.dir.join("nothing"));
+    let (ok, text) = run(format!("file://{} file://{}", here.display(), none.display()));
+    assert!(ok && text.contains("1 packages"), "{text}");
+    // Not one of them: a wrong address, never an empty repository.
+    let (ok, text) = run(format!("file://{}", none.display()));
+    assert!(!ok, "{text}");
+}
+
+#[test]
+fn merged_directories() {
+    use std::os::unix::fs::symlink;
+    let mut w = World::new("merged");
+    fs::create_dir_all(w.root().join("usr/bin")).unwrap();
+    symlink("usr/bin", w.root().join("sbin")).unwrap();
+    // An absolute link means "from the root", not from the running system.
+    fs::create_dir_all(w.root().join("data")).unwrap();
+    symlink("/data", w.root().join("srv")).unwrap();
+    w.publish("app-misc/tool-1", "", "", &[("sbin", D, 0), ("sbin/tool", Some("1"), 0o755),
+        ("srv", D, 0), ("srv/yoi2-cli-merged", Some("in the root"), 0o644)]);
+    w.publish("app-misc/other-1", "", "", &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/tool", Some("other"), 0o755)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "tool"]);
+    assert_eq!(w.file("data/yoi2-cli-merged").as_deref(), Some("in the root"));
+    // Same file by another path: a collision.
+    let (ok, text) = w.yoi(&["install", "other"]);
+    assert!(!ok && text.contains("belongs to app-misc/tool-1"), "{text}");
+    // The new version names the same file by its real path: still there.
+    w.publish("app-misc/tool-2", "", "", &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/tool", Some("2"), 0o755)]);
+    w.ok(&["update"]);
+    assert_eq!(w.file("usr/bin/tool").as_deref(), Some("2"));
+}
+
+#[test]
+fn a_file_moves_to_another_package() {
+    // foo-2 gives usr/tool to foo-tools, which is installed first.
+    let mut w = World::new("moves");
+    w.publish("app-misc/foo-1", "", "", &[("usr", D, 0), ("usr/tool", Some("1"), 0o755), ("usr/foo", Some("1"), 0o755)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "foo"]);
+    w.publish("app-misc/foo-tools-2", "!<app-misc/foo-2", "", &[("usr", D, 0), ("usr/tool", Some("2"), 0o755)]);
+    w.publish("app-misc/foo-2", "app-misc/foo-tools", "", &[("usr", D, 0), ("usr/foo", Some("2"), 0o755)]);
+    w.ok(&["update"]);
+    assert_eq!(w.file("usr/tool").as_deref(), Some("2"));
+    assert_eq!(w.ok(&["list"]), "app-misc/foo 2\napp-misc/foo-tools 2\n");
+}
+
+#[test]
+fn user_configuration_survives() {
+    use std::os::unix::fs::symlink;
+    let mut w = World::new("config");
+    let conf = |main: &'static str| vec![("etc", D, 0), ("etc/same.conf", Some("default"), 0o644),
+        ("etc/main.conf", Some(main), 0o644), ("etc/link", Some("->same.conf"), 0), ("etc/moved.conf", Some(main), 0o644)];
+    w.publish("app-misc/foo-1", "", "", &conf("v1"));
+    w.ok(&["refresh"]);
+    w.ok(&["install", "foo"]);
+    let etc = w.root().join("etc");
+    fs::write(etc.join("same.conf"), "mine").unwrap();
+    fs::write(etc.join("main.conf"), "mine").unwrap();
+    fs::remove_file(etc.join("link")).unwrap();
+    fs::write(etc.join("link"), "my own file").unwrap();
+    fs::write(etc.join("mine.txt"), "elsewhere").unwrap();
+    fs::remove_file(etc.join("moved.conf")).unwrap();
+    symlink("mine.txt", etc.join("moved.conf")).unwrap();
+    w.publish("app-misc/foo-2", "", "", &conf("v2"));
+    w.ok(&["update"]);
+    assert_eq!(w.file("etc/main.conf").as_deref(), Some("mine"));
+    assert_eq!(w.file("etc/._cfg0000_main.conf").as_deref(), Some("v2"));
+    assert_eq!(w.file("etc/link").as_deref(), Some("my own file"));
+    assert_eq!(fs::read_link(etc.join("moved.conf")).unwrap(), std::path::Path::new("mine.txt"));
+    // The default did not change between the two versions: nothing to report.
+    assert_eq!(w.file("etc/same.conf").as_deref(), Some("mine"));
+    assert_eq!(w.file("etc/._cfg0000_same.conf"), None);
+    // Installing the same version again does not pile up copies.
+    w.ok(&["--reinstall", "install", "foo"]);
+    assert_eq!(w.file("etc/._cfg0001_main.conf"), None);
+    // Removing the package leaves what the user made.
+    w.ok(&["remove", "foo"]);
+    assert_eq!(w.file("etc/main.conf").as_deref(), Some("mine"));
+    assert_eq!(w.file("etc/link").as_deref(), Some("my own file"));
+    assert!(fs::read_link(etc.join("moved.conf")).is_ok());
+}
+
+#[test]
+fn no_answer_is_no() {
+    let mut w = World::new("eof");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "hello"]);
+    let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["remove", "hello"])
+        .stdin(std::process::Stdio::null()).output().unwrap();
+    assert!(w.file("hello").is_some(), "{}", String::from_utf8_lossy(&out.stdout));
+}
+
+#[test]
+fn a_hostile_index_cannot_write_outside_the_cache() {
+    let mut w = World::new("hostile");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("1"), 0o644)]);
+    let index = w.dir.join("binhost/Packages");
+    let text = fs::read_to_string(&index).unwrap();
+    fs::copy(w.dir.join("binhost/app-misc__hello-1-1.gpkg.tar"), w.dir.join("evil")).unwrap();
+    fs::write(&index, text.replace("PATH: app-misc__hello-1-1.gpkg.tar", "PATH: ../../../../evil")).unwrap();
+    let (ok, _) = w.yoi(&["refresh"]);
+    assert!(!ok);
+}
+
+#[test]
+fn two_at_once() {
+    // One waits at its question while the other wants to install.
+    let mut w = World::new("lock");
+    w.publish("app-misc/a-1", "", "", &[("file", Some("a"), 0o644)]);
+    w.publish("app-misc/b-1", "", "", &[("file", Some("b"), 0o644)]);
+    w.ok(&["refresh"]);
+    let mut first = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["install", "a"])
+        .env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
+        .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+    let mut seen = Vec::new();
+    let mut byte = [0u8];
+    while !seen.ends_with(b"Proceed?") {
+        std::io::Read::read_exact(first.stdout.as_mut().unwrap(), &mut byte).unwrap();
+        seen.push(byte[0]);
+    }
+    let (_, second) = w.yoi(&["install", "b"]);
+    std::io::Write::write_all(&mut first.stdin.take().unwrap(), b"y\n").unwrap();
+    std::io::Read::read_to_end(first.stdout.as_mut().unwrap(), &mut seen).unwrap();
+    first.wait().unwrap();
+    // Whoever came first, no file changed owner behind the other's back.
+    assert_eq!((w.ok(&["list"]).as_str(), w.file("file").as_deref()), ("app-misc/a 1\n", Some("a")), "{second}");
+}
+
+#[test]
+fn what_nothing_needs() {
+    let mut w = World::new("unneeded");
+    for (cpv, deps) in [("sys-apps/base-1", "dev-libs/core"), ("dev-libs/core-1", ""), ("dev-libs/gui-1", "dev-libs/core"),
+        ("dev-libs/either-1", ""), ("app-misc/edit-1", "dev-libs/gui || ( dev-libs/either dev-libs/nowhere )"),
+        ("app-misc/draw-1", "dev-libs/gui"), ("app-misc/play-1", "dev-libs/sound"), ("dev-libs/sound-1", "")] {
+        let name = cpv.split('/').next_back().unwrap().to_string();
+        w.publish(cpv, deps, "", &[(name.as_str(), Some("x"), 0o644)]);
+    }
+    w.ok(&["refresh"]);
+    let repo = w.root().join("var/db/repos/yoicore");
+    fs::create_dir_all(repo.join("sets")).unwrap();
+    fs::write(repo.join("sets/art"), "app-misc/draw\napp-misc/play\n").unwrap();
+    w.ok(&["install", "base", "edit"]);
+    // Nothing is guessed on a system that cannot say what its base is.
+    let (ok, text) = w.yoi(&["unneeded"]);
+    assert!(!ok && text.contains("cannot tell"), "{text}");
+    fs::create_dir_all(repo.join("profiles/yoicore/amd64")).unwrap();
+    fs::write(repo.join("profiles/yoicore/amd64/packages"), "# base\n*sys-apps/base\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "");
+    w.ok(&["install", "@art"]);
+    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("sys-apps/base\napp-misc/edit\n"));
+    assert_eq!(w.file("var/lib/portage/world_sets").as_deref(), Some("@art\n"));
+
+    let (ok, text) = w.yoi(&["remove", "base"]);
+    assert!(!ok && text.contains("part of the base system"), "{text}");
+    // The last member of a || group is needed too.
+    let (ok, text) = w.yoi(&["remove", "either"]);
+    assert!(!ok && text.contains("app-misc/edit-1 needs"), "{text}");
+
+    w.ok(&["remove", "edit"]);
+    assert_eq!(w.ok(&["unneeded"]), "dev-libs/either-1\n", "gui is still needed by draw");
+    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("sys-apps/base\n"));
+    w.ok(&["remove", "--unneeded"]);
+    // A set goes away with what only it needed.
+    w.ok(&["remove", "--unneeded", "@art"]);
+    assert_eq!(w.ok(&["list"]), "dev-libs/core 1\nsys-apps/base 1\n");
+    assert_eq!(w.file("var/lib/portage/world_sets").as_deref(), Some(""));
+
+    w.ok(&["install", "play", "draw", "edit"]);
+    w.ok(&["remove", "--unneeded", "play"]);
+    // A package installed by other means is not in the world file; it stays
+    // and keeps what it needs.
+    fs::write(w.root().join("var/lib/portage/world"), "sys-apps/base\napp-misc/edit\n").unwrap();
+    w.ok(&["remove", "--unneeded", "edit"]);
+    assert_eq!(w.ok(&["list"]), "app-misc/draw 1\ndev-libs/core 1\ndev-libs/gui 1\nsys-apps/base 1\n");
+}
+
+#[test]
+fn questions_about_installed_packages() {
+    let mut w = World::new("ask");
+    w.publish("app-misc/hello-1", "", "Says hello", &[("usr", D, 0), ("usr/bin", D, 0),
+        ("usr/bin/hello", Some("1"), 0o755), ("etc", D, 0), ("etc/hello.conf", Some("c"), 0o644)]);
+    w.publish("app-misc/friend-1", "app-misc/hello", "", &[("usr", D, 0), ("usr/friend", Some("f"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "friend"]);
+    assert_eq!(w.ok(&["files", "hello"]), "/etc/hello.conf\n/usr/bin/hello\n");
+    assert!(w.ok(&["owner", "hello", "/usr/friend"]).contains("/usr/friend is from app-misc/friend-1"));
+    assert!(!w.yoi(&["owner", "/usr/nobody"]).0);
+    assert!(w.ok(&["info", "hello"]).contains("Needed by   : app-misc/friend"));
+
+    fs::write(w.root().join("etc/hello.conf"), "mine").unwrap();
+    assert!(w.ok(&["check"]).contains("2 packages checked"));
+    fs::write(w.root().join("usr/bin/hello"), "broken").unwrap();
+    fs::remove_file(w.root().join("usr/friend")).unwrap();
+    let (ok, text) = w.yoi(&["check"]);
+    assert!(!ok && text.contains("app-misc/hello-1: /usr/bin/hello: changed")
+        && text.contains("app-misc/friend-1: /usr/friend: missing"), "{text}");
+    w.ok(&["--reinstall", "install", "hello", "friend"]);
+    w.ok(&["check", "hello", "friend"]);
+
+    // Mistyped words.
+    assert!(w.yoi(&["install", "helo"]).1.contains("Did you mean hello?"));
+    assert!(w.yoi(&["remove", "frend"]).1.contains("Did you mean friend?"));
+    assert!(w.yoi(&["instal", "hello"]).1.contains("Did you mean install?"));
+}
+
+#[test]
+fn hold_download_and_clean() {
+    let mut w = World::new("hold");
+    let tool = |v: &'static str| vec![("tool", Some(v), 0o644)];
+    w.publish("app-misc/tool-1", "", "", &tool("1"));
+    w.publish("app-misc/more-1", "=app-misc/tool-1", "", &[("more", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "more"]);
+    w.publish("app-misc/tool-2", "", "", &tool("2"));
+    assert_eq!(w.ok(&["hold", "tool"]), "app-misc/tool\n");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("app-misc/tool-1 is held; 2 is available") && w.file("tool").as_deref() == Some("1"), "{text}");
+    assert!(w.yoi(&["install", "tool"]).1.contains("which is held"));
+    w.ok(&["unhold", "tool"]);
+    // What would break an installed package waits, with a note.
+    let text = w.ok(&["update"]);
+    assert!(text.contains("app-misc/tool-2 is left out: app-misc/tool-2 would break the installed app-misc/more-1"), "{text}");
+    w.publish("app-misc/more-2", "app-misc/tool", "", &[("more", Some("2"), 0o644)]);
+    w.ok(&["--download-only", "update"]);
+    assert_eq!(w.file("tool").as_deref(), Some("1"));
+    assert!(w.root().join("var/cache/yoi/pkgs/app-misc__tool-2-1.gpkg.tar").exists());
+    w.ok(&["clean"]);
+    assert!(!w.root().join("var/cache/yoi/pkgs").exists());
+}
+
+#[test]
+fn a_library_changes_under_its_users() {
+    let mut w = World::new("abi");
+    let add = |w: &mut World, cpv: &str, fields: &str, file: &str, text: &str| {
+        w.publish_as(cpv, fields, &[(file, Some(text), 0o644)], &|m| m.to_vec())
+    };
+    add(&mut w, "dev-libs/icu-78", "SLOT: 0/78\nPROVIDES: x86_64: libicu.so.78", "libicu.so.78", "78");
+    add(&mut w, "app-misc/spell-1", "SLOT: 0\nBUILD_TIME: 5\nRDEPEND: dev-libs/icu:0/78=\nREQUIRES: x86_64: libicu.so.78", "spell", "old build");
+    add(&mut w, "app-misc/theirs-1", "SLOT: 0\nREQUIRES: x86_64: libicu.so.78", "theirs", "1");
+    w.ok(&["refresh"]);
+    w.ok(&["install", "spell", "theirs"]);
+    // theirs uses the library without saying so.
+    let (ok, text) = w.yoi(&["remove", "spell", "icu"]);
+    assert!(!ok && text.contains("app-misc/theirs-1 needs libicu.so.78"), "{text}");
+    fs::create_dir_all(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64")).unwrap();
+    fs::write(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64/packages"), "*app-misc/theirs\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "");
+
+    add(&mut w, "dev-libs/icu-79", "SLOT: 0/79\nPROVIDES: x86_64: libicu.so.79", "libicu.so.79", "79");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("dev-libs/icu-79 is left out") && w.file("libicu.so.78").is_some(), "{text}");
+    w.entries.retain(|e| !e.contains("spell-1") && !e.contains("icu-78"));
+    add(&mut w, "app-misc/spell-1", "SLOT: 0\nBUILD_TIME: 9\nRDEPEND: dev-libs/icu:0/79=\nREQUIRES: x86_64: libicu.so.79", "spell", "new build");
+    let text = w.ok(&["update"]);
+    assert_eq!((w.file("spell").as_deref(), w.file("libicu.so.79").as_deref()), (Some("new build"), Some("79")), "{text}");
+    // The old library stays for the program that still loads it.
+    assert!(w.file("libicu.so.78").is_some() && text.contains("installed programs still use it"), "{text}");
+}
+
+#[test]
+fn slots_blockers_sets_and_provided() {
+    let mut w = World::new("slots");
+    let add = |w: &mut World, cpv: &str, fields: &str| {
+        let name = cpv.split('/').next_back().unwrap().to_string();
+        w.publish_as(cpv, fields, &[(name.as_str(), Some("x"), 0o644)], &|m| m.to_vec())
+    };
+    add(&mut w, "sys-apps/base-1", "SLOT: 0");
+    add(&mut w, "sys-kernel/linux-1", "SLOT: 1");
+    add(&mut w, "x11-misc/notify-1", "SLOT: 0");
+    add(&mut w, "x11-misc/desk-1", "SLOT: 0\nRDEPEND: x11-misc/notify app-misc/mine");
+    w.ok(&["refresh"]);
+    let etc = w.root().join("etc/portage");
+    fs::create_dir_all(etc.join("sets")).unwrap();
+    fs::create_dir_all(etc.join("profile")).unwrap();
+    fs::write(etc.join("profile/package.provided"), "app-misc/mine-3\n").unwrap();
+    fs::write(etc.join("sets/work"), "@system\nx11-misc/desk\n").unwrap();
+    let profile = w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64");
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(profile.join("packages"), "*sys-apps/base\n*sys-kernel/linux\n").unwrap();
+    // umask 077 of a careful root must not hide the database from users.
+    let out = Command::new("sh").args(["-c", "umask 077; exec \"$@\"", "sh", env!("CARGO_BIN_EXE_yoi"), "--root"]).arg(w.root())
+        .args(["--yes", "install", "@work"]).env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
+        .output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(w.ok(&["list"]).lines().count(), 4);
+    let mode = |p: &str| std::os::unix::fs::PermissionsExt::mode(&fs::metadata(w.root().join(p)).unwrap().permissions()) & 0o777;
+    assert_eq!((mode("var/db/pkg/sys-apps/base-1"), mode("var/db/pkg/sys-apps/base-1/SLOT")), (0o755, 0o644));
+
+    add(&mut w, "sys-kernel/linux-2", "SLOT: 2");
+    add(&mut w, "x11-misc/notify-ng-1", "SLOT: 0\nRDEPEND: !x11-misc/notify");
+    add(&mut w, "x11-misc/desk-2", "SLOT: 0\nRDEPEND: x11-misc/notify-ng");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("x11-misc/notify-1  (blocked by x11-misc/notify-ng-1)"), "{text}");
+    assert_eq!(w.ok(&["list"]), "sys-apps/base 1\nsys-kernel/linux 1\nsys-kernel/linux 2\nx11-misc/desk 2\nx11-misc/notify-ng 1\n");
+    assert!(w.file("notify-1").is_none());
+    assert_eq!(w.ok(&["unneeded"]), "sys-kernel/linux-1\n");
+    let text = w.ok(&["remove", "--unneeded", "@work"]);
+    assert!(text.find("removing x11-misc/desk-2").unwrap() < text.find("removing x11-misc/notify-ng-1").unwrap(), "{text}");
 }

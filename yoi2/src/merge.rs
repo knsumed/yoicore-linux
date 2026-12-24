@@ -8,67 +8,211 @@ use crate::gpkg;
 use crate::scripts::Scripts;
 use crate::vdb::{self, Entry, Installed};
 use md5::{Digest, Md5};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::ffi::{c_char, CString, OsStr};
 use std::fs;
 use std::io::{self, Read};
-use std::os::unix::fs::{lchown, MetadataExt};
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{lchown, DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
 fn err(msg: String) -> io::Error {
     io::Error::other(msg)
 }
 
-/// Who owns which path, read from every CONTENTS file once per command.
+/// Where paths really are under a root. Directory links (/bin -> usr/bin) are
+/// followed inside the root, so one file has one name whatever path a
+/// package uses for it, and an absolute link never leaves `--root`.
+pub struct Real<'a> {
+    root: &'a Path,
+    dirs: HashMap<String, String>,
+}
+
+impl<'a> Real<'a> {
+    pub fn new(root: &'a Path) -> Real<'a> {
+        Real { root, dirs: HashMap::new() }
+    }
+
+    /// `path` with its parent directories resolved; its last part is kept.
+    pub fn file(&mut self, path: &str) -> String {
+        let (parent, name) = path.rsplit_once('/').unwrap_or(("", path));
+        format!("{}/{name}", self.dir(parent, 0))
+    }
+
+    /// The directory `path`, resolved to its last part ("" is the root).
+    fn dir(&mut self, path: &str, depth: u32) -> String {
+        let path = path.trim_end_matches('/');
+        let Some((parent, name)) = path.rsplit_once('/') else { return String::new() };
+        if let Some(d) = self.dirs.get(path) {
+            return d.clone();
+        }
+        let parent = self.dir(parent, depth);
+        let mut real = match name {
+            "" | "." => parent.clone(),
+            ".." => parent.rsplit_once('/').map_or("", |(p, _)| p).to_string(),
+            _ => format!("{parent}/{name}"),
+        };
+        if depth < 40
+            && let Ok(link) = fs::read_link(under(self.root, &real)) {
+                let link = link.to_string_lossy();
+                let to = if link.starts_with('/') { link.into_owned() } else { format!("{parent}/{link}") };
+                real = self.dir(&to, depth + 1);
+            }
+        self.dirs.insert(path.to_string(), real.clone());
+        real
+    }
+}
+
+/// Who owns which path ([`Real`] names), read from every CONTENTS file once
+/// per command.
 pub struct Owners {
     files: HashMap<String, String>,
+    /// Files that several packages list, with all of them: a file that moved
+    /// from one to the other in an interrupted update, or two versions of one
+    /// package. Deleted with the last of them.
+    contested: HashMap<String, BTreeSet<String>>,
     dirs: HashMap<String, u32>,
+    /// Packages this command replaces: the new ones may take their files.
+    pub leaving: HashSet<String>,
+    /// Bring back configuration files the user deleted (`--reinstall`).
+    pub restore: bool,
+    /// Libraries of replaced versions, by package, with their [`Real`] names:
+    /// they stay until the programs that use them are replaced too.
+    old_libs: Vec<(String, Vec<(String, Entry)>)>,
+    protect: Vec<String>,
+    unprotect: Vec<String>,
 }
 
 impl Owners {
-    pub fn load(installed: &[Installed]) -> io::Result<Owners> {
-        let mut o = Owners { files: HashMap::new(), dirs: HashMap::new() };
+    pub fn load(root: &Path, installed: &[Installed]) -> io::Result<Owners> {
+        let mut o = Owners {
+            files: HashMap::new(),
+            contested: HashMap::new(),
+            dirs: HashMap::new(),
+            leaving: HashSet::new(),
+            restore: false,
+            old_libs: Vec::new(),
+            // As the profile has it; packages add to both in /etc/env.d, the
+            // user in make.conf.
+            protect: vec!["/etc".into()],
+            unprotect: vec!["/etc/env.d".into()],
+        };
+        for file in ["etc/env.d", "etc/portage/make.conf"] {
+            let text = crate::world::config_text(&root.join(file))?;
+            for (key, list) in [("CONFIG_PROTECT", &mut o.protect), ("CONFIG_PROTECT_MASK", &mut o.unprotect)] {
+                for word in shell_words(&text, key) {
+                    // Incremental, as in Portage: `-*` and `-/dir` take away.
+                    match word.strip_prefix('-') {
+                        Some("*") => list.clear(),
+                        Some(w) => list.retain(|d| d != w),
+                        None if word.starts_with('/') => list.push(word),
+                        None => {} // ${CONFIG_PROTECT}
+                    }
+                }
+            }
+        }
+        let mut real = Real::new(root);
         for i in installed {
-            o.add(&i.pkg.cpv, &i.contents()?);
+            o.add(&mut real, &i.pkg.cpv, &i.contents()?);
         }
         Ok(o)
     }
 
-    fn add(&mut self, cpv: &str, entries: &[Entry]) {
-        for e in entries {
-            match e {
-                Entry::Dir(p) => *self.dirs.entry(p.clone()).or_default() += 1,
-                _ => {
-                    self.files.insert(e.path().to_string(), cpv.to_string());
-                }
-            }
-        }
-    }
-
-    fn forget(&mut self, cpv: &str, entries: &[Entry]) {
+    fn add(&mut self, real: &mut Real, cpv: &str, entries: &[Entry]) {
+        let mut dirs = HashSet::new();
         for e in entries {
             match e {
                 Entry::Dir(p) => {
-                    if let Some(n) = self.dirs.get_mut(p) {
-                        *n = n.saturating_sub(1);
-                    }
+                    dirs.insert(real.dir(p, 0));
                 }
                 _ => {
-                    if self.files.get(e.path()).is_some_and(|o| o == cpv) {
-                        self.files.remove(e.path());
+                    let path = real.file(e.path());
+                    if let Some(o) = self.files.insert(path.clone(), cpv.to_string()).filter(|o| o != cpv) {
+                        self.contested.entry(path).or_default().extend([o, cpv.to_string()]);
                     }
                 }
             }
         }
+        for d in dirs {
+            *self.dirs.entry(d).or_default() += 1;
+        }
     }
 
+    fn forget(&mut self, real: &mut Real, cpv: &str, entries: &[Entry]) {
+        let mut dirs = HashSet::new();
+        for e in entries {
+            match e {
+                Entry::Dir(p) => {
+                    dirs.insert(real.dir(p, 0));
+                }
+                _ => {
+                    let path = real.file(e.path());
+                    if let Some(all) = self.contested.get_mut(&path) {
+                        all.remove(cpv);
+                        if let Some(o) = all.first() {
+                            self.files.insert(path.clone(), o.clone());
+                        }
+                        if all.len() < 2 {
+                            self.contested.remove(&path);
+                        }
+                    } else if self.files.get(&path).is_some_and(|o| o == cpv) {
+                        self.files.remove(&path);
+                    }
+                }
+            }
+        }
+        for d in dirs {
+            if let Some(n) = self.dirs.get_mut(&d) {
+                *n = n.saturating_sub(1);
+            }
+        }
+    }
+
+    /// The package that owns `path` (a [`Real`] name).
     pub fn owner(&self, path: &str) -> Option<&str> {
         self.files.get(path).map(String::as_str)
     }
+
+    /// Whether `path` is configuration the user may have changed.
+    pub fn protected(&self, path: &str) -> bool {
+        // The longest directory decides.
+        let within = |list: &[String]| {
+            let dirs = list.iter().map(|d| d.trim_end_matches('/'));
+            dirs.filter(|d| path.strip_prefix(d).is_some_and(|r| r.is_empty() || r.starts_with('/'))).map(|d| d.len() + 1).max()
+        };
+        within(&self.protect) > within(&self.unprotect)
+    }
 }
 
-/// CONFIG_PROTECT="/etc", CONFIG_PROTECT_MASK="/etc/env.d" (profile).
-fn protected(path: &str) -> bool {
-    path.starts_with("/etc/") && !path.starts_with("/etc/env.d/")
+/// The words of every `KEY="..."` (over several lines too) in a shell-like
+/// file. shortcut: variables and `source` are not followed, a `-` that takes
+/// them away neither; ask Portage if users need that.
+fn shell_words(text: &str, key: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let line = rest.split('\n').next().unwrap_or("");
+        let mut used = line.len();
+        let start = line.trim_start();
+        let start = start.strip_prefix("export ").unwrap_or(start);
+        if let Some((k, v)) = start.split_once('=').filter(|(k, _)| k.chars().all(|c| c.is_alphanumeric() || c == '_')) {
+            let from = v.as_ptr() as usize - rest.as_ptr() as usize;
+            let value = match v.chars().next().filter(|c| ['"', '\''].contains(c)) {
+                Some(q) => {
+                    let body = &rest[from + 1..];
+                    let end = body.find(q).unwrap_or(body.len());
+                    used = used.max(from + 1 + end);
+                    &body[..end]
+                }
+                None => v.split_whitespace().next().unwrap_or(""),
+            };
+            if k == key {
+                out.extend(value.split_whitespace().filter(|w| *w != "\\").map(str::to_string));
+            }
+        }
+        rest = rest[used..].split_once('\n').map_or("", |(_, r)| r);
+    }
+    out
 }
 
 fn under(root: &Path, path: &str) -> PathBuf {
@@ -96,7 +240,7 @@ pub fn hex(bytes: &[u8]) -> String {
 /// The staged tree, parents before children, in a stable order.
 fn walk(base: &Path, rel: &str, out: &mut Vec<(String, fs::Metadata)>) -> io::Result<()> {
     let mut names: Vec<_> = fs::read_dir(base.join(rel.trim_start_matches('/')))?
-        .map(|e| e.map(|e| e.file_name().to_string_lossy().into_owned()))
+        .map(|e| e?.file_name().into_string().map_err(|n| err(format!("{n:?}: the file name is not UTF-8"))))
         .collect::<io::Result<_>>()?;
     names.sort();
     for n in names {
@@ -111,35 +255,142 @@ fn walk(base: &Path, rel: &str, out: &mut Vec<(String, fs::Metadata)>) -> io::Re
     Ok(())
 }
 
-/// Moves a staged file into place; copies when the root is on another
-/// file system than the staging directory.
-fn place(from: &Path, to: &Path) -> io::Result<()> {
-    match fs::rename(from, to) {
-        Ok(()) => Ok(()),
-        Err(e) if e.raw_os_error() == Some(18) => {
-            // EXDEV: copy next to the target, then rename there.
-            let tmp = to.with_file_name(format!(
-                ".yoi-new-{}",
-                to.file_name().unwrap_or_default().to_string_lossy()
-            ));
-            let m = fs::symlink_metadata(from)?;
-            if m.file_type().is_symlink() {
-                std::os::unix::fs::symlink(fs::read_link(from)?, &tmp)?;
-            } else {
-                fs::copy(from, &tmp)?;
-            }
-            fs::rename(&tmp, to)
+/// Where each file of the staged tree is just before it is renamed into
+/// place. Copies that were not used go away with it.
+struct Ready {
+    from: Vec<PathBuf>,
+    copies: Vec<PathBuf>,
+}
+
+impl Drop for Ready {
+    fn drop(&mut self) {
+        for c in &self.copies {
+            let _ = fs::remove_file(c);
         }
+    }
+}
+
+/// Makes every file of the tree ready for a rename: files for another file
+/// system than the staging directory's are copied there under another name.
+/// A full or read-only disk stops the install here, with nothing changed.
+fn make_ready(root: &Path, image: &Path, tree: &[(String, fs::Metadata)]) -> io::Result<Ready> {
+    let mut ready = Ready { from: Vec::new(), copies: Vec::new() };
+    let mut real = Real::new(root);
+    // By parent directory: the nearest one that exists, whether it needs copies.
+    let mut near: HashMap<PathBuf, (PathBuf, bool)> = HashMap::new();
+    let mut links: HashMap<(u64, u64), PathBuf> = HashMap::new();
+    for (rel, m) in tree {
+        let from = under(image, rel);
+        if m.is_dir() {
+            ready.from.push(from);
+            continue;
+        }
+        let target = under(root, &real.file(rel));
+        let parent = target.parent().unwrap_or(root).to_path_buf();
+        if !near.contains_key(&parent) {
+            let dir = parent.ancestors().find(|d| d.is_dir()).unwrap_or(root).to_path_buf();
+            let copy = needs_copy(image, &dir).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", dir.display())))?;
+            near.insert(parent.clone(), (dir, copy));
+        }
+        let (dir, copy) = &near[&parent];
+        if !copy {
+            ready.from.push(from);
+            continue;
+        }
+        let to = dir.join(format!(".yoi-new-{}", ready.copies.len()));
+        let _ = fs::remove_file(&to);
+        ready.copies.push(to.clone());
+        let id = (fs::metadata(dir)?.dev(), m.ino());
+        let linked = m.nlink() > 1 && links.get(&id).is_some_and(|first| fs::hard_link(first, &to).is_ok());
+        if !linked {
+            copy_whole(&from, &to)?;
+            links.insert(id, to.clone());
+        }
+        ready.from.push(to);
+    }
+    Ok(ready)
+}
+
+/// Whether a file next to `image` cannot be renamed into `dir`; an error if
+/// `dir` cannot be written at all.
+fn needs_copy(image: &Path, dir: &Path) -> io::Result<bool> {
+    let (probe, there) = (image.with_file_name("probe"), dir.join(".yoi-new-probe"));
+    fs::File::create(&probe)?;
+    match fs::rename(&probe, &there) {
+        Ok(()) => fs::remove_file(&there).map(|()| false),
+        Err(e) if e.raw_os_error() == Some(EXDEV) => Ok(true),
         Err(e) => Err(e),
     }
 }
 
-fn cfg_name(target: &Path) -> PathBuf {
+const EXDEV: i32 = 18;
+
+/// Copies a file or a link with its owner, mode, date and attributes (file
+/// capabilities).
+fn copy_whole(from: &Path, to: &Path) -> io::Result<()> {
+    let m = fs::symlink_metadata(from)?;
+    let link = m.file_type().is_symlink();
+    if link {
+        std::os::unix::fs::symlink(fs::read_link(from)?, to)?;
+    } else {
+        fs::copy(from, to)?;
+    }
+    if gpkg::is_root() {
+        lchown(to, Some(m.uid()), Some(m.gid()))?;
+    }
+    if !link {
+        // After the owner: changing it clears setuid and capabilities.
+        for name in xattr::list(from)? {
+            if let Some(v) = xattr::get(from, &name)? {
+                xattr::set(to, &name, &v)?;
+            }
+        }
+        fs::set_permissions(to, m.permissions())?;
+    }
+    let date = filetime::FileTime::from_last_modification_time(&m);
+    filetime::set_symlink_file_times(to, date, date)
+}
+
+/// Whether the file at `target` is what `entry` describes.
+pub fn same(entry: &Entry, target: &Path) -> io::Result<bool> {
+    let m = match fs::symlink_metadata(target) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
+        m => m?,
+    };
+    Ok(match entry {
+        Entry::Dir(_) => m.is_dir(),
+        Entry::Obj { md5, .. } => m.is_file() && md5_file(target)? == *md5,
+        Entry::Sym { target: to, .. } => {
+            m.file_type().is_symlink() && fs::read_link(target)?.to_string_lossy() == to.as_str()
+        }
+    })
+}
+
+/// Same content, whatever the date.
+fn same_entry(a: &Entry, b: &Entry) -> bool {
+    match (a, b) {
+        (Entry::Obj { md5: a, .. }, Entry::Obj { md5: b, .. }) => a == b,
+        (Entry::Sym { target: a, .. }, Entry::Sym { target: b, .. }) => a == b,
+        _ => false,
+    }
+}
+
+/// Where the new version of a configuration file goes: the last copy if it
+/// already holds the same thing, else the next free name.
+fn cfg_name(target: &Path, new: &Entry) -> io::Result<PathBuf> {
     let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    (0..10000)
-        .map(|i| target.with_file_name(format!("._cfg{i:04}_{name}")))
-        .find(|p| fs::symlink_metadata(p).is_err())
-        .unwrap_or_else(|| target.with_file_name(format!("._cfg9999_{name}")))
+    let mut last: Option<PathBuf> = None;
+    for i in 0..10000 {
+        let p = target.with_file_name(format!("._cfg{i:04}_{name}"));
+        if fs::symlink_metadata(&p).is_err() {
+            return match last {
+                Some(l) if same(new, &l)? => Ok(l),
+                _ => Ok(p),
+            };
+        }
+        last = Some(p);
+    }
+    Err(err(format!("{}: too many ._cfg copies", target.display())))
 }
 
 /// What one install or remove did that the user should know.
@@ -147,7 +398,13 @@ pub type Notes = Vec<String>;
 
 /// Where [`install`] unpacks the package `cpv` before merging it.
 pub fn stage_dir(root: &Path, cpv: &str) -> PathBuf {
-    root.join(format!("var/tmp/yoi/{}.{}", cpv.replace('/', "--"), std::process::id()))
+    stage_root(root).join(cpv.replace('/', "--"))
+}
+
+/// Not in /var/tmp: there any user could put his own files in the place of
+/// the ones whose signature was just checked.
+pub fn stage_root(root: &Path) -> PathBuf {
+    root.join("var/cache/yoi/stage")
 }
 
 /// Unpacks the image of `pkg` (the index's `cpv`) into its stage dir; safe
@@ -155,7 +412,7 @@ pub fn stage_dir(root: &Path, cpv: &str) -> PathBuf {
 pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<()> {
     let stage = stage_dir(root, cpv);
     let _ = fs::remove_dir_all(&stage);
-    fs::create_dir_all(&stage)?;
+    fs::DirBuilder::new().recursive(true).mode(0o700).create(&stage)?;
     gpkg::unpack_image(pkg, &stage)
 }
 
@@ -183,136 +440,362 @@ pub fn install(
     let pf = text("PF");
     let stage = stage_dir(root, &cpv);
     let old_contents = old.map(Installed::contents).transpose()?.unwrap_or_default();
-    let old_cpv = old.map(|o| o.pkg.cpv.as_str());
     let cat_dir = root.join(vdb::VDB).join(text("CATEGORY"));
     let dest = cat_dir.join(&pf);
+    // Portage's own name for an unfinished entry: it ignores and cleans it.
+    let tmp = cat_dir.join(format!("-MERGING-{pf}"));
     let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
+    if dest.join(vdb::UNFINISHED).exists() {
+        fs::remove_dir_all(&dest)?; // left by an interrupted install
+    }
+    let image = stage.join("image");
+    let portage_tmp = stage.join("portage-tmp");
+    let version = entry.cpv().version.to_string();
+    let replaced = [("REPLACED_BY_VERSION", OsStr::new(&version))];
     let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
-    let result = (|| {
+    let result = (|| -> io::Result<Vec<Entry>> {
         if !unpacked {
             unpack(root, pkg, &cpv)?;
         }
         if preinst {
             // Portage runs an ebuild only from a repository or the vdb.
-            if !dest.exists() {
+            let mut lent = None;
+            if dest.exists() {
+                // Another build of the installed version: its own scripts.
+                let files = ["DEFINED_PHASES", "EAPI", "environment.bz2", &format!("{pf}.ebuild")];
+                lent = Some(exchange_files(&dest, files.map(|k| (k.to_string(), meta.get(k).cloned())).into())?);
+            } else {
                 fs::create_dir_all(&dest)?;
                 early = true;
+                fs::write(dest.join(vdb::UNFINISHED), "")?;
                 for (k, v) in &meta {
                     fs::write(dest.join(k), v)?;
                 }
             }
-            scripts.preinst(root, &dest, &stage.join("image"), &stage.join("portage-tmp"), &mut notes);
+            let done = scripts.preinst(root, &dest, &image, &portage_tmp, &mut notes);
+            if let Some(files) = lent {
+                exchange_files(&dest, files)?;
+            }
+            done?;
         }
+        let mut tree = Vec::new();
+        if image.exists() {
+            walk(&image, "", &mut tree)?;
+        }
+        let contents = tree.iter().map(|(rel, m)| image_entry(&image, rel, m)).collect::<io::Result<Vec<_>>>()?;
+        let mut real = Real::new(root);
+        let old_files: HashMap<String, Entry> = old_contents.iter().map(|e| (real.file(e.path()), e.clone())).collect();
+        let obstacles = check_collisions(root, &tree, &contents, &cpv, &old_files, owners, &mut notes)?;
+
+        // The complete vdb entry, before any file of the system changes: a
+        // full disk stops here. Portage sees it once it is renamed.
+        fs::create_dir_all(&cat_dir)?;
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir(&tmp)?;
+        for (k, v) in &meta {
+            fs::write(tmp.join(k), v)?;
+        }
+        // Portage records the binhost build id; gpkg metadata may lack it.
+        if !meta.contains_key("BUILD_ID") && !entry.build_id.is_empty() {
+            fs::write(tmp.join("BUILD_ID"), format!("{}\n", entry.build_id))?;
+        }
+        let lines: String = contents.iter().map(|e| e.line() + "\n").collect();
+        fs::write(tmp.join("CONTENTS"), lines)?;
+        let counter = vdb::next_counter(root)?;
+        fs::write(tmp.join("COUNTER"), counter.to_string())?;
+        vdb::set_counter(root, counter)?;
+        let ready = make_ready(root, &image, &tree)?;
+
         if let Some(o) = old {
-            scripts.run(root, &o.dir, "prerm", &mut notes);
+            scripts.run(root, &o.dir, "prerm", &replaced, &mut notes);
         }
-        merge_staged(root, &stage, &cpv, old_cpv, &old_contents, owners, &mut notes)
+        (|| {
+            clear(root, &obstacles, &old_files, owners, &mut notes)?;
+            merge_files(root, &ready.from, &tree, &contents, &old_contents, owners, &mut notes)?;
+            let Some(o) = old else { return Ok(()) };
+            // Files of the replaced version that the new one no longer has.
+            let mut real = Real::new(root);
+            let new: HashSet<String> = contents.iter().map(|e| real.file(e.path())).collect();
+            let stale: Vec<(String, Entry)> = old_files.into_iter().filter(|(p, _)| !new.contains(p)).collect();
+            let (libs, stale): (Vec<_>, Vec<_>) = stale.into_iter().partition(|(p, e)| !matches!(e, Entry::Dir(_)) && is_lib(p));
+            unmerge(root, &o.pkg.cpv, &stale, owners, &mut notes)?;
+            if !libs.is_empty() {
+                let dirs = stale.into_iter().filter(|(_, e)| matches!(e, Entry::Dir(_)));
+                owners.old_libs.push((o.pkg.cpv.clone(), libs.into_iter().chain(dirs).collect()));
+            }
+            Ok(())
+        })()
+        .map_err(|e: io::Error| {
+            err(format!("{cpv}: {e}\n       only part of its files are in place: solve this, then repeat the command"))
+        })?;
+        Ok(contents)
     })();
-    let _ = fs::remove_dir_all(&stage);
-    if result.is_err() && early {
-        let _ = fs::remove_dir_all(&dest);
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&stage);
+        let _ = fs::remove_dir_all(&tmp);
+        if early {
+            let _ = fs::remove_dir_all(&dest);
+        }
     }
     let contents = result?;
 
-    // The vdb entry, complete, written last: Portage sees the package only now.
-    fs::create_dir_all(&cat_dir)?;
-    let tmp = cat_dir.join(format!("-yoi-new-{pf}"));
-    let _ = fs::remove_dir_all(&tmp);
-    fs::create_dir(&tmp)?;
-    for (k, v) in &meta {
-        fs::write(tmp.join(k), v)?;
+    // The new entry appears before the old one goes: stopped in between, the
+    // package is still known.
+    let old_dir = old.map(|o| &o.dir).filter(|d| d.exists());
+    if old_dir == Some(&dest) {
+        scripts.run(root, &dest, "postrm", &replaced, &mut notes);
     }
-    // Portage records the binhost build id; gpkg metadata may lack it.
-    if !meta.contains_key("BUILD_ID") && !entry.build_id.is_empty() {
-        fs::write(tmp.join("BUILD_ID"), format!("{}\n", entry.build_id))?;
+    if !dest.exists() {
+        fs::rename(&tmp, &dest)?;
+    } else if swap(&tmp, &dest) {
+        fs::remove_dir_all(&tmp)?;
+    } else {
+        // shortcut: a kill between these two loses the entry, where the file
+        // system cannot swap (overlayfs).
+        remove_entry(&dest)?;
+        fs::rename(&tmp, &dest)?;
     }
-    let lines: String = contents.iter().map(|e| e.line() + "\n").collect();
-    fs::write(tmp.join("CONTENTS"), lines)?;
-    let counter = vdb::next_counter(root)?;
-    fs::write(tmp.join("COUNTER"), counter.to_string())?;
-    vdb::set_counter(root, counter)?;
-    if let Some(o) = old
-        && o.dir.exists() {
-            scripts.run(root, &o.dir, "postrm", &mut notes);
-            fs::remove_dir_all(&o.dir)?;
-        }
-    if dest.exists() {
-        fs::remove_dir_all(&dest)?;
+    if let Some(d) = old_dir.filter(|d| **d != dest) {
+        scripts.run(root, d, "postrm", &replaced, &mut notes);
+        remove_entry(d)?;
     }
-    fs::rename(&tmp, &dest)?;
+    let mut real = Real::new(root);
     if let Some(o) = old {
-        owners.forget(&o.pkg.cpv, &old_contents);
+        owners.forget(&mut real, &o.pkg.cpv, &old_contents);
     }
-    owners.add(&cpv, &contents);
+    owners.add(&mut real, &cpv, &contents);
+    if sets_env(&contents) || sets_env(&old_contents) {
+        scripts.env_update(root, &mut notes);
+    }
 
-    scripts.run(root, &dest, "postinst", &mut notes);
+    // The same build dir as preinst: some scripts keep files in ${T} between.
+    let same_tmp = [("PORTAGE_TMPDIR", portage_tmp.as_os_str())];
+    scripts.run(root, &dest, "postinst", if preinst { &same_tmp } else { &[] }, &mut notes);
+    let _ = fs::remove_dir_all(&stage);
     Ok(notes)
 }
 
-#[allow(clippy::too_many_arguments)]
-fn merge_staged(
+/// Writes these files of a directory (`None`: no such file) and returns what
+/// they were.
+fn exchange_files(dir: &Path, files: Vec<(String, Option<Vec<u8>>)>) -> io::Result<Vec<(String, Option<Vec<u8>>)>> {
+    files
+        .into_iter()
+        .map(|(name, new)| {
+            let path = dir.join(&name);
+            let old = fs::read(&path).ok();
+            match new {
+                Some(data) => fs::write(&path, data)?,
+                None => remove_if_present(&path)?,
+            }
+            Ok((name, old))
+        })
+        .collect()
+}
+
+/// Swaps two directories in one step; false where that is not possible.
+fn swap(a: &Path, b: &Path) -> bool {
+    unsafe extern "C" {
+        fn renameat2(from_dir: i32, from: *const c_char, to_dir: i32, to: *const c_char, flags: u32) -> i32;
+    }
+    const AT_FDCWD: i32 = -100;
+    const RENAME_EXCHANGE: u32 = 2;
+    let path = |p: &Path| CString::new(p.as_os_str().as_bytes());
+    let (Ok(a), Ok(b)) = (path(a), path(b)) else { return false };
+    // SAFETY: two valid C strings that outlive the call.
+    unsafe { renameat2(AT_FDCWD, a.as_ptr(), AT_FDCWD, b.as_ptr(), RENAME_EXCHANGE) == 0 }
+}
+
+fn sets_env(entries: &[Entry]) -> bool {
+    entries.iter().any(|e| e.path().starts_with("/etc/env.d/"))
+}
+
+/// `libfoo.so`, `libfoo.so.1`.
+fn is_lib(path: &str) -> bool {
+    path.ends_with(".so") || path.rsplit('/').next().is_some_and(|n| n.contains(".so."))
+}
+
+/// Deletes the libraries of the replaced versions at the end, except those
+/// that an installed program is still linked to. shortcut: such a library
+/// belongs to no package afterwards, and nothing deletes it later.
+pub fn drop_old_libs(root: &Path, owners: &mut Owners) -> io::Result<Notes> {
+    let mut notes = Notes::new();
+    if owners.old_libs.is_empty() {
+        return Ok(notes);
+    }
+    let installed = vdb::read_all(root)?;
+    let all = |file: &str| installed.iter().flat_map(|i| i.libs(file)).collect::<HashSet<String>>();
+    let provided = all("PROVIDES");
+    let name = |p: &str| p.rsplit(['/', ':']).next().unwrap_or(p).to_string();
+    let mut wanted: HashSet<String> = all("REQUIRES").iter().filter(|l| !provided.contains(*l)).map(|l| name(l)).collect();
+    for (cpv, files) in std::mem::take(&mut owners.old_libs) {
+        // libfoo.so.1 -> libfoo.so.1.2 needs both.
+        let mut kept: HashSet<String> = HashSet::new();
+        while let Some((p, e)) = files.iter().find(|(p, e)| {
+            !matches!(e, Entry::Dir(_)) && !kept.contains(p) && wanted.contains(&name(p)) && owners.owner(p).is_none()
+        }) {
+            if let Entry::Sym { target, .. } = e {
+                wanted.insert(name(target));
+            }
+            kept.insert(p.clone());
+            notes.push(format!("{p} of {cpv} is kept: installed programs still use it"));
+        }
+        let gone: Vec<(String, Entry)> = files.into_iter().filter(|(p, _)| !kept.contains(p)).collect();
+        unmerge(root, &cpv, &gone, owners, &mut notes)?;
+    }
+    Ok(notes)
+}
+
+/// Removes a vdb entry in one step: never a half-deleted one.
+fn remove_entry(dir: &Path) -> io::Result<()> {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    let gone = dir.with_file_name(format!("-MERGING-old-{name}"));
+    let _ = fs::remove_dir_all(&gone);
+    match fs::rename(dir, &gone) {
+        Ok(()) => fs::remove_dir_all(gone),
+        // overlayfs cannot rename a directory of its lower layer.
+        Err(e) if e.raw_os_error() == Some(EXDEV) => {
+            fs::write(dir.join(vdb::UNFINISHED), "")?;
+            for f in fs::read_dir(dir)? {
+                let f = f?;
+                if f.file_name() != vdb::UNFINISHED {
+                    fs::remove_file(f.path())?;
+                }
+            }
+            fs::remove_dir_all(dir)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// The CONTENTS entry of a file of the unpacked image.
+fn image_entry(image: &Path, rel: &str, m: &fs::Metadata) -> io::Result<Entry> {
+    let from = under(image, rel);
+    let (path, mtime) = (rel.to_string(), m.mtime().to_string());
+    let e = if m.is_dir() {
+        Entry::Dir(path)
+    } else if m.file_type().is_symlink() {
+        Entry::Sym { path, target: fs::read_link(&from)?.to_string_lossy().into_owned(), mtime }
+    } else {
+        Entry::Obj { path, md5: md5_file(&from)?, mtime }
+    };
+    // CONTENTS has no quoting: such a name could claim files of others.
+    let line = e.line();
+    if line.contains(char::is_control) || Entry::parse(&line).as_ref() != Some(&e) {
+        return Err(err(format!("{rel:?}: file name not supported, not installed")));
+    }
+    Ok(e)
+}
+
+/// Refuses the package if it would overwrite another one's files; run
+/// before anything is touched. Returns what [`clear`] has to take away first:
+/// files where a directory comes, directories where a file comes.
+fn check_collisions(
     root: &Path,
-    stage: &Path,
+    tree: &[(String, fs::Metadata)],
+    contents: &[Entry],
     cpv: &str,
-    old_cpv: Option<&str>,
-    old_entries: &[Entry],
+    old: &HashMap<String, Entry>,
     owners: &Owners,
     notes: &mut Notes,
-) -> io::Result<Vec<Entry>> {
-    let image = stage.join("image");
-    let mut tree = Vec::new();
-    if image.exists() {
-        walk(&image, "", &mut tree)?;
-    }
-    let old_md5: HashMap<&str, &str> = old_entries
-        .iter()
-        .filter_map(|e| match e {
-            Entry::Obj { path, md5, .. } => Some((path.as_str(), md5.as_str())),
-            _ => None,
-        })
-        .collect();
-    let old_paths: HashSet<&str> = old_entries.iter().map(Entry::path).collect();
-
-    // 1. Collisions, before anything is touched.
+) -> io::Result<Vec<String>> {
+    let mut real = Real::new(root);
     let mut collisions = Vec::new();
-    for (rel, m) in &tree {
-        let target = under(root, rel);
-        let Ok(have) = fs::symlink_metadata(&target) else { continue };
-        if m.is_dir() {
-            if !have.is_dir() && !fs::metadata(&target).is_ok_and(|t| t.is_dir()) {
-                collisions.push(format!("{rel}: a file is in the way of a directory"));
+    let mut obstacles = Vec::new();
+    let mut seen: HashMap<String, &Entry> = HashMap::new();
+    let other = |path: &str| {
+        owners.owner(path).filter(|o| *o != cpv && !owners.leaving.contains(*o) && !old.contains_key(path))
+    };
+    for ((rel, m), new) in tree.iter().zip(contents) {
+        let path = real.file(rel);
+        if !m.is_dir()
+            && let Some(twin) = seen.insert(path.clone(), new).filter(|t| !same_entry(t, new)) {
+                collisions.push(format!("{rel}: is {} on this system", twin.path()));
+                continue;
             }
+        let Ok(have) = fs::symlink_metadata(under(root, &path)) else { continue };
+        if m.is_dir() && (have.is_dir() || under(root, &real.dir(rel, 0)).is_dir()) {
             continue;
         }
         if have.is_dir() {
-            collisions.push(format!("{rel}: a directory is in the way of a file"));
+            let mut inside = vec![(path.clone(), have)];
+            walk(root, &path, &mut inside)?;
+            let theirs = inside.iter().find_map(|(p, m)| match m.is_dir() {
+                true => (owners.dirs.get(p).copied().unwrap_or(0) > u32::from(old.contains_key(p))).then_some("another package"),
+                false => other(p),
+            });
+            match theirs {
+                Some(o) => collisions.push(format!("{rel}: a directory of {o} is in the way of a file")),
+                None => obstacles.push(path),
+            }
             continue;
         }
-        if old_paths.contains(rel.as_str()) {
-            continue;
-        }
-        match owners.owner(rel) {
-            Some(o) if o != cpv => collisions.push(format!("{rel}: belongs to {o}")),
-            Some(_) => {}
-            None if protected(rel) => {}
+        match owners.owner(&path) {
+            Some(_) if other(&path).is_none() => {}
+            Some(o) => collisions.push(format!("{rel}: belongs to {o}")),
+            None if m.is_dir() || owners.protected(rel) => {}
             None => notes.push(format!("{cpv}: replaced the unowned file {rel}")),
         }
+        if m.is_dir() {
+            obstacles.push(path);
+        }
     }
-    if !collisions.is_empty() {
-        let n = collisions.len();
-        collisions.truncate(10);
-        return Err(err(format!(
-            "{cpv}: {n} file collision(s), nothing installed:\n  {}",
-            collisions.join("\n  ")
-        )));
+    if collisions.is_empty() {
+        return Ok(obstacles);
     }
+    let n = collisions.len();
+    collisions.truncate(10);
+    Err(err(format!("{cpv}: {n} file collision(s), not installed:\n  {}", collisions.join("\n  "))))
+}
 
-    // 2. Merge.
-    let mut contents = Vec::new();
-    for (rel, m) in &tree {
-        let from = image.join(rel.trim_start_matches('/'));
-        let target = under(root, rel);
-        let mtime = m.mtime().to_string();
+/// Takes the obstacles away: deleted if they are the replaced version's (`old`)
+/// and unchanged, else renamed, as Portage does.
+fn clear(root: &Path, obstacles: &[String], old: &HashMap<String, Entry>, owners: &Owners, notes: &mut Notes) -> io::Result<()> {
+    for path in obstacles {
+        let target = under(root, path);
+        let mut inside = vec![(path.clone(), fs::symlink_metadata(&target)?)];
+        let is_dir = inside[0].1.is_dir();
+        if is_dir {
+            walk(root, path, &mut inside)?;
+        }
+        let mut disposable = true;
+        for (p, m) in inside.iter().filter(|(_, m)| !m.is_dir()) {
+            let ours = match old.get(p) {
+                Some(e) => m.file_type().is_symlink() == matches!(e, Entry::Sym { .. })
+                    && (!owners.protected(p) || same(e, &under(root, p))?),
+                None => false,
+            };
+            disposable &= ours;
+        }
+        if disposable && is_dir {
+            fs::remove_dir_all(&target)?;
+        } else if disposable {
+            fs::remove_file(&target)?;
+        } else {
+            let name = |n: u32| format!("{path}.backup.{n:04}");
+            let free = (0..10000).map(name).find(|p| fs::symlink_metadata(under(root, p)).is_err());
+            let free = free.ok_or_else(|| err(format!("{path}: too many .backup copies")))?;
+            fs::rename(&target, under(root, &free))?;
+            notes.push(format!("{path} was in the way: it is now {free}"));
+        }
+    }
+    Ok(())
+}
+
+/// Moves the files (`from` and `contents` describe `tree`, in the same
+/// order) into the root.
+fn merge_files(
+    root: &Path,
+    from: &[PathBuf],
+    tree: &[(String, fs::Metadata)],
+    contents: &[Entry],
+    old_entries: &[Entry],
+    owners: &Owners,
+    notes: &mut Notes,
+) -> io::Result<()> {
+    let old: HashMap<&str, &Entry> = old_entries.iter().map(|e| (e.path(), e)).collect();
+    let mut real = Real::new(root);
+    for (((rel, m), new), from) in tree.iter().zip(contents).zip(from) {
+        let target = under(root, &real.file(rel));
         if m.is_dir() {
             if fs::symlink_metadata(&target).is_err() {
                 fs::create_dir(&target)?;
@@ -321,86 +804,63 @@ fn merge_staged(
                     lchown(&target, Some(m.uid()), Some(m.gid()))?;
                 }
             }
-            contents.push(Entry::Dir(rel.clone()));
-        } else if m.file_type().is_symlink() {
-            let link = fs::read_link(&from)?.to_string_lossy().into_owned();
-            place(&from, &target)?;
-            contents.push(Entry::Sym { path: rel.clone(), target: link, mtime });
-        } else {
-            let md5 = md5_file(&from)?;
-            let mut dest = target.clone();
-            if protected(rel) && target.is_file() {
-                let current = md5_file(&target)?;
-                let pristine = old_md5.get(rel.as_str()) == Some(&current.as_str());
-                if !pristine && current != md5 {
-                    dest = cfg_name(&target);
-                    notes.push(format!(
-                        "{rel}: you changed it; the new version is {}",
-                        dest.display()
-                    ));
-                }
-            }
-            place(&from, &dest)?;
-            contents.push(Entry::Obj { path: rel.clone(), md5, mtime });
+            continue;
         }
+        let mut dest = target.clone();
+        if owners.protected(rel) {
+            let old = old.get(rel.as_str());
+            let there = fs::symlink_metadata(&target).is_ok();
+            let mine = match there {
+                true => !same(new, &target)? && !old.map_or(Ok(false), |o| same(o, &target))?,
+                false => old.is_some() && !owners.restore,
+            };
+            if mine {
+                if old.is_some_and(|o| same_entry(o, new)) {
+                    continue; // the package's own version did not change
+                }
+                dest = cfg_name(&target, new)?;
+                let did = if there { "changed" } else { "deleted" };
+                notes.push(format!("{rel}: you {did} it; the new version is {}", dest.display()));
+            }
+        }
+        fs::rename(from, &dest).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", dest.display())))?;
     }
-
-    // 3. Files of the replaced version that the new one no longer has.
-    if let Some(old_cpv) = old_cpv {
-        let new_paths: HashSet<&str> = contents.iter().map(Entry::path).collect();
-        let stale: Vec<Entry> = old_entries
-            .iter()
-            .filter(|e| !new_paths.contains(e.path()))
-            .cloned()
-            .collect();
-        unmerge(root, old_cpv, &stale, owners, notes)?;
-    }
-    Ok(contents)
+    Ok(())
 }
 
-/// Removes the files of `entries` that still belong to `cpv`.
-fn unmerge(
-    root: &Path,
-    cpv: &str,
-    entries: &[Entry],
-    owners: &Owners,
-    notes: &mut Notes,
-) -> io::Result<()> {
-    let mut sorted: Vec<&Entry> = entries.iter().collect();
+/// Removes the files of `entries` (with their [`Real`] names) that still
+/// belong to `cpv`.
+fn unmerge(root: &Path, cpv: &str, entries: &[(String, Entry)], owners: &Owners, notes: &mut Notes) -> io::Result<()> {
+    let mut real = Real::new(root);
+    let mut sorted: Vec<&(String, Entry)> = entries.iter().collect();
     // Deepest paths first, so directories are empty when we reach them.
-    sorted.sort_by(|a, b| b.path().cmp(a.path()));
-    for e in sorted {
-        let target = under(root, e.path());
-        match e {
-            Entry::Obj { path, md5, .. } => {
-                if owners.owner(path).is_some_and(|o| o != cpv) {
-                    continue;
-                }
-                if !target.is_file() {
-                    continue;
-                }
-                if protected(path) && md5_file(&target)? != *md5 {
-                    notes.push(format!("{path}: changed since install, kept"));
-                    continue;
-                }
-                remove_if_present(&target)?;
-            }
-            Entry::Sym { path, .. } => {
-                if owners.owner(path).is_some_and(|o| o != cpv) {
-                    continue;
-                }
-                if fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink()) {
-                    remove_if_present(&target)?;
-                }
-            }
-            Entry::Dir(path) => {
-                if owners.dirs.get(path).copied().unwrap_or(0) > 1 {
-                    continue;
-                }
+    sorted.sort_by(|a, b| b.1.path().cmp(a.1.path()));
+    for (path, e) in sorted {
+        // A directory on the way has become a link: another file by now.
+        if real.file(path) != *path {
+            continue;
+        }
+        let target = under(root, path);
+        if let Entry::Dir(d) = e {
+            if owners.dirs.get(&real.dir(d, 0)).copied().unwrap_or(0) <= 1 {
                 // Fails when not empty: other files live there.
                 let _ = fs::remove_dir(&target);
             }
+            continue;
         }
+        if owners.owner(path).is_some_and(|o| o != cpv) || owners.contested.contains_key(path) {
+            continue;
+        }
+        let Ok(m) = fs::symlink_metadata(&target) else { continue };
+        // Another kind of file than the one installed: not the package's.
+        if m.is_dir() || m.file_type().is_symlink() != matches!(e, Entry::Sym { .. }) {
+            continue;
+        }
+        if owners.protected(e.path()) && !same(e, &target)? {
+            notes.push(format!("{}: changed since install, kept", e.path()));
+            continue;
+        }
+        remove_if_present(&target)?;
     }
     Ok(())
 }
@@ -421,11 +881,16 @@ pub fn remove(
 ) -> io::Result<Notes> {
     let mut notes = Notes::new();
     let entries = inst.contents()?;
-    scripts.run(root, &inst.dir, "prerm", &mut notes);
-    unmerge(root, &inst.pkg.cpv, &entries, owners, &mut notes)?;
-    owners.forget(&inst.pkg.cpv, &entries);
-    scripts.run(root, &inst.dir, "postrm", &mut notes);
-    fs::remove_dir_all(&inst.dir)?;
+    scripts.run(root, &inst.dir, "prerm", &[], &mut notes);
+    let mut real = Real::new(root);
+    let files: Vec<(String, Entry)> = entries.iter().map(|e| (real.file(e.path()), e.clone())).collect();
+    unmerge(root, &inst.pkg.cpv, &files, owners, &mut notes)?;
+    owners.forget(&mut Real::new(root), &inst.pkg.cpv, &entries);
+    scripts.run(root, &inst.dir, "postrm", &[], &mut notes);
+    remove_entry(&inst.dir)?;
+    if sets_env(&entries) {
+        scripts.env_update(root, &mut notes);
+    }
     Ok(notes)
 }
 
@@ -469,7 +934,7 @@ mod tests {
         }
 
         fn install(&self, pkg: &Path, cpv: &str, old: Option<&Installed>) -> io::Result<Notes> {
-            let mut owners = Owners::load(&self.installed()).unwrap();
+            let mut owners = Owners::load(&self.root, &self.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
             install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none(), false)
@@ -523,7 +988,7 @@ mod tests {
         assert_eq!(fs::read_to_string(env.find("app-misc/foo-2").dir.join("COUNTER")).unwrap(), "2");
 
         let inst = env.find("app-misc/foo-2");
-        let mut owners = Owners::load(&env.installed()).unwrap();
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
         let notes = remove(r, &inst, &mut owners, &Scripts::none()).unwrap();
         assert!(!r.join("usr/bin/foo").exists() && !r.join("usr/bin").exists());
         assert!(r.join("etc/foo.conf").exists(), "changed config kept: {notes:?}");
@@ -545,13 +1010,45 @@ mod tests {
     }
 
     #[test]
+    fn a_copy_keeps_owner_mode_and_date() {
+        use std::os::unix::fs::PermissionsExt;
+        // Used when /var and /usr are on two file systems.
+        let env = Env::new("copy");
+        let (from, to) = (env.dir.join("from"), env.dir.join("to"));
+        fs::write(&from, "x").unwrap();
+        if gpkg::is_root() {
+            lchown(&from, Some(1234), Some(99)).unwrap();
+        }
+        fs::set_permissions(&from, fs::Permissions::from_mode(0o4750)).unwrap();
+        let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_500_000_000);
+        fs::File::open(&from).unwrap().set_modified(old).unwrap();
+        copy_whole(&from, &to).unwrap();
+        let (a, b) = (fs::metadata(&from).unwrap(), fs::metadata(&to).unwrap());
+        assert_eq!((a.uid(), a.gid(), a.mode(), a.mtime()), (b.uid(), b.gid(), b.mode(), b.mtime()));
+    }
+
+    #[test]
+    fn an_interrupted_install_is_not_installed() {
+        let env = Env::new("unfinished");
+        let a = env.pkg("app-misc/a-1", &[("usr", D, 0), ("usr/a", Some("a"), 0o644)]);
+        // What a kill leaves while pkg_preinst runs.
+        let dir = env.root.join("var/db/pkg/app-misc/a-1");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(vdb::UNFINISHED), "").unwrap();
+        fs::write(dir.join("SLOT"), "0\n").unwrap();
+        assert!(env.installed().is_empty());
+        env.install(&a, "app-misc/a-1", None).unwrap();
+        assert!(!dir.join(vdb::UNFINISHED).exists() && dir.join("CONTENTS").exists());
+    }
+
+    #[test]
     fn shared_directories_stay() {
         let env = Env::new("shared");
         let a = env.pkg("app-misc/a-1", &[("usr", D, 0), ("usr/share", D, 0), ("usr/share/a", Some("a"), 0o644)]);
         let b = env.pkg("app-misc/b-1", &[("usr", D, 0), ("usr/share", D, 0), ("usr/share/b", Some("b"), 0o644)]);
         env.install(&a, "app-misc/a-1", None).unwrap();
         env.install(&b, "app-misc/b-1", None).unwrap();
-        let mut owners = Owners::load(&env.installed()).unwrap();
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
         remove(&env.root, &env.find("app-misc/a-1"), &mut owners, &Scripts::none()).unwrap();
         assert!(env.root.join("usr/share/b").exists());
         assert!(!env.root.join("usr/share/a").exists());
@@ -588,7 +1085,7 @@ mod tests {
             out
         };
         let run = |p: &Path, cpv: &str, old: Option<&Installed>| {
-            let mut owners = Owners::load(&env.installed()).unwrap();
+            let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
             install(&env.root, p, &entry, old, &mut owners, &scripts, false).unwrap()
@@ -599,7 +1096,7 @@ mod tests {
         assert!(notes.is_empty(), "{notes:?}");
         let old = env.find("app-misc/foo-1");
         let notes = run(&pkg("app-misc", "foo-2", "preinst postinst prerm\n", true), "app-misc/foo-2", Some(&old));
-        let mut owners = Owners::load(&env.installed()).unwrap();
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
         let notes2 = remove(&env.root, &env.find("app-misc/foo-2"), &mut owners, &scripts).unwrap();
         let calls = fs::read_to_string(&log).unwrap();
         let want: Vec<String> = [
@@ -628,5 +1125,274 @@ mod tests {
         let notes = run(&pkg("app-misc", "bar-1", "postinst\n", false), "app-misc/bar-1", None);
         assert!(notes.iter().any(|n| n.contains("bar-1.ebuild missing")), "{notes:?}");
         assert!(env.root.join("var/db/pkg/app-misc/bar-1").is_dir());
+    }
+
+    /// `dir/file` paths with their directories.
+    fn tree<'a>(files: &[(&'a str, Option<&'a str>)]) -> Vec<(&'a str, Option<&'a str>, u32)> {
+        let mut out: Vec<(&str, Option<&str>, u32)> = Vec::new();
+        for (path, content) in files {
+            for (i, _) in path.match_indices('/') {
+                if !out.iter().any(|(p, _, _)| *p == &path[..i]) {
+                    out.push((&path[..i], None, 0));
+                }
+            }
+            out.push((path, *content, 0o644));
+        }
+        out
+    }
+
+    #[test]
+    fn a_file_name_cannot_claim_other_files() {
+        let env = Env::new("names");
+        for f in [("usr/a\nobj /usr/victim 0 0", "x"), ("usr/l", "-> x\nobj /usr/victim 0 0"), ("usr/a -> b", "-> c")] {
+            let p = env.pkg("app-misc/a-1", &tree(&[(f.0, Some(f.1))]));
+            let e = env.install(&p, "app-misc/a-1", None).unwrap_err().to_string();
+            assert!(e.contains("file name not supported"), "{e}");
+            assert!(env.installed().is_empty() && !env.root.join("usr").exists());
+        }
+        let p = env.pkg("app-misc/a-1", &tree(&[("usr/a file", Some("x")), ("usr/a link", Some("-> a file"))]));
+        env.install(&p, "app-misc/a-1", None).unwrap();
+    }
+
+    #[test]
+    fn unpacked_files_are_out_of_reach_of_users() {
+        let env = Env::new("private");
+        let p = env.pkg("app-misc/a-1", &tree(&[("usr/a", Some("x"))]));
+        unpack(&env.root, &p, "app-misc/a-1").unwrap();
+        assert!(stage_dir(&env.root, "app-misc/a-1").starts_with(env.root.join("var/cache/yoi")));
+        assert_eq!(fs::metadata(stage_root(&env.root)).unwrap().mode() & 0o777, 0o700);
+    }
+
+    /// Scripts::with a fake `ebuild` that runs `body` after logging the phase.
+    fn fake_scripts(env: &Env, body: &str) -> (Scripts, PathBuf) {
+        use std::os::unix::fs::PermissionsExt;
+        let log = env.dir.join("calls.log");
+        let bin = env.dir.join("fake");
+        fs::create_dir_all(&bin).unwrap();
+        for (name, text) in [("ebuild", format!("echo \"$2\" >> '{0}'\nlog='{0}'\n{body}", log.display())),
+                             ("env-update", format!("echo \"env-update $ROOT\" >> '{}'", log.display()))] {
+            fs::write(bin.join(name), format!("#!/bin/sh\n{text}\n")).unwrap();
+            fs::set_permissions(bin.join(name), fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        (Scripts::with(bin.join("ebuild")), log)
+    }
+
+    fn with_scripts(env: &Env, cpv: &str, ebuild: &str, files: &[(&str, Option<&str>)], scripts: &Scripts) -> io::Result<Notes> {
+        let (cat, pf) = cpv.split_once('/').unwrap();
+        let out = env.dir.join("s.gpkg.tar");
+        let name = format!("{pf}.ebuild");
+        let meta = [("CATEGORY", cat), ("PF", pf), ("SLOT", "0\n"), (&name, ebuild),
+                    ("DEFINED_PHASES", "preinst postinst prerm postrm\n")];
+        build::gpkg(&out, pf, &meta, &tree(files));
+        let installed = env.installed();
+        let mut owners = Owners::load(&env.root, &installed).unwrap();
+        let mut entry = crate::index::Pkg::default();
+        entry.set("CPV", cpv);
+        install(&env.root, &out, &entry, installed.first(), &mut owners, scripts, false)
+    }
+
+    #[test]
+    fn scripts_get_what_portage_gives_them() {
+        let env = Env::new("script-env");
+        // ${T} is under PORTAGE_TMPDIR; the group of the process is its own.
+        let (scripts, log) = fake_scripts(&env, r#"case $2 in
+            preinst) echo kept > "$PORTAGE_TMPDIR/t" ;;
+            postinst) cat "$PORTAGE_TMPDIR/t" >> "$log" ;;
+            prerm|postrm) echo "by $REPLACED_BY_VERSION" >> "$log" ;;
+            esac
+            [ "$(cut -d' ' -f5 /proc/$$/stat)" = $$ ] || echo "in the group of yoi" >> "$log""#);
+        let take = || {
+            let text = fs::read_to_string(&log).unwrap();
+            fs::remove_file(&log).unwrap();
+            text.lines().map(str::to_string).collect::<Vec<_>>()
+        };
+        let update = format!("env-update {}/", env.root.display());
+        with_scripts(&env, "a/foo-1", "", &[("etc/env.d/50foo", Some("PATH=/opt\n"))], &scripts).unwrap();
+        assert_eq!(take(), ["preinst", &update, "postinst", "kept"]);
+        with_scripts(&env, "a/foo-2", "", &[("usr/foo", Some("x"))], &scripts).unwrap();
+        assert_eq!(take(), ["preinst", "prerm", "by 2", "postrm", "by 2", &update, "postinst", "kept"]);
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
+        remove(&env.root, &env.find("a/foo-2"), &mut owners, &scripts).unwrap();
+        assert_eq!(take(), ["prerm", "by ", "postrm", "by "]);
+    }
+
+    #[test]
+    fn a_failing_preinst_stops_the_install() {
+        let env = Env::new("preinst");
+        let (scripts, _) = fake_scripts(&env, "[ $2 != preinst ] || ! grep -q refuse \"$1\"");
+        with_scripts(&env, "a/foo-1", "", &[("usr/foo", Some("1"))], &scripts).unwrap();
+        // Another build of the same version runs its own preinst too.
+        for cpv in ["a/foo-1", "a/foo-2"] {
+            let e = with_scripts(&env, cpv, "refuse", &[("usr/foo", Some("2"))], &scripts).unwrap_err().to_string();
+            assert!(e.contains("pkg_preinst failed"), "{e}");
+            assert_eq!(fs::read_to_string(env.root.join("usr/foo")).unwrap(), "1");
+            assert_eq!(env.installed().len(), 1);
+            assert_eq!(fs::read_to_string(env.find("a/foo-1").dir.join("foo-1.ebuild")).unwrap(), "");
+        }
+        with_scripts(&env, "a/foo-1", "new", &[("usr/foo", Some("2"))], &scripts).unwrap();
+        assert_eq!(fs::read_to_string(env.find("a/foo-1").dir.join("foo-1.ebuild")).unwrap(), "new");
+        assert_eq!(fs::read_to_string(env.root.join("usr/foo")).unwrap(), "2");
+    }
+
+    #[test]
+    fn a_path_may_become_another_kind_of_file() {
+        let env = Env::new("kinds");
+        let r = &env.root;
+        let v1 = env.pkg("a/foo-1", &tree(&[("usr/f2d", Some("x")), ("usr/d2f/in", Some("x")), ("usr/d2l/in", Some("x")),
+            ("usr/l2d", Some("-> nowhere")), ("usr/mine/in", Some("x"))]));
+        env.install(&v1, "a/foo-1", None).unwrap();
+        fs::write(r.join("usr/mine/of the user"), "keep").unwrap();
+        let v2 = env.pkg("a/foo-2", &tree(&[("usr/f2d/in", Some("y")), ("usr/d2f", Some("y")), ("usr/new/in", Some("y")),
+            ("usr/d2l", Some("-> new")), ("usr/l2d/in", Some("y")), ("usr/mine", Some("y"))]));
+        let old = env.find("a/foo-1");
+        let notes = env.install(&v2, "a/foo-2", Some(&old)).unwrap();
+        for f in ["usr/f2d/in", "usr/d2f", "usr/d2l/in", "usr/l2d/in", "usr/mine"] {
+            assert_eq!(fs::read_to_string(r.join(f)).unwrap(), "y", "{f}");
+        }
+        assert_eq!(fs::read_to_string(r.join("usr/mine.backup.0000/of the user")).unwrap(), "keep");
+        assert!(notes.iter().any(|n| n.contains("/usr/mine was in the way")), "{notes:?}");
+        // A directory with files of another package is not replaced.
+        let b = env.pkg("a/b-1", &tree(&[("usr/new/b", Some("b"))]));
+        env.install(&b, "a/b-1", None).unwrap();
+        let v3 = env.pkg("a/foo-3", &tree(&[("usr/new", Some("z"))]));
+        let old = env.find("a/foo-2");
+        let e = env.install(&v3, "a/foo-3", Some(&old)).unwrap_err().to_string();
+        assert!(e.contains("/usr/new: a directory of"), "{e}");
+        assert_eq!(fs::read_to_string(r.join("usr/new/in")).unwrap(), "y");
+    }
+
+    #[test]
+    fn the_last_of_two_owners_deletes_the_file() {
+        let env = Env::new("contested");
+        // A stop between the new entry and the end of the old one.
+        let v1 = env.pkg("a/foo-1", &tree(&[("usr/foo", Some("1"))]));
+        env.install(&v1, "a/foo-1", None).unwrap();
+        let (one, two) = (env.find("a/foo-1").dir, env.root.join("var/db/pkg/a/foo-2"));
+        fs::create_dir(&two).unwrap();
+        for f in ["SLOT", "CONTENTS", "COUNTER"] {
+            fs::copy(one.join(f), two.join(f)).unwrap();
+        }
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
+        remove(&env.root, &env.find("a/foo-1"), &mut owners, &Scripts::none()).unwrap();
+        assert!(env.root.join("usr/foo").exists());
+        remove(&env.root, &env.find("a/foo-2"), &mut owners, &Scripts::none()).unwrap();
+        assert!(!env.root.join("usr/foo").exists());
+    }
+
+    #[test]
+    fn another_build_takes_the_place_of_the_entry() {
+        let env = Env::new("swap");
+        let (a, b) = (env.dir.join("a"), env.dir.join("b"));
+        fs::create_dir_all(a.join("1")).unwrap();
+        fs::create_dir_all(b.join("2")).unwrap();
+        // Never a moment without the entry; not possible on overlayfs.
+        assert!(swap(&a, &b));
+        assert!(a.join("2").exists() && b.join("1").exists());
+        assert!(!swap(&a, &env.dir.join("missing")));
+    }
+
+    #[test]
+    fn var_on_another_file_system() {
+        let env = Env::new("var");
+        let shm = PathBuf::from(format!("/dev/shm/yoi2-var-{}", std::process::id()));
+        if fs::create_dir(&shm).is_err() || fs::metadata(&shm).unwrap().dev() == fs::metadata(&env.dir).unwrap().dev() {
+            let _ = fs::remove_dir(&shm);
+            eprintln!("no second file system: not tested");
+            return;
+        }
+        fs::create_dir_all(env.root.join("var")).unwrap();
+        fs::create_dir_all(env.root.join("usr/bin/.yoi-new-1/full")).unwrap();
+        std::os::unix::fs::symlink(&shm, env.root.join("var/cache")).unwrap();
+        let p = env.pkg("a/foo-1", &tree(&[("usr/bin/a", Some("a")), ("usr/bin/b", Some("-> a"))]));
+        // The second file cannot be written: nothing has changed.
+        assert!(env.install(&p, "a/foo-1", None).is_err());
+        let left: Vec<_> = fs::read_dir(env.root.join("usr/bin")).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(left, [".yoi-new-1"]);
+        assert!(env.installed().is_empty());
+        fs::remove_dir_all(env.root.join("usr/bin/.yoi-new-1")).unwrap();
+
+        unpack(&env.root, &p, "a/foo-1").unwrap();
+        let image = stage_dir(&env.root, "a/foo-1").join("image");
+        fs::hard_link(image.join("usr/bin/a"), image.join("usr/bin/c")).unwrap();
+        let mut owners = Owners::load(&env.root, &[]).unwrap();
+        let mut entry = crate::index::Pkg::default();
+        entry.set("CPV", "a/foo-1");
+        install(&env.root, &p, &entry, None, &mut owners, &Scripts::none(), true).unwrap();
+        fs::remove_dir_all(&shm).unwrap();
+        let m = |f: &str| fs::symlink_metadata(env.root.join(f)).unwrap();
+        assert_eq!(m("usr/bin/a").ino(), m("usr/bin/c").ino());
+        assert_eq!(m("usr/bin/b").mtime(), 1_700_000_000);
+        assert_eq!(fs::read_dir(env.root.join("usr/bin")).unwrap().count(), 3);
+    }
+
+    #[test]
+    fn a_deleted_configuration_file_stays_deleted() {
+        let env = Env::new("deleted");
+        let conf = env.root.join("etc/foo.conf");
+        let v = |n: u32, text| env.pkg(&format!("a/foo-{n}"), &tree(&[("etc/foo.conf", Some(text))]));
+        env.install(&v(1, "a"), "a/foo-1", None).unwrap();
+        fs::remove_file(&conf).unwrap();
+        env.install(&v(2, "a"), "a/foo-2", Some(&env.find("a/foo-1"))).unwrap();
+        assert_eq!(fs::read_dir(env.root.join("etc")).unwrap().count(), 0);
+        let notes = env.install(&v(3, "b"), "a/foo-3", Some(&env.find("a/foo-2"))).unwrap();
+        assert!(!conf.exists() && env.root.join("etc/._cfg0000_foo.conf").exists());
+        assert!(notes[0].contains("you deleted it"), "{notes:?}");
+        // `yoi --reinstall install foo` brings it back.
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
+        owners.restore = true;
+        let mut entry = crate::index::Pkg::default();
+        entry.set("CPV", "a/foo-3");
+        install(&env.root, &v(3, "b"), &entry, Some(&env.find("a/foo-3")), &mut owners, &Scripts::none(), false).unwrap();
+        assert!(conf.exists());
+    }
+
+    #[test]
+    fn what_is_configuration() {
+        let env = Env::new("protect");
+        fs::create_dir_all(env.root.join("etc/portage/make.conf")).unwrap();
+        fs::create_dir_all(env.root.join("etc/env.d")).unwrap();
+        fs::write(env.root.join("etc/env.d/50x"), "CONFIG_PROTECT_MASK=\"/etc/mask\"\nCONFIG_PROTECT='/usr/x'\n").unwrap();
+        let conf = "# CONFIG_PROTECT=\"/no\"\nUSE=\"a\n  CONFIG_PROTECT=/no2 b\"\nCONFIG_PROTECT=\"${CONFIG_PROTECT} /opt/a\n  /etc/mask/in \\\n /srv -/usr/x\"\n";
+        fs::write(env.root.join("etc/portage/make.conf/10"), conf).unwrap();
+        let o = Owners::load(&env.root, &[]).unwrap();
+        for f in ["/etc/a", "/opt/a/b", "/srv", "/etc/mask/in/b"] {
+            assert!(o.protected(f), "{f}");
+        }
+        for f in ["/etc/mask/a", "/usr/x/a", "/no", "/no2/a", "/opt/ab"] {
+            assert!(!o.protected(f), "{f}");
+        }
+    }
+
+    #[test]
+    fn old_libraries_stay_while_they_are_used() {
+        let env = Env::new("libs");
+        let lib = |f: &str| env.root.join("usr/lib64").join(f);
+        let v1 = env.pkg("a/lib-1", &tree(&[("usr/lib64/libx.so.1.0", Some("1")), ("usr/lib64/libx.so.1", Some("-> libx.so.1.0")),
+            ("usr/lib64/liby.so.1", Some("1")), ("usr/lib64/other", Some("1"))]));
+        env.install(&v1, "a/lib-1", None).unwrap();
+        env.install(&env.pkg("a/user-1", &[]), "a/user-1", None).unwrap();
+        fs::write(env.find("a/user-1").dir.join("REQUIRES"), "x86_64: libx.so.1 libc.so.6\n").unwrap();
+        let installed = env.installed();
+        let mut owners = Owners::load(&env.root, &installed).unwrap();
+        let mut entry = crate::index::Pkg::default();
+        entry.set("CPV", "a/lib-2");
+        let v2 = env.pkg("a/lib-2", &tree(&[("usr/lib64/libx.so.2", Some("2"))]));
+        install(&env.root, &v2, &entry, Some(&env.find("a/lib-1")), &mut owners, &Scripts::none(), false).unwrap();
+        // The programs that use them may still come in this transaction.
+        assert!(lib("libx.so.1").exists() && lib("liby.so.1").exists() && !lib("other").exists());
+        let notes = drop_old_libs(&env.root, &mut owners).unwrap();
+        assert!(lib("libx.so.1").exists() && !lib("liby.so.1").exists());
+        assert_eq!(notes.len(), 2, "{notes:?}");
+    }
+
+    #[test]
+    fn two_paths_that_are_one_file_are_refused() {
+        // app: /usr/bin/x and its compat link /bin/x, where /bin is /usr/bin.
+        let env = Env::new("one-file");
+        fs::create_dir_all(env.root.join("usr/bin")).unwrap();
+        std::os::unix::fs::symlink("usr/bin", env.root.join("bin")).unwrap();
+        let p = env.pkg("a/x-1", &tree(&[("bin/x", Some("-> /usr/bin/x")), ("usr/bin/x", Some("program"))]));
+        let e = env.install(&p, "a/x-1", None).unwrap_err().to_string();
+        assert!(e.contains("/usr/bin/x: is /bin/x on this system"), "{e}");
     }
 }

@@ -126,6 +126,10 @@ refresh_stage0() {
 	if (( ${#scripts[@]} )); then
 	    sed -i -E "1s|^#!/usr/bin/env python3?$|#!/usr/bin/${pyver}|" "${scripts[@]}"
 	fi
+	# LFS numbers messagebus 18, acct-group/messagebus 101: sys-apps/dbus must
+	# see the final one, its setuid helper belongs to that group.
+	sed -i -E 's/^(messagebus:x:)18:18:/\1101:101:/' /etc/passwd
+	sed -i -E 's/^(messagebus:x:)18:/\1101:/' /etc/group
 	# acct-user/* run usermod, which needs shadow files; LFS chapter 7 writes
 	# /etc/passwd and /etc/group by hand and only runs pwconv in chapter 8.
 	[[ -f /etc/shadow ]] || pwconv

@@ -4,16 +4,21 @@
 //! so that Portage stays usable on the same system (architecture C50).
 
 use crate::index::Pkg;
+use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 pub const VDB: &str = "var/db/pkg";
 
+/// Marks an entry made only so that `pkg_preinst` can run: not installed.
+pub const UNFINISHED: &str = ".yoi-unfinished";
+
 /// Files of a vdb entry that yoi reads, and the index field each fills.
-const FILES: [(&str, &str); 11] = [
+const FILES: [(&str, &str); 12] = [
     ("SLOT", "SLOT"),
     ("BUILD_ID", "BUILD_ID"),
+    ("BUILD_TIME", "BUILD_TIME"),
     ("USE", "USE"),
     ("IUSE", "IUSE"),
     ("RDEPEND", "RDEPEND"),
@@ -81,6 +86,23 @@ impl Installed {
     pub fn contents(&self) -> io::Result<Vec<Entry>> {
         read_contents(&self.dir.join("CONTENTS"))
     }
+
+    /// Libraries of Portage's `REQUIRES` (what its programs are linked to) or
+    /// `PROVIDES` file, each with its ABI: `x86_64:libz.so.1`.
+    pub fn libs(&self, file: &str) -> HashSet<String> {
+        let text = fs::read_to_string(self.dir.join(file)).unwrap_or_default();
+        let mut abi = "";
+        let mut out = HashSet::new();
+        for w in text.split_whitespace() {
+            match w.strip_suffix(':') {
+                Some(a) => abi = a,
+                None => {
+                    out.insert(format!("{abi}:{w}"));
+                }
+            }
+        }
+        out
+    }
 }
 
 pub fn read_contents(path: &Path) -> io::Result<Vec<Entry>> {
@@ -124,7 +146,7 @@ pub fn read_all(root: &Path) -> io::Result<Vec<Installed>> {
 
 fn read_entry(dir: &Path, cat: &str, pf: &str) -> io::Result<Option<Pkg>> {
     let cpv = format!("{cat}/{pf}");
-    if crate::version::Cpv::parse(&cpv).is_none() {
+    if crate::version::Cpv::parse(&cpv).is_none() || dir.join(UNFINISHED).exists() {
         return Ok(None);
     }
     let mut p = Pkg::default();

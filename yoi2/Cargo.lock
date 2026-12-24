@@ -2764,12 +2764,14 @@ name = "yoi2"
 version = "0.1.0"
 dependencies = [
  "blake2",
+ "filetime",
  "md-5 0.11.0",
  "sequoia-openpgp",
  "sha1",
  "sha2 0.11.3",
  "tar",
  "ureq",
+ "xattr",
  "zstd",
 ]
 

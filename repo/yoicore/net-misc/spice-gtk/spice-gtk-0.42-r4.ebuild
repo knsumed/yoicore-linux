@@ -159,3 +159,7 @@ pkg_postinst() {
 
 	optfeature "Sound support (via pulseaudio)" media-plugins/gst-plugins-pulse
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" sys-libs/libcap-ng"
+DEPEND+=" sys-libs/libcap-ng"

@@ -21,6 +21,8 @@ app-portage/gentoolkit
 app-portage/portage-utils
 app-portage/cpuid2cpuflags
 dev-util/ccache
+# Fetches the recipes on installed systems (repos.conf, C66)
+dev-vcs/git
 # System and network
 net-misc/openssh
 dev-build/cmake

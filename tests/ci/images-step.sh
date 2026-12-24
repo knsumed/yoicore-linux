@@ -155,9 +155,13 @@ phase_ref() {
 }
 
 phase_iso() {
-	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
-	# dmsquash-live) is in none of the sets above.
-	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
+	# make-iso installs from binpkgs only: these must have the options of this
+	# checkout's profile, and a resumed chain does not run the phases above again.
+	# lvm2 (dmsetup for dracut's dmsquash-live) and iwd are in none of their sets.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --newuse \
+		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh \
+		sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel sys-kernel/linux-firmware \
+		sys-firmware/intel-microcode"
 	# @system with this checkout's profile (USE changes since the stage3),
 	# as binpkgs that make-iso then installs over the stage3's packages.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --update --deep --newuse @system"
@@ -238,9 +242,10 @@ set_list() {
 }
 
 # build_set NAME FILE OPTIONS: one set.  A package that makes emerge refuse the whole set is set aside and built alone after it,
-# without being installed: what it blocks may be there.
+# without being installed: what it blocks may be there.  When emerge refuses a set
+# without a member to blame (a conflict between dependencies), each half is tried.
 build_set() {
-	local name=$1 file=$2 opts=$3 out rc=0 p found aside=()
+	local name=$1 file=$2 opts=$3 out rc=0 p found aside=() started members half i
 	out=$(mktemp)
 	for _ in $(seq 20); do
 		rc=0
@@ -253,7 +258,23 @@ build_set() {
 		read -ra found <<< "${found}"
 		aside+=("${found[@]}")
 	done
+	started=$(grep -ac '^>>> \(Emerging\|Installing\|Completed\|Failed\)' "${out}" || true)
 	rm -f "${out}"
+	if (( rc && ! started )); then
+		mapfile -t members < <(grep -E '^[^#[:space:]]' "${file}" | grep -vxFf <(printf '%s\n' "${aside[@]:-none}"))
+		if (( ${#members[@]} > 1 )); then
+			rc=0 half=$(( (${#members[@]} + 1) / 2 ))
+			log "${name}: refused as a whole, trying two halves of ${#members[@]}"
+			mkdir -p "${B}/etc/portage/sets"
+			for i in 0 1; do
+				p=${B}/etc/portage/sets/ci-part${i}-${BASHPID}-${#members[@]}
+				printf '%s\n' "${members[@]:i * half:half}" > "${p}"
+				build_set "${p##*/}" "${p}" "${opts}" || rc=1
+			done
+		else
+			log "refused: ${members[*]}"
+		fi
+	fi
 	for p in "${aside[@]}"; do
 		CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --onlydeps ${p} && emerge --buildpkgonly ${p}" ||
 			{ log "failed alone: ${p}"; rc=1; }
@@ -327,11 +348,12 @@ build_sets() {
 	# Keep the build logs of failed packages (artifact names cannot hold ':').
 	mkdir -p "${YOI_LOGS}/failed"
 	grep -rl --include='*.log' ' ERROR: .* failed' "${B}/var/log/portage/build" 2>/dev/null |
-		while read -r f; do install -m 0644 "${f}" "${YOI_LOGS}/failed/$(basename "${f}" | tr ':' '_')"; done
+		while read -r f; do install -m 0644 "${f}" "${YOI_LOGS}/failed/$(basename "${f}" | tr ':' '_')"; done || true # grep fails when nothing failed
 	unmount_builder
 	tail -n 30 "${YOI_LOGS}/sets.log" >&2
 	next=$(cat "${SETS_NEXT}")
-	if [[ ${from} == */* && ${next} != "done" ]] && (( timeout )); then
+	# Not SETS_NEXT: stopping emerge lets run_sets write "done" before it dies.
+	if [[ ${from} == */* ]] && (( timeout )); then
 		echo "next=${from}" # the list again: what is published is fetched
 		echo "state=continue"
 		return

@@ -46,14 +46,16 @@ Not tested: real hardware, UEFI boot (only BIOS in QEMU), a full ISO.
 
 ## fastfetch (`fastfetch/config.jsonc`)
 
-Logo: `"type": "file"` with `/usr/share/yoicore/yoi-ascii.txt` and
-`"color": {"1": "38;5;250"}` (the 42 x 24 art, unchanged). `file-raw` with the
-`.ans` was tried and misaligned the info column, because rows have different
-lengths. Keys were checked against fastfetch 2.73.0 `doc/json_schema.json`.
+Logo: the one of Linux From Scratch, at the maintainer's request (2026-12-24).
+`app-misc/fastfetch` carries a patch that gives it to `ID=yoicore`, unchanged
+from fastfetch's own `lfs` except that its black is dark grey (black does not
+show on a black terminal). fastfetch has no small one, so ours is drawn after it
+(`fastfetch --logo small`). Keys were checked against fastfetch 2.73.0
+`doc/json_schema.json`.
 Modules: title, separator, os, kernel, uptime, packages, shell, display, de,
 wm, terminal, cpu, gpu, memory, disk, locale, plus a grey-only palette block.
 
-Image: `mockups/fastfetch.png`. **Not a real yoiCore run**: fastfetch 2.73.0
+Image: `mockups/fastfetch.png`, made before that with the yoi logo. **Not a real yoiCore run**: fastfetch 2.73.0
 (release tarball, not installed) was run on an Ubuntu host with a copy of the
 config in which every module is replaced by a `custom` module holding a
 plausible yoiCore value (OS yoiCore-linux, kernel 6.18.4-yoicore, 812 packages,

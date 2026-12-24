@@ -84,12 +84,14 @@ vm_wait_exit() { # pid timeout
 	done
 }
 
-# SSH into a guest whose port 22 is forwarded to 127.0.0.1:PORT.
+# SSH into a guest whose port 22 is forwarded to 127.0.0.1:PORT.  With
+# VM_SSH_CONTROL (a socket path) every command shares one login.
 vm_ssh() { # port key user cmd...
 	local port=$1 key=$2 user=$3
 	shift 3
 	ssh -p "${port}" -i "${key}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-		-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes "${user}@127.0.0.1" "$@"
+		-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes \
+		-o ControlMaster=auto -o ControlPersist=yes -o ControlPath="${VM_SSH_CONTROL:-none}" "${user}@127.0.0.1" "$@"
 }
 
 vm_wait_ssh() { # port key user timeout

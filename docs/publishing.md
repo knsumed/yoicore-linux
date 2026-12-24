@@ -5,6 +5,12 @@ repository itself, `knsumed/yoicore-linux`, which is public since 2026-12-20.
 The image chain uses GitHub's built-in token (`permissions: contents: write`):
 **no secret to create**.
 
+The recipes that installed systems sync from are the branch `recipes`, made by
+`.github/workflows/recipes.yml` at each push to `main` that touches
+`repo/yoicore` (`pipeline/publish-recipes.sh`, architecture C66). The branch is
+one commit that each run replaces by a force-push: never work on it. By hand:
+`gh workflow run recipes.yml -R knsumed/yoicore-linux`.
+
 The repository holds two kinds of release:
 
 - **`iso-<date>`**, marked latest. It contains
@@ -41,6 +47,16 @@ gh workflow run binpkgs.yml -R knsumed/yoicore-linux
 longer than a whole step is skipped. The result of each set is in the
 step's log artifact (`sets-result.txt`: set name and emerge's exit code).
 
+`from` also takes a list of packages (`cat/pkg cat/pkg:slot …`). When a list
+runs out of time and `max_steps` is not 1, the next step builds the same list
+again with the compiler cache of the step before (architecture C61). A run can
+end in success although packages failed: read the published indexes and the
+`failed` logs, not only the conclusion.
+
+Two checks of what is published, both on the concatenated `Packages` indexes:
+`tools/binhost_deps.py` (can everything be installed from binaries, C60) and
+`tools/binhost_links.py` (undeclared libraries, C59).
+
 The download page lives at `site/index.html`, served by Cloudflare Pages
 (project `yoicore`, so the address is `https://yoicore.pages.dev`). It reads
 the latest release from the GitHub API, so the page never needs redeploying
@@ -69,4 +85,7 @@ change the URLs in `binrepos.conf` and `site/index.html`.
 - `yoi refresh` on an installed system counts the packages of every shard.
 - On an installed system, `emerge --getbinpkgonly --pretend @yoicore-desktop`
   resolves from the binhost.
+- `git ls-remote https://github.com/knsumed/yoicore-linux recipes` prints one
+  line, and the commit message of that branch names the commit of `main` it
+  was made from.
 - `https://yoicore.pages.dev` shows the release's file name, size and SHA-256.

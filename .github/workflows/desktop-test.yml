@@ -1,0 +1,54 @@
+# Installs a published ISO in QEMU/KVM, adds a desktop from the public
+# binhost, starts its session and takes screenshots (tests/vm/desktop-test.sh).
+# Manual trigger; publishes nothing.
+name: desktop-test
+on:
+  workflow_dispatch:
+    inputs:
+      desktops:
+        description: 'JSON list of names from tests/vm/desktop-test.sh'
+        default: '["advina","hyprland","niri"]'
+      tag:
+        description: "ISO release tag (empty: the latest release)"
+        required: false
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        desktop: ${{ fromJSON(inputs.desktops) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: QEMU and KVM
+        timeout-minutes: 10
+        run: |
+          # A broken third-party source (403) must not skip the install.
+          { sudo apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-system-gui \
+            qemu-system-modules-opengl qemu-utils imagemagick xvfb >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Download and check the ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p work/iso && cd work/iso
+          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Start ${{ matrix.desktop }}
+        env:
+          DESKTOP: ${{ matrix.desktop }}
+        run: tests/vm/desktop-test.sh "$DESKTOP" work/iso/yoicore-*.iso
+      - name: Screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.desktop }}
+          path: |
+            work/vm/desktop-*/
+            work/vm/*.serial.log
+          if-no-files-found: ignore

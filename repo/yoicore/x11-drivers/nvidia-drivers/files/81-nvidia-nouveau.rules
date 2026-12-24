@@ -1,0 +1,5 @@
+# yoiCore (C68): nvidia.conf blacklists nouveau, but this driver refuses the
+# cards older than Turing (GTX 750, 900 and 10 series).  80-drivers.rules has
+# just tried it; a card still without a driver gets nouveau.  A blacklist only
+# stops loading by hardware ID, not by module name.
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03*", RUN+="/bin/sh -c 'test -e /sys$devpath/driver || /usr/bin/modprobe nouveau'"

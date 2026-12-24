@@ -115,3 +115,5 @@ x11-terms/kterm  termio.bashrc
 sci-chemistry/mpqc  legacy-cxx.bashrc
 dev-scheme/mit-scheme  gcc.bashrc
 app-cdr/dvdisaster  gcc.bashrc
+media-sound/jack-audio-connection-kit  legacy-cxx.bashrc
+sys-apps/utempter  legacy-c.bashrc

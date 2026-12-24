@@ -1,0 +1,53 @@
+--- a/src/logo/ascii/l/lfs_small.txt
++++ b/src/logo/ascii/l/lfs_small.txt
+@@ -0,0 +1,11 @@
++$2      :@@@@@:
++$2 .+%. @@@@@@+   .@%.
++$2 *@@@#@@@@@@%*%@@@@@+
++$2.@$1###$2+@@@@%$1#####$2@@@@@
++$2%$1##$2.@$1##$2%@$1##$2%@@$1##$2@#*+-
++$2%$1#$2@@@@+$3..=$1#$2@@@$1##$2%-
++$2@%#*$3:.o....o.$2+@$1##$2@=
++$2+@*$3............$2+@@@@+
++$2 %:$3........__*-:$2@@@@=
++$2  =$3:..==*__-=...$2#@@+
++$2    $3`+..::...-'
+\ No newline at end of file
+--- a/src/logo/ascii/y.inc
++++ b/src/logo/ascii/y.inc
+@@ -14,6 +14,35 @@
+         },
+     },
+     #endif
++    #ifdef FASTFETCH_DATATEXT_LOGO_LFS
++    // yoicore: the logo of Linux From Scratch, its black in dark grey to show on a black terminal
++    {
++        .names = { "yoicore" },
++        .lines = FASTFETCH_DATATEXT_LOGO_LFS,
++        .colors = {
++            FF_COLOR_FG_WHITE,
++            FF_COLOR_FG_LIGHT_BLACK,
++            FF_COLOR_FG_YELLOW,
++        },
++        .colorKeys = FF_COLOR_FG_LIGHT_BLACK,
++        .colorTitle = FF_COLOR_FG_YELLOW,
++    },
++    #endif
++    #ifdef FASTFETCH_DATATEXT_LOGO_LFS_SMALL
++    // yoicore_small: the logo of Linux From Scratch, its black in dark grey to show on a black terminal
++    {
++        .names = { "yoicore_small" },
++        .type = FF_LOGO_LINE_TYPE_SMALL_BIT,
++        .lines = FASTFETCH_DATATEXT_LOGO_LFS_SMALL,
++        .colors = {
++            FF_COLOR_FG_WHITE,
++            FF_COLOR_FG_LIGHT_BLACK,
++            FF_COLOR_FG_YELLOW,
++        },
++        .colorKeys = FF_COLOR_FG_LIGHT_BLACK,
++        .colorTitle = FF_COLOR_FG_YELLOW,
++    },
++    #endif
+     // LAST
+     {},
+ };

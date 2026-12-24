@@ -1,0 +1,188 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	aho-corasick@1.1.5
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.105
+	ariadne@0.6.0
+	async-trait@0.1.92
+	auto_impl@1.3.0
+	bitflags@1.3.2
+	bitflags@2.13.1
+	bumpalo@3.20.3
+	bytes@1.12.1
+	cc@1.13.0
+	cfg-if@1.0.4
+	clap@4.6.10
+	clap_builder@4.6.10
+	clap_derive@4.6.9
+	clap_lex@1.1.0
+	colorchoice@1.0.5
+	dashmap@5.5.3
+	diff@0.1.13
+	displaydoc@0.2.7
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.5.0
+	find-msvc-tools@0.1.17
+	foldhash@0.2.0
+	form_urlencoded@1.2.2
+	futures@0.3.34
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-io@0.3.34
+	futures-macro@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.4.3
+	hashbrown@0.14.5
+	hashbrown@0.17.1
+	heck@0.5.0
+	httparse@1.10.1
+	icu_collections@2.3.0
+	icu_locale_core@2.3.0
+	icu_normalizer@2.3.0
+	icu_normalizer_data@2.3.0
+	icu_properties@2.3.0
+	icu_properties_data@2.3.0
+	icu_provider@2.3.1
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indexmap@2.14.2
+	indoc@2.0.8
+	inventory@0.3.25
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.18
+	js-sys@0.3.105
+	lazy_static@1.5.0
+	libc@0.2.189
+	linux-raw-sys@0.12.1
+	litemap@0.8.3
+	lock_api@0.4.14
+	log@0.4.34
+	lsp-types@0.94.1
+	matchers@0.2.0
+	memchr@2.8.3
+	mio@1.2.3
+	nu-ansi-term@0.50.3
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pin-project@1.1.13
+	pin-project-internal@1.1.13
+	pin-project-lite@0.2.17
+	potential_utf@0.1.6
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.107
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_syscall@0.5.18
+	regex@1.13.2
+	regex-automata@0.4.19
+	regex-syntax@0.8.12
+	ropey@1.6.1
+	rustix@1.1.6
+	rustversion@1.0.23
+	scopeguard@1.2.0
+	serde@1.0.229
+	serde-wasm-bindgen@0.6.5
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	serde_repr@0.1.21
+	serde_spanned@1.1.3
+	sharded-slab@0.1.7
+	shellexpand@3.1.2
+	shlex@2.0.1
+	signal-hook-registry@1.4.8
+	slab@0.4.12
+	smallvec@1.16.0
+	stable_deref_trait@1.2.1
+	str_indices@0.4.4
+	streaming-iterator@0.1.9
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.10
+	synstructure@0.13.2
+	tempfile@3.27.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	thread_local@1.1.10
+	tinystr@0.8.4
+	tokio@1.54.1
+	tokio-macros@2.7.2
+	tokio-stream@0.1.19
+	tokio-test@0.4.5
+	tokio-util@0.7.19
+	toml@1.2.3+spec-1.1.0
+	toml_datetime@1.1.3+spec-1.1.0
+	toml_parser@1.1.7+spec-1.1.0
+	toml_writer@1.2.0+spec-1.1.0
+	tower@0.4.13
+	tower-layer@0.3.3
+	tower-lsp@0.20.0
+	tower-lsp-macros@0.9.0
+	tower-service@0.3.3
+	tower-test@0.4.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.23
+	tree-sitter@0.27.2
+	tree-sitter-highlight@0.27.2
+	tree-sitter-language@0.1.9
+	typeshare-annotation@1.0.5
+	unicode-ident@1.0.24
+	unicode-width@0.2.2
+	url@2.5.8
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	valuable@0.1.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.128
+	wasm-bindgen-macro@0.2.128
+	wasm-bindgen-macro-support@0.2.128
+	wasm-bindgen-shared@0.2.128
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	winnow@1.0.4
+	writeable@0.6.4
+	yansi@1.0.1
+	yoke@0.8.3
+	yoke-derive@0.8.2
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.7
+	zerotrie@0.2.5
+	zerovec@0.11.8
+	zerovec-derive@0.11.6
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Language server for just"
+HOMEPAGE="https://github.com/terror/just-lsp"
+SRC_URI="
+	https://github.com/terror/just-lsp/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="CC0-1.0"
+# Dependent crate licenses
+LICENSE+=" MIT Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

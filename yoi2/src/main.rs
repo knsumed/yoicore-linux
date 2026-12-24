@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! `yoi`: install, remove, update and search binary packages (C50).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Condvar, Mutex};
@@ -10,30 +10,41 @@ use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
-use yoi2::atom::{Atom, Blocker, Dep};
+use yoi2::atom::Atom;
 use yoi2::fetch::{self, Client, Job};
-use yoi2::index::{cp_of, Index};
+use yoi2::index::{cp_of, main_ones, Index};
 use yoi2::merge::{self, Owners};
 use yoi2::resolve::{Plan, Resolver};
 use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
+use yoi2::{resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
 
 commands:
   update            download the package list, then update every package
   install NAME...   install packages and what they need (@set: a whole set)
-  remove NAME...    remove packages
+  remove NAME...    remove packages (@set: what only that set needed)
   search WORD...    find packages by name or description
   info NAME         show a package
   list              list installed packages
+  files NAME        list the files of an installed package
+  owner FILE...     tell which installed package a file or a command is from
+  check [NAME...]   look for missing or damaged files of installed packages
+  unneeded          list packages that nothing needs any more
+  hold [NAME...]    keep packages at their version (no name: list them)
+  unhold NAME...    let them be updated again
+  clean             delete the downloaded packages
   refresh           only download the package list
 
 options:
   --root DIR        work on the system mounted at DIR (default /)
   --yes             do not ask for confirmation
   --dry-run         show what would be done, change nothing
+  --download-only   with install or update: download, change nothing
+  --unneeded        with remove: also what only these packages needed;
+                    without a name: everything that nothing needs
   --reinstall       install again packages that are up to date
   --force           remove even if other packages need it
   --jobs N          parallel downloads (default 8)
@@ -45,6 +56,8 @@ struct Opts {
     root: PathBuf,
     yes: bool,
     dry_run: bool,
+    download_only: bool,
+    unneeded: bool,
     reinstall: bool,
     force: bool,
     jobs: usize,
@@ -60,6 +73,8 @@ fn parse_args() -> Result<Opts, String> {
         root: PathBuf::from("/"),
         yes: false,
         dry_run: false,
+        download_only: false,
+        unneeded: false,
         reinstall: false,
         force: false,
         jobs: 8,
@@ -75,6 +90,8 @@ fn parse_args() -> Result<Opts, String> {
             "--root" => o.root = it.next().ok_or("--root needs a directory")?.into(),
             "--yes" | "-y" => o.yes = true,
             "--dry-run" => o.dry_run = true,
+            "--download-only" => o.download_only = true,
+            "--unneeded" => o.unneeded = true,
             "--reinstall" => o.reinstall = true,
             "--force" => o.force = true,
             "--unverified" => o.unverified = true,
@@ -104,10 +121,16 @@ fn main() -> ExitCode {
     let o = match parse_args() {
         Ok(o) => o,
         Err(msg) => {
-            println!("{msg}");
+            say!("{msg}");
             return ExitCode::from(if msg.starts_with("usage") || msg.starts_with("yoi ") { 0 } else { 2 });
         }
     };
+    unsafe extern "C" {
+        fn umask(mask: u32) -> u32;
+    }
+    // SAFETY: only sets the process's file mode mask. A root shell with
+    // umask 077 would make the package database unreadable for users.
+    unsafe { umask(0o022) };
     let start = Instant::now();
     let r = run(&o);
     if o.time {
@@ -126,26 +149,53 @@ fn cache_dir(o: &Opts) -> PathBuf {
     o.root.join("var/cache/yoi")
 }
 
+const COMMANDS: [&str; 14] = [
+    "update", "install", "remove", "search", "info", "list", "files", "owner", "check", "unneeded", "hold",
+    "unhold", "clean", "refresh",
+];
+
 fn run(o: &Opts) -> Result<(), String> {
+    // Held from before the installed packages are read until the end, the
+    // question included: what was read stays true.
+    let _lock = match o.command.as_str() {
+        "refresh" | "update" | "clean" | "unhold" => Some(lock(o)?),
+        "install" | "remove" if !o.dry_run => Some(lock(o)?),
+        "hold" if !o.args.is_empty() => Some(lock(o)?),
+        _ => None,
+    };
     match o.command.as_str() {
         "refresh" => refresh(o).map(|_| ()),
         "update" => {
-            refresh(o)?;
-            update(o)
+            let idx = refresh(o)?;
+            update(o, &idx)
         }
         "install" => install(o),
         "remove" => remove(o),
         "search" => search(o),
         "info" => info(o),
         "list" => list(o),
-        c => Err(format!("unknown command '{c}' (see yoi --help)")),
+        "files" => files(o),
+        "owner" => owner(o),
+        "check" => check(o),
+        "unneeded" => unneeded(o),
+        "hold" => hold(o),
+        "unhold" => unhold(o),
+        "clean" => clean(o),
+        c => Err(match yoi2::index::nearest(c, COMMANDS.into_iter()).as_slice() {
+            [] => format!("unknown command '{c}' (see yoi --help)"),
+            near => format!("unknown command '{c}'. Did you mean {}?", near.join(", ")),
+        }),
     }
 }
 
 fn lock(o: &Opts) -> Result<fs::File, String> {
     let dir = cache_dir(o);
-    fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let f = fs::File::create(dir.join(".lock")).map_err(|e| e.to_string())?;
+    let denied = |e: io::Error| match e.kind() {
+        io::ErrorKind::PermissionDenied => format!("this needs root: sudo yoi {}", o.command),
+        _ => format!("{}: {e}", dir.display()),
+    };
+    fs::create_dir_all(&dir).map_err(denied)?;
+    let f = fs::File::create(dir.join(".lock")).map_err(denied)?;
     f.try_lock().map_err(|_| "another yoi is running".to_string())?;
     Ok(f)
 }
@@ -161,30 +211,58 @@ fn repos(o: &Opts) -> Result<Vec<fetch::Repo>, String> {
 /// Downloads every binhost's Packages (in parallel: the binhost is split over
 /// several releases, C54) and merges them; each package keeps its binhost URI.
 fn refresh(o: &Opts) -> Result<Index, String> {
-    let _l = lock(o)?;
     let repos = repos(o)?;
     let dir = cache_dir(o);
-    println!(":: downloading the package list from {} binhost(s)", repos.len());
-    let texts: Vec<Result<String, String>> = std::thread::scope(|s| {
+    say!(":: downloading the package list from {} binhost(s)", repos.len());
+    let client = Client::new();
+    let raw = |i: usize| dir.join(if i == 0 { "Packages".to_string() } else { format!("Packages-{i}") });
+    let states: Vec<io::Result<bool>> = std::thread::scope(|s| {
+        let (client, raw) = (&client, &raw);
         let handles: Vec<_> = repos
             .iter()
             .enumerate()
-            .map(|(i, r)| {
-                let raw = dir.join(if i == 0 { "Packages".to_string() } else { format!("Packages-{i}") });
-                s.spawn(move || {
-                    Client::new()
-                        .download(&format!("{}/Packages", r.uri), &raw)
-                        .map_err(|e| format!("package list of {}: {e}", r.uri))?;
-                    fs::read_to_string(&raw).map_err(|e| e.to_string())
-                })
-            })
+            .map(|(i, r)| s.spawn(move || client.refresh(&format!("{}/Packages", r.uri), &raw(i))))
             .collect();
-        handles.into_iter().map(|h| h.join().unwrap_or_else(|_| Err("download thread panicked".into()))).collect()
+        handles.into_iter().map(|h| h.join().unwrap_or_else(|_| Err(io::Error::other("download thread panicked")))).collect()
     });
+    // binrepos.conf also lists releases that are still to come (C54): a
+    // missing one is empty, unless they all are.
+    let missing = |s: &io::Result<bool>| s.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
+    let none = states.iter().all(missing);
+    let mut changed = false;
+    let mut current = Vec::new();
+    for (i, (r, state)) in repos.iter().zip(states).enumerate() {
+        if missing(&state) && !none {
+            changed |= raw(i).exists();
+            let _ = fs::remove_file(raw(i));
+            continue;
+        }
+        changed |= state.map_err(|e| format!("package list of {}: {e}", r.uri))?;
+        current.push((raw(i), r));
+    }
+    // Lists of releases that binrepos.conf no longer names.
+    for i in repos.len().. {
+        if fs::remove_file(raw(i)).is_err() {
+            break;
+        }
+        changed = true;
+    }
+    let cache = dir.join("index.bin");
+    if !changed && let Ok(idx) = Index::read_cache(&cache) {
+        say!("   {} packages, no change", idx.pkgs.len());
+        return Ok(idx);
+    }
+    // A stop between the lists and the cache must not look like "no change".
+    let _ = fs::remove_file(&cache);
     let mut header = Vec::new();
     let mut pkgs = Vec::new();
-    for (r, text) in repos.iter().zip(texts) {
-        let part = Index::parse_packages(&text?)?;
+    for (file, r) in current {
+        let part = fs::read_to_string(&file)
+            .map_err(|e| format!("{}: {e}", file.display()))
+            .and_then(|t| Index::parse_packages(&t))
+            .inspect_err(|_| {
+                let _ = fs::remove_file(&file); // download it again next time
+            })?;
         if header.is_empty() {
             header = part.header;
         }
@@ -194,8 +272,8 @@ fn refresh(o: &Opts) -> Result<Index, String> {
         }));
     }
     let idx = Index::from_parts(header, pkgs);
-    idx.write_cache(&dir.join("index.bin")).map_err(|e| e.to_string())?;
-    println!("   {} packages", idx.pkgs.len());
+    idx.write_cache(&cache).map_err(|e| e.to_string())?;
+    say!("   {} packages", idx.pkgs.len());
     Ok(idx)
 }
 
@@ -203,7 +281,7 @@ fn load_index(o: &Opts) -> Result<Index, String> {
     let path = cache_dir(o).join("index.bin");
     Index::read_cache(&path).map_err(|e| match e.kind() {
         io::ErrorKind::NotFound => "no package list yet: run `yoi refresh` or `yoi update`".into(),
-        _ => format!("{}: {e}", path.display()),
+        _ => format!("{}: {e}: run `yoi refresh`", path.display()),
     })
 }
 
@@ -218,7 +296,8 @@ fn confirm(o: &Opts, question: &str) -> bool {
     print!("{question} [Y/n] ");
     let _ = io::stdout().flush();
     let mut line = String::new();
-    if io::stdin().lock().read_line(&mut line).is_err() {
+    // End of input (cron, </dev/null) is not a yes.
+    if !io::stdin().lock().read_line(&mut line).is_ok_and(|n| n > 0) {
         return false;
     }
     matches!(line.trim().to_lowercase().as_str(), "" | "y" | "yes")
@@ -234,18 +313,22 @@ fn install(o: &Opts) -> Result<(), String> {
     }
     let idx = load_index(o)?;
     let inst = installed(o)?;
-    let mut r = Resolver::new(&idx, &inst);
+    let mut r = resolver(o, &idx, &inst)?;
     r.reinstall = o.reinstall;
     let mut words = yoi2::sets::expand(&o.root, &o.args)?;
     // Installed from the system image but not on the binhost (the base
     // system): nothing to do for it.
     words.retain(|w| {
         let Ok(a) = Atom::parse(w) else { return true };
+        if r.is_provided(&a) {
+            say!("{w} is in package.provided");
+            return false;
+        }
         let kept = !w.contains('/')
             || idx.contains_cp(&a.cp())
             || !inst.iter().any(|i| a.matches(&i.pkg.candidate()));
         if !kept {
-            println!("{w} is installed (not in the package list)");
+            say!("{w} is installed (not in the package list)");
         }
         kept
     });
@@ -255,41 +338,84 @@ fn install(o: &Opts) -> Result<(), String> {
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
     for p in &plan.up_to_date {
-        println!("{p} is up to date");
+        say!("{p} is up to date");
     }
-    apply(o, &idx, &inst, &plan)
+    let (sets, names): (Vec<&String>, Vec<&String>) = o.args.iter().partition(|w| w.starts_with('@'));
+    let asked: Vec<Atom> = names.iter().filter_map(|w| r_atom(&idx, &inst, w)).collect();
+    if apply(o, &idx, &inst, &plan)? {
+        // Portage's record of what the user asked for, not a dependency.
+        let atoms: Vec<String> = asked
+            .iter()
+            .map(|a| a.slot.as_ref().map_or_else(|| a.cp(), |s| format!("{}:{s}", a.cp())))
+            .collect();
+        let sets: Vec<String> = sets.into_iter().cloned().collect();
+        for (file, add) in [(world::WORLD, atoms), (world::WORLD_SETS, sets)] {
+            world::edit(&o.root, file, &add, &|_| false).map_err(|e| format!("{file}: {e}"))?;
+        }
+    }
+    Ok(())
 }
 
-fn update(o: &Opts) -> Result<(), String> {
-    let idx = load_index(o)?;
+fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {
+    let mut r = Resolver::new(idx, inst);
+    r.held = held(o)?;
+    r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
+    r.roots = roots_without(o, &[]).unwrap_or_else(|e| {
+        say!("note: {e}; every installed package counts as asked for");
+        inst.iter().filter_map(|i| Atom::parse(&format!("{}:{}", cp_of(&i.pkg.cpv), i.pkg.slot_name())).ok()).collect()
+    });
+    Ok(r)
+}
+
+fn r_atom(idx: &Index, inst: &[Installed], word: &str) -> Option<Atom> {
+    Resolver::new(idx, inst).target_atom(word).or_else(|_| Atom::parse(word)).ok()
+}
+
+fn held(o: &Opts) -> Result<HashSet<String>, String> {
+    Ok(world::lines(&o.root, world::HOLD).map_err(|e| e.to_string())?.into_iter().collect())
+}
+
+fn update(o: &Opts, idx: &Index) -> Result<(), String> {
     let inst = installed(o)?;
-    let plan = Resolver::new(&idx, &inst).update_all().map_err(|e| e.join("\n       "))?;
-    for w in &plan.warnings {
-        println!("note: {w}");
-    }
+    let plan = resolver(o, idx, &inst)?.update_all().map_err(|e| e.join("\n       "))?;
+    apply(o, idx, &inst, &plan)?;
     if plan.steps.is_empty() {
-        println!("everything is up to date");
-        return Ok(());
+        say!("everything is up to date");
     }
-    apply(o, &idx, &inst, &plan)
+    Ok(())
 }
 
-fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), String> {
+/// Shows the plan and carries it out; false: the user did not want it.
+fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool, String> {
     if plan.steps.is_empty() {
-        return Ok(());
+        for w in &plan.warnings {
+            say!("note: {w}");
+        }
+        return Ok(!o.dry_run && !o.download_only);
     }
     let size: u64 = plan.steps.iter().map(|s| idx.pkgs[s.pkg].size).sum();
-    println!("\nPackages ({}):", plan.steps.len());
+    say!("\nPackages ({}):", plan.steps.len());
     for s in &plan.steps {
         let p = &idx.pkgs[s.pkg];
         match s.replaces {
-            Some(j) => println!("  {}  (was {})", p.cpv, inst[j].pkg.cpv().version),
-            None => println!("  {}", p.cpv),
+            Some(j) => say!("  {}  (was {})", p.cpv, inst[j].pkg.cpv().version),
+            None => say!("  {}", p.cpv),
         }
     }
-    println!("\nDownload size: {}", mib(size));
+    if plan.steps.iter().any(|s| !s.removes.is_empty()) {
+        say!("\nRemoved, because a new package blocks them:");
+        for s in &plan.steps {
+            for (j, _) in &s.removes {
+                say!("  {}  (blocked by {})", inst[*j].pkg.cpv, idx.pkgs[s.pkg].cpv);
+            }
+        }
+    }
+    for w in &plan.warnings {
+        say!("note: {w}");
+    }
+    say!("\nDownload size: {}", mib(size));
     if o.dry_run || !confirm(o, "\nProceed?") {
-        return Ok(());
+        return Ok(false);
     }
     let verify = repos(o)?.iter().any(|r| r.verify_signature);
     let keys = if verify && !o.unverified {
@@ -302,7 +428,8 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
     } else {
         None
     };
-    let _l = lock(o)?;
+    // Unpacked files of a run that was cut short: we hold the lock.
+    let _ = fs::remove_dir_all(merge::stage_root(&o.root));
     let cache = cache_dir(o).join("pkgs");
     let jobs: Vec<Job> = plan
         .steps
@@ -312,24 +439,32 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
             Job { pkg: p, url: format!("{}/{}", p.base, p.path), dest: cache.join(&p.path) }
         })
         .collect();
-    println!(":: downloading");
+    say!(":: downloading");
     let errors = fetch::fetch_all(&Client::new(), &jobs, o.jobs, false);
     if !errors.is_empty() {
         return Err(errors.join("\n       "));
     }
     match &keys {
         Some(k) => {
-            println!(":: checking signatures");
+            say!(":: checking signatures");
             let paths: Vec<&Path> = jobs.iter().map(|j| j.dest.as_path()).collect();
             let errors = verify_all(k, &paths, o.jobs);
             if !errors.is_empty() {
                 return Err(format!("nothing installed:\n       {}", errors.join("\n       ")));
             }
         }
-        None => println!(":: signatures not checked (checksums from the package list only)"),
+        None => say!(":: signatures not checked (checksums from the package list only)"),
     }
-    let mut owners = Owners::load(inst).map_err(|e| e.to_string())?;
+    if o.download_only {
+        say!("downloaded to {}", cache.display());
+        return Ok(false);
+    }
+    let mut owners = Owners::load(&o.root, inst).map_err(|e| e.to_string())?;
+    let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
+    owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
+    owners.restore = o.reinstall;
     let scripts = scripts(o);
+    stop::catch();
     let n = plan.steps.len();
     let cpv = |k: usize| idx.pkgs[plan.steps[k].pkg].cpv.as_str();
     // Packages are unpacked ahead, in parallel (bounded), and merged in order.
@@ -359,7 +494,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
                 if stop.load(Ordering::Acquire) {
                     break;
                 }
-                let r = merge::unpack(&o.root, &jobs[k].dest, cpv(k)).map_err(|e| format!("{}: {e}", cpv(k)));
+                let r = merge::unpack(&o.root, &jobs[k].dest, cpv(k)).map_err(|e| trouble(cpv(k), e));
                 let _ = tx.send((k, r));
             });
         }
@@ -375,13 +510,21 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
                     ready.insert(i, r);
                 };
                 r?;
-                println!("({}/{n}) installing {}", k + 1, cpv(k));
+                if stop::asked() {
+                    return Err(format!("stopped: {k} of {n} packages installed; the same command does the rest"));
+                }
+                let uninstall = |first: bool, owners: &mut Owners| {
+                    s.removes.iter().filter(|r| r.1 == first).try_for_each(|r| remove_one(o, &inst[r.0], owners, &scripts))
+                };
+                uninstall(true, &mut owners)?;
+                say!("({}/{n}) installing {}", k + 1, cpv(k));
                 let old = s.replaces.map(|j| &inst[j]);
                 let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, true)
-                    .map_err(|e| e.to_string())?;
+                    .map_err(|e| trouble(cpv(k), e))?;
                 for note in notes {
-                    println!("  note: {note}");
+                    say!("  note: {note}");
                 }
+                uninstall(false, &mut owners)?;
                 merged.fetch_add(1, Ordering::Release);
                 wake();
             }
@@ -398,8 +541,66 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<(), S
             let _ = fs::remove_dir_all(merge::stage_dir(&o.root, cpv(k)));
         }
     }
-    ldconfig(&o.root);
-    result
+    // After an error too: programs not updated yet keep their libraries.
+    let cleaned = merge::drop_old_libs(&o.root, &mut owners).map_err(|e| format!("old libraries: {e}"));
+    for note in cleaned.iter().flatten() {
+        say!("note: {note}");
+    }
+    finish(&o.root);
+    result.and(cleaned.map(|_| true))
+}
+
+fn remove_one(o: &Opts, p: &Installed, owners: &mut Owners, scripts: &Scripts) -> Result<(), String> {
+    say!("removing {}", p.pkg.cpv);
+    for note in merge::remove(&o.root, p, owners, scripts).map_err(|e| trouble(&p.pkg.cpv, e))? {
+        say!("  note: {note}");
+    }
+    Ok(())
+}
+
+fn trouble(cpv: &str, e: io::Error) -> String {
+    match e.kind() {
+        io::ErrorKind::StorageFull => format!("{cpv}: the disk is full, not installed (`yoi clean` frees the downloads)"),
+        // yoi's own messages name the package.
+        _ if e.raw_os_error().is_none() && e.to_string().contains(cpv) => e.to_string(),
+        _ => format!("{cpv}: {e}"),
+    }
+}
+
+/// Ctrl-C while files are moved into place: finish the package, then stop.
+mod stop {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static ASKED: AtomicBool = AtomicBool::new(false);
+
+    unsafe extern "C" {
+        fn signal(sig: i32, handler: extern "C" fn(i32)) -> usize;
+    }
+
+    extern "C" fn note(_: i32) {
+        ASKED.store(true, Ordering::Relaxed);
+    }
+
+    pub fn catch() {
+        for sig in [1, 2, 15] {
+            // SAFETY: SIGHUP, SIGINT, SIGTERM; the handler only sets an atomic.
+            unsafe { signal(sig, note) };
+        }
+    }
+
+    pub fn asked() -> bool {
+        ASKED.load(Ordering::Relaxed)
+    }
+}
+
+/// After the files changed: the library cache, and all of it on the disk.
+fn finish(root: &Path) {
+    ldconfig(root);
+    unsafe extern "C" {
+        fn sync();
+    }
+    // SAFETY: no arguments, cannot fail.
+    unsafe { sync() };
 }
 
 fn scripts(o: &Opts) -> Scripts {
@@ -427,7 +628,7 @@ fn verify_all(keys: &Keyring, paths: &[&Path], jobs: usize) -> Vec<String> {
 fn ldconfig(root: &Path) {
     for c in ["sbin/ldconfig", "usr/sbin/ldconfig", "usr/bin/ldconfig"] {
         if root.join(c).exists() {
-            let mut cmd = std::process::Command::new(root.join(c));
+            let mut cmd = yoi2::scripts::command(&root.join(c), root);
             if root != Path::new("/") {
                 cmd.arg("-r").arg(root);
             }
@@ -439,77 +640,268 @@ fn ldconfig(root: &Path) {
     }
 }
 
-/// Installed packages named by the words: `foo`, `cat/foo`, `cat/foo:slot`.
-fn installed_matches<'a>(inst: &'a [Installed], word: &str) -> Result<Vec<&'a Installed>, String> {
-    let found: Vec<&Installed> = if word.contains('/') {
+/// Installed packages named by a word: `foo`, `cat/foo`, `cat/foo:slot`.
+fn installed_matches(inst: &[Installed], word: &str) -> Result<Vec<usize>, String> {
+    let ids = 0..inst.len();
+    let mut found: Vec<usize> = if word.contains('/') {
         let a = Atom::parse(word)?;
-        inst.iter().filter(|i| a.matches(&i.pkg.candidate())).collect()
+        ids.filter(|&i| a.matches(&inst[i].pkg.candidate())).collect()
     } else {
-        inst.iter().filter(|i| i.pkg.cpv().name == word).collect()
+        ids.filter(|&i| inst[i].pkg.cpv().name == word).collect()
     };
-    let cps: std::collections::BTreeSet<&str> = found.iter().map(|i| cp_of(&i.pkg.cpv)).collect();
+    let cps: BTreeSet<&str> = found.iter().map(|&i| cp_of(&inst[i].pkg.cpv)).collect();
+    let cps = main_ones(cps.into_iter().collect());
+    found.retain(|&i| cps.contains(&cp_of(&inst[i].pkg.cpv)));
     match cps.len() {
-        0 => Err(format!("{word} is not installed")),
+        0 => {
+            let names = inst.iter().map(|i| i.pkg.cpv().name.as_str());
+            let near = yoi2::index::nearest(word.rsplit('/').next().unwrap_or(word), names);
+            let hint = if near.is_empty() { String::new() } else { format!(". Did you mean {}?", near.join(", ")) };
+            Err(format!("{word} is not installed{hint}"))
+        }
         1 => Ok(found),
         _ => Err(format!(
             "{word} is ambiguous: {}",
-            cps.into_iter().collect::<Vec<_>>().join(", ")
+            cps.join(", ")
         )),
     }
 }
 
+fn matching(inst: &[Installed], atoms: &[Atom]) -> HashSet<usize> {
+    (0..inst.len()).filter(|&i| atoms.iter().any(|a| a.matches(&inst[i].pkg.candidate()))).collect()
+}
+
+/// The installed package that answers each atom: the best version only, so
+/// that old kernels and other old slots are not kept for ever.
+fn best_matching(inst: &[Installed], atoms: &[Atom]) -> HashSet<usize> {
+    let ids = |a: &Atom| (0..inst.len()).filter(|&i| a.matches(&inst[i].pkg.candidate())).max_by_key(|&i| &inst[i].pkg.cpv().version);
+    atoms.iter().filter_map(ids).collect()
+}
+
 fn remove(o: &Opts) -> Result<(), String> {
-    if o.args.is_empty() {
+    if o.args.is_empty() && !o.unneeded {
         return Err("remove what? (yoi remove NAME...)".into());
     }
     let inst = installed(o)?;
-    let mut doomed: Vec<&Installed> = Vec::new();
-    for w in &o.args {
+    let (sets, names): (Vec<&String>, Vec<&String>) = o.args.iter().partition(|w| w.starts_with('@'));
+    let mut doomed: BTreeSet<usize> = BTreeSet::new();
+    for w in names {
         doomed.extend(installed_matches(&inst, w)?);
     }
-    let gone: std::collections::HashSet<&str> = doomed.iter().map(|i| i.pkg.cpv.as_str()).collect();
     if !o.force {
-        let mut needed = Vec::new();
-        for user in inst.iter().filter(|i| !gone.contains(i.pkg.cpv.as_str())) {
-            let Ok(deps) = Dep::parse(&user.pkg.rdepend, user.pkg.use_set()) else { continue };
-            for d in &deps {
-                // Only plain atoms: a || group may have another choice.
-                let Dep::Atom(a) = d else { continue };
-                if a.blocker != Blocker::None {
-                    continue;
-                }
-                let ok = |i: &&Installed| a.matches(&i.pkg.candidate());
-                let left = inst.iter().filter(|i| !gone.contains(i.pkg.cpv.as_str())).any(|i| ok(&i));
-                if !left && doomed.iter().any(ok) {
-                    needed.push(format!("{} needs {a}", user.pkg.cpv));
-                }
-            }
+        let system = matching(&inst, &world::system(&o.root).map_err(|e| e.to_string())?);
+        if let Some(&i) = doomed.iter().find(|i| system.contains(i)) {
+            return Err(format!("{} is part of the base system (--force to remove anyway)", inst[i].pkg.cpv));
         }
-        if !needed.is_empty() {
+    }
+    if o.unneeded || !sets.is_empty() {
+        let members: Vec<String> = sets.iter().map(|s| s.to_string()).collect();
+        let members = yoi2::sets::expand(&o.root, &members)?
+            .iter()
+            .map(|w| Atom::parse(w))
+            .collect::<Result<Vec<Atom>, String>>()?;
+        let members = matching(&inst, &members);
+        // What may go: everything, or only these packages and what they need.
+        let mut extra: HashSet<usize> = if o.args.is_empty() { (0..inst.len()).collect() } else { members.clone() };
+        if o.unneeded && !o.args.is_empty() {
+            extra.extend(resolve::reach(&inst, members.into_iter().chain(doomed.iter().copied()))?);
+        }
+        // Every other package stays with what it needs, asked for or not.
+        let mut keep = best_matching(&inst, &roots_without(o, &sets)?);
+        keep.extend((0..inst.len()).filter(|i| !extra.contains(i)));
+        keep.retain(|i| !doomed.contains(i));
+        let needed = resolve::needed(&inst, keep, &doomed)?;
+        doomed.extend(extra.into_iter().filter(|i| !needed.contains(i)));
+    }
+    if !o.force {
+        let broken = resolve::broken_without(&inst, &doomed.iter().copied().collect());
+        if !broken.is_empty() {
             return Err(format!(
                 "other packages need what you remove (--force to remove anyway):\n       {}",
-                needed.join("\n       ")
+                broken.iter().map(|(user, what)| format!("{user} needs {what}")).collect::<Vec<_>>().join("\n       ")
             ));
         }
     }
-    println!("\nPackages to remove ({}):", doomed.len());
-    for d in &doomed {
-        println!("  {}", d.pkg.cpv);
+    if !doomed.is_empty() {
+        say!("\nPackages to remove ({}):", doomed.len());
+        for &i in &doomed {
+            say!("  {}", inst[i].pkg.cpv);
+        }
+    } else {
+        say!("nothing to remove");
     }
-    if o.dry_run || !confirm(o, "\nRemove them?") {
+    if o.dry_run || (!doomed.is_empty() && !confirm(o, "\nRemove them?")) {
         return Ok(());
     }
-    let _l = lock(o)?;
-    let mut owners = Owners::load(&inst).map_err(|e| e.to_string())?;
+    let mut owners = Owners::load(&o.root, &inst).map_err(|e| e.to_string())?;
     let scripts = scripts(o);
-    for d in doomed {
-        println!("removing {}", d.pkg.cpv);
-        for note in merge::remove(&o.root, d, &mut owners, &scripts).map_err(|e| e.to_string())? {
-            println!("  note: {note}");
+    stop::catch();
+    let mut gone = HashSet::new();
+    let result = resolve::users_first(&inst, &doomed).into_iter().try_for_each(|i| {
+        if stop::asked() {
+            return Err(format!("stopped: {} of {} packages removed", gone.len(), doomed.len()));
+        }
+        remove_one(o, &inst[i], &mut owners, &scripts)?;
+        gone.insert(i);
+        Ok(())
+    });
+    // Forget the user's wish for a package once no installed version answers it.
+    let had = |a: &Atom, left: bool| {
+        inst.iter().enumerate().any(|(i, p)| left != gone.contains(&i) && a.matches(&p.pkg.candidate()))
+    };
+    world::edit(&o.root, world::WORLD, &[], &|l| Atom::parse(l).is_ok_and(|a| had(&a, false) && !had(&a, true)))
+        .map_err(|e| e.to_string())?;
+    if result.is_ok() {
+        world::edit(&o.root, world::WORLD_SETS, &[], &|l| sets.iter().any(|s| *s == l)).map_err(|e| e.to_string())?;
+    }
+    finish(&o.root);
+    result
+}
+
+/// What must stay, as if the user had not installed `sets`.
+fn roots_without(o: &Opts, sets: &[&String]) -> Result<Vec<Atom>, String> {
+    let mut words = world::lines(&o.root, world::WORLD_SETS).map_err(|e| e.to_string())?;
+    if let Some(s) = sets.iter().find(|s| !words.contains(s.as_str())) {
+        return Err(format!("{s} was not installed as a set"));
+    }
+    words.retain(|w| !sets.contains(&w));
+    world::roots(&o.root, words)
+}
+
+fn unneeded(o: &Opts) -> Result<(), String> {
+    let inst = installed(o)?;
+    let needed = resolve::needed(&inst, best_matching(&inst, &roots_without(o, &[])?), &BTreeSet::new())?;
+    for (i, p) in inst.iter().enumerate() {
+        if !needed.contains(&i) {
+            say!("{}", p.pkg.cpv);
         }
     }
-    ldconfig(&o.root);
     Ok(())
+}
+
+fn hold(o: &Opts) -> Result<(), String> {
+    let inst = installed(o)?;
+    let mut add = Vec::new();
+    for w in &o.args {
+        let found = installed_matches(&inst, w)?;
+        add.extend(found.iter().map(|&i| cp_of(&inst[i].pkg.cpv).to_string()));
+    }
+    world::edit(&o.root, world::HOLD, &add, &|_| false).map_err(|e| e.to_string())?;
+    for h in world::lines(&o.root, world::HOLD).map_err(|e| e.to_string())? {
+        say!("{h}");
+    }
+    Ok(())
+}
+
+fn unhold(o: &Opts) -> Result<(), String> {
+    let held = held(o)?;
+    let is = |line: &str, w: &str| line == w || line.rsplit('/').next() == Some(w);
+    if let Some(w) = o.args.iter().find(|w| !held.iter().any(|h| is(h, w))) {
+        return Err(format!("{w} is not held"));
+    }
+    world::edit(&o.root, world::HOLD, &[], &|l| o.args.iter().any(|w| is(l, w))).map_err(|e| e.to_string())
+}
+
+fn clean(o: &Opts) -> Result<(), String> {
+    let dir = cache_dir(o).join("pkgs");
+    let size: u64 = fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| Some(e.metadata().ok()?.len())).sum();
+    if o.dry_run {
+        say!("{} in {}", mib(size), dir.display());
+        return Ok(());
+    }
+    match fs::remove_dir_all(&dir) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.display())),
+        _ => say!("deleted {} of downloaded packages", mib(size)),
+    }
+    Ok(())
+}
+
+fn files(o: &Opts) -> Result<(), String> {
+    let [word] = o.args.as_slice() else {
+        return Err("files needs one name".into());
+    };
+    let inst = installed(o)?;
+    for i in installed_matches(&inst, word)? {
+        for e in inst[i].contents().map_err(|e| e.to_string())? {
+            if !matches!(e, vdb::Entry::Dir(_)) {
+                say!("{}", e.path());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn owner(o: &Opts) -> Result<(), String> {
+    if o.args.is_empty() {
+        return Err("owner of what? (yoi owner FILE...)".into());
+    }
+    let owners = Owners::load(&o.root, &installed(o)?).map_err(|e| e.to_string())?;
+    let mut real = merge::Real::new(&o.root);
+    let mut unknown = Vec::new();
+    for w in &o.args {
+        // A bare word is a command.
+        let paths = if w.contains('/') {
+            let p = std::path::absolute(w).map_err(|e| e.to_string())?;
+            vec![p.to_string_lossy().into_owned()]
+        } else {
+            ["/usr/bin", "/usr/sbin", "/bin", "/sbin"].iter().map(|d| format!("{d}/{w}")).collect()
+        };
+        match paths.iter().find_map(|p| Some((p, owners.owner(&real.file(p))?))) {
+            Some((p, cpv)) => say!("{p} is from {cpv}"),
+            None => unknown.push(w.as_str()),
+        }
+    }
+    if unknown.is_empty() { Ok(()) } else { Err(format!("no installed package has {}", unknown.join(", "))) }
+}
+
+fn check(o: &Opts) -> Result<(), String> {
+    let inst = installed(o)?;
+    let mut list: Vec<usize> = Vec::new();
+    for w in &o.args {
+        list.extend(installed_matches(&inst, w)?);
+    }
+    if o.args.is_empty() {
+        list.extend(0..inst.len());
+    }
+    // An empty list of packages: only the rules on configuration files.
+    let rules = Owners::load(&o.root, &[]).map_err(|e| e.to_string())?;
+    let next = AtomicUsize::new(0);
+    let bad = Mutex::new(BTreeSet::new());
+    std::thread::scope(|s| {
+        for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()) {
+            s.spawn(|| {
+                let mut real = merge::Real::new(&o.root);
+                while let Some(&i) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let cpv = &inst[i].pkg.cpv;
+                    let entries = inst[i].contents().unwrap_or_else(|e| {
+                        bad.lock().unwrap().insert(format!("{cpv}: file list: {e}"));
+                        Vec::new()
+                    });
+                    for e in entries.iter().filter(|e| !matches!(e, vdb::Entry::Dir(_))) {
+                        let file = o.root.join(real.file(e.path()).trim_start_matches('/'));
+                        let state = match merge::same(e, &file) {
+                            Ok(true) => continue,
+                            Ok(false) if rules.protected(e.path()) => continue,
+                            Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
+                            Ok(false) => "changed".to_string(),
+                            Err(e) => e.to_string(),
+                        };
+                        bad.lock().unwrap().insert(format!("{cpv}: {}: {state}", e.path()));
+                    }
+                }
+            });
+        }
+    });
+    let bad = bad.into_inner().unwrap();
+    for b in &bad {
+        say!("{b}");
+    }
+    if bad.is_empty() {
+        say!("{} packages checked, all files are right", list.len());
+        Ok(())
+    } else {
+        Err(format!("{} files are not as installed (yoi --reinstall install NAME repairs a package)", bad.len()))
+    }
 }
 
 fn search(o: &Opts) -> Result<(), String> {
@@ -533,23 +925,31 @@ fn info(o: &Opts) -> Result<(), String> {
     };
     let idx = load_index(o)?;
     let inst = installed(o)?;
-    let atom = Resolver::new(&idx, &inst).target_atom(word)?;
-    let cp = atom.cp();
-    let Some(p) = idx.versions(&cp).next() else { return Err(format!("{cp}: not found")) };
-    println!("Name        : {cp}");
-    println!("Version     : {}", p.cpv().version);
-    println!("Description : {}", p.desc);
-    println!("Slot        : {}", p.slot_name());
-    println!("License     : {}", p.license);
-    println!("USE         : {}", p.use_flags);
-    println!("Depends on  : {}", p.rdepend);
-    println!("Download    : {}", mib(p.size));
-    let here: Vec<String> = inst
-        .iter()
-        .filter(|i| cp_of(&i.pkg.cpv) == cp)
-        .map(|i| i.pkg.cpv().version.to_string())
-        .collect();
-    println!("Installed   : {}", if here.is_empty() { "no".into() } else { here.join(" ") });
+    let here = installed_matches(&inst, word).unwrap_or_default();
+    // The repository's version; the installed one of a package it dropped.
+    let p = match Resolver::new(&idx, &inst).target_atom(word) {
+        Ok(a) => idx.versions(&a.cp()).find(|p| a.matches(&p.candidate())).ok_or(format!("{word}: no such version"))?,
+        Err(e) => &inst[*here.last().ok_or(e)?].pkg,
+    };
+    let cp = cp_of(&p.cpv);
+    say!("Name        : {cp}");
+    say!("Version     : {}", p.cpv().version);
+    say!("Description : {}", p.desc);
+    say!("Slot        : {}", p.slot_name());
+    say!("License     : {}", p.license);
+    say!("USE         : {}", p.use_flags);
+    say!("Depends on  : {}", p.rdepend);
+    say!("Download    : {}", mib(p.size));
+    let here: Vec<usize> = (0..inst.len()).filter(|&i| cp_of(&inst[i].pkg.cpv) == cp).collect();
+    let versions: Vec<String> = here.iter().map(|&i| inst[i].pkg.cpv().version.to_string()).collect();
+    say!("Installed   : {}", if here.is_empty() { "no".into() } else { versions.join(" ") });
+    if !here.is_empty() {
+        let users: BTreeSet<String> = resolve::broken_without(&inst, &here.into_iter().collect())
+            .iter()
+            .map(|(user, _)| cp_of(user).to_string())
+            .collect();
+        say!("Needed by   : {}", if users.is_empty() { "nothing".into() } else { users.into_iter().collect::<Vec<_>>().join(" ") });
+    }
     Ok(())
 }
 
