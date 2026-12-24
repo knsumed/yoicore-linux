@@ -1004,3 +1004,55 @@ net-libs/libwebsockets socks5 http-proxy
 media-video/ffmpeg xvid theora vorbis
 dev-ruby/mysql2 mariadb
 dev-libs/xapian-bindings python
+# for net-misc/seafile
+net-libs/libwebsockets client
+# for net-wireless/nanovna-saver
+dev-python/pyside tools
+dev-qt/qtdeclarative qmlls
+# for net-misc/moonlight
+media-libs/libsdl2 kms
+# for dev-build/osc
+app-arch/rpm python
+# for dev-php/pecl-parallel
+dev-lang/php threads
+dev-lang/php threads
+# for media-sound/nickvision-tagger
+media-libs/chromaprint tools
+# for www-apps/bareos-webui
+dev-lang/php mhash
+# for www-apps/davical
+dev-lang/php imap
+# for kde-apps/kdenlive
+media-libs/mlt qt6
+# for sci-electronics/kactus2
+dev-qt/qttools qdoc
+# for app-emulation/quickemu
+app-emulation/qemu sdl
+# for sci-visualization/kst
+sci-libs/getdata cxx
+# for app-admin/keepass
+dev-dotnet/libgdiplus cairo
+# for www-apps/drupal
+dev-lang/php argon2
+media-libs/libpng apng
+dev-lang/lazarus gui qt6
+dev-games/mygui opengl -ogre
+# These refused packages want one of several options, or a Lua that is not 5.4.
+games-engines/stratagus theora vorbis
+media-gfx/netgen -jpeg
+media-libs/libmetalink expat
+net-analyzer/ossec-hids local
+www-apps/phpBB sqlite
+app-dicts/myspell-large-en l10n_en
+games-action/descent2-freedata opl3-musicpack
+x11-libs/sdl-fakeqwerty sdl2
+dev-lua/croissant lua_targets_luajit
+dev-lua/lua-bit32 lua_targets_luajit
+dev-lua/lua-utf8-simple lua_targets_luajit
+dev-lua/lua-wcwidth lua_targets_luajit
+dev-lua/sirocco lua_targets_luajit
+dev-util/hermes lua_single_target_lua5-3
+games-misc/solarus-quest-editor lua_single_target_luajit
+games-util/rusty-path-of-building lua_single_target_luajit
+games-util/slade lua_single_target_lua5-3
+www-client/luakit lua_single_target_luajit

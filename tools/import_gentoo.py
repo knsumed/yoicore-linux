@@ -127,6 +127,11 @@ def inherited(text: str) -> list[str]:
     return out
 
 
+def is_live(ver: str) -> bool:
+    """9999, 1.2.9999-r1; but not 9999.320.0 (dev-perl/File-Slurp)."""
+    return re.search(r"(^|\.)9{4,}(-r\d+)?$", ver) is not None
+
+
 def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
                    allow_testing: bool = False, slot: str | None = None,
                    eclass_dirs: list[Path] | None = None) -> tuple[str, Path]:
@@ -135,7 +140,7 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
     candidates: list[tuple[str, Path, list[str]]] = []
     for eb in sorted(pkgdir.glob("*.ebuild")):
         ver = ebuild_version(pkg, eb)
-        if "9999" in ver:
+        if is_live(ver):
             continue
         text = eb.read_text()
         if slot is not None and ebuild_slot(text, ver, pkg) != slot:

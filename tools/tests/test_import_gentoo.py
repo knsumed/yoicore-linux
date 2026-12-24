@@ -146,3 +146,8 @@ def test_conditional_keywords_line():
            '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="-alpha ~amd64 ~arm64"\nfi\n'
     assert ig.keywords(text) == ["-alpha", "~amd64", "~arm64"]
     assert '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="amd64"\n' in ig.rewrite_keywords(text)
+
+
+def test_is_live():
+    assert ig.is_live("9999") and ig.is_live("1.2.9999-r1")
+    assert not ig.is_live("9999.320.0-r1") and not ig.is_live("1.9")

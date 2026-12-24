@@ -237,7 +237,7 @@ def other_versions(cp: str, current: str, args, limit: int | None = MAX_OTHER_VE
         text = eb.read_text()
         kw = import_gentoo.keywords(text) or import_gentoo.eclass_keywords(
             import_gentoo.inherited(text), [args.gentoo / "eclass"])
-        if ver != current and "9999" not in ver and {"amd64", "~amd64"} & set(kw):
+        if ver != current and not import_gentoo.is_live(ver) and {"amd64", "~amd64"} & set(kw):
             found.append(ver)
     found.sort(key=lambda v: import_gentoo._cmp_key(v), reverse=True)
     return found[:limit]
