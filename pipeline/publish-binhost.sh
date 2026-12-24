@@ -161,23 +161,36 @@ create() {
 		gh release create "$1" -R "${repo}" --title "Binary packages (binhost, $1)" --latest=false \
 			--notes "Part of the yoiCore-linux binhost: Portage and yoi fetch Packages and the binpkgs listed in it (config/client/etc/portage/binrepos.conf)."
 }
-declare -A rid
-for s in "${shards[@]}"; do
-	create "${s}"
+# One call per release: with it come its assets, all of them.  Listing the
+# assets takes ten, and 28 releases used up most of the hourly quota.
+load() {
 	quota
-	rid[${s}]=$(gh api "repos/${repo}/releases/tags/${s}" --jq .id)
-	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
-	gh api --paginate "repos/${repo}/releases/${rid[${s}]}/assets?per_page=100" \
-		--jq '.[] | "\(.id) \(.state) \(.name) \(.digest // "")"' > "${work}/${s}.assets"
-	# An upload cut short leaves an asset that gh does not see but that keeps its name taken.
+	assets_of "$1" 2>/dev/null || { create "$1" && assets_of "$1"; }
+}
+assets_of() {
+	gh api "repos/${repo}/releases/tags/$1" \
+		--jq '.assets[] | "\(.id) \(.state) \(.name) \(.digest // "")"' > "${work}/$1.assets"
+}
+# An upload cut short leaves an asset that only the full list shows but that
+# keeps its name taken: look for those when an upload fails.
+upload() {
+	local shard=$1 id
+	shift
+	gh release upload "${shard}" -R "${repo}" --clobber "$@" && return
 	while read -r id; do
-		retry gh api -X DELETE "repos/${repo}/releases/assets/${id}"
-	done < <(awk '$2 != "uploaded" {print $1}' "${work}/${s}.assets")
+		gh api -X DELETE "repos/${repo}/releases/assets/${id}" </dev/null || true
+	done < <(gh api --paginate "repos/${repo}/releases/$(gh api "repos/${repo}/releases/tags/${shard}" --jq .id)/assets?per_page=100" \
+		--jq '.[] | select(.state != "uploaded") | .id')
+	return 1
+}
+for s in "${shards[@]}"; do
+	retry load "${s}"
+	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
 	awk '$2 == "uploaded" {print $3, $4}' "${work}/${s}.assets" | sort > "${work}/${s}.have"
 	# Files that neither the current nor the new index lists (a publisher died
 	# before its index) take room that binhost_shards.py does not count.
 	while read -r f; do
-		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes
+		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")"
 	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.asc)?(\.new)?|Packages\.sums' |
 		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
@@ -187,7 +200,7 @@ for s in "${shards[@]}"; do
 	done < <(find "${work}/out/${s}" -name '*.gpkg.tar' -printf '%f\n' | sort)
 	msg "${s}: ${#new[@]} binpkgs to upload"
 	for ((i = 0; i < ${#new[@]}; i += 20)); do
-		retry gh release upload "${s}" -R "${repo}" --clobber "${new[@]:i:20}"
+		retry upload "${s}" "${new[@]:i:20}"
 	done
 done
 # --clobber deletes an asset before it uploads the new one, and a client that
@@ -197,7 +210,7 @@ same_index() { cmp -s <(grep -v '^TIMESTAMP: ' "$1") <(grep -v '^TIMESTAMP: ' "$
 # under its .new name.
 swap_index() {
 	local assets=repos/${repo}/releases/assets list name old new
-	list=$(gh api --paginate "repos/${repo}/releases/${rid[$1]}/assets?per_page=100" --jq '.[] | "\(.name) \(.id)"') || return 1
+	list=$(gh api "repos/${repo}/releases/tags/$1" --jq '.assets[] | "\(.name) \(.id)"') || return 1
 	for name in Packages "${signed[@]}"; do
 		new=$(sed -n "s/^${name}\.new //p" <<< "${list}") old=$(sed -n "s/^${name} //p" <<< "${list}")
 		if [[ -z ${new} ]]; then
@@ -215,7 +228,7 @@ swap_index() {
 # Packages.sums in the first release: the SHA256 of every index, so that one
 # request tells yoi 2 which ones changed.  No sums while they are replaced, nor
 # after a publisher that died there: clients then ask every release.
-sums() { retry gh release upload "${shards[0]}" -R "${repo}" --clobber "${work}/Packages.sums"; }
+sums() { retry upload "${shards[0]}" "${work}/Packages.sums"; }
 replaced=0
 for s in "${shards[@]}"; do
 	if [[ -f ${work}/remote/${s}/Packages ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
@@ -238,7 +251,7 @@ for s in "${shards[@]}"; do
 		cp "${work}/out/${s}/${f}" "${work}/${f}.new"
 		new+=("${work}/${f}.new")
 	done
-	retry gh release upload "${s}" -R "${repo}" --clobber "${new[@]}"
+	retry upload "${s}" "${new[@]}"
 	retry swap_index "${s}"
 done
 (cd "${work}/out" && sha256sum "${shards[@]/%//Packages}" | sed 's|/Packages$||') > "${work}/Packages.sums"
@@ -262,10 +275,10 @@ renew() {
 		sleep 5
 	done
 	retry create "$1"
-	((!${#files[@]})) || retry gh release upload "$1" -R "${repo}" --clobber "${files[@]}"
+	((!${#files[@]})) || retry upload "$1" "${files[@]}"
 	files=("${work}/out/$1/Packages")
 	((!${#signed[@]})) || files+=("${work}/out/$1/Packages.asc")
-	retry gh release upload "$1" -R "${repo}" --clobber "${files[@]}"
+	retry upload "$1" "${files[@]}"
 	[[ $1 != "${shards[0]}" ]] || sums
 }
 # Delete what the new index does not list any more: the replaced binpkgs.
@@ -279,7 +292,6 @@ for s in "${shards[@]}"; do
 		continue
 	fi
 	while read -r f; do
-		# By id: gh release delete-asset asks for the whole release first.
 		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")" ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
 	done < "${work}/${s}.drop"

@@ -60,10 +60,11 @@ if a[0] == "release":
     sys.exit()
 url = next(x for x in a[1:] if x.startswith("repos/") or x == "rate_limit").split("?")[0]
 if m := re.search(r"releases/tags/(.*)", url):
-    out({"id": m[1]})
-elif m := re.search(r"releases/(packages[^/]*)/assets", url):
-    out([{"id": i, "name": f, "state": "uploaded",
-          "digest": "sha256:" + hashlib.sha256((fake / m[1] / f).read_bytes()).hexdigest()} for f, i in ids(m[1]).items()])
+    if not (fake / m[1]).is_dir():
+        sys.exit("HTTP 404")
+    out({"id": m[1], "assets": [
+        {"id": i, "name": f, "state": "uploaded",
+         "digest": "sha256:" + hashlib.sha256((fake / m[1] / f).read_bytes()).hexdigest()} for f, i in ids(m[1]).items()]})
 elif m := re.search(r"releases/assets/(\d+)", url):
     rel, f = by_id(m[1])
     have = ids(rel)
@@ -175,7 +176,8 @@ class Host:
 
 def test_signatures(tmp_path, key):
     h = Host(tmp_path, key)
-    # No key: as before.
+    # No key: as before.  A release that does not exist yet is created.
+    shutil.rmtree(h.fake / "packages-3")
     h.publish("1", signed=False)
     assert not list(h.fake.glob("*/*.asc"))
     first = h.time("packages")
