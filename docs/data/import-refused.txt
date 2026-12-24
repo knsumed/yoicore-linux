@@ -1,296 +1,299 @@
 # Packages of Gentoo and GURU refused by tools/import_loop.sh, with the reason
 # (architecture C65).  The next run skips them; delete a line to try it again.
-app-accessibility/julius masked: app-accessibility/julius-4.2.2-r1 (licence julius)
-app-accessibility/mbrola masked: app-accessibility/mbrola-voices-0_pre20200331 (licence MBROLA-VOICES)
-app-accessibility/mbrola-voices masked: app-accessibility/mbrola-voices-0_pre20200331 (licence MBROLA-VOICES)
+app-accessibility/julius licence julius
+app-accessibility/mbrola licence MBROLA-VOICES of app-accessibility/mbrola-voices
+app-accessibility/mbrola-voices licence MBROLA-VOICES
 app-accessibility/rhvoice no ebuilds to satisfy "<dev-libs/utfcpp-4.0" (for app-accessibility/rhvoice-core-1.18.1)
 app-accessibility/rhvoice-core no ebuilds to satisfy "<dev-libs/utfcpp-4.0" (for app-accessibility/rhvoice-core-1.18.1)
-app-accessibility/speech-tools masked: app-accessibility/speech-tools-2.5.0-r2 (licence FESTIVAL)
+app-accessibility/speech-tools licence FESTIVAL
 app-admin/ansible-lint requirement of app-admin/ansible-lint: any-of ( python_targets_python3_12 python_targets_python3_13 )
 app-admin/bpftune cannot import llvm-core/clang: no amd64 version with SLOT 21
-app-admin/consul masked: app-admin/consul-1.20.4 (licence BUSL-1.1)
+app-admin/consul licence BUSL-1.1
 app-admin/dotbot requirement of app-admin/dotbot: python_targets_python3_12
 app-admin/krapplet requirement of app-admin/krapplet: python_targets_python3_12
-app-admin/logsurfer+ masked: app-admin/logsurfer+-1.8-r6 (licence freedist)
+app-admin/logsurfer+ licence freedist
 app-admin/mkosi needs sys-apps/systemd/
-app-admin/op-cli-bin masked: app-admin/op-cli-bin-2.23.0 (licence all-rights-reserved)
+app-admin/op-cli-bin licence all-rights-reserved
 app-admin/salt requirement of app-admin/salt: python_targets_python3_12
 app-admin/systemdgenie needs sys-apps/systemd/
-app-admin/terraform masked: app-admin/terraform-1.17.1 (licence BUSL-1.1)
-app-admin/vault masked: app-admin/vault-1.18.4 (licence BUSL-1.1)
-app-admin/winbox masked: app-admin/winbox-4.5 (licence MikroTik)
-app-antivirus/mdatp masked: app-antivirus/mdatp-101.26102.0001 (licence all-rights-reserved)
-app-arch/lha masked: app-arch/lha-114i_p20250112 (licence lha)
-app-arch/rar masked: app-arch/rar-7.23 (licence RAR)
-app-arch/stuffit masked: app-arch/stuffit-5.2.0.611-r1 (licence Stuffit)
-app-arch/unace masked: app-arch/unace-2.5-r6 (licence freedist)
-app-backup/backuppc unresolved: (dependency required by "app-backup/backuppc" [argument])
+app-admin/terraform licence BUSL-1.1
+app-admin/vault licence BUSL-1.1
+app-admin/winbox licence MikroTik
+app-antivirus/mdatp licence all-rights-reserved
+app-arch/lha licence lha
+app-arch/rar licence RAR
+app-arch/stuffit licence Stuffit
+app-arch/unace licence freedist
+app-backup/backuppc needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
 app-backup/duplicati cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
-app-backup/spideroak-bin masked: app-backup/spideroak-bin-7.5.0-r3 (licence spideroak)
-app-backup/synology-cloud-station-backup masked: app-backup/synology-cloud-station-backup-4469 (licence Synology)
-app-backup/tarsnap masked: app-backup/tarsnap-1.0.41 (licence tarsnap)
-app-backup/tsm masked: app-backup/tsm-8.1.27.1-r2 (licence Exolab gSOAP tsm || ()
-app-benchmarks/bonnie masked: app-benchmarks/bonnie-2.0.6-r3 (licence bonnie)
-app-benchmarks/geekbench masked: app-benchmarks/geekbench-7.1.2 (licence geekbench)
-app-benchmarks/geekbench-ai masked: app-benchmarks/geekbench-ai-1.8.0 (licence geekbench-ai)
-app-benchmarks/iozone masked: app-benchmarks/iozone-3.508 (licence freedist)
-app-benchmarks/nbench masked: app-benchmarks/nbench-2.2.3-r2 (licence freedist)
-app-benchmarks/occt-bin masked: app-benchmarks/occt-bin-17.2.6-r1 (licence OCBASE-EULA)
+app-backup/spideroak-bin licence spideroak
+app-backup/synology-cloud-station-backup licence Synology
+app-backup/tarsnap licence tarsnap
+app-backup/tsm licence Exolab gSOAP tsm ||
+app-benchmarks/bonnie licence bonnie
+app-benchmarks/geekbench licence geekbench
+app-benchmarks/geekbench-ai licence geekbench-ai
+app-benchmarks/iozone licence freedist
+app-benchmarks/nbench licence freedist
+app-benchmarks/occt-bin licence OCBASE-EULA
 app-benchmarks/poop cannot import dev-lang/zig: no amd64 version with SLOT 0.13
-app-benchmarks/ramspeed masked: app-benchmarks/ramspeed-3.5.0-r2 (licence Alasir)
-app-benchmarks/unigine-superposition masked: app-benchmarks/unigine-superposition-1.1 (licence Unigine-Superposition-Benchmark-EULA)
-app-cdr/cdlabelgen masked: app-cdr/cdlabelgen-4.3.0-r1 (licence aczoom)
+app-benchmarks/ramspeed licence Alasir
+app-benchmarks/unigine-superposition licence Unigine-Superposition-Benchmark-EULA
+app-cdr/cdlabelgen licence aczoom
 app-containers/snapd needs sys-apps/systemd/
 app-containers/waydroid-images only a live version (9999)
-app-crypt/bcwipe masked: app-crypt/bcwipe-1.9.13 (licence bestcrypt)
+app-crypt/bcwipe licence bestcrypt
 app-crypt/certbot-dns-cloudflare no ebuilds to satisfy ">=app-crypt/certbot-5.6.0" (for app-crypt/certbot-dns-cloudflare-5.6.0)
 app-crypt/certbot-dns-poweradmin no ebuilds to satisfy ">=app-crypt/certbot-5.9.0" (for app-crypt/certbot-dns-poweradmin-0.2.8)
 app-crypt/clevis no ebuilds to satisfy ">=dev-libs/jose-16" (for app-crypt/clevis-26)
-app-crypt/configuradorfnmt masked: app-crypt/configuradorfnmt-5.0.3 (licence FNMT-RCM)
+app-crypt/configuradorfnmt licence FNMT-RCM
 app-crypt/eid-mw would change app-crypt/pinentry gtk
 app-crypt/freepg would change app-alternatives/gpg freepg -reference
-app-crypt/ifcplugin-bin masked: app-crypt/ifcplugin-bin-3.1.1.0 (licence freedist)
+app-crypt/ifcplugin-bin licence freedist
 app-crypt/nitrokey-app2 no ebuilds to satisfy "<dev-python/protobuf-7" (for dev-python/nitrokey-0.4.2)
-app-crypt/pkcrack masked: app-crypt/pkcrack-1.2.2-r2 (licence pkcrack)
+app-crypt/pkcrack licence pkcrack
 app-crypt/pynitrokey no ebuilds to satisfy "<dev-python/protobuf-7" (for dev-python/nitrokey-0.4.2)
-app-crypt/rainbowcrack masked: app-crypt/rainbowcrack-1.8 (licence all-rights-reserved)
-app-crypt/sac-core masked: app-crypt/sac-core-10.8.1050-r1 (licence sac-core-10.8.1050-terms)
+app-crypt/rainbowcrack licence all-rights-reserved
+app-crypt/sac-core licence sac-core-10.8.1050-terms
 app-crypt/tang no ebuilds to satisfy ">=dev-libs/jose-16" (for app-crypt/tang-17-r1)
-app-crypt/veracrypt masked: app-crypt/veracrypt-1.26.30 (licence truecrypt-3.0)
-app-dicts/aspell-nl masked: app-dicts/aspell-nl-0.50.2-r1 (licence freedist)
-app-dicts/rhvoice-en cannot import app-dicts/rhvoice-en: no amd64 version
-app-dicts/rhvoice-ru cannot import app-dicts/rhvoice-ru: no amd64 version
-app-doc/geant-docs masked: app-doc/geant-docs-4.11.5 (licence geant4)
+app-crypt/veracrypt licence truecrypt-3.0
+app-dicts/aspell-nl licence freedist
+app-dicts/rhvoice-en no version for amd64
+app-dicts/rhvoice-ru no version for amd64
+app-doc/geant-docs licence geant4
 app-doc/gimp-help would change dev-libs/libxml2 python
-app-doc/linkers-and-loaders masked: app-doc/linkers-and-loaders-1-r1 (licence all-rights-reserved)
-app-doc/linuxfromscratch masked: app-doc/linuxfromscratch-11.0 (licence CC-BY-NC-SA-2.5)
-app-doc/phrack masked: app-doc/phrack-72 (licence phrack)
-app-doc/phrack-all masked: app-doc/phrack-01-r2 (licence phrack)
-app-doc/single-unix-specification masked: app-doc/single-unix-specification-5-r2 (licence sus4-copyright)
+app-doc/linkers-and-loaders licence all-rights-reserved
+app-doc/linuxfromscratch licence CC-BY-NC-SA-2.5
+app-doc/phrack licence phrack
+app-doc/phrack-all licence phrack of app-doc/phrack
+app-doc/single-unix-specification licence sus4-copyright
 app-editors/imhex no ebuilds to satisfy "<dev-libs/capstone-6" (for app-editors/imhex-1.38.1)
-app-editors/lapce masked: app-editors/lapce-0.4.2-r1 (licence CeCILL-2.1)
-app-editors/levee masked: app-editors/levee-4.0 (licence levee)
-app-editors/notepadnext masked: app-editors/notepadnext-0.13 (licence MIT-no-machine-learning || ()
+app-editors/lapce licence CeCILL-2.1
+app-editors/levee licence levee
+app-editors/notepadnext licence MIT-no-machine-learning ||
 app-editors/padre would change dev-lang/perl perl_features_ithreads
-app-editors/sublime-text masked: app-editors/sublime-text-4_p4200 (licence Sublime)
-app-editors/teco masked: app-editors/teco-36_p19940820-r1 (licence freedist)
-app-editors/typora-bin masked: app-editors/typora-bin-1.10.8 (licence Typora-EULA)
-app-editors/uemacs-pk masked: app-editors/uemacs-pk-4.0.15_p20260806 (licence free-noncomm)
-app-editors/vscode masked: app-editors/vscode-1.151.0 (licence Microsoft-vscode)
-app-editors/wily masked: dev-libs/9libs-1.0-r5 (licence PLAN9)
-app-emacs/catppuccin-emacs cannot import app-emacs/catppuccin-emacs: no amd64 version
-app-emacs/mpg123-el masked: app-emacs/mpg123-el-1.65 (licence mpg123-el)
+app-editors/sublime-text licence Sublime
+app-editors/teco licence freedist
+app-editors/typora-bin licence Typora-EULA
+app-editors/uemacs-pk licence free-noncomm
+app-editors/vscode licence Microsoft-vscode
+app-editors/wily licence PLAN9 of dev-libs/9libs
+app-emacs/catppuccin-emacs only a live version (9999)
+app-emacs/mpg123-el licence mpg123-el
 app-emacs/pinentry would change app-crypt/pinentry emacs
-app-emulation/86BoxManagerX cannot import app-emulation/86BoxManagerX: no amd64 version
-app-emulation/box64 cannot import app-emulation/box64: no amd64 version
-app-emulation/box86 cannot import app-emulation/box86: no amd64 version
-app-emulation/crossover-bin masked: app-emulation/crossover-bin-25.0.0 (licence CROSSOVER-3)
-app-emulation/dinero masked: app-emulation/dinero-4.7-r1 (licence free-noncomm)
+app-emulation/86BoxManagerX no version for amd64
+app-emulation/box64 no version for amd64
+app-emulation/box86 no version for amd64
+app-emulation/crossover-bin licence CROSSOVER-3
+app-emulation/dinero licence free-noncomm
 app-emulation/fex-xtajit no version for amd64
-app-emulation/genymotion-bin masked: app-emulation/genymotion-bin-3.7.1 (licence genymotion)
+app-emulation/genymotion-bin licence genymotion
 app-emulation/grub-xen-host would change sys-boot/grub grub_platforms_xen
 app-emulation/guestfs-tools refused by choice
 app-emulation/open-vm-tools would change media-libs/mesa -video_cards_vmware
 app-emulation/open-vmdk would change dev-libs/libxml2 python
-app-emulation/vagrant masked: app-emulation/vagrant-2.4.9-r1 (licence BUSL-1.1)
-app-emulation/virtualbox-extpack-oracle masked: app-emulation/virtualbox-extpack-oracle-7.2.22 (licence PUEL-12)
+app-emulation/vagrant licence BUSL-1.1
+app-emulation/virtualbox-extpack-oracle licence PUEL-12
 app-forensics/aflplusplus cannot import llvm-core/clang: no amd64 version with SLOT 20
-app-forensics/volatility3 masked: app-forensics/volatility3-2.28.0 (licence Volatility-1.0)
+app-forensics/volatility3 licence Volatility-1.0
 app-i18n/ibus-chewing no ebuilds to satisfy ">=app-i18n/libchewing-0.9.0" (for app-i18n/ibus-chewing-2.1.7)
 app-i18n/poedit refused by choice
-app-i18n/qkc masked: app-i18n/qkc-1.00 (licence freedist)
+app-i18n/qkc licence freedist
 app-metrics/ceph_exporter no ebuilds to satisfy "<dev-libs/libfmt-11.1.5:=" (for sys-cluster/ceph-20.2.1-r5)
 app-metrics/fusioninventory-agent would change dev-lang/perl perl_features_ithreads
-app-misc/1password-cli masked: app-misc/1password-cli-2.42.0 (licence all-rights-reserved)
+app-misc/1password-cli licence all-rights-reserved
 app-misc/acdctl no version for amd64
-app-misc/arttime masked: app-misc/arttime-2.3.4 (licence all-rights-reserved)
-app-misc/cdctl masked: app-misc/cdctl-0.16 (licence free-noncomm)
-app-misc/cmsv7 masked: app-misc/cmsv7-7.36.0.1 (licence babelstar)
-app-misc/crush masked: app-misc/crush-0.75.0 (licence FSL-1.1-MIT)
-app-misc/doublecmd-bin masked: app-misc/doublecmd-bin-1.2.11 (licence freedist)
-app-misc/elasticsearch masked: app-misc/elasticsearch-9.5.5 (licence Elastic-2.0)
-app-misc/fr24feed masked: app-misc/fr24feed-1.0.48_p0 (licence Flightradar24)
+app-misc/arttime licence all-rights-reserved
+app-misc/cdctl licence free-noncomm
+app-misc/cmsv7 licence babelstar
+app-misc/crush licence FSL-1.1-MIT
+app-misc/doublecmd-bin licence freedist
+app-misc/elasticsearch licence Elastic-2.0
+app-misc/fr24feed licence Flightradar24
 app-misc/geneweb no ebuilds to satisfy "=dev-ml/calendars-1*:=[ocamlopt?]" (for app-misc/geneweb-7.1.0_beta2-r2)
 app-misc/gentodo requirement of app-misc/gentodo: python_targets_python3_12 python_targets_python3_12
 app-misc/getopt no version for amd64
-app-misc/github-desktop-bin masked: app-misc/github-desktop-bin-3.4.9_rc1 (licence android all-rights-reserved)
-app-misc/kryoflux-dtc masked: app-misc/kryoflux-dtc-3.50_p4 (licence SPS)
+app-misc/github-desktop-bin licence android all-rights-reserved
+app-misc/kryoflux-dtc licence SPS
 app-misc/lcd4linux requirement of app-misc/lcd4linux: any-of ( lcd_devices_astusb lcd_devices_beckmannegle lcd_devices_bwct lcd_devices_crystalfontz lcd_devices_cur
-app-misc/ledger-live-bin masked: app-misc/ledger-live-bin-4.32.0 (licence ledger-live-ToU)
-app-misc/morgen masked: app-misc/morgen-3.6.10 (licence Morgen-TOS)
+app-misc/ledger-live-bin licence ledger-live-ToU
+app-misc/morgen licence Morgen-TOS
 app-misc/ola no ebuilds to satisfy "<dev-libs/protobuf-22.5:=" (for app-misc/ola-0.10.9-r2)
-app-misc/powerpanel masked: app-misc/powerpanel-1.4.1-r1 (licence PowerPanel)
-app-misc/prog-express masked: app-misc/prog-express-3.8.9 (licence prog-express)
+app-misc/powerpanel licence PowerPanel
+app-misc/prog-express licence prog-express
 app-misc/ps3pf_utils no version for amd64
-app-misc/rememberthemilk masked: app-misc/rememberthemilk-1.3.11-r1 (licence all-rights-reserved)
+app-misc/rememberthemilk licence all-rights-reserved
 app-misc/sjq no ebuilds to satisfy ">=dev-libs/simdjson-5.3.0:=" (for app-misc/sjq-0.4.0)
-app-misc/termdown masked: dev-python/pyfiglet-1.0.2 (licence NTP)
+app-misc/termdown licence NTP of dev-python/pyfiglet
 app-misc/tmux2html requirement of app-misc/tmux2html: python_targets_python3_12
-app-mobilephone/pinephone-modem-scripts cannot import app-mobilephone/pinephone-modem-scripts: no amd64 version
+app-mobilephone/pinephone-modem-scripts no version for amd64
 app-office/denaro cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
-app-office/moneydance masked: app-office/moneydance-2024.4.5253 (licence CSL-2.0 TIK)
-app-office/obsidian masked: app-office/obsidian-1.15.1 (licence Obsidian-EULA)
-app-office/softmaker-office-nx masked: app-office/softmaker-office-nx-1234 (licence SoftMakerOffice)
-app-office/worklog-assistant-bin masked: app-office/worklog-assistant-bin-2.3.3900 (licence worklog-assistant)
-app-office/wps-office masked: app-office/wps-office-11.1.0.11723-r2 (licence WPS-EULA)
-app-officeext/sun-templates masked: app-officeext/sun-templates-1.0.0-r1 (licence sun-bcla-j2me)
+app-office/moneydance licence CSL-2.0 TIK
+app-office/obsidian licence Obsidian-EULA
+app-office/softmaker-office-nx licence SoftMakerOffice
+app-office/worklog-assistant-bin licence worklog-assistant
+app-office/wps-office licence WPS-EULA
+app-officeext/languagetool needs app-office/libreoffice java, a JRE for every LibreOffice user
+app-officeext/ooo2gd needs app-office/libreoffice java, a JRE for every LibreOffice user
+app-officeext/sun-templates licence sun-bcla-j2me
 app-pda/idevicerestore no ebuilds to satisfy ">=app-pda/libimobiledevice-1.4.0:=" (for app-pda/idevicerestore-1.0.0_p20261203)
 app-portage/no-distcc-env only a live version (9999)
 app-portage/pacvis requirement of app-portage/pacvis: python_targets_python3_12
 app-portage/time64-prep no version for amd64
-app-portage/zig-ebuilder cannot import app-portage/zig-ebuilder: no amd64 version
+app-portage/zig-ebuilder only a live version (9999)
 app-shells/bashdb cannot import app-shells/bash: no amd64 version with SLOT 5.0
-app-shells/igr cannot import app-shells/igr: no amd64 version
-app-shells/mrsh cannot import app-shells/mrsh: no amd64 version
-app-shells/ohmyzsh cannot import app-shells/ohmyzsh: no amd64 version
-app-shells/pokemon-colorscripts cannot import app-shells/pokemon-colorscripts: no amd64 version
+app-shells/igr only a live version (9999)
+app-shells/mrsh only a live version (9999)
+app-shells/ohmyzsh only a live version (9999)
+app-shells/pokemon-colorscripts only a live version (9999)
 app-shells/shish no version for amd64
-app-text/linuxdoc-tools masked: app-text/linuxdoc-tools-0.9.86 (licence SGMLUG)
-app-text/master-pdf-editor masked: app-text/master-pdf-editor-5.9.99 (licence master-pdf-editor)
-app-text/mpage masked: app-text/mpage-2.5.6-r1 (licence freedist)
-app-text/pdfsandwich masked: x11-libs/agg-2.5-r3 (licence free-noncomm)
-app-text/pstotext masked: app-text/pstotext-1.9-r5 (licence PSTT)
+app-text/linuxdoc-tools licence SGMLUG
+app-text/master-pdf-editor licence master-pdf-editor
+app-text/mpage licence freedist
+app-text/pdfsandwich licence free-noncomm of x11-libs/agg
+app-text/pstotext licence PSTT
 app-text/sigil would change dev-lang/python tk
-app-text/simplenote-desktop-bin masked: app-text/simplenote-desktop-bin-2.23.2 (licence android all-rights-reserved)
-app-text/sioyek cannot import app-text/sioyek: no amd64 version
-app-text/ttf2pt1 masked: app-text/ttf2pt1-3.4.4-r2 (licence ttf2pt1)
+app-text/simplenote-desktop-bin licence android all-rights-reserved
+app-text/sioyek only a live version (9999)
+app-text/ttf2pt1 licence ttf2pt1
 app-text/xapers no ebuilds to satisfy "<dev-libs/xapian-bindings-2.0.0[python,python_targets_python3_13(-)?,python_targets_python3_14(-)?]" (for app-text/xapers-0.9.3-r1)
-app-text/xmlformat masked: app-text/xmlformat-1.04 (licence xmlformat)
-app-vim/bnf-syntax masked: app-vim/bnf-syntax-1.2-r3 (licence vim.org)
-app-vim/colorschemes masked: app-vim/colorschemes-20140623-r2 (licence vim.org)
-app-vim/csscomplete masked: app-vim/csscomplete-1.0-r1 (licence vim.org)
-app-vim/diffchar masked: app-vim/diffchar-8.6 (licence vim.org)
-app-vim/errsign masked: app-vim/errsign-0.1-r2 (licence vim.org)
-app-vim/eruby-syntax masked: app-vim/eruby-syntax-2.0-r3 (licence vim.org)
-app-vim/extra-syntax masked: app-vim/bnf-syntax-1.2-r3 (licence vim.org)
-app-vim/increment masked: app-vim/increment-1.1-r2 (licence vim.org)
-app-vim/indentpython masked: app-vim/indentpython-0.3-r1 (licence vim.org)
+app-text/xmlformat licence xmlformat
+app-vim/bnf-syntax licence vim.org
+app-vim/colorschemes licence vim.org
+app-vim/csscomplete licence vim.org
+app-vim/diffchar licence vim.org
+app-vim/errsign licence vim.org
+app-vim/eruby-syntax licence vim.org
+app-vim/extra-syntax licence vim.org of app-vim/bnf-syntax
+app-vim/haskellmode needs dev-lang/ghc doc
+app-vim/increment licence vim.org
+app-vim/indentpython licence vim.org
 app-vim/iris requirement of app-vim/iris: python_targets_python3_12
-app-vim/matrix masked: app-vim/matrix-1.10-r2 (licence vim.org)
-app-vim/nagios-syntax masked: app-vim/nagios-syntax-1.8-r1 (licence vim.org)
-app-vim/omnicppcomplete masked: app-vim/omnicppcomplete-0.41-r1 (licence vim.org)
-app-vim/perlomni masked: app-vim/perlomni-2.5-r1 (licence vim.org)
-app-vim/pgn-syntax masked: app-vim/pgn-syntax-1.0-r1 (licence vim.org)
-app-vim/project masked: app-vim/project-1.4.1 (licence vim.org)
-app-vim/vim-hoogle masked: app-vim/vim-hoogle-1.3 (licence vim.org)
-app-vim/vim-spell-ru masked: app-vim/vim-spell-ru-20070506-r2 (licence myspell-ru_RU-AlexanderLebedev)
-app-vim/vimcdoc masked: app-vim/vimcdoc-2.4.0 (licence vim.org)
+app-vim/matrix licence vim.org
+app-vim/nagios-syntax licence vim.org
+app-vim/omnicppcomplete licence vim.org
+app-vim/perlomni licence vim.org
+app-vim/pgn-syntax licence vim.org
+app-vim/project licence vim.org
+app-vim/vim-hoogle licence vim.org
+app-vim/vim-spell-ru licence myspell-ru_RU-AlexanderLebedev
+app-vim/vimcdoc licence vim.org
 app-vim/vimwiki-cli requirement of app-vim/vimwiki-cli: python_targets_python3_12
-app-vim/xquery-syntax masked: app-vim/xquery-syntax-0.1-r3 (licence vim.org)
-app-voices/rhvoice-arina cannot import app-voices/rhvoice-arina: no amd64 version
-app-voices/rhvoice-bdl cannot import app-voices/rhvoice-bdl: no amd64 version
-app-voices/rhvoice-clb cannot import app-voices/rhvoice-clb: no amd64 version
-app-voices/rhvoice-slt cannot import app-voices/rhvoice-slt: no amd64 version
+app-vim/xquery-syntax licence vim.org
+app-voices/rhvoice-arina no version for amd64
+app-voices/rhvoice-bdl no version for amd64
+app-voices/rhvoice-clb no version for amd64
+app-voices/rhvoice-slt no version for amd64
 dev-crystal/lucky_flow no ebuilds to satisfy "<dev-crystal/crystal-html5-0.7.0" (for dev-crystal/lucky_flow-0.10.2)
-dev-db/cockroach masked: dev-db/cockroach-19.1.1-r1 (licence Cockroach)
+dev-db/cockroach licence Cockroach
 dev-db/couchdb no ebuilds to satisfy "~dev-lang/erlang-28.3" (for dev-db/couchdb-3.5.3)
-dev-db/mongodb masked: dev-db/mongodb-8.0.29 (licence SSPL-1)
-dev-db/mongodb-compass-bin masked: dev-db/mongodb-compass-bin-1.53.2 (licence SSPL-1)
-dev-db/ocp masked: dev-db/oracle-instantclient-21.18.0.0.0 (licence OTN)
-dev-db/oracle-instantclient masked: dev-db/oracle-instantclient-21.18.0.0.0 (licence OTN)
+dev-db/mongodb licence SSPL-1
+dev-db/mongodb-compass-bin licence SSPL-1
+dev-db/ocp licence OTN of dev-db/oracle-instantclient
+dev-db/oracle-instantclient licence OTN
 dev-db/pglogical requirement of dev-db/pglogical: any-of ( postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14 )
 dev-db/pgpool2 requirement of dev-db/pgpool2: any-of ( postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14 )
 dev-db/plr requirement of dev-db/plr: postgres_targets_postgres14
 dev-db/repmgr requirement of dev-db/repmgr: any-of ( postgres_targets_postgres17 postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_
 dev-db/slony1 requirement of dev-db/slony1: postgres_targets_postgres14
-dev-db/sqlcl-bin masked: dev-db/sqlcl-bin-25.2.2.199.0918 (licence OTN)
-dev-db/sqldeveloper masked: dev-db/sqldeveloper-23.1.1.345.2114 (licence OTN)
-dev-db/turso masked: dev-db/turso-0.8.4 (licence GPL-2.0-with-bison-exception)
+dev-db/sqlcl-bin licence OTN
+dev-db/sqldeveloper licence OTN
+dev-db/turso licence GPL-2.0-with-bison-exception
 dev-debug/gfxreconstruct no ebuilds to satisfy "~dev-util/spirv-headers-1.4.350.0" (for dev-debug/gfxreconstruct-1.4.350.0)
 dev-debug/gprofng-gui would change sys-devel/binutils gprofng
-dev-debug/peda masked: dev-debug/peda-1.2-r1 (licence CC-BY-NC-SA-3.0)
+dev-debug/peda licence CC-BY-NC-SA-3.0
 dev-debug/pwndbg no ebuilds to satisfy "~dev-python/gdb-pt-dump-0.0.0_p20240401" (for dev-debug/pwndbg-20250418-r1)
 dev-dotnet/avalonia-ilspy cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 dev-dotnet/csharprepl cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 dev-dotnet/fantomas cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 dev-dotnet/nuget-license cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 dev-dotnet/omnisharp-roslyn cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 9.0
-dev-embedded/libftd2xx masked: dev-embedded/libftd2xx-1.4.33 (licence FTDI)
-dev-embedded/nxp-gui-guider masked: dev-embedded/nxp-gui-guider-2.0.1 (licence all-rights-reserved)
-dev-embedded/pk2cmd masked: dev-embedded/pk2cmd-1.20-r1 (licence MicroChip-PK2)
+dev-embedded/libftd2xx licence FTDI
+dev-embedded/nxp-gui-guider licence all-rights-reserved
+dev-embedded/pk2cmd licence MicroChip-PK2
 dev-embedded/ponyprog no ebuilds to satisfy "<app-editors/qhexedit2-0.9.0" (for dev-embedded/ponyprog-3.1.4_p20250501-r1)
 dev-embedded/powersoftplus-libftdi no version for amd64
 dev-embedded/raspberrypi-utils no version for amd64
 dev-embedded/rpi-eeprom no version for amd64
-dev-embedded/rpi-openocd cannot import dev-embedded/rpi-openocd: no amd64 version
-dev-embedded/smdk-dltool masked: dev-embedded/smdk-dltool-0.20-r4 (licence all-rights-reserved)
-dev-embedded/squareline-studio masked: dev-embedded/squareline-studio-1.6.3 (licence all-rights-reserved)
+dev-embedded/rpi-openocd only a live version (9999)
+dev-embedded/smdk-dltool licence all-rights-reserved
+dev-embedded/squareline-studio licence all-rights-reserved
 dev-erlang/cowboy no ebuilds to satisfy "=dev-erlang/ranch-1.7.1*" (for dev-erlang/cowboy-2.9.0)
-dev-games/aseprite masked: dev-games/aseprite-1.3.16.1 (licence Aseprite-EULA)
+dev-games/aseprite licence Aseprite-EULA
 dev-games/godot-dotnet cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
-dev-games/libnw masked: dev-games/libnw-1.30.02-r2 (licence openknights)
-dev-games/quake4-sdk masked: dev-games/quake4-sdk-1.4.2-r1 (licence QUAKE4)
+dev-games/libnw licence openknights
+dev-games/quake4-sdk licence QUAKE4
 dev-games/redot cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
-dev-games/unityhub masked: dev-games/unityhub-3.14.3 (licence Unity-TOS)
+dev-games/unityhub licence Unity-TOS
 dev-hare/hare-ev no ebuilds to satisfy ">=dev-lang/hare-0.26.3" (for dev-hare/hare-ev-0.26.3.0)
-dev-hare/hare-png cannot import dev-hare/hare-png: no amd64 version
-dev-java/ant-contrib masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/ant-ivy masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-hare/hare-png only a live version (9999)
+dev-java/ant-contrib licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/ant-ivy licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-java/bnd no ebuilds to satisfy "<=dev-java/javaparser-core-3.13.10-r0:0" (for dev-java/bnd-7.5.0)
-dev-java/bnd-annotation masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-java/bnd-annotation licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-java/bnd-ant no ebuilds to satisfy "<=dev-java/javaparser-core-3.13.10-r0:0" (for dev-java/bnd-7.5.0)
-dev-java/bnd-util masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/bndlib masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/c3p0 masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-java/bnd-util licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/bndlib licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/c3p0 licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-java/cache2k-core no version for amd64
-dev-java/commons-vfs masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/felix-gogo-runtime masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/felix-utils masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/fop masked: dev-java/sun-jai-bin-1.1.3-r4 (licence sun-bcla-jai)
-dev-java/freenet-ext masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/hashcash masked: dev-java/hashcash-1.1 (licence GregoryRubin)
-dev-java/jackcess masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/jackrabbit-webdav masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/jai-imageio-core masked: dev-java/jai-imageio-core-1.4.0-r1 (licence Sun-BSD-no-nuclear-2005)
-dev-java/jai-imageio-jpeg2000 masked: dev-java/jai-imageio-jpeg2000-1.4.0-r1 (licence Sun-BSD-no-nuclear-2005)
-dev-java/jdbc-mysql masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/jdbc-postgresql masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/libg masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/log4j-12-api masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/log4j-api masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/log4j-core masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/mchange-commons masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/osgi-cmpn masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/poi masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/sun-jai-bin masked: dev-java/sun-jai-bin-1.1.3-r4 (licence sun-bcla-jai)
-dev-java/woodstox-core masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-dev-java/yajsw masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-java/commons-vfs licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/felix-gogo-runtime licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/felix-utils licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/fop licence sun-bcla-jai of dev-java/sun-jai-bin
+dev-java/freenet-ext licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/hashcash licence GregoryRubin
+dev-java/jackcess licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/jackrabbit-webdav licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/jai-imageio-core licence Sun-BSD-no-nuclear-2005
+dev-java/jai-imageio-jpeg2000 licence Sun-BSD-no-nuclear-2005
+dev-java/jdbc-mysql licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/jdbc-postgresql licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/libg licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/log4j-12-api licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/log4j-api licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/log4j-core licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/mchange-commons licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/osgi-cmpn licence OSGi-Specification-2.0
+dev-java/poi licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/sun-jai-bin licence sun-bcla-jai
+dev-java/woodstox-core licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+dev-java/yajsw licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-lang/dafny cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 dev-lang/elpi no ebuilds to satisfy "<dev-ml/atd-2.16.0:=" (for dev-lang/elpi-1.19.6-r2)
 dev-lang/haxe no ebuilds to satisfy ">=dev-lang/ocaml-5.0:=[ocamlopt?]" (for dev-lang/haxe-4.3.7)
-dev-lang/inform masked: dev-lang/inform-6.42_p4 (licence Inform)
-dev-lang/jwasm masked: dev-lang/jwasm-2.19 (licence Watcom-1.0)
-dev-lang/mmix masked: dev-lang/mmix-20160804-r2 (licence mmix)
-dev-lang/pico8 masked: dev-lang/pico8-0.2.7-r1 (licence PICO-8)
+dev-lang/inform licence Inform
+dev-lang/jwasm licence Watcom-1.0
+dev-lang/mmix licence mmix
+dev-lang/pico8 licence PICO-8
 dev-lang/pypy3-exe no ebuilds to satisfy ">=dev-lang/pypy-2.7.8.0.0-r1:2.7" (for dev-lang/pypy3-exe-3.11.8.0.1)
 dev-lang/rust needs dev-lang/rust/
 dev-lang/spark requirement of dev-lang/spark: ada_target_gcc_14
 dev-lang/swift cycle: dev-lang/swift-6.4.3
 dev-lang/swift-bootstrap cannot import llvm-core/lld: no amd64 version with SLOT 21
-dev-lang/uasm masked: dev-lang/uasm-2.57 (licence Watcom-1.0)
-dev-libs/9libs masked: dev-libs/9libs-1.0-r5 (licence PLAN9)
-dev-libs/amdgpu-pro-opencl masked: dev-libs/amdgpu-pro-opencl-20.40.1147286 (licence AMD-GPU-PRO-EULA)
+dev-lang/uasm licence Watcom-1.0
+dev-libs/9libs licence PLAN9
+dev-libs/amdgpu-pro-opencl licence AMD-GPU-PRO-EULA
 dev-libs/bcm2835 no version for amd64
-dev-libs/cudnn masked: dev-libs/cudnn-9.25.1.1 (licence NVIDIA-cuDNN)
-dev-libs/cusparselt masked: dev-libs/cusparselt-0.7.1.0 (licence NVIDIA-SDK-v2020.10.12 NVIDIA-cuSPARSELt-v2020.10.12)
-dev-libs/cutlass masked: dev-util/nvidia-cuda-toolkit-13.4.3 (licence NVIDIA-CUDA)
+dev-libs/cudnn licence NVIDIA-cuDNN
+dev-libs/cusparselt licence NVIDIA-SDK-v2020.10.12 NVIDIA-cuSPARSELt-v2020.10.12
+dev-libs/cutlass licence NVIDIA-CUDA of dev-util/nvidia-cuda-toolkit
 dev-libs/distorm3 requirement of dev-libs/distorm3: python_targets_python3_12
 dev-libs/libpthread-stubs no version for amd64
 dev-libs/libpy requirement of dev-libs/libpy: python_targets_python3_12
 dev-libs/libunique would change sys-apps/dbus X
-dev-libs/lygia masked: dev-libs/lygia-1.3.0 (licence Prosperity-3.0.0)
-dev-libs/lzfse cannot import dev-libs/lzfse: no amd64 version
+dev-libs/lygia licence Prosperity-3.0.0
+dev-libs/lzfse only a live version (9999)
 dev-libs/nanopb no ebuilds to satisfy "=dev-libs/protobuf-29*" (for dev-libs/nanopb-0.4.9.1)
 dev-libs/nwjs no ebuilds to satisfy "media-video/ffmpeg:0/61.63.63[chromium]" (for dev-libs/nwjs-0.116.0)
-dev-libs/optix masked: dev-libs/optix-9.0.0-r1 (licence NVIDIA-SDK-v2017.06.13)
+dev-libs/optix licence NVIDIA-SDK-v2017.06.13
 dev-libs/pocl no ebuilds to satisfy "llvm-core/clang:20=" (for dev-libs/pocl-7.0-r2)
-dev-libs/spsdeclib masked: dev-libs/spsdeclib-5.21 (licence Kryoflux-MAME)
-dev-libs/tvmet masked: dev-libs/tvmet-1.7.2-r3 (licence TVMET-ADDENDUM)
-dev-libs/vera cannot import dev-libs/vera: no amd64 version
-dev-libs/xrt-xdna masked: dev-libs/xrt-xdna-2.21.75-r1 (licence AMD-Binary-Only)
+dev-libs/spsdeclib licence Kryoflux-MAME
+dev-libs/tvmet licence TVMET-ADDENDUM
+dev-libs/vera no version for amd64
+dev-libs/xrt-xdna licence AMD-Binary-Only
 dev-lisp/c2ffi cannot import llvm-core/clang: no amd64 version with SLOT 21
 dev-lisp/cmucl no version for amd64
-dev-lisp/hyperspec masked: dev-lisp/hyperspec-7.0-r3 (licence HyperSpec)
+dev-lisp/hyperspec licence HyperSpec
 dev-ml/async_log no ebuilds to satisfy ">=dev-lang/ocaml-5" (for dev-ml/async_log-0.17.0-r1)
 dev-ml/capitalization no ebuilds to satisfy ">=dev-lang/ocaml-5" (for dev-ml/capitalization-0.17.0-r2)
 dev-ml/core_extended no ebuilds to satisfy ">=dev-lang/ocaml-5" (for dev-ml/core_extended-0.17.0-r1)
@@ -310,36 +313,33 @@ dev-ml/ppxlib_jane no ebuilds to satisfy ">=dev-lang/ocaml-5.3" (for dev-ml/ppxl
 dev-ml/record_builder no ebuilds to satisfy ">=dev-lang/ocaml-5" (for dev-ml/record_builder-0.17.0-r3)
 dev-ml/uopt no ebuilds to satisfy ">=dev-lang/ocaml-5" (for dev-ml/uopt-0.17.0-r3)
 dev-perl/Alien-wxWidgets would change x11-libs/wxGTK -gstreamer
-dev-perl/Apache-AuthCookie unresolved: (dependency required by "dev-perl/Apache-AuthCookie" [argument])
-dev-perl/Apache-CGI-Builder unresolved: (dependency required by "dev-perl/Apache-CGI-Builder" [argument])
-dev-perl/Apache-Reload unresolved: (dependency required by "dev-perl/Apache-Reload" [argument])
-dev-perl/Apache-SizeLimit unresolved: (dependency required by "dev-perl/Apache-SizeLimit" [argument])
-dev-perl/Apache2-AuthenNTLM unresolved: (dependency required by "dev-perl/Apache2-AuthenNTLM" [argument])
-dev-perl/CPAN-Mini-Inject stopped: cannot import dev-perl/File-Slurp: no amd64 version
-dev-perl/Dist-Milla stopped: cannot import dev-perl/File-Slurp: no amd64 version
-dev-perl/Dist-Zilla-Plugin-ReadmeFromPod stopped: cannot import dev-perl/File-Slurp: no amd64 version
+dev-perl/Apache-AuthCookie needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+dev-perl/Apache-CGI-Builder needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+dev-perl/Apache-Reload needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+dev-perl/Apache-SizeLimit needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+dev-perl/Apache2-AuthenNTLM needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
 dev-perl/JSON-WebToken no ebuilds to satisfy "~dev-perl/Crypt-OpenSSL-RSA-0.350.0" (for dev-perl/JSON-WebToken-0.100.0-r1)
-dev-perl/Lab-Measurement masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/Lab-Zhinst masked: sci-electronics/labone-23.02.42414 (licence zi-labone)
-dev-perl/MogileFS-Client-Async stopped: cannot import dev-perl/File-Slurp: no amd64 version
-dev-perl/PDL masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-GSL masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-Graphics-Gnuplot masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-IO-CSV masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-IO-GD masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-IO-HDF masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PDL-Transform-Color masked: dev-perl/PDL-2.100.0-r1 (licence || ()
-dev-perl/PGPLOT masked: sci-libs/pgplot-5.2.2-r9 (licence free-noncomm)
+dev-perl/Lab-Measurement licence || of dev-perl/PDL
+dev-perl/Lab-Zhinst licence zi-labone of sci-electronics/labone
+dev-perl/PDL licence ||
+dev-perl/PDL-GSL licence || of dev-perl/PDL
+dev-perl/PDL-Graphics-Gnuplot licence || of dev-perl/PDL
+dev-perl/PDL-IO-CSV licence || of dev-perl/PDL
+dev-perl/PDL-IO-GD licence || of dev-perl/PDL
+dev-perl/PDL-IO-HDF licence || of dev-perl/PDL
+dev-perl/PDL-Transform-Color licence || of dev-perl/PDL
+dev-perl/PGPLOT licence free-noncomm of sci-libs/pgplot
 dev-perl/Search-Xapian no ebuilds to satisfy "<dev-libs/xapian-2" (for dev-perl/Search-Xapian-1.2.25.7)
-dev-perl/Video-Info masked: dev-perl/Video-Info-0.993.0-r3 (licence Aladdin)
+dev-perl/Video-Info licence Aladdin
 dev-perl/Wx would change x11-libs/wxGTK -gstreamer
 dev-perl/Wx-GLCanvas would change x11-libs/wxGTK -gstreamer
 dev-perl/Wx-Perl-ProcessStream would change x11-libs/wxGTK -gstreamer
 dev-perl/Wx-Scintilla would change x11-libs/wxGTK -gstreamer
-dev-php/fpdf masked: dev-php/fpdf-1.86 (licence MIT-fpdf)
+dev-php/fpdf licence MIT-fpdf
 dev-php/geos-php requirement of dev-php/geos-php: php_targets_php8-2
-dev-php/jpgraph masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
+dev-php/jpgraph licence MSttfEULA of media-fonts/corefonts
 dev-php/pecl-mongodb requirement of dev-php/pecl-mongodb: php_targets_php8-2
+dev-php/pecl-parallel needs a thread-safe PHP: dev-lang/php threads, for every PHP user
 dev-php/pecl-rrd requirement of dev-php/pecl-rrd: php_targets_php8-2
 dev-python/DAWG-Python requirement of dev-python/DAWG-Python: python_targets_python3_12
 dev-python/PyPubSub requirement of dev-python/PyPubSub: python_targets_python3_12
@@ -361,24 +361,24 @@ dev-python/graphql-core no ebuilds to satisfy "<dev-python/setuptools-81" (for d
 dev-python/grep-ast no ebuilds to satisfy "dev-libs/tree-sitter-markdown[python(-),python_targets_python3_12(-)?,python_targets_python3_13(-)?,python_targets_python3_14(-)?,python_targets_py
 dev-python/latexify-py requirement of dev-python/latexify-py: python_targets_python3_12
 dev-python/lupa no ebuilds to satisfy ">=dev-python/cython-3.3.2" (for dev-python/lupa-2.9)
-dev-python/materialyoucolor cannot import dev-python/materialyoucolor: no amd64 version
-dev-python/mkdocs-blog-plugin cannot import dev-python/mkdocs-blog-plugin: no amd64 version
+dev-python/materialyoucolor only a live version (9999)
+dev-python/mkdocs-blog-plugin only a live version (9999)
 dev-python/mobi requirement of dev-python/mobi: python_targets_python3_12
 dev-python/moreorless requirement of dev-python/moreorless: python_targets_python3_12
 dev-python/nitrokey no ebuilds to satisfy "<dev-python/protobuf-7" (for dev-python/nitrokey-0.4.2)
 dev-python/opentelemetry-exporter-otlp-proto-common no ebuilds to satisfy "~dev-python/opentelemetry-proto-1.45.2" (for dev-python/opentelemetry-exporter-otlp-proto-common-1.45.2)
 dev-python/opentelemetry-exporter-otlp-proto-grpc no ebuilds to satisfy "~dev-python/opentelemetry-proto-1.45.2" (for dev-python/opentelemetry-exporter-otlp-proto-grpc-1.45.2)
 dev-python/opentelemetry-exporter-otlp-proto-http no ebuilds to satisfy "~dev-python/opentelemetry-proto-1.45.2" (for dev-python/opentelemetry-exporter-otlp-proto-http-1.45.2)
-dev-python/parallax masked: dev-python/parallax-1.0.8 (licence all-rights-reserved)
+dev-python/parallax licence all-rights-reserved
 dev-python/pdm no ebuilds to satisfy "<dev-python/flit-core-4" (for dev-python/socksio-1.0.0)
 dev-python/plotext requirement of dev-python/plotext: python_targets_python3_12
 dev-python/plotly-geo requirement of dev-python/plotly-geo: python_targets_python3_12
 dev-python/pmw would change dev-lang/python tk
 dev-python/psycopg2cffi requirement of dev-python/psycopg2cffi: python_targets_python3_12
-dev-python/pycuda masked: dev-util/nvidia-cuda-toolkit-13.4.3 (licence NVIDIA-CUDA)
+dev-python/pycuda licence NVIDIA-CUDA of dev-util/nvidia-cuda-toolkit
 dev-python/pydocket no ebuilds to satisfy ">=dev-python/packaging-26.4" (for dev-python/pydocket-0.36.2)
-dev-python/pyfiglet masked: dev-python/pyfiglet-1.0.2 (licence NTP)
-dev-python/pyghidra masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-python/pyfiglet licence NTP
+dev-python/pyghidra licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-python/pygments-promql requirement of dev-python/pygments-promql: python_targets_python3_12
 dev-python/pymorphy3 requirement of dev-python/pymorphy3: python_targets_python3_12
 dev-python/pymorphy3-dicts-ru requirement of dev-python/pymorphy3-dicts-ru: python_targets_python3_12
@@ -410,395 +410,393 @@ dev-python/spyder-notebook no ebuilds to satisfy "<dev-python/ipykernel-7" (for 
 dev-python/spyder-terminal no ebuilds to satisfy "<dev-python/ipykernel-7" (for dev-python/spyder-kernels-3.1.7)
 dev-python/spyder-unittest no ebuilds to satisfy "<dev-python/ipykernel-7" (for dev-python/spyder-kernels-3.1.7)
 dev-python/strawberry-graphql no ebuilds to satisfy "<dev-python/setuptools-81" (for dev-python/graphql-core-3.2.8)
-dev-python/system_hotkey masked: dev-python/xpybutil-0.0.6 (licence WTFPL)
+dev-python/system_hotkey licence WTFPL of dev-python/xpybutil
 dev-python/tempy requirement of dev-python/tempy: python_targets_python3_12
 dev-python/thonny would change dev-lang/python tk
 dev-python/tweepy requirement of dev-python/tweepy: python_targets_python3_12
 dev-python/undervolt requirement of dev-python/undervolt: python_targets_python3_12
 dev-python/urlmatch requirement of dev-python/urlmatch: python_targets_python3_12
 dev-python/webrtcvad requirement of dev-python/webrtcvad: python_targets_python3_12
-dev-python/xpybutil masked: dev-python/xpybutil-0.0.6 (licence WTFPL)
+dev-python/xpybutil licence WTFPL
 dev-python/yams requirement of dev-python/yams: python_targets_python3_12
 dev-ruby/faraday-httpclient requirement of dev-ruby/faraday-httpclient: ruby_targets_ruby32
 dev-ruby/faraday-patron requirement of dev-ruby/faraday-patron: ruby_targets_ruby32
 dev-ruby/faraday-rack requirement of dev-ruby/faraday-rack: ruby_targets_ruby32
 dev-ruby/faraday_middleware requirement of dev-ruby/faraday_middleware: ruby_targets_ruby32
 dev-ruby/rb_sys no ebuilds to satisfy "~dev-ruby/rake-compiler-dock-1.9.1" (for dev-ruby/rb_sys-0.9.116)
-dev-ruby/ruby-build cannot import dev-ruby/ruby-build: no amd64 version
+dev-ruby/ruby-build only a live version (9999)
 dev-ruby/ruby_smb no ebuilds to satisfy "~dev-ruby/bindata-2.4.15" (for dev-ruby/ruby_smb-3.3.16)
 dev-ruby/twitter-text no ebuilds to satisfy "=dev-ruby/unf-0.1*" (for dev-ruby/twitter-text-3.1.0-r2)
-dev-scheme/scmxlate masked: dev-scheme/scmxlate-20090410-r2 (licence freedist)
+dev-scheme/scmxlate licence freedist
 dev-scheme/skribilo no ebuilds built with USE flags to satisfy ">=dev-scheme/guile-lib-0.2.7-r100[guile_targets_2-2?,guile_targets_3-0?]" (for dev-scheme/skribilo-0.10.0-r101)
-dev-tcltk/scwoop masked: dev-tcltk/scwoop-4.1-r2 (licence jfontain)
-dev-tcltk/tkpiechart masked: dev-tcltk/tkpiechart-6.5-r2 (licence jfontain)
+dev-tcltk/scwoop licence jfontain
+dev-tcltk/tkpiechart licence jfontain
 dev-tex/dot2tex requirement of dev-tex/dot2tex: python_targets_python3_12
-dev-tex/foiltex masked: dev-tex/foiltex-2.1.4b (licence FoilTeX)
-dev-tex/frakturx masked: dev-tex/frakturx-20070103-r1 (licence free-noncomm)
-dev-tex/latex-calendar masked: dev-tex/latex-calendar-3.1 (licence LaTeX-Calendar)
-dev-tex/lgrind masked: dev-tex/lgrind-3.67-r4 (licence LGrind-Jacobson)
-dev-util/android-sdk-cmdline-tools masked: dev-util/android-sdk-cmdline-tools-0_p14742923 (licence android)
-dev-util/android-studio masked: dev-util/android-studio-2026.2.3.6 (licence android)
-dev-util/antigravity-app masked: dev-util/antigravity-app-2.43.0 (licence all-rights-reserved)
-dev-util/antigravity-cli masked: dev-util/antigravity-cli-1.6.3 (licence all-rights-reserved)
-dev-util/antigravity-ide masked: dev-util/antigravity-ide-2.10.0 (licence all-rights-reserved)
+dev-tex/foiltex licence FoilTeX
+dev-tex/frakturx licence free-noncomm
+dev-tex/latex-calendar licence LaTeX-Calendar
+dev-tex/lgrind licence LGrind-Jacobson
+dev-util/android-sdk-cmdline-tools licence android
+dev-util/android-studio licence android
+dev-util/antigravity-app licence all-rights-reserved
+dev-util/antigravity-cli licence all-rights-reserved
+dev-util/antigravity-ide licence all-rights-reserved
 dev-util/bpf-linker no ebuilds to satisfy "dev-lang/rust-bin:1.98.1[llvm_slot_22,llvm_targets_BPF(+),rust_sysroots_bpf(-)]" (for dev-util/bpf-linker-0.12.0)
 dev-util/catalyst would change sys-apps/util-linux python
 dev-util/catalyst-lab would change sys-apps/util-linux python
 dev-util/clang-extract cannot import llvm-core/clang: no amd64 version with SLOT 21
-dev-util/claude-code masked: dev-util/claude-code-2.1.341 (licence all-rights-reserved)
-dev-util/clion masked: dev-util/clion-2025.3.6.3 (licence || ( IDEA IDEA_Academic IDEA_Classroom IDEA_OpenSource IDEA_Personal)
+dev-util/claude-code licence all-rights-reserved
+dev-util/clion licence one of IDEA IDEA_Academic IDEA_Classroom IDEA_OpenSource IDEA_Personal
 dev-util/coq-lsp no ebuilds to satisfy "=sci-mathematics/coq-8.19*:=" (for dev-util/coq-lsp-0.1.9)
 dev-util/cvise cannot import llvm-core/clang: no amd64 version with SLOT 20
-dev-util/ghidra masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+dev-util/ghidra licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 dev-util/godcc would change sys-devel/gcc algol68
-dev-util/goland masked: dev-util/goland-2026.2.0.1 (licence || ( JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual)
+dev-util/goland licence one of JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual
 dev-util/hevi cannot import dev-lang/zig: no amd64 version with SLOT 0.13
-dev-util/intel-ocl-sdk masked: dev-util/intel-ocl-sdk-18.1.0.015-r1 (licence Intel-SDP)
-dev-util/intellij-idea masked: dev-util/intellij-idea-2026.3.2.1 (licence codehaus-classworlds)
-dev-util/its4 masked: dev-util/its4-1.1.1-r2 (licence ITS4)
+dev-util/intel-ocl-sdk licence Intel-SDP
+dev-util/intellij-idea licence codehaus-classworlds
+dev-util/its4 licence ITS4
 dev-util/kernelshark would change sys-devel/gcc openmp
 dev-util/lean-beam no ebuilds to satisfy "~sci-mathematics/lean-4.36.0" (for dev-util/lean-beam-0.2.0_p20261115)
-dev-util/nsight-compute masked: dev-util/nsight-compute-2026.3.0.13 (licence NVIDIA-r2)
-dev-util/nsight-graphics masked: dev-util/nsight-graphics-2026.3.1 (licence NVIDIA-r2)
-dev-util/nsight-systems masked: dev-util/nsight-systems-2026.5.1 (licence NVIDIA-r2)
-dev-util/nvidia-cuda-toolkit masked: dev-util/nvidia-cuda-toolkit-13.4.3 (licence NVIDIA-CUDA)
+dev-util/nsight-compute licence NVIDIA-r2
+dev-util/nsight-graphics licence NVIDIA-r2
+dev-util/nsight-systems licence NVIDIA-r2
+dev-util/nvidia-cuda-toolkit licence NVIDIA-CUDA
 dev-util/ols no ebuilds to satisfy "~dev-lang/odin-2026.05" (for dev-util/ols-2026.05)
-dev-util/packer masked: dev-util/packer-1.16.0 (licence BUSL-1.1)
-dev-util/plan9port masked: dev-util/plan9port-0_pre20260226 (licence BigelowHolmes)
-dev-util/pycharm-community masked: dev-util/pycharm-community-2025.2.5 (licence || ( JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual)
-dev-util/pycharm-professional masked: dev-util/pycharm-professional-2026.1.5.1 (licence || ( JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual)
-dev-util/rust-rover masked: dev-util/rust-rover-2026.2.1 (licence || ( JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual)
+dev-util/packer licence BUSL-1.1
+dev-util/plan9port licence BigelowHolmes
+dev-util/pycharm-community licence one of JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual
+dev-util/pycharm-professional licence one of JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual
+dev-util/rust-rover licence one of JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual
 dev-util/vint requirement of dev-util/vint: python_targets_python3_12
-dev-util/webstorm masked: dev-util/webstorm-2026.2.3 (licence || ( JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual)
+dev-util/webstorm licence one of JetBrains-business JetBrains-classroom JetBrains-educational JetBrains-individual
 dev-vcs/gitcomet no ebuilds to satisfy ">=dev-lang/rust-bin-1.99.0:*" (for dev-vcs/gitcomet-0.3.0)
 dev-vcs/pkgcruft-git cannot import llvm-core/clang: no amd64 version with SLOT 21
-games-action/a-story-about-my-uncle masked: games-action/a-story-about-my-uncle-5188 (licence all-rights-reserved)
-games-action/apotheon masked: games-action/apotheon-1.26v-r1 (licence all-rights-reserved)
-games-action/assault-android-cactus+ masked: games-action/assault-android-cactus+-200507 (licence all-rights-reserved)
-games-action/badland masked: games-action/badland-121-r2 (licence all-rights-reserved)
-games-action/battalion masked: games-action/battalion-1.4b-r2 (licence battalion)
-games-action/beathazardultra masked: games-action/beathazardultra-20130308-r2 (licence all-rights-reserved)
-games-action/brutal-legend-gog masked: games-action/brutal-legend-gog-2.0.0.3 (licence GOG-EULA)
-games-action/brutal-legend-hb masked: games-action/brutal-legend-hb-20130615-r3 (licence all-rights-reserved)
-games-action/chickens masked: games-action/chickens-0.2.4-r1 (licence all-rights-reserved)
-games-action/crimsonland masked: games-action/crimsonland-1.3.5 (licence all-rights-reserved)
-games-action/descent1-data masked: games-action/descent1-data-1.4a-r1 (licence descent-data)
-games-action/descent1-demodata masked: games-action/descent1-demodata-1.4-r1 (licence free-noncomm)
-games-action/descent2-data masked: games-action/descent2-data-1.2-r1 (licence descent-data)
-games-action/descent2-demodata masked: games-action/descent2-demodata-1.0-r1 (licence free-noncomm)
-games-action/descent2-vertigo masked: games-action/descent2-vertigo-1.0-r1 (licence descent-data)
-games-action/dxx-rebirth masked: games-action/dxx-rebirth-0.61.0_pre20240630 (licence DXX-Rebirth)
+games-action/a-story-about-my-uncle licence all-rights-reserved
+games-action/apotheon licence all-rights-reserved
+games-action/assault-android-cactus+ licence all-rights-reserved
+games-action/badland licence all-rights-reserved
+games-action/battalion licence battalion
+games-action/beathazardultra licence all-rights-reserved
+games-action/brutal-legend-gog licence GOG-EULA
+games-action/brutal-legend-hb licence all-rights-reserved
+games-action/chickens licence all-rights-reserved
+games-action/crimsonland licence all-rights-reserved
+games-action/descent1-data licence descent-data
+games-action/descent1-demodata licence free-noncomm
+games-action/descent2-data licence descent-data
+games-action/descent2-demodata licence free-noncomm
+games-action/descent2-vertigo licence descent-data
+games-action/dxx-rebirth licence DXX-Rebirth
 games-action/extreme-tuxracer no ebuilds to satisfy "<media-libs/libsfml-3.0" (for games-action/extreme-tuxracer-0.8.4)
 games-action/fakk2 no version for amd64
-games-action/guacamelee masked: games-action/guacamelee-20231012 (licence all-rights-reserved)
-games-action/heretic2 masked: games-action/heretic2-1.06c-r2 (licence LOKI-EULA)
-games-action/heretic2-demo masked: games-action/heretic2-demo-1.06a-r2 (licence LOKI-EULA)
-games-action/hotline-miami masked: games-action/hotline-miami-1.0.9a_p20140221-r3 (licence all-rights-reserved)
-games-action/intrusion2 masked: games-action/intrusion2-1.024-r2 (licence all-rights-reserved)
-games-action/minecraft-launcher masked: games-action/minecraft-launcher-1.0.1221 (licence Mojang)
+games-action/guacamelee licence all-rights-reserved
+games-action/heretic2 licence LOKI-EULA
+games-action/heretic2-demo licence LOKI-EULA
+games-action/hotline-miami licence all-rights-reserved
+games-action/intrusion2 licence all-rights-reserved
+games-action/minecraft-launcher licence Mojang
 games-action/postalplus no version for amd64
-games-action/psychonauts-gog masked: games-action/psychonauts-gog-2.0.0.4 (licence GOG-EULA)
-games-action/psychonauts-hb masked: games-action/psychonauts-hb-20130506 (licence all-rights-reserved)
-games-action/psychonauts2-hb masked: games-action/psychonauts2-hb-1097251 (licence all-rights-reserved)
-games-action/rive masked: games-action/rive-1.15 (licence all-rights-reserved)
-games-action/shadowgrounds-bin masked: games-action/shadowgrounds-bin-0_p1-r1 (licence frozenbyte-eula)
-games-action/shadowgrounds-survivor-bin masked: games-action/shadowgrounds-survivor-bin-0_p1-r1 (licence frozenbyte-eula)
-games-action/solar2 masked: games-action/solar2-1.10-r1 (licence all-rights-reserved)
-games-action/super-hexagon masked: games-action/super-hexagon-20160217 (licence all-rights-reserved)
-games-action/swordandsworcery masked: games-action/swordandsworcery-1.02-r5 (licence CAPYBARA-EULA)
-games-action/technic-launcher masked: games-action/technic-launcher-4.822 (licence technic)
-games-action/transistor masked: games-action/transistor-1.50440.8123.23365 (licence GOG-EULA)
-games-action/trine masked: games-action/trine-1.08-r3 (licence frozenbyte-eula)
-games-action/trine-enchanted-edition masked: games-action/trine-enchanted-edition-2.12.508-r4 (licence all-rights-reserved)
-games-action/trine2 masked: games-action/trine2-2.01.425-r2 (licence all-rights-reserved)
-games-arcade/aquaria masked: games-arcade/aquaria-1.1.3-r3 (licence all-rights-reserved)
-games-arcade/barbarian-bin masked: games-arcade/barbarian-bin-1.01-r3 (licence CC-BY-NC-ND-2.0)
-games-arcade/blobwars masked: games-arcade/blobwars-2.00-r2 (licence fairuse)
-games-arcade/cdogs-sdl masked: games-arcade/cdogs-sdl-2.4.0 (licence XMAME || ()
-games-arcade/dynamitejack masked: games-arcade/dynamitejack-1.0.23-r3 (licence all-rights-reserved)
-games-arcade/frozen-bubble stopped: cannot import dev-perl/File-Slurp: no amd64 version
-games-arcade/gish-demo masked: games-arcade/gish-demo-1.6-r1 (licence all-rights-reserved)
+games-action/psychonauts-gog licence GOG-EULA
+games-action/psychonauts-hb licence all-rights-reserved
+games-action/psychonauts2-hb licence all-rights-reserved
+games-action/rive licence all-rights-reserved
+games-action/shadowgrounds-bin licence frozenbyte-eula
+games-action/shadowgrounds-survivor-bin licence frozenbyte-eula
+games-action/solar2 licence all-rights-reserved
+games-action/super-hexagon licence all-rights-reserved
+games-action/swordandsworcery licence CAPYBARA-EULA
+games-action/technic-launcher licence technic
+games-action/transistor licence GOG-EULA
+games-action/trine licence frozenbyte-eula
+games-action/trine-enchanted-edition licence all-rights-reserved
+games-action/trine2 licence all-rights-reserved
+games-arcade/aquaria licence all-rights-reserved
+games-arcade/barbarian-bin licence CC-BY-NC-ND-2.0
+games-arcade/blobwars licence fairuse
+games-arcade/cdogs-sdl licence XMAME ||
+games-arcade/dynamitejack licence all-rights-reserved
+games-arcade/gish-demo licence all-rights-reserved
 games-arcade/gunocide2ex no version for amd64
-games-arcade/jardinains masked: games-arcade/jardinains-2.0-r4 (licence jardinains)
-games-arcade/jazz2-data masked: games-arcade/jazz2-data-0-r20241219 (licence free-noncomm GOG-EULA)
-games-arcade/nottetris2 masked: games-arcade/nottetris2-1-r1 (licence CC-BY-NC-SA-3.0)
-games-arcade/orthorobot masked: games-arcade/orthorobot-0-r2 (licence CC-BY-NC-ND-3.0)
-games-arcade/oshu masked: games-arcade/oshu-2.0.3 (licence CC-BY-NC-4.0)
-games-arcade/osu-lazer masked: games-arcade/osu-lazer-2025.710.0 (licence all-rights-reserved)
-games-arcade/primateplunge masked: games-arcade/primateplunge-1.1-r2 (licence Primate-Plunge)
-games-arcade/shovel-knight masked: games-arcade/shovel-knight-4.1b-r1 (licence Yacht-Club-Games-EULA)
-games-arcade/tetrio-desktop masked: games-arcade/tetrio-desktop-10 (licence all-rights-reserved)
-games-arcade/thinktanks-demo masked: games-arcade/thinktanks-demo-1.1-r4 (licence THINKTANKS)
-games-arcade/xrick masked: games-arcade/xrick-021212-r2 (licence xrick)
-games-board/crafty masked: games-board/crafty-24.1-r2 (licence crafty)
+games-arcade/jardinains licence jardinains
+games-arcade/jazz2-data licence free-noncomm GOG-EULA
+games-arcade/nottetris2 licence CC-BY-NC-SA-3.0
+games-arcade/orthorobot licence CC-BY-NC-ND-3.0
+games-arcade/oshu licence CC-BY-NC-4.0
+games-arcade/osu-lazer licence all-rights-reserved
+games-arcade/primateplunge licence Primate-Plunge
+games-arcade/shovel-knight licence Yacht-Club-Games-EULA
+games-arcade/tetrio-desktop licence all-rights-reserved
+games-arcade/thinktanks-demo licence THINKTANKS
+games-arcade/xrick licence xrick
+games-board/crafty licence crafty
 games-board/pysolfc would change dev-python/pillow tk
-games-board/xskat masked: games-board/xskat-4.0-r2 (licence freedist)
-games-emulation/advancemame masked: games-emulation/advancemame-5.0 (licence XMAME)
-games-emulation/desmume masked: x11-libs/agg-2.5-r3 (licence free-noncomm)
-games-emulation/dgen-sdl masked: games-emulation/dgen-sdl-1.33-r1 (licence dgen-sdl free-noncomm)
-games-emulation/flycast cannot import games-emulation/flycast: no amd64 version
+games-board/xskat licence freedist
+games-emulation/advancemame licence XMAME
+games-emulation/desmume licence free-noncomm of x11-libs/agg
+games-emulation/dgen-sdl licence dgen-sdl free-noncomm
+games-emulation/flycast only a live version (9999)
 games-emulation/gens no ebuilds to satisfy "media-libs/libsdl" (for games-emulation/gens-2.15.5-r2)
 games-emulation/libretro-dolphin no ebuilds to satisfy "<media-libs/libsfml-3.0:=" (for games-emulation/libretro-dolphin-0.0.1_pre20250517-r1)
-games-emulation/libretro-snes9x masked: games-emulation/libretro-snes9x-0.0.2_pre20200107 (licence Snes9x)
-games-emulation/mastergear-bin masked: games-emulation/mastergear-bin-4.9-r1 (licence all-rights-reserved)
+games-emulation/libretro-snes9x licence Snes9x
+games-emulation/mastergear-bin licence all-rights-reserved
 games-emulation/mekanix no version for amd64
 games-emulation/mesen cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
-games-emulation/mupen64plus-qt cannot import games-emulation/mupen64plus-qt: no amd64 version
+games-emulation/mupen64plus-qt no version for amd64
 games-emulation/rpcs3 no ebuilds to satisfy ">=dev-libs/protobuf-33.0.0" (for games-emulation/rpcs3-0.0.43)
-games-emulation/snes9x masked: games-emulation/snes9x-1.63 (licence Snes9x)
-games-emulation/vgba masked: games-emulation/vgba-4.8-r1 (licence VGBA)
-games-emulation/zinc masked: games-emulation/zinc-1.1-r1 (licence freedist)
-games-engines/devilutionx masked: games-engines/devilutionx-1.5.5 (licence Sustainable-Use-1.0)
-games-engines/gargoyle masked: games-engines/gargoyle-2019.1.1 (licence Hugo Glulxe)
-games-engines/nxengine-evo masked: games-engines/nxengine-evo-2.6.5_p1-r1 (licence freedist)
-games-engines/uzdoom masked: games-engines/uzdoom-5.0.3 (licence Activision ChexQuest3 DOOM-COLLECTORS-EDITION freedist WidePix)
-games-fps/alephone-apotheosis-x masked: games-fps/alephone-apotheosis-x-1.1 (licence bungie-marathon all-rights-reserved)
-games-fps/alephone-durandal masked: games-fps/alephone-durandal-20260930-r1 (licence bungie-marathon)
-games-fps/alephone-infinity masked: games-fps/alephone-infinity-20260930-r1 (licence bungie-marathon)
-games-fps/alephone-marathon masked: games-fps/alephone-marathon-20260930-r1 (licence bungie-marathon)
-games-fps/alienarena masked: games-fps/alienarena-7.72.4 (licence free-noncomm)
-games-fps/assaultcube masked: games-fps/assaultcube-1.3.0.2-r1 (licence assaultcube)
-games-fps/blackshades masked: games-fps/blackshades-20070723-r2 (licence blackshades)
-games-fps/doom-data masked: games-fps/doom-data-1.9 (licence freedist)
-games-fps/doom-data-gog masked: games-fps/doom-data-gog-1.9 (licence GOG-EULA)
-games-fps/doom2-data-gog masked: games-fps/doom2-data-gog-1.9 (licence GOG-EULA)
-games-fps/duke3d-data masked: games-fps/duke3d-data-1.0-r6 (licence DUKE3D)
-games-fps/eduke32 masked: games-fps/eduke32-20261211.10676 (licence BUILDLIC)
-games-fps/etlegacy masked: games-fps/etlegacy-2.84.0 (licence RTCW-ETEULA)
-games-fps/etqw-bin masked: games-fps/etqw-bin-1.5-r4 (licence ETQW)
-games-fps/etqw-data masked: games-fps/etqw-data-1.0-r1 (licence ETQW)
-games-fps/etqw-demo masked: games-fps/etqw-demo-2.0_p1-r4 (licence ETQW)
-games-fps/final-doom-data-gog masked: games-fps/final-doom-data-gog-1.9 (licence GOG-EULA)
+games-emulation/snes9x licence Snes9x
+games-emulation/vgba licence VGBA
+games-emulation/zinc licence freedist
+games-engines/devilutionx licence Sustainable-Use-1.0
+games-engines/gargoyle licence Hugo Glulxe
+games-engines/nxengine-evo licence freedist
+games-engines/uzdoom licence Activision ChexQuest3 DOOM-COLLECTORS-EDITION freedist WidePix
+games-fps/alephone-apotheosis-x licence bungie-marathon all-rights-reserved
+games-fps/alephone-durandal licence bungie-marathon
+games-fps/alephone-infinity licence bungie-marathon
+games-fps/alephone-marathon licence bungie-marathon
+games-fps/alienarena licence free-noncomm
+games-fps/assaultcube licence assaultcube
+games-fps/blackshades licence blackshades
+games-fps/doom-data licence freedist
+games-fps/doom-data-gog licence GOG-EULA
+games-fps/doom2-data-gog licence GOG-EULA
+games-fps/duke3d-data licence DUKE3D
+games-fps/eduke32 licence BUILDLIC
+games-fps/etlegacy licence RTCW-ETEULA
+games-fps/etqw-bin licence ETQW
+games-fps/etqw-data licence ETQW
+games-fps/etqw-demo licence ETQW
+games-fps/final-doom-data-gog licence GOG-EULA
 games-fps/glxquake-bin no ebuilds to satisfy "sys-libs/glibc[multilib]" (for games-fps/glxquake-bin-0-r3)
-games-fps/hideousdestructor masked: games-engines/uzdoom-5.0.3 (licence Activision ChexQuest3 DOOM-COLLECTORS-EDITION freedist WidePix)
+games-fps/hideousdestructor licence Activision ChexQuest3 DOOM-COLLECTORS-EDITION freedist WidePix of games-engines/uzdoom
 games-fps/industri no version for amd64
-games-fps/legends masked: games-fps/legends-0.4.1.43-r2 (licence Legends)
-games-fps/openspades masked: games-fps/openspades-0.1.3 (licence openspades-pak)
-games-fps/quake1-data masked: games-fps/quake1-data-2.40-r1 (licence all-rights-reserved)
-games-fps/quake1-demodata masked: games-fps/quake1-demodata-1.06-r1 (licence quake1-demodata)
-games-fps/quake1-killer masked: games-fps/quake1-killer-2.2z-r1 (licence quake1-killer)
-games-fps/quake1-rally masked: games-fps/quake1-rally-1.2-r1 (licence all-rights-reserved)
-games-fps/quake1-teamfortress masked: games-fps/quake1-teamfortress-2.9-r1 (licence quake1-teamfortress)
-games-fps/quake2-data masked: games-fps/quake2-data-3.20-r1 (licence Q2EULA)
-games-fps/quake2-demodata masked: games-fps/quake2-demodata-3.14-r1 (licence quake2-demodata)
-games-fps/quake2-textures masked: games-fps/quake2-textures-0_beta8-r1 (licence all-rights-reserved)
+games-fps/legends licence Legends
+games-fps/openspades licence openspades-pak
+games-fps/quake1-data licence all-rights-reserved
+games-fps/quake1-demodata licence quake1-demodata
+games-fps/quake1-killer licence quake1-killer
+games-fps/quake1-rally licence all-rights-reserved
+games-fps/quake1-teamfortress licence quake1-teamfortress
+games-fps/quake2-data licence Q2EULA
+games-fps/quake2-demodata licence quake2-demodata
+games-fps/quake2-textures licence all-rights-reserved
 games-fps/red-blue-quake2 no version for amd64
-games-fps/sauerbraten masked: games-fps/sauerbraten-2020.12.29 (licence freedist)
-games-fps/serioussam masked: games-fps/serioussam-tfe-data-1.5-r1 (licence all-rights-reserved)
-games-fps/serioussam-tfe-data masked: games-fps/serioussam-tfe-data-1.5-r1 (licence all-rights-reserved)
-games-fps/serioussam-tse-data masked: games-fps/serioussam-tse-data-1.7-r1 (licence all-rights-reserved)
-games-fps/soldieroffortune masked: games-fps/soldieroffortune-1.06a-r2 (licence LOKI-EULA)
-games-fps/the-dark-mod-bin masked: games-fps/the-dark-mod-bin-2.12-r1 (licence CC-BY-NC-ND-3.0)
+games-fps/sauerbraten licence freedist
+games-fps/serioussam licence all-rights-reserved of games-fps/serioussam-tfe-data
+games-fps/serioussam-tfe-data licence all-rights-reserved
+games-fps/serioussam-tse-data licence all-rights-reserved
+games-fps/soldieroffortune licence LOKI-EULA
+games-fps/the-dark-mod-bin licence CC-BY-NC-ND-3.0
 games-fps/tribes2 no version for amd64
-games-fps/turtlearena masked: games-fps/turtlearena-0.6.1-r2 (licence lcc)
-games-fps/unreal masked: games-fps/unreal-227k_p15 (licence Epic-TOS HappyBunny)
-games-fps/unreal-gold-data masked: games-fps/unreal-gold-data-226b (licence Epic-TOS)
-games-fps/unreal-tournament masked: games-fps/unreal-tournament-469f_rc7 (licence Epic-TOS HappyBunny)
-games-fps/unreal-tournament-data masked: games-fps/unreal-tournament-data-436_p4 (licence Epic-TOS)
-games-fps/urbanterror masked: games-fps/urbanterror-data-4.3.4 (licence Q3AEULA-20000111 urbanterror-4.2-maps)
-games-fps/urbanterror-data masked: games-fps/urbanterror-data-4.3.4 (licence Q3AEULA-20000111 urbanterror-4.2-maps)
-games-fps/ut2004 masked: games-fps/ut2004-3374_rc3 (licence Epic-TOS)
-games-fps/ut2004-bonuspack-cbp1 masked: games-fps/ut2004-bonuspack-cbp1-1-r5 (licence free-noncomm)
-games-fps/ut2004-bonuspack-cbp2 masked: games-fps/ut2004-bonuspack-cbp2-1-r5 (licence free-noncomm all-rights-reserved)
-games-fps/ut2004-bonuspack-xp masked: games-fps/ut2004-bonuspack-xp-1 (licence free-noncomm)
-games-fps/ut2004-data masked: games-fps/ut2004-data-3369 (licence Epic-TOS)
-games-fps/worldofpadman masked: games-fps/worldofpadman-1.7.0-r3 (licence worldofpadman)
-games-misc/asr-manpages masked: games-misc/asr-manpages-1.3_rc6-r1 (licence freedist)
+games-fps/turtlearena licence lcc
+games-fps/unreal licence Epic-TOS HappyBunny
+games-fps/unreal-gold-data licence Epic-TOS
+games-fps/unreal-tournament licence Epic-TOS HappyBunny
+games-fps/unreal-tournament-data licence Epic-TOS
+games-fps/urbanterror licence Q3AEULA-20000111 urbanterror-4.2-maps of games-fps/urbanterror-data
+games-fps/urbanterror-data licence Q3AEULA-20000111 urbanterror-4.2-maps
+games-fps/ut2004 licence Epic-TOS
+games-fps/ut2004-bonuspack-cbp1 licence free-noncomm
+games-fps/ut2004-bonuspack-cbp2 licence free-noncomm all-rights-reserved
+games-fps/ut2004-bonuspack-xp licence free-noncomm
+games-fps/ut2004-data licence Epic-TOS
+games-fps/worldofpadman licence worldofpadman
+games-misc/asr-manpages licence freedist
 games-misc/c++robots no version for amd64
-games-misc/fortune-mod-it masked: games-misc/fortune-mod-it-1.99 (licence freedist)
-games-misc/funny-manpages masked: games-misc/funny-manpages-2.3 (licence freedist)
-games-misc/little-inferno masked: games-misc/little-inferno-20130509-r1 (licence Gameplay-Group-EULA)
-games-misc/papers-please masked: games-misc/papers-please-1.1.65 (licence PAPERS-PLEASE)
-games-mud/circlemud masked: games-mud/circlemud-3.1-r2 (licence circlemud)
-games-mud/tkmoo masked: games-mud/tkmoo-0.3.32-r1 (licence tkMOO)
-games-puzzle/baba-is-you masked: games-puzzle/baba-is-you-481d (licence all-rights-reserved)
-games-puzzle/bff-or-die masked: games-puzzle/bff-or-die-20200614 (licence all-rights-reserved)
-games-puzzle/braid-gog masked: games-puzzle/braid-gog-2.0.0.3-r1 (licence GOG-EULA CC-BY-NC-SA-1.0)
-games-puzzle/braid-hb masked: games-puzzle/braid-hb-20150611-r1 (licence all-rights-reserved CC-BY-NC-SA-1.0)
-games-puzzle/brainworkshop masked: games-puzzle/brainworkshop-5.0.3_p20250317 (licence CC-Sampling-Plus-1.0)
-games-puzzle/generic-tetromino-game cannot import games-puzzle/generic-tetromino-game: no amd64 version
-games-puzzle/katawa-shoujo masked: games-puzzle/katawa-shoujo-1.4.7 (licence CC-BY-NC-ND-3.0)
-games-puzzle/magiccube4d masked: games-puzzle/magiccube4d-4.3.343-r1 (licence free-noncomm)
-games-puzzle/nightsky masked: games-puzzle/nightsky-20111222-r1 (licence all-rights-reserved)
-games-puzzle/penguzzle masked: games-puzzle/penguzzle-1.0-r2 (licence penguzzle)
-games-puzzle/splice masked: games-puzzle/splice-20121120-r2 (licence all-rights-reserved)
-games-puzzle/superflu-riteurnz masked: games-puzzle/superflu-riteurnz-1.5.5 (licence all-rights-reserved)
-games-puzzle/superflu-riteurnz-data masked: games-puzzle/superflu-riteurnz-data-12 (licence all-rights-reserved)
-games-puzzle/tiny-and-big masked: games-puzzle/tiny-and-big-1.4.1-r2 (licence all-rights-reserved)
-games-puzzle/triptych masked: games-puzzle/triptych-1.16 (licence all-rights-reserved)
-games-puzzle/world-of-goo-demo masked: games-puzzle/world-of-goo-demo-1.41-r3 (licence 2dboy-EULA)
-games-puzzle/world-of-goo-gog masked: games-puzzle/world-of-goo-gog-1.51.29337 (licence 2dboy-EULA)
-games-puzzle/world-of-goo-hb masked: games-puzzle/world-of-goo-hb-1.53 (licence 2dboy-EULA)
-games-roguelike/FTL masked: games-roguelike/FTL-1.5.13-r1 (licence all-rights-reserved free-noncomm)
-games-roguelike/FTL-gog masked: games-roguelike/FTL-gog-1.6.12.2.35269 (licence GOG-EULA)
-games-roguelike/adom masked: games-roguelike/adom-3.3.3-r2 (licence adom)
-games-roguelike/dwarf-fortress masked: games-roguelike/dwarf-fortress-51.13 (licence free-noncomm)
-games-roguelike/hengband masked: games-roguelike/hengband-2.2.1 (licence Moria)
-games-roguelike/neon-chrome masked: games-roguelike/neon-chrome-1.1.12 (licence all-rights-reserved)
-games-roguelike/powder masked: games-roguelike/powder-118 (licence CC-Sampling-Plus-1.0)
-games-roguelike/tome masked: games-roguelike/tome-2.4.0_p20251212 (licence Moria ToME2-theme)
-games-roguelike/tomenet masked: games-roguelike/tomenet-4.9.3 (licence Moria)
-games-roguelike/zangband masked: games-roguelike/zangband-2.7.4c-r1 (licence Moria)
-games-rpg/avadon masked: games-rpg/avadon-1.0.4_p1331768904 (licence all-rights-reserved)
-games-rpg/baldurs-gate-ee masked: games-rpg/baldurs-gate-ee-2.6.6.0.47291-r1 (licence GOG-EULA)
-games-rpg/bass masked: games-rpg/bass-1.3-r2 (licence bass)
-games-rpg/bastion masked: games-rpg/bastion-20161016 (licence all-rights-reserved)
-games-rpg/broken-age masked: games-rpg/broken-age-2.4.800398 (licence all-rights-reserved)
-games-rpg/celeste masked: games-rpg/celeste-1.4.0.0 (licence all-rights-reserved)
-games-rpg/comi masked: games-rpg/comi-1-r1 (licence comi)
-games-rpg/costume-quest masked: games-rpg/costume-quest-2.0.0.3-r1 (licence all-rights-reserved)
-games-rpg/crosscode masked: games-rpg/crosscode-1.4.2.2-r2 (licence all-rights-reserved)
-games-rpg/crosscode-a-new-home masked: games-rpg/crosscode-a-new-home-0_p20220419 (licence all-rights-reserved)
-games-rpg/dear-esther masked: games-rpg/dear-esther-20130608-r1 (licence all-rights-reserved)
-games-rpg/deponia-doomsday masked: games-rpg/deponia-doomsday-1.2.0267 (licence all-rights-reserved)
-games-rpg/deponia-tcj masked: games-rpg/deponia-tcj-3.3.0156 (licence all-rights-reserved)
-games-rpg/drascula masked: games-rpg/drascula-1.0-r4 (licence drascula)
-games-rpg/dreamweb masked: games-rpg/dreamweb-1.1-r1 (licence Dreamweb)
-games-rpg/dungeon-defenders masked: games-rpg/dungeon-defenders-20130305-r1 (licence all-rights-reserved)
-games-rpg/eschalon-book-1-demo masked: games-rpg/eschalon-book-1-demo-106-r1 (licence eschalon-book-1-demo)
-games-rpg/eternal-lands masked: games-rpg/eternal-lands-1.9.6.1-r1 (licence eternal_lands)
-games-rpg/freedink masked: games-rpg/freedink-data-1.08.20190120 (licence OAL-1.0.1)
-games-rpg/freedink-data masked: games-rpg/freedink-data-1.08.20190120 (licence OAL-1.0.1)
-games-rpg/grimrock masked: games-rpg/grimrock-20150707 (licence all-rights-reserved)
-games-rpg/hatoful-boyfriend masked: games-rpg/hatoful-boyfriend-0-r1 (licence all-rights-reserved)
-games-rpg/hatoful-boyfriend-holiday-star masked: games-rpg/hatoful-boyfriend-holiday-star-20151218 (licence all-rights-reserved)
-games-rpg/lure masked: games-rpg/lure-1.1-r1 (licence lure)
-games-rpg/pcgen masked: games-rpg/pcgen-6.06.01 (licence OGL-1.0a)
-games-rpg/primordia masked: games-rpg/primordia-3.6.70667 (licence GOG-EULA)
-games-rpg/queen masked: games-rpg/queen-1-r2 (licence queen)
-games-rpg/silence masked: games-rpg/silence-1.2.20280 (licence all-rights-reserved)
-games-rpg/soltys masked: games-rpg/soltys-1.0-r2 (licence Soltys)
-games-rpg/the-longest-journey masked: games-rpg/the-longest-journey-142.24607 (licence GOG-EULA)
-games-rpg/the-longest-journey-hd masked: games-rpg/the-longest-journey-hd-1.02 (licence fairuse)
-games-rpg/the-longest-journey-hd-fmv masked: games-rpg/the-longest-journey-hd-fmv-1.1 (licence fairuse)
-games-rpg/to-the-moon masked: games-rpg/to-the-moon-0-r2 (licence all-rights-reserved)
-games-rpg/vendetta-online-bin masked: games-rpg/vendetta-online-bin-1.8.296-r2 (licence guild)
-games-rpg/wasteland2 masked: games-rpg/wasteland2-1.9.0.13-r2 (licence all-rights-reserved)
-games-rpg/zsdx masked: games-rpg/zsdx-1.13.0_p20240219 (licence all-rights-reserved)
-games-rpg/zsxd masked: games-rpg/zsxd-1.13.0_p20251108 (licence all-rights-reserved)
-games-server/bedrock-server masked: games-server/bedrock-server-1.26.71.1 (licence Mojang)
-games-server/etqw-ded masked: games-server/etqw-ded-1.5-r1 (licence ETQW)
-games-server/minecraft-server masked: games-server/minecraft-server-26.4 (licence Mojang)
+games-misc/fortune-mod-it licence freedist
+games-misc/funny-manpages licence freedist
+games-misc/little-inferno licence Gameplay-Group-EULA
+games-misc/papers-please licence PAPERS-PLEASE
+games-mud/circlemud licence circlemud
+games-mud/tkmoo licence tkMOO
+games-puzzle/baba-is-you licence all-rights-reserved
+games-puzzle/bff-or-die licence all-rights-reserved
+games-puzzle/braid-gog licence GOG-EULA CC-BY-NC-SA-1.0
+games-puzzle/braid-hb licence all-rights-reserved CC-BY-NC-SA-1.0
+games-puzzle/brainworkshop licence CC-Sampling-Plus-1.0
+games-puzzle/generic-tetromino-game only a live version (9999)
+games-puzzle/katawa-shoujo licence CC-BY-NC-ND-3.0
+games-puzzle/magiccube4d licence free-noncomm
+games-puzzle/nightsky licence all-rights-reserved
+games-puzzle/penguzzle licence penguzzle
+games-puzzle/splice licence all-rights-reserved
+games-puzzle/superflu-riteurnz licence all-rights-reserved
+games-puzzle/superflu-riteurnz-data licence all-rights-reserved
+games-puzzle/tiny-and-big licence all-rights-reserved
+games-puzzle/triptych licence all-rights-reserved
+games-puzzle/world-of-goo-demo licence 2dboy-EULA
+games-puzzle/world-of-goo-gog licence 2dboy-EULA
+games-puzzle/world-of-goo-hb licence 2dboy-EULA
+games-roguelike/FTL licence all-rights-reserved free-noncomm
+games-roguelike/FTL-gog licence GOG-EULA
+games-roguelike/adom licence adom
+games-roguelike/dwarf-fortress licence free-noncomm
+games-roguelike/hengband licence Moria
+games-roguelike/neon-chrome licence all-rights-reserved
+games-roguelike/powder licence CC-Sampling-Plus-1.0
+games-roguelike/tome licence Moria ToME2-theme
+games-roguelike/tomenet licence Moria
+games-roguelike/zangband licence Moria
+games-rpg/avadon licence all-rights-reserved
+games-rpg/baldurs-gate-ee licence GOG-EULA
+games-rpg/bass licence bass
+games-rpg/bastion licence all-rights-reserved
+games-rpg/broken-age licence all-rights-reserved
+games-rpg/celeste licence all-rights-reserved
+games-rpg/comi licence comi
+games-rpg/costume-quest licence all-rights-reserved
+games-rpg/crosscode licence all-rights-reserved
+games-rpg/crosscode-a-new-home licence all-rights-reserved
+games-rpg/dear-esther licence all-rights-reserved
+games-rpg/deponia-doomsday licence all-rights-reserved
+games-rpg/deponia-tcj licence all-rights-reserved
+games-rpg/drascula licence drascula
+games-rpg/dreamweb licence Dreamweb
+games-rpg/dungeon-defenders licence all-rights-reserved
+games-rpg/eschalon-book-1-demo licence eschalon-book-1-demo of games-rpg/eschalon-book
+games-rpg/eternal-lands licence eternal_lands
+games-rpg/freedink licence OAL-1.0.1 of games-rpg/freedink-data
+games-rpg/freedink-data licence OAL-1.0.1
+games-rpg/grimrock licence all-rights-reserved
+games-rpg/hatoful-boyfriend licence all-rights-reserved
+games-rpg/hatoful-boyfriend-holiday-star licence all-rights-reserved
+games-rpg/lure licence lure
+games-rpg/pcgen licence OGL-1.0a
+games-rpg/primordia licence GOG-EULA
+games-rpg/queen licence queen
+games-rpg/silence licence all-rights-reserved
+games-rpg/soltys licence Soltys
+games-rpg/the-longest-journey licence GOG-EULA
+games-rpg/the-longest-journey-hd licence fairuse
+games-rpg/the-longest-journey-hd-fmv licence fairuse
+games-rpg/to-the-moon licence all-rights-reserved
+games-rpg/vendetta-online-bin licence guild
+games-rpg/wasteland2 licence all-rights-reserved
+games-rpg/zsdx licence all-rights-reserved
+games-rpg/zsxd licence all-rights-reserved
+games-server/bedrock-server licence Mojang
+games-server/etqw-ded licence ETQW
+games-server/minecraft-server licence Mojang
 games-server/mtavc no version for amd64
-games-server/steamcmd masked: games-server/steamcmd-1.0-r4 (licence Steam)
-games-simulation/kittenspaceagency-bin masked: games-simulation/kittenspaceagency-bin-2026.12.7-r6067 (licence all-rights-reserved)
-games-simulation/sky-rogue masked: games-simulation/sky-rogue-1.3.3 (licence all-rights-reserved)
-games-simulation/slime-rancher masked: games-simulation/slime-rancher-1.4.1c_p34605 (licence GOG-EULA)
-games-simulation/train-valley masked: games-simulation/train-valley-1.3.31403 (licence all-rights-reserved)
-games-sports/skatebird masked: games-sports/skatebird-14 (licence all-rights-reserved)
+games-server/steamcmd licence Steam
+games-simulation/kittenspaceagency-bin licence all-rights-reserved
+games-simulation/sky-rogue licence all-rights-reserved
+games-simulation/slime-rancher licence GOG-EULA
+games-simulation/train-valley licence all-rights-reserved
+games-sports/skatebird licence all-rights-reserved
 games-strategy/0ad cannot import dev-lang/python: no amd64 version with SLOT 3.13
-games-strategy/7k-ambition masked: games-strategy/7k-ambition-3.2.16 (licence 7k-music)
-games-strategy/darwinia masked: games-strategy/darwinia-1.43 (licence Introversion)
-games-strategy/dominions2 masked: games-strategy/dominions2-2.16-r1 (licence all-rights-reserved)
-games-strategy/endless-sky masked: games-strategy/endless-sky-0.11.2 (licence Unsplash)
-games-strategy/galaxyhack masked: games-strategy/galaxyhack-1.74-r2 (licence galaxyhack)
-games-strategy/homm2-demo masked: games-strategy/homm2-demo-0 (licence HoMM2-Demo)
-games-strategy/homm2-gold-gog masked: games-strategy/homm2-gold-gog-1.1.2.1.33438 (licence GOG-EULA)
-games-strategy/ja2-stracciatella masked: games-strategy/ja2-stracciatella-0.22.1-r1 (licence SFI-SCLA)
-games-strategy/ja2-stracciatella-data masked: games-strategy/ja2-stracciatella-data-1-r1 (licence SIR-TECH)
-games-strategy/knights-demo masked: games-strategy/knights-demo-1.32-r4 (licence knights-demo)
+games-strategy/7k-ambition licence 7k-music
+games-strategy/darwinia licence Introversion
+games-strategy/dominions2 licence all-rights-reserved
+games-strategy/endless-sky licence Unsplash
+games-strategy/galaxyhack licence galaxyhack
+games-strategy/homm2-demo licence HoMM2-Demo
+games-strategy/homm2-gold-gog licence GOG-EULA
+games-strategy/ja2-stracciatella licence SFI-SCLA
+games-strategy/ja2-stracciatella-data licence SIR-TECH
+games-strategy/knights-demo licence knights-demo
 games-strategy/openra cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 6.0
-games-strategy/satellite-reign masked: games-strategy/satellite-reign-1.13.06 (licence all-rights-reserved)
-games-strategy/settlers-2-gold-data masked: games-strategy/settlers-2-gold-data-0 (licence GOG-EULA)
-games-strategy/slay-the-spire masked: games-strategy/slay-the-spire-2.2 (licence GOG-EULA)
-games-strategy/spaz masked: games-strategy/spaz-1.605-r1 (licence LOKI-EULA)
-games-strategy/uqm masked: games-strategy/uqm-0.8.0 (licence CC-BY-NC-SA-2.5)
-games-strategy/xbattleai masked: games-strategy/xbattleai-1.2.2-r3 (licence xbattle)
-games-util/NotEnoughProduction masked: games-util/NotEnoughProduction-0.0.4 (licence CC-BY-NC-SA-4.0)
-games-util/acc masked: games-util/acc-1.60 (licence Activision)
+games-strategy/satellite-reign licence all-rights-reserved
+games-strategy/settlers-2-gold-data licence GOG-EULA of games-strategy/settlers
+games-strategy/slay-the-spire licence GOG-EULA
+games-strategy/spaz licence LOKI-EULA
+games-strategy/uqm licence CC-BY-NC-SA-2.5
+games-strategy/xbattleai licence xbattle
+games-util/NotEnoughProduction licence CC-BY-NC-SA-4.0
+games-util/acc licence Activision
 games-util/cartridges would change media-libs/tiff webp
 games-util/chiaki-ng no ebuilds to satisfy "=dev-libs/protobuf-29*" (for dev-libs/nanopb-0.4.9.1)
-games-util/curseforge masked: games-util/curseforge-1.321.1_p39714 (licence Overwolf)
-games-util/datutil masked: games-util/datutil-2.46 (licence all-rights-reserved)
-games-util/hydra-launcher-bin masked: games-util/hydra-launcher-bin-5.0.2 (licence Commons-Clause-1.0)
+games-util/curseforge licence Overwolf
+games-util/datutil licence all-rights-reserved
+games-util/hydra-launcher-bin licence Commons-Clause-1.0
 games-util/itch-bin would change x11-libs/gtk+ cups
 games-util/libstrangle would change sys-libs/glibc hash-sysv-compat
 games-util/r2modman-bin would change x11-libs/gtk+ cups
-games-util/xone masked: games-util/xone-0.5.8 (licence MS-TOU)
+games-util/xone licence MS-TOU
 gnome-extra/gnome-boxes cycle: app-emulation/qemu-11.1.4
 gnome-extra/gnome-logs needs sys-apps/systemd/
-gnome-extra/gnome-network-displays masked: media-libs/faac-1.31.1-r1 (licence MPEG-4)
-gnome-extra/nautilus-dropbox masked: gnome-extra/nautilus-dropbox-2024.04.17 (licence CC-BY-ND-3.0)
+gnome-extra/gnome-network-displays licence MPEG-4 of media-libs/faac
+gnome-extra/nautilus-dropbox licence CC-BY-ND-3.0
 gnome-extra/office-runner needs sys-apps/systemd/
-gnome-extra/pch-session masked: media-fonts/font-bh-ttf-1.0.4 (licence bh-luxi)
-gnustep-apps/cenon masked: gnustep-apps/cenon-4.0.6 (licence Cenon)
-gnustep-apps/gnumail masked: gnustep-libs/pantomime-1.4.0 (licence Elm)
-gnustep-libs/cenonlibrary masked: gnustep-libs/cenonlibrary-4.0.0 (licence Cenon)
-gnustep-libs/pantomime masked: gnustep-libs/pantomime-1.4.0 (licence Elm)
-gui-apps/1password masked: gui-apps/1password-8.12.44 (licence all-rights-reserved)
-gui-apps/grimshot cannot import gui-apps/grimshot: no amd64 version
-gui-apps/gtklock-extras cannot import gui-apps/gtklock-extras: no amd64 version
-gui-apps/organicmaps cannot import gui-apps/organicmaps: no amd64 version
-gui-apps/packettracer masked: gui-apps/packettracer-8.2.2-r1 (licence Cisco)
-gui-apps/sunsetr masked: gui-apps/sunsetr-0.12.7 (licence ODbL-1.0)
-gui-apps/wscreensaver cannot import gui-apps/wscreensaver: no amd64 version
-gui-terms/foot-terminfo unresolved: https://wiki.gentoo.org/wiki/Handbook:X86/Working/Portage#Blocked_packages
-kde-apps/dolphin-plugins-dropbox masked: net-misc/dropbox-281.4.5455 (licence CC-BY-ND-3.0 dropbox)
+gnome-extra/pch-session licence bh-luxi of media-fonts/font-bh-ttf
+gnustep-apps/cenon licence Cenon
+gnustep-apps/gnumail licence Elm of gnustep-libs/pantomime
+gnustep-libs/cenonlibrary licence Cenon
+gnustep-libs/pantomime licence Elm
+gui-apps/1password licence all-rights-reserved
+gui-apps/grimshot only a live version (9999)
+gui-apps/gtklock-extras only a live version (9999)
+gui-apps/organicmaps no version for amd64
+gui-apps/packettracer licence Cisco
+gui-apps/sunsetr licence ODbL-1.0
+gui-apps/wscreensaver only a live version (9999)
+gui-terms/foot-terminfo blocked by gui-apps/foot, which installs the same files
+kde-apps/dolphin-plugins-dropbox licence CC-BY-ND-3.0 dropbox of net-misc/dropbox
 kde-misc/kwin-type no ebuilds to satisfy ">=kde-plasma/kwin-6.8" (for kde-misc/kwin-type-0.2)
 kde-plasma/drkonqi needs sys-apps/systemd/
 kde-plasma/kup no ebuilds to satisfy ">=kde-plasma/libplasma-6.8.4:6=" (for kde-plasma/kup-6.8.4)
 kde-plasma/plasma-login-manager no ebuilds to satisfy ">=kde-plasma/kscreen-6.8.4:6" (for kde-plasma/plasma-login-manager-6.8.4)
 kde-plasma/plasma-meta requirement of kde-plasma/plasma-meta: firewall? ( systemd )
-mail-filter/amavisd-milter masked: app-arch/lha-114i_p20250112 (licence lha)
-mail-filter/amavisd-new masked: app-arch/lha-114i_p20250112 (licence lha)
-mail-filter/dcc masked: mail-filter/dcc-2.3.169 (licence DCC)
+mail-filter/amavisd-milter licence lha of app-arch/lha
+mail-filter/amavisd-new licence lha of app-arch/lha
+mail-filter/dcc licence DCC
 mail-filter/postfix-mta-sts-resolver requirement of mail-filter/postfix-mta-sts-resolver: python_targets_python3_12
-mate-extra/caja-dropbox masked: mate-extra/caja-dropbox-1.28.0 (licence CC-BY-ND-3.0)
-media-fonts/aquafont masked: media-fonts/aquafont-2.7-r4 (licence aquafont)
-media-fonts/aquapfont masked: media-fonts/aquapfont-2.6-r2 (licence aquafont)
-media-fonts/bitstream-cyberbit masked: media-fonts/bitstream-cyberbit-2.0-r2 (licence BitstreamCyberbit)
-media-fonts/corefonts masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
-media-fonts/efont-unicode masked: media-fonts/efont-unicode-0.4.2-r1 (licence free-noncomm)
-media-fonts/exljbris-free masked: media-fonts/exljbris-free-20210312 (licence exljbris-free)
-media-fonts/font-bh-ttf masked: media-fonts/font-bh-ttf-1.0.4 (licence bh-luxi)
-media-fonts/font-bh-type1 masked: media-fonts/font-bh-type1-1.0.4 (licence bh-luxi)
-media-fonts/fonts-meta masked: media-fonts/font-bh-ttf-1.0.4 (licence bh-luxi)
-media-fonts/freefonts masked: media-fonts/freefonts-0.10-r4 (licence freedist free-noncomm all-rights-reserved)
-media-fonts/ipamonafont masked: media-fonts/ipamonafont-1.0.8 (licence grass-ipafonts)
-media-fonts/joypixels masked: media-fonts/joypixels-6.6.0 (licence JoyPixels)
-media-fonts/kochi-substitute masked: media-fonts/kochi-substitute-20030809-r3 (licence free-noncomm)
-media-fonts/mgopen masked: media-fonts/mgopen-1.1 (licence MagentaMgOpen)
-media-fonts/mikachan-font-otf masked: media-fonts/mikachan-font-otf-9.1-r1 (licence free-noncomm)
-media-fonts/mikachan-font-ttc masked: media-fonts/mikachan-font-ttc-9.1 (licence free-noncomm)
-media-fonts/mikachan-font-ttf masked: media-fonts/mikachan-font-ttf-8.9-r2 (licence free-noncomm)
-media-fonts/qomolangma masked: media-fonts/qomolangma-2012.05 (licence free-noncomm)
-media-fonts/tengwar-fonts masked: media-fonts/tengwar-fonts-1.9d (licence free-noncomm)
-media-fonts/texcm-ttf masked: media-fonts/texcm-ttf-1.0 (licence bakoma)
-media-fonts/ttf-ancient-fonts masked: media-fonts/ttf-ancient-fonts-2.60 (licence Unicode_Fonts_for_Ancient_Scripts)
-media-fonts/urwvn-fonts masked: media-fonts/urwvn-fonts-3.05 (licence Aladdin)
-media-fonts/warframe-fonts masked: media-fonts/warframe-fonts-0_pre20191111 (licence Warframe-EULA)
+mate-extra/caja-dropbox licence CC-BY-ND-3.0
+media-fonts/aquafont licence aquafont
+media-fonts/aquapfont licence aquafont
+media-fonts/bitstream-cyberbit licence BitstreamCyberbit
+media-fonts/corefonts licence MSttfEULA
+media-fonts/efont-unicode licence free-noncomm
+media-fonts/exljbris-free licence exljbris-free
+media-fonts/font-bh-ttf licence bh-luxi
+media-fonts/font-bh-type1 licence bh-luxi
+media-fonts/fonts-meta licence bh-luxi of media-fonts/font-bh-ttf
+media-fonts/freefonts licence freedist free-noncomm all-rights-reserved
+media-fonts/ipamonafont licence grass-ipafonts
+media-fonts/joypixels licence JoyPixels
+media-fonts/kochi-substitute licence free-noncomm
+media-fonts/mgopen licence MagentaMgOpen
+media-fonts/mikachan-font-otf licence free-noncomm
+media-fonts/mikachan-font-ttc licence free-noncomm
+media-fonts/mikachan-font-ttf licence free-noncomm
+media-fonts/qomolangma licence free-noncomm
+media-fonts/tengwar-fonts licence free-noncomm
+media-fonts/texcm-ttf licence bakoma
+media-fonts/ttf-ancient-fonts licence Unicode_Fonts_for_Ancient_Scripts
+media-fonts/urwvn-fonts licence Aladdin
+media-fonts/warframe-fonts licence Warframe-EULA
 media-gfx/WebPlotDigitizer-bin would change x11-libs/gtk+ cups
-media-gfx/album masked: media-gfx/album-4.15-r1 (licence marginalhacks)
-media-gfx/blender would change sci-libs/lapack -flexiblas
-media-gfx/brscan4 masked: media-gfx/brscan4-0.4.11.1-r1 (licence Brother)
-media-gfx/brscan5 masked: media-gfx/brscan5-1.6.2.0-r1 (licence Brother)
-media-gfx/exact-image masked: x11-libs/agg-2.5-r3 (licence free-noncomm)
-media-gfx/glslViewer cannot import media-gfx/glslViewer: no amd64 version
+media-gfx/album licence marginalhacks
+media-gfx/brscan4 licence Brother
+media-gfx/brscan5 licence Brother
+media-gfx/exact-image licence free-noncomm of x11-libs/agg
+media-gfx/glslViewer no version for amd64
 media-gfx/gscan2pdf would change dev-lang/perl perl_features_ithreads
-media-gfx/iscan masked: media-gfx/iscan-2.30.4.2-r6 (licence AVASYS)
-media-gfx/iscan-plugin-esdip masked: media-gfx/iscan-plugin-esdip-1.0.0.5-r2 (licence AVASYS)
-media-gfx/iscan-plugin-gt-f500 masked: media-gfx/iscan-plugin-gt-f500-1.0.0.1-r3 (licence EPSON EAPL)
-media-gfx/iscan-plugin-gt-f720 masked: media-gfx/iscan-plugin-gt-f720-0.0.1.2-r2 (licence AVASYS)
-media-gfx/iscan-plugin-gt-x770 masked: media-gfx/iscan-plugin-gt-x770-2.1.2.1-r5 (licence AVASYS)
-media-gfx/iscan-plugin-gt-x820 masked: media-gfx/iscan-plugin-gt-x820-2.2.0.1-r2 (licence AVASYS)
-media-gfx/nvidia-cg-toolkit masked: media-gfx/nvidia-cg-toolkit-3.1.0013-r6 (licence NVIDIA-r1)
-media-gfx/oda-file-converter masked: media-gfx/oda-file-converter-27.11.0.0 (licence all-rights-reserved)
+media-gfx/iscan licence AVASYS
+media-gfx/iscan-plugin-esdip licence AVASYS
+media-gfx/iscan-plugin-gt-f500 licence EPSON EAPL
+media-gfx/iscan-plugin-gt-f720 licence AVASYS
+media-gfx/iscan-plugin-gt-x770 licence AVASYS
+media-gfx/iscan-plugin-gt-x820 licence AVASYS
+media-gfx/nvidia-cg-toolkit licence NVIDIA-r1
+media-gfx/oda-file-converter licence all-rights-reserved
 media-gfx/pablodraw cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 9.0
 media-gfx/prusaslicer would change net-misc/curl adns
 media-gfx/slic3r would change dev-lang/perl perl_features_ithreads
 media-gfx/superslicer would change net-misc/curl adns
-media-gfx/vpuppr cannot import media-gfx/vpuppr: no amd64 version
-media-gfx/xv masked: media-gfx/xv-6.2.0 (licence xv)
-media-gfx/zw3d masked: media-gfx/zw3d-2027.0.3.0 (licence all-rights-reserved)
-media-gfx/zwcad masked: media-gfx/zwcad-2026.26.1.3.4-r1 (licence all-rights-reserved)
-media-libs/alsa-ucm-pinephone cannot import media-libs/alsa-ucm-pinephone: no amd64 version
-media-libs/amdgpu-pro-vulkan masked: media-libs/amdgpu-pro-vulkan-25.10.2203192 (licence AMD-GPU-PRO-EULA)
-media-libs/faac masked: media-libs/faac-1.31.1-r1 (licence MPEG-4)
+media-gfx/vpuppr no version for amd64
+media-gfx/xv licence xv
+media-gfx/zw3d licence all-rights-reserved
+media-gfx/zwcad licence all-rights-reserved
+media-libs/alsa-ucm-pinephone no version for amd64
+media-libs/amdgpu-pro-vulkan licence AMD-GPU-PRO-EULA
+media-libs/faac licence MPEG-4
 media-libs/osl requirement of media-libs/osl: exactly-one-of ( python_single_target_python3_12 python_single_target_python3_13 )
-media-plugins/dtmediawiki cannot import media-plugins/dtmediawiki: no amd64 version
-media-plugins/gimp-avif-plugin cannot import media-plugins/gimp-avif-plugin: no amd64 version
-media-plugins/gst-plugins-faac masked: media-libs/faac-1.31.1-r1 (licence MPEG-4)
-media-plugins/hdx-realtime-media-engine masked: media-plugins/hdx-realtime-media-engine-2.9.700.3000 (licence icaclient)
+media-plugins/dtmediawiki only a live version (9999)
+media-plugins/gimp-avif-plugin only a live version (9999)
+media-plugins/gst-plugins-faac licence MPEG-4 of media-libs/faac
+media-plugins/hdx-realtime-media-engine licence icaclient
 media-plugins/kodi-audiodecoder-modplug only a live version (9999)
 media-plugins/kodi-audiodecoder-nosefart only a live version (9999)
 media-plugins/kodi-audiodecoder-sacd only a live version (9999)
@@ -858,277 +856,276 @@ media-plugins/kodi-visualization-shadertoy only a live version (9999)
 media-plugins/kodi-visualization-spectrum only a live version (9999)
 media-plugins/kodi-visualization-starburst only a live version (9999)
 media-plugins/kodi-visualization-waveform only a live version (9999)
-media-plugins/vdr-graphlcd masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
+media-plugins/vdr-graphlcd licence MSttfEULA of media-fonts/corefonts
 media-plugins/vdr-pin requirement of media-video/vdr: permashift? ( !pinplugin )
-media-plugins/vdr-skinsoppalusikka masked: x11-themes/vdr-channel-logos-0.2-r3 (licence fairuse)
-media-plugins/vdr-weatherng masked: media-plugins/vdr-weatherng-0.0.8_pre3-r1 (licence stardock-images)
+media-plugins/vdr-skinsoppalusikka licence fairuse of x11-themes/vdr-channel-logos
+media-plugins/vdr-weatherng licence stardock-images
 media-radio/svxlink no ebuilds to satisfy "=dev-libs/libgpiod-1*:=" (for media-radio/svxlink-26.05.2-r1)
-media-radio/tqsl masked: media-radio/tqsl-2.7.3 (licence LOTW)
+media-radio/tqsl licence LOTW
 media-sound/Tauon would change sci-libs/kissfft -cpu_flags_x86_sse
-media-sound/aimp masked: media-sound/aimp-6.00.3087_beta6 (licence AIMP)
-media-sound/aucdtect masked: media-sound/aucdtect-0.8.2-r2 (licence freedist)
-media-sound/baudline masked: media-sound/baudline-1.08-r2 (licence baudline)
+media-sound/aimp licence AIMP
+media-sound/aucdtect licence freedist
+media-sound/baudline licence baudline
 media-sound/cantata would change dev-lang/perl perl_features_ithreads
 media-sound/cmix no version for amd64
 media-sound/denemo requirement of media-sound/denemo: guile_single_target_2-2
 media-sound/flacon no ebuilds to satisfy "<media-sound/sox-14.6[flac,wavpack]" (for media-sound/flacon-12.0.0-r2)
-media-sound/fmdrv masked: media-sound/fmdrv-1.0.7 (licence fmdrv)
-media-sound/goxlr-utility masked: media-sound/goxlr-utility-1.2.3 (licence Music-Tribe)
-media-sound/jriver masked: media-sound/jriver-31.0.83 (licence all-rights-reserved)
-media-sound/mplay masked: dev-perl/Video-Info-0.993.0-r3 (licence Aladdin)
-media-sound/mup masked: media-sound/mup-6.9-r1 (licence Arkkra)
-media-sound/netcat-cpi masked: media-sound/netcat-cpi-2014.04.29-r1 (licence all-rights-reserved)
-media-sound/openaudible-bin masked: media-sound/openaudible-bin-5.4 (licence all-rights-reserved)
+media-sound/fmdrv licence fmdrv
+media-sound/goxlr-utility licence Music-Tribe
+media-sound/jriver licence all-rights-reserved
+media-sound/mplay licence Aladdin of dev-perl/Video-Info
+media-sound/mup licence Arkkra
+media-sound/netcat-cpi licence all-rights-reserved
+media-sound/openaudible-bin licence all-rights-reserved
 media-sound/openmpt123 no ebuilds to satisfy "~media-libs/libopenmpt-0.8.10" (for media-sound/openmpt123-0.8.10)
 media-sound/openutau no ebuilds to satisfy "dev-dotnet/dotnet-sdk-bin:6.0" (for virtual/dotnet-sdk-6.0-r2)
-media-sound/plexamp masked: media-sound/plexamp-4.13.0 (licence all-rights-reserved)
-media-sound/reaper-bin masked: media-sound/reaper-bin-7.86_p1216 (licence Cockos)
-media-sound/shorten masked: media-sound/shorten-3.6.1-r1 (licence shorten)
-media-sound/spotify masked: media-sound/spotify-1.3.12 (licence Spotify)
-media-sound/spotify-adblock masked: media-sound/spotify-1.3.12 (licence Spotify)
-media-sound/teamspeak-client masked: media-sound/teamspeak-client-6.0.0_beta5_p3-r1 (licence teamspeak5 || ()
-media-sound/teamspeak-server masked: media-sound/teamspeak-server-3.13.9 (licence teamspeak3)
-media-sound/timidity-eawpatches masked: media-sound/timidity-eawpatches-12-r5 (licence free-noncomm)
-media-sound/yandex-music masked: media-sound/yandex-music-5.128.0 (licence Yandex-EULA)
-media-tv/mythtv-status masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
-media-tv/plex-media-server masked: media-tv/plex-media-server-1.43.5.11079 (licence all-rights-reserved)
-media-tv/v4l-dvb-saa716x masked: sys-firmware/tt-s2-6400-firmware-0.5.1 (licence all-rights-reserved)
-media-video/amdgpu-pro-amf masked: media-video/amdgpu-pro-amf-26.10.499 (licence AMD-GPU-PRO-EULA)
-media-video/amdgpu-pro-amf-legacy masked: media-video/amdgpu-pro-amf-legacy-25.10.2203192 (licence AMD-GPU-PRO-EULA)
-media-video/binkplayer masked: media-video/binkplayer-1.99w (licence freedist)
+media-sound/plexamp licence all-rights-reserved
+media-sound/reaper-bin licence Cockos
+media-sound/shorten licence shorten
+media-sound/spotify licence Spotify
+media-sound/spotify-adblock licence Spotify of media-sound/spotify
+media-sound/teamspeak-client licence teamspeak5 ||
+media-sound/teamspeak-server licence teamspeak3
+media-sound/timidity-eawpatches licence free-noncomm
+media-sound/yandex-music licence Yandex-EULA
+media-tv/mythtv needs dev-qt/qtbase mysql, for every Qt desktop
+media-tv/mythtv-status needs dev-qt/qtbase mysql, for every Qt desktop
+media-tv/plex-media-server licence all-rights-reserved
+media-tv/v4l-dvb-saa716x licence all-rights-reserved of sys-firmware/tt-s2
+media-video/amdgpu-pro-amf licence AMD-GPU-PRO-EULA
+media-video/amdgpu-pro-amf-legacy licence AMD-GPU-PRO-EULA
+media-video/binkplayer licence freedist
 media-video/imagination no ebuilds to satisfy "<media-sound/sox-14.5:=" (for media-video/imagination-3.6)
-media-video/makemkv masked: media-video/makemkv-2.1.0 (licence MakeMKV-EULA)
+media-video/makemkv licence MakeMKV-EULA
 media-video/motioneye no ebuilds to satisfy "<media-video/ffmpeg-8:=" (for media-video/motion-4.5.1-r4)
-media-video/obs-streamfx cannot import media-video/obs-streamfx: no amd64 version
-media-video/popcorntime-bin masked: media-video/popcorntime-bin-0.5.1-r4 (licence android all-rights-reserved)
+media-video/obs-streamfx only a live version (9999)
+media-video/popcorntime-bin licence android all-rights-reserved
 media-video/recmpeg no version for amd64
-media-video/vdrsync masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
-net-analyzer/ethloop masked: net-analyzer/ethloop-10-r4 (licence all-rights-reserved)
+media-video/vdrsync licence MSttfEULA of media-fonts/corefonts
+net-analyzer/ethloop licence all-rights-reserved
 net-analyzer/ipgen only a live version (9999)
-net-analyzer/lft masked: net-analyzer/lft-3.91-r1 (licence VOSTROM)
+net-analyzer/lft licence VOSTROM
 net-analyzer/mrtg-ping-probe no version for amd64
-net-analyzer/multipath-tcp-tools masked: net-analyzer/multipath-tcp-tools-2018_p12_p21-r1 (licence NOSA)
+net-analyzer/multipath-tcp-tools licence NOSA
 net-analyzer/ndsad no version for amd64
-net-analyzer/nessus-agent-bin masked: net-analyzer/nessus-agent-bin-11.2.3 (licence Tenable-Master-Agreement)
-net-analyzer/nessus-bin masked: net-analyzer/nessus-bin-10.12.6 (licence Tenable-Master-Agreement)
-net-analyzer/ookla-speedtest masked: net-analyzer/ookla-speedtest-1.2.0 (licence Ookla)
+net-analyzer/nessus-agent-bin licence Tenable-Master-Agreement
+net-analyzer/nessus-bin licence Tenable-Master-Agreement
+net-analyzer/ookla-speedtest licence Ookla
 net-analyzer/rrdcollect no version for amd64
-net-analyzer/sflowtool masked: net-analyzer/sflowtool-6.06 (licence inmon-sflow)
+net-analyzer/sflowtool licence inmon-sflow
 net-analyzer/snortalog would change dev-lang/perl perl_features_ithreads
-net-dialup/isdn-firmware masked: net-dialup/isdn-firmware-2011.8.29.8.37 (licence freedist)
-net-dialup/speedtouch-usb masked: net-dialup/speedtouch-usb-3.0.1.2-r4 (licence SpeedTouch-USB-Firmware)
-net-dns/idnkit masked: net-dns/idnkit-2.3-r2 (licence JPRS)
+net-dialup/isdn-firmware licence freedist
+net-dialup/speedtouch-usb licence SpeedTouch-USB-Firmware
+net-dns/idnkit licence JPRS
 net-fs/cvmfs would change net-misc/curl adns
-net-im/beeper masked: net-im/beeper-4.3.418 (licence all-rights-reserved)
-net-im/discord masked: net-im/discord-1.0.168 (licence all-rights-reserved)
-net-im/discord-canary-bin masked: net-im/discord-canary-bin-0.0.821 (licence all-rights-reserved)
-net-im/discord-ptb-bin masked: net-im/discord-ptb-bin-0.0.137 (licence all-rights-reserved)
+net-im/beeper licence all-rights-reserved
+net-im/discord licence all-rights-reserved
+net-im/discord-canary-bin licence all-rights-reserved
+net-im/discord-ptb-bin licence all-rights-reserved
 net-im/gajim no ebuilds to satisfy "<dev-python/flit-core-4" (for dev-python/socksio-1.0.0)
-net-im/gitter-bin masked: net-im/gitter-bin-5.0.1-r2 (licence all-rights-reserved)
-net-im/legcord-bin masked: net-im/legcord-bin-1.3.1 (licence OSL-3.0)
+net-im/gitter-bin licence all-rights-reserved
+net-im/legcord-bin licence OSL-3.0
 net-im/mastoposter requirement of net-im/mastoposter: python_targets_python3_12
-net-im/pop masked: net-im/pop-8.0.21-r1 (licence all-rights-reserved)
-net-im/rocketchat-desktop-bin masked: net-im/rocketchat-desktop-bin-4.1.1-r1 (licence android all-rights-reserved)
+net-im/pop licence all-rights-reserved
+net-im/rocketchat-desktop-bin licence android all-rights-reserved
 net-im/session-desktop-bin would change sys-apps/dbus X
-net-im/slack masked: net-im/slack-4.53.292 (licence all-rights-reserved)
-net-im/talk-desktop-bin masked: net-im/talk-desktop-bin-2.3.6 (licence android all-rights-reserved)
-net-im/teams-for-linux masked: net-im/teams-for-linux-2.35.0 (licence android all-rights-reserved)
-net-im/whatsapp-desktop-bin masked: net-im/whatsapp-desktop-bin-0.5.4 (licence android all-rights-reserved)
-net-im/zoom masked: net-im/zoom-7.2.1.5760 (licence all-rights-reserved)
-net-im/zulip-desktop-bin masked: net-im/zulip-desktop-bin-5.13.2 (licence android all-rights-reserved)
+net-im/slack licence all-rights-reserved
+net-im/talk-desktop-bin licence android all-rights-reserved
+net-im/teams-for-linux licence android all-rights-reserved
+net-im/whatsapp-desktop-bin licence android all-rights-reserved
+net-im/zoom licence all-rights-reserved
+net-im/zulip-desktop-bin licence android all-rights-reserved
 net-mail/public-inbox no ebuilds to satisfy "<dev-libs/xapian-2" (for dev-perl/Search-Xapian-1.2.25.7)
-net-mail/qmailanalog masked: net-mail/qmailanalog-0.70-r1 (licence freedist)
-net-mail/qtools masked: net-mail/qtools-0.56 (licence all-rights-reserved)
-net-mail/queue-fix masked: net-mail/queue-fix-1.4-r3 (licence all-rights-reserved)
-net-misc/anydesk masked: net-misc/anydesk-8.1.1 (licence AnyDesk-TOS)
+net-mail/qmailanalog licence freedist
+net-mail/qtools licence all-rights-reserved
+net-mail/queue-fix licence all-rights-reserved
+net-misc/anydesk licence AnyDesk-TOS
 net-misc/asahi-btsync no version for amd64
 net-misc/asahi-wifisync no version for amd64
-net-misc/asterisk-g729 masked: net-misc/asterisk-g729-20.0.3.1.12 (licence Digium)
-net-misc/asterisk-opus masked: net-misc/asterisk-opus-20.0.1.3.0-r1 (licence Digium)
+net-misc/asterisk-g729 licence Digium
+net-misc/asterisk-opus licence Digium
 net-misc/cgminer requirement of net-misc/cgminer: any-of ( ants1 ants2 ants3 avalon avalon2 avalon4 avalon7 avalon-miner bab bflsc bitforce bitfury bitmine_A1 b
-net-misc/chrome-remote-desktop masked: net-misc/chrome-remote-desktop-148.0.7778.58 (licence google-chrome)
+net-misc/chrome-remote-desktop licence google-chrome
 net-misc/dcetest no version for amd64
-net-misc/dropbox masked: net-misc/dropbox-281.4.5455 (licence CC-BY-ND-3.0 dropbox)
-net-misc/dropbox-cli masked: net-misc/dropbox-281.4.5455 (licence CC-BY-ND-3.0 dropbox)
-net-misc/eg25-manager cannot import net-misc/eg25-manager: no amd64 version
+net-misc/dropbox licence CC-BY-ND-3.0 dropbox
+net-misc/dropbox-cli licence CC-BY-ND-3.0 dropbox of net-misc/dropbox
+net-misc/eg25-manager no version for amd64
 net-misc/gns3-gui requirement of sys-apps/busybox: pam? ( !static )
 net-misc/gns3-server requirement of sys-apps/busybox: pam? ( !static )
-net-misc/hylafaxplus masked: net-misc/hylafaxplus-7.0.6-r4 (licence hylafaxplus)
-net-misc/icaclient masked: net-misc/icaclient-26.04.0.105 (licence icaclient)
+net-misc/hylafaxplus licence hylafaxplus
+net-misc/icaclient licence icaclient
 net-misc/ip-sentinel no version for amd64
-net-misc/ipmiview masked: net-misc/ipmiview-2.25.0.260812 (licence supermicro)
-net-misc/jlj masked: net-misc/jlj-2.12-r1 (licence freedist)
-net-misc/mrouted masked: net-misc/mrouted-4.7 (licence Stanford)
-net-misc/nxplayer masked: net-misc/nxplayer-7.6.2.4-r1 (licence nomachine)
-net-misc/omnissa-horizon-client masked: net-misc/omnissa-horizon-client-2606-r1 (licence omnissa)
+net-misc/ipmiview licence supermicro
+net-misc/jlj licence freedist
+net-misc/mrouted licence Stanford
+net-misc/nxplayer licence nomachine
+net-misc/omnissa-horizon-client licence omnissa
 net-misc/onedrive would change sys-devel/gcc d
 net-misc/ooni-probe-cli would change dev-db/sqlite icu
 net-misc/rabbitmq-server no ebuilds to satisfy "<dev-lang/erlang-26.3" (for net-misc/rabbitmq-server-3.13.1)
-net-misc/rwbs masked: net-misc/rwbs-0.27-r2 (licence Resounding)
-net-misc/searxng cannot import net-misc/searxng: no amd64 version
-net-misc/shmux masked: net-misc/shmux-1.0.3 (licence shmux)
-net-misc/teamviewer masked: net-misc/teamviewer-15.84.7-r1 (licence TeamViewer)
-net-misc/thinlinc masked: net-misc/thinlinc-4.21.0.4588 (licence Cendio-EULA)
-net-misc/tiers masked: net-misc/tiers-1.1 (licence mapm)
+net-misc/rwbs licence Resounding
+net-misc/searxng only a live version (9999)
+net-misc/shmux licence shmux
+net-misc/teamviewer licence TeamViewer
+net-misc/thinlinc licence Cendio-EULA
+net-misc/tiers licence mapm
 net-misc/tigervnc no ebuilds to satisfy "<x11-libs/fltk-1.4:1" (for net-misc/tigervnc-1.16.2)
 net-misc/tigervnc-xorg-module no ebuilds to satisfy "<x11-libs/fltk-1.4:1" (for net-misc/tigervnc-1.16.2)
 net-misc/turbovnc would change media-libs/libjpeg-turbo java
-net-misc/yandex-disk masked: net-misc/yandex-disk-0.1.6.1080_p1 (licence YDSLA)
+net-misc/yandex-disk licence YDSLA
 net-misc/yt-dlg requirement of net-misc/yt-dlg: python_targets_python3_12
-net-nntp/inn masked: net-nntp/inn-2.7.4 (licence powell)
+net-nds/389-ds-base needs app-crypt/mit-krb5 openldap, which brings OpenLDAP and mail accounts to every desktop
+net-nntp/inn licence powell
 net-nntp/sabnzbd no ebuilds to satisfy "~dev-python/rarfile-4.3" (for net-nntp/sabnzbd-5.1.3)
-net-p2p/fopnu masked: net-p2p/fopnu-1.68 (licence Fopnu)
-net-p2p/freenet masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
-net-p2p/resilio-sync masked: net-p2p/resilio-sync-3.1.1.1075 (licence all-rights-reserved)
-net-print/cndrvcups-common-lb masked: net-print/cndrvcups-common-lb-3.70-r1 (licence Canon-UFR-II)
-net-print/cndrvcups-lb masked: net-print/cndrvcups-lb-3.70-r1 (licence Canon-UFR-II)
-net-print/cnijfilter2 masked: net-print/cnijfilter2-6.81 (licence Canon-IJ)
-net-print/cnrdrvcups-lb masked: net-print/cnrdrvcups-lb-5.80-r2 (licence Canon-UFR-II)
-net-print/fax4cups masked: net-misc/hylafaxplus-7.0.6-r4 (licence hylafaxplus)
-net-print/hplip-plugin masked: net-print/hplip-plugin-3.26.6 (licence hplip-plugin)
-net-print/hpuld masked: net-print/hpuld-1.00.39.17.00.33 (licence HP-EULA)
-net-print/kyocera-1x2x-mfp-driver masked: net-print/kyocera-1x2x-mfp-driver-1.1203-r2 (licence kyocera-mita-ppds)
-net-print/lexmark-upd-ppd masked: net-print/lexmark-upd-ppd-1.0.0.20240321 (licence Lexmark-EU2-0111)
+net-p2p/fopnu licence Fopnu
+net-p2p/freenet licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
+net-p2p/resilio-sync licence all-rights-reserved
+net-print/cndrvcups-common-lb licence Canon-UFR-II
+net-print/cndrvcups-lb licence Canon-UFR-II
+net-print/cnijfilter2 licence Canon-IJ
+net-print/cnrdrvcups-lb licence Canon-UFR-II
+net-print/fax4cups licence hylafaxplus of net-misc/hylafaxplus
+net-print/hplip-plugin licence hplip-plugin
+net-print/hpuld licence HP-EULA
+net-print/kyocera-1x2x-mfp-driver licence kyocera-mita-ppds of net-print/kyocera
+net-print/lexmark-upd-ppd licence Lexmark-EU2-0111
 net-proxy/mitmproxy no ebuilds to satisfy "=dev-python/aioquic-1.2*" (for net-proxy/mitmproxy-12.3.0)
 net-proxy/mitmproxy-linux no ebuilds to satisfy "dev-lang/rust-bin:1.98.1[llvm_slot_22,llvm_targets_BPF(+),rust_sysroots_bpf(-)]" (for dev-util/bpf-linker-0.12.0)
 net-proxy/mitmproxy-rs no ebuilds to satisfy "dev-lang/rust-bin:1.98.1[llvm_slot_22,llvm_targets_BPF(+),rust_sysroots_bpf(-)]" (for dev-util/bpf-linker-0.12.0)
 net-voip/discover-overlay requirement of net-voip/discover-overlay: python_targets_python3_12
-net-vpn/cloudflare-warp masked: net-vpn/cloudflare-warp-2026.9.3927.0 (licence all-rights-reserved)
-net-vpn/i2p masked: dev-java/hashcash-1.1 (licence GregoryRubin)
-net-vpn/logmein-hamachi masked: net-vpn/logmein-hamachi-2.1.0.203 (licence LogMeIn)
-net-vpn/microsoft-azurevpnclient masked: net-vpn/microsoft-azurevpnclient-3.0.0-r1 (licence microsoft-proprietary)
-net-wireless/aic8800 masked: net-wireless/aic8800-1.0.6 (licence freedist)
-net-wireless/broadcom-sta masked: net-wireless/broadcom-sta-6.30.223.271-r12 (licence Broadcom)
-net-wireless/easyroam-desktop masked: net-wireless/easyroam-desktop-1.4.3-r1 (licence all-rights-reserved)
-net-wireless/gr-lora_sdr cannot import net-wireless/gr-lora_sdr: no amd64 version
-net-wireless/rtl8723bu cannot import net-wireless/rtl8723bu: no amd64 version
-net-wireless/sdrplay masked: net-wireless/sdrplay-3.15.2 (licence SDRplay)
-net-wireless/soapysdrplay masked: net-wireless/sdrplay-3.15.2 (licence SDRplay)
-net-wireless/unifi masked: net-wireless/unifi-10.6.111 (licence ubiquiti)
-sci-astronomy/cdsclient masked: sci-astronomy/cdsclient-3.8.4-r1 (licence all-rights-reserved)
+net-vpn/cloudflare-warp licence all-rights-reserved
+net-vpn/i2p licence GregoryRubin of dev-java/hashcash
+net-vpn/logmein-hamachi licence LogMeIn
+net-vpn/microsoft-azurevpnclient licence microsoft-proprietary
+net-wireless/aic8800 licence freedist
+net-wireless/broadcom-sta licence Broadcom
+net-wireless/easyroam-desktop licence all-rights-reserved
+net-wireless/gr-lora_sdr only a live version (9999)
+net-wireless/rtl8723bu only a live version (9999)
+net-wireless/sdrplay licence SDRplay
+net-wireless/soapysdrplay licence SDRplay of net-wireless/sdrplay
+net-wireless/unifi licence ubiquiti
+sci-astronomy/cdsclient licence all-rights-reserved
 sci-astronomy/pysiril would change dev-lang/python tk
-sci-astronomy/scamp masked: sci-astronomy/cdsclient-3.8.4-r1 (licence all-rights-reserved)
+sci-astronomy/scamp licence all-rights-reserved of sci-astronomy/cdsclient
 sci-astronomy/siril would change dev-lang/python tk
-sci-astronomy/sofa_c masked: sci-astronomy/sofa_c-20231011 (licence SOFA)
+sci-astronomy/sofa_c licence SOFA
 sci-biology/augustus no ebuilds to satisfy "~sci-libs/suitesparseconfig-7.12.2[cuda?,openmp?]" (for sci-libs/suitesparse-7.12.2)
-sci-biology/blat masked: sci-biology/blat-34-r3 (licence blat)
-sci-biology/embassy masked: sci-biology/embassy-phylipnew-3.69.660-r1 (licence free-noncomm)
-sci-biology/embassy-phylipnew masked: sci-biology/embassy-phylipnew-3.69.660-r1 (licence free-noncomm)
-sci-biology/fasta masked: sci-biology/fasta-36.3.8i-r1 (licence fasta)
-sci-biology/finchtv masked: sci-biology/finchtv-1.3.1-r3 (licence finchtv)
-sci-biology/foldingathome masked: sci-biology/foldingathome-7.6.21 (licence FAH-EULA-2014 FAH-special-permission)
-sci-biology/geneathome masked: sci-biology/geneathome-1.10-r5 (licence sunpro)
-sci-biology/gmap masked: sci-biology/gmap-2020.10.27 (licence gmap)
-sci-biology/prosite masked: sci-biology/prosite-2017.02-r1 (licence swiss-prot)
-sci-biology/stride masked: sci-biology/stride-20261212 (licence STRIDE)
-sci-biology/trf masked: sci-biology/trf-4.04-r2 (licence trf)
-sci-biology/ucsc-genome-browser masked: sci-biology/ucsc-genome-browser-260-r2 (licence blat)
-sci-biology/unafold masked: sci-biology/unafold-3.8-r1 (licence unafold)
+sci-biology/blat licence blat
+sci-biology/embassy licence free-noncomm of sci-biology/embassy-phylipnew
+sci-biology/embassy-phylipnew licence free-noncomm
+sci-biology/fasta licence fasta
+sci-biology/finchtv licence finchtv
+sci-biology/foldingathome licence FAH-EULA-2014 FAH-special-permission
+sci-biology/geneathome licence sunpro
+sci-biology/gmap licence gmap
+sci-biology/prosite licence swiss-prot
+sci-biology/stride licence STRIDE
+sci-biology/trf licence trf
+sci-biology/ucsc-genome-browser licence blat
+sci-biology/unafold licence unafold
 sci-calculators/keurocalc no version for amd64
-sci-chemistry/cara-bin masked: sci-chemistry/cara-bin-1.8.4-r2 (licence CARA)
-sci-chemistry/clashlist masked: sci-chemistry/clashlist-3.17-r1 (licence richardson)
-sci-chemistry/cluster masked: sci-chemistry/cluster-1.3.081231-r2 (licence richardson)
-sci-chemistry/molmol masked: sci-chemistry/molmol-2k_p2-r11 (licence molmol)
-sci-chemistry/msms-bin masked: sci-chemistry/msms-bin-2.6.1-r1 (licence MSMS)
-sci-chemistry/pdbcat masked: sci-chemistry/pdbcat-1.3-r1 (licence free-noncomm)
-sci-chemistry/probe masked: sci-chemistry/probe-2.13.110909 (licence richardson)
-sci-chemistry/pymol masked: sci-chemistry/pymol-3.1.0-r1 (licence freedist)
-sci-chemistry/suitename masked: sci-chemistry/suitename-0.3.070628 (licence richardson)
-sci-chemistry/surf masked: sci-chemistry/surf-1.0 (licence SURF)
-sci-chemistry/threeV masked: sci-chemistry/msms-bin-2.6.1-r1 (licence MSMS)
-sci-chemistry/tinker masked: sci-chemistry/tinker-8.2.1-r1 (licence Tinker)
-sci-chemistry/vesta masked: sci-chemistry/vesta-3.5.8 (licence VESTA)
-sci-chemistry/vmd masked: sci-chemistry/vmd-1.9.4_alpha57-r4 (licence vmd)
-sci-chemistry/xds-bin masked: sci-chemistry/xds-bin-20240831 (licence free-noncomm)
+sci-chemistry/cara-bin licence CARA
+sci-chemistry/clashlist licence richardson
+sci-chemistry/cluster licence richardson
+sci-chemistry/molmol licence molmol
+sci-chemistry/msms-bin licence MSMS
+sci-chemistry/pdbcat licence free-noncomm
+sci-chemistry/probe licence richardson
+sci-chemistry/pymol licence freedist
+sci-chemistry/suitename licence richardson
+sci-chemistry/surf licence SURF
+sci-chemistry/threeV licence MSMS of sci-chemistry/msms-bin
+sci-chemistry/tinker licence Tinker
+sci-chemistry/vesta licence VESTA
+sci-chemistry/vmd licence vmd
+sci-chemistry/xds-bin licence free-noncomm
 sci-electronics/bluespec changes repo/yoicore/eclass/ghc-package.eclass
-sci-electronics/fasthenry masked: sci-electronics/fasthenry-3.0.24.03.14 (licence all-rights-reserved)
-sci-electronics/flexbv-free-bin masked: sci-electronics/flexbv-free-bin-6.0416 (licence FlexBV-Free-EULA)
+sci-electronics/fasthenry licence all-rights-reserved
+sci-electronics/flexbv-free-bin licence FlexBV-Free-EULA
 sci-electronics/geda requirement of sci-electronics/geda: guile_single_target_2-2
 sci-electronics/geda-suite requirement of sci-electronics/geda: guile_single_target_2-2
 sci-electronics/ghdl requirement of sci-electronics/ghdl: exactly-one-of ( ada_target_gcc_14 ada_target_gcc_15 ada_target_gcc_16 )
 sci-electronics/gnetman requirement of sci-electronics/geda: guile_single_target_2-2
 sci-electronics/gwave requirement of sci-electronics/gwave: guile_single_target_2-2
-sci-electronics/labone masked: sci-electronics/labone-23.02.42414 (licence zi-labone)
-sci-electronics/logic-bin masked: sci-electronics/logic-bin-2.4.51 (licence Saleae)
+sci-electronics/kactus2 needs dev-qt/qttools qdoc, which brings clang to every Qt desktop
+sci-electronics/labone licence zi-labone
+sci-electronics/logic-bin licence Saleae
 sci-electronics/qelectrotech masked: sci-electronics/qelectrotech-0.90_pre20250820 (masked by: missing keyword)
 sci-electronics/sby no ebuilds to satisfy "llvm-core/clang:21=" (for sci-electronics/yosys-0.69)
-sci-electronics/voacapl masked: sci-electronics/voacapl-0.7.7 (licence all-rights-reserved)
+sci-electronics/voacapl licence all-rights-reserved
 sci-electronics/yosys no ebuilds to satisfy "llvm-core/clang:21=" (for sci-electronics/yosys-0.69)
 sci-electronics/yosys-slang no ebuilds to satisfy "<sci-electronics/slang-12.2" (for sci-electronics/yosys-slang-2026.11.24)
-sci-geosciences/google-earth-pro masked: sci-geosciences/google-earth-pro-7.3.6-r1 (licence Google-Enterprise-Geo-Master)
-sci-geosciences/mapserver masked: x11-libs/agg-2.5-r3 (licence free-noncomm)
+sci-geosciences/google-earth-pro licence Google-Enterprise-Geo-Master
+sci-geosciences/mapserver licence free-noncomm of x11-libs/agg
 sci-libs/arborx would change dev-cpp/kokkos -openmp
-sci-libs/cdf masked: sci-libs/cdf-3.9.1 (licence CDF)
-sci-libs/clashscore-db masked: sci-libs/clashscore-db-3.17-r1 (licence richardson)
-sci-libs/dcmtk masked: sci-libs/dcmtk-3.6.9-r1 (licence OFFIS)
+sci-libs/blas-lapack-aux-wrapper needs sci-libs/lapack flexiblas, which numpy excludes
+sci-libs/cdf licence CDF
+sci-libs/clashscore-db licence richardson
+sci-libs/dcmtk licence OFFIS
 sci-libs/fetk no ebuilds to satisfy "<sci-libs/superlu-5" (for sci-libs/mc-1.5-r1)
-sci-libs/gmsh masked: sci-libs/gmsh-4.14.1 (licence free-noncomm)
-sci-libs/idlmarkwardt masked: sci-libs/idlmarkwardt-20160319-r1 (licence Markwardt)
-sci-libs/inchi masked: sci-libs/inchi-1.07.5 (licence IUPAC-InChi)
-sci-libs/libexcelformat masked: sci-libs/libexcelformat-101016-r1 (licence CPOL)
+sci-libs/gmsh licence free-noncomm
+sci-libs/idlmarkwardt licence Markwardt
+sci-libs/inchi licence IUPAC-InChi
+sci-libs/libexcelformat licence CPOL
 sci-libs/mc no ebuilds to satisfy "<sci-libs/superlu-5" (for sci-libs/mc-1.5-r1)
-sci-libs/mkl masked: sci-libs/mkl-2026.2.2.7 (licence ISSL)
-sci-libs/parmetis masked: sci-libs/parmetis-4.0.3_p20230326-r1 (licence all-rights-reserved)
-sci-libs/pgplot masked: sci-libs/pgplot-5.2.2-r9 (licence free-noncomm)
+sci-libs/mkl licence ISSL
+sci-libs/parmetis licence all-rights-reserved
+sci-libs/pgplot licence free-noncomm
 sci-libs/rpp requirement of sci-libs/rpp: cpu_flags_x86_avx2 cpu_flags_x86_fma3 cpu_flags_x86_f16c
-sci-libs/rtabmap requirement of sci-libs/pcl: openni? ( usb ) vtk? ( qt6 )
 sci-libs/suitesparse no ebuilds to satisfy "~sci-libs/suitesparseconfig-7.12.2[cuda?,openmp?]" (for sci-libs/suitesparse-7.12.2)
 sci-libs/superlu_mt requirement of sci-libs/superlu_mt: any-of ( openmp threads )
-sci-libs/szip masked: sci-libs/szip-2.1.1 (licence szip)
+sci-libs/szip licence szip
 sci-libs/trilinos would change dev-cpp/kokkos -openmp
-sci-libs/udunits masked: sci-libs/udunits-2.2.28 (licence UCAR-BSD)
+sci-libs/udunits licence UCAR-BSD
 sci-mathematics/alt-ergo no ebuilds to satisfy "<dev-ml/ocplib-simplex-0.5:=" (for sci-mathematics/alt-ergo-2.4.3-r4)
-sci-mathematics/bertini masked: sci-mathematics/bertini-1.6 (licence bertini)
+sci-mathematics/bertini licence bertini
 sci-mathematics/con-leche no ebuilds to satisfy "~sci-mathematics/lean-4.36.0" (for sci-mathematics/con-leche-0_p20260910)
 sci-mathematics/coq-mathcomp no ebuilds to satisfy "<sci-mathematics/coq-8.21.0:=" (for sci-mathematics/coq-mathcomp-1.19.0-r1)
 sci-mathematics/coq-serapi no ebuilds to satisfy "<sci-mathematics/coq-8.21.0:=" (for sci-mathematics/coq-serapi-0.20.0-r1)
-sci-mathematics/geogebra-bin masked: sci-mathematics/geogebra-bin-6.0.804.0-r1 (licence Geogebra CC-BY-NC-SA-3.0 colt || ()
-sci-mathematics/gimps masked: sci-mathematics/gimps-30.19.20 (licence GIMPS)
+sci-mathematics/geogebra-bin licence Geogebra CC-BY-NC-SA-3.0 colt ||
+sci-mathematics/gimps licence GIMPS
 sci-mathematics/lean4lean no ebuilds to satisfy "~sci-mathematics/lean-4.36.0" (for sci-mathematics/lean4lean-0_p20260909)
-sci-mathematics/libpoly cannot import dev-lang/python: no amd64 version with SLOT 3.12
-sci-mathematics/mathematica masked: sci-mathematics/mathematica-15.0.1 (licence all-rights-reserved)
-sci-mathematics/pspp no ebuilds to satisfy "dev-lang/python:3.13" (for sci-mathematics/pspp-2.0.1-r1)
+sci-mathematics/mathematica licence all-rights-reserved
 sci-mathematics/yafu would change sys-devel/gcc openmp
-sci-mathematics/yices2 cannot import dev-lang/python: no amd64 version with SLOT 3.12
-sci-misc/cdfplayer masked: sci-misc/cdfplayer-12.2.0-r2 (licence WolframCDFPlayer)
-sci-misc/ik_llama-cpp cannot import sci-misc/ik_llama-cpp: no amd64 version
-sci-misc/jupyterlab-desktop-bin masked: sci-misc/jupyterlab-desktop-bin-4.6.3.1 (licence android all-rights-reserved)
+sci-misc/cdfplayer licence WolframCDFPlayer
+sci-misc/ik_llama-cpp only a live version (9999)
+sci-misc/jupyterlab-desktop-bin licence android all-rights-reserved
 sci-misc/nco would change sci-libs/netcdf -dap
-sci-misc/ncview masked: sci-libs/udunits-2.2.28 (licence UCAR-BSD)
-sci-misc/netlogo-bin masked: sci-misc/netlogo-bin-6.2.2 (licence netlogo)
-sci-misc/stable-diffusion-cpp cannot import sci-misc/stable-diffusion-cpp: no amd64 version
+sci-misc/ncview licence UCAR-BSD of sci-libs/udunits
+sci-misc/netlogo-bin licence netlogo
+sci-misc/stable-diffusion-cpp only a live version (9999)
 sci-ml/FBGEMM no ebuilds to satisfy "<dev-libs/asmjit-2025.09.06:=" (for sci-ml/FBGEMM-1.4.0.2025.12.10-r1)
 sci-ml/NNPACK no ebuilds to satisfy "~sci-ml/FP16-2024.05.27" (for sci-ml/NNPACK-2020.12.22-r4)
 sci-ml/caffe2 no ebuilds to satisfy "<dev-python/pybind11-3.0.5" (for sci-ml/caffe2-2.12.0-r3)
-sci-ml/cudnn-frontend masked: dev-libs/cudnn-9.25.1.1 (licence NVIDIA-cuDNN)
+sci-ml/cudnn-frontend licence NVIDIA-cuDNN of dev-libs/cudnn
 sci-ml/evaluate no ebuilds to satisfy "<dev-python/pybind11-3.0.5" (for sci-ml/caffe2-2.12.0-r3)
 sci-ml/oneDNN would change sys-devel/gcc openmp
-sci-physics/geant masked: sci-physics/geant-4.11.4.1 (licence geant4)
-sci-physics/geant-data masked: sci-physics/geant-data-4.11.4 (licence geant4)
-sci-physics/geant4_vmc masked: sci-physics/geant-4.11.4.1 (licence geant4)
-sci-physics/herwig masked: sci-physics/herwig-6.5.21-r2 (licence all-rights-reserved)
-sci-physics/openmodelica masked: sci-physics/openmodelica-1.26.0 (licence OSMC-PL Modelica-1.1 Modelica-2)
-sci-physics/root masked: sci-physics/root-6.40.06-r1 (licence freedist MSttfEULA)
-sci-physics/vgm masked: sci-physics/geant-4.11.4.1 (licence geant4)
-sci-physics/vmc masked: sci-physics/root-6.40.06-r1 (licence freedist MSttfEULA)
-sci-visualization/pythonprop masked: sci-electronics/voacapl-0.7.7 (licence all-rights-reserved)
-sci-visualization/xgraph masked: sci-visualization/xgraph-12.1-r6 (licence xgraph)
+sci-physics/geant licence geant4
+sci-physics/geant-data licence geant4
+sci-physics/geant4_vmc licence geant4 of sci-physics/geant
+sci-physics/herwig licence all-rights-reserved
+sci-physics/openmodelica licence OSMC-PL Modelica-1.1 Modelica-2
+sci-physics/root licence freedist MSttfEULA
+sci-physics/vgm licence geant4 of sci-physics/geant
+sci-physics/vmc licence freedist MSttfEULA of sci-physics/root
+sci-visualization/pythonprop licence all-rights-reserved of sci-electronics/voacapl
+sci-visualization/xgraph licence xgraph
 sys-apps/asahi-bless no version for amd64
 sys-apps/asahi-configs no version for amd64
 sys-apps/asahi-nvram no version for amd64
 sys-apps/asahi-scripts no version for amd64
 sys-apps/asahi-startup-disk no version for amd64
-sys-apps/asus-touchpad-numpad-driver cannot import dev-lang/python: no amd64 version with SLOT 3.12
 sys-apps/byld no version for amd64
-sys-apps/cctv cannot import sys-apps/cctv: no amd64 version
+sys-apps/cctv only a live version (9999)
 sys-apps/cpint no version for amd64
 sys-apps/dbus-broker needs sys-apps/systemd/
 sys-apps/dool requirement of sys-apps/dool: python_targets_python3_12
 sys-apps/gentoo-systemd-integration needs sys-apps/systemd/
-sys-apps/hponcfg masked: sys-apps/hponcfg-5.6.0.0-r1 (licence hpe)
+sys-apps/hponcfg licence hpe
 sys-apps/ibm-powerpc-utils no version for amd64
-sys-apps/intune-portal masked: sys-apps/intune-portal-1.2610.8 (licence all-rights-reserved)
-sys-apps/ipmicfg masked: sys-apps/ipmicfg-1.38.0.260701 (licence supermicro)
+sys-apps/intune-portal licence all-rights-reserved
+sys-apps/ipmicfg licence supermicro
 sys-apps/kmscon no ebuilds to satisfy ">=dev-libs/libtsm-4.8.0:=" (for sys-apps/kmscon-10.1.1)
 sys-apps/lcdsplash no version for amd64
 sys-apps/lcdutils no version for amd64
@@ -1136,45 +1133,43 @@ sys-apps/lsadb no version for amd64
 sys-apps/lsr cannot import dev-lang/zig: no amd64 version with SLOT 0.14
 sys-apps/lssbus no version for amd64
 sys-apps/lsvpd no version for amd64
-sys-apps/man-pages-posix masked: sys-apps/man-pages-posix-2017a-r1 (licence freedist)
-sys-apps/memtest86-bin masked: sys-apps/memtest86-bin-12 (licence PassMark-EULA)
-sys-apps/mlxup-bin masked: sys-apps/mlxup-bin-4.13.0 (licence Mellanox-AS-IS)
-sys-apps/nvimpager would change app-editors/neovim -nvimpager
+sys-apps/man-pages-posix licence freedist
+sys-apps/memtest86-bin licence PassMark-EULA
+sys-apps/mlxup-bin licence Mellanox-AS-IS
 sys-apps/opal-utils no version for amd64
-sys-apps/pcsc-slb-rf72-drv masked: sys-apps/pcsc-slb-rf72-drv-1.1.0-r2 (licence all-rights-reserved)
+sys-apps/pcsc-slb-rf72-drv licence all-rights-reserved
 sys-apps/powerpc-utils no version for amd64
 sys-apps/ppc64-diag no version for amd64
 sys-apps/qcontrol no version for amd64
 sys-apps/s390-tools no version for amd64
 sys-apps/servicelog no version for amd64
-sys-apps/smc-sum masked: sys-apps/smc-sum-2.15.0.20251104 (licence supermicro)
-sys-apps/smcipmitool masked: sys-apps/smcipmitool-2.31.0.260727 (licence supermicro)
+sys-apps/smc-sum licence supermicro
+sys-apps/smcipmitool licence supermicro
 sys-apps/sparc-utils no version for amd64
 sys-apps/spu-tools no version for amd64
-sys-apps/superdiag masked: sys-apps/superdiag-1.12.0.20260810 (licence supermicro)
+sys-apps/superdiag licence supermicro
 sys-apps/system-monitoring-center would change dev-lang/python tk
 sys-apps/systemd needs sys-apps/systemd/
 sys-apps/systemd-initctl needs sys-apps/systemd/
 sys-apps/systemd-readahead needs sys-apps/systemd/
-sys-apps/tas masked: sys-apps/tas-1.11.0.260514 (licence supermicro)
+sys-apps/tas licence supermicro
 sys-apps/unscd would change sys-libs/glibc nscd
-sys-apps/x86info cannot import dev-lang/python: no amd64 version with SLOT 3.12
 sys-apps/zorroutils no version for amd64
-sys-auth/libfprint-2-tod1-broadcom masked: sys-auth/libfprint-2-tod1-broadcom-5.15.285-r1 (licence Broadcom-tod)
-sys-auth/microsoft-identity-broker masked: sys-auth/microsoft-identity-broker-3.0.2-r2 (licence microsoft-proprietary)
-sys-block/arcconf masked: sys-block/arcconf-5.12.00.28542 (licence Microsemi)
+sys-auth/libfprint-2-tod1-broadcom licence Broadcom-tod of sys-auth/libfprint
+sys-auth/microsoft-identity-broker licence microsoft-proprietary
+sys-block/arcconf licence Microsemi
 sys-block/bmap-tools requirement of sys-block/bmap-tools: python_targets_python3_12
-sys-block/hpssacli masked: sys-block/hpssacli-6.25.9.0 (licence hp-proliant-essentials)
-sys-block/lsiutil masked: sys-block/lsiutil-1.62-r3 (licence LSI)
-sys-block/megacli masked: sys-block/megacli-8.07.14-r4 (licence LSI)
-sys-block/megarc masked: sys-block/megarc-1.11-r3 (licence LSI)
-sys-block/perccli masked: sys-block/perccli-7.2313.0 (licence Dell-EULA)
-sys-block/qla-fc-firmware masked: sys-block/qla-fc-firmware-20101015-r1 (licence qlogic-fibre-channel-firmware)
-sys-block/sas2ircu masked: sys-block/sas2ircu-20-r2 (licence LSI)
-sys-block/sas3flash masked: sys-block/sas3flash-16 (licence LSI)
-sys-block/sas3ircu masked: sys-block/sas3ircu-16-r2 (licence LSI)
-sys-block/storcli masked: sys-block/storcli-7.2405 (licence Avago LSI)
-sys-block/tw_cli masked: sys-block/tw_cli-10.2.2.1-r2 (licence LSI-tw_cli)
+sys-block/hpssacli licence hp-proliant-essentials
+sys-block/lsiutil licence LSI
+sys-block/megacli licence LSI
+sys-block/megarc licence LSI
+sys-block/perccli licence Dell-EULA
+sys-block/qla-fc-firmware licence qlogic-fibre-channel-firmware
+sys-block/sas2ircu licence LSI
+sys-block/sas3flash licence LSI
+sys-block/sas3ircu licence LSI
+sys-block/storcli licence Avago LSI
+sys-block/tw_cli licence LSI-tw_cli
 sys-block/wait-for-dri-devices-rules needs sys-apps/systemd/
 sys-boot/aboot no version for amd64
 sys-boot/arcload no version for amd64
@@ -1191,33 +1186,33 @@ sys-boot/sgibootcd no version for amd64
 sys-boot/silo no version for amd64
 sys-boot/yaboot no version for amd64
 sys-boot/yaboot-static no version for amd64
-sys-cluster/c3 masked: sys-cluster/c3-4.0.1 (licence C3)
+sys-cluster/c3 licence C3
 sys-cluster/ceph no ebuilds to satisfy "<dev-libs/libfmt-11.1.5:=" (for sys-cluster/ceph-20.2.1-r5)
-sys-cluster/charm masked: sys-cluster/charm-6.10.2 (licence charm)
-sys-cluster/charmdebug masked: sys-cluster/charmdebug-6.2.0-r2 (licence charm)
+sys-cluster/charm licence charm
+sys-cluster/charmdebug licence charm
 sys-cluster/galera no ebuilds to satisfy "<dev-cpp/asio-1.33" (for sys-cluster/galera-26.4.24)
-sys-cluster/hpl masked: sys-cluster/hpl-2.3 (licence HPL)
+sys-cluster/hpl licence HPL
 sys-cluster/hpx no ebuilds to satisfy "<dev-cpp/asio-1.34" (for sys-cluster/hpx-1.11.0)
 sys-cluster/native-mpi no version for amd64
-sys-firmware/alsa-firmware masked: sys-firmware/alsa-firmware-1.2.4-r3 (licence freedist)
-sys-firmware/atmel-firmware masked: sys-firmware/atmel-firmware-1.3-r3 (licence Atmel)
-sys-firmware/b43-firmware masked: sys-firmware/b43-firmware-5.100.138 (licence Broadcom)
-sys-firmware/b43legacy-firmware masked: sys-firmware/b43legacy-firmware-3.130.20.0 (licence Broadcom)
-sys-firmware/bluez-firmware masked: sys-firmware/bluez-firmware-1.2_p9_p20250503 (licence bluez-firmware)
-sys-firmware/broadcom-bt-firmware masked: sys-firmware/broadcom-bt-firmware-12.0.1.1105_p4-r1 (licence broadcom_bcm20702)
+sys-firmware/alsa-firmware licence freedist
+sys-firmware/atmel-firmware licence Atmel
+sys-firmware/b43-firmware licence Broadcom
+sys-firmware/b43legacy-firmware licence Broadcom
+sys-firmware/bluez-firmware licence bluez-firmware
+sys-firmware/broadcom-bt-firmware licence broadcom_bcm20702
 sys-firmware/firmware-imx no version for amd64
-sys-firmware/ipw2100-firmware masked: sys-firmware/ipw2100-firmware-1.3-r1 (licence ipw2100-fw)
-sys-firmware/ipw2200-firmware masked: sys-firmware/ipw2200-firmware-3.1-r1 (licence ipw2200-fw)
-sys-firmware/ivtv-firmware masked: sys-firmware/ivtv-firmware-20080701-r2 (licence Hauppauge-Firmware)
-sys-firmware/lenovolegionlinux cannot import sys-firmware/lenovolegionlinux: no amd64 version
-sys-firmware/midisport-firmware masked: sys-firmware/midisport-firmware-1.2-r2 (licence Midisport)
-sys-firmware/nvidia-firmware masked: sys-firmware/nvidia-firmware-340.32-r1 (licence NVIDIA-r2)
+sys-firmware/ipw2100-firmware licence ipw2100-fw
+sys-firmware/ipw2200-firmware licence ipw2200-fw
+sys-firmware/ivtv-firmware licence Hauppauge-Firmware
+sys-firmware/lenovolegionlinux only a live version (9999)
+sys-firmware/midisport-firmware licence Midisport
+sys-firmware/nvidia-firmware licence NVIDIA-r2
 sys-firmware/raspberrypi-wifi-ucode no version for amd64
-sys-firmware/tt-s2-6400-firmware masked: sys-firmware/tt-s2-6400-firmware-0.5.1 (licence all-rights-reserved)
+sys-firmware/tt-s2-6400-firmware licence all-rights-reserved of sys-firmware/tt-s2
 sys-fs/davl no version for amd64
 sys-fs/google-drive-ocamlfuse no ebuilds to satisfy "<dev-ml/cryptokit-1.21:=[ocamlopt?]" (for dev-ml/gapi-ocaml-0.4.6-r1)
 sys-fs/iprutils no version for amd64
-sys-fs/jdiskreport-bin masked: sys-fs/jdiskreport-bin-2_beta5 (licence freedist)
+sys-fs/jdiskreport-bin licence freedist
 sys-libs/librtas no version for amd64
 sys-libs/libservicelog no version for amd64
 sys-libs/libuuid no version for amd64
@@ -1236,70 +1231,69 @@ sys-process/systemd-cron needs sys-apps/systemd/
 sys-process/top-apple no version for amd64
 sys-process/unixtop no version for amd64
 www-apache/mod_h2 would change www-servers/apache -apache2_modules_http2
-www-apache/mod_perl unresolved: (dependency required by "www-apache/mod_perl" [argument])
-www-apps/Apache-Gallery unresolved: (dependency required by "www-apps/Apache-Gallery" [argument])
-www-apps/chromedriver-bin masked: www-apps/chromedriver-bin-159.0.8154.107 (licence google-chrome)
-www-apps/flaresolverr masked: www-client/google-chrome-159.0.8154.107 (licence google-chrome)
+www-apache/mod_perl needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+www-apps/Apache-Gallery needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+www-apps/chromedriver-bin licence google-chrome
+www-apps/flaresolverr licence google-chrome of www-client/google-chrome
 www-apps/forgejo requirement of acct-user/git: exactly-one-of ( git gitea gitolite )
 www-apps/gitea requirement of acct-user/git: exactly-one-of ( git gitea gitolite )
 www-apps/invidious no ebuilds to satisfy "<dev-crystal/kemal-1.10.0" (for www-apps/invidious-2026.07.23.0)
-www-apps/lasuite-meet no ebuilds to satisfy ">=dev-python/amqp-5.4.2" (for dev-python/kombu-5.7.0)
 www-apps/pleroma no ebuilds to satisfy "<dev-lang/erlang-29" (for www-apps/pleroma-2.11.1)
-www-apps/rt unresolved: (dependency required by "www-apps/rt" [argument])
-www-apps/sfpg masked: www-apps/sfpg-4.11.0 (licence sfpg)
+www-apps/rt needs www-apache/mod_perl: Apache with the prefork MPM, for every Apache user
+www-apps/sfpg licence sfpg
 www-apps/sonarr cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 6.0
 www-client/dillo no ebuilds to satisfy "=x11-libs/fltk-1.3*:1=" (for www-client/dillo-3.2.0)
-www-client/google-chrome masked: www-client/google-chrome-159.0.8154.107 (licence google-chrome)
-www-client/google-chrome-beta masked: www-client/google-chrome-beta-161.0.8219.4 (licence google-chrome)
-www-client/google-chrome-unstable masked: www-client/google-chrome-unstable-161.0.8212.0 (licence google-chrome)
-www-client/microsoft-edge masked: www-client/microsoft-edge-159.0.4402.55 (licence microsoft-edge)
-www-client/microsoft-edge-beta masked: www-client/microsoft-edge-beta-160.0.4443.21 (licence microsoft-edge)
-www-client/microsoft-edge-dev masked: www-client/microsoft-edge-dev-161.0.4465.0 (licence microsoft-edge)
-www-client/opera masked: www-client/opera-142.0.6098.45 (licence OPERA-2018)
-www-client/opera-developer masked: www-client/opera-developer-143.0.6113.0 (licence OPERA-2018)
-www-client/opera-gx masked: www-client/opera-gx-142.0.6098.35 (licence OPERA-2020)
+www-client/google-chrome licence google-chrome
+www-client/google-chrome-beta licence google-chrome
+www-client/google-chrome-unstable licence google-chrome
+www-client/microsoft-edge licence microsoft-edge
+www-client/microsoft-edge-beta licence microsoft-edge
+www-client/microsoft-edge-dev licence microsoft-edge
+www-client/opera licence OPERA-2018
+www-client/opera-developer licence OPERA-2018
+www-client/opera-gx licence OPERA-2020
 www-client/seamonkey would change dev-db/sqlite secure-delete
-www-client/vivaldi masked: www-client/vivaldi-8.3.4191.59 (licence Vivaldi)
-www-client/vivaldi-snapshot masked: www-client/vivaldi-snapshot-8.4.4255.4 (licence Vivaldi)
-www-client/yandex-browser masked: www-client/yandex-browser-26.11.1.1112 (licence Yandex-EULA)
+www-client/vivaldi licence Vivaldi
+www-client/vivaldi-snapshot licence Vivaldi
+www-client/yandex-browser licence Yandex-EULA
 www-misc/profile-sync-daemon needs sys-apps/systemd/
-www-plugins/chrome-binary-plugins masked: www-plugins/chrome-binary-plugins-159.0.8154.107 (licence google-chrome)
-www-servers/quark cannot import www-servers/quark: no amd64 version
-www-servers/tomcat masked: dev-java/osgi-cmpn-8.0.0-r1 (licence OSGi-Specification-2.0)
+www-plugins/chrome-binary-plugins licence google-chrome
+www-servers/quark no version for amd64
+www-servers/tomcat licence OSGi-Specification-2.0 of dev-java/osgi-cmpn
 x11-drivers/OpenTabletDriver cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 8.0
 x11-drivers/OpenTabletDriver-bin cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 6.0
 x11-drivers/xf86-video-geode no version for amd64
-x11-libs/agg masked: x11-libs/agg-2.5-r3 (licence free-noncomm)
+x11-libs/agg licence free-noncomm
 x11-libs/gtk-mac-integration no version for amd64
 x11-misc/bblaunch no version for amd64
-x11-misc/macopix masked: x11-misc/macopix-3.4.0-r1 (licence free-noncomm)
+x11-misc/macopix licence free-noncomm
 x11-misc/safeeyes would change dev-lang/python tk
 x11-misc/sddm cannot import x11-misc/sddm: x11-misc/sddm not found
-x11-misc/xearth masked: x11-misc/xearth-1.1-r1 (licence xearth)
-x11-misc/xflux masked: x11-misc/xflux-20170103-r1 (licence f.lux)
-x11-misc/xflux-gui masked: x11-misc/xflux-20170103-r1 (licence f.lux)
-x11-misc/xfractint masked: x11-misc/xfractint-20.04_p16 (licence free-noncomm)
+x11-misc/xearth licence xearth
+x11-misc/xflux licence f.lux
+x11-misc/xflux-gui licence f.lux of x11-misc/xflux
+x11-misc/xfractint licence free-noncomm
 x11-misc/xhkeys no version for amd64
-x11-misc/xsnow masked: x11-misc/xsnow-3.8.5-r1 (licence freedist)
+x11-misc/xsnow licence freedist
 x11-plugins/gkrellm-plugins no version for amd64
 x11-plugins/wmXName no version for amd64
 x11-plugins/wmbatteries no version for amd64
-x11-plugins/wmhdplop masked: media-fonts/corefonts-1-r7 (licence MSttfEULA)
+x11-plugins/wmhdplop licence MSttfEULA of media-fonts/corefonts
 x11-plugins/wmlongrun no version for amd64
-x11-terms/wezterm-nightly-bin cannot import x11-terms/wezterm-nightly-bin: no amd64 version
-x11-themes/adwaita-dark-amoled cannot import x11-themes/adwaita-dark-amoled: no amd64 version
-x11-themes/blackandwhite-gtk cannot import x11-themes/blackandwhite-gtk: no amd64 version
-x11-themes/candy-icons cannot import x11-themes/candy-icons: no amd64 version
-x11-themes/claws-mail-themes masked: x11-themes/claws-mail-themes-20221017 (licence CC-BY-NC-SA-3.0 CC-BY-ND-3.0 freedist all-rights-reserved)
-x11-themes/commonbox-styles-extra masked: media-gfx/xv-6.2.0 (licence xv)
-x11-themes/flat-remix-gtk cannot import x11-themes/flat-remix-gtk: no amd64 version
-x11-themes/gkrellm-themes masked: x11-themes/gkrellm-themes-0.1-r2 (licence all-rights-reserved)
-x11-themes/posys-cursor-scalable masked: x11-themes/posys-cursor-scalable-1.3 (licence CC-BY-NC-4.0)
-x11-themes/solarized-black cannot import x11-themes/solarized-black: no amd64 version
-x11-themes/vdr-channel-logos masked: x11-themes/vdr-channel-logos-0.2-r3 (licence fairuse)
-x11-wm/aewm masked: x11-wm/aewm-1.3.12-r1 (licence 9wm)
-x11-wm/amiwm masked: x11-wm/amiwm-0.22.01_p20230916 (licence amiwm)
-x11-wm/evilwm masked: x11-wm/evilwm-1.5 (licence 9wm)
-x11-wm/larswm masked: x11-wm/larswm-7.5.3-r2 (licence 9wm)
-x11-wm/sithwm masked: x11-wm/sithwm-1.2.3 (licence 9wm)
+x11-terms/wezterm-nightly-bin only a live version (9999)
+x11-themes/adwaita-dark-amoled only a live version (9999)
+x11-themes/blackandwhite-gtk only a live version (9999)
+x11-themes/candy-icons only a live version (9999)
+x11-themes/claws-mail-themes licence CC-BY-NC-SA-3.0 CC-BY-ND-3.0 freedist all-rights-reserved
+x11-themes/commonbox-styles-extra licence xv of media-gfx/xv
+x11-themes/flat-remix-gtk only a live version (9999)
+x11-themes/gkrellm-themes licence all-rights-reserved
+x11-themes/posys-cursor-scalable licence CC-BY-NC-4.0
+x11-themes/solarized-black no version for amd64
+x11-themes/vdr-channel-logos licence fairuse
+x11-wm/aewm licence 9wm
+x11-wm/amiwm licence amiwm
+x11-wm/evilwm licence 9wm
+x11-wm/larswm licence 9wm
+x11-wm/sithwm licence 9wm
 xfce-base/xfwl4 no ebuilds to satisfy ">=xfce-base/libxfce4ui-4.21.4:=" (for xfce-base/xfwl4-4.21.2)
