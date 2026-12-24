@@ -58,6 +58,7 @@
 |---|---|---|
 | U-PIPE-1 | `measure_report.py` summarises a recorded measurement CSV | [auto] |
 | U-PIPE-2 | `gpkg_verify.py`: a GPKG signed with a throwaway key is valid; a flipped byte in `image`/`metadata`, a missing member, a missing `.sig`, no Manifest, a wrong key and a wrong `--signer` are each rejected with exit 1; no package → exit 2 | [auto] |
+| U-PIPE-5 | `publish-recipes.sh` publishes one commit with the cache, reuses the previous cache, does nothing when nothing changed, signs again when the key is new or replaced; `seed-recipes.sh` makes a plain copy syncable with the git commands Portage runs | [auto] |
 | U-TOOL-1 | `import_gentoo.py`: eclass `KEYWORDS` rewritten to `amd64`; license names parsed (PMS name syntax, nested groups); licenses copied (also those set by eclasses, e.g. qt6-build's FDL-1.3), missing ones reported; overlay imports with `--master` | [auto] |
 | U-TOOL-2 | `repro_check.py` compares two builds | [auto] |
 | U-TOOL-3 | `close_deps.py`: a circular dependency counts as resolved only when stage0 (`bootstrap/portage/stage0-provided.tsv`) provides one of its members and Portage asks for no USE change and reports no slot conflict (`go` needing `go`, a `USE changes are necessary` report and two versions of one slot are not resolved) | [auto] |
@@ -83,7 +84,7 @@
 | I-1 | In a stage3 chroot: `yoi search nano`, `yoi install --yes app-editors/nano`, `yoi remove --yes app-editors/nano` | [planned] (J3) |
 | I-2 | `yoi update --pretend` exits 0 on a freshly synced tree | [planned] (J3) |
 | I-3 | Fallback ladder on the test package `yoicore-test/fail-on-v3` | [planned] (J3). The package exists and is masked; checked with real Portage (`ebuild … compile`): dies with `-march=x86-64-v3`, builds with `-march=x86-64` |
-| I-4 | `emaint sync` fails when one file of the rsync snapshot is altered | [planned] (J2) |
+| I-4 | `emaint sync` refuses a `recipes` commit that is unsigned or signed by another key, and leaves the tree as it was | run by hand on the unpacked ISO system with a throwaway key, 2026-12-23: PASS |
 | I-5 | `emerge --getbinpkg` rejects a binpkg whose signature is corrupted | [planned] (J2) |
 | I-6 | Portage (`binpkg-signing`, S-pkg test subkey, verify keyring from `pipeline/keys/init-verify-keyring.sh`) builds a signed GPKG of `fail-on-v3`; `gpkg_verify.py` accepts it and rejects tampered copies | run by hand on the development host, 2026-12-18: PASS (no chroot needed) |
 

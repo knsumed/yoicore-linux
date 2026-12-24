@@ -13,6 +13,7 @@
 #
 # Usage (root):
 #   tests/ci/bootstrap-step.sh prepare            free disk, seed tools, swap, Portage checkout
+#   tests/ci/bootstrap-step.sh portage            only the Portage checkout, in $PORTAGE_SRC
 #   tests/ci/bootstrap-step.sh unpack CKPT_DIR    restore $LFS from a checkpoint
 #   tests/ci/bootstrap-step.sh build MINUTES      build; prints state=done|continue|failed
 #   tests/ci/bootstrap-step.sh pack CKPT_DIR      write the checkpoint
@@ -39,6 +40,20 @@ retry() {
 	return 1
 }
 
+# Host-side Portage (fetch-distfiles, publish-recipes): the release tarball from
+# Gentoo, checked against the SHA512 that stage0-to-stage3.sh also uses.
+portage_src() {
+	[[ ! -f ${PORTAGE_SRC}/bin/emerge ]] || return 0
+	local sha tb=/tmp/portage-src.tar.bz2
+	sha=$(sed -n 's/^PORTAGE_SHA512=//p' "${top}/bootstrap/stage0-to-stage3.sh")
+	# shellcheck disable=SC2016  # expanded by the child shell
+	retry bash -c 'source "$1/bootstrap/lib.sh" && fetch_first "$2" "$(gentoo_mirror_url "$3")"' \
+		_ "${top}" "${tb}" "${PORTAGE_TAG}.tar.bz2"
+	echo "${sha}  ${tb}" | sha512sum --check --quiet
+	mkdir -p "${PORTAGE_SRC}"
+	tar -xjf "${tb}" -C "${PORTAGE_SRC}" --strip-components=1
+}
+
 prepare() {
 	log "disk before cleanup: $(df -h --output=avail / | tail -1)"
 	# Preinstalled SDKs the bootstrap does not use.
@@ -58,18 +73,7 @@ prepare() {
 		fallocate -l 6G /swap-ci && chmod 600 /swap-ci && mkswap -q /swap-ci && swapon /swap-ci
 	fi
 
-	# Host-side Portage (fetch-distfiles): the release tarball from Gentoo,
-	# checked against the SHA512 that stage0-to-stage3.sh also uses.
-	if [[ ! -f ${PORTAGE_SRC}/bin/emerge ]]; then
-		local sha tb=/tmp/portage-src.tar.bz2
-		sha=$(sed -n 's/^PORTAGE_SHA512=//p' "${top}/bootstrap/stage0-to-stage3.sh")
-		# shellcheck disable=SC2016  # expanded by the child shell
-		retry bash -c 'source "$1/bootstrap/lib.sh" && fetch_first "$2" "$(gentoo_mirror_url "$3")"' \
-			_ "${top}" "${tb}" "${PORTAGE_TAG}.tar.bz2"
-		echo "${sha}  ${tb}" | sha512sum --check --quiet
-		mkdir -p "${PORTAGE_SRC}"
-		tar -xjf "${tb}" -C "${PORTAGE_SRC}" --strip-components=1
-	fi
+	portage_src
 	mkdir -p "${LFS}" "${YOI_LOGS}"
 	nproc; free -g; df -h /
 }
@@ -164,8 +168,9 @@ build() {
 
 case ${1:-} in
 	prepare) prepare ;;
+	portage) portage_src ;;
 	unpack) unpack "${2:?checkpoint dir}" ;;
 	pack) pack "${2:?checkpoint dir}" ;;
 	build) build "${2:?minutes}" ;;
-	*) sed -n '4,18p' "$0"; exit 1 ;;
+	*) sed -n '4,19p' "$0"; exit 1 ;;
 esac

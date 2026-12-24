@@ -210,7 +210,7 @@ first:
  │                       ──────────── calls ────────────▶ emerge/emaint │
  ├──────────────────────────────────────────────────────────────────────┤
  │ L2  Repositories      ::yoicore (main) + overlays · profile · keys   │
- │                       Forgejo (git) ──▶ rsync snapshot (signed)      │
+ │                       git branch "recipes" (recipes + cache)         │
  ├──────────────────────────────────────────────────────────────────────┤
  │ L1  Build system      Portage · sandbox · ccache · CPU flags · gpkg  │
  ├──────────────────────────────────────────────────────────────────────┤
@@ -353,8 +353,8 @@ build report.
   - `masters =` (empty): the repository is self-contained;
   - `manifest-hashes = BLAKE2B SHA512`;
   - `thin-manifests = true`;
-  - `sign-manifests = false` (the tree is signed as a whole by the
-    MetaManifest, §9).
+  - `sign-manifests = false` (the tree is signed as a whole by its git
+    commit, §6.5).
 - The repository has its own copies of the needed eclasses, plus
   `profiles/use.desc`, `use.local.desc` (generated), `license_groups`,
   `categories` and the `arch.list` file for amd64.
@@ -413,35 +413,44 @@ MVP, every package follows the "base" rules.
 
 ### 6.5 Hosting and sync
 
-**Not in service yet.** No server exports the snapshot and no key signs it:
-`repos.conf` points at the placeholder `forge.yoicore.invalid`, so
-`emaint sync`, and with it `yoi update` without `--no-sync`, fails. The manual
-replacement is in the [user guide](user-guide.md#updating). The design:
+Installed systems sync with git from the branch `recipes` of the development
+repository (C66). Its root is the content of `repo/yoicore` plus
+`metadata/md5-cache`, and it always holds one commit:
 
 ```
- maintainer ──git push──▶ Forgejo (self-hosted, private)
-                             │ post-receive hook / manual
-                             ▼
-                      snapshot builder: checkout → egencache → gemato sign
-                             │
-                             ▼
-                      rsyncd (read-only module "yoicore") ──▶ clients
+ push to main touching repo/yoicore
+      │ .github/workflows/recipes.yml
+      ▼
+ pipeline/publish-recipes.sh: git archive → egencache (reuses the previous
+      │                       cache) → one commit (signed with S-repo if set)
+      ▼ force-push, built-in token
+ branch "recipes" ──▶ clients: emaint sync (git fetch --depth 1)
 ```
 
 On the client (`config/client/etc/portage/repos.conf/yoicore.conf`):
 
 ```
-sync-type = rsync
-sync-rsync-verify-metamanifest = yes
+sync-type = git
+sync-uri = https://github.com/knsumed/yoicore-linux.git
+sync-git-clone-extra-opts = --branch recipes
+sync-git-verify-commit-signature = true     # false on unsigned builds (C54)
 sync-openpgp-key-path = /usr/share/openpgp-keys/yoicore.asc
 sync-openpgp-key-refresh = no     # our key is on no keyserver (WKD later)
 ```
 
+Portage clones only into an empty directory, and the ISO needs its tree before
+the first sync (the profile is in it). `pipeline/seed-recipes.sh` therefore
+makes that tree a checkout with an empty commit when the ISO is built; the
+first sync replaces the files. The checkout belongs to Portage: a sync
+discards local changes in it, as rsync did. Own recipes go into an overlay.
+
+Portage's defaults also know Gentoo's repository and would fetch it at each
+`emaint sync --auto`; our `repos.conf` turns that off.
+
 `make.conf` is a directory on clients and build hosts
 (`make.conf/00-yoicore.conf`, …), so pipeline and installer add files
-instead of editing one. The snapshot is produced by `pipeline/snapshot.sh`
-(egencache, `metadata/timestamp.chk`, gemato-signed MetaManifest, atomic
-swap); a modified file makes `gemato verify` fail.
+instead of editing one. `pipeline/snapshot.sh` makes the same tree for an rsync
+server (gemato-signed MetaManifest); nothing uses it today.
 
 Overlays use the same format. Each has its own `repos.conf` entry and may
 be signed with its own key.
@@ -537,14 +546,14 @@ The roadmap's pilot table is generated from these files.
 
 ```
  yoiCore master key (certify-only, OFFLINE, backed up on paper + USB)
-   ├── subkey S-repo   signs the ::yoicore MetaManifest (rsync snapshot)
+   ├── subkey S-repo   signs the commit of the branch "recipes" (::yoicore)
    ├── subkey S-pkg    signs binpkgs (gpkg)
    └── subkey S-iso    signs SHA256SUMS of ISO and stage3 releases
 ```
 
 | Artifact | Signed by | Verified by | When |
 |---|---|---|---|
-| Repo snapshot | S-repo, via `gemato` (GLEP 74) | `emaint sync` (`sync-rsync-verify-metamanifest`) | every `yoi update` |
+| Recipes (branch `recipes`) | S-repo, on the git commit | `emaint sync` (`sync-git-verify-commit-signature`) | every `yoi update` |
 | Source archives | — (hashes in signed Manifests) | Portage, on fetch | every build |
 | Binpkg | S-pkg (`binpkg-signing`) | Portage (`binpkg-request-signature`) | every binary install |
 | ISO / stage3 | S-iso (`SHA256SUMS.asc`) | user, plus the installer for stage3 | download / install |
@@ -767,7 +776,7 @@ mandatory end-to-end tests are:
 | Topic | MVP position |
 |---|---|
 | Sandbox | Portage `sandbox`, `usersandbox`, `network-sandbox`, `ipc-sandbox` and `pid-sandbox` are on. Builds run as the `portage` user. |
-| Signature verification | Designed as mandatory for both rsync and binpkgs; a failed sync aborts with exit code 5. **Off until the maintainer's keys exist** (C54): the ISO and the binpkgs are protected by HTTPS and SHA-256 only. |
+| Signature verification | Designed as mandatory for both recipes and binpkgs; a failed sync aborts with exit code 5. **Off until the maintainer's keys exist** (C54): the ISO and the binpkgs are protected by HTTPS and SHA-256 only, the recipes by HTTPS only (C66). |
 | Key material | The master key is offline; only subkeys are on the build host. |
 | `sudo` | `wheel` only. No `NOPASSWD`. `root` is locked by default. |
 | Network services | None enabled by default. `sshd` is installed but not started. |
@@ -835,7 +844,7 @@ They can be revisited.
 | C51 | Desktop on the ISO | Maintainer's choice (2026-12-19): the ISO stays a base system and carries the binpkgs of `@yoicore-reference` and `@yoicore-desktop` (`make-iso.sh` with `YOI_ISO_DESKTOP=1`); the installer's "Desktop" entry (default advina when the medium has binpkgs, else none) emerges `@yoicore-desktop` with `--usepkgonly`, writes `/etc/greetd/config.toml` (advina's login screen, `agreety` as fallback) and enables dbus, seatd (`sys-auth/seatd server`) and greetd (OpenRC service from `gui-libs/greetd-openrc`, ours: Gentoo ships only a systemd unit); the user and greetd join seat, video, input. advina's own `advina-use-greeter` is not used: it calls systemctl. The ISO grows beyond the 1.5 GB of J4.3 (measured when built). The stage3 and the ISO trees now carry a snapshot of the ebuild repository (it was only bind-mounted during the build, which left `make.profile` dangling) |
 | C52 | Signing keys and future hosting | Maintainer's choices (2026-12-19): the maintainer creates the key with `docs/signing.md`; the secret subkeys reach CI as Actions secrets and are unlocked in the builder's `/run` (`pipeline/keys/ci-unlock.sh`), never in a checkpoint; without them CI makes unsigned test builds. `sec-keys/openpgp-keys-yoicore` builds `/etc/portage/gnupg` in `pkg_postinst`. Binhost and repository will be hosted on Codeberg (Forgejo, non-profit) once publishing is approved; nothing is published before that |
 | C53 | Firmware and GPU drivers | Maintainer's request (2026-12-19): `@yoicore-hardware` (in `@yoicore-desktop`) = linux-firmware, intel-microcode, sof-firmware, wireless-regdb, nvidia-drivers (595, kernel modules built against the vanilla kernel), egl-wayland/egl-gbm, nvidia-vaapi-driver (~amd64, C45), Intel VA-API drivers, vulkan-loader; linux-firmware and intel-microcode are also in `@yoicore-reference` and in every installed system (`make-iso.sh` target). `VIDEO_CARDS` covers AMD, Intel, nouveau, virgl, vmware and fbdev; Mesa's Intel drivers need `mesa_clc`, so libclc 22.1.8 and spirv-llvm-translator 22.1.8 are pinned to the LLVM slot of C40. `ACCEPT_LICENSE` adds linux-fw-redistributable, intel-ucode, NVIDIA-2025 and no-source-code (precompiled Intel GPU kernels) to @FREE; alsa-firmware (freedist, old sound cards) is left out. The ISO's system image grows by the firmware (measured when built) |
-| C54 | Light ISO, desktop from the binhost, publishing | Maintainer's requests (2026-12-20): the ISO stays at or under 3 GB, and in practice under 2 GiB because GitHub limits a release asset to 2 GiB; CI checks this after the boot test. The medium holds **one** system image, `yoicore/yoicore-rootfs.squashfs`, which the live system boots (dracut `rd.live.dir`/`rd.live.squashimg`) and the installer unpacks with `unsquashfs` after checking `SHA256SUMS`. Live-only settings (autologin into the installer, root without a password, hostname, payload link, serial getty) live in the initramfs (`pipeline/dracut/90yoicore-live`) and are copied over the booted root, so they never reach installed systems. As a result, installed systems also carry `yoi-installer`, `squashfs-tools` and `lvm2`. The advina desktop is **not** on the medium, which supersedes C51's binpkgs-on-the-medium: the installer installs `@yoicore-desktop` with `emerge --getbinpkgonly` from the binhost and needs Internet; with no network, the installer's menu offers only the text console. The binhost and the ISOs are the `packages` and `iso-<date>` releases of the development repository `knsumed/yoicore-linux`, public since 2026-12-20, published with GitHub's built-in token and no secret (maintainer's request « sans secret », 2026-12-20; `knsumed/yoicore-releases` keeps only the logo used by the site). Without the maintainer's keys, builds are unsigned: the installer skips the signature check when `SHA256SUMS.asc` is absent and installed systems accept unsigned binpkgs (`docs/publishing.md`); signing comes back by adding the key secrets (`pipeline/publish-release.sh`; flat asset names through the index's PATH field, `tools/binhost_flat.py`; at most 1000 assets per release, so the binhost is split over the releases `packages`, `packages-2` … `packages-20` (12 before 2026-12-23), each with its own index, which `binrepos.conf` lists and Portage and yoi 2 both read; `tools/binhost_shards.py` merges a build into them without dropping other builds' packages). The package sets are built by the binpkg chain (`.github/workflows/binpkgs.yml`, maintainer's request « compile et publie les paquets binaires », 2026-12-21): time-boxed steps from the stage3 that use the published binhost as their checkpoint. Download page: `site/index.html` on Cloudflare Pages (`yoicore.pages.dev`), free and without a payment method. Cloudflare R2 was dropped because it asks for a payment method even on its free tier. This is the maintainer's explicit choice and overrides, for publishing, the brief's rule against proprietary platforms and C52's Codeberg hosting. Not covered yet: the ebuild repository sync (`repos.conf`) still points at the placeholder host |
+| C54 | Light ISO, desktop from the binhost, publishing | Maintainer's requests (2026-12-20): the ISO stays at or under 3 GB, and in practice under 2 GiB because GitHub limits a release asset to 2 GiB; CI checks this after the boot test. The medium holds **one** system image, `yoicore/yoicore-rootfs.squashfs`, which the live system boots (dracut `rd.live.dir`/`rd.live.squashimg`) and the installer unpacks with `unsquashfs` after checking `SHA256SUMS`. Live-only settings (autologin into the installer, root without a password, hostname, payload link, serial getty) live in the initramfs (`pipeline/dracut/90yoicore-live`) and are copied over the booted root, so they never reach installed systems. As a result, installed systems also carry `yoi-installer`, `squashfs-tools` and `lvm2`. The advina desktop is **not** on the medium, which supersedes C51's binpkgs-on-the-medium: the installer installs `@yoicore-desktop` with `emerge --getbinpkgonly` from the binhost and needs Internet; with no network, the installer's menu offers only the text console. The binhost and the ISOs are the `packages` and `iso-<date>` releases of the development repository `knsumed/yoicore-linux`, public since 2026-12-20, published with GitHub's built-in token and no secret (maintainer's request « sans secret », 2026-12-20; `knsumed/yoicore-releases` keeps only the logo used by the site). Without the maintainer's keys, builds are unsigned: the installer skips the signature check when `SHA256SUMS.asc` is absent and installed systems accept unsigned binpkgs (`docs/publishing.md`); signing comes back by adding the key secrets (`pipeline/publish-release.sh`; flat asset names through the index's PATH field, `tools/binhost_flat.py`; at most 1000 assets per release, so the binhost is split over the releases `packages`, `packages-2` … `packages-20` (12 before 2026-12-23), each with its own index, which `binrepos.conf` lists and Portage and yoi 2 both read; `tools/binhost_shards.py` merges a build into them without dropping other builds' packages). The package sets are built by the binpkg chain (`.github/workflows/binpkgs.yml`, maintainer's request « compile et publie les paquets binaires », 2026-12-21): time-boxed steps from the stage3 that use the published binhost as their checkpoint. Download page: `site/index.html` on Cloudflare Pages (`yoicore.pages.dev`), free and without a payment method. Cloudflare R2 was dropped because it asks for a payment method even on its free tier. This is the maintainer's explicit choice and overrides, for publishing, the brief's rule against proprietary platforms and C52's Codeberg hosting. The recipes are synced from the same repository (C66) |
 | C55 | Build defaults learnt from the first binary builds | perl: Configure guesses the syntax of `LC_ALL` with a non-C locale; the stage3 has none, so perl panicked in `setlocale()` under C.UTF-8 (help2man). The ebuild generates one for the build (`LOCPATH`). C: autoconf 2.73 picks `-std=gnu23`, which rejects K&R definitions; `ac_cv_prog_cc_c23=no` in the profile keeps the compiler's default (C17 with Clang 22). A package that needs C23 must ask for it in its ebuild. protobuf 31: `libupb` on, libprotoc does not build without it. `sys-apps/which` joins `@system`, as in Gentoo: build systems call it without declaring it |
 | C56 | Packages Clang refuses | Old packages that only GCC accepts are built with GCC (`package.bashrc`, the T1 exception), instead of patching each of them: few users, dead upstreams. Old C with pointer mismatches, implicit `int` or access to ncurses' `WINDOW` gets softer flags (`legacy-c.bashrc`); `gcc-gnu17.bashrc` is GCC without C23; `legacy-cxx.bashrc` accepts `register` and glued literals. `sys-libs/ncurses[tinfo]` is on, as Gentoo forces it. aee, ee, splitvt and kterm stay broken: they need `struct sgttyb` or `struct termio`, which glibc 2.43 removed |
 | C57 | Packages that refuse the whole set | emerge builds nothing when one package fails its `pkg_pretend` or blocks another one. The set builder sets that package aside (`tools/emerge_culprit.py`), builds the rest, then builds it alone with `--buildpkgonly`; blockers stay in force on installed systems. Since 2026-12-23 also for a member of a dependency cycle, or one that needs a package already set aside |
@@ -847,6 +856,8 @@ They can be revisited.
 | C63 | Hyprland and niri | Maintainer's request (2026-12-23). niri, xwayland-satellite and fuzzel are imported from GURU. Gentoo no longer has Hyprland, and its community overlay is on a host that refuses the build machine, so the 16 Hypr recipes are our own, written from the upstream build files. Without systemd and without hyprpm, which compiles plugins on the user's machine (C50). Sessions run through `dbus-run-session` |
 | C64 | Lua 5.5 beside Lua 5.4 | Hyprland embeds Lua 5.5. `dev-lang/lua55` is a static library with its own headers and pkg-config file, not a slot of `dev-lang/lua`: packages that take any Lua would move to a new slot, and the system Lua stays 5.4 (C42) |
 | C65 | Rules of the large import | From 2026-12-23, packages of the stable Gentoo tree are imported in bulk by a script that resolves each one first. Refused: a licence that forbids redistribution (the binhost could not publish it), a package that would change an option or a version of the base system for everyone, systemd, the .NET SDK, a second LLVM (C40). Redistributable but non-free licences are accepted one by one in `ACCEPT_LICENSE` (FatFs, fping, JSON, unRAR) |
+| C66 | Where installed systems sync the recipes from | The branch `recipes` of the development repository, over git: free, no server, no secret (§6.5). It holds one commit, replaced by a force-push. A growing history would sit in every clone of the source repository, and clients fetch with depth 1 and reset to what they get, so they need none; git still sends only the difference. Measured on 11,050 recipes: 36 MB for the first sync, 52 KB after one recipe changed. `metadata/md5-cache` is in the branch: computing it takes about 11 CPU minutes, seconds when the previous branch's cache is reused. git is on every ISO through `make-iso.sh` and `@yoicore-reference`, not `@system`: the bootstrap would need Rust to build it. Commit signature with S-repo instead of a gemato MetaManifest, because that is what Portage checks for git; off on unsigned builds, like the binpkgs (C54). Replaces the rsync server and C52's Codeberg hosting for the recipes |
+| C67 | Recipes ahead of their binaries | The recipes are published at each push, not held back until the binpkg chains, which take days, have built them: holding back would need a state per package that neither side has. The two therefore differ all the time, and it is up to the client not to compile what is not published yet. Portage given binaries and recipes takes the newest recipe and compiles it; given binaries only (`--usepkgonly`), it takes the newest published binary and keeps what has none. Checked with a real index: a package bumped only in the recipes was `[ebuild U]` in the first case and left alone in the second |
 | C68 | NVIDIA cards that the driver refuses | nvidia-drivers 595 blacklists nouveau, but its kernel module only drives cards with a GSP (Turing and later) and its probe fails on the others: they had no driver. A udev rule of the package (`81-nvidia-nouveau.rules`, revision -r3 of ours) runs after udev has tried the matching modules and loads nouveau by name, which a blacklist does not stop, when an NVIDIA display device still has no driver. No list of card IDs to maintain; each card is judged alone (hybrid laptops, two cards), nothing happens without an NVIDIA card, and it also covers modules that do not fit the kernel. An import of a new version must keep the rule. Rejected: a choice in the installer (wrong once the card changes). The 580 branch, which supports Maxwell and Pascal, is in Gentoo, but it installs the same files as 595: a second version of the package (against §6.1), 400 MB and another set of kernel modules at each kernel update. Not added |
 | C69 | One network manager, Wi-Fi | advina's Wi-Fi page calls `nmcli`: with advina the installer enables NetworkManager (which starts wpa_supplicant through D-Bus) **instead of** dhcpcd, and puts the user in `plugdev`, whose members may add networks. Without a desktop, dhcpcd as before. The ISO gets `net-wireless/iwd` (about 1 MB with its libraries; NetworkManager with nmtui would add 22 MB): iwd and dbus run on the live medium only, `iwctl` joins the network, dhcpcd gets the address, and the installer explains the command. The Wi-Fi password is not copied to the installed system |
 

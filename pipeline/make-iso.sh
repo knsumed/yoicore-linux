@@ -19,7 +19,7 @@
 # binhost (C54).
 #
 # Requirements on the build machine: squashfs-tools, libisoburn (xorriso),
-# mtools, grub (efi-64 + pc platforms), dracut, gnupg; binpkgs of
+# mtools, grub (efi-64 + pc platforms), dracut, gnupg, git; binpkgs of
 # sys-kernel/vanilla-kernel, sys-kernel/dracut, sys-kernel/installkernel,
 # app-misc/yoicore-branding, app-admin/yoi-installer, sys-fs/squashfs-tools,
 # sys-fs/lvm2, sys-fs/btrfs-progs and net-wireless/iwd in PKGDIR (built by pipeline/build.sh).
@@ -50,7 +50,7 @@ label=YOICORE
 target=${WORK}/target overlay=${WORK}/live-overlay iso=${WORK}/iso
 
 require_root
-for t in mksquashfs grub-mkrescue xorriso mformat zstd; do
+for t in mksquashfs grub-mkrescue xorriso mformat zstd git; do
 	command -v "${t}" >/dev/null || die "missing ${t} on the build machine"
 done
 
@@ -73,6 +73,9 @@ unpack_stage3() { # dir
 	rm -rf "$1/var/db/repos/yoicore"
 	mkdir -p "$1/var/db/repos"
 	cp -a "${top}/repo/yoicore" "$1/var/db/repos/yoicore"
+	# Both keep the number of the checkout's user (the stage3's /etc/portage
+	# too): on the installed system that could be a person's account.
+	chown -R 0:0 "$1/etc/portage" "$1/var/db/repos/yoicore"
 }
 
 emerge_binary() { # root atom...
@@ -97,14 +100,15 @@ msg "system tree"
 unpack_stage3 "${target}"
 mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
-# The binhost of this checkout (the stage3 may carry an older URL).
-install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
-	"${target}/etc/portage/binrepos.conf/yoicore.conf"
-# Unsigned build (no maintainer keys): its binhost is unsigned too, so the
-# installed system takes binpkgs on the strength of HTTPS and the index checksums.
+# The binhost and the recipes of this checkout (the stage3 may carry older URLs).
+for f in binrepos.conf/yoicore.conf repos.conf/yoicore.conf; do
+	install -D -m 0644 "${top}/config/client/etc/portage/${f}" "${target}/etc/portage/${f}"
+done
+# Unsigned build (no maintainer keys): its binhost and recipes are unsigned too, so
+# the installed system trusts HTTPS (and the index checksums of the binpkgs).
 if [[ -z ${YOI_ISO_KEY:-} ]]; then
-	sed -i 's/^verify-signature = true/verify-signature = false/' \
-		"${target}/etc/portage/binrepos.conf/yoicore.conf"
+	sed -i 's/^\(verify-signature\|sync-git-verify-commit-signature\) = true/\1 = false/' \
+		"${target}"/etc/portage/{binrepos,repos}.conf/yoicore.conf
 	# shellcheck disable=SC2016 # ${FEATURES} is for Portage, not this shell
 	echo 'FEATURES="${FEATURES} -binpkg-request-signature"' > "${target}/etc/portage/make.conf/50-unsigned.conf"
 fi
@@ -123,6 +127,7 @@ touch "${target}/${chroot_ok}"
 # btrfs-progs: the installer offers btrfs (mkfs.btrfs).
 # iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
 # the live medium only: with advina, NetworkManager uses wpa_supplicant.
+# git: `yoi update` fetches the recipes with it (repos.conf, C66).
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
 keys=()
@@ -137,7 +142,7 @@ fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
-	sys-fs/btrfs-progs "${keys[@]}"
+	sys-fs/btrfs-progs dev-vcs/git "${keys[@]}"
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
@@ -152,6 +157,8 @@ chroot "${target}" sh -c 'f=/usr/libexec/dbus-daemon-launch-helper; [ ! -e "$f" 
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"
+"${top}/pipeline/seed-recipes.sh" "${target}/var/db/repos/yoicore" \
+	"$(sed -n 's/^sync-uri = //p' "${target}/etc/portage/repos.conf/yoicore.conf")"
 
 # --- 2. live overlay ------------------------------------------------------------------
 # Copied over the booted root by the initramfs (pipeline/dracut/90yoicore-live):
