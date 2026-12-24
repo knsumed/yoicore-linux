@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """CRATES list and Manifest DIST lines of a Cargo.lock, for cargo ebuilds.
 
-app-admin/yoi2 is built from `make dist` plus every crate of
+app-admin/yoi is built from `make dist` plus every crate of
 yoi2/Cargo.lock (cargo.eclass fetches them from static.crates.io).  This
 prints the CRATES variable for the ebuild and writes one DIST line per
 crate into the package's Manifest.  Each crate is checked against the

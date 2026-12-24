@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = []          # Portage is used when present; it is not a pip dependency
 
 [project.scripts]
-yoi = "yoi.cli:main"
+yoi-source = "yoi.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["yoi*"]

@@ -79,7 +79,7 @@ dist:
 		HEAD^{tree} -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
-DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi2 $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
+DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-source $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
 
 manifest: dist
 	$(PYTHON) tools/dist_manifest.py $(DIST) $(DIST_PKGS)

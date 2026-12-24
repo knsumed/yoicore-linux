@@ -263,9 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("-q", "--quiet", action="store_true", help="less verbose Portage output")
 
     ap = argparse.ArgumentParser(
-        prog="yoi", description=DESCRIPTION, epilog=EPILOG,
+        prog="yoi-source", description=DESCRIPTION, epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-V", "--version", action="version", version=f"yoi {__version__}")
+    ap.add_argument("-V", "--version", action="version", version=f"yoi-source {__version__}")
     sub = ap.add_subparsers(dest="command", metavar="COMMAND")
 
     p = sub.add_parser("install", parents=[common], help="install packages",

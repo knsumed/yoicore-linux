@@ -278,11 +278,10 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     steps = [
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
-        # --getbinpkgonly: nothing is compiled; a package missing on the binhost is an error.
-        # respect-use=n: the binhost moves on after the ISO; a package rebuilt with
-        # another option must not block the installation.
-        chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "emerge",
-               "--getbinpkgonly", "--binpkg-respect-use=n", "--noreplace", "--quiet", *sets),
+        # The list first: one on the target would be from an earlier attempt.
+        chroot(plan, "Download the package list", "yoi", "refresh"),
+        chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "yoi", "--yes",
+               "install", *sets),
         *_login_steps(plan, t, login),
         chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
                "--groups", groups, plan.user.name),

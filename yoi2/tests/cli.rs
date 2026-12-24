@@ -139,7 +139,7 @@ fn full_cycle() {
     w.publish("app-misc/hello-1", "dev-libs/libgreet", "Says hello",
         &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/hello", Some("hello 1"), 0o755)]);
 
-    let (ok, text) = w.yoi(&["install", "hello"]);
+    let (ok, text) = w.yoi(&["--dry-run", "install", "hello"]);
     assert!(!ok && text.contains("run `yoi refresh`"), "{text}");
     assert!(w.ok(&["refresh"]).contains("2 packages"));
     let found = w.ok(&["search", "GREET"]);
@@ -383,6 +383,31 @@ fn two_at_once() {
     first.wait().unwrap();
     // Whoever came first, no file changed owner behind the other's back.
     assert_eq!((w.ok(&["list"]).as_str(), w.file("file").as_deref()), ("app-misc/a 1\n", Some("a")), "{second}");
+}
+
+#[test]
+fn compiling_is_left_to_portage() {
+    let mut w = World::new("source");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("x"), 0o644)]);
+    w.ok(&["refresh"]);
+    let repo = w.root().join("var/db/repos/yoicore");
+    for d in ["profiles", "sets", "app-misc/rare"] {
+        fs::create_dir_all(repo.join(d)).unwrap();
+    }
+    fs::write(repo.join("profiles/categories"), "app-editors\napp-misc\n").unwrap();
+    for name in ["rare", "app-misc/rare"] {
+        let (ok, text) = w.yoi(&["install", "hello", name]);
+        assert!(!ok && text.contains("sudo yoi install --source app-misc/rare\n"), "{text}");
+    }
+    let (ok, text) = w.yoi(&["install", "sets"]);
+    assert!(!ok && text.contains("sets: not in the repository"), "{text}");
+    // --source runs yoi-source, the options last.
+    let fake = w.dir.join("yoi-source");
+    fs::write(&fake, "#!/bin/sh\necho \"source: $*\"\nexit 3\n").unwrap();
+    fs::set_permissions(&fake, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let path = format!("{}:/usr/bin:/bin", w.dir.display());
+    let run = Command::new(env!("CARGO_BIN_EXE_yoi")).args(["--yes", "install", "--source", "rare"]).env("PATH", path).output().unwrap();
+    assert_eq!((run.status.code(), String::from_utf8_lossy(&run.stdout).as_ref()), (Some(3), "source: install rare --yes --source\n"));
 }
 
 #[test]

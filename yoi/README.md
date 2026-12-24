@@ -1,14 +1,15 @@
-# yoi
+# yoi-source
 
-`yoi` is the package manager front-end of yoiCore-linux. It never resolves
+`yoi-source` is what `yoi install --source` and `yoi update --source` run; `yoi`
+itself is the Rust program in [`../yoi2`](../yoi2). It never resolves
 dependencies itself: every change to the system is made by Portage.
 
 ```
-yoi search QUERY        search package names and descriptions
-yoi install PACKAGE...  install binary packages (--source: build on this machine)
-yoi remove PACKAGE...   remove packages nothing depends on (@system is refused)
-yoi update              sync (signature checked), update @world, clean up
-yoi setup               detect the CPU and write compiler flags
+yoi-source search QUERY        search package names and descriptions
+yoi-source install PACKAGE...  install binary packages (--source: build on this machine)
+yoi-source remove PACKAGE...   remove packages nothing depends on (@system is refused)
+yoi-source update              sync (signature checked), update @world, clean up
+yoi-source setup               detect the CPU and write compiler flags
 ```
 
 Common options: `--yes`, `--pretend`, `--dry-run`, `--quiet`;

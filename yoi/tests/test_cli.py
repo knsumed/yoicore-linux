@@ -41,7 +41,7 @@ def test_unknown_option_is_usage_error(eroot, out):
 
 def test_version(eroot, out, capsys):
     assert run(["--version"], eroot, out)[0] == errors.OK
-    assert "yoi 0.1.0" in capsys.readouterr().out
+    assert "yoi-source 0.1.0" in capsys.readouterr().out
 
 
 # --- install ------------------------------------------------------------------

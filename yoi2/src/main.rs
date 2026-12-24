@@ -8,7 +8,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Condvar, Mutex};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::os::unix::process::CommandExt;
+use std::process::{Command, ExitCode, Stdio};
 use std::time::Instant;
 use yoi2::atom::Atom;
 use yoi2::fetch::{self, Client, Job};
@@ -40,6 +41,8 @@ commands:
   clean             delete the downloaded packages
   refresh           only download the package list
   setup             detect the CPU and write Portage's compiler flags
+
+  install --source NAME...  compile on this machine, with Portage (update too)
 
 options:
   --root DIR        work on the system mounted at DIR (default /)
@@ -120,7 +123,20 @@ fn parse_args() -> Result<Opts, String> {
     Ok(o)
 }
 
+/// Compiling is Portage's work: the same command goes to its Python front-end,
+/// which wants the options last.
+fn from_source(mut args: Vec<String>) -> ExitCode {
+    args.sort_by_key(|a| a.starts_with('-'));
+    let e = Command::new("yoi-source").args(&args).exec();
+    eprintln!("error: yoi-source (package app-admin/yoi-source): {e}");
+    ExitCode::FAILURE
+}
+
 fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--source" || a == "-s") {
+        return from_source(args);
+    }
     let o = match parse_args() {
         Ok(o) => o,
         Err(msg) => {
@@ -169,7 +185,14 @@ fn run(o: &Opts) -> Result<(), String> {
     match o.command.as_str() {
         "refresh" => refresh(o).map(|_| ()),
         "update" => {
-            let idx = refresh(o)?;
+            let idx = std::thread::scope(|s| {
+                let recipes = s.spawn(|| recipes(o));
+                let idx = refresh(o);
+                if let Ok(Err(e)) = recipes.join() {
+                    say!("note: the recipes and sets stay as they are: {e}");
+                }
+                idx
+            })?;
             update(o, &idx)
         }
         "install" => install(o),
@@ -325,6 +348,34 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     Ok(idx)
 }
 
+/// Brings /var/db/repos/yoicore (sets, profile, recipes) up to date.  Portage
+/// does it, as it checks the signature of the commit, but only when the branch
+/// moved: asking takes half a second, `emaint sync` much longer.
+fn recipes(o: &Opts) -> Result<(), String> {
+    let dir = o.root.join("var/db/repos/yoicore");
+    if o.root != Path::new("/") || o.dry_run || !dir.join(".git").exists() {
+        return Ok(());
+    }
+    let run = |c: &mut Command| -> Result<String, String> {
+        let name = c.get_program().to_string_lossy().into_owned();
+        let out = c.stdin(Stdio::null()).output().map_err(|e| format!("{name}: {e}"))?;
+        let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        if out.status.success() {
+            return Ok(text);
+        }
+        let err = String::from_utf8_lossy(&out.stderr);
+        let last = err.trim().lines().chain(text.lines()).last().unwrap_or("failed").to_string();
+        Err(format!("{name}: {last}"))
+    };
+    let git = |args: &[&str]| run(Command::new("git").args(["-c", "safe.directory=*", "-C"]).arg(&dir).args(args));
+    let here = git(&["rev-parse", "HEAD"])?;
+    let there = git(&["ls-remote", "origin", "refs/heads/recipes"])?;
+    if there.starts_with(&here) {
+        return Ok(());
+    }
+    run(Command::new("emaint").args(["sync", "--repo", "yoicore"])).map(|_| ())
+}
+
 /// Whether the signatures of this binhost count.
 fn checked(o: &Opts, r: &fetch::Repo) -> bool {
     r.verify_signature && !o.unverified
@@ -372,7 +423,8 @@ fn install(o: &Opts) -> Result<(), String> {
     if o.args.is_empty() {
         return Err("install what? (yoi install NAME...)".into());
     }
-    let idx = load_index(o)?;
+    // The first command on a new system.
+    let idx = if o.dry_run || cache_dir(o).join("index.bin").exists() { load_index(o)? } else { refresh(o)? };
     let inst = installed(o)?;
     let mut r = resolver(o, &idx, &inst)?;
     r.reinstall = o.reinstall;
@@ -395,7 +447,7 @@ fn install(o: &Opts) -> Result<(), String> {
     });
     let targets = words
         .iter()
-        .map(|w| r.target_atom(w))
+        .map(|w| r.target_atom(w).map_err(|e| no_binary(o, w).unwrap_or(e)))
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
     for p in &plan.up_to_date {
@@ -415,6 +467,22 @@ fn install(o: &Opts) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// What to say about a package that has a recipe but no binary package.
+fn no_binary(o: &Opts, word: &str) -> Option<String> {
+    let name = Atom::parse(word).map_or(word.to_string(), |a| if word.contains('/') { a.cp() } else { a.name });
+    let repo = o.root.join("var/db/repos/yoicore");
+    let cp = if name.contains('/') {
+        name
+    } else {
+        // Categories only: profiles/, sets/ and the like hold no ebuilds.
+        let categories = fs::read_to_string(repo.join("profiles/categories")).ok()?;
+        format!("{}/{name}", categories.lines().find(|c| repo.join(c).join(&name).is_dir())?)
+    };
+    repo.join(&cp).is_dir().then(|| {
+        format!("{cp} has no binary package yet. To compile it on this machine (it can take hours):\n       sudo yoi install --source {cp}")
+    })
 }
 
 fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {
@@ -442,6 +510,12 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
     apply(o, idx, &inst, &plan)?;
     if plan.steps.is_empty() {
         say!("everything is up to date");
+    }
+    if !o.dry_run && !o.download_only {
+        let n = not_needed(o, &installed(o)?).map_or(0, |list| list.len());
+        if n > 0 {
+            say!("note: nothing needs {n} of the installed packages any more: sudo yoi remove --unneeded");
+        }
     }
     Ok(())
 }
@@ -493,7 +567,12 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     say!(":: downloading");
     let errors = fetch::fetch_all(&Client::new(), &jobs, o.jobs, false);
     if !errors.is_empty() {
-        return Err(errors.join("\n       "));
+        let hint = if errors.iter().any(|e| e.contains("not found")) {
+            "\n       The packages were published again: sudo yoi refresh, then the same command."
+        } else {
+            ""
+        };
+        return Err(errors.join("\n       ") + hint);
     }
     match &keys {
         Some(_) => say!(":: checking signatures"),
@@ -767,6 +846,7 @@ fn remove(o: &Opts) -> Result<(), String> {
         }
         // Every other package stays with what it needs, asked for or not.
         let mut keep = best_matching(&inst, &roots_without(o, &sets)?);
+        keep.extend(running_kernel(o, &inst));
         keep.extend((0..inst.len()).filter(|i| !extra.contains(i)));
         keep.retain(|i| !doomed.contains(i));
         let needed = resolve::needed(&inst, keep, &doomed)?;
@@ -829,13 +909,24 @@ fn roots_without(o: &Opts, sets: &[&String]) -> Result<Vec<Atom>, String> {
 
 fn unneeded(o: &Opts) -> Result<(), String> {
     let inst = installed(o)?;
-    let needed = resolve::needed(&inst, best_matching(&inst, &roots_without(o, &[])?), &BTreeSet::new())?;
-    for (i, p) in inst.iter().enumerate() {
-        if !needed.contains(&i) {
-            say!("{}", p.pkg.cpv);
-        }
+    for i in not_needed(o, &inst)? {
+        say!("{}", inst[i].pkg.cpv);
     }
     Ok(())
+}
+
+fn not_needed(o: &Opts, inst: &[Installed]) -> Result<Vec<usize>, String> {
+    let mut keep = best_matching(inst, &roots_without(o, &[])?);
+    keep.extend(running_kernel(o, inst));
+    let needed = resolve::needed(inst, keep, &BTreeSet::new())?;
+    Ok((0..inst.len()).filter(|i| !needed.contains(i)).collect())
+}
+
+/// The kernel in use: the way back when a new one does not start.
+fn running_kernel(o: &Opts, inst: &[Installed]) -> Option<usize> {
+    let release = fs::read_to_string(o.root.join("proc/sys/kernel/osrelease")).ok()?;
+    let version = release.trim().split('-').next()?.to_string();
+    inst.iter().position(|i| cp_of(&i.pkg.cpv) == "sys-kernel/vanilla-kernel" && i.pkg.cpv().version.to_string() == version)
 }
 
 fn hold(o: &Opts) -> Result<(), String> {

@@ -11,7 +11,7 @@
 #               message for an unknown name;
 #   signatures  tests/vm/signature-check.sh; SKIP on an unsigned system;
 #   update      yoi update: the recipes are those of the branch "recipes",
-#               nothing is compiled, the system boots again.
+#               the system boots again.
 #
 # Usage: tests/vm/system-test.sh ISO      (needs Internet)
 # Output: work/vm/system/{results.txt,*.log,tty1.ppm}; exit 0 without a FAIL.
@@ -84,29 +84,26 @@ packages() {
 	done
 	message=$(guest "sudo yoi install --yes no-such-program 2>&1") || status=$?
 	echo "${message}"
-	[[ ${status} == 3 && ${message} == *"yoi: no package named no-such-program; try: yoi search WORD"* ]] ||
+	[[ ${status} == 1 && ${message} == *"no-such-program: not in the repository"* ]] ||
 		{ why="unknown name: exit ${status} or another message"; return 1; }
-	why="${atoms} installed, run, removed; unknown name: exit 3 and its message"
+	why="${atoms} installed, run, removed; unknown name: exit 1 and its message"
 }
 
 # shellcheck disable=SC2317 # called by run_case
 update() {
-	local lines head branch merged
+	local head branch merged
 	# The branch can be published again during the update: its commit before or after.
 	branch=$(git ls-remote "${recipes}" refs/heads/recipes | cut -f 1)
-	lines=$(guest "sudo cat /var/log/emerge.log | wc -l")
-	guest "sudo yoi update --yes" || { why="yoi update fails"; return 1; }
+	guest "sudo yoi update --yes" | tee "${out}/update.txt" || { why="yoi update fails"; return 1; }
 	head=$(guest "sudo git -c safe.directory='*' -C /var/db/repos/yoicore rev-parse HEAD")
 	branch+=" $(git ls-remote "${recipes}" refs/heads/recipes | cut -f 1)"
 	echo "recipes: ${head}; branch: ${branch}"
 	[[ -n ${head} && " ${branch} " == *" ${head} "* ]] || { why="the recipes are not those of the branch"; return 1; }
-	guest "sudo tail -n +$((lines + 1)) /var/log/emerge.log" >"${out}/emerge.log"
-	if grep 'Compiling/' "${out}/emerge.log"; then why="something was compiled"; return 1; fi
-	merged=$(grep -c 'Merging Binary' "${out}/emerge.log") || true
+	merged=$(grep -c '^([0-9/]*) installing ' "${out}/update.txt") || true
 	guest "sudo poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || { why="no power-off after the update"; return 1; }
 	boot reboot || { why="the updated system does not boot (reboot.log)"; return 1; }
-	why="recipes ${head:0:12}, ${merged} binary packages, 0 compiled; boots again, Linux $(guest uname -r)"
+	why="recipes ${head:0:12}, ${merged} packages; boots again, Linux $(guest uname -r)"
 }
 
 run_case() { # function (not in a subshell: update starts another QEMU)

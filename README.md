@@ -26,7 +26,7 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 | Packages | about 9,900 binary packages published, for about 11,000 recipes |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
 | Other desktops | none has been started in a test yet; GNOME, KDE Plasma, Cinnamon, XFCE, MATE and LXQt are still being built |
-| `yoi` | Python front-end over Portage, on the ISO; its successor in Rust ([`yoi2/`](yoi2)) is not shipped yet |
+| `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only; `--source` compiles with Portage. In the next ISO: the published ones have the older Python front-end |
 
 Know this before you try it:
 

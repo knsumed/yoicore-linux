@@ -238,8 +238,8 @@ yoicore-linux/
 ├── pipeline/                          L1/L4: keys, snapshot, build, measure,
 │                                      cleanup, repro, ISO
 ├── tools/                             Gentoo import, closures, repro check
-├── yoi/                               L3: package manager front-end + tests
-├── yoi2/                              L3: its successor in Rust (C50), not shipped yet
+├── yoi/                               L3: yoi-source, front-end of Portage for --source
+├── yoi2/                              L3: yoi, the package manager in Rust (C50, C76)
 ├── installer/                         L5: curses TUI installer + tests
 ├── branding/, site/                   artwork, GRUB theme; download page
 ├── .github/workflows/                 CI chains: bootstrap, images, binpkgs, install test
@@ -576,10 +576,10 @@ The roadmap's pilot table is generated from these files.
 
 ---
 
-## 10. `yoi` (L3)
+## 10. `yoi-source` (L3)
 
-This is the Python front-end, which every system has today. `yoi2/` replaces
-it later (C50); it is not in any set yet.
+`yoi` is the Rust program of `yoi2/` (C50, C76). This is the Python front-end
+it replaced; `yoi install --source` and `yoi update --source` run it.
 
 ### 10.1 Commands
 
@@ -872,6 +872,7 @@ They can be revisited.
 | C73 | Signing binpkgs that were published before the key existed | `.github/workflows/sign-binhost.yml` signs each release of the binhost with S-pkg (`gpkg-sign`), without a rebuild. A file whose SHA1 is not the one of the index is not signed. A signed file gets a new name (`X.signed.gpkg.tar`), so clients never see an index and a file that disagree. Signing vouches for what our own CI published until now; those builds cannot be checked again |
 | C74 | Desktops in the installer | Not advina alone: also GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt, COSMIC, Hyprland, niri, sway, labwc, i3 and Openbox, that is the ones whose session started in the VM test. One table (`DESKTOPS` in `installer/yoi_installer/plan.py`) gives the login screen of each; the packages are `@yoicore-desktop-<name>` plus `@yoicore-hardware`. Wayland compositors get greetd with tuigreet (advina keeps its own login screen) and seatd; the others get GDM, SDDM or LightDM through `display-manager`, and elogind gives them the display, so the user does not join `input`. The default session is written for LightDM and SDDM: SDDM would otherwise offer LXQt users labwc. COSMIC's own login screen is not used: never tested here |
 | C75 | Signed package lists, for yoi 2 | HTTPS alone lets whoever controls the host hide updates or offer older signed packages. `pipeline/publish-binhost.sh` signs each `Packages` with S-pkg: `Packages.asc`, armored and detached, uploaded and renamed together with its list. The header says for which release a list is (`YOI_RELEASE`), so that one release's list cannot stand in for another's, and its `TIMESTAMP` always grows (before, it was the time of the build, which could go back). yoi 2 refuses a wrong signature, another release's list, a list older than the last one it accepted from that address, and an unsigned or missing list where there was a signed one; the lists it has stay in use. The last accepted dates are in `/var/cache/yoi/signed`; deleting that file forgets them. A release that never had a signature gives one note per refresh: `REQUIRE_SIGNATURE` in `yoi2/src/lists.rs` turns that into a refusal, once every release has one. `verify-signature = false` and `--unverified` skip all of this. List and signature cannot be replaced in one step on GitHub: yoi 2 also looks under the `.new` names of the publisher, then asks again after 2 and 5 seconds. Portage and the Python `yoi` ignore the signature and the new header line. Speed: `Packages.sums` in the first release has the SHA256 of every list, so an unchanged refresh is one request; it is not signed, because a false one can only hide changes, which whoever controls the host can always do by serving nothing new (no freeze protection). GitHub's redirect names the stored file, so the same address is the same file and the second request is skipped. Downloads: 8 s to connect (was 20), 15 s without a byte (was no limit), then two more attempts, also after a cut in the middle of a file |
+| C76 | `yoi` is the Rust program | Maintainer's request (2026-12-24): installing as on Arch, and faster. `app-admin/yoi` 0.2.0 installs the Rust program as `yoi`; the Python front-end is `app-admin/yoi-source` (command `yoi-source`), and `yoi ... --source` hands the whole command to it, so compiling stays possible (C70). `yoi update` also brings the recipes and sets up to date: it asks git for the commit of the branch `recipes`, at the same time as the package lists, and lets Portage sync (and check its signature) only when it changed; a failure there is a note, as the packages have their own signatures. It removes nothing by itself, unlike yoi 0.1, and says how many packages nothing needs; the running kernel is never one of them. The installer installs the desktop with it |
 
 ---
 

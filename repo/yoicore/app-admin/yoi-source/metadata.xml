@@ -6,9 +6,9 @@
 		<name>yoiCore-linux</name>
 	</maintainer>
 	<longdescription>
-		yoi 2 installs, updates and removes signed binary packages from the
-		yoiCore binhost, like pacman: it never compiles. It reads Portage's
-		binhost index and writes Portage's installed-package database, so
-		Portage stays usable on the same system.
+		yoi-source is what `yoi install --source` runs. It is a thin front-end:
+		dependency resolution, fetching, building and merging are done by
+		Portage; it adds the command-line interface, default policies, a
+		compiler-flag fallback ladder and disk cleanup hooks.
 	</longdescription>
 </pkgmetadata>

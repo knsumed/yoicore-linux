@@ -72,52 +72,47 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Task | Command | pacman |
 |---|---|---|
 | Search names and descriptions | `yoi search WORD` | `pacman -Ss` |
-| Search names only | `yoi search -n WORD` | |
+| Show a package | `yoi info NAME` | `pacman -Si` |
 | Install | `sudo yoi install NAME...` | `pacman -S` |
 | Install a set | `sudo yoi install @SET` | `pacman -S group` |
 | Install without questions | `sudo yoi install -y NAME` | `pacman -S --noconfirm` |
-| Show what would happen | `yoi install -p NAME` | `pacman -Sp` |
+| Show what would happen | `yoi --dry-run install NAME` | `pacman -Sp` |
 | Remove | `sudo yoi remove NAME...` | `pacman -R` |
-| Remove what nothing needs any more | `sudo emerge --ask --depclean --with-bdeps=n` | `pacman -Rns $(pacman -Qdtq)` |
-| Update everything | see [Updating](#updating) | `pacman -Syu` |
-| List installed packages | `qlist -Iv` | `pacman -Q` |
-| Files of a package | `qlist NAME` | `pacman -Ql` |
-| Which package owns a file | `qfile /path/to/file` | `pacman -Qo` |
-| What needs a package | `equery depends NAME` | `pactree -r` |
-| Check installed files | `qcheck NAME` | `pacman -Qkk` |
-| Delete old downloaded packages | `sudo eclean packages` | `pacman -Sc` |
+| Remove, with what only it needed | `sudo yoi remove --unneeded NAME` | `pacman -Rs` |
+| List what nothing needs any more | `yoi unneeded` | `pacman -Qdt` |
+| Remove what nothing needs any more | `sudo yoi remove --unneeded` | `pacman -Rns $(pacman -Qdtq)` |
+| Update everything | `sudo yoi update` | `pacman -Syu` |
+| Keep a package at its version | `sudo yoi hold NAME`, `sudo yoi unhold NAME` | `IgnorePkg` |
+| List installed packages | `yoi list` | `pacman -Q` |
+| Files of a package | `yoi files NAME` | `pacman -Ql` |
+| Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
+| Check installed files | `yoi check NAME` | `pacman -Qkk` |
+| Delete the downloaded packages | `sudo yoi clean` | `pacman -Scc` |
 
-`yoi` calls Portage (`emerge`); add `--dry-run` to see the exact command.
-`qlist`, `qfile` and `qcheck` come from portage-utils, `equery` and `eclean`
-from gentoolkit; every installation has both. There is no equivalent of
-`pacman -F` (search the files of packages that are not installed).
+`yoi` is written in Rust and does not call Portage to install, update or
+remove; it keeps Portage's database, so `emerge` works on the same system.
+There is no equivalent of `pacman -F` (search the files of packages that are
+not installed).
 
-`yoi remove` refuses packages of the base system, and removes nothing when
-another package still needs the one you named. It does not remove a whole
-set: run `sudo emerge --ask --deselect @SET`, then remove what nothing needs
-any more.
+`yoi remove` refuses packages of the base system, and stops when another
+package still needs the one you named (`--force` skips both).
 
 ### Binary or source?
 
-`yoi` installs binary packages only. When none is published, or when your
-build options (USE flags) differ from the published ones, it installs nothing
-and prints the command that builds:
+`yoi` installs binary packages only. When a package has a recipe but no binary
+yet, it installs nothing and prints the command that compiles it:
 
 ```sh
 sudo yoi install --source NAME
 ```
 
-`yoi` names the packages without a binary when they are among those you asked
-for. When it is a package that they need, `yoi` says so in general terms and
-the name is in emerge's message just above.
-
-`--source` compiles the packages you name, and what they need when it has no
-binary. It can take hours; it installs the compiler first if it is missing.
-In the list, `[binary ...]` is downloaded and `[ebuild ...]` is compiled.
+This runs `yoi-source`, a front-end of Portage. It compiles the packages you
+name, and what they need when it has no binary. It can take hours; it installs
+the compiler first if it is missing. In the list, `[binary ...]` is downloaded
+and `[ebuild ...]` is compiled.
 
 An older version of this guide proposed `--getbinpkgonly` in
-`/etc/portage/make.conf/90-local.conf`. Remove that line: `yoi` does not need
-it, and it blocks `--source`.
+`/etc/portage/make.conf/90-local.conf`. Remove that line: it blocks `--source`.
 
 `yoi setup` writes the compiler flags for your processor; the installer already
 ran it. Do not install `cpuid2cpuflags` and run it again unless you want
@@ -129,17 +124,14 @@ to compile: the processor flags it adds differ from the published packages.
 sudo yoi update
 ```
 
-This fetches the recipes (about 36 MB the first time, then only what changed) from the
-branch `recipes` of the public repository, then updates every package. They are
-**not signed yet**: you trust HTTPS and GitHub. The first time, Portage lists
-every directory as "Removing": it replaces the copy that came with the ISO.
+This downloads the package list and, when they changed, the recipes and sets
+(about 36 MB the first time) from the branch `recipes` of the public
+repository, then updates every package. Nothing is compiled.
 
-Preview it with `yoi update -p`. Nothing is compiled: when a recipe is newer
-than the published binary, the installed version stays and `yoi` names it at
-the end. `yoi update --source` builds those too, except yoiCore's own packages
-(`app-admin/yoi`, `app-admin/yoi-installer`, `app-misc/yoicore-branding`):
-their source has no public address yet, so the command stops there. Wait for
-their binaries.
+`sudo yoi update --source` also builds what has a newer recipe but no binary,
+except yoiCore's own packages (`app-admin/yoi`, `app-admin/yoi-source`,
+`app-admin/yoi-installer`, `app-misc/yoicore-branding`): their source has no
+public address yet, so the command stops there. Wait for their binaries.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO
@@ -150,10 +142,9 @@ To only fetch the recipes, and see packages and sets added since, run
 
 Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
 
-The last step of `yoi update` proposes to remove packages nothing needs any
-more. The first time this includes the compiler and other build tools (about
-140 packages), which only `--source` needs and installs again. The kernel that
-is running is kept; older ones are removed. Answering no is safe.
+`yoi update` removes nothing by itself. It says when packages are not needed
+any more; `sudo yoi remove --unneeded` removes them after a question. The
+kernel that is running is kept; older ones are removed.
 
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Merge them with
@@ -370,10 +361,10 @@ There are no snapshots and no automatic rollback; back up your files.
 
 | Problem | What to do |
 |---|---|
-| `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off) and no other update is running: `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
-| "no binary package fits" | if it adds that a part of the list could not be downloaded, or emerge prints "HTTP Error 404", the binaries are being published again: try later. Otherwise see [Binary or source?](#binary-or-source) |
-| "some packages could not be downloaded" (404) | the binaries are being published again: try later |
-| "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
+| "the recipes and sets stay as they are" | the packages were updated all the same. Check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off): `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
+| "The packages were published again" | `sudo yoi refresh`, then the same command |
+| "nothing was installed, because ..." | a package has no good signature: do not install it; tell us its name |
+| "no such set" | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
 | The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
 | Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
@@ -382,9 +373,9 @@ There are no snapshots and no automatic rollback; back up your files.
 | No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |
 | A build failed | its log is in `/var/log/portage` |
 
-Exit codes of `yoi`: 0 success, 1 usage error, 2 refused by policy, 3 `emerge`
-failed, 4 a build failed with every compiler setting, 5 sync or signature check
-failed.
+Exit codes of `yoi`: 0 success, 1 failure, 2 usage error. With `--source`: 1
+usage error, 2 refused by policy, 3 `emerge` failed, 4 a build failed with every
+compiler setting, 5 sync or signature check failed.
 
 Report problems at <https://github.com/knsumed/yoicore-linux/issues>, with
 the command, its output and the date of your ISO.

@@ -8,7 +8,7 @@ PYTHON_COMPAT=( python3_14 )
 
 inherit distutils-r1
 
-DESCRIPTION="yoiCore-linux package manager front-end (on top of Portage)"
+DESCRIPTION="yoiCore-linux compiles packages for yoi install --source"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
 # The source archive is produced by `make dist` (reproducible; `make manifest`
 # updates the Manifest) and placed in DISTDIR by the
@@ -22,7 +22,9 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
+# yoi 0.1 was this package: the same files.
 RDEPEND="
+	!<app-admin/yoi-0.2
 	sys-apps/portage[${PYTHON_USEDEP}]
 	app-portage/gentoolkit
 	app-portage/portage-utils

@@ -313,13 +313,15 @@ RUST_MIN_VER="1.89.0"
 
 inherit cargo
 
-DESCRIPTION="yoiCore-linux binary package manager (yoi 2, architecture C50)"
+DESCRIPTION="yoiCore-linux package manager (binary packages, written in Rust)"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
+# The archive of `make dist`, shared by our own packages.
+DIST_PV=0.1.0
 SRC_URI="
-	https://forge.yoicore.invalid/yoicore/yoicore-linux/archive/v${PV}.tar.gz -> yoicore-linux-${PV}.tar.gz
+	https://forge.yoicore.invalid/yoicore/yoicore-linux/archive/v${DIST_PV}.tar.gz -> yoicore-linux-${DIST_PV}.tar.gz
 	${CARGO_CRATE_URIS}
 "
-S="${WORKDIR}/yoicore-linux-${PV}/yoi2"
+S="${WORKDIR}/yoicore-linux-${DIST_PV}/yoi2"
 
 LICENSE="GPL-2"
 # Dependent crate licenses
@@ -331,7 +333,13 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
-RDEPEND="sec-keys/openpgp-keys-yoicore"
+# git and Portage: `yoi update` syncs the recipes; install scripts run in ebuild.
+RDEPEND="
+	app-admin/yoi-source
+	dev-vcs/git
+	sec-keys/openpgp-keys-yoicore
+	sys-apps/portage
+"
 
 src_configure() {
 	# Portage strips and splits debug info itself.
@@ -340,6 +348,5 @@ src_configure() {
 }
 
 src_install() {
-	# Installed as yoi2 next to the Python yoi v0.1 until it replaces it.
-	newbin "$(cargo_target_dir)/yoi" yoi2
+	dobin "$(cargo_target_dir)/yoi"
 }
