@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages - yoiCore-linux</title>
+<meta name="description" content="The yoi package manager and its commands.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages" aria-current="page">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<h1>Packages</h1>
+<p>yoi is written in Rust. It installs ready-made packages, so nothing is compiled on your computer.</p>
+<div class="wrap"><table>
+  <tr><th>To</th><th>yoi</th><th>pacman</th></tr>
+  <tr><td>Search</td><td><code>yoi search WORD</code></td><td class="dim"><code>pacman -Ss</code></td></tr>
+  <tr><td>Show a package</td><td><code>yoi info NAME</code></td><td class="dim"><code>pacman -Si</code></td></tr>
+  <tr><td>Install</td><td><code>sudo yoi install NAME</code></td><td class="dim"><code>pacman -S</code></td></tr>
+  <tr><td>Remove</td><td><code>sudo yoi remove NAME</code></td><td class="dim"><code>pacman -R</code></td></tr>
+  <tr><td>Remove with what only it needed</td><td><code>sudo yoi remove --unneeded NAME</code></td><td class="dim"><code>pacman -Rs</code></td></tr>
+  <tr><td>Update everything</td><td><code>sudo yoi update</code></td><td class="dim"><code>pacman -Syu</code></td></tr>
+  <tr><td>List what is installed</td><td><code>yoi list</code></td><td class="dim"><code>pacman -Q</code></td></tr>
+  <tr><td>Which package owns a file</td><td><code>yoi owner FILE</code></td><td class="dim"><code>pacman -Qo</code></td></tr>
+  <tr><td>Clean the downloads</td><td><code>sudo yoi clean</code></td><td class="dim"><code>pacman -Scc</code></td></tr>
+</table></div>
+<h2>What is there</h2>
+<p>More than 17,000 binary packages: VLC, OBS Studio, GIMP, LibreOffice, Firefox, and many desktops, among them advina, GNOME, KDE Plasma, COSMIC, Cinnamon, Xfce, Hyprland and niri. The <a href="https://github.com/knsumed/yoicore-linux/tree/main/repo/yoicore">recipes</a> and the <a href="https://github.com/knsumed/yoicore-linux/releases">packages</a> are on GitHub.</p>
+<h2>Not there?</h2>
+<p>Flathub is set up with every desktop from the installer.</p>
+<pre>flatpak install flathub com.spotify.Client</pre>
+<p>When a program has a recipe but no package yet, yoi can build it:</p>
+<pre>sudo yoi install --source NAME</pre>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

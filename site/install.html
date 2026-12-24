@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install - yoiCore-linux</title>
+<meta name="description" content="How to install yoiCore-linux.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install" aria-current="page">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<h1>Install</h1>
+<p><strong>The installer erases the whole disk.</strong> There is no dual boot or encryption yet. It has been tested in virtual machines only, so use one, or a spare computer.</p>
+<h2>You need</h2>
+<ul>
+  <li>a 64-bit x86 computer, 2009 or newer</li>
+  <li>2 GB of memory, 4 GB for a desktop</li>
+  <li>a disk of 16 GiB or more</li>
+  <li>an Internet connection, best a wired one: the desktop is downloaded</li>
+  <li>a USB stick of 4 GB or more, which will be erased</li>
+</ul>
+<h2>1. Check the download</h2>
+<p>Put <a href="https://github.com/knsumed/yoicore-linux/releases/latest">the ISO and <code>SHA256SUMS</code></a> in one directory.</p>
+<pre>sha256sum --check SHA256SUMS</pre>
+<h2>2. Write it to a USB stick</h2>
+<p>Find the name of the stick with <code>lsblk</code> and use it for <code>/dev/sdX</code>. Everything on it is lost.</p>
+<pre>sudo dd if=yoicore-DATE-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress</pre>
+<h2>3. Start from the stick</h2>
+<p>The installer opens by itself. Choose a disk, a user and a desktop, then Install. Nothing is written before you type <code>YES</code>.</p>
+<h2>Or try it in QEMU</h2>
+<pre>qemu-img create -f qcow2 yoicore.qcow2 30G
+qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 4 -m 4G \
+  -drive file=yoicore.qcow2,if=virtio,format=qcow2 -vga virtio \
+  -nic user,model=virtio-net-pci \
+  -cdrom yoicore-DATE-x86_64.iso -boot d</pre>
+<p>Wi-Fi, graphics drivers and problems: see the <a href="https://github.com/knsumed/yoicore-linux/blob/main/docs/user-guide.md">user guide</a>.</p>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

@@ -59,10 +59,14 @@ binaries, C60; were the USE flags changed since the build) and
 `tools/binhost_links.py` (undeclared libraries, C59; libraries that no
 published package has any more).
 
-The download page lives at `site/index.html`, served by Cloudflare Pages
-(project `yoicore`, so the address is `https://yoicore.pages.dev`). It reads
-the latest release from the GitHub API, so the page never needs redeploying
-for a new ISO. Everything here is free and needs no payment method.
+The website is `site/`: a few static pages, one stylesheet, no build step. It
+is at `https://yoicore.pages.dev` (Cloudflare Pages, project `yoicore`), where
+`site/_worker.js` serves the files of the branch `main` from GitHub: a push
+changes the site within ten minutes. Only a change of `_worker.js` itself needs
+a deployment. The front page reads the latest release from the GitHub API, so
+a new ISO needs no change. The figures of `site/benchmarks.html` are typed by
+hand; the page says how they were measured. Everything here is free and needs
+no payment method.
 
 ## Signing
 
@@ -93,7 +97,7 @@ that died there; the next one writes it again.
 
 Optional: to publish elsewhere, set the variable `RELEASES_REPO`
 (`owner/name`) and the secret `RELEASES_TOKEN` (Contents: write on it), and
-change the URLs in `binrepos.conf` and `site/index.html`.
+change the URLs in `binrepos.conf` and `site/`.
 
 ## Check
 
@@ -109,4 +113,5 @@ change the URLs in `binrepos.conf` and `site/index.html`.
 - `git ls-remote https://github.com/knsumed/yoicore-linux recipes` prints one
   line, and the commit message of that branch names the commit of `main` it
   was made from.
-- `https://yoicore.pages.dev` shows the release's file name, size and SHA-256.
+- `https://yoicore.pages.dev` shows the release's file name, size and SHA-256;
+  `/install`, `/packages`, `/benchmarks` and `/about` open.

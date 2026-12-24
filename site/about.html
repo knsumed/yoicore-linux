@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About - yoiCore-linux</title>
+<meta name="description" content="What yoiCore-linux is made of, and what does not work yet.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/about" aria-current="page">About</a>
+</nav>
+<main>
+<h1>About</h1>
+<p>yoiCore-linux is a general-purpose desktop distribution made by one person. It was bootstrapped with the method of Linux From Scratch and is not based on another distribution's system.</p>
+<div class="wrap"><table>
+  <tr><td class="dim">Processor</td><td>x86_64</td></tr>
+  <tr><td class="dim">Init</td><td>OpenRC</td></tr>
+  <tr><td class="dim">C library</td><td>glibc</td></tr>
+  <tr><td class="dim">Compiler</td><td>LLVM/Clang</td></tr>
+  <tr><td class="dim">Packages</td><td>yoi; recipes in the format of Gentoo, many of them imported from it</td></tr>
+  <tr><td class="dim">Default desktop</td><td><a href="https://github.com/knsumed/advina">advina</a></td></tr>
+  <tr><td class="dim">Licence</td><td>GPL-2.0 for our own code; each package keeps its own</td></tr>
+</table></div>
+<h2>Before you rely on it</h2>
+<ul>
+  <li>It is a prototype, tested in virtual machines and not on a range of real computers.</li>
+  <li>The installer erases a whole disk: no dual boot, encryption or RAID.</li>
+  <li>One person maintains it. Keep backups.</li>
+</ul>
+<h2>Links</h2>
+<ul>
+  <li><a href="https://github.com/knsumed/yoicore-linux">Source code</a></li>
+  <li><a href="https://github.com/knsumed/yoicore-linux/blob/main/docs/user-guide.md">User guide</a></li>
+  <li><a href="https://github.com/knsumed/yoicore-linux/issues">Report a problem</a></li>
+</ul>
+<p class="dim">The penguin is the Linux From Scratch logo as drawn by <a href="https://github.com/fastfetch-cli/fastfetch">fastfetch</a> (MIT licence). yoiCore-linux is not affiliated with the Linux From Scratch project.</p>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

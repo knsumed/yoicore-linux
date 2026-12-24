@@ -3,101 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>yoiCore-linux — download</title>
-<link rel="icon" href="https://raw.githubusercontent.com/knsumed/yoicore-releases/main/yoi-logo.png">
-<style>
-  :root { --bg:#f4f4f4; --fg:#1c1c1c; --muted:#5f5f5f; --line:#d6d6d6; --card:#ffffff; --accent:#3a3a3a; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161616; --fg:#e8e8e8; --muted:#a0a0a0; --line:#333; --card:#1f1f1f; --accent:#d0d0d0; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg);
-         font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
-  header { display:flex; align-items:center; gap:20px; margin-bottom:28px; }
-  header img { width:96px; height:auto; }
-  h1 { font-size:2rem; margin:0; letter-spacing:-0.01em; }
-  .tag { color:var(--muted); margin:4px 0 0; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin:18px 0; }
-  .btn { display:inline-block; background:var(--accent); color:var(--bg); text-decoration:none;
-         padding:12px 22px; border-radius:8px; font-weight:600; }
-  .btn:hover { opacity:.9; }
-  .meta { color:var(--muted); font-size:.92rem; margin-top:12px; }
-  .warn { border-left:4px solid #8a8a8a; }
-  h2 { font-size:1.15rem; margin:0 0 10px; }
-  code, pre { font:14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
-  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; margin:8px 0 0; }
-  .hash { word-break:break-all; }
-  ul { margin:6px 0 0; padding-left:20px; }
-  a { color:inherit; }
-  footer { color:var(--muted); font-size:.85rem; margin-top:36px; }
-</style>
+<title>yoiCore-linux</title>
+<meta name="description" content="A Linux distribution built from scratch, with a fast package manager.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main>
-  <header>
-    <img src="https://raw.githubusercontent.com/knsumed/yoicore-releases/main/yoi-logo.png" alt="yoiCore logo">
-    <div>
-      <h1>yoiCore-linux</h1>
-      <p class="tag">LFS-based, OpenRC, LLVM/Clang. Desktop: advina.</p>
-    </div>
-  </header>
-
-  <section class="card">
-    <h2 id="title">Live ISO</h2>
-    <a class="btn" id="download" href="https://github.com/knsumed/yoicore-linux/releases/latest">Download the latest ISO</a>
-    <p class="meta" id="meta">x86_64 · BIOS and UEFI · about 1.5 GB</p>
-  </section>
-
-  <section class="card warn" id="unsigned" hidden>
-    <h2>Test build</h2>
-    <p>This ISO is not signed yet: the installer checks only the SHA-256 sums, and packages are trusted over HTTPS from GitHub. Signed builds follow once the maintainer key exists.</p>
-  </section>
-
-  <section class="card">
-    <h2>Verify the download</h2>
-    <p>SHA-256:</p>
-    <pre class="hash" id="sha">listed in SHA256SUMS next to the ISO</pre>
-    <pre>sha256sum --check SHA256SUMS</pre>
-    <p class="meta">All builds: <a href="https://github.com/knsumed/yoicore-linux/releases">github.com/knsumed/yoicore-linux</a></p>
-  </section>
-
-  <section class="card">
-    <h2>Write it to a USB stick</h2>
-    <p>Use a stick of 4 GB or more; everything on it is erased. Replace <code>/dev/sdX</code> with the stick (check with <code>lsblk</code>).</p>
-    <pre>sudo dd if=<span class="isoname">yoicore-&lt;date&gt;-x86_64.iso</span> of=/dev/sdX bs=4M conv=fsync status=progress</pre>
-    <p class="meta">Then boot from the stick. The installer starts on its own; choose “Desktop: advina” for the graphical desktop (downloaded during the installation: an Internet connection is needed).</p>
-  </section>
-
-  <section class="card">
-    <h2>Requirements</h2>
-    <ul>
-      <li>64-bit x86 PC (x86_64), BIOS or UEFI</li>
-      <li>2 GB of RAM or more, 20 GB of disk</li>
-      <li>Graphics: AMD, Intel, NVIDIA (proprietary driver included) or a virtual machine</li>
-    </ul>
-  </section>
-
-  <footer>
-    yoiCore-linux is a personal prototype. Its own code is GPL-2.0; each package keeps its own licence.
-  </footer>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/about">About</a>
+</nav>
+<main class="home">
+<pre class="logo" role="img" aria-label="Linux From Scratch penguin">            :@@@@@@@:
+            @@@@@@@@@-
+    .:%.    @@@@@@@@@+.       @%
+   *@@@%+:  :@@@@@@@%=: .=%@@@@@@=
+  :@@@@@@##@@@@@@@@@%*+%@%+@@@@@@@+
+  @@#<b>####</b>+@@@@@@@%:<b>######</b>=@@@@@@@@@-
+ *@%<b>######</b>.@@@@@#<b>#########</b>-@@@@@@@@#.
+ %@-<b>#</b>.@<b>=</b>:<b>##</b>+@@@@-<b>###</b>%@<b>:</b>=<b>###</b>*@#*+=-+#:
+ @@.<b>#</b>@@*<b>=</b>:<b>#</b>-%%**-<b>##</b>%@@%<b>*</b>*<b>###</b>#=-
+ @@-<b>#</b>@@@@+.-<i>...</i>:=.<b>#</b>%@@@@%<b>###</b>#-
+ %@%<b>##</b>*#:<i>.o.....o...</i>-%@+<b>###</b>#@+    -:
+ +@@*<b>#</b><i>....................</i>+@@@@@@@@+
+  @%:<i>....................._:</i>@@@@@@@=.
+  .=:<i>...............__*-=`.</i>=@@@@@@#=.
+   :+:<i>....:==*__*-=`:..==-:</i>#@@@@@%+:
+     .--=-:  <i>+..::.....-:    </i>=%@*=:
+              :........-
+                .:...--.</pre>
+<a class="button" id="download" href="https://github.com/knsumed/yoicore-linux/releases/latest">Download the ISO</a>
+<p class="dim" id="meta">x86_64, BIOS and UEFI</p>
+<p class="dim" id="unsigned" hidden>Test build: this ISO is not signed yet.</p>
+<p class="dim hash" id="sha"></p>
+<h1>yoiCore-linux</h1>
+<p>A desktop distribution bootstrapped from Linux From Scratch, with OpenRC, an LLVM/Clang toolchain and its own package manager, yoi. More than 17,000 packages, ready to install.</p>
+<pre>sudo yoi install vlc</pre>
+<p><a href="/install">How to install</a></p>
 </main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
 <script>
-// Latest release of the public releases repository (pipeline/publish-release.sh).
-// Without JavaScript or the GitHub API the links above still work.
+// The newest release. Without JavaScript or the GitHub API, the button still leads to it.
 fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/latest")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
     const iso = rel.assets.find(a => /^yoicore-\d+-x86_64\.iso$/.test(a.name));
     if (!iso) return;
-    const dl = document.getElementById("download");
-    dl.href = iso.browser_download_url;
-    dl.textContent = "Download " + iso.name;
-    document.getElementById("title").textContent = "Live ISO " + rel.tag_name.replace(/^iso-/, "");
-    document.getElementById("meta").textContent = (iso.size / 1e9).toFixed(2) + " GB · x86_64 · BIOS and UEFI · published " + rel.published_at.slice(0, 10);
-    if (iso.digest) document.getElementById("sha").textContent = iso.digest.replace(/^sha256:/, "");
-    document.querySelectorAll(".isoname").forEach(e => e.textContent = iso.name);
-    if (!rel.assets.some(a => a.name === "SHA256SUMS.asc")) document.getElementById("unsigned").hidden = false;
+    const id = i => document.getElementById(i);
+    id("download").href = iso.browser_download_url;
+    id("meta").textContent = `${iso.name}, ${(iso.size / 1e9).toFixed(1)} GB, x86_64, BIOS and UEFI`;
+    if (iso.digest) id("sha").textContent = iso.digest.replace(":", " ");
+    id("unsigned").hidden = rel.assets.some(a => a.name === "SHA256SUMS.asc");
   })
   .catch(() => {});
 </script>
