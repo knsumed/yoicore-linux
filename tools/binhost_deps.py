@@ -7,12 +7,21 @@ A binary-only system cannot install them.  Checks RDEPEND, PDEPEND and
 IDEPEND (versions, slots, USE) of the binhost's indexes against what the same
 indexes offer.  Needs Portage's Python modules.
 
-Usage: binhost_deps.py INDEX...
-Prints "dependency <- packages", one per line; exit status 1 if there are any.
+With --repo, also finds the packages built with other USE flags than the
+profile asks for now: a binary-only system refuses them, they need a rebuild.
+Flags added to or removed from a recipe since are not seen.
+
+Usage: binhost_deps.py [--repo repo/yoicore] INDEX...
+Prints "dependency <- packages" and "package +missing -extra", one per line;
+exit status 1 if there are any.
 """
+import argparse
 import collections
 import sys
+import tempfile
+from pathlib import Path
 
+import portage
 from binhost_links import parse
 from portage.dep import Atom, match_from_list, use_reduce
 from portage.versions import _pkg_str
@@ -59,15 +68,45 @@ def unsatisfied(text: str) -> dict[str, set[str]]:
     return result
 
 
+def other_use(text: str, repo: Path) -> dict[str, list[str]]:
+    """Flags in which a binary package differs from the profile."""
+    repo, result = repo.resolve(), {}
+    with tempfile.TemporaryDirectory() as root:
+        (Path(root) / "etc/portage").mkdir(parents=True)
+        (Path(root) / "etc/portage/make.profile").symlink_to(repo / "profiles/yoicore/amd64")
+        name = (repo / "profiles/repo_name").read_text().strip()
+        repos = f"[DEFAULT]\nmain-repo = {name}\n[{name}]\nlocation = {repo}\n"
+        settings = portage.config(config_root=root, eprefix="", env={"PORTAGE_REPOSITORIES": repos})
+        for entry in parse(text).values():
+            metadata = {key: entry.get(key, "") for key in ("IUSE", "KEYWORDS", "RESTRICT", "PROPERTIES")}
+            metadata.update(SLOT=entry.get("SLOT", "0"), EAPI=entry.get("EAPI", "8"), repository=name)
+            settings.setcpv(_pkg_str(entry["CPV"], metadata=metadata, settings=settings), mydb=metadata)
+            iuse = {flag.lstrip("+-") for flag in metadata["IUSE"].split()}
+            asked, built = (iuse & set(use.split()) for use in (settings["PORTAGE_USE"], entry.get("USE", "")))
+            if asked != built:
+                result[entry["CPV"]] = [
+                    *(f"+{f}" for f in sorted(asked - built)),
+                    *(f"-{f}" for f in sorted(built - asked)),
+                ]
+    return result
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Find packages a binary-only system cannot install.")
+    parser.add_argument("--repo", type=Path, help="recipes whose profile gives the USE flags")
+    parser.add_argument("index", nargs="+")
+    args = parser.parse_args()
     text = ""
-    for name in sys.argv[1:]:
+    for name in args.index:
         with open(name, encoding="utf-8", errors="replace") as file:
             text += file.read() + "\n\n"
     found = unsatisfied(text)
     for atom, users in sorted(found.items()):
         print(atom, "<-", *sorted(users))
-    return 1 if found else 0
+    refused = other_use(text, args.repo) if args.repo else {}
+    for cpv, flags in sorted(refused.items()):
+        print(cpv, *flags)
+    return 1 if found or refused else 0
 
 
 if __name__ == "__main__":

@@ -54,8 +54,10 @@ end in success although packages failed: read the published indexes and the
 `failed` logs, not only the conclusion.
 
 Two checks of what is published, both on the concatenated `Packages` indexes:
-`tools/binhost_deps.py` (can everything be installed from binaries, C60) and
-`tools/binhost_links.py` (undeclared libraries, C59).
+`tools/binhost_deps.py --repo repo/yoicore` (can everything be installed from
+binaries, C60; were the USE flags changed since the build) and
+`tools/binhost_links.py` (undeclared libraries, C59; libraries that no
+published package has any more).
 
 The download page lives at `site/index.html`, served by Cloudflare Pages
 (project `yoicore`, so the address is `https://yoicore.pages.dev`). It reads
