@@ -78,7 +78,7 @@ while read -r p; do
 		new=$(sed '1,/USE changes are necessary to proceed/d' "${out}.log" |
 			sed -nE 's/^[>=<~]*([a-z0-9-]+\/[A-Za-z0-9_+-]+)-[0-9][^ ]* (.+)$/\1 \2/p')
 		[[ -n ${new} ]] || break
-		if x=$(cut -d' ' -f1 <<< "${new}" | grep -m1 -xFf "${out}.base"); then why="would change ${x}"; break; fi
+		if x=$(cut -d' ' -f1 <<< "${new}" | grep -m1 -xFf "${out}.base"); then why="would change $(grep -m1 "^${x} " <<< "${new}")"; break; fi
 		if x=$(grep -m1 -E '^(media-libs/mesa|x11-libs/(libdrm|wxGTK|gdk-pixbuf|gtk\+)|media-video/ffmpeg|media-video/pipewire|x11-base/xorg|app-emulation/libguestfs|dev-qt/qt(base|webengine)|gui-libs/gtk)|systemd| -[a-z]' <<< "${new}"); then
 			why="would change $(grep -m1 "^${x}" <<< "${new}")"; break
 		fi
