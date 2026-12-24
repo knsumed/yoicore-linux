@@ -31,6 +31,10 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-2023.06.01-reinterpret.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-embedded/libdisasm"
+DEPEND+=" dev-embedded/libdisasm"
+
 src_prepare() {
 	default
 	sed -i \

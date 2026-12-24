@@ -41,6 +41,10 @@ BDEPEND="
 	man? ( app-text/scdoc )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" llvm-runtimes/openmp"
+DEPEND+=" llvm-runtimes/openmp"
+
 src_configure() {
 	local emesonargs=(
 		-Dman-pages=$(usex man enabled disabled)

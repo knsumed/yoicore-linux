@@ -29,6 +29,10 @@ KEYWORDS="amd64"
 
 DOCS=( README.md )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libgit2:="
+DEPEND+=" dev-libs/libgit2:="
+
 src_install() {
 	cargo_src_install
 

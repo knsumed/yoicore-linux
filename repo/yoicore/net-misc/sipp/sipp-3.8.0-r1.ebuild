@@ -30,6 +30,10 @@ RDEPEND="${DEPEND}"
 
 RESTRICT="!test? ( test )"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-lang/lua:5.4"
+DEPEND+=" dev-lang/lua:5.4"
+
 src_prepare() {
 	sed -e 's/ -Werror / /' -i "${S}/CMakeLists.txt" || die
 	cmake_src_prepare

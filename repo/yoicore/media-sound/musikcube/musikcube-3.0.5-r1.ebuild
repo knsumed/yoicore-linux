@@ -67,6 +67,10 @@ PATCHES=(
 	"${FILESDIR}/musikcube-3.0.1-tinfow.patch"
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/portaudio"
+DEPEND+=" media-libs/portaudio"
+
 src_configure() {
 	# Gentoo users enable ccache via e.g. FEATURES=ccache or
 	# other means. We don't want the build system to enable it for us.

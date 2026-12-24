@@ -24,6 +24,10 @@ RDEPEND="
 "
 DEPEND="x11-libs/libX11"
 
+# Linked whenever the build finds them.
+RDEPEND+=" llvm-runtimes/openmp"
+DEPEND+=" llvm-runtimes/openmp"
+
 src_prepare() {
 	default
 	sed -e "s/gcc/$(tc-getCC)/" \

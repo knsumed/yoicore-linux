@@ -36,6 +36,10 @@ REQUIRED_USE="
 	^^ ( gnutls openssl )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/libev"
+DEPEND+=" dev-libs/libev"
+
 src_prepare() {
 	default
 	eautoreconf

@@ -42,6 +42,10 @@ DEPEND="
 #	"${FILESDIR}/ableton-link-dependencies.patch"
 #)
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/jsoncpp:= dev-libs/libusb:1 media-libs/alsa-lib media-libs/freetype:2 media-libs/libglvnd"
+DEPEND+=" dev-libs/jsoncpp:= dev-libs/libusb:1 media-libs/alsa-lib media-libs/freetype:2 media-libs/libglvnd"
+
 src_prepare() {
 	rmdir "${S}/libs/JUCE" || die
 	mv "${WORKDIR}/JUCE-${JUCE_COMMIT}" "${S}/libs/JUCE" || die

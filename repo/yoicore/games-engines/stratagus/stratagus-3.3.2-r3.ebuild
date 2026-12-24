@@ -55,6 +55,10 @@ PATCHES=(
 	"${FILESDIR}/${PN}"-2.3.0-doc.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" llvm-runtimes/openmp"
+DEPEND+=" llvm-runtimes/openmp"
+
 src_configure() {
 	# there are in-source switches
 	use debug && local -x CPPFLAGS="${CPPFLAGS} -DDEBUG"

@@ -35,6 +35,10 @@ DEPEND="
 	test? ( dev-util/fortran-test-drive:0/0.4 )
 "
 
+# Linked whenever the build finds them.
+RDEPEND+=" sci-libs/lapack"
+DEPEND+=" sci-libs/lapack"
+
 pkg_setup() {
 	fortran-2_pkg_setup
 }

@@ -23,6 +23,8 @@ RDEPEND="
 		x11-libs/libXext
 		x11-libs/libXrandr
 		x11-libs/libXi"
+RDEPEND+=" media-libs/fontconfig"
+
 src_install() {
 	insinto /opt/omencore-bin
 	doins -r *

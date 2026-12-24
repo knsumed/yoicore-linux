@@ -41,6 +41,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-musl-strptime-yday.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/json-c:="
+DEPEND+=" dev-libs/json-c:="
+
 src_prepare() {
 	default
 

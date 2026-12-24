@@ -26,6 +26,10 @@ DEPEND="${RDEPEND}
 	app-text/asciidoc
 	test? ( dev-perl/Net-LDAP-Server )"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-db/mysql-connector-c:="
+DEPEND+=" dev-db/mysql-connector-c:="
+
 src_prepare() {
 	default
 	eautoreconf

@@ -38,6 +38,10 @@ RESTRICT="test" # virtualx.eclass: 1 of 1: FAIL: test-modules
 # Patch is upstreamed here: https://answers.launchpad.net/notify-osd/+question/704024
 PATCHES=( "${FILESDIR}/${P}-fix-integer-conversion.patch" )
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-accessibility/at-spi2-core:2 dev-libs/dbus-glib x11-libs/cairo x11-libs/gdk-pixbuf:2 x11-libs/gtk+:3 x11-libs/libX11 x11-libs/libwnck:3 x11-libs/pango x11-libs/pixman"
+DEPEND+=" app-accessibility/at-spi2-core:2 dev-libs/dbus-glib x11-libs/cairo x11-libs/gdk-pixbuf:2 x11-libs/gtk+:3 x11-libs/libX11 x11-libs/libwnck:3 x11-libs/pango x11-libs/pixman"
+
 src_prepare() {
 	default
 	sed -i -e 's:noinst_PROG:check_PROG:' tests/Makefile.am || die

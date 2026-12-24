@@ -31,6 +31,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-clang16-build.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" media-libs/tiff:="
+DEPEND+=" media-libs/tiff:="
+
 src_prepare() {
 	default
 	cp -v makes/generic.mak sources/Makefile || die

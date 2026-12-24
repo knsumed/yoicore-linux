@@ -33,6 +33,10 @@ BDEPEND="${RDEPEND}"
 
 QA_PREBUILT="/usr/lib*/odin/vendor"
 
+# Linked whenever the build finds them.
+RDEPEND+=" x11-libs/libX11"
+DEPEND+=" x11-libs/libX11"
+
 src_prepare() {
 	default
 	# Our LLVM has none of these targets; asking for one is then an error of the compiler.

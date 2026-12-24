@@ -27,6 +27,10 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+# Linked whenever the build finds them.
+RDEPEND+=" net-vpn/i2pd"
+DEPEND+=" net-vpn/i2pd"
+
 src_unpack() {
 	default
 

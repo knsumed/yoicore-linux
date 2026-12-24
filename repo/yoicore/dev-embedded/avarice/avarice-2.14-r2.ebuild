@@ -18,6 +18,10 @@ PATCHES=(
 	"${FILESDIR}"/${P}-implicit-function-declarations.patch
 )
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-libs/hidapi dev-libs/libusb-compat"
+DEPEND+=" dev-libs/hidapi dev-libs/libusb-compat"
+
 src_prepare() {
 	default
 	eautoreconf

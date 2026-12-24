@@ -22,6 +22,10 @@ DOCS=( README.md docs/examples.md )
 QA_FLAGS_IGNORED="usr/bin/faq"
 QA_PRESTRIPPED="usr/bin/faq"
 
+# Linked whenever the build finds them.
+RDEPEND+=" app-misc/jq"
+DEPEND+=" app-misc/jq"
+
 src_compile() {
 	emake FAQ_VERSION="${PV}" build
 }

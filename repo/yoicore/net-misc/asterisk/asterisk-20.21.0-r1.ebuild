@@ -104,6 +104,10 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 )
 QA_DT_NEEDED="/usr/lib.*/libasteriskssl[.]so[.][0-9]\+"
 
+# Linked whenever the build finds them.
+RDEPEND+=" dev-db/unixODBC"
+DEPEND+=" dev-db/unixODBC"
+
 ast_make() {
 	local make_args=(
 		"NOISY_BUILD=yes"
