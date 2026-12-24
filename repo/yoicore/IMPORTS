@@ -10399,6 +10399,7 @@ dev-java/javax-jsp-api-2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 dev-java/javax-servlet-api-3.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-java/javax-servlet-api-2.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/jdk-1.8.0-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+dev-java/openjdk-bin-11.0.33.1_p1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-java/openjdk-bin-8.514_p01	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/jre-1.8.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-nds/smbldap-tools-0.9.11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -16928,7 +16929,7 @@ games-strategy/unciv-bin-4.15.6_p1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0
 games-strategy/vcmi-1.7.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-strategy/warmux-11.04.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-strategy/zedonline-bin-0.3.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-games-util/atlas-0.6.1_beta_pre20181202	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-util/atlas-0.6.1_beta_pre20181202-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-plugins/alsa-sndio-0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-plugins/alsaequal-0.7.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-plugins/argotlunar-bin-2.06-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

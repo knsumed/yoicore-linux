@@ -1020,3 +1020,5 @@ dev-db/pg_repack postgres_targets_postgres18
 www-apps/moodle mysqli
 dev-util/llvm-mingw64 -arm64-pe -arm64ec-pe x86-64-pe i686-pe
 media-sound/ncspot -ncurses
+# openjdk 11: its bootstrap archives exist for other architectures only
+dev-java/openjdk:11 system-bootstrap

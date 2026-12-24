@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit autotools
+inherit autotools toolchain-funcs
 
 MY_PN=atlas-hgcode
 MY_PV=d4e5360f8273823205d9dc066547f5077ffc13e2
@@ -44,6 +44,10 @@ src_prepare() {
 }
 
 src_configure() {
+	# otherwise g++, which libtool does not know then, links the parts in Objective-C++
+	tc-export CC CXX
+	export OBJCXX=${CXX}
+
 	econf \
 		--datadir="${EPREFIX}"/usr/share/flightgear \
 		--enable-simgear-shared \

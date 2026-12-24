@@ -10,6 +10,7 @@ app-editors/ng  gcc.bashrc
 app-laptop/i8kutils  gcc.bashrc
 app-misc/lockfile-progs  gcc.bashrc
 dev-build/remake  gcc.bashrc
+dev-java/openjdk:11  gcc.bashrc
 dev-libs/libtecla  gcc.bashrc
 dev-util/statifier  gcc.bashrc
 dev-vcs/gitg  gcc.bashrc
