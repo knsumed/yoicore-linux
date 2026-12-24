@@ -15,6 +15,7 @@ KEYWORDS="amd64"
 IUSE="gtk-doc spell"
 
 RDEPEND="
+	gnome-base/gsettings-desktop-schemas
 	>=dev-libs/libxml2-2.5.0:=
 	>=dev-libs/glib-2.40.0
 	>=x11-libs/gtk+-3.19.3:=

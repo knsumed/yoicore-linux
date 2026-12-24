@@ -12,6 +12,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	gui-wm/sway
 	app-alternatives/awk
 	app-misc/jq
 	>=gui-apps/wofi-1.3

@@ -34,3 +34,10 @@ RDEPEND="${DEPEND}
 	media-gfx/graphviz
 "
 BDEPEND=">=dev-qt/qttools-${QTMIN}:6[linguist]"
+
+src_install() {
+	ecm_src_install
+
+	# Python 2 only
+	rm "${ED}"/usr/bin/hotshot2calltree || die
+}

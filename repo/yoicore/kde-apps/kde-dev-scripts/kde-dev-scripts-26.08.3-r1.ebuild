@@ -26,3 +26,10 @@ src_prepare() {
 	# bug 275069
 	sed -e 's:colorsvn::' -i CMakeLists.txt || die
 }
+
+src_install() {
+	ecm_src_install
+
+	# Python 2 only
+	rm "${ED}"/usr/bin/kde-systemsettings-tree.py || die
+}

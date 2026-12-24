@@ -17,6 +17,7 @@ BDEPEND="
 	sys-devel/gettext
 	virtual/pkgconfig
 "
+RDEPEND="lxde-base/lxsession"
 PDEPEND="lxde-base/lxde-icon-theme"
 
 src_install() {

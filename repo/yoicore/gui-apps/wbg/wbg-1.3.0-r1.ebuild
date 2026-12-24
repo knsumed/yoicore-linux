@@ -23,6 +23,7 @@ SLOT="0"
 IUSE="png jpeg webp"
 
 RDEPEND="
+	media-libs/libjxl:=
 	dev-libs/wayland
 	x11-libs/pixman
 	jpeg? ( media-libs/libjpeg-turbo:= )

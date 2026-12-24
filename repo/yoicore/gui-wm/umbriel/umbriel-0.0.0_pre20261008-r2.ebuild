@@ -39,6 +39,7 @@ DEPEND="
 	media-libs/mesa[egl(+),gles2(+)]
 "
 RDEPEND="
+	media-libs/lcms:2
 	${DEPEND}
 	screencast? ( sys-apps/xdg-desktop-portal-umbriel )
 "

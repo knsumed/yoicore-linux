@@ -14,6 +14,7 @@ KEYWORDS="amd64"
 IUSE="systemd"
 
 RDEPEND="
+	gnome-base/gsettings-desktop-schemas
 	>=dev-cpp/glibmm-2.80:2.68
 	>=dev-libs/glib-2.84.0:2
 	>=gui-libs/gtk-4.17.5:4
