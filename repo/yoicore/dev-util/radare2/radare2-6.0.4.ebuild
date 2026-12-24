@@ -56,6 +56,9 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# capstone 6 renamed the compressed mode and dropped uret with the N extension.
+	sed -i -e 's/CS_MODE_RISCVC\>/CS_MODE_RISCV_C/' -e '/case RISCV_INS_URET:/d' libr/arch/p/riscv_cs/plugin.c || die
+
 	mv "${WORKDIR}/capstone-${CAPSTONE_COMMIT}" subprojects/capstone-v5 || die
 	mv "${WORKDIR}/quickjs-${QJS_COMMIT}" subprojects/qjs || die
 	mv "${WORKDIR}/sdb-${SDB_COMMIT}" subprojects/sdb || die

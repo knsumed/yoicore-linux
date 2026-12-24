@@ -1,7 +1,7 @@
-# Copyright 1999-2021 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=7
+EAPI=8
 
 inherit toolchain-funcs
 
@@ -9,7 +9,7 @@ MY_PN="rh${PN}"
 MY_P="${MY_PN}-${PV}"
 
 DESCRIPTION="Text User Interface that implements the well known CUA widgets"
-HOMEPAGE="http://tvision.sourceforge.net/"
+HOMEPAGE="https://tvision.sourceforge.net/"
 SRC_URI="https://github.com/set-soft/${PN}/releases/download/v${PV}/${MY_P}.src.tar.gz -> ${P}.tar.gz"
 S="${WORKDIR}/${PN}"
 
@@ -47,7 +47,14 @@ PATCHES=(
 	"${FILESDIR}"/${P}-0002-Added-configuration-option-to-exclude-libgpm.patch
 	"${FILESDIR}"/${P}-0003-Adjusted-c-years.patch
 	"${FILESDIR}"/${P}-0004-Made-ar-command-configurable.patch
+	"${FILESDIR}"/${PN}-2.2.3-fix-ncurses.patch
 )
+
+src_prepare() {
+	default
+	# ncurses no longer pulls it in
+	sed -i '1i #include <termios.h>' classes/unix/unixkey.cc || die
+}
 
 src_configure() {
 	tc-export CC CXX AR

@@ -25,7 +25,6 @@ sci-mathematics/lean
 sci-mathematics/picosat
 sci-mathematics/jags
 sci-mathematics/gmm
-sci-mathematics/arb
 sci-physics/bullet
 sci-physics/clhep
 sci-visualization/ggobi

@@ -3,7 +3,6 @@ sci-biology/biosql
 sci-biology/pals
 sci-biology/pilercr
 sci-biology/sibsim4
-sci-libs/atlas
 sci-libs/linux-gpib
 sci-libs/ondselsolver
 sci-libs/pcl

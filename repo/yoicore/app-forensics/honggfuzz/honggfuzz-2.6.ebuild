@@ -43,6 +43,11 @@ pkg_pretend() {
 
 src_prepare() {
 	default
+	# binutils 2.45 dropped its own TRUE and FALSE, and the macro that stood for >= 2.29.
+	sed -i 's/^#if defined(_HF_BFD_GE_2_29)/#if 1/' linux/bfd.c || die
+	sed -i -e 's/\<TRUE\>/true/g; s/\<FALSE\>/false/g' linux/bfd.c || die
+	# only a shared BlocksRuntime here
+	sed -i 's/-Wl,-Bstatic -lBlocksRuntime -Wl,-Bdynamic/-lBlocksRuntime/' Makefile || die
 	tc-export AR CC
 	export CFLAGS
 	export LDFLAGS

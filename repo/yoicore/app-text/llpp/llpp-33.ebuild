@@ -14,7 +14,7 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="+ocamlopt"
 
-RDEPEND=">=app-text/mupdf-1.17.0:0=
+RDEPEND=">=app-text/mupdf-1.27.0:0=
 	app-arch/bzip2
 	media-libs/fontconfig:1.0
 	media-libs/freetype:2
@@ -36,6 +36,8 @@ BDEPEND="
 "
 
 RESTRICT="!ocamlopt? ( strip )"
+
+PATCHES=( "${FILESDIR}"/${P}-mupdf-1.27.patch )
 
 src_prepare() {
 	default

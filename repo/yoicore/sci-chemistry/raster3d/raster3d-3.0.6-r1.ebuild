@@ -57,7 +57,7 @@ src_prepare() {
 		append-cflags -Dgfortran
 	fi
 
-	append-fflags -ffixed-line-length-132
+	append-fflags -ffixed-line-length-132 -std=legacy -fallow-argument-mismatch -fallow-invalid-boz
 
 	eprefixify Makefile.template
 	cp Makefile.template Makefile.incl || die

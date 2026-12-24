@@ -70,6 +70,10 @@ src_prepare() {
 	eapply --directory="${WORKDIR}/SeriousProton-EE-${PV}" \
 		   "${serious_proton_patches[@]}"
 
+	# glm 1.0: geometric.hpp no longer declares the vector types
+	sed -i '/<glm\/geometric.hpp>/i #include <glm/glm.hpp>' \
+		"${WORKDIR}"/SeriousProton-EE-${PV}/src/vectorUtils.h || die
+
 	# https://bugs.gentoo.org/895994
 	eapply -p2 "${DISTDIR}/EmptyEpsilon-2022.10.28-musl-and-ppc.patch"
 }

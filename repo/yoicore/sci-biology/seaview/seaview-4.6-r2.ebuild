@@ -36,6 +36,10 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# value() also has an integer overload now
+	sed -i 's/value(NULL)/value((const char *)NULL)/' align.cxx racnuc_fetch.cxx || die
+	# FLTK 1.4 hides the type that Fl_PostScript_File_Device::driver() returns.
+	sed -i '/driver() {/s/Fl_PostScript_File_Device::driver()/Fl_Surface_Device::driver()/' pdf_or_ps.h || die
 
 	# respect CXXFLAGS (package uses them as CFLAGS)
 	sed \

@@ -133,6 +133,13 @@ pkg_setup() {
 	use clang && llvm-r2_pkg_setup
 }
 
+src_prepare() {
+	default
+	xdg_environment_reset
+	# An argument named environ is an error with Clang only.
+	sed -i "/'-Werror=shadow'/d" meson.build || die
+}
+
 src_configure() {
 	local emesonargs=(
 		-Dchannel=other

@@ -78,7 +78,8 @@ src_configure() {
 }
 
 src_compile() {
-	VERBOSE=1 emake
+	# two rules write the same kernel images
+	VERBOSE=1 emake -j1
 }
 
 src_install() {

@@ -52,6 +52,7 @@ src_configure() {
 	unset YACC
 
 	local -a myconf=(
+		--with-libsuffix= # it guesses lib64
 		--disable-optimization
 		--disable-profile
 		--disable-single-compilation-unit

@@ -1,21 +1,22 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2025 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 inherit linux-mod-r1 toolchain-funcs
 
+# Hash of commit point.
+SNAPSHOT=0c5759d002131ac3ae161713f4ce0d515037c1de
+
 DESCRIPTION="Netflow iptables module"
-HOMEPAGE="
-	https://sourceforge.net/projects/ipt-netflow
-	https://github.com/aabc/ipt-netflow
-"
-SRC_URI="https://github.com/aabc/ipt-netflow/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+HOMEPAGE="https://github.com/aabc/ipt-netflow"
+SRC_URI="https://github.com/aabc/ipt-netflow/archive/${SNAPSHOT}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/ipt-netflow-${SNAPSHOT}"
 
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
-
 IUSE="natevents snmp"
 
 RDEPEND="
@@ -30,10 +31,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/${PN}-2.0-configure.patch" # bug #455984
-	"${FILESDIR}/${PN}-2.6-gentoo.patch"
-	"${FILESDIR}/${P}-ref_module_fix.patch" # bug #781014
-	"${FILESDIR}/${P}-fix-linux-headers-5.14.patch" # bug #813993
-	"${FILESDIR}/${P}-kernel-6.4.patch" # bug #921589
+	"${FILESDIR}/${PN}-9999-gentoo.patch"
 )
 
 pkg_setup() {
@@ -51,14 +49,13 @@ pkg_setup() {
 	linux-mod-r1_pkg_setup
 }
 
-src_unpack() {
-	default
-
-	mv "${WORKDIR}"/${PN/_/-}-* "${WORKDIR}"/${P} || die
-}
-
 src_prepare() {
 	default
+
+	# Fix incorrect module version in sources
+	sed -i \
+		-e '/IPT_NETFLOW_VERSION/s#"[0-9.]*"#"'${PV}'"#' \
+		ipt_NETFLOW.c || die
 
 	# Checking for directory is enough
 	sed -i \

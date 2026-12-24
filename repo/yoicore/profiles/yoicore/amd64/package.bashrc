@@ -56,7 +56,6 @@ dev-libs/dietlibc  gcc.bashrc
 sys-apps/fwupd-efi  gcc.bashrc
 media-sound/tagtool  gcc.bashrc
 app-forensics/zzuf  gcc.bashrc
-app-cdr/dvdisaster  gcc.bashrc
 sci-electronics/spice  gcc.bashrc
 sci-mathematics/picosat  gcc.bashrc
 media-sound/mcdp  gcc.bashrc
@@ -73,7 +72,6 @@ app-misc/oneko  legacy-c.bashrc
 x11-plugins/wmmaiload  legacy-c.bashrc
 sci-electronics/xcircuit  legacy-c.bashrc
 dev-tcltk/tcl3d  legacy-c.bashrc
-x11-terms/kterm  legacy-c.bashrc
 app-i18n/skkfep  legacy-c.bashrc
 mail-filter/bmf  legacy-c.bashrc
 net-misc/netpipes  legacy-c.bashrc
@@ -88,7 +86,6 @@ media-video/cclive  legacy-cxx.bashrc
 app-crypt/md5deep  legacy-cxx.bashrc
 x11-libs/gtkmathview  legacy-cxx.bashrc
 media-sound/sexypsf  legacy-c.bashrc
-sci-libs/atlas  legacy-c.bashrc
 media-gfx/autopano-sift-C  legacy-cxx.bashrc
 app-admin/lnav  legacy-cxx.bashrc
 media-gfx/hugin  legacy-cxx.bashrc
@@ -111,6 +108,13 @@ app-text/llpp  gcc.bashrc
 media-sound/moc  gcc.bashrc
 dev-util/gnome-builder  legacy-c.bashrc
 dev-cpp/fbthrift  libatomic.bashrc
+app-editors/ee  termio.bashrc
+app-editors/aee  termio.bashrc
+app-misc/splitvt  termio.bashrc
+x11-terms/kterm  termio.bashrc
+sci-chemistry/mpqc  legacy-cxx.bashrc
+dev-scheme/mit-scheme  gcc.bashrc
+app-cdr/dvdisaster  gcc.bashrc
 media-sound/jack-audio-connection-kit  legacy-cxx.bashrc
 sys-apps/utempter  legacy-c.bashrc
 dev-perl/mecab-perl  legacy-cxx.bashrc

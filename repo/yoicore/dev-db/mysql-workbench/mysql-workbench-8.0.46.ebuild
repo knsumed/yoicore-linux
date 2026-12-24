@@ -95,6 +95,10 @@ src_prepare() {
 	## Fix doc install directory
 	sed -i -e "/WB_INSTALL_DOC_DIR/ s/mysql-workbench/${P}/ ; /WB_INSTALL_DOC_DIR/ s/-community//" CMakeLists.txt || die
 
+	## Boost 1.90 no longer includes it from optional.hpp
+	sed -i -e '/#include <boost\/optional.hpp>/a #include <boost/static_assert.hpp>' \
+		library/base/base/string_utilities.h || die
+
 	## package is very fragile...
 	strip-flags
 

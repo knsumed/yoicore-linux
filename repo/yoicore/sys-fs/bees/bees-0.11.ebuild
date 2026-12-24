@@ -89,6 +89,8 @@ pkg_postinst() {
 
 src_prepare() {
 	default
+	# glibc 2.43 has its own openat2, with another signature.
+	sed -i 's/\<openat2(/crucible_openat2(/' include/crucible/openat2.h lib/openat2.cc src/bees-roots.cc || die
 	sed -i 's/ -Werror//' makeflags || die
 }
 

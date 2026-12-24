@@ -11,13 +11,15 @@ inherit distutils-r1
 
 DESCRIPTION="A free, open-source tool for programming your radio"
 HOMEPAGE="https://chirpmyradio.com/"
-SRC_URI="${P}.tar.gz"
+# The release archive refuses automatic downloads; this is the last commit before it.
+COMMIT="fc18cb8d9128739e386936412bf203dcfd71f671"
+SRC_URI="https://github.com/kk7ds/chirp/archive/${COMMIT}.tar.gz -> ${P}.gh.tar.gz"
+S="${WORKDIR}/${PN}-${COMMIT}"
 
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="amd64"
 IUSE="+gui"
-RESTRICT="fetch"
 
 RDEPEND="$(python_gen_cond_dep '
 	dev-python/pyserial[${PYTHON_USEDEP}]
@@ -29,7 +31,8 @@ RDEPEND="$(python_gen_cond_dep '
 		dev-python/yattag[${PYTHON_USEDEP}]
 	)
 ')"
-BDEPEND="test? ( $(python_gen_cond_dep '
+BDEPEND="sys-devel/gettext
+	test? ( $(python_gen_cond_dep '
 	dev-python/ddt[${PYTHON_USEDEP}]
 	dev-python/lark[${PYTHON_USEDEP}]
 	dev-python/pyyaml[${PYTHON_USEDEP}]
@@ -46,9 +49,15 @@ EPYTEST_DESELECT=(
 	tests/unit/test_repeaterbook.py
 )
 
-pkg_nofetch() {
-	einfo "Please download ${A} from https://archive.chirpmyradio.com/${PN}_next/next-${PV}/"
-	einfo "place it into your DISTDIR directory."
+src_prepare() {
+	distutils-r1_src_prepare
+	sed -i "/^CHIRP_VERSION/s/py3dev/next-${PV}/" chirp/__init__.py || die
+
+	local po
+	for po in chirp/locale/*.po; do
+		mkdir -p "${po%.po}"/LC_MESSAGES || die
+		msgfmt -o "${po%.po}"/LC_MESSAGES/CHIRP.mo "${po}" || die
+	done
 }
 
 python_test() {

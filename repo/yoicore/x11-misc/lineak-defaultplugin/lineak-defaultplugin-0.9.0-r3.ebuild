@@ -31,6 +31,8 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# empty with X in the default directory
+	sed -i 's/ -L${x_libraries} / /' configure || die
 
 	sed -i -e 's:$(DESTDIR)${DESTDIR}:$(DESTDIR):' default_plugin/Makefile.in || die
 }

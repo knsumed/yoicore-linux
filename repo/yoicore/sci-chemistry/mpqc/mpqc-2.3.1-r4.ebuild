@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools toolchain-funcs
+inherit autotools flag-o-matic toolchain-funcs
 
 DESCRIPTION="The Massively Parallel Quantum Chemistry Program"
 HOMEPAGE="http://www.mpqc.org/"
@@ -50,10 +50,14 @@ src_prepare() {
 	fi
 	default
 
+	# The Fortran symbol test relies on implicit int.
+	sed -i 's/"main(){ FF(); return 0; }"/"void FF(void); int main(void){ FF(); return 0; }"/' configure.in || die
 	eautoreconf
 }
 
 src_configure() {
+	# its libraries need each other without saying so
+	append-ldflags -Wl,--no-as-needed
 	tc-export CC CXX
 	if use mpi; then
 		export CC=mpicc

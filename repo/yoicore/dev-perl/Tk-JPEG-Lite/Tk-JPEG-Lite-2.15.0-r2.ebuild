@@ -26,6 +26,15 @@ PATCHES=(
 	"${FILESDIR}/${P}-Modernize-C.patch"
 )
 
+src_prepare() {
+	perl-module_src_prepare
+	# The patch above corrects only the prototype.
+	perl -0pi -e 's/^StringWriteJPEG\(interp, dataPtr, format, blockPtr\)\n.*?\n\{/StringWriteJPEG(Tcl_Interp *interp, Tcl_Obj *format, Tk_PhotoImageBlock *blockPtr)\n{/ms;
+		s/(result;\n)    Tcl_DString data;/$1    Tcl_DString data, *dataPtr = &data;/;
+		s/ImgFixStringWriteProc\(.*?\);/Tcl_DStringInit(dataPtr);/' imgJPEG.c || die
+	! grep -q ImgFixStringWriteProc imgJPEG.c || die
+}
+
 src_test() {
 	virtx perl-module_src_test
 }

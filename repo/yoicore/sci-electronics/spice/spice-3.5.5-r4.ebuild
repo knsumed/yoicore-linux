@@ -71,6 +71,8 @@ src_prepare() {
 }
 
 src_compile() {
+	# spice3.o and nutmeg.o are both renamed from main.o
+	local -x MAKEFLAGS=-j1
 	./util/build linux || die "build failed"
 	obj/bin/makeidx lib/helpdir/spice.txt || die "makeidx failed"
 }

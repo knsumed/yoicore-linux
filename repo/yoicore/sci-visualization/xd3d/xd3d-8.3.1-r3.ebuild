@@ -27,6 +27,8 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# configure creates its install directory
+	sed -i "s:/usr/local/bin:${T}:" configure || die
 
 	sed -i -e "s:##lib##:$(get_libdir):" RULES.gentoo || die "failed to set up RULES.gentoo"
 }

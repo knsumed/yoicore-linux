@@ -3,9 +3,9 @@
 
 EAPI=8
 
-inherit go-module shell-completion sysroot
+inherit shell-completion go-module
 
-K3D_K3S_TAG=v1.36.1-k3s1
+K3D_K3S_TAG=v1.31.5-k3s1
 
 DESCRIPTION="k3d creates k3s clusters in docker"
 HOMEPAGE="https://github.com/rancher/k3d"
@@ -16,21 +16,24 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="doc"
 
-BDEPEND=">=dev-lang/go-1.26.3"
+src_prepare() {
+	default
+	rm Makefile || die
+}
 
 src_compile() {
 	local ldflags=(
-		-w
+		-w -s
 		-X "github.com/k3d-io/k3d/v5/version.Version=v${PV}"
 		-X "github.com/k3d-io/k3d/v5/version.K3sVersion=${K3D_K3S_TAG}"
 	)
-	local -x GOWORK=off CGO_ENABLED=1
-	ego build -ldflags "${ldflags[*]}" -o bin/k3d
+	# the vendor directory was made for the workspace
+	local -x GOWORK="${S}/go.work" CGO_ENABLED=1
+	ego build -mod=vendor -ldflags "${ldflags[*]}" -o bin/k3d
 
-	einfo "generating shell completion files"
-	sysroot_try_run_prefixed ./bin/k3d completion bash > ${PN}.bash || die
-	sysroot_try_run_prefixed ./bin/k3d completion zsh > ${PN}.zsh || die
-	sysroot_try_run_prefixed ./bin/k3d completion fish > ${PN}.fish || die
+	./bin/k3d completion bash > ${PN}.bash || die
+	./bin/k3d completion zsh > ${PN}.zsh || die
+	./bin/k3d completion fish > ${PN}.fish || die
 }
 
 src_test() {
@@ -40,11 +43,11 @@ src_test() {
 src_install() {
 	dobin bin/${PN}
 
-	[[ -s ${PN}.bash ]] && newbashcomp ${PN}.bash ${PN}
-	[[ -s ${PN}.zsh ]] && newzshcomp ${PN}.zsh _${PN}
-	[[ -s ${PN}.fish ]] && dofishcomp ${PN}.fish
+	newbashcomp ${PN}.bash ${PN}
+	newzshcomp ${PN}.zsh _${PN}
+	dofishcomp ${PN}.fish
 
 	DOCS=( *.md )
 	use doc && DOCS+=( docs )
-	einstalldocs
+	default_src_install
 }

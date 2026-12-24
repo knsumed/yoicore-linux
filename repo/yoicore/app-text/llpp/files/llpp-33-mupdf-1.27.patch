@@ -1,0 +1,45 @@
+--- a/link.c	2026-12-23 22:11:07.045708819 +0000
++++ b/link.c	2026-12-23 22:11:07.077171880 +0000
+@@ -639,7 +639,7 @@
+ 
+             fz_var (pageobj);
+             if (pdf->rev_page_map) {
+-                for (int i = 0; i < pdf->rev_page_count; ++i) {
++                for (int i = 0; i < pdf->map_page_count; ++i) {
+                     if (pdf->rev_page_map[i].page == pageno) {
+                         pageobj = pdf_get_xref_entry (
+                             ctx, pdf, pdf->rev_page_map[i].object
+@@ -984,13 +984,15 @@
+ static void recurse_outline (fz_outline *outline, int level)
+ {
+     while (outline) {
+-        if (outline->page >= 0) {
++        if (outline->page.page >= 0) {
++            int pageno = fz_page_number_from_location (state.ctx, state.doc,
++                                                       outline->page);
+             fz_point p = {.x = outline->x, .y = outline->y};
+-            struct pagedim *pdim = pdimofpageno (outline->page);
++            struct pagedim *pdim = pdimofpageno (pageno);
+             int h = fz_maxi (fz_absi (pdim->bounds.y1 - pdim->bounds.y0), 0);
+             p = fz_transform_point (p, pdim->ctm);
+             printd ("o %d %d %d %d %s",
+-                    level, outline->page, (int) p.y, h, outline->title);
++                    level, pageno, (int) p.y, h, outline->title);
+         }
+         else {
+             printd ("on %d %s", level, outline->title);
+@@ -1496,8 +1498,12 @@
+             if (pdf && nameddest && *nameddest) {
+                 fz_point xy;
+                 struct pagedim *pdim;
+-                int pageno = pdf_lookup_anchor (state.ctx, pdf, nameddest,
+-                                                &xy.x, &xy.y);
++                char *uri = fz_asprintf (state.ctx, "#nameddest=%s", nameddest);
++                fz_location loc = fz_resolve_link (state.ctx, state.doc, uri,
++                                                   &xy.x, &xy.y);
++                int pageno = fz_page_number_from_location (state.ctx,
++                                                           state.doc, loc);
++                fz_free (state.ctx, uri);
+                 pdim = pdimofpageno (pageno);
+                 xy = fz_transform_point (xy, pdim->ctm);
+                 printd ("a %d %d %d", pageno, (int) xy.x, (int) xy.y);

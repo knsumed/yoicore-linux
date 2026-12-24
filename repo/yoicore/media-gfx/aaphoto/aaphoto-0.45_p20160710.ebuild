@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit toolchain-funcs
+inherit autotools toolchain-funcs
 
 GIT_COMMIT="ad4fc3c04b9e25212d78c231e1507458dfea8909"
 
@@ -28,8 +28,5 @@ src_prepare() {
 	default
 	# Clang's OpenMP runtime.
 	grep -rlZ -e -lgomp . | xargs -0 sed -i 's/-lgomp/-lomp/g' || die
-}
-
-pkg_pretend() {
-	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp
+	eautoreconf # asks for automake 1.11 otherwise
 }

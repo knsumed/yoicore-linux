@@ -77,6 +77,8 @@ src_prepare() {
 
 src_configure() {
 	local mycmakeargs=(
+		# it takes lib64 when that directory exists
+		"-DLIBDIR=${EPREFIX}/usr/$(get_libdir)"
 		"-DLOCALSTATEDIR=${EPREFIX}/var"
 		"-DSYSCONFDIR=${EPREFIX}/etc"
 		"-DSBINDIR=${EPREFIX}/usr/bin"
