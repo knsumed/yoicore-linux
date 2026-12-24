@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit meson
+inherit meson vala
 
 DESCRIPTION="Code Intelligence for Vala & Genie"
 HOMEPAGE="https://github.com/vala-lang/vala-language-server"
@@ -22,8 +22,13 @@ DEPEND="dev-lang/vala
 	dev-libs/libgee
 	dev-libs/glib"
 RDEPEND="${DEPEND}"
+BDEPEND="
+	$(vala_depend)
+	virtual/pkgconfig
+"
 
 src_configure() {
+	vala_setup
 	local emesonargs=(
 		$(meson_use debug-mem debug_mem)
 		$(meson_use test tests)

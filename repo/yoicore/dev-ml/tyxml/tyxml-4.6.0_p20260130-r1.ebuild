@@ -43,4 +43,7 @@ BDEPEND="
 	)
 "
 
-PATCHES=( "${FILESDIR}"/${PN}-4.5.0-gentoo.patch )
+PATCHES=(
+	"${FILESDIR}"/${PN}-4.5.0-gentoo.patch
+	"${FILESDIR}"/${P}-ppxlib-0.30.patch
+)

@@ -29,7 +29,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	>=dev-libs/simdjson-5.0.2:=[nan]
+	>=dev-libs/simdjson-5.4.1:=[nan]
 	>=dev-cpp/simdutf-9.2:=
 	dev-libs/zmij:=
 	app-arch/libdeflate:=

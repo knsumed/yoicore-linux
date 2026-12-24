@@ -41,6 +41,8 @@ DOC_CONTENTS="
 
 src_compile() {
 	local LIB=""
+	# it has a variable called round
+	append-cflags -fno-builtin-round
 	export LFLAGS="-x"
 
 	append-cppflags -DEXT94 -DPERMUTATE

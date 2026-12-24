@@ -43,6 +43,10 @@ RDEPEND="
 DEPEND="
 	${RDEPEND}
 "
+BDEPEND="
+	dev-vcs/git
+	virtual/pkgconfig
+"
 
 src_configure() {
 	# -Werror=strict-aliasing warnings, bug #855641

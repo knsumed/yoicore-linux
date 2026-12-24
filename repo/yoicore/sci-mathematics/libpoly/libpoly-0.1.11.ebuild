@@ -55,7 +55,6 @@ src_configure() {
 src_install() {
 	cmake_src_install
 
-	mv "${D}"/usr/lib "${D}"/usr/$(get_libdir) || die
 
 	if use python ; then
 		local sitedir="${D}"/"$(python_get_sitedir)"

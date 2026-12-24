@@ -18,9 +18,18 @@ RDEPEND="
 	virtual/libusb:0
 "
 DEPEND="${RDEPEND}"
-BDEPEND="virtual/pkgconfig"
+BDEPEND="
+	virtual/pkgconfig
+	x11-misc/makedepend
+"
 
 DOCS=( README README.410 README.430 )
+
+src_prepare() {
+	default
+	# the test of the version of pcsc-lite calls atoi
+	sed -i "s/#include <string.h>/&\n#include <stdlib.h>/" check || die
+}
 
 src_compile() {
 	emake CC="$(tc-getCC)"

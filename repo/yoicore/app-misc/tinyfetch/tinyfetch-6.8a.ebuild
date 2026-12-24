@@ -21,3 +21,10 @@ RDEPEND="
 	)
 "
 DEPEND="${RDEPEND}"
+BDEPEND="virtual/pkgconfig"
+
+src_prepare() {
+	default
+	# pci_dep is already among the dependencies
+	sed -i "s/extra_libs += \[pci_dep\]/extra_libs += []/" meson.build || die
+}

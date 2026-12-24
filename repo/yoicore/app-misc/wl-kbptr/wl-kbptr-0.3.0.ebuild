@@ -13,9 +13,18 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
+RDEPEND="
+	dev-libs/wayland
+	x11-libs/cairo
+	x11-libs/libxkbcommon
+"
+DEPEND="
+	${RDEPEND}
+	dev-libs/wayland-protocols
+"
 BDEPEND="
-	app-alternatives/ninja
-	dev-build/meson
+	dev-util/wayland-scanner
+	virtual/pkgconfig
 "
 
 src_compile() {

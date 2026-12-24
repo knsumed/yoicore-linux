@@ -35,6 +35,7 @@ REQUIRED_USE="
 	metal?			( gui )
 "
 
+# CMake looks for the X libraries of AppKit without gui too
 DEPEND="
 	x11-misc/xdg-user-dirs
 	sys-fs/fuse:0
@@ -46,6 +47,14 @@ DEPEND="
 	media-libs/libjpeg-turbo
 	media-libs/fontconfig
 	media-libs/tiff:=
+	media-libs/libpng:=
+	media-libs/giflib:=
+	x11-libs/libX11
+	x11-libs/libXext
+	x11-libs/libXrandr
+	x11-libs/libXcursor
+	x11-libs/libxkbfile
+	x11-libs/cairo
 	multilib? (
 		media-libs/freetype[abi_x86_32]
 		media-libs/libjpeg-turbo[abi_x86_32]
@@ -58,14 +67,6 @@ DEPEND="
 		media-libs/mesa[X]
 		virtual/opengl
 		virtual/glu
-		media-libs/libpng:=
-		media-libs/giflib:=
-		x11-libs/libX11
-		x11-libs/libXext
-		x11-libs/libXrandr
-		x11-libs/libXcursor
-		x11-libs/libxkbfile
-		x11-libs/cairo
 		media-libs/libpulse
 		media-libs/vulkan-loader
 	)

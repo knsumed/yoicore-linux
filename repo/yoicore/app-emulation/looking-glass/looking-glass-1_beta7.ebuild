@@ -60,6 +60,14 @@ BDEPEND="
 
 CMAKE_USE_DIR="${S}"/client
 
+src_prepare() {
+	# the authors' own choice of fatal warnings
+	sed -i '/"-Werror"/d' client/CMakeLists.txt || die
+	# lld cannot tell the target from a binary input
+	sed -i "s/-r -b binary/-m elf_x86_64 &/" cmake/MakeObject.cmake || die
+	cmake_src_prepare
+}
+
 src_configure () {
 	# Base on build.rst from the project
 	# doc/build.rst

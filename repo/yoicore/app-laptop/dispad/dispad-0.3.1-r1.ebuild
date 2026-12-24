@@ -20,6 +20,8 @@ DEPEND="
 	x11-libs/libXi"
 RDEPEND="${DEPEND}"
 
+PATCHES=( "${FILESDIR}"/${P}-integers.patch )
+
 src_prepare() {
 	default
 	eautoreconf -i

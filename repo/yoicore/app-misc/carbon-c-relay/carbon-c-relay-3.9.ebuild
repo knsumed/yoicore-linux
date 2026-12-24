@@ -32,6 +32,8 @@ RDEPEND="
 "
 
 src_configure() {
+	# the semaphores of glibc, not those of an installed libdispatch, which it would not link
+	local -x ac_cv_header_dispatch_dispatch_h=no
 	econf \
 		$(use_with lz4) \
 		$(use_with snappy) \

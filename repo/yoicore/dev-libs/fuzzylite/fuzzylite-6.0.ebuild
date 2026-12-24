@@ -29,6 +29,7 @@ src_prepare() {
 		-e "s|@FL_VERSION@|${PV}|" \
 		fuzzylite.pc.in || die
 
+	sed -i "s/ -Werror//" CMakeLists.txt || die
 	cmake_prepare
 }
 

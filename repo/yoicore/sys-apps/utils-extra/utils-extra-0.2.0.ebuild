@@ -51,6 +51,12 @@ src_unpack() {
 	fi
 }
 
+src_prepare() {
+	default
+	# POSIX name of a library that glibc has in libc
+	sed -i "s/ -lxnet//" Makefile || die
+}
+
 src_configure() {
 	export NO_BWRAP=1
 

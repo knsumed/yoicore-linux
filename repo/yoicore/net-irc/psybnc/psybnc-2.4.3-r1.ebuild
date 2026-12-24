@@ -60,6 +60,8 @@ src_prepare() {
 	# Add multinetwork support
 	use multinetwork && PATCHES+=( "${FILESDIR}"/${P}-multinetwork.patch )
 
+	# its test for c-ares takes any warning for a failure
+	sed -i -e '/^#define DN/s/"/" -w/' tools/autoconf.c || die
 	# Prevent stripping the binary
 	sed -i -e "/@strip/ d" tools/autoconf.c || die
 }

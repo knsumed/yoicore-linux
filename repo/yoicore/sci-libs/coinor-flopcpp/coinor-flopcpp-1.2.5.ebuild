@@ -23,6 +23,8 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# never usable: SUBSETREF has no conversion to MP_domain (Clang reports it)
+	sed -i '/operator()(const SUBSETREF& s)/,/^    }/d' src/MP_set.hpp || die
 	# Prevent unneeded call to pkg-config that needs ${ED}'s in path.
 	sed -i '/--libs.*addlibs.txt/d' Makefile.in || die
 }

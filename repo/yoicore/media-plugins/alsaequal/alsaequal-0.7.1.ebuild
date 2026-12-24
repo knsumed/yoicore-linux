@@ -17,7 +17,10 @@ RDEPEND="
 	media-libs/alsa-lib[${MULTILIB_USEDEP}]
 	media-plugins/caps-plugins[${MULTILIB_USEDEP}]
 "
-DEPEND="${RDEPEND}"
+DEPEND="
+	${RDEPEND}
+	media-libs/ladspa-sdk
+"
 
 src_prepare() {
 	default

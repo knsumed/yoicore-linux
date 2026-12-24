@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake desktop
+inherit cmake desktop flag-o-matic
 
 DESCRIPTION="Port from an old Amiga game"
 HOMEPAGE="https://methane.sourceforge.net/ https://github.com/rombust/Methane"
@@ -25,6 +25,19 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
+
+src_prepare() {
+	# a vector of ShaderObject needs the whole class
+	sed -i 's:#include "API/Display/TargetProviders/program_object_provider.h":&\n#include "API/Display/Render/shader_object.h":' \
+		Sources/TinyClan/VK/VK1/vulkan_program_object_provider.h || die
+	cmake_src_prepare
+}
+
+src_configure() {
+	# TinyClan uses access and getcwd without it
+	append-cxxflags -include unistd.h
+	cmake_src_configure
+}
 
 src_install() {
 	dobin "${S}_build"/methane

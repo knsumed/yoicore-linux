@@ -76,6 +76,8 @@ BDEPEND="
 "
 
 src_prepare() {
+	# Qt 6.12 no longer includes it from QFileIconProvider
+	sed -i "s/#include <QApplication>/&\n#include <QFileInfo>/" launcher/FastFileIconProvider.cpp || die
 	cmake_src_prepare
 
 	local java="$(java-config -f)"

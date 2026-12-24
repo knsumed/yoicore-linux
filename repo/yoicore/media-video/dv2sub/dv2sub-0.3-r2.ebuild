@@ -13,3 +13,9 @@ KEYWORDS="amd64"
 
 DEPEND="media-libs/libdv"
 RDEPEND="${DEPEND}"
+
+src_prepare() {
+	default
+	# its test for C99 puts a function in a function, which only GCC takes
+	sed -i "s/^void foo(void) \({ for(int i=0.*\)/\1/" configure || die
+}

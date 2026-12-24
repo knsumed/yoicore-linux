@@ -12,3 +12,10 @@ S="${WORKDIR}/openSeaChest-v${PV}"
 LICENSE="MPL-2.0"
 SLOT="0"
 KEYWORDS="amd64"
+
+src_prepare() {
+	default
+	# it makes dropping const, as strchr of C23 does, an error with Clang
+	find . -name meson.build -exec \
+		sed -i "/^ *'-Werror=incompatible-pointer-types',/d" {} + || die
+}

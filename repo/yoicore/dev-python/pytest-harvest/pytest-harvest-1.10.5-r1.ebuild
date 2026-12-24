@@ -33,6 +33,12 @@ BDEPEND="
 	)
 "
 
+src_prepare() {
+	# pkg_resources left setuptools; it only checked versions here
+	sed -i "/pkg_resources/d" setup.py || die
+	distutils-r1_src_prepare
+}
+
 EPYTEST_PLUGIN_LOAD_VIA_ENV=1
 EPYTEST_PLUGINS=( ${PN} pytest-cases pytest-xdist )
 EPYTEST_DESELECT=(
