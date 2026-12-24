@@ -194,7 +194,9 @@ fi
 # @DEFAULT_UNSET
 # @DESCRIPTION:
 # Extra packages that need to be exposed when compiling Setup.hs
-# @EXAMPLE:
+#
+# Example:
+#
 # GHC_BOOTSTRAP_PACKAGES=(
 #	cabal-doctest
 # )
@@ -271,9 +273,7 @@ if [[ -n "${CABAL_USE_HSCOLOUR}" ]]; then
 fi
 
 if [[ -n "${CABAL_USE_HOOGLE}" ]]; then
-	# enabled only in ::haskell
-	# IUSE="${IUSE} hoogle"
-	CABAL_USE_HOOGLE=
+	IUSE="${IUSE} hoogle"
 fi
 
 if [[ -n "${CABAL_USE_PROFILE}" ]]; then
@@ -342,7 +342,6 @@ cabal-bootstrap() {
 	elif [[ -f "${S}/Setup.hs" ]]; then
 		setupmodule="${S}/Setup.hs"
 	else
-		einfo "No Setup.lhs or Setup.hs found"
 		cabal-mksetup
 		setupmodule="${S}/Setup.hs"
 	fi
@@ -661,12 +660,6 @@ cabal-is-dummy-lib() {
 	return 1
 }
 
-# @FUNCTION: cabal-check-cache
-# @DESCRIPTION:
-# Check the state of the GHC cache by running 'ghc-pkg check' and looking
-# for the string "WARNING: cache is out of date". If the string is not found,
-# the cache is considered valid and the function returns 0. If it is found,
-# the cache is considered invalid and the function returns 1.
 cabal-check-cache() {
 	if $(ghc-getghcpkg) check 2>&1 \
 		| grep -q 'WARNING: cache is out of date'
@@ -861,7 +854,7 @@ cabal_src_install() {
 	# if it does not exist (dummy libraries and binaries w/o libraries)
 	local ghc_confdir_with_prefix="$(ghc-confdir)"
 	# remove EPREFIX
-	dodir "${ghc_confdir_with_prefix#"${EPREFIX}"}"
+	dodir "${ghc_confdir_with_prefix#${EPREFIX}}"
 	local hint_db="${D}/$(ghc-confdir)"
 	local hint_file="${hint_db}/gentoo-empty-${CATEGORY}-${PF}.conf"
 	mkdir -p "${hint_db}" || die
