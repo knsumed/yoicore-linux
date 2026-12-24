@@ -16,7 +16,7 @@ The repository holds two kinds of release:
 - **`iso-<date>`**, marked latest. It contains
   `yoicore-<date>-x86_64.iso`, `SHA256SUMS`, and `SHA256SUMS.asc` once builds
   are signed.
-- **`packages`, `packages-2` … `packages-20`**. This is the binhost: every
+- **`packages`, `packages-2` … `packages-28`**. This is the binhost: every
   binpkg under a flat name (`tools/binhost_flat.py`). A release holds at most
   1000 files, so the binpkgs are spread over these shards, each with its own
   `Packages` index (`tools/binhost_shards.py`). The installer downloads the
