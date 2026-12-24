@@ -92,12 +92,14 @@ packages() {
 # shellcheck disable=SC2317 # called by run_case
 update() {
 	local lines head branch merged
+	# The branch can be published again during the update: its commit before or after.
+	branch=$(git ls-remote "${recipes}" refs/heads/recipes | cut -f 1)
 	lines=$(guest "sudo cat /var/log/emerge.log | wc -l")
 	guest "sudo yoi update --yes" || { why="yoi update fails"; return 1; }
 	head=$(guest "sudo git -c safe.directory='*' -C /var/db/repos/yoicore rev-parse HEAD")
-	branch=$(git ls-remote "${recipes}" refs/heads/recipes)
+	branch+=" $(git ls-remote "${recipes}" refs/heads/recipes | cut -f 1)"
 	echo "recipes: ${head}; branch: ${branch}"
-	[[ -n ${head} && ${branch%%[[:space:]]*} == "${head}" ]] || { why="the recipes are not those of the branch"; return 1; }
+	[[ -n ${head} && " ${branch} " == *" ${head} "* ]] || { why="the recipes are not those of the branch"; return 1; }
 	guest "sudo tail -n +$((lines + 1)) /var/log/emerge.log" >"${out}/emerge.log"
 	if grep 'Compiling/' "${out}/emerge.log"; then why="something was compiled"; return 1; fi
 	merged=$(grep -c 'Merging Binary' "${out}/emerge.log") || true

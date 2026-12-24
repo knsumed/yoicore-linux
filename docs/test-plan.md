@@ -144,7 +144,7 @@
 | keyboard | QEMU presses physical keys on tty1: name, password with "-" (key 6 in French), then a command with a, q, z, w, m, "-" and 1 | the command ran as typed in French; `00-keyboard.conf` and `02keyboard` say "fr" |
 | packages | `yoi install` of tree, htop and figlet, run them, `yoi remove`; `yoi install no-such-program` | programs run, then are gone; the unknown name gives exit 3 and "no package named …" |
 | signatures | `tests/vm/signature-check.sh` in the guest: the published recipes, the same in an unsigned commit; figlet without signatures, with one changed byte, and untouched | only the published commit and the untouched package are accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
-| update | `yoi update`, then power off and boot | recipes = commit of the branch `recipes`; no `Compiling` in `emerge.log`; login prompt and SSH after the boot |
+| update | `yoi update`, then power off and boot | recipes = commit of the branch `recipes`, before or after the update; no `Compiling` in `emerge.log`; login prompt and SSH after the boot |
 
 ### E2E-6: ISO file
 
