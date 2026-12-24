@@ -1,0 +1,36 @@
+# Every day: which recipes have a newer version upstream, and which have a known
+# security hole (tools/watch.py, architecture C77).  Changes nothing.  The
+# report is the summary of the run; a run fails when something urgent is out of
+# date, and GitHub then sends the maintainer its usual email.
+name: watch
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Gentoo and GURU
+        run: |
+          git clone -q --depth 1 https://github.com/gentoo-mirror/gentoo.git "$RUNNER_TEMP/gentoo"
+          git clone -q --depth 1 https://github.com/gentoo-mirror/guru.git "$RUNNER_TEMP/guru"
+      - name: Compare
+        run: |
+          rc=0
+          tools/watch.py "$RUNNER_TEMP/gentoo" "$RUNNER_TEMP/guru" > "$RUNNER_TEMP/watch.md" || rc=$?
+          cat "$RUNNER_TEMP/watch.md" >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,/^## Newer/p' "$RUNNER_TEMP/watch.md"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch
+          path: ${{ runner.temp }}/watch.md
+          retention-days: 30

@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""What is out of date in ::yoicore: a report in Markdown (architecture C77).
+
+Compares every ebuild with the newest one of the same slot in Gentoo and GURU,
+the kernel with kernel.org, and the versions with Gentoo's security advisories
+(GLSA).  Changes nothing: tools/import_gentoo.py imports the new version.
+
+Usage: tools/watch.py GENTOO GURU [--repo DIR] [--kernels releases.json]
+  GENTOO  checkout of github.com/gentoo-mirror/gentoo (it has metadata/glsa)
+Exit status: 1 when something urgent is out of date (a security advisory, the
+kernel, or a package of URGENT), so that GitHub sends the maintainer an email.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import import_gentoo as ig
+
+KERNEL = "sys-kernel/vanilla-kernel"
+# Exposed to the network or to other users' files on every system.
+URGENT = {
+    "app-admin/sudo", "app-arch/xz-utils", "app-crypt/gnupg", "app-misc/ca-certificates",
+    "dev-libs/expat", "dev-libs/libxml2", "dev-libs/openssl", "dev-vcs/git", "net-libs/gnutls",
+    "net-misc/curl", "net-misc/openssh", "net-misc/rsync", "net-wireless/wpa_supplicant",
+    "sys-libs/glibc", "sys-libs/pam", "www-client/firefox-bin",
+}
+# Advisories read by hand that do not concern our version.
+NOT_CONCERNED = {
+    ("dev-php/composer", "202508-06"),  # says every version: Gentoo dropped the package
+    ("dev-util/xdelta", "201701-40"),   # the bug is in xdelta 3; Gentoo keeps 1.x too
+}
+
+
+def upstream_of(imports: str) -> dict[str, str]:
+    """cat/pkg-version -> "gentoo" or "guru", from the IMPORTS file."""
+    lines = (line.split("\t") for line in imports.splitlines() if line and line[0] != "#")
+    return {f[0]: f[1].split("@")[0] for f in lines}
+
+
+def no_revision(ver: str) -> str:
+    return re.sub(r"-r\d+$", "", ver)
+
+
+def newest(pkgdir: Path, slot: str | None, eclasses: list[Path]) -> str | None:
+    """The newest version for amd64 in that slot, stable ones first (C45)."""
+    try:
+        return ig.choose_version(pkgdir, allow_testing=True, slot=slot, eclass_dirs=eclasses)[0]
+    except (SystemExit, ValueError):
+        return None
+
+
+def kernel(ours: str, releases: dict) -> str | None:
+    """What is wrong with our kernel, by kernel.org's releases.json."""
+    branch = ".".join(ours.split(".")[:2])
+    for r in releases["releases"]:
+        if r["version"].startswith(branch + ".") and r["moniker"] in ("stable", "longterm"):
+            if r["iseol"]:
+                return f"branch {branch} is no longer maintained"
+            return r["version"] if ig.vercmp(r["version"], ours) > 0 else None
+    return f"branch {branch} is no longer listed by kernel.org"
+
+
+def in_range(ver: str, el: ET.Element) -> bool:
+    """One <vulnerable> or <unaffected> of a GLSA; r* compare revisions of one version."""
+    op, limit = el.get("range", ""), (el.text or "").strip()
+    if limit.endswith("*"):
+        return op.endswith("eq") and ver.startswith(limit[:-1])
+    if op.startswith("r"):
+        if no_revision(ver) != no_revision(limit):
+            return False
+        op = op[1:]
+    order = ig.vercmp(ver, limit)
+    return {"lt": order < 0, "le": order <= 0, "eq": order == 0, "ge": order >= 0, "gt": order > 0}[op]
+
+
+def advisories(gentoo: Path) -> list[tuple[str, str, ET.Element]]:
+    """(advisory, title, <package>) of every GLSA."""
+    out = []
+    for f in sorted((gentoo / "metadata/glsa").glob("glsa-*.xml")):
+        root = ET.parse(f).getroot()
+        out += [(root.get("id", ""), root.findtext("title", ""), p) for p in root.iter("package")]
+    if not out:
+        raise SystemExit(f"error: no advisories in {gentoo}/metadata/glsa")
+    return out
+
+
+def affected(ver: str, slot: str | None, package: ET.Element) -> bool:
+    if package.get("arch", "*") != "*" and "amd64" not in package.get("arch", "").split():
+        return False
+
+    def hit(tag: str) -> bool:
+        return any(e.get("slot", "*") in ("*", slot) and in_range(ver, e) for e in package.iter(tag))
+    return hit("vulnerable") and not hit("unaffected")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("gentoo", type=Path)
+    ap.add_argument("guru", type=Path)
+    ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent / "repo/yoicore")
+    ap.add_argument("--kernels", type=Path, help="kernel.org's releases.json (default: download it)")
+    a = ap.parse_args(argv)
+    if a.kernels:
+        releases = json.loads(a.kernels.read_text())
+    else:
+        with urllib.request.urlopen("https://www.kernel.org/releases.json", timeout=60) as r:
+            releases = json.load(r)
+    glsas: dict[str, list] = {}
+    for glsa, title, package in advisories(a.gentoo):
+        glsas.setdefault(package.get("name", ""), []).append((glsa, title, package))
+
+    upstreams = {"gentoo": a.gentoo, "guru": a.guru}
+    eclasses = [a.gentoo / "eclass", a.guru / "eclass"]
+    source = upstream_of((a.repo / "IMPORTS").read_text())
+    urgent, behind, gone, compared = [], [], [], 0
+    for eb in sorted(a.repo.glob("*/*/*.ebuild")):
+        cp = f"{eb.parent.parent.name}/{eb.parent.name}"
+        ver = ig.ebuild_version(eb.parent.name, eb)
+        slot = ig.ebuild_slot(eb.read_text(), ver, eb.parent.name)
+        for glsa, title, package in glsas.get(cp, []):
+            if (cp, glsa) not in NOT_CONCERNED and affected(ver, slot, package):
+                urgent.append(f"{cp} {ver}: security advisory [{glsa}](https://security.gentoo.org/glsa/{glsa}), {title}")
+        if cp == KERNEL:
+            if new := kernel(no_revision(ver), releases):
+                urgent.append(f"{cp} {ver}: {new}")
+            continue
+        tree = upstreams.get(source.get(f"{cp}-{ver}", ""))
+        if tree is None:
+            continue
+        compared += 1
+        if not (tree / cp).is_dir():
+            gone.append(f"{cp} {ver}")
+            continue
+        new = newest(tree / cp, slot, eclasses)
+        # A revision of the same version is a repair of the recipe: ours has its own.
+        if new and ig.vercmp(no_revision(new), no_revision(ver)) > 0:
+            (urgent if cp in URGENT else behind).append(f"{cp} {ver}: {new}")
+
+    print(f"# Watch\n\n{compared} recipes compared: {len(urgent)} urgent, {len(behind)} behind, "
+          f"{len(gone)} removed upstream.")
+    for title, items in (("Urgent", urgent), ("Newer version upstream", behind), ("Removed upstream", gone)):
+        print(f"\n## {title} ({len(items)})\n")
+        print("\n".join(f"- {i}" for i in items) or "Nothing.")
+    return 1 if urgent else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

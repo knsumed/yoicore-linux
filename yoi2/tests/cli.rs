@@ -542,6 +542,34 @@ fn a_library_changes_under_its_users() {
 }
 
 #[test]
+fn a_new_kernel_waits_for_the_driver() {
+    let mut w = World::new("kernel");
+    let kernel = |w: &mut World, v: &str| {
+        w.publish_as(&format!("sys-kernel/vanilla-kernel-{v}"), &format!("SLOT: {v}\nPDEPEND: >=virtual/dist-kernel-{v}"),
+            &[(&format!("vmlinuz-{v}"), Some("x"), 0o644)], &|m| m.to_vec());
+        w.publish_as(&format!("virtual/dist-kernel-{v}"), &format!("SLOT: 0/{v}\nRDEPEND: ~sys-kernel/vanilla-kernel-{v}"),
+            &[], &|m| m.to_vec());
+    };
+    let driver = |w: &mut World, v: &str, time: u32| {
+        w.publish_as("x11-drivers/nvidia-drivers-595",
+            &format!("SLOT: 0\nBUILD_TIME: {time}\nRDEPEND: virtual/dist-kernel:0/{v}="),
+            &[("nvidia.ko", Some(v), 0o644)], &|m| m.to_vec());
+    };
+    kernel(&mut w, "6.18.1");
+    driver(&mut w, "6.18.1", 5);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "vanilla-kernel", "nvidia-drivers"]);
+    kernel(&mut w, "6.18.2");
+    let text = w.ok(&["update"]);
+    assert!(w.file("vmlinuz-6.18.2").is_none() && text.contains("left out"), "{text}");
+    w.entries.retain(|e| !e.contains("nvidia-drivers"));
+    driver(&mut w, "6.18.2", 9);
+    let text = w.ok(&["update"]);
+    assert_eq!((w.file("vmlinuz-6.18.2").as_deref(), w.file("nvidia.ko").as_deref()), (Some("x"), Some("6.18.2")), "{text}");
+    assert!(w.file("vmlinuz-6.18.1").is_some(), "the old kernel stays");
+}
+
+#[test]
 fn slots_blockers_sets_and_provided() {
     let mut w = World::new("slots");
     let add = |w: &mut World, cpv: &str, fields: &str| {

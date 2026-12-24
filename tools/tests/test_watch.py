@@ -1,0 +1,68 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Unit tests for tools/watch.py."""
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import watch  # noqa: E402
+
+
+def _ebuild(tree: Path, cpv: str, keywords: str = "amd64", slot: str = "0") -> None:
+    cat, pf = cpv.split("/")
+    path = tree / cat / pf.split("-")[0] / f"{pf}.ebuild"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'EAPI=8\nSLOT="{slot}"\nKEYWORDS="{keywords}"\n')
+
+
+def _glsa(tree: Path, number: str, name: str, ranges: str) -> None:
+    path = tree / f"metadata/glsa/glsa-{number}.xml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'<glsa id="{number}"><title>Bad</title><affected>'
+                    f'<package name="{name}" arch="*">{ranges}</package></affected></glsa>')
+
+
+def _run(tmp_path, capsys):
+    rc = watch.main([str(tmp_path / "gentoo"), str(tmp_path / "guru"), "--repo", str(tmp_path / "repo"),
+                     "--kernels", str(tmp_path / "releases.json")])
+    return rc, capsys.readouterr().out
+
+
+def test_report(tmp_path, capsys):
+    ours, gentoo, guru = tmp_path / "repo", tmp_path / "gentoo", tmp_path / "guru"
+    for cpv in ("app-misc/same-1-r1", "app-misc/old-1", "app-misc/lost-1", "app-misc/hole-1.5"):
+        _ebuild(ours, cpv)
+    _ebuild(ours, "app-misc/slots-1.2", slot="1")
+    _ebuild(ours, "sys-kernel/own-1")  # not imported: nothing to compare with
+    _ebuild(gentoo, "app-misc/same-1-r5")
+    _ebuild(gentoo, "app-misc/old-2")
+    _ebuild(gentoo, "app-misc/old-3", "~arm64")
+    _ebuild(gentoo, "app-misc/hole-1.5")
+    _ebuild(guru, "app-misc/slots-1.10", "~amd64", "1")
+    _ebuild(guru, "app-misc/slots-2", "~amd64", "2")
+    source = {"slots-1.2": "guru"}
+    (ours / "IMPORTS").write_text("# header\n" + "".join(
+        f"app-misc/{p}\t{source.get(p, 'gentoo')}@abc\t2026-12-24\n"
+        for p in ("same-1-r1", "old-1", "lost-1", "hole-1.5", "slots-1.2")))
+    _glsa(gentoo, "202601-01", "app-misc/hole", '<unaffected range="ge">1.6</unaffected><vulnerable range="lt">1.6</vulnerable>')
+    _glsa(gentoo, "202601-02", "app-misc/old", '<vulnerable range="lt">1</vulnerable>')
+    (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 1
+    assert "5 recipes compared: 1 urgent, 2 behind, 1 removed upstream." in text
+    assert "- app-misc/hole 1.5: security advisory [202601-01]" in text
+    assert "- app-misc/old 1: 2\n- app-misc/slots 1.2: 1.10\n" in text
+    assert "- app-misc/lost 1\n" in text
+
+
+def test_kernel():
+    def releases(version, eol=False):
+        return {"releases": [{"moniker": "mainline", "version": "7.4", "iseol": False},
+                             {"moniker": "longterm", "version": version, "iseol": eol}]}
+    assert watch.kernel("6.18.68", releases("6.18.71")) == "6.18.71"
+    assert watch.kernel("6.18.71", releases("6.18.71")) is None
+    assert "no longer maintained" in watch.kernel("6.18.71", releases("6.18.71", True))
+    assert "no longer listed" in watch.kernel("6.18.71", releases("6.1.180"))
