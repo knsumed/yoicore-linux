@@ -1009,3 +1009,8 @@ sys-apps/i2c-tools python
 net-libs/libwebsockets client
 # mitmproxy: its eBPF program is compiled with the core library from source
 dev-lang/rust-bin rust-src
+# poedit and prusaslicer show web pages; no desktop set has a wxWidgets program
+x11-libs/wxGTK webkit spell
+# ivtvplayer; oxine
+media-video/mplayer v4l
+media-libs/xine-lib imagemagick
