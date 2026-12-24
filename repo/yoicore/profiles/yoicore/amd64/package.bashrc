@@ -113,3 +113,6 @@ dev-util/gnome-builder  legacy-c.bashrc
 dev-cpp/fbthrift  libatomic.bashrc
 media-sound/jack-audio-connection-kit  legacy-cxx.bashrc
 sys-apps/utempter  legacy-c.bashrc
+dev-perl/mecab-perl  legacy-cxx.bashrc
+app-misc/sphinx  legacy-cxx.bashrc
+net-irc/muh  legacy-c.bashrc
