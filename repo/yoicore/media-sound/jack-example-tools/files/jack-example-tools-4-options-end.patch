@@ -1,0 +1,12 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/example-clients/server_control.c
++++ b/example-clients/server_control.c
+@@ -162,6 +162,7 @@
+ 	struct option long_options[] = {
+ 		{"driver", 1, 0, 'd'},
+ 		{"client", 1, 0, 'c'},
++		{0, 0, 0, 0}
+ 	};
+     
+ #ifdef __JACK1__

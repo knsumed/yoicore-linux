@@ -1,4 +1,4 @@
-# yoiCore applications, seventh set (cheap packages: stable, free, every dependency already in yoiCore or cheap): version control (git-crypt, mr, vcsh, git-flow, guilt, git-filter-repo, git-delete-merged-branches, git-review, stagit, topgit, pram, cvs2cl, cvsps, cvsgraph), development (rej, tkdiff, yamllint, abi-dumper, ply, cookiecutter, gtest-parallel, treecc, gertty, regexxer), desktop applications (dia, graveman, lxqt-archiver, zathura-meta), and system and misc (needrestart, monkeysphere, nitrocli, beanstalkd, capyt, cstools, gentoo-zsh-completions)
+# yoiCore applications, seventh set (cheap packages: stable, free, every dependency already in yoiCore or cheap): version control (git-crypt, mr, vcsh, git-flow, guilt, git-filter-repo, git-delete-merged-branches, git-review, stagit, topgit, pram, cvs2cl, cvsps, cvsgraph), development (rej, tkdiff, yamllint, abi-dumper, ply, cookiecutter, gtest-parallel, treecc, regexxer), desktop applications (dia, graveman, lxqt-archiver, zathura-meta), and system and misc (needrestart, monkeysphere, nitrocli, beanstalkd, capyt, cstools, gentoo-zsh-completions)
 dev-util/rej
 dev-util/tkdiff
 app-i18n/cstools
@@ -22,7 +22,6 @@ dev-util/ply
 dev-util/cookiecutter
 dev-util/gtest-parallel
 dev-util/treecc
-dev-util/gertty
 app-admin/needrestart
 app-text/capyt
 app-misc/beanstalkd

@@ -1,0 +1,12 @@
+init() returned nothing: clang then runs into the next function, a crash at start
+
+--- a/builders/hardsid-builder/src/hardsid-builder.cpp
++++ b/builders/hardsid-builder/src/hardsid-builder.cpp
+@@ -376,6 +376,7 @@
+             m_count = index;
+     }
+     closedir (dir);
++    return 0;
+ }
+ 
+ #endif // HAVE_MSWINDOWS
