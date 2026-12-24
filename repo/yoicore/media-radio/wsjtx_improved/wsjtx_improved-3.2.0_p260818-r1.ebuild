@@ -56,6 +56,11 @@ src_prepare() {
 	# comment out unconditional test activation if not requested
 	use test || ( sed -i -e "s/^  enable_testing/#  enable_testing/" \
 								CMakeLists.txt || die )
+	# GCC has no libgomp here: hide the unconditional OpenMP calls behind the
+	# conditional sentinel, as the rest of the code does
+	sed -i -e 's/^ *use omp_lib/!$ &/' lib/ft8var/ft8_decodevar.f90 || die
+	sed -i -e 's/^ *call omp_set_/!$ &/' \
+		-e 's/^ *numcores = int(omp_get_num_procs())/numcores = 1\n!$ &/' lib/decoder.f90 || die
 	cmake_src_prepare
 }
 

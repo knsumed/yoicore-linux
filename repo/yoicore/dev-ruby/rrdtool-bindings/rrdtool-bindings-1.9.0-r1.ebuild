@@ -27,6 +27,9 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+# Ruby itself only pulls it in afterwards (PDEPEND), and extconf.rb needs it
+ruby_add_bdepend "virtual/rubygems"
+
 all_ruby_prepare() {
 	eapply -p3 "${FILESDIR}"/${PN}-1.4.8-graph-ruby.patch
 	use !graph && eapply -p3 "${FILESDIR}"/${PN}-1.4.8-no-graph-ruby-test.patch

@@ -23,6 +23,9 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# errors in templates nobody instantiates, which Clang reports
+	sed -i 's/strlen(this->s)/strlen(s)/' include/FerrisLoki/loki/SafeFormat.h || die
+	sed -i 's/OP::template Merge(/OP::Merge(/' include/FerrisLoki/loki/SmartPtr.h || die
 	eautoreconf
 }
 
