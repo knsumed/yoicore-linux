@@ -22,6 +22,9 @@ SLOT="0/${PV}"
 IUSE="doc cpu_flags_x86_sse2 sctp dahdi zaptel wpcard tdmcard wanpipe +ilbc +ilbc-webrtc +isac-float isac-fixed postgres mysql +gsm +speex spandsp +ssl +zlib amrnb"
 
 RDEPEND="
+	dev-db/sqlite:3
+	dev-libs/libusb:1
+	media-libs/alsa-lib
 	postgres? ( dev-db/postgresql:* )
 	mysql? ( dev-db/mysql-connector-c:= )
 	gsm? ( media-sound/gsm )

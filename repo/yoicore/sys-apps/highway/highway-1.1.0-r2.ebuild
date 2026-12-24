@@ -17,3 +17,9 @@ src_prepare() {
 	default
 	eautoreconf
 }
+
+src_configure() {
+	# not wanted, but taken when installed
+	export ac_cv_lib_tcmalloc_tc_malloc=no
+	default
+}

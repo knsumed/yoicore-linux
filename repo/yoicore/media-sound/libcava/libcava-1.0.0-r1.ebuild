@@ -46,7 +46,19 @@ src_configure() {
 	filter-lto
 	append-flags -fno-strict-aliasing
 
-	econf --disable-cava-font
+	local myconf=(
+		--disable-cava-font
+		$(use_enable alsa input-alsa)
+		$(use_enable jack input-jack)
+		$(use_enable ncurses output-ncurses)
+		$(use_enable pipewire input-pipewire)
+		$(use_enable portaudio input-portaudio)
+		$(use_enable pulseaudio input-pulse)
+		$(use_enable sdl output-sdl)
+		$(use_enable sndio input-sndio)
+	)
+
+	econf "${myconf[@]}"
 }
 
 src_install() {

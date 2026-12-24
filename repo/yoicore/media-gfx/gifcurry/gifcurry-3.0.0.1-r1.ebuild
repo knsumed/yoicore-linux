@@ -48,6 +48,20 @@ RDEPEND="
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
+	gtk? (
+		app-accessibility/at-spi2-core:2
+		dev-libs/glib:2
+		dev-libs/gobject-introspection
+		media-libs/freetype:2
+		media-libs/gst-plugins-base:1.0
+		media-libs/gstreamer:1.0
+		media-libs/harfbuzz:=
+		media-libs/libpng:=
+		x11-libs/cairo
+		x11-libs/gdk-pixbuf:2
+		x11-libs/gtk+:3
+		x11-libs/pango
+	)
 "
 
 src_configure() {

@@ -21,10 +21,8 @@ RDEPEND="
 	net-libs/libpcap
 	net-libs/libtirpc:=
 	net-libs/rpcsvc-proto
-	gui? (
-		dev-lang/tk:*
-		x11-libs/libX11
-	)
+	x11-libs/libX11
+	gui? ( dev-lang/tk:* )
 "
 DEPEND="${RDEPEND}"
 

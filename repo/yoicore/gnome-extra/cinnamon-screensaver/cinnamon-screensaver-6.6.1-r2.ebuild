@@ -57,6 +57,8 @@ RDEPEND="
 		sys-auth/elogind
 	)
 "
+# the schema org.cinnamon.keyboard; Cinnamon itself needs this package
+PDEPEND="gnome-extra/cinnamon"
 DEPEND="
 	${COMMON_DEPEND}
 	x11-base/xorg-proto

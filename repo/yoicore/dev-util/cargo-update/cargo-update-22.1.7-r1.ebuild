@@ -183,7 +183,9 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
+	dev-libs/libgit2:=
 	dev-libs/openssl:=
+	net-misc/curl
 "
 RDEPEND="${DEPEND}"
 BDEPEND="

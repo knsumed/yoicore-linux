@@ -16,8 +16,9 @@ IUSE="cups icu jpeg png speech"
 DEPEND="${GNUSTEP_CORE_DEPEND}
 	app-text/aspell
 	>=gnustep-base/gnustep-base-1.3.0:=[icu?]
-	media-libs/audiofile
 	>=media-libs/giflib-4.1:=
+	media-libs/libao
+	media-libs/libsndfile
 	>=media-libs/tiff-3:=
 	x11-libs/libXt
 	cups? ( >=net-print/cups-1.7.4:= )
