@@ -44,6 +44,8 @@ RDEPEND="
 	dev-libs/libpcre2
 	dev-libs/wayland
 
+	sys-apps/dbus
+	x11-misc/dex
 	x11-libs/cairo
 	x11-libs/libxkbcommon
 	x11-libs/pango
@@ -66,6 +68,18 @@ BDEPEND="
 	>=dev-util/wayland-scanner-1.23
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	default
+	# yoiCore: OpenRC starts no user D-Bus, so the session brings its own
+	sed -i -e 's|^Exec=|Exec=dbus-run-session |' assets/mango.desktop || die
+	# yoiCore: a panel and the programs of /etc/xdg/autostart (sound, network, passwords)
+	cat >> assets/config.conf <<-EOF || die
+
+		exec_once=waybar
+		exec_once=dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP && dex --autostart --environment mango
+	EOF
+}
 
 src_configure() {
 	local emesonargs=(
