@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools toolchain-funcs
+inherit autotools flag-o-matic toolchain-funcs
 
 DESCRIPTION="The Massively Parallel Quantum Chemistry Program"
 HOMEPAGE="http://www.mpqc.org/"
@@ -56,6 +56,8 @@ src_prepare() {
 }
 
 src_configure() {
+	# its libraries need each other without saying so
+	append-ldflags -Wl,--no-as-needed
 	tc-export CC CXX
 	if use mpi; then
 		export CC=mpicc

@@ -56,7 +56,6 @@ dev-libs/dietlibc  gcc.bashrc
 sys-apps/fwupd-efi  gcc.bashrc
 media-sound/tagtool  gcc.bashrc
 app-forensics/zzuf  gcc.bashrc
-app-cdr/dvdisaster  gcc.bashrc
 sci-electronics/spice  gcc.bashrc
 sci-mathematics/picosat  gcc.bashrc
 media-sound/mcdp  gcc.bashrc
@@ -113,3 +112,5 @@ app-editors/ee  termio.bashrc
 app-editors/aee  termio.bashrc
 app-misc/splitvt  termio.bashrc
 x11-terms/kterm  termio.bashrc
+sci-chemistry/mpqc  legacy-cxx.bashrc
+dev-scheme/mit-scheme  gcc.bashrc

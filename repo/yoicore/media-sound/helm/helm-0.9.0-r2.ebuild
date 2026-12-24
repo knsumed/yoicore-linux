@@ -39,8 +39,11 @@ PATCHES=(
 src_prepare() {
 	default
 	# Clang rejects this unused template constructor.
-	sed -i -z 's/    template <int numLayouts>\n    AudioPluginInstance (const short [^\n]*\n//' \
+	sed -i -z 's/    template <int numLayouts>\r\n    AudioPluginInstance (const short [^\n]*\n//' \
 		JUCE/modules/juce_audio_processors/processors/juce_AudioPluginInstance.h || die
+	# FreeType 2.13.3 made both unsigned
+	sed -i -E 's/const (short|char)\* const (contours|tags) = outline/const unsigned \1* const \2 = outline/' \
+		JUCE/modules/juce_graphics/native/juce_freetype_Fonts.cpp || die
 	sed -e "s|/usr/lib/|/usr/$(get_libdir)/|" -i Makefile || die "Failed to fix libdir"
 	sed -e "s|^\(CHANGES.*\)/|\1-${PVR}|" -i Makefile || die "Failed to fix doc path"
 }

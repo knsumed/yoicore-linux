@@ -41,6 +41,9 @@ src_prepare() {
 }
 
 src_configure() {
+	# It takes the messages of an installed Emacs as paths; the elisp is installed below.
+	local -x ac_cv_path_EMACS=
+
 	filter-lto # bug #931082
 	strip-flags
 	append-cflags -std=gnu17 # bug #947758

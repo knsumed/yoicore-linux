@@ -27,6 +27,7 @@ RDEPEND="
 	nls? ( virtual/libintl )"
 DEPEND="${RDEPEND}"
 BDEPEND="
+	sys-apps/which
 	nls? ( sys-devel/gettext )
 	virtual/os-headers
 	virtual/pkgconfig"

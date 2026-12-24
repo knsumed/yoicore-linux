@@ -42,6 +42,7 @@ REQUIRED_USE="
 "
 
 BDEPEND="
+	media-gfx/imagemagick
 	virtual/pkgconfig
 	nls? ( sys-devel/gettext )
 "
