@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools readme.gentoo-r1 systemd
+inherit autotools ffmpeg-compat readme.gentoo-r1 systemd
 
 DESCRIPTION="A software motion detector"
 HOMEPAGE="https://motion-project.github.io"
@@ -22,7 +22,7 @@ RDEPEND="
 	net-libs/libmicrohttpd:=
 	media-libs/libjpeg-turbo:=
 	>=sys-devel/gettext-0.19
-	ffmpeg? ( <media-video/ffmpeg-8:= )
+	ffmpeg? ( media-video/ffmpeg-compat:7= )
 	mariadb? ( dev-db/mariadb-connector-c )
 	mysql? ( dev-db/mysql-connector-c )
 	postgres? ( dev-db/postgresql:= )
@@ -64,6 +64,12 @@ src_prepare() {
 }
 
 src_configure() {
+	# yoiCore: media-video/ffmpeg is 8, which motion does not accept yet
+	if use ffmpeg; then
+		ffmpeg_compat_setup 7
+		ffmpeg_compat_add_flags
+	fi
+
 	econf \
 		$(use_with ffmpeg) \
 		$(use_with mariadb) \

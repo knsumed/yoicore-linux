@@ -1,0 +1,385 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	android_system_properties@0.1.5
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.102
+	arc-swap@1.9.0
+	arrayvec@0.7.6
+	ashpd@0.13.9
+	async-broadcast@0.7.2
+	async-channel@2.5.0
+	async-executor@1.14.0
+	async-fs@2.2.0
+	async-io@2.6.0
+	async-lock@3.4.2
+	async-net@2.0.0
+	async-process@2.5.0
+	async-recursion@1.1.1
+	async-signal@0.2.13
+	async-task@4.7.1
+	async-trait@0.1.89
+	atomic-waker@1.1.2
+	autocfg@1.5.0
+	bit-set@0.5.3
+	bit-set@0.8.0
+	bit-vec@0.6.3
+	bit-vec@0.8.0
+	bitflags@1.3.2
+	bitflags@2.11.0
+	block@0.1.6
+	blocking@1.6.2
+	bumpalo@3.20.2
+	cairo-rs@0.22.0
+	cairo-sys-rs@0.22.0
+	cc@1.2.58
+	cfg-expr@0.20.7
+	cfg-if@1.0.4
+	cfg_aliases@0.2.1
+	chrono@0.4.44
+	chrono-tz@0.10.4
+	chronoutil@0.2.7
+	cmd_lib@2.0.0
+	cmd_lib_macros@2.0.0
+	colorchoice@1.0.5
+	concurrent-queue@2.5.0
+	const-str@1.1.0
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	crossbeam-utils@0.8.21
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	default-env@0.1.1
+	deranged@0.5.8
+	derive_builder@0.20.2
+	derive_builder_core@0.20.2
+	derive_builder_macro@0.20.2
+	either@1.15.0
+	enclose@1.2.1
+	endi@1.1.1
+	enumflags2@0.7.12
+	enumflags2_derive@0.7.12
+	env_filter@1.0.1
+	env_logger@0.11.10
+	equivalent@1.0.2
+	errno@0.3.14
+	event-listener@5.4.1
+	event-listener-strategy@0.5.4
+	faccess@0.2.4
+	fancy-regex@0.13.0
+	fancy-regex@0.16.2
+	fastrand@2.3.0
+	field-offset@0.3.6
+	find-msvc-tools@0.1.9
+	flate2@1.1.9
+	fnv@1.0.7
+	foldhash@0.1.5
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	futures-channel@0.3.32
+	futures-core@0.3.32
+	futures-executor@0.3.32
+	futures-io@0.3.32
+	futures-lite@2.6.1
+	futures-macro@0.3.32
+	futures-task@0.3.32
+	futures-util@0.3.32
+	gdk-pixbuf@0.22.0
+	gdk-pixbuf-sys@0.22.0
+	gdk4@0.11.1
+	gdk4-sys@0.11.1
+	gdk4-wayland@0.11.0
+	gdk4-wayland-sys@0.11.0
+	getrandom@0.2.17
+	getrandom@0.3.4
+	getrandom@0.4.2
+	gettext-rs@0.7.7
+	gettext-sys@0.26.0
+	gio@0.22.2
+	gio-sys@0.22.0
+	gio-unix@0.22.0
+	gio-unix-sys@0.22.0
+	glib@0.22.3
+	glib-macros@0.22.2
+	glib-sys@0.22.3
+	glib-unix@0.22.0
+	glib-unix-sys@0.22.0
+	gobject-sys@0.22.0
+	graphene-rs@0.22.0
+	graphene-sys@0.22.0
+	gsk4@0.11.1
+	gsk4-sys@0.11.1
+	gtk4@0.11.1
+	gtk4-macros@0.11.0
+	gtk4-sys@0.11.1
+	gvdb@0.10.0
+	gvdb-macros@0.1.16
+	hashbrown@0.15.5
+	hashbrown@0.16.1
+	heck@0.5.0
+	hermit-abi@0.5.2
+	hex@0.4.3
+	iana-time-zone@0.1.65
+	iana-time-zone-haiku@0.1.2
+	id-arena@2.3.0
+	ident_case@1.0.1
+	indexmap@2.13.0
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itertools@0.14.0
+	itoa@1.0.18
+	jiff@0.2.23
+	jiff-static@0.2.23
+	js-sys@0.3.92
+	lazy_static@1.5.0
+	leb128fmt@0.1.0
+	libadwaita@0.9.1
+	libadwaita-sys@0.9.1
+	libc@0.2.183
+	libm@0.2.16
+	linux-raw-sys@0.12.1
+	litrs@1.0.0
+	locale_config@0.3.0
+	log@0.4.29
+	macro_rules_attribute@0.2.2
+	macro_rules_attribute-proc_macro@0.2.2
+	malloc_buf@0.0.6
+	matchers@0.2.0
+	matches@0.1.10
+	memchr@2.8.0
+	memoffset@0.9.1
+	miniz_oxide@0.8.9
+	nix@0.30.1
+	nu-ansi-term@0.50.3
+	num@0.4.3
+	num-bigint@0.4.6
+	num-bigint-dig@0.9.1
+	num-complex@0.4.6
+	num-conv@0.2.1
+	num-format@0.4.4
+	num-integer@0.1.46
+	num-iter@0.1.45
+	num-rational@0.4.2
+	num-traits@0.2.19
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	oo7@0.6.0
+	openssl@0.10.76
+	openssl-macros@0.1.1
+	openssl-sys@0.9.112
+	ordered-stream@0.2.0
+	os_pipe@1.2.3
+	pango@0.22.0
+	pango-sys@0.22.0
+	parking@2.2.1
+	paste@1.0.15
+	phf@0.12.1
+	phf_shared@0.12.1
+	pin-project-lite@0.2.17
+	piper@0.2.5
+	pkg-config@0.3.32
+	polling@3.11.0
+	portable-atomic@1.13.1
+	portable-atomic-util@0.2.6
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	prettyplease@0.2.37
+	proc-macro-crate@3.5.0
+	proc-macro-error-attr2@2.0.0
+	proc-macro-error2@2.0.1
+	proc-macro2@0.4.30
+	proc-macro2@1.0.106
+	quick-error@2.0.1
+	quick-xml@0.39.2
+	quote@0.6.13
+	quote@1.0.45
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.8.5
+	rand@0.9.2
+	rand_chacha@0.3.1
+	rand_chacha@0.9.0
+	rand_core@0.6.4
+	rand_core@0.9.5
+	regex@1.12.3
+	regex-automata@0.4.14
+	regex-syntax@0.8.10
+	result@1.0.0
+	rustc_version@0.4.1
+	rustix@1.1.4
+	rustversion@1.0.22
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_bytes@0.11.19
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_ini@0.2.0
+	serde_json@1.0.149
+	serde_repr@0.1.20
+	serde_spanned@1.1.0
+	sharded-slab@0.1.7
+	shell-words@1.1.1
+	shlex@1.3.0
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.9
+	siphasher@1.0.2
+	slab@0.4.12
+	smallvec@1.15.1
+	smol@2.0.2
+	smol-macros@0.1.1
+	strsim@0.11.1
+	syn@0.15.44
+	syn@2.0.117
+	system-deps@7.0.7
+	target-lexicon@0.13.3
+	temp-dir@0.1.16
+	tempfile@3.27.0
+	thread_local@1.1.9
+	time@0.3.47
+	time-core@0.1.8
+	tmp_env@0.1.1
+	toml@0.9.12+spec-1.1.0
+	toml_datetime@0.7.5+spec-1.1.0
+	toml_datetime@1.1.0+spec-1.1.0
+	toml_edit@0.25.8+spec-1.1.0
+	toml_parser@1.1.0+spec-1.1.0
+	toml_writer@1.1.0+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.23
+	uds_windows@1.2.1
+	unicode-ident@1.0.24
+	unicode-xid@0.1.0
+	unicode-xid@0.2.6
+	utf8parse@0.2.2
+	uuid@1.23.0
+	valuable@0.1.1
+	vcpkg@0.2.15
+	version-compare@0.2.1
+	void@1.0.2
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.2+wasi-0.2.9
+	wasip3@0.4.0+wasi-0.3.0-rc-2026-01-06
+	wasm-bindgen@0.2.115
+	wasm-bindgen-macro@0.2.115
+	wasm-bindgen-macro-support@0.2.115
+	wasm-bindgen-shared@0.2.115
+	wasm-encoder@0.244.0
+	wasm-metadata@0.244.0
+	wasmparser@0.244.0
+	web-sys@0.3.92
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.61.2
+	winnow@0.7.15
+	winnow@1.0.1
+	wit-bindgen@0.51.0
+	wit-bindgen-core@0.51.0
+	wit-bindgen-rust@0.51.0
+	wit-bindgen-rust-macro@0.51.0
+	wit-component@0.244.0
+	wit-parser@0.244.0
+	zbus@5.14.0
+	zbus_macros@5.14.0
+	zbus_names@4.3.1
+	zerocopy@0.8.48
+	zerocopy-derive@0.8.48
+	zeroize@1.8.2
+	zeroize_derive@1.4.3
+	zmij@1.0.21
+	zvariant@5.10.0
+	zvariant_derive@5.10.0
+	zvariant_utils@3.3.0
+	zxcvbn@3.1.0
+"
+
+RUST_MIN_VER="1.92.0"
+
+inherit cargo gnome2-utils meson xdg
+
+DESCRIPTION="Simple backups for the GNOME desktop, based on borg"
+HOMEPAGE="https://apps.gnome.org/PikaBackup/ https://gitlab.gnome.org/World/pika-backup"
+SRC_URI="
+	https://gitlab.gnome.org/World/pika-backup/-/archive/${PV}/${P}.tar.bz2
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD MIT Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	dev-libs/openssl:=
+	>=gui-libs/gtk-4.22:4
+	>=gui-libs/libadwaita-1.9:1
+"
+RDEPEND="
+	${DEPEND}
+	app-backup/borgbackup
+	virtual/secret-service
+"
+# git: meson.build asks it for a revision and stops when there is no such command
+BDEPEND="
+	dev-libs/appstream
+	dev-util/desktop-file-utils
+	dev-util/gtk-update-icon-cache
+	dev-util/itstool
+	dev-vcs/git
+	sys-devel/gettext
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	meson_src_configure
+	# upstream sets CARGO_HOME to this directory: point it to the vendored crates
+	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo" || die
+}
+
+src_compile() {
+	meson_src_compile
+}
+
+src_install() {
+	meson_src_install
+}
+
+pkg_postinst() {
+	xdg_pkg_postinst
+	gnome2_schemas_update
+}
+
+pkg_postrm() {
+	xdg_pkg_postrm
+	gnome2_schemas_update
+}
