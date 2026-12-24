@@ -262,7 +262,6 @@ dev-python/addict
 dev-python/aisuite
 dev-python/auditok
 dev-python/autopxd
-dev-python/backports-zstd
 dev-python/bleak
 dev-python/celery
 dev-python/chalice
