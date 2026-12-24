@@ -1005,6 +1005,8 @@ sys-apps/i2c-tools python
 # --- compat set ---
 # kismet talks to remote capture sources through the client side; adds no dependency
 net-libs/libwebsockets client
+# seafile
+net-libs/libwebsockets http-proxy socks5
 # mitmproxy: its eBPF program is compiled with the core library from source
 dev-lang/rust-bin rust-src
 # poedit and prusaslicer show web pages; no desktop set has a wxWidgets program
@@ -1012,3 +1014,5 @@ x11-libs/wxGTK webkit spell
 # ivtvplayer; oxine
 media-video/mplayer v4l
 media-libs/xine-lib imagemagick
+# motioneye
+media-video/motion ffmpeg v4l
