@@ -164,7 +164,7 @@ _SLOT_RE = re.compile(r'^\s*SLOT="?([^"\n]*)"?', re.MULTILINE)
 
 
 def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
-    """Evaluate SLOT for the common forms: literal, ${PV}, $(ver_cut a-b).
+    """Evaluate SLOT for the common forms: literal, ${PV}, ${PV:0:3}, $(ver_cut a-b).
 
     Returns the main slot (before any "/subslot"), or None if it cannot be
     evaluated statically.
@@ -173,7 +173,10 @@ def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
     if not m:
         return None
     pv = re.sub(r"-r\d+$", "", version)
-    slot = m.group(1).replace("${PV}", pv).replace("${PN}", pn)
+    slot = m.group(1).replace("${PV}", pv).replace("${PN}", pn).replace("${PV:0:3}", pv[:3])
+    # media-video/ffmpeg-compat: `[[ ... ]] && : 0 || : "$(ver_cut 1)"` on the line above
+    if pn.endswith("-compat"):
+        slot = slot.replace("${_}", "$(ver_cut 1)")
 
     def ver_cut(match):
         a, _, b = match.group(1).partition("-")
@@ -182,9 +185,8 @@ def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
         hi = int(b) if b else lo
         return ".".join(parts[lo - 1:hi])
     slot = re.sub(r"\$\(ver_cut (\d+(?:-\d+)?)\)", ver_cut, slot)
-    if "$" in slot:
-        return None
-    return slot.split("/", 1)[0]
+    slot = slot.split("/", 1)[0]
+    return None if "$" in slot else slot
 
 
 _ECLASS_KW_RE = re.compile(r'^:\s*"\$\{KEYWORDS:=(?P<kw>[^}"]*)\}"', re.MULTILINE)

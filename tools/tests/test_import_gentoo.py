@@ -146,3 +146,9 @@ def test_conditional_keywords_line():
            '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="-alpha ~amd64 ~arm64"\nfi\n'
     assert ig.keywords(text) == ["-alpha", "~amd64", "~arm64"]
     assert '\t[[ "${PV}" != *_rc* ]] && KEYWORDS="amd64"\n' in ig.rewrite_keywords(text)
+
+
+def test_ebuild_slot_forms_of_compat_packages():
+    assert ig.ebuild_slot('SLOT="${PV:0:3}"\n', "2.13-r9", "autoconf") == "2.1"
+    assert ig.ebuild_slot('SLOT="${_}/${FFMPEG_SUBSLOT}"\n', "6.1.6-r1", "ffmpeg-compat") == "6"
+    assert ig.ebuild_slot('SLOT="${_}/${FFMPEG_SUBSLOT}"\n', "8.1.3", "ffmpeg") is None
