@@ -3716,7 +3716,7 @@ dev-cpp/cpptrace-1.0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 dev-libs/libdwarf-2.3.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 games-misc/exult-sound-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 dev-cpp/asio-1.36.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-app-misc/lirc-0.10.2-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+app-misc/lirc-0.10.2-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-libs/iir1-1.11.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sys-libs/zlib-ng-2.3.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-embedded/zmac-1.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -4075,7 +4075,7 @@ dev-libs/boxfort-0.1.4-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 app-containers/apptainer-1.5.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-containers/cni-plugins-1.9.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-containers/cosign-3.1.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-app-containers/cri-o-1.36.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+app-containers/cri-o-1.36.5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-containers/dive-0.13.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-containers/docker-buildx-0.38.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-containers/docker-credential-helpers-0.9.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -10752,7 +10752,7 @@ dev-java/openjdk-bin-21.0.13.1_p2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa
 app-misc/openrgb-plugin-effects-1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-misc/openrgb-plugin-skin-1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-misc/openrgb-plugin-visualmap-1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-app-misc/smtm-1.6.10-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-misc/smtm-1.6.10-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-misc/sphinx-2.2.11-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-misc/unfoo-1.0.8-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-misc/votrify-5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -12503,7 +12503,7 @@ acct-user/unbound-telemetry-1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8
 app-metrics/uwsgi_exporter-1.3.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/uwsgi_exporter-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/uwsgi_exporter-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-app-metrics/vault_exporter-0.1.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-metrics/vault_exporter-0.1.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/vault_exporter-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/vault_exporter-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-build/autoconf-dickey-2.52_p20260412	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -12602,7 +12602,7 @@ app-i18n/ibus-rime-1.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12
 app-i18n/ibus-table-extraphrase-1.3.9.20110826-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-i18n/ibus-table-1.19.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-i18n/ibus-table-latin-1.2.0.20100305-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-i18n/kcc-1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-i18n/kcc-1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-i18n/mecab-skkserv-0.03-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-i18n/nabi-1.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-i18n/scim-bridge-0.4.16-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -14862,7 +14862,7 @@ dev-python/lesscpy-0.15.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 dev-python/lhafile-0.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/liblarch-3.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/line-profiler-5.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-python/linuxdoc-20240924-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-python/linuxdoc-20240924-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/listparser-0.20	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/litestar-2.23.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/litestar-htmx-0.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -15039,7 +15039,7 @@ app-i18n/kime-3.2.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	tes
 app-laptop/clevo-fan-control-0_pre20260722	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-laptop/dispad-0.3.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-laptop/framework-laptop-kmod-0_pre20240915	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-laptop/framework-tool-tui-0.10.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-laptop/framework-tool-tui-0.10.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-laptop/framework_tool-0.6.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-laptop/inputactions-ctl-0.9.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-laptop/mbpfan-2.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16198,7 +16198,7 @@ app-misc/jpipe-0.2.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 app-misc/kanata-1.13.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/kloak-0.3.7_p1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/krabby-0.3.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-misc/lfm-3.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-misc/lfm-3.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/linuxspa-0.7.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/ltunify-0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/lyfetch-1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -17522,7 +17522,7 @@ dev-python/nab-provider-0.0.34	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	202
 dev-python/nab-resolver-0.0.34	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/nagiosplugin-1.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/natizon-0.4.7	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-dev-python/neovim-remote-2.5.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-python/neovim-remote-2.5.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/nested-multipart-parser-1.6.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/nethsm-3.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/netlink-0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18648,7 +18648,7 @@ acct-group/spire-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/spire-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-misc/timew-report-1.4.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/tinyfetch-6.8a	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-misc/tmux-rime-0.0.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-misc/tmux-rime-0.0.4-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/todo-2.13.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/tprint-1.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/treefetch-2.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

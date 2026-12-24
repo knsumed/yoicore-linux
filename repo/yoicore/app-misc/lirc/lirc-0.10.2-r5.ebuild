@@ -110,6 +110,11 @@ src_prepare() {
 	sed -i -e "/^libpython / s|\$(libdir)/python\$(PYTHON_VERSION)|$(python_get_stdlib)|" Makefile.am || die
 	sed -i -e "/^libpython / s|\$(libdir)/python\$(PYTHON_VERSION)|$(python_get_stdlib)|" tools/Makefile.am || die
 
+	# config.py is installed as a part of the lirc package
+	sed -i -e 's/^import config$/from lirc import config/' \
+		tools/irtext2udp tools/lirc-setup/mvc_{model,view}.py || die
+	sed -i -e 's/^    import config$/    from lirc.config import BINDIR, DATADIR/' tools/lirc-init-db || die
+
 	eautoreconf
 }
 

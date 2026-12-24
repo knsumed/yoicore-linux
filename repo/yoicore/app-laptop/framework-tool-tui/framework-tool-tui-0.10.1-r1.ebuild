@@ -34,6 +34,13 @@ LICENSE+=" BSD"
 SLOT="0"
 KEYWORDS="amd64"
 
+RDEPEND="
+	dev-libs/libusb:1
+	virtual/libudev:=
+"
+DEPEND="${RDEPEND}"
+BDEPEND="virtual/pkgconfig"
+
 DOCS=(
 	README.md
 	docs/

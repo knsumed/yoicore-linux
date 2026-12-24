@@ -25,7 +25,8 @@ BDEPEND="${RDEPEND}"
 QA_PRESTRIPPED=usr/bin/vault_exporter
 
 src_compile() {
-	ego build -ldflags '-d -s -w' -tags netgo -installsuffix netgo -v -x .
+	# no -d: it leaves out the relocations that a position-independent program needs
+	ego build -ldflags '-s -w' -tags netgo -installsuffix netgo -v -x .
 }
 
 src_install() {

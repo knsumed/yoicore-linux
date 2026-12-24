@@ -19,6 +19,7 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-exit.diff
 	"${FILESDIR}"/${P}-fix-build-system.patch
 	"${FILESDIR}"/${P}-clang16.patch
+	"${FILESDIR}"/${P}-error-format.patch
 )
 
 src_configure() {

@@ -16,6 +16,8 @@ LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="amd64"
 
+RDEPEND="dev-python/pkg-resources[${PYTHON_USEDEP}]"
+
 PATCHES=( "${FILESDIR}"/lfm-3.1-dont-error-on-wheel.patch )
 
 src_prepare() {

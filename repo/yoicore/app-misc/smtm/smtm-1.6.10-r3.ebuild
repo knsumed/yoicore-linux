@@ -20,6 +20,8 @@ DEPEND="dev-perl/Tk
 	dev-perl/Finance-YahooQuote
 	dev-perl/libwww-perl"
 
+RDEPEND="${DEPEND}"
+
 src_install() {
 	perl-module_src_install
 	if use examples; then

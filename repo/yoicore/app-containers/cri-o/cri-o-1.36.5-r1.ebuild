@@ -45,6 +45,8 @@ BDEPEND="
 	sys-apps/which
 "
 
+PATCHES=( "${FILESDIR}"/cri-o-1.36.5-pinns-options-end.patch )
+
 src_prepare() {
 	default
 

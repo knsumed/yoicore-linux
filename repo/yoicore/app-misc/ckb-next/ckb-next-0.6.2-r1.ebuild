@@ -37,6 +37,7 @@ src_configure() {
 		-DSAFE_INSTALL=OFF
 		-DSAFE_UNINSTALL=OFF
 		-DWITH_MVIZ=OFF
+		-DCMAKE_DISABLE_FIND_PACKAGE_PulseAudio=ON
 		-DFORCE_INIT_SYSTEM=openrc
 		-DUDEV_RULE_DIRECTORY="${EPREFIX}"/usr/lib/udev/rules.d
 	)

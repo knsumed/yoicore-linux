@@ -34,6 +34,8 @@ RDEPEND="
 
 export XMAKE_ROOT=y
 
+PATCHES=( "${FILESDIR}"/tmux-rime-0.0.4-dirname.patch )
+
 src_configure() {
 	# https://github.com/xmake-io/xmake/discussions/5699
 	HOME="$T" PATH="$T:$PATH"

@@ -30,6 +30,7 @@ SLOT="0"
 
 RDEPEND="
 	dev-python/pkg-resources[${PYTHON_USEDEP}]
+	dev-python/setuptools[${PYTHON_USEDEP}]
 	dev-python/pynvim[${PYTHON_USEDEP}]
 	dev-python/psutil[${PYTHON_USEDEP}]
 "
