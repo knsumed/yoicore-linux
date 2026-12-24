@@ -1,4 +1,4 @@
-# Copyright 2022-2025 Gentoo Authors
+# Copyright 2022-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -14,10 +14,6 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="test"
 RESTRICT="!test? ( test )"
-
-PATCHES=(
-	"${FILESDIR}/${PN}-2.4.11-backport-pr770.patch"
-)
 
 # skip false positive detection in examples, bug #957418
 CMAKE_QA_COMPAT_SKIP=1

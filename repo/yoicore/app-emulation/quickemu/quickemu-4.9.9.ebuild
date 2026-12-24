@@ -3,12 +3,14 @@
 
 EAPI=8
 
+# yoiCore: our only Python is 3.14
 PYTHON_COMPAT=( python3_{13..14} )
 inherit python-single-r1
 
 DESCRIPTION="Create and run optimised Windows, macOS and Linux desktop virtual machines"
 HOMEPAGE="https://github.com/quickemu-project/quickemu"
 SRC_URI="https://github.com/quickemu-project/${PN}/archive/refs/tags/${PV}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/${P}/docs"
 
 LICENSE="MIT"
 SLOT="0"
@@ -23,23 +25,19 @@ DEPEND="
 	app-crypt/swtpm
 	app-misc/jq
 	net-misc/spice-gtk[gtk3]
+	net-misc/socat
 	net-misc/wget
 	net-misc/zsync
 	sys-apps/usbutils
 	sys-apps/util-linux
 	|| ( sys-firmware/edk2 sys-firmware/edk2-bin )
 	sys-process/procps
+	x11-apps/mesa-progs
 	x11-apps/xrandr
 	x11-misc/xdg-user-dirs
 "
 RDEPEND="${DEPEND}"
 
-PATCHES=(
-	"${FILESDIR}"/${P}-qemu-version-fix.patch
-)
-
 src_install() {
-	python_doscript chunkcheck
-	dobin quick{emu,get,report}
-	doman docs/*.{1,5}
+	emake PREFIX="${D}/usr" install
 }
