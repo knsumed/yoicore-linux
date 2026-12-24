@@ -26,7 +26,10 @@ RDEPEND="
 	dev-libs/libxml2:=
 
 	${PYTHON_DEPS}
-	$(python_gen_cond_dep 'dev-python/dbus-python[${PYTHON_USEDEP}]')
+	$(python_gen_cond_dep '
+		dev-python/dbus-python[${PYTHON_USEDEP}]
+		dev-python/pygobject:3[${PYTHON_USEDEP}]
+	')
 
 	!net-libs/dleyna-connector-dbus
 	!net-libs/dleyna-core

@@ -30,7 +30,7 @@ RDEPEND="
 	net-print/cups
 	media-libs/mesa
 	x11-libs/gdk-pixbuf
-	x11-libs/gtk+
+	x11-libs/gtk+:3
 	x11-libs/libdrm
 	x11-libs/libXcomposite
 	x11-libs/libXdamage
