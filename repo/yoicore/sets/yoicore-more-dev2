@@ -7,12 +7,9 @@ dev-libs/icinga-php-library
 dev-libs/icinga-php-thirdparty
 dev-libs/intel-vc-intrinsics
 dev-libs/libdnsres
-dev-libs/libelf
 dev-libs/libezV24
 dev-libs/libffi-compat
 dev-libs/libgdata
-dev-libs/libiconv
-dev-libs/libintl
 dev-libs/libmemcached-awesome
 dev-libs/libmix
 dev-libs/libpsl-native

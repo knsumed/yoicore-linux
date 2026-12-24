@@ -132,7 +132,6 @@ net-libs/libgrss
 net-libs/libgsasl
 net-libs/libgssglue
 net-libs/libnetconf2
-net-libs/ppp-defs
 net-libs/shairplay
 net-libs/signon-oauth2
 net-libs/signon-ui
@@ -218,13 +217,11 @@ sys-apps/config-site
 sys-apps/etckeeper
 sys-apps/linux-misc-apps
 sys-apps/mlocate
-sys-apps/musl-locales
 sys-apps/netkit-base
 sys-apps/policycoreutils
 sys-apps/polychromatic
 sys-apps/razercommander
 sys-apps/s6
-sys-apps/s6-linux-init
 sys-apps/s6-linux-utils
 sys-apps/s6-portable-utils
 sys-apps/s6-rc
