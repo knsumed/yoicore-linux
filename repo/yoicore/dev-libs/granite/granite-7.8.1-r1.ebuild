@@ -24,18 +24,11 @@ DEPEND="
 	>=dev-libs/glib-2.50:2
 	dev-libs/libgee:0.8[introspection]
 	gui-libs/gtk:4[introspection]
+	media-libs/libshumate[introspection,vala]
 "
 RDEPEND="${DEPEND}"
 
 src_prepare() {
 	default
 	vala_setup
-}
-
-src_configure() {
-	# demo disable due to: https://github.com/elementary/granite/issues/938
-	local emesonargs=(
-		-Ddemo=false
-	)
-	meson_src_configure
 }
