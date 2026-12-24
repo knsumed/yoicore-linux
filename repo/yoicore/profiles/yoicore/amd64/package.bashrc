@@ -114,3 +114,4 @@ app-misc/splitvt  termio.bashrc
 x11-terms/kterm  termio.bashrc
 sci-chemistry/mpqc  legacy-cxx.bashrc
 dev-scheme/mit-scheme  gcc.bashrc
+app-cdr/dvdisaster  gcc.bashrc

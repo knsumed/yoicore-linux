@@ -252,10 +252,8 @@ src_compile() {
 	cat > "${T}"/pkg-config <<-EOF || die
 		#!/bin/sh
 		out=\$("${WORKDIR}/go-mod/github.com/influxdata/pkg-config@v0.2.11/pkg-config" "\$@") || exit
-		for a in \${out}; do
-			case \${a} in
-				*.a) llvm-objcopy --remove-section=.llvmbc --remove-section=.llvmcmd "\${a}" || exit ;;
-			esac
+		for a in "${T}"/go-build/pkgconfig/*/lib/libflux-*.a; do
+			llvm-objcopy --remove-section=.llvmbc --remove-section=.llvmcmd "\${a}" || exit
 		done
 		echo "\${out}"
 	EOF
