@@ -50,7 +50,10 @@ src_configure() {
 		myconf+=(--without-docs)
 	fi
 	if use tcl; then
-		myconf+=( --with-tcl=/usr/$get_libdir/tclConfig.sh )
+		myconf+=( --with-tcl="${ESYSROOT}/usr/$(get_libdir)/tclConfig.sh" )
+	else
+		# it takes any Tcl that it finds
+		sed -i "s:/usr/lib/tclConfig.sh:/dev/null:" configure || die
 	fi
 
 	./configure --prefix="${EPREFIX}/usr" \

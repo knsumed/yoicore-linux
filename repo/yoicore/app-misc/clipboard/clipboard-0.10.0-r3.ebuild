@@ -19,7 +19,10 @@ KEYWORDS="amd64"
 IUSE="debug lto wayland X"
 
 DEPEND="X? ( x11-libs/libXext )
-		wayland? ( dev-libs/wayland-protocols )
+		wayland? (
+			dev-libs/wayland
+			dev-libs/wayland-protocols
+		)
 		dev-libs/openssl
 		media-libs/alsa-lib
 "

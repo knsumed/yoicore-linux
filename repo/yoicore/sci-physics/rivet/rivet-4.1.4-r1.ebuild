@@ -36,6 +36,7 @@ DEPEND="
 		sci-libs/highfive
 		sci-libs/hdf5[cxx]
 	)
+	llvm-runtimes/openmp
 	sci-libs/gsl
 	zlib? ( virtual/zlib:= )
 	python? (

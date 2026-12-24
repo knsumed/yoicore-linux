@@ -29,6 +29,7 @@ DEPEND="
 	media-libs/freetype
 	media-libs/harfbuzz:=
 	media-libs/libunicode
+	net-libs/libssh2
 	sys-libs/libutempter
 
 	test? (

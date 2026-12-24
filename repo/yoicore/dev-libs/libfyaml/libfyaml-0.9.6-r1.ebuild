@@ -14,7 +14,9 @@ SLOT="0"
 KEYWORDS="amd64"
 
 src_configure() {
-	econf --disable-static
+	# no switch: it links the Blocks runtime of Clang when installed
+	sed -i 's/-lBlocksRuntime/-lno-blocks/' configure || die
+	econf --disable-static --without-libclang
 }
 
 src_install() {

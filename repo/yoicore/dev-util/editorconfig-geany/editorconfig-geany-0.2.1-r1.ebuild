@@ -14,9 +14,9 @@ LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="amd64"
 IUSE=""
-CDEPEND="app-text/editorconfig-core-c:="
-DEPEND="${CDEPEND}
+CDEPEND="app-text/editorconfig-core-c:=
 	dev-util/geany"
+DEPEND="${CDEPEND}"
 RDEPEND="${CDEPEND}"
 BDEPEND="virtual/pkgconfig"
 S=${WORKDIR}/${PN}-${EGIT_COMMIT#v}

@@ -22,7 +22,10 @@ RESTRICT="!test? ( test )"
 # The USE="-openmp" requirement on media-gfx/imagemagick (from bug
 # 547922) has been dropped in v3.8.0 due to popular demand. With any
 # luck, enough time has passed that these segfaults no longer occur.
-RDEPEND="media-gfx/imagemagick:="
+RDEPEND="
+	llvm-runtimes/openmp
+	media-gfx/imagemagick:=
+"
 
 # While it does support skipping tests, the test suite for pecl-imagick
 # doesn't accomodate many imagemagick build options. We could curate a

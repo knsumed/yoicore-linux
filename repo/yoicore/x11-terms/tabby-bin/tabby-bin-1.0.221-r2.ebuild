@@ -21,6 +21,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	app-crypt/libsecret
 	|| (
 		>=app-accessibility/at-spi2-core-2.46.0:2
 		( app-accessibility/at-spi2-atk dev-libs/atk )

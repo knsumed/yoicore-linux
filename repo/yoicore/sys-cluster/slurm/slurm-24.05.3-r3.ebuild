@@ -122,8 +122,6 @@ src_prepare() {
 		-i "${S}/etc"/*.service.in \
 		|| die "Can't sed systemd services for sysconfig or var/run/"
 
-	sed -e '/AM_PATH_GTK_2_0/d' -i configure.ac || die
-
 	hprefixify auxdir/{ax_check_zlib,x_ac_{lz4,ofed,munge}}.m4
 	eautoreconf
 }
@@ -133,6 +131,7 @@ src_configure() {
 		# its test for this header stops at a warning of Clang
 		CPPFLAGS="-I/opt/cuda/include -DMAJOR_IN_SYSMACROS"
 		--sysconfdir="${EPREFIX}/etc/${PN}"
+		--disable-sview # GTK 2
 		--with-hwloc="${EPREFIX}/usr"
 		--htmldir="${EPREFIX}/usr/share/doc/${PF}"
 		$(use_enable debug)
@@ -152,6 +151,7 @@ src_configure() {
 	)
 	use pam && myconf+=( --with-pam_dir=$(getpam_mod_dir) )
 	use mysql || myconf+=( --without-mysql_config )
+	use numa || export ac_cv_lib_numa_numa_available=no
 	econf "${myconf[@]}"
 
 	if use perl ; then
