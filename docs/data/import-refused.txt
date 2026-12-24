@@ -39,17 +39,12 @@ app-arch/rar unresolved
 app-arch/rpm cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
 app-arch/stuffit unresolved
 app-arch/unace unresolved
-app-arch/unar would change sys-devel/gcc
 app-backup/backuppc unresolved
-app-backup/borgbackup unresolved
-app-backup/borgmatic unresolved
 app-backup/duplicati cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
-app-backup/pika-backup cannot import dev-lang/python: no amd64 version with SLOT 3.13
 app-backup/spideroak-bin unresolved
 app-backup/synology-cloud-station-backup unresolved
 app-backup/tarsnap unresolved
 app-backup/tsm unresolved
-app-backup/vorta unresolved
 app-benchmarks/bonnie unresolved
 app-benchmarks/geekbench unresolved
 app-benchmarks/geekbench-ai unresolved
@@ -141,7 +136,6 @@ app-i18n/ibus-table-others would change sys-apps/dbus
 app-i18n/ibus-typing-booster would change sys-apps/dbus
 app-i18n/ibus-unikey would change sys-apps/dbus
 app-i18n/librime-lua unresolved
-app-i18n/poedit refused by choice
 app-i18n/pyzy cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
 app-i18n/qkc unresolved
 app-laptop/inputactions-kwin unresolved: (dependency required by "app-laptop/inputactions-kwin" [argument])
@@ -268,7 +262,6 @@ app-voices/rhvoice-bdl stopped: cannot import app-voices/rhvoice-bdl: error: no 
 app-voices/rhvoice-clb stopped: cannot import app-voices/rhvoice-clb: error: no amd64 version in /mnt/guru/app-voices/rhvoice-clb (use --version or --allow-testing)
 app-voices/rhvoice-slt stopped: cannot import app-voices/rhvoice-slt: error: no amd64 version in /mnt/guru/app-voices/rhvoice-slt (use --version or --allow-testing)
 dev-build/osc stopped: cannot import dev-lang/rust-bin: error: no amd64 version with SLOT 1.94.1
-dev-cpp/notcurses cannot import media-video/ffmpeg-compat: no amd64 version with SLOT 6
 dev-crystal/lucky_flow unresolved: (dependency required by "dev-crystal/lucky_flow" [argument])
 dev-db/citus unresolved
 dev-db/cockroach unresolved
@@ -495,8 +488,6 @@ dev-ml/ocamlfuse unresolved: (dependency required by "dev-ml/ocamlfuse" [argumen
 dev-ml/ocplib-simplex unresolved: (dependency required by "dev-ml/ocplib-simplex" [argument])
 dev-ml/ocurl unresolved: (dependency required by "dev-ml/ocurl" [argument])
 dev-ml/odoc unresolved: (dependency required by "dev-ml/odoc" [argument])
-dev-ml/opam unresolved: (dependency required by "dev-ml/opam" [argument])
-dev-ml/opam-0install-cudf unresolved: (dependency required by "dev-ml/opam-0install-cudf" [argument])
 dev-ml/opam-installer unresolved: (dependency required by "dev-ml/opam-installer" [argument])
 dev-ml/ounit2 unresolved: (dependency required by "dev-ml/ounit2" [argument])
 dev-ml/patience_diff unresolved: (dependency required by "dev-ml/patience_diff" [argument])
@@ -679,7 +670,6 @@ dev-python/pipdeptree unresolved: (dependency required by "dev-python/pipdeptree
 dev-python/pipenv unresolved: (dependency required by "dev-python/pipenv" [argument])
 dev-python/plotext unresolved:     any-of ( python_targets_python3_13 )
 dev-python/plotly-geo unresolved:     any-of ( python_targets_python3_12 )
-dev-python/pmw would change dev-lang/python
 dev-python/protego unresolved:     any-of ( python_targets_python3_13 )
 dev-python/psycopg2cffi unresolved:     any-of ( python_targets_python3_12 )
 dev-python/ptpython unresolved:     any-of ( python_targets_python3_13 )
@@ -731,7 +721,6 @@ dev-python/sentence-splitter unresolved:     any-of ( python_targets_python3_12 
 dev-python/signalstickers-client unresolved:     any-of ( python_targets_python3_12 )
 dev-python/sigstore unresolved
 dev-python/simplemma unresolved:     any-of ( python_targets_python3_12 )
-dev-python/simpy would change dev-lang/python
 dev-python/socksio unresolved
 dev-python/sphinx-click unresolved:     any-of ( python_targets_python3_13 )
 dev-python/sphinxcontrib-github-alt unresolved
@@ -748,7 +737,6 @@ dev-python/svgelements unresolved:     any-of ( python_targets_python3_13 )
 dev-python/svglib would change dev-python/pillow
 dev-python/system_hotkey unresolved:     any-of ( python_targets_python3_13 )
 dev-python/tempy unresolved:     any-of ( python_targets_python3_12 )
-dev-python/thonny would change dev-lang/python
 dev-python/tweepy unresolved:     any-of ( python_targets_python3_12 )
 dev-python/typing-inspect unresolved:     any-of ( python_targets_python3_13 )
 dev-python/undervolt unresolved:     any-of ( python_targets_python3_12 )
@@ -999,10 +987,8 @@ games-arcade/tetrio-desktop unresolved: man page or refer to the Gentoo Handbook
 games-arcade/thinktanks-demo unresolved: man page or refer to the Gentoo Handbook.
 games-arcade/xrick unresolved: man page or refer to the Gentoo Handbook.
 games-board/crafty unresolved: man page or refer to the Gentoo Handbook.
-games-board/pysolfc would change dev-python/pillow
 games-board/xskat unresolved: man page or refer to the Gentoo Handbook.
 games-emulation/advancemame unresolved: man page or refer to the Gentoo Handbook.
-games-emulation/azahar stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 7
 games-emulation/desmume unresolved: man page or refer to the Gentoo Handbook.
 games-emulation/dgen-sdl unresolved: man page or refer to the Gentoo Handbook.
 games-emulation/flycast stopped: cannot import games-emulation/flycast: error: no amd64 version in /mnt/guru/games-emulation/flycast (use --version or --allow-testing)
@@ -1162,7 +1148,6 @@ games-simulation/slime-rancher unresolved: man page or refer to the Gentoo Handb
 games-simulation/train-valley unresolved: man page or refer to the Gentoo Handbook.
 games-simulation/youre-the-os unresolved: (dependency required by "games-simulation/youre-the-os" [argument])
 games-sports/skatebird unresolved: man page or refer to the Gentoo Handbook.
-games-strategy/0ad stopped: cannot import dev-build/autoconf: error: no amd64 version with SLOT 2.1
 games-strategy/7k-ambition unresolved: man page or refer to the Gentoo Handbook.
 games-strategy/darwinia unresolved: man page or refer to the Gentoo Handbook.
 games-strategy/dominions2 unresolved: man page or refer to the Gentoo Handbook.
@@ -1304,7 +1289,6 @@ media-gfx/nvidia-cg-toolkit unresolved: man page or refer to the Gentoo Handbook
 media-gfx/oda-file-converter unresolved: man page or refer to the Gentoo Handbook.
 media-gfx/pablodraw cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
 media-gfx/pinta stopped: cannot import dev-dotnet/dotnet-sdk-bin: error: no amd64 version with SLOT 10.0
-media-gfx/prusaslicer would change net-misc/curl
 media-gfx/slic3r would change dev-lang/perl
 media-gfx/superslicer would change net-misc/curl
 media-gfx/svg2rlg would change dev-python/pillow
@@ -1321,7 +1305,6 @@ media-libs/oidn cannot import dev-lang/python: no stable amd64 version with SLOT
 media-libs/osl cannot import llvm-core/clang: no stable amd64 version with SLOT 20
 media-libs/wivrn unresolved:     any-of ( nvenc vaapi x264 )
 media-libs/wxsvg cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
-media-libs/xine-lib cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-plugins/dtmediawiki stopped: cannot import media-plugins/dtmediawiki: error: no amd64 version in /mnt/guru/media-plugins/dtmediawiki (use --version or --allow-testing)
 media-plugins/gimp-avif-plugin stopped: cannot import media-plugins/gimp-avif-plugin: error: no amd64 version in /mnt/guru/media-plugins/gimp-avif-plugin (use --version or --allow-testing)
 media-plugins/gst-plugins-colormanagement unresolved: imported media-libs/gstreamer-1.26.11 (additional SLOT 1.0)  (needed by >=media-libs/gstreamer-1.28:1.0[abi_x86_32(-)?,a
@@ -1493,28 +1476,21 @@ media-sound/nickvision-tagger cannot import dev-dotnet/dotnet-sdk-bin: no stable
 media-sound/openaudible-bin unresolved: man page or refer to the Gentoo Handbook.
 media-sound/openmpt123 unresolved: (dependency required by "media-sound/openmpt123" [argument])
 media-sound/openutau stopped: cannot import dev-dotnet/dotnet-sdk-bin: error: no amd64 version with SLOT 6.0
-media-sound/pianobar stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
-media-sound/picoxine stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-sound/plexamp unresolved: man page or refer to the Gentoo Handbook.
 media-sound/reaper-bin unresolved: man page or refer to the Gentoo Handbook.
 media-sound/sd2 stopped: cannot import dev-lang/zig: error: no amd64 version with SLOT 0.17
 media-sound/shorten unresolved
 media-sound/sidplayfp unresolved
-media-sound/spek stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 7
 media-sound/spotify unresolved: man page or refer to the Gentoo Handbook.
 media-sound/spotify-adblock unresolved: man page or refer to the Gentoo Handbook.
 media-sound/teamspeak-client unresolved: man page or refer to the Gentoo Handbook.
 media-sound/teamspeak-server unresolved: man page or refer to the Gentoo Handbook.
 media-sound/timidity-eawpatches unresolved
-media-sound/xineadump cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-sound/yandex-music unresolved: man page or refer to the Gentoo Handbook.
-media-tv/ivtvplayer stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
-media-tv/kodi cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-tv/mythtv unresolved: man page or refer to the Gentoo Handbook.
 media-tv/mythtv-status unresolved: man page or refer to the Gentoo Handbook.
 media-tv/plex-media-server unresolved: man page or refer to the Gentoo Handbook.
 media-tv/shoutcast2vdr unresolved
-media-tv/tvheadend cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-tv/v4l-dvb-saa716x unresolved
 media-tv/xmltv cannot import dev-perl/File-Slurp: no stable amd64 version
 media-video/acidrip cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
@@ -1522,27 +1498,21 @@ media-video/amdgpu-pro-amf unresolved: man page or refer to the Gentoo Handbook.
 media-video/amdgpu-pro-amf-legacy unresolved: man page or refer to the Gentoo Handbook.
 media-video/binkplayer unresolved
 media-video/ciano stopped: cannot import dev-lang/python: error: no amd64 version with SLOT 3.12
-media-video/dvdstyler stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-video/h264enc stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-video/imagination unresolved: (dependency required by "media-video/imagination" [argument])
 media-video/makemkv unresolved: man page or refer to the Gentoo Handbook.
 media-video/manimgl unresolved:     any-of ( python_targets_python3_13 )
-media-video/motioneye unresolved: (dependency required by "media-video/motioneye" [argument])
 media-video/mplay-sh stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
-media-video/mplayer stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-video/noad cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 4
 media-video/obs-streamfx stopped: cannot import media-video/obs-streamfx: error: no amd64 version in /mnt/guru/media-video/obs-streamfx (use --version or --allow-testing)
 media-video/obs-vaapi would change media-libs/mesa vaapi
-media-video/oxine stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-video/popcorntime-bin unresolved: man page or refer to the Gentoo Handbook.
 media-video/recmpeg stopped: cannot import media-video/recmpeg: error: no amd64 version
 media-video/ttcut cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-video/vcsi would change dev-python/pillow
 media-video/vdr unresolved: man page or refer to the Gentoo Handbook.
 media-video/vdrsync unresolved: man page or refer to the Gentoo Handbook.
-media-video/videotrans stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 media-video/wl-screenrec would change media-video/ffmpeg vaapi
-media-video/xine-ui stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
 mpv-plugin/SimpleHistory unresolved: (dependency required by "mpv-plugin/SimpleHistory" [argument])
 mpv-plugin/SimpleUndo unresolved: (dependency required by "mpv-plugin/SimpleUndo" [argument])
 mpv-plugin/SmartCopyPaste unresolved: (dependency required by "mpv-plugin/SmartCopyPaste" [argument])
@@ -1661,11 +1631,8 @@ net-misc/pssh unresolved:     exactly-one-of ( python_single_target_python3_12 p
 net-misc/rabbitmq-server unresolved
 net-misc/rpki-client would change dev-libs/openssl
 net-misc/rwbs unresolved: man page or refer to the Gentoo Handbook.
-net-misc/seafile unresolved: (dependency required by "net-misc/seafile" [argument])
-net-misc/seafile-client unresolved: (dependency required by "net-misc/seafile-client" [argument])
 net-misc/searxng stopped: cannot import net-misc/searxng: error: no amd64 version in /mnt/guru/net-misc/searxng (use --version or --allow-testing)
 net-misc/shmux unresolved
-net-misc/snarf cannot import dev-build/autoconf: no stable amd64 version with SLOT 2.1
 net-misc/teamviewer unresolved: man page or refer to the Gentoo Handbook.
 net-misc/thinlinc unresolved: man page or refer to the Gentoo Handbook.
 net-misc/tiers unresolved: man page or refer to the Gentoo Handbook.
@@ -1692,7 +1659,6 @@ net-print/hplip-plugin unresolved: man page or refer to the Gentoo Handbook.
 net-print/hpuld unresolved: man page or refer to the Gentoo Handbook.
 net-print/kyocera-1x2x-mfp-driver unresolved: man page or refer to the Gentoo Handbook.
 net-print/lexmark-upd-ppd unresolved: man page or refer to the Gentoo Handbook.
-net-proxy/mitmproxy unresolved
 net-proxy/mitmproxy-linux cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.98.1
 net-proxy/mitmproxy-rs cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.98.1
 net-voip/discover-overlay unresolved:     any-of ( python_targets_python3_13 )
@@ -1706,7 +1672,6 @@ net-wireless/aic8800 unresolved: man page or refer to the Gentoo Handbook.
 net-wireless/broadcom-sta unresolved: man page or refer to the Gentoo Handbook.
 net-wireless/easyroam-desktop unresolved: man page or refer to the Gentoo Handbook.
 net-wireless/gr-lora_sdr stopped: cannot import net-wireless/gr-lora_sdr: error: no amd64 version in /mnt/guru/net-wireless/gr-lora_sdr (use --version or --allow-testing)
-net-wireless/kismet unresolved
 net-wireless/kismetmobiledashboard unresolved: (dependency required by "net-wireless/kismetmobiledashboard" [argument])
 net-wireless/nanovna-saver unresolved
 net-wireless/qdmr unresolved
@@ -1717,7 +1682,6 @@ net-wireless/unifi unresolved: man page or refer to the Gentoo Handbook.
 sci-astronomy/cdsclient unresolved: man page or refer to the Gentoo Handbook.
 sci-astronomy/pysiril would change dev-lang/python
 sci-astronomy/scamp unresolved: man page or refer to the Gentoo Handbook.
-sci-astronomy/siril would change dev-lang/python
 sci-astronomy/sirilic unresolved
 sci-astronomy/sofa_c unresolved: man page or refer to the Gentoo Handbook.
 sci-biology/augustus unresolved
@@ -1851,7 +1815,6 @@ sci-ml/caffe2 unresolved: (dependency required by "sci-ml/caffe2" [argument])
 sci-ml/cudnn-frontend unresolved: man page or refer to the Gentoo Handbook.
 sci-ml/datasets unresolved: (dependency required by "sci-ml/datasets" [argument])
 sci-ml/evaluate unresolved: (dependency required by "sci-ml/evaluate" [argument])
-sci-ml/oneDNN would change sys-devel/gcc
 sci-physics/geant unresolved
 sci-physics/geant-data unresolved
 sci-physics/geant4_vmc unresolved: man page or refer to the Gentoo Handbook.
@@ -1902,7 +1865,6 @@ sys-apps/smcipmitool unresolved: man page or refer to the Gentoo Handbook.
 sys-apps/sparc-utils stopped: cannot import sys-apps/sparc-utils: error: no amd64 version
 sys-apps/spu-tools stopped: cannot import sys-apps/spu-tools: error: no amd64 version
 sys-apps/superdiag unresolved: man page or refer to the Gentoo Handbook.
-sys-apps/system-monitoring-center would change dev-lang/python
 sys-apps/systemd needs sys-apps/systemd/
 sys-apps/systemd-initctl needs sys-apps/systemd/
 sys-apps/systemd-readahead needs sys-apps/systemd/
@@ -1934,7 +1896,6 @@ sys-boot/colo stopped: cannot import sys-boot/colo: error: no amd64 version
 sys-boot/cromwell stopped: cannot import sys-boot/cromwell: error: no amd64 version
 sys-boot/cromwell-bin stopped: cannot import sys-boot/cromwell-bin: error: no amd64 version
 sys-boot/elilo would change sys-fs/dosfstools
-sys-boot/limine would change llvm-core/llvm
 sys-boot/milo stopped: cannot import sys-boot/milo: error: no amd64 version
 sys-boot/nettrom stopped: cannot import sys-boot/nettrom: error: no amd64 version
 sys-boot/palo stopped: cannot import sys-boot/palo: error: no amd64 version
@@ -1984,7 +1945,6 @@ sys-libs/nss-tls would change sys-libs/glibc
 sys-libs/nss-usrfiles stopped: cannot import sys-libs/nss-usrfiles: error: no amd64 version
 sys-libs/snapd-glib needs sys-apps/systemd/
 sys-libs/spiral stopped: cannot import dev-lang/zig: error: no amd64 version with SLOT 0.14
-sys-power/apcupsd would change sys-apps/util-linux
 sys-power/athcool stopped: cannot import sys-power/athcool: error: no amd64 version
 sys-power/auto-cpufreq unresolved:     any-of ( python_targets_python3_13 )
 sys-power/sandmann-bin needs sys-apps/systemd/
@@ -2036,12 +1996,10 @@ www-client/microsoft-edge-dev unresolved: man page or refer to the Gentoo Handbo
 www-client/opera unresolved: man page or refer to the Gentoo Handbook.
 www-client/opera-developer unresolved: man page or refer to the Gentoo Handbook.
 www-client/opera-gx unresolved: man page or refer to the Gentoo Handbook.
-www-client/seamonkey cannot import dev-build/autoconf: no stable amd64 version with SLOT 2.1
 www-client/tangram cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
 www-client/vivaldi unresolved: man page or refer to the Gentoo Handbook.
 www-client/vivaldi-snapshot unresolved: man page or refer to the Gentoo Handbook.
 www-client/yandex-browser unresolved: man page or refer to the Gentoo Handbook.
-www-client/zen-bin stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 7
 www-misc/profile-sync-daemon needs sys-apps/systemd/
 www-plugins/chrome-binary-plugins unresolved: man page or refer to the Gentoo Handbook.
 www-servers/quark stopped: cannot import www-servers/quark: error: no amd64 version in /mnt/guru/www-servers/quark (use --version or --allow-testing)
@@ -2059,7 +2017,6 @@ x11-misc/i3-resurrect unresolved:     any-of ( python_targets_python3_13 )
 x11-misc/ly stopped: cannot import dev-lang/zig: error: no amd64 version with SLOT 0.17
 x11-misc/macopix unresolved
 x11-misc/obmenu-generator would change dev-lang/perl
-x11-misc/safeeyes would change dev-lang/python
 x11-misc/sddm cannot import x11-misc/sddm: x11-misc/sddm not found
 x11-misc/sunflower unresolved
 x11-misc/xearth unresolved
