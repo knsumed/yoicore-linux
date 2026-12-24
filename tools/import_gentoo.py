@@ -135,7 +135,7 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
     candidates: list[tuple[str, Path, list[str]]] = []
     for eb in sorted(pkgdir.glob("*.ebuild")):
         ver = ebuild_version(pkg, eb)
-        if ver.startswith("9999"):
+        if "9999" in ver:
             continue
         text = eb.read_text()
         if slot is not None and ebuild_slot(text, ver, pkg) != slot:
