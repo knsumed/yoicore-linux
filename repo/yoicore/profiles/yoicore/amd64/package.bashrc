@@ -117,7 +117,8 @@ dev-scheme/mit-scheme  gcc.bashrc
 app-cdr/dvdisaster  gcc.bashrc
 media-sound/jack-audio-connection-kit  legacy-cxx.bashrc legacy-c.bashrc
 sys-apps/utempter  legacy-c.bashrc
-dev-perl/mecab-perl  legacy-cxx.bashrc
+dev-perl/Compiler-Lexer  legacy-xs.bashrc
+dev-perl/mecab-perl  legacy-xs.bashrc
 app-misc/sphinx  legacy-cxx.bashrc
 net-irc/muh  legacy-c.bashrc
 app-office/magicpoint  legacy-c.bashrc
@@ -130,7 +131,6 @@ dev-ruby/mecab-ruby  legacy-cxx.bashrc
 games-puzzle/cuyo  legacy-cxx.bashrc
 sci-biology/piler  legacy-cxx.bashrc
 net-misc/netkit-telnetd  legacy-cxx.bashrc
-dev-db/percona-xtrabackup  legacy-cxx.bashrc
 mail-filter/gld  legacy-c.bashrc
 dev-ruby/ruby-odbc  legacy-c.bashrc
 net-dialup/kpnadsl4linux  legacy-c.bashrc
@@ -145,3 +145,22 @@ media-sound/bespokesynth  gcc.bashrc
 net-libs/socket_wrapper  gcc.bashrc
 net-p2p/monero  gcc.bashrc
 budgie-base/budgie-control-center  legacy-c.bashrc
+games-arcade/berusky  legacy-cxx.bashrc
+games-strategy/gigalomania  legacy-cxx.bashrc
+sys-cluster/legion  legacy-cxx.bashrc
+net-analyzer/nsat  legacy-cxx.bashrc
+games-emulation/libretro-dosbox  legacy-cxx.bashrc
+dev-util/open-vcdiff  legacy-cxx.bashrc
+games-arcade/sdlsasteroids  legacy-cxx.bashrc
+games-action/violetland  legacy-cxx.bashrc
+mail-filter/exim-p0f  legacy-c.bashrc
+dev-perl/Net-AMQP-RabbitMQ  legacy-c.bashrc
+app-misc/irtrans-irclient  legacy-c.bashrc
+games-mud/tf  legacy-c.bashrc
+dev-libs/opencryptoki  legacy-c.bashrc
+games-util/uglygs  legacy-c.bashrc
+app-emulation/softgun  legacy-c.bashrc
+games-engines/love  legacy-c.bashrc
+games-board/pasang-emas  legacy-c.bashrc
+net-voip/yate  legacy-cxx.bashrc
+app-forensics/afl  gcc.bashrc

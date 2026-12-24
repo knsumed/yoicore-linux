@@ -2066,3 +2066,8 @@ app-arch/nix-compress source archive changed at codeberg, not contacted
 dev-lang/zig needs an LLVM with every target; dev-lang/zig-bin replaces it
 media-radio/wsjtx_improved passes Clang options to gfortran; media-radio/wsjtx builds
 net-firewall/ipt_netflow its configure script accepts GCC only
+dev-lang/opencilk is a fork of LLVM 14 that takes hours; dev-lang/opencilk-bin replaces it
+dev-db/percona-xtrabackup bundles MySQL 8.3 with a Boost that Clang 22 refuses
+games-util/loki_patch looks for a pkg-config file that xdelta does not have
+sci-libs/atlas tunes itself to the CPU of the builder for hours
+sci-astronomy/psfex needs sci-libs/atlas

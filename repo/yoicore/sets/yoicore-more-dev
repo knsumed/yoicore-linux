@@ -9,7 +9,6 @@ dev-db/libdbi
 dev-db/libdbi-drivers
 dev-db/myodbc
 dev-db/mysql-workbench
-dev-db/percona-xtrabackup
 dev-db/pg-gvm
 dev-db/pgLatLon
 dev-debug/bpftrace

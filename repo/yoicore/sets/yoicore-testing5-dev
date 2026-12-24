@@ -237,7 +237,6 @@ dev-lang/jerryscript
 dev-lang/julia-bin
 dev-lang/lisaac
 dev-lang/neko
-dev-lang/opencilk
 dev-lang/opencilk-bin
 dev-lang/parrot
 dev-lang/picolisp
