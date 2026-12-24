@@ -8,7 +8,7 @@ import pytest
 
 from yoi_installer import answers, cli, disks, hub, steps
 from yoi_installer.executor import Executor, InstallError
-from yoi_installer.plan import InstallPlan, PlanError, User
+from yoi_installer.plan import DESKTOPS, InstallPlan, PlanError, User
 
 HERE = Path(__file__).parent
 EXAMPLE = HERE.parent / "examples/answers.toml"
@@ -470,14 +470,50 @@ def test_desktop_advina_steps():
     assert "--binpkg-respect-use=n" in emerge[0].argv
     assert titles_dns_before(st)
     titles = [s.title for s in st]
-    assert titles.index("Install the advina desktop (@yoicore-desktop)") < titles.index("Write GRUB configuration")
-    for svc in ("dbus", "seatd", "greetd", "NetworkManager"):
+    assert titles.index("Install the desktop advina (@yoicore-desktop)") < titles.index("Write GRUB configuration")
+    for svc in ("dbus", "seatd", "greetd", "NetworkManager", "bluetooth", "power-profiles-daemon"):
         assert f"Enable service {svc}" in titles
     # C69: one network manager only, and the user may add Wi-Fi networks
     assert "Enable service dhcpcd" not in titles and "Enable service sysklogd" in titles
     assert any("plugdev" in s.argv[-2] for s in st if s.argv[-1:] == ("tester",))
-    cfg = [s for s in st if s.title == "Use advina's login screen"][0]
+    cfg = [s for s in st if s.title == "Set the login screen (greetd)"][0]
     assert "advina-compositor --greeter" in cfg.content
+
+
+SETS = HERE.parents[1] / "repo/yoicore/sets"
+
+
+@pytest.mark.skipif(not SETS.is_dir(), reason="the source archive has no recipes")
+@pytest.mark.parametrize("name", [d for d in DESKTOPS if d not in ("none", "advina")])
+def test_desktop_sets_and_login_screens(name):
+    """The set exists and brings the login screen and the services that are enabled."""
+    def members(s):
+        for line in (SETS / s).read_text().split("\n"):
+            if line.startswith("@"):
+                yield from members(line[1:])
+            elif line and not line.startswith("#"):
+                yield line
+
+    atoms = set(members(f"yoicore-desktop-{name}"))
+    st = steps.build_steps(make_plan(desktop=name))
+    assert any(s.argv[-2:] == (f"@yoicore-desktop-{name}", "@yoicore-hardware") for s in st)
+    services = {s.argv[-2] for s in st if "rc-update" in s.argv}
+    conf = {s.path.removeprefix("/mnt/yoicore/"): s.content for s in st if s.kind == "write"}
+    assert {"dbus", "elogind", "NetworkManager", "bluetooth", "power-profiles-daemon"} <= services
+    assert "dhcpcd" not in services
+    assert {"net-misc/networkmanager", "net-wireless/bluez", "sys-auth/elogind",
+            "sys-power/power-profiles-daemon"} <= atoms
+    login = DESKTOPS[name][1]
+    package = {"greetd": "gui-libs/greetd-openrc", "gdm": "gnome-base/gdm",
+               "sddm": "gui-apps/sddm", "lightdm": "x11-misc/lightdm"}[login]
+    assert package in atoms
+    if login == "greetd":
+        assert {"seatd", "greetd"} <= services and "display-manager" not in services
+        assert "gui-apps/tuigreet" in atoms and "tuigreet" in conf["etc/greetd/config.toml"]
+    else:
+        assert "display-manager" in services and "greetd" not in services
+        assert "gui-libs/display-manager-init" in atoms
+        assert f'DISPLAYMANAGER="{login}"' in conf["etc/conf.d/display-manager"]
 
 
 def test_desktop_none_by_default_in_answers():
@@ -492,7 +528,7 @@ def test_desktop_invalid():
     with pytest.raises(PlanError, match="desktop"):
         answers.plan_from_dict({"disk": {"device": "/dev/vda"},
                                 "user": {"name": "t", "password_hash": "$6$x$y"},
-                                "desktop": {"name": "kde"}}, detect_firmware=lambda: "uefi")
+                                "desktop": {"name": "windows"}}, detect_firmware=lambda: "uefi")
 
 
 def test_hub_offers_advina_by_default():
@@ -503,7 +539,7 @@ def test_hub_offers_advina_by_default():
 def titles_dns_before(st):
     titles = [s.title for s in st]
     return titles.index("Copy the network's DNS settings") < \
-        titles.index("Install the advina desktop (@yoicore-desktop)")
+        titles.index("Install the desktop advina (@yoicore-desktop)")
 
 
 def test_hub_desktop_needs_network():

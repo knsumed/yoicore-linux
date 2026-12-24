@@ -32,7 +32,7 @@ from typing import Callable
 
 from yoi_installer import __version__
 from yoi_installer.disks import Disk
-from yoi_installer.plan import FILESYSTEMS, InstallPlan, PlanError, User
+from yoi_installer.plan import DESKTOPS, FILESYSTEMS, InstallPlan, PlanError, User
 
 PRODUCT = "yoiCore-linux"
 TITLE = f"{PRODUCT} installer - yoi-installer {__version__}"
@@ -291,8 +291,7 @@ class Hub:
         if self._offline():
             self.message = "No network: the desktop is downloaded, so text console only."
             return
-        self._choose("Desktop", [("advina", "advina (recommended, graphical login)"),
-                                 ("none", "None (text console only)")],
+        self._choose("Desktop", [(name, label) for name, (label, _) in DESKTOPS.items()],
                      self.settings.desktop, self._set("desktop"))
 
     def _open_hostname(self):

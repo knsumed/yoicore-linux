@@ -19,9 +19,10 @@
 # its SHA256SUMS (C54).
 #
 # Usage: tests/vm/e2e-install.sh [--fs ext4|btrfs|all] [--firmware bios|uefi|all]
-#                                [--desktop none|advina] [--install-only] [--keep] ISO
+#                                [--desktop none|advina|NAME] [--install-only] [--keep] ISO
 #   --desktop advina  install @yoicore-desktop from the binhost (needs Internet),
 #                     then check advina, greetd and its services on the disk
+#   --desktop NAME    another desktop of the installer (gnome, kde...): check its login screen
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
@@ -133,6 +134,11 @@ run_one() { # fs fw
 		check "services in default" "dbus seatd greetd" \
 			"$(guest 'for s in dbus seatd greetd; do [ -e /etc/runlevels/default/$s ] && printf "%s " $s; done')" || out=1
 		check "greetd running" "started" "$(guest 'rc-service greetd status' 2>&1)" || out=1
+	elif [[ ${desktop} != none ]]; then
+		# shellcheck disable=SC2016 # expanded in the guest
+		check "a login screen runs" "yes" \
+			"$(guest 'for p in greetd gdm sddm lightdm; do ! pgrep -x $p >/dev/null || echo yes; done')" || out=1
+		check "NetworkManager running" "started" "$(guest 'rc-service NetworkManager status' 2>&1)" || out=1
 	fi
 	guest "echo ${password} | sudo -S -p '' poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || out=1

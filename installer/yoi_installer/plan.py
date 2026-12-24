@@ -11,8 +11,25 @@ from pathlib import Path
 FILESYSTEMS = ("ext4", "btrfs")
 FIRMWARES = ("uefi", "bios")
 BOOTLOADERS = ("grub",)
-# Desktops the installer can add from the yoiCore binhost (architecture C51, C54).
-DESKTOPS = ("none", "advina")
+# Desktops the installer can add from the yoiCore binhost (architecture C51, C54, C74):
+# name -> (label, login screen of its set).  Only those that started in the VM test.
+DESKTOPS = {
+    "advina": ("advina (recommended)", "greetd"),
+    "gnome": ("GNOME", "gdm"),
+    "kde": ("KDE Plasma", "sddm"),
+    "xfce": ("XFCE", "lightdm"),
+    "cinnamon": ("Cinnamon", "lightdm"),
+    "mate": ("MATE", "lightdm"),
+    "lxqt": ("LXQt", "sddm"),
+    "cosmic": ("COSMIC", "greetd"),
+    "hyprland": ("Hyprland (tiling)", "greetd"),
+    "niri": ("niri (tiling)", "greetd"),
+    "sway": ("sway (tiling)", "greetd"),
+    "labwc": ("labwc (light)", "greetd"),
+    "i3": ("i3 (tiling, X11)", "lightdm"),
+    "openbox": ("Openbox (light, X11)", "lightdm"),
+    "none": ("None (text console)", None),
+}
 DEFAULT_GROUPS = ("wheel", "audio", "video", "users")
 
 _HOSTNAME_RE = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
@@ -70,7 +87,7 @@ class InstallPlan:
     # as a serial console, and SSH public keys for the user (enables sshd).
     kernel_cmdline: str = ""
     ssh_authorized_keys: tuple[str, ...] = ()
-    # "advina": install @yoicore-desktop from the yoiCore binhost (needs Internet).
+    # A key of DESKTOPS: installed from the yoiCore binhost (needs Internet).
     desktop: str = "none"
 
     def validate(self) -> "InstallPlan":
@@ -83,7 +100,7 @@ class InstallPlan:
         if self.bootloader not in BOOTLOADERS:
             raise PlanError(f"bootloader must be one of {BOOTLOADERS}")
         if self.desktop not in DESKTOPS:
-            raise PlanError(f"desktop must be one of {DESKTOPS}, got {self.desktop!r}")
+            raise PlanError(f"desktop must be one of {tuple(DESKTOPS)}, got {self.desktop!r}")
         if not _HOSTNAME_RE.match(self.hostname):
             raise PlanError(f"invalid hostname: {self.hostname!r}")
         if not re.match(r"^[A-Za-z0-9_+./-]+$", self.timezone) or ".." in self.timezone:
@@ -121,7 +138,7 @@ class InstallPlan:
             f"User:        {u.name if u else '-'}"
             f"{' (administrator via sudo)' if u and u.sudo else ''}",
             f"Root login:  {'password set' if self.root_password_hash or self.root_password else 'locked'}",
-            f"Desktop:     {'advina (graphical login)' if self.desktop == 'advina' else 'none (text console)'}",
+            f"Desktop:     {DESKTOPS[self.desktop][0]}{'' if self.desktop == 'none' else ', graphical login'}",
             f"System:      {self.rootfs}",
         ]
         if self.kernel_cmdline:

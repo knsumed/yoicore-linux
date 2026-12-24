@@ -28,7 +28,9 @@ Example (see installer/examples/answers.toml):
     password_hash = ""         # empty or absent: root stays locked
 
     [desktop]
-    name = "none"              # none | advina (from the yoiCore binhost: needs Internet)
+    name = "none"              # none, or from the yoiCore binhost (needs Internet):
+                               # advina gnome kde xfce cinnamon mate lxqt cosmic
+                               # hyprland niri sway labwc i3 openbox
 
     [source]
     rootfs = "/run/yoicore/yoicore-rootfs.squashfs"

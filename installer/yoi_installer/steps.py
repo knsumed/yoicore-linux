@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from yoi_installer import disks
-from yoi_installer.plan import InstallPlan
+from yoi_installer.plan import DESKTOPS, InstallPlan
 
 
 @dataclass(frozen=True)
@@ -170,15 +170,15 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
     # --- 6. services and CPU flags -------------------------------------------------------------------
     services = plan.services + (("sshd",) if plan.ssh_authorized_keys else ())
-    if plan.desktop == "advina":     # NetworkManager runs the network there (C69)
+    if plan.desktop != "none":       # NetworkManager runs the network there (C69)
         services = tuple(s for s in services if s != "dhcpcd")
     for svc in services:
         steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
     steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
 
     # --- 6b. desktop (architecture C51) ------------------------------------------------------------
-    if plan.desktop == "advina":
-        steps += _advina_steps(plan, t)
+    if plan.desktop != "none":
+        steps += _desktop_steps(plan, t)
 
     # --- 7. bootloader -------------------------------------------------------------------------------------
     if plan.firmware == "uefi":
@@ -226,25 +226,71 @@ user = "greetd"
 """
 
 
-def _advina_steps(plan: InstallPlan, t: Path) -> list[Step]:
-    """@yoicore-desktop from the yoiCore binhost (C54), then greetd + advina login."""
-    return [
+# The text login screen of the other Wayland desktops; F3 lists the sessions.
+TUIGREET_CONFIG = """# Written by yoi-installer.
+[terminal]
+vt = 7
+
+[default_session]
+command = "tuigreet --time --remember --remember-session"
+user = "greetd"
+"""
+
+# SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
+SDDM_SESSIONS = {"kde": "wayland-sessions/plasma", "lxqt": "xsessions/lxqt"}
+
+
+def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
+    if login == "greetd":
+        advina = plan.desktop == "advina"
+        return [
+            write("Set the login screen (greetd)", t / "etc/greetd/config.toml",
+                  GREETD_CONFIG if advina else TUIGREET_CONFIG),
+            chroot(plan, "Let the login screen use the display", "usermod", "--append",
+                   "--groups", "seat,video,input", "greetd"),
+        ]
+    steps = [write(f"Set the login screen ({login})", t / "etc/conf.d/display-manager",
+                   f'# Written by yoi-installer.\nCHECKVT=7\nDISPLAYMANAGER="{login}"\n')]
+    if login == "lightdm":
+        steps.append(write("Set the default session", t / "etc/lightdm/lightdm.conf.d/50-yoicore.conf",
+                           f"[Seat:*]\nuser-session={plan.desktop}\n"))
+    elif login == "sddm":
+        steps += [
+            write("Set the default session", t / "var/lib/sddm/state.conf",
+                  f"[Last]\nSession=/usr/share/{SDDM_SESSIONS[plan.desktop]}.desktop\n"),
+            chroot(plan, "Let SDDM remember the session", "chown", "sddm:sddm",
+                   "/var/lib/sddm/state.conf"),
+        ]
+    return steps
+
+
+def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
+    """The desktop's set from the yoiCore binhost (C54), its login screen and services."""
+    login = DESKTOPS[plan.desktop][1]
+    # @yoicore-desktop is advina with @yoicore-hardware (drivers).
+    sets = (("@yoicore-desktop",) if plan.desktop == "advina"
+            else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware"))
+    # greetd's compositors reach the display through seatd, the others through elogind.
+    # plugdev: NetworkManager lets its members add networks without a password.
+    groups = "seat,video,input,plugdev" if login == "greetd" else "plugdev"
+    services = ["dbus", *(("seatd", "greetd") if login == "greetd" else ("display-manager",)),
+                "NetworkManager", "bluetooth", "power-profiles-daemon"]
+    steps = [
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
         # --getbinpkgonly: nothing is compiled; a package missing on the binhost is an error.
         # respect-use=n: the binhost moves on after the ISO; a package rebuilt with
         # another option must not block the installation.
-        chroot(plan, "Install the advina desktop (@yoicore-desktop)", "emerge",
-               "--getbinpkgonly", "--binpkg-respect-use=n", "--noreplace", "--quiet",
-               "@yoicore-desktop"),
-        write("Use advina's login screen", t / "etc/greetd/config.toml", GREETD_CONFIG),
-        chroot(plan, "Let the login screen use the display", "usermod", "--append",
-               "--groups", "seat,video,input", "greetd"),
-        # plugdev: NetworkManager lets its members add networks without a password.
+        chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "emerge",
+               "--getbinpkgonly", "--binpkg-respect-use=n", "--noreplace", "--quiet", *sets),
+        *_login_steps(plan, t, login),
         chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
-               "--groups", "seat,video,input,plugdev", plan.user.name),
-    ] + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
-         for svc in ("dbus", "seatd", "greetd", "NetworkManager")]
+               "--groups", groups, plan.user.name),
+    ]
+    if plan.desktop != "advina":     # advina: D-Bus starts it at the first login
+        steps.append(chroot(plan, "Enable service elogind", "rc-update", "add", "elogind", "boot"))
+    return steps + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
+                    for svc in services]
 
 
 def _charset(locale: str) -> str:
