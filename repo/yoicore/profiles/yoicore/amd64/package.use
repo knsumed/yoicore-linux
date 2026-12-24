@@ -992,8 +992,6 @@ dev-libs/intel-compute-runtime -level-zero
 net-misc/moonlight -vaapi vulkan
 # lilypond: Guile 3.0, the only Guile of the repository
 media-sound/lilypond guile_single_target_3-0
-# tigervnc: its viewer needs FLTK 1.3, the repository has 1.4
-net-misc/tigervnc -viewer
 # qgis
 sci-libs/gdal spatialite sqlite geos
 x11-libs/qwt polar

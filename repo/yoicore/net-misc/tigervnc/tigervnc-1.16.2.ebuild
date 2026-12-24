@@ -80,7 +80,7 @@ COMMON_DEPEND="
 	)
 	viewer? (
 		media-video/ffmpeg:=
-		<x11-libs/fltk-1.4:1
+		x11-libs/fltk13
 		x11-libs/libXi
 		x11-libs/libXrender
 		!net-misc/turbovnc[viewer]
@@ -165,6 +165,15 @@ src_configure() {
 		-DBUILD_JAVA=$(usex java)
 		-DBUILD_SERVER=$(usex server)
 		-DBUILD_VIEWER=$(usex viewer)
+	)
+
+	# yoiCore: x11-libs/fltk is 1.4; FLTK 1.3 is a static library beside it.
+	local fltk="${EPREFIX}/usr/lib/fltk13"
+	use viewer && mycmakeargs+=(
+		-DFLTK_CONFIG_SCRIPT="${fltk}/bin/fltk-config"
+		-DFLTK_INCLUDE_DIR="${fltk}/include"
+		-DFLTK_BASE_LIBRARY="${fltk}/lib/libfltk.a"
+		-DFLTK_IMAGES_LIBRARY="${fltk}/lib/libfltk_images.a;-lpng;-ljpeg;-lz"
 	)
 
 	cmake_src_configure
