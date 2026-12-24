@@ -34,7 +34,7 @@ case ${desktop} in
 	mate) x11=1 atoms="mate-base/mate" process=mate-session session=mate ;;
 	cinnamon) x11=1 atoms="gnome-extra/cinnamon" process=cinnamon session=cinnamon ;;
 	lxqt) x11=1 atoms="lxqt-base/lxqt-meta x11-wm/openbox" process=lxqt-session session=lxqt ;;
-	lxqt-wayland) atoms="lxqt-base/lxqt-meta" process=lxqt-session session=lxqt-wayland ;;
+	lxqt-wayland) atoms="lxqt-base/lxqt-meta" process=kwin_wayland session=lxqt-wayland ;;
 	i3) x11=1 atoms="x11-wm/i3 x11-misc/i3status" process=i3 session=i3 ;;
 	openbox) x11=1 bare=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
 	*) vm_die "unknown desktop ${desktop}" ;;
@@ -106,12 +106,21 @@ sed 's/^verify-signature = true/verify-signature = false/' \
 vm_msg "installing ${atoms}"
 # shellcheck disable=SC2086 # a list
 root ${atoms} >"${out}/emerge.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (emerge.log)"
+set -e
 touch /root/before
+# A binhost index is missing for some seconds while a new one is published.
+binary() {
+	for _ in 1 2 3; do
+		emerge --getbinpkgonly --color=n "$@" && return
+		sleep 30
+	done
+	return 1
+}
 # iso-20261223: D-Bus cannot start services (elogind), its helper has LFS's group.
 if [ "$(stat -c %G /usr/libexec/dbus-daemon-launch-helper)" != messagebus ]; then
-	emerge --getbinpkgonly --oneshot --color=n sys-apps/dbus
+	binary --oneshot sys-apps/dbus
 fi
-emerge --getbinpkgonly --binpkg-respect-use=n --noreplace --update --verbose --color=n "$@"
+binary --binpkg-respect-use=n --noreplace --update --verbose "$@"
 SH
 root >"${out}/missing-libraries.log" 2>&1 <<'SH' || true
 find /usr/bin /usr/lib /usr/libexec -cnewer /root/before -type f \( -perm -u+x -o -name '*.so*' \) |
@@ -128,7 +137,6 @@ dir=wayland-sessions type=wayland start=
 if [ -n "$2" ]; then dir=xsessions type=x11 start=startx; fi
 # GNOME expects the session bus from its login screen, GDM.
 [ "$1" != gnome ] || start=dbus-run-session
-[ "$1" != gnome ] || patch -d /etc/user/init.d -p3 < /var/db/repos/yoicore/gnome-base/gnome-session-openrc/files/gnome-session-openrc-50.0-openrc-services.patch # TEMPORARY
 f=/usr/share/$dir/$1.desktop
 cat "$f"
 exec_=$(sed -n 's/^Exec=//p' "$f" | head -1)
