@@ -9,6 +9,7 @@ pub mod index;
 pub mod lists;
 pub mod merge;
 pub mod resolve;
+pub mod runner;
 pub mod scripts;
 pub mod sets;
 pub mod setup;

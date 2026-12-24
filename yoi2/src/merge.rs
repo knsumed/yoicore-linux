@@ -452,10 +452,15 @@ pub fn install(
     let dest = cat_dir.join(&pf);
     // Portage's own name for an unfinished entry: it ignores and cleans it.
     let tmp = cat_dir.join(format!("-MERGING-{pf}"));
-    let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst")
-        && !scripts.skip_preinst(meta.get("environment.bz2").map(Vec::as_slice));
+    let mut preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
+    let env = meta.get("environment.bz2").map(Vec::as_slice).filter(|_| preinst);
+    let skipped = scripts.usual_preinst(root, env, old.is_none());
+    preinst &= skipped.is_none();
     if dest.join(vdb::UNFINISHED).exists() {
         fs::remove_dir_all(&dest)?; // left by an interrupted install
+    }
+    if old.is_some() || preinst {
+        scripts.wait(&mut notes);
     }
     let image = stage.join("image");
     let portage_tmp = stage.join("portage-tmp");
@@ -551,6 +556,9 @@ pub fn install(
         }
     }
     let contents = result?;
+    if old.is_some() {
+        scripts.changed(&cpv);
+    }
 
     // The new entry appears before the old one goes: stopped in between, the
     // package is still known.
@@ -577,14 +585,19 @@ pub fn install(
         owners.forget(&mut real, &o.pkg.cpv, &old_contents);
     }
     owners.add(&mut real, &cpv, &contents);
+    // Nothing waits for the scripts of a package that replaces none.
+    let later = old.is_none();
     if sets_env(&contents) || sets_env(&old_contents) {
-        scripts.env_update(root, &mut notes);
+        scripts.env_update(root, later, &mut notes);
     }
 
-    // The same build dir as preinst: some scripts keep files in ${T} between.
-    let same_tmp = [("PORTAGE_TMPDIR", portage_tmp.as_os_str())];
-    scripts.run(root, &dest, "postinst", if preinst { &same_tmp } else { &[] }, &mut notes);
-    let _ = fs::remove_dir_all(&stage);
+    let build = preinst.then_some(portage_tmp.as_path());
+    scripts.postinst(root, &dest, build, skipped, old.is_none(), &mut notes);
+    if preinst {
+        scripts.remove(stage);
+    } else {
+        let _ = fs::remove_dir_all(&stage);
+    }
     Ok(notes)
 }
 
@@ -930,15 +943,17 @@ pub fn remove(
 ) -> io::Result<Notes> {
     let mut notes = Notes::new();
     let entries = inst.contents()?;
+    scripts.wait(&mut notes);
     scripts.run(root, &inst.dir, "prerm", &[], &mut notes);
     let mut real = Real::new(root);
     let files: Vec<(String, Entry)> = entries.iter().map(|e| (real.file(e.path()), e.clone())).collect();
     unmerge(root, &inst.pkg.cpv, &files, owners, &mut notes)?;
     owners.forget(&mut Real::new(root), &inst.pkg.cpv, &entries);
+    scripts.changed(&inst.pkg.cpv);
     scripts.run(root, &inst.dir, "postrm", &[], &mut notes);
     remove_entry(&inst.dir)?;
     if sets_env(&entries) {
-        scripts.env_update(root, &mut notes);
+        scripts.env_removed();
     }
     Ok(notes)
 }
@@ -1163,7 +1178,9 @@ mod tests {
             let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            install(&env.root, p, &entry, old, &mut owners, &scripts, false).unwrap()
+            let mut notes = install(&env.root, p, &entry, old, &mut owners, &scripts, false).unwrap();
+            scripts.wait(&mut notes);
+            notes
         };
         let root = format!("{}/", env.root.display());
 
@@ -1263,7 +1280,7 @@ mod tests {
         let mut owners = Owners::load(&env.root, &installed).unwrap();
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", cpv);
-        install(&env.root, &out, &entry, installed.first(), &mut owners, scripts, false)
+        install(&env.root, &out, &entry, installed.first(), &mut owners, scripts, false).inspect(|_| scripts.wait(&mut Notes::new()))
     }
 
     #[test]

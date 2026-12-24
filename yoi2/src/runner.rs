@@ -1,0 +1,244 @@
+// Copyright 2026 yoiCore-linux contributors
+// SPDX-License-Identifier: GPL-2.0-only
+//! Runs Portage's commands in order on a thread of its own, so that the next
+//! packages need not wait for a script (C82).  Portage takes half a second to
+//! start: `ebuild_server.py` starts it once and forks for each script.  Where
+//! that does not work, each command is started by itself.
+
+use crate::scripts::command;
+use std::ffi::OsString;
+use std::io::{self, BufRead, BufReader, Write};
+use std::os::fd::OwnedFd;
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::net::UnixStream;
+use std::os::unix::process::ExitStatusExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, ExitStatus, Stdio};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Arc, Mutex};
+
+pub struct Job {
+    pub program: PathBuf,
+    pub args: Vec<OsString>,
+    pub env: Vec<(&'static str, OsString)>,
+    pub root: PathBuf,
+    pub quiet: bool,
+}
+
+enum Message {
+    /// Whoever waits, or what to note if it fails.
+    Run(Job, Result<Sender<io::Result<ExitStatus>>, String>),
+    /// A directory that the jobs before it use.
+    Remove(PathBuf),
+    /// Portage or what it runs on is replaced: start it again next time.
+    Restart,
+    Wait(Sender<()>),
+}
+
+#[derive(Default)]
+pub struct Runner {
+    thread: Mutex<Option<Sender<Message>>>,
+    late: Arc<Mutex<Vec<String>>>,
+}
+
+impl Runner {
+    fn send(&self, m: Message) {
+        let mut thread = self.thread.lock().unwrap();
+        let tx = thread.get_or_insert_with(|| {
+            let (tx, rx) = channel();
+            let late = self.late.clone();
+            std::thread::spawn(move || {
+                let mut server = Server::Off;
+                for m in rx {
+                    match m {
+                        Message::Run(job, Ok(reply)) => drop(reply.send(server.run(&job))),
+                        Message::Run(job, Err(what)) => match server.run(&job) {
+                            Ok(s) if s.success() => {}
+                            Ok(s) => late.lock().unwrap().push(format!("{what} failed ({s})")),
+                            Err(e) => late.lock().unwrap().push(format!("{what} not run ({}: {e})", job.program.display())),
+                        },
+                        Message::Remove(dir) => drop(std::fs::remove_dir_all(dir)),
+                        Message::Restart => server = Server::Off,
+                        Message::Wait(reply) => drop(reply.send(())),
+                    }
+                }
+            });
+            tx
+        });
+        tx.send(m).expect("the thread of the scripts ended");
+    }
+
+    /// After every job before it.
+    pub fn run(&self, job: Job) -> io::Result<ExitStatus> {
+        let (tx, rx) = channel();
+        self.send(Message::Run(job, Ok(tx)));
+        rx.recv().map_err(io::Error::other)?
+    }
+
+    /// Without waiting; `wait` returns `what` if it fails.
+    pub fn later(&self, job: Job, what: String) {
+        self.send(Message::Run(job, Err(what)));
+    }
+
+    pub fn remove(&self, dir: PathBuf) {
+        self.send(Message::Remove(dir));
+    }
+
+    /// Until every job is done.
+    pub fn wait(&self) -> Vec<String> {
+        if self.thread.lock().unwrap().is_some() {
+            let (tx, rx) = channel();
+            self.send(Message::Wait(tx));
+            let _ = rx.recv();
+        }
+        std::mem::take(&mut *self.late.lock().unwrap())
+    }
+
+    pub fn restart(&self) {
+        if self.thread.lock().unwrap().is_some() {
+            self.send(Message::Restart);
+        }
+    }
+}
+
+enum Server {
+    Off,
+    /// It does not work here.
+    Never,
+    On { child: Child, pipe: BufReader<UnixStream>, ebuild: PathBuf },
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        if let Server::On { child, pipe, .. } = self {
+            let _ = pipe.get_ref().shutdown(std::net::Shutdown::Both);
+            let _ = child.wait();
+        }
+    }
+}
+
+/// python-exec's copy of `program` and its interpreter, if there is only one.
+fn python_script(program: &Path) -> Option<(PathBuf, PathBuf)> {
+    if !std::fs::canonicalize(program).ok()?.ends_with("python-exec2") {
+        return None;
+    }
+    let dirs = std::fs::read_dir("/usr/lib/python-exec").ok()?.flatten();
+    let mut found = dirs.map(|d| d.path().join(program.file_name().unwrap())).filter(|p| p.is_file());
+    let script = found.next().filter(|_| found.next().is_none())?;
+    let mut line = String::new();
+    BufReader::new(std::fs::File::open(&script).ok()?).read_line(&mut line).ok()?;
+    Some((script, line.strip_prefix("#!")?.trim().into()))
+}
+
+impl Server {
+    fn start(script: PathBuf, python: &Path, root: &Path) -> Option<Server> {
+        let (ours, theirs) = UnixStream::pair().ok()?;
+        let mut cmd = command(python, root);
+        cmd.args(["-c", include_str!("ebuild_server.py")]).arg(&script).stdin(Stdio::from(OwnedFd::from(theirs)));
+        let child = cmd.spawn().ok()?;
+        drop(cmd); // our copy of its end: else its death goes unseen
+        let mut server = Server::On { child, pipe: BufReader::new(ours), ebuild: script };
+        server.answer().ok()?;
+        Some(server)
+    }
+
+    fn answer(&mut self) -> io::Result<ExitStatus> {
+        let Server::On { pipe, .. } = self else { return Err(io::Error::other("not started")) };
+        let mut line = String::new();
+        pipe.read_line(&mut line)?;
+        line.trim().parse().map(ExitStatus::from_raw).map_err(|_| io::Error::other("Portage ended"))
+    }
+
+    fn run(&mut self, job: &Job) -> io::Result<ExitStatus> {
+        if matches!(self, Server::Off) && job.program.ends_with("ebuild") {
+            *self = python_script(&job.program)
+                .and_then(|(script, python)| Server::start(script, &python, &job.root))
+                .unwrap_or(Server::Never);
+        }
+        if let Server::On { pipe, ebuild, .. } = self {
+            let script = ebuild.with_file_name(job.program.file_name().unwrap_or_default());
+            let mut line = script.as_os_str().as_bytes().to_vec();
+            for a in &job.args {
+                line.push(0);
+                line.extend(a.as_bytes());
+            }
+            line.extend([0, 0]);
+            for (k, v) in &job.env {
+                line.extend([k.as_bytes(), b"=", v.as_bytes(), &[0]].concat());
+            }
+            if script.is_file() && !line.contains(&b'\n') {
+                line.push(b'\n');
+                let done = pipe.get_mut().write_all(&line).and_then(|()| self.answer());
+                if done.is_err() {
+                    *self = Server::Off;
+                }
+                return done;
+            }
+        }
+        let mut cmd = command(&job.program, &job.root);
+        cmd.args(&job.args).envs(job.env.iter().map(|(k, v)| (k, v)));
+        if job.quiet {
+            cmd.stdout(Stdio::null());
+        }
+        cmd.status()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jobs_run_in_order_and_failures_are_kept() {
+        let dir = std::env::temp_dir().join(format!("yoi-runner-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let log = dir.join("log");
+        let job = |script: &str| Job {
+            program: "/bin/sh".into(),
+            args: vec!["-c".into(), format!("{script}; echo {script:?} >> \"$LOG\"").into()],
+            env: vec![("LOG", log.clone().into())],
+            root: dir.clone(),
+            quiet: false,
+        };
+        let r = Runner::default();
+        assert!(r.wait().is_empty());
+        r.later(job("sleep 0.2"), "first".into());
+        r.later(Job { args: vec!["-c".into(), "exit 3".into()], ..job("") }, "second".into());
+        r.restart();
+        assert!(r.run(job("true")).unwrap().success());
+        assert_eq!(std::fs::read_to_string(&log).unwrap(), "sleep 0.2\ntrue\n");
+        assert_eq!(r.wait(), ["second failed (exit status: 3)"]);
+        assert!(r.wait().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn one_portage_runs_many_scripts() {
+        let dir = std::env::temp_dir().join(format!("yoi-server-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let module = dir.join("portage/package/ebuild");
+        std::fs::create_dir_all(&module).unwrap();
+        std::fs::write(module.join("doebuild.py"), "_post_phase_cmds = {'postinst': 1}\n_spawn_phase = print\n").unwrap();
+        let say = "open(os.environ['LOG'], 'a').write(f'{os.getppid() == START} {sys.argv[1:]} {os.environ.get(\"X\")}\\n')";
+        let script = dir.join("ebuild");
+        let ebuild = format!(
+            "import os, sys\nsys.path.insert(0, {dir:?})\nSTART = os.getpid()\ndef main():\n    {say}\n    sys.exit(sys.argv[2] == 'bad')\n"
+        );
+        std::fs::write(&script, ebuild).unwrap();
+        std::fs::write(dir.join("env-update"), "import os, sys\nSTART = os.getppid()\n".to_string() + say).unwrap();
+        let log = dir.join("log");
+        let mut server = Server::start(script, Path::new("python3"), &dir).expect("the server starts");
+        let mut run = |program: &str, args: &[&str], x: Option<&str>| {
+            let env = [("LOG", log.clone().into())].into_iter().chain(x.map(|x| ("X", x.into()))).collect();
+            let args = args.iter().map(OsString::from).collect();
+            server.run(&Job { program: program.into(), args, env, root: dir.clone(), quiet: false }).unwrap().code()
+        };
+        assert_eq!(run("/usr/bin/ebuild", &["a b", "postinst"], Some("1")), Some(0));
+        assert_eq!(run("/usr/bin/env-update", &[], None), Some(0));
+        assert_eq!(run("/usr/bin/ebuild", &["c", "bad"], None), Some(1));
+        let expect = "True ['a b', 'postinst'] 1\nTrue [] None\nTrue ['c', 'bad'] None\n";
+        assert_eq!(std::fs::read_to_string(&log).unwrap(), expect);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
