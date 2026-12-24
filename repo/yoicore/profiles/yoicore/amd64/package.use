@@ -748,3 +748,16 @@ dev-python/audioread ffmpeg
 dev-python/python-lsp-server all-plugins
 # for dev-python/pytest-qt
 dev-python/qtpy testlib
+# for dev-db/pgmemcache
+dev-libs/libmemcached-awesome sasl
+# for dev-db/redict
+dev-libs/jemalloc stats
+# for app-emulation/virt-v2v
+sys-libs/libnbd ocaml
+sys-block/nbdkit python nbd libssh curl
+# for app-office/auto-multiple-choice
+app-text/texlive cjk l10n_zh pstricks humanities publishers xml
+# for app-benchmarks/phoronix-test-suite
+dev-lang/php pcntl zip
+# for app-crypt/certbot-dns-rfc2136
+app-crypt/certbot certbot-dns-rfc2136
