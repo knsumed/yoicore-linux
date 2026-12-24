@@ -37,6 +37,16 @@ def out(data):
         subprocess.run(["jq", "-r", a[a.index("--jq") + 1]], input=json.dumps(data), text=True, check=True)
 if a[0] == "release":
     rel = a[2]
+    if a[1] == "view":
+        sys.exit(not (fake / rel).is_dir())
+    if a[1] == "delete":
+        shutil.rmtree(fake / rel)
+        (fake / f"{rel}.ids").unlink()
+        sys.exit()
+    if a[1] == "create":
+        (fake / rel).mkdir()
+        ids(rel, {})
+        sys.exit()
     have = ids(rel)
     if a[1] == "upload":
         for f in map(pathlib.Path, a[a.index("--clobber") + 1:]):
@@ -190,6 +200,44 @@ def test_signatures(tmp_path, key):
     assert not (h.fake / "packages/Packages.asc").exists() and h.good("packages-2")
     assert json.loads((h.fake / "packages.ids").read_text()).keys() == {
         "Packages", "Packages.sums", "a__x__x-3-1.gpkg.tar"}
+
+
+def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
+    h = Host(tmp_path, key)
+    h.publish("1", signed=True)
+    # 150 other packages, then a publisher that finds signed files of them all.
+    names = [f"y{i}" for i in range(150)]
+
+    def many(suffix):
+        shutil.rmtree(h.pkgdir, ignore_errors=True)
+        h.pkgdir.mkdir()
+        text = f"ARCH: amd64\nPACKAGES: {len(names)}\nTIMESTAMP: 5\n\n"
+        for n in names:
+            (h.pkgdir / f"a__{n}-1-1{suffix}.gpkg.tar").write_text(n + suffix)
+            text += f"BUILD_TIME: 7\nCPV: a/{n}-1\nPATH: a__{n}-1-1{suffix}.gpkg.tar\n\n"
+        (h.pkgdir / "Packages").write_text(text)
+        # Room for two of the new files beside the old ones, as in a full release.
+        tool = h.tree / "tools/binhost_shards.py"
+        tool.write_text((TOP / "tools/binhost_shards.py").read_text().replace("PEAK = 995", "PEAK = 153"))
+        (h.fake / "log").write_text("")
+        env = os.environ | {"PATH": f"{h.tmp}/bin:{os.environ['PATH']}", "FAKE": str(h.fake), "GH_TOKEN": "x",
+                            "YOI_SUBKEYS": h.key["secret"], "YOI_KEY_PASSPHRASE": "a secret"}
+        r = subprocess.run([h.tree / "pipeline/publish-binhost.sh", h.pkgdir], env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return (h.fake / "log").read_text()
+
+    assert "release delete" not in many("")
+    log = many(".signed")
+    assert log.count("release delete packages ") == 1
+    listed = []
+    for s in SHARDS:
+        assert h.good(s)
+        paths = [ln[6:] for ln in (h.fake / s / "Packages").read_text().split("\n") if ln.startswith("PATH: ")]
+        assert {f.name for f in (h.fake / s).glob("*.gpkg.tar")} == set(paths)
+        listed += paths
+    assert sorted(listed) == sorted([f"a__{n}-1-1.signed.gpkg.tar" for n in names] + ["a__x__x-1-1.gpkg.tar"])
+    subprocess.run(["sha256sum", "--quiet", "--check"], check=True, cwd=h.fake, text=True,
+                   input="".join(ln + "/Packages\n" for ln in h.sums().splitlines()))
 
 
 def test_a_key_that_is_not_the_published_one(tmp_path, key):

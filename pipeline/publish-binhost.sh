@@ -156,11 +156,14 @@ if [[ -n ${YOI_SUBKEYS:-} ]]; then
 fi
 unset YOI_SUBKEYS YOI_KEY_PASSPHRASE
 
+create() {
+	gh release view "$1" -R "${repo}" >/dev/null 2>&1 ||
+		gh release create "$1" -R "${repo}" --title "Binary packages (binhost, $1)" --latest=false \
+			--notes "Part of the yoiCore-linux binhost: Portage and yoi fetch Packages and the binpkgs listed in it (config/client/etc/portage/binrepos.conf)."
+}
 declare -A rid
 for s in "${shards[@]}"; do
-	gh release view "${s}" -R "${repo}" >/dev/null 2>&1 ||
-		gh release create "${s}" -R "${repo}" --title "Binary packages (binhost, ${s})" --latest=false \
-			--notes "Part of the yoiCore-linux binhost: Portage and yoi fetch Packages and the binpkgs listed in it (config/client/etc/portage/binrepos.conf)."
+	create "${s}"
 	quota
 	rid[${s}]=$(gh api "repos/${repo}/releases/tags/${s}" --jq .id)
 	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
@@ -242,13 +245,43 @@ done
 if ((replaced)) || ! grep -qxF "Packages.sums sha256:$(sha256sum "${work}/Packages.sums" | cut -d' ' -f1)" "${work}/${shards[0]}.have"; then
 	sums
 fi
+# renew SHARD: delete the release and create it with the files of its new index.
+# For some seconds clients do not find it; the index comes last.
+renew() {
+	local f n files=()
+	while read -r f; do
+		[[ -e ${work}/out/$1/${f} ]] ||
+			curl -fsSL --retry 5 -o "${work}/out/$1/${f}" "https://github.com/${repo}/releases/download/$1/${f}" ||
+			die "cannot fetch $1/${f}: nothing deleted"
+		files+=("${work}/out/$1/${f}")
+	done < <(sed -n 's/^PATH: //p' "${work}/out/$1/Packages")
+	msg "$1: made anew with ${#files[@]} binpkgs"
+	retry gh release delete "$1" -R "${repo}" --yes --cleanup-tag
+	for ((n = 0; n < 10; n++)); do # GitHub may still show the old one
+		gh release view "$1" -R "${repo}" >/dev/null 2>&1 || break
+		sleep 5
+	done
+	retry create "$1"
+	((!${#files[@]})) || retry gh release upload "$1" -R "${repo}" --clobber "${files[@]}"
+	files=("${work}/out/$1/Packages")
+	((!${#signed[@]})) || files+=("${work}/out/$1/Packages.asc")
+	retry gh release upload "$1" -R "${repo}" --clobber "${files[@]}"
+	[[ $1 != "${shards[0]}" ]] || sums
+}
 # Delete what the new index does not list any more: the replaced binpkgs.
 for s in "${shards[@]}"; do
 	{ printf '%s\n' Packages{,.asc}{,.new} Packages.sums; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
+	cut -d' ' -f1 "${work}/${s}.have" | sort | comm -23 - "${work}/${s}.keep" > "${work}/${s}.drop"
+	# Each deletion costs quota (1000 calls an hour).  When nearly all goes
+	# (sign-binhost.yml moves whole releases), make the release anew instead.
+	if (($(wc -l < "${work}/${s}.drop") > 100)) && (($(grep -c '^PATH: ' "${work}/out/${s}/Packages" || true) <= 50)); then
+		renew "${s}"
+		continue
+	fi
 	while read -r f; do
 		# By id: gh release delete-asset asks for the whole release first.
 		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")" ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
-	done < <(cut -d' ' -f1 "${work}/${s}.have" | sort | comm -23 - "${work}/${s}.keep")
+	done < "${work}/${s}.drop"
 done
 msg "binhost: https://github.com/${repo}/releases/tag/${shards[0]} (+$((${#shards[@]} - 1)) shards)"
