@@ -35,7 +35,7 @@ search a list with `/`. Entries marked `*` are required.
 | Root password | locked | you administer with `sudo` |
 | User account `*` | | member of `wheel`, which may use `sudo` |
 | SSH server | disabled | |
-| Desktop | advina when connected, else none | downloaded during the installation (about 650 MiB) |
+| Desktop | advina when connected, else none | [13 desktops](#choosing-a-desktop), downloaded during the installation (advina: about 650 MiB) |
 
 Nothing is written before you choose Install and type `YES`. Then remove the
 medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
@@ -190,47 +190,53 @@ from starting on these ISOs.
 
 ## Choosing a desktop
 
-| Desktop | Install | Binaries on 2026-12-23 |
+The installer offers these desktops, downloads the one you choose, and enables
+its login screen and services. Each of them has started in a virtual machine;
+installing them **from the installer** is new and, except for advina, **(not
+tested)**.
+
+| Desktop | Set | Login screen |
 |---|---|---|
-| advina (default) | choose it in the installer (`@yoicore-desktop`, with drivers and Firefox) | published |
-| Hyprland and niri, with their tools | `@yoicore-wayland-tiling` | published |
-| COSMIC | `@yoicore-cosmic` | published |
-| KDE Plasma | `kde-plasma/plasma-desktop kde-plasma/plasma-login-sessions kde-plasma/systemsettings kde-plasma/plasma-nm kde-plasma/plasma-pa kde-apps/konsole kde-apps/dolphin` | being built |
-| GNOME 50 | `gnome-base/gnome gnome-base/gdm` | being built |
-| Cinnamon | `gnome-extra/cinnamon` | being built |
-| XFCE | `xfce-base/xfce4-meta` | being built |
-| MATE | `mate-base/mate` | being built |
-| LXQt | `lxqt-base/lxqt-meta` | being built |
+| advina (default) | `@yoicore-desktop` | its own (greetd) |
+| GNOME | `@yoicore-desktop-gnome` | GDM |
+| KDE Plasma | `@yoicore-desktop-kde` | SDDM |
+| XFCE, Cinnamon, MATE | `@yoicore-desktop-xfce`, `-cinnamon`, `-mate` | LightDM |
+| LXQt (X11 session) | `@yoicore-desktop-lxqt` | SDDM |
+| COSMIC, Hyprland, niri, sway, labwc | `@yoicore-desktop-cosmic`, `-hyprland`, `-niri`, `-sway`, `-labwc` | tuigreet, in text mode (greetd) |
+| i3, Openbox | `@yoicore-desktop-i3`, `-openbox` | LightDM |
 
-`@yoicore-kde` is Plasma plus about a hundred KDE programs; some of them wait for
-Chromium's engine (qtwebengine), so the whole set does not install yet.
-`@yoicore-desktops` installs GNOME, Cinnamon, XFCE, MATE **and** LXQt together: you
-probably want one line of the table instead.
+Every set brings sound, network, Bluetooth, fonts and Firefox. About 30 more
+desktops have a set, for example Budgie, Pantheon, LXDE or Enlightenment: see
+`ls /var/db/repos/yoicore/sets`. Most of those were never started.
 
-Only advina has been installed in a test. For the others, the steps below follow
-the files in the packages, but no session has been started: **(not tested)**.
-If a set is unknown, [refresh the recipes](#updating) first.
+### Adding a desktop later
 
-For every desktop except advina, enable the message bus and the session manager:
+If a set is unknown, [refresh the recipes](#updating) first. Install the set and
+enable what every desktop needs:
 
 ```sh
-sudo rc-update add dbus default
+sudo yoi install @yoicore-desktop-xfce @yoicore-hardware
 sudo rc-update add elogind boot
+for s in dbus NetworkManager bluetooth power-profiles-daemon; do sudo rc-update add $s default; done
+sudo rc-update del dhcpcd default      # NetworkManager replaces it
+sudo usermod -aG plugdev "$USER"       # add networks without a password
 ```
 
-Use one login screen at a time. If greetd is enabled and you want another one, run
-`sudo rc-update del greetd default` first.
+Then enable **one** login screen and reboot. If greetd is enabled and you want
+another one, run `sudo rc-update del greetd default` first.
 
-### Hyprland, niri, COSMIC, KDE Plasma: greetd
-
-greetd with tuigreet, a text login screen that lists every installed
-Wayland session (F3 opens the list):
+**GDM, SDDM or LightDM** (`gdm`, `sddm` or `lightdm` in the first line):
 
 ```sh
-sudo yoi install gui-libs/greetd gui-libs/greetd-openrc gui-apps/tuigreet
+sudo sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="lightdm"/' /etc/conf.d/display-manager
+sudo rc-update add display-manager default
 ```
 
-Put this in `/etc/greetd/config.toml`:
+Choose the session on the login screen the first time. For LXQt, take "LXQt
+Desktop": its Wayland session works only partly.
+
+**greetd with tuigreet**, a text login screen that lists every installed session
+(F3 opens the list). Put this in `/etc/greetd/config.toml`:
 
 ```toml
 [terminal]
@@ -242,8 +248,9 @@ user = "greetd"
 ```
 
 ```sh
+sudo usermod -aG seat,video,input "$USER"
+sudo rc-update add seatd default
 sudo rc-update add greetd default
-sudo reboot
 ```
 
 If advina is already installed, this file holds its login screen: keep a copy
@@ -255,26 +262,23 @@ to come back to it. To start a session by hand, log in on a text console and run
 | niri | `dbus-run-session niri --session` |
 | COSMIC | `start-cosmic` |
 
-### XFCE, MATE, Cinnamon, LXQt: LightDM
+### Mouse cursor
 
-```sh
-sudo yoi install x11-base/xorg-server x11-misc/lightdm x11-misc/lightdm-gtk-greeter
-sudo sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="lightdm"/' /etc/conf.d/display-manager
-sudo rc-update add display-manager default
-sudo reboot
+Sessions that choose no cursor theme use Adwaita, set in
+`/usr/share/icons/default/index.theme`. To use another theme for your account, put
+this in `~/.icons/default/index.theme`, with a name from `/usr/share/icons`:
+
+```ini
+[Icon Theme]
+Inherits=breeze_cursors
 ```
-
-### GNOME: GDM
-
-As for LightDM, with `gnome-base/gdm` and `DISPLAYMANAGER="gdm"`. SDDM
-(`gui-apps/sddm`, `DISPLAYMANAGER="sddm"`) works the same way for KDE or LXQt.
 
 ## Network
 
 A wired connection needs nothing. Only one program may manage the network:
 
-- **With advina**, the installer enables NetworkManager. Choose your Wi-Fi in
-  advina's settings, or with `nmtui` in a terminal.
+- **With a desktop**, the installer enables NetworkManager. Choose your Wi-Fi in
+  the desktop's settings or panel, or with `nmtui` in a terminal.
 - **Without a desktop**, it enables `dhcpcd`. For Wi-Fi, add `iwd`, which is
   installed but not enabled, then use `sudo iwctl` as
   [during the installation](#wi-fi-during-the-installation):
@@ -285,7 +289,7 @@ A wired connection needs nothing. Only one program may manage the network:
   sudo reboot
   ```
 
-To change to NetworkManager (another desktop, or advina installed with an ISO of
+To change to NetworkManager (a desktop added later, or advina installed with an ISO of
 2026-12-23 or before, which enabled `dhcpcd`):
 
 ```sh
@@ -304,9 +308,9 @@ sudo reboot
 ## Graphics drivers and firmware
 
 Firmware (`sys-kernel/linux-firmware`) and processor microcode are part of
-every installation. `@yoicore-hardware`, included in `@yoicore-desktop`, adds
+every installation. `@yoicore-hardware`, which the installer adds with every desktop, brings
 sound firmware, Intel video decoding, Vulkan and the NVIDIA driver. AMD and
-Intel graphics need nothing more. For another desktop:
+Intel graphics need nothing more. For a desktop added later:
 
 ```sh
 sudo yoi install @yoicore-hardware
@@ -372,6 +376,7 @@ There are no snapshots and no automatic rollback; back up your files.
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
 | The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
+| Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
 | No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |
