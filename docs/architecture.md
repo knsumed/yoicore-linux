@@ -100,7 +100,7 @@ listed here because it constrains one of the ADRs.
 **Layers that `yoi` adds** (see §10):
 
 - the CLI, its help and messages, and stable exit codes;
-- the default policies (binary first; local build when USE flags differ);
+- the default policies (binary only; local build with `--source`, C70);
 - flag configuration generated from CPU detection;
 - an automatic fallback ladder when a build fails;
 - disk-cleanup hooks.
@@ -532,8 +532,8 @@ The roadmap's pilot table is generated from these files.
 - **Default policy:**
   - `FEATURES="getbinpkg binpkg-request-signature"`;
   - `EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y"`, so a USE mismatch falls
-    back to a local source build (this is Portage's own behaviour; `yoi` only
-    sets the defaults);
+    back to a local source build when `emerge` is called directly; `yoi`
+    adds `--usepkgonly` and compiles only with `--source` (C70);
   - a package without a valid signature is rejected, except on systems
     installed from an unsigned ISO, which is every ISO so far (C54).
 - **Local cache:** packages built locally go into the local `PKGDIR`, so
@@ -585,12 +585,15 @@ maintainer's public key.
 
 | Command | Runs | Notes |
 |---|---|---|
-| `yoi install ATOM…` | `emerge --ask --verbose --getbinpkg ATOM…` | then the fallback ladder on failure |
-| `yoi remove ATOM…` | `emerge --ask --depclean ATOM…` | refuses members of `@system`; no `--unmerge` in the MVP |
-| `yoi update` | `emaint sync -a`, then `emerge --ask -uDN --with-bdeps=y @world`, then `emerge @preserved-rebuild`, then `emerge --ask --depclean` | `--no-sync` skips the sync |
+| `yoi install ATOM…` | `emerge --verbose --ask --getbinpkg --usepkgonly --binpkg-respect-use=y ATOM…` | names the packages without a binary (C70); fallback ladder with `--source` |
+| `yoi remove ATOM…` | `emerge --depclean --with-bdeps=n --verbose --ask ATOM…` | refuses members of `@system` and whole sets; no `--unmerge` in the MVP |
+| `yoi update` | `emaint sync -a`, then `emerge --ask -uDN --rebuilt-binaries --rebuilt-binaries-timestamp=0 --keep-going @world`, then `emerge @preserved-rebuild`, both binary only, then `emerge --ask --depclean --with-bdeps=n` | `--no-sync` skips the sync; the running kernel is kept (C71) |
 | `yoi search QUERY` | Portage API `portdbapi` (read-only) | name + description match, output in `yoi`'s own format |
 | `yoi setup` | writes `/etc/portage/make.conf/50-yoi-cpu.conf` | CPU detection (§5.2) |
 | `yoi --help`, `yoi CMD --help` | — | built-in help |
+
+`install`, `remove`, `update` and `setup` need root, except with `--pretend`
+or `--dry-run`.
 
 Global options:
 
@@ -598,7 +601,7 @@ Global options:
 |---|---|
 | `--yes` | drops `--ask` |
 | `--pretend` | passes `--pretend` to `emerge` |
-| `--source` | disables `getbinpkg` |
+| `--source` | drops `--usepkgonly`; `install` compiles the named packages (`--usepkg-exclude`) and installs the compiler first when it is absent |
 | `--dry-run` | prints the `emerge` command instead of running it |
 | `--quiet` | drops `--verbose` |
 
@@ -620,6 +623,8 @@ yoi/
 ├── yoi/cli.py        argparse, help, exit codes
 ├── yoi/commands.py   verb → command line (pure functions, unit-tested)
 ├── yoi/runner.py     subprocess wrapper (mockable)
+├── yoi/binhost.py    read-only Portage API: which packages have no binary
+├── yoi/policy.py     what `remove` refuses
 ├── yoi/search.py     read-only Portage API
 ├── yoi/cpu.py        psABI + CPU_FLAGS detection
 ├── yoi/fallback.py   ladder, package.env writer, failure parsing
@@ -628,12 +633,13 @@ yoi/
 
 ### 10.4 Known weak point
 
-The fallback ladder has to find the failing package in `emerge`'s output
-(`ERROR: cat/pkg-ver::repo failed`). That output format is not a stable API.
-Mitigation:
+The fallback ladder finds the failing package in the resume list of
+`/var/cache/edb/mtimedb`, and reads in `/var/log/emerge.log` whether that
+package was being built: a failed resolution, download or installation never
+starts the ladder. These files are not a stable API. Mitigation:
 
 - the parser is isolated in `yoi/fallback.py`;
-- it is covered by recorded output samples;
+- it is covered by a recorded resume list and by log lines in Portage's format;
 - on a parse failure, `yoi` stops with code 3 instead of guessing.
 
 ---
@@ -860,6 +866,8 @@ They can be revisited.
 | C67 | Recipes ahead of their binaries | The recipes are published at each push, not held back until the binpkg chains, which take days, have built them: holding back would need a state per package that neither side has. The two therefore differ all the time, and it is up to the client not to compile what is not published yet. Portage given binaries and recipes takes the newest recipe and compiles it; given binaries only (`--usepkgonly`), it takes the newest published binary and keeps what has none. Checked with a real index: a package bumped only in the recipes was `[ebuild U]` in the first case and left alone in the second |
 | C68 | NVIDIA cards that the driver refuses | nvidia-drivers 595 blacklists nouveau, but its kernel module only drives cards with a GSP (Turing and later) and its probe fails on the others: they had no driver. A udev rule of the package (`81-nvidia-nouveau.rules`, revision -r3 of ours) runs after udev has tried the matching modules and loads nouveau by name, which a blacklist does not stop, when an NVIDIA display device still has no driver. No list of card IDs to maintain; each card is judged alone (hybrid laptops, two cards), nothing happens without an NVIDIA card, and it also covers modules that do not fit the kernel. An import of a new version must keep the rule. Rejected: a choice in the installer (wrong once the card changes). The 580 branch, which supports Maxwell and Pascal, is in Gentoo, but it installs the same files as 595: a second version of the package (against §6.1), 400 MB and another set of kernel modules at each kernel update. Not added |
 | C69 | One network manager, Wi-Fi | advina's Wi-Fi page calls `nmcli`: with advina the installer enables NetworkManager (which starts wpa_supplicant through D-Bus) **instead of** dhcpcd, and puts the user in `plugdev`, whose members may add networks. Without a desktop, dhcpcd as before. The ISO gets `net-wireless/iwd` (about 1 MB with its libraries; NetworkManager with nmtui would add 22 MB): iwd and dbus run on the live medium only, `iwctl` joins the network, dhcpcd gets the address, and the installer explains the command. The Wi-Fi password is not copied to the installed system |
+| C70 | The Python `yoi` compiles only when asked | `install` and `update` pass `--usepkgonly`; a package without a binary that fits is named, with the exact `--source` command. A silent build of hours is worse than a refusal, and users have no use for a compiler. `update` keeps an installed version whose newer recipe has no binary; a new `@system` package without a binary is left out and named, instead of stopping the whole update. Not `--usepkgonly=n` or `--getbinpkgonly=n` with `--source`: Portage 3.0.83 ignores the ebuilds even then |
+| C71 | What `yoi update` pulls and cleans | No `--with-bdeps=y`: on a real ISO system with four programs added it pulled 30 packages (305 MB) instead of 7 (24 MB). The cleanup uses `--with-bdeps=n`, so that build tools do not stay behind without updates, and excludes the running kernel. `--rebuilt-binaries`, because the binhost publishes again under the same version; with timestamp 0, because Portage's default replaces what the user compiled, even by an older version. Limit: a local package of a newer version but built before the published one is still replaced |
 
 ---
 
@@ -870,7 +878,7 @@ They can be revisited.
 | glibc cannot be built with Clang | toolchain not "pure LLVM" | GCC exception (T1); recheck at J2 |
 | Portage from stage0 is impractical | +4–8 h per bootstrap | fallback ADR-3 (full LFS ch. 8) |
 | LLVM build time on 2 vCPU | J2 slips | binpkg cache; build once, reuse |
-| `emerge` output format changes | fallback ladder parse errors | isolated parser, fail-safe (§10.4) |
+| Portage's `mtimedb` or `emerge.log` format changes | fallback ladder parse errors | isolated parser, fail-safe (§10.4) |
 | One-version repository vs overlays | overlay deps not resolvable | documented limit (T2) |
 | Thin qcow2 growth | false "disk full" | `discard=unmap` + `fstrim` (T5) |
 

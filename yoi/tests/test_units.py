@@ -2,11 +2,13 @@
 """U-YOI-6 (CPU), U-YOI-7 (fallback helpers), U-YOI-10 (search), policy helpers."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from conftest import DATA, put_mtimedb
 from yoi import cpu, fallback, policy
+from yoi.binhost import Binhost
 from yoi.errors import YoiError
 from yoi.search import Package, format_results, search
 
@@ -44,7 +46,22 @@ def test_resume_head(tmp_path):
     paths = fallback.Paths(tmp_path)
     assert fallback.resume_head(paths) is None
     put_mtimedb(tmp_path)
-    assert fallback.resume_head(paths) == "sys-libs/ncurses-6.5_p20250809"
+    head = "sys-libs/ncurses-6.5_p20250809"
+    assert fallback.resume_head(paths) == head
+    log = fallback.log_since(0)
+    assert fallback.failed_build(paths, log) == head
+    # built, then not installed: other compiler flags cannot help
+    assert fallback.failed_build(paths, log + f"1:  === (1 of 2) Merging ({head}::/r)\n") is None
+
+
+def test_absent_lists(tmp_path):
+    host = tmp_path / "var/cache/edb/binhost/h.example/dl"
+    repos = [SimpleNamespace(name=n, sync_uri=f"https://h.example/dl/{n}") for n in ("a", "b")]
+    db = SimpleNamespace(_settings={"EROOT": str(tmp_path)})
+    assert Binhost._absent_lists(db, repos) == []       # no list at all: no network
+    (host / "a").mkdir(parents=True)
+    (host / "a/Packages").touch()
+    assert Binhost._absent_lists(db, repos) == ["b"]
 
 
 def test_resume_head_corrupt(tmp_path):
@@ -55,6 +72,8 @@ def test_resume_head_corrupt(tmp_path):
 
 @pytest.mark.parametrize("cpv,cp", [("sys-libs/ncurses-6.5_p20250809", "sys-libs/ncurses"),
                                     ("dev-lang/python-3.14.10_p1", "dev-lang/python"),
+                                    ("media-fonts/font-adobe-75dpi-1.0.4",
+                                     "media-fonts/font-adobe-75dpi"),
                                     ("x11-libs/gtk+-3.24.41-r1", "x11-libs/gtk+")])
 def test_cpv_to_cp(cpv, cp):
     assert fallback.cpv_to_cp(cpv) == cp
@@ -78,6 +97,7 @@ def test_steps_progress(tmp_path):
                                      ("=dev-lang/python-3.14*", "dev-lang/python"),
                                      ("sys-apps/portage:0/3[ipc]", "sys-apps/portage"),
                                      ("nano", "nano"),
+                                     ("font-adobe-75dpi", "font-adobe-75dpi"),
                                      ("app-editors/nano::yoicore", "app-editors/nano")])
 def test_atom_cp(atom, cp):
     assert policy.atom_cp(atom) == cp

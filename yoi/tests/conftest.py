@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from yoi import fallback
+
 DATA = Path(__file__).parent / "data"
 
 
@@ -40,5 +42,24 @@ def out():
     return io.StringIO()
 
 
-def put_mtimedb(eroot: Path, name: str = "mtimedb-failed.json"):
+@pytest.fixture(autouse=True)
+def no_portage(monkeypatch):
+    """The CLI tests never query the Portage of the test machine."""
+    def unavailable():
+        raise ImportError("no portage")
+    monkeypatch.setattr("yoi.binhost.Binhost", unavailable)
+
+
+@pytest.fixture(autouse=True)
+def emerge_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(fallback, "EMERGE_LOG", tmp_path / "emerge.log")
+
+
+def put_mtimedb(eroot: Path, name: str = "mtimedb-failed.json", building: bool = True):
+    """What emerge leaves when the first package of its list fails."""
     shutil.copy(DATA / name, eroot / "var/cache/edb/mtimedb")
+    head = "sys-libs/ncurses-6.5_p20250809"
+    with fallback.EMERGE_LOG.open("a") as f:
+        f.write(f"1:  >>> emerge (1 of 2) {head} to /\n1:  === (1 of 2) Cleaning ({head}::/r)\n")
+        if building:
+            f.write(f"1:  === (1 of 2) Compiling/Packaging ({head}::/r)\n")

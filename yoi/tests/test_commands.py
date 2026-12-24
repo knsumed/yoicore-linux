@@ -9,9 +9,9 @@ from yoi.commands import Options
 DEFAULT = Options()
 
 
-def test_install_default_binary_first_and_asks():
+def test_install_default_binary_only_and_asks():
     assert commands.install(["app-editors/nano"], DEFAULT) == [
-        "emerge", "--verbose", "--ask", "--getbinpkg", "--binpkg-respect-use=y",
+        "emerge", "--verbose", "--ask", "--getbinpkg", "--usepkgonly", "--binpkg-respect-use=y",
         "app-editors/nano"]
 
 
@@ -25,10 +25,12 @@ def test_install_pretend_never_asks():
     assert "--pretend" in argv and "--ask" not in argv
 
 
-def test_install_source_disables_binpkgs():
-    argv = commands.install(["nano"], Options(source=True))
-    assert "--usepkg=n" in argv and "--getbinpkg=n" in argv
-    assert "--getbinpkg" not in argv
+def test_install_source_compiles_only_what_is_named():
+    argv = commands.install(["nano", ">=app-misc/foo-1.2:0", "@set"], Options(source=True))
+    assert "--usepkgonly" not in argv and "--getbinpkg" in argv
+    assert [a for a in argv if "exclude" in a] == [
+        "--usepkg-exclude=*/nano", "--usepkg-exclude=app-misc/foo"]
+    assert argv[-3:] == ["nano", ">=app-misc/foo-1.2:0", "@set"]
 
 
 def test_install_quiet():
@@ -42,7 +44,7 @@ def test_install_requires_atoms():
 
 def test_remove_uses_depclean_not_unmerge():
     argv = commands.remove(["app-editors/nano"], DEFAULT)
-    assert argv == ["emerge", "--depclean", "--verbose", "--ask", "app-editors/nano"]
+    assert argv == ["emerge", "--depclean", "--with-bdeps=n", "--verbose", "--ask", "app-editors/nano"]
     assert "--unmerge" not in argv and "-C" not in argv
 
 
@@ -59,10 +61,22 @@ def test_update_steps_in_order():
     steps = commands.update(DEFAULT)
     assert [name for name, _ in steps] == ["sync", "world", "preserved-rebuild", "depclean"]
     world = dict(steps)["world"]
-    assert world[:5] == ["emerge", "--update", "--deep", "--newuse", "--with-bdeps=y"]
-    assert world[-1] == "@world" and "--getbinpkg" in world
+    assert world == ["emerge", "--update", "--deep", "--newuse", "--rebuilt-binaries",
+                     "--rebuilt-binaries-timestamp=0", "--keep-going", "--verbose", "--ask",
+                     "--getbinpkg", "--usepkgonly", "--binpkg-respect-use=y", "@world"]
     assert dict(steps)["preserved-rebuild"][-1] == "@preserved-rebuild"
-    assert dict(steps)["depclean"] == ["emerge", "--depclean", "--verbose", "--ask"]
+    assert dict(steps)["depclean"] == ["emerge", "--depclean", "--with-bdeps=n", "--verbose", "--ask"]
+
+
+def test_update_source_stops_at_a_failed_build():
+    world = dict(commands.update(Options(source=True)))["world"]
+    assert "--usepkgonly" not in world and "--keep-going" not in world
+
+
+def test_depclean_keeps_the_running_kernel():
+    assert commands.depclean(Options(yes=True), "6.18.68-dist") == [
+        "emerge", "--depclean", "--with-bdeps=n",
+        "--exclude=sys-kernel/vanilla-kernel:6.18.68", "--verbose"]
 
 
 def test_update_no_sync():

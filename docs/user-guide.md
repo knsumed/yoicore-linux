@@ -78,7 +78,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Install without questions | `sudo yoi install -y NAME` | `pacman -S --noconfirm` |
 | Show what would happen | `yoi install -p NAME` | `pacman -Sp` |
 | Remove | `sudo yoi remove NAME...` | `pacman -R` |
-| Remove what nothing needs any more | `sudo emerge --depclean --ask` | `pacman -Rns $(pacman -Qdtq)` |
+| Remove what nothing needs any more | `sudo emerge --ask --depclean --with-bdeps=n` | `pacman -Rns $(pacman -Qdtq)` |
 | Update everything | see [Updating](#updating) | `pacman -Syu` |
 | List installed packages | `qlist -Iv` | `pacman -Q` |
 | Files of a package | `qlist NAME` | `pacman -Ql` |
@@ -93,22 +93,31 @@ from gentoolkit; every installation has both. There is no equivalent of
 `pacman -F` (search the files of packages that are not installed).
 
 `yoi remove` refuses packages of the base system, and removes nothing when
-another package still needs the one you named.
+another package still needs the one you named. It does not remove a whole
+set: run `sudo emerge --ask --deselect @SET`, then remove what nothing needs
+any more.
 
 ### Binary or source?
 
-`yoi` prefers a binary package, but **builds from source** when none is
-published or when your build options (USE flags) differ from the published
-ones. Before you accept, look at the list: `[binary ...]` is downloaded,
-`[ebuild ...]` is compiled. To never compile, create
-`/etc/portage/make.conf/90-local.conf` with:
+`yoi` installs binary packages only. When none is published, or when your
+build options (USE flags) differ from the published ones, it installs nothing
+and prints the command that builds:
 
 ```sh
-EMERGE_DEFAULT_OPTS="--binpkg-respect-use=y --getbinpkgonly"
+sudo yoi install --source NAME
 ```
 
-A package without a binary is then an error instead of a long build. Remove
-the line before using `yoi install --source`.
+`yoi` names the packages without a binary when they are among those you asked
+for. When it is a package that they need, `yoi` says so in general terms and
+the name is in emerge's message just above.
+
+`--source` compiles the packages you name, and what they need when it has no
+binary. It can take hours; it installs the compiler first if it is missing.
+In the list, `[binary ...]` is downloaded and `[ebuild ...]` is compiled.
+
+An older version of this guide proposed `--getbinpkgonly` in
+`/etc/portage/make.conf/90-local.conf`. Remove that line: `yoi` does not need
+it, and it blocks `--source`.
 
 `yoi setup` writes the compiler flags for your processor; the installer already
 ran it. Do not install `cpuid2cpuflags` and run it again unless you want
@@ -125,16 +134,26 @@ branch `recipes` of the public repository, then updates every package. They are
 **not signed yet**: you trust HTTPS and GitHub. The first time, Portage lists
 every directory as "Removing": it replaces the copy that came with the ISO.
 
-A recipe is published before its binary is built, so read the list for
-`[ebuild ...]` lines before you accept: those are compiled on your machine. You
-can answer no and try again some days later. To only fetch the recipes, and see
-packages and sets added since, run `sudo emaint sync --auto`; `yoi update -p`
-then shows what an update would do.
+Preview it with `yoi update -p`. Nothing is compiled: when a recipe is newer
+than the published binary, the installed version stays and `yoi` names it at
+the end. `yoi update --source` builds those too, except yoiCore's own packages
+(`app-admin/yoi`, `app-admin/yoi-installer`, `app-misc/yoicore-branding`):
+their source has no public address yet, so the command stops there. Wait for
+their binaries.
+
+The first update of an ISO downloads several hundred megabytes, because the
+base system was published again since. This was tried on the system of an ISO
+in a chroot, not yet on an installed machine.
+
+To only fetch the recipes, and see packages and sets added since, run
+`sudo emaint sync --auto`.
 
 Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
 
-The last step of `yoi update` proposes to remove packages nothing needs, old
-kernels included. Answer no until you have rebooted into the new kernel.
+The last step of `yoi update` proposes to remove packages nothing needs any
+more. The first time this includes the compiler and other build tools (about
+140 packages), which only `--source` needs and installs again. The kernel that
+is running is kept; older ones are removed. Answering no is safe.
 
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Merge them with
@@ -149,6 +168,7 @@ Their settings name a server that never existed, and `yoi update` stops with
 sudo rm -rf /var/db/repos/gentoo
 sudo chown -R root:root /etc/portage
 sudo yoi install dev-vcs/git
+sudo emerge --oneshot sys-apps/dbus
 cd /var/db/repos
 sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
 sudo mv yoicore yoicore.old
@@ -165,6 +185,8 @@ The first line removes Gentoo's own repository, which `yoi update` fetched on
 these systems: Portage would take newer packages from it and mix them with
 these. The new settings file stops Portage from fetching it again. The second
 line takes the settings back from user number 1001, who owned them by mistake.
+Reinstalling `sys-apps/dbus` repairs the file that kept every desktop session
+from starting on these ISOs.
 
 ## Choosing a desktop
 
@@ -345,7 +367,8 @@ There are no snapshots and no automatic rollback; back up your files.
 | Problem | What to do |
 |---|---|
 | `yoi update`: sync or signature verification failed | check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off) and no other update is running: `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
-| `yoi install` wants to compile something big | refuse, then see [Binary or source?](#binary-or-source) |
+| "no binary package fits" | if it adds that a part of the list could not be downloaded, or emerge prints "HTTP Error 404", the binaries are being published again: try later. Otherwise see [Binary or source?](#binary-or-source) |
+| "some packages could not be downloaded" (404) | the binaries are being published again: try later |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
 | The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
