@@ -74,6 +74,8 @@ pkg_setup() {
 }
 
 src_prepare() {
+	# an atomic cannot be copied
+	sed -i "s/data = src\.data;/data = src.data.load();/" src/interpreter/Index.h || die
 	unset LEX
 	cmake_src_prepare
 	java-pkg-opt-2_src_prepare

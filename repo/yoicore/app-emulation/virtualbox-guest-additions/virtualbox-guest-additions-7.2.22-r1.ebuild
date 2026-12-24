@@ -96,6 +96,9 @@ src_prepare() {
 	# Disable things unused or splitted into separate ebuilds
 	cp "${FILESDIR}/${PN}-5-localconfig" LocalConfig.kmk || die
 	echo "VBOX_NO_LEGACY_XORG_X11 := 1" >> LocalConfig.kmk || die
+	# only the old X11 drivers use these two libraries, whose code is too old for libstdc++ 16
+	sed -i 's/^ifndef VBOX_ONLY_VALIDATIONKIT$/ifndef VBOX_NO_LEGACY_XORG_X11/' \
+		src/VBox/Additions/common/VBoxGuest/lib/Makefile.kmk || die
 	if ! use gui; then
 		echo "VBOX_WITH_X11_ADDITIONS :=" >> LocalConfig.kmk || die
 	fi

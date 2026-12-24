@@ -38,7 +38,7 @@ PATCHES=(
 src_prepare() {
 	default
 	# renamed in tidy-html5
-	sed -i 's/<buffio.h>/<tidybuffio.h>/' lib/parse.c || die
+	sed -i 's/<buffio.h>/<tidybuffio.h>/; s/TidyHideEndTags/TidyOmitOptionalTags/' lib/parse.c || die
 }
 
 src_configure() {

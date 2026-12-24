@@ -2071,3 +2071,5 @@ dev-db/percona-xtrabackup bundles MySQL 8.3 with a Boost that Clang 22 refuses
 games-util/loki_patch looks for a pkg-config file that xdelta does not have
 sci-libs/atlas tunes itself to the CPU of the builder for hours
 sci-astronomy/psfex needs sci-libs/atlas
+media-libs/glee source archive is gone (401)
+app-misc/electricsheep needs media-libs/glee

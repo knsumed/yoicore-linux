@@ -162,5 +162,5 @@ games-util/uglygs  legacy-c.bashrc
 app-emulation/softgun  legacy-c.bashrc
 games-engines/love  legacy-c.bashrc
 games-board/pasang-emas  legacy-c.bashrc
-net-voip/yate  legacy-cxx.bashrc
+net-voip/yate  legacy-cxx-cflags.bashrc
 app-forensics/afl  gcc.bashrc
