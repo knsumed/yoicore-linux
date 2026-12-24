@@ -1,0 +1,13 @@
+# yoiCore desktop: OXWM, the tiling window manager set up in Lua, with its own bar
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dmenu
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/picom
+x11-misc/xss-lock
+x11-terms/st
+x11-wm/oxwm
