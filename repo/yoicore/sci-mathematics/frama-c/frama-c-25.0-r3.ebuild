@@ -36,6 +36,9 @@ src_prepare() {
 	mv configure.in configure.ac || die
 	sed -i 's/configure\.in/configure.ac/g' Makefile.generating Makefile || die
 	touch config_file || die
+	# yojson 2.2 has a function "path" too, which hides the argument
+	sed -i 's/let open Yojson.Basic.Util in/let to_assoc, to_list = Yojson.Basic.Util.(to_assoc, to_list) in/' \
+		src/libraries/utils/json.mll || die
 	sed -i '/^\t\$(CC)/s/ -O3 / $(CFLAGS) /' Makefile || die
 	eautoreconf
 	default
