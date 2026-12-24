@@ -4025,7 +4025,7 @@ dev-lang/polyml-5.9.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12
 dev-lang/qore-1.19.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-lang/rakudo-2026.09	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 dev-lang/regina-rexx-3.9.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-dev-lang/smlnj-110.99.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+dev-lang/smlnj-110.99.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 dev-lang/typescript-6.0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-lisp/clozurecl-1.13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-scheme/bigloo-4.5b-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
@@ -10918,7 +10918,7 @@ acct-user/hsqldb-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/libdbi-0.9.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/libdbi-drivers-0.9.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/myodbc-8.0.32	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-dev-db/mysql-workbench-8.0.46	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+dev-db/mysql-workbench-8.0.46-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/percona-xtrabackup-8.3.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/pg-gvm-22.6.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/pgLatLon-0.16	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -12166,7 +12166,7 @@ x11-misc/xcalib-0.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	
 x11-misc/gpaste-3.42.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 net-misc/warp-1.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 sys-fs/diskonaut-0.11.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-app-dicts/dialect-2.6.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+app-dicts/dialect-2.6.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-python/gtts-2.5.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-misc/ddcui-0.6.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 media-sound/mousai-0.7.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing

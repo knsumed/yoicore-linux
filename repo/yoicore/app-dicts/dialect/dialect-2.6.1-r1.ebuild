@@ -25,6 +25,7 @@ DEPEND="
 	>=media-libs/gstreamer-1.18
 	>=gui-libs/gtk-4.17.5:4
 	>=gui-libs/libadwaita-1.7:1
+	app-crypt/libsecret[introspection]
 	net-libs/libsoup:3.0
 	app-text/libspelling:1
 	"

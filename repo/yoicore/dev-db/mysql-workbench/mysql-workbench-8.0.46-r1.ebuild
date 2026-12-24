@@ -56,7 +56,7 @@ CDEPEND="${PYTHON_DEPS}
 		dev-db/mysql-connector-c:=
 		>=dev-db/mysql-connector-c++-8.0.27-r1:=[legacy(-)]
 		dev-db/vsqlite++
-		|| ( dev-db/libiodbc >=dev-db/unixODBC-2.3.11 )
+		>=dev-db/unixODBC-2.3.11
 		dev-python/pexpect
 		>=dev-python/paramiko-1.7.4
 "

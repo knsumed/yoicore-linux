@@ -128,9 +128,6 @@ src_install() {
 				-i ${file}
 	done
 
-	exeinto /usr/bin
-	newexe ./config/_heap2exec heap2exec
-
 	exeinto "${DIR}/bin"
 	pushd bin || die
 	for i in {*,.*} ; do
