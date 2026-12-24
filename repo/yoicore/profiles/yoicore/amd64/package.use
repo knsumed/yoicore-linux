@@ -46,8 +46,7 @@ sys-process/psmisc -X
 sys-apps/dbus -X
 sys-boot/grub -truetype
 dev-cpp/eigen -opengl
-# docutils (man pages) pulls pillow; font rendering would pull harfbuzz, cairo and X11.
-dev-python/pillow -truetype
+# docutils (man pages) pulls pillow; font rendering adds only freetype (checked 2026-12-24).
 # WebP, TIFF and colour management in pillow, needed by inkscape, matplotlib,
 # pdfarranger and freecad; maintainer's decision 2026-12-19 (architecture C47).
 # Adds libwebp, tiff and lcms to the base system; their OpenGL tools stay off.
@@ -976,3 +975,18 @@ net-misc/asterisk blocks
 dev-db/pgvector postgres_targets_postgres18
 # The extension is for GNOME Shell 42.
 x11-misc/gpaste -gnome -introspection
+# Options that packages refused by the large import asked for.  Each adds at most
+# a small library; checked against @system and the desktop sets.
+dev-python/pillow truetype jpeg2k
+dev-lang/perl berkdb gdbm
+sys-apps/util-linux caps
+net-libs/gnutls tools pkcs11
+dev-libs/openssl rfc3779
+app-shells/bash plugins
+media-libs/freetype brotli
+dev-python/requests socks5
+sys-fs/dosfstools compat
+media-video/ffmpeg vpx lame webp sdl vaapi
+media-libs/mesa vaapi
+x11-base/xorg-server xvfb
+x11-libs/gdk-pixbuf tiff
