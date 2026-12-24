@@ -47,7 +47,7 @@ DOCS=(
 src_prepare() {
 	default
 
-	[[ "${PV}" == 9999 ]] || eapply "${FILESDIR}/${P}-fix-tests.ebuild"
+	[[ "${PV}" == 9999 ]] || eapply "${FILESDIR}/${P}-fix-tests.patch"
 
 	sed -i "/doc_DATA/d" Makefile.am || die
 
