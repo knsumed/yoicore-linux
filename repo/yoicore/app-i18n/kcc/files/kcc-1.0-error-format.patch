@@ -1,0 +1,12 @@
+The format was read from the arguments: every error message was a crash
+--- a/kcc.c
++++ b/kcc.c
+@@ -397,7 +397,7 @@
+     format = va_arg(args, char *);
+ #endif
+     fprintf(stderr, "%s: ", progname);
+-    vfprintf(stderr, va_arg(args, char *), args);
++    vfprintf(stderr, format, args);
+     putc('\n', stderr);
+     va_end(args);
+     exit(1);

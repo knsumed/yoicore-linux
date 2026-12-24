@@ -1,0 +1,40 @@
+lfdiff: the array of diff options never grew: a crash with more than two
+
+--- a/lfdiff.c
++++ b/lfdiff.c
+@@ -235,7 +235,7 @@
+ 	case 'b': case 'i': case 't':
+ 	case 'c': case 'e': case 'f': case 'n':
+ 	case 's':
+-	    if (( diffargv = (char **)realloc( diffargv, ( sizeof( *diffargv )
++	    if (( diffargv = (char **)realloc( diffargv, ( diffargc * sizeof( *diffargv )
+ 		    + ( 2 * sizeof( char * ))))) == NULL ) {
+ 		perror( "malloc" );
+ 		exit( 2 );
+@@ -253,7 +253,7 @@
+ 	case 'C':
+ 
+ 	case 'D': 
+-	    if (( diffargv = (char **)realloc( diffargv, ( sizeof( *diffargv )
++	    if (( diffargv = (char **)realloc( diffargv, ( diffargc * sizeof( *diffargv )
+ 		    + ( 3 * sizeof( char * ))))) == NULL ) {
+ 		perror( "malloc" );
+ 		exit( 2 );
+@@ -273,7 +273,7 @@
+ 	    if (( tac = argcargv( opt, &argcargv )) < 0 ) {
+ 		err++;
+ 	    }
+-	    if (( diffargv = (char **)realloc( diffargv, ( sizeof( *diffargv )
++	    if (( diffargv = (char **)realloc( diffargv, ( diffargc * sizeof( *diffargv )
+ 		    + ( tac * sizeof( char * ))))) == NULL ) {
+ 		perror( "malloc" );
+ 		exit( 2 );
+@@ -429,7 +429,7 @@
+ 	perror( temppath );
+ 	exit( 2 );
+     }
+-    if (( diffargv = (char **)realloc( diffargv, ( sizeof( *diffargv )
++    if (( diffargv = (char **)realloc( diffargv, ( diffargc * sizeof( *diffargv )
+ 	    + ( 4 * sizeof( char * ))))) == NULL ) {
+ 	perror( "malloc" );
+ 	exit( 2 );

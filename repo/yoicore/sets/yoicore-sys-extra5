@@ -1,4 +1,4 @@
-# yoiCore system extras, fifth set (cheap packages: stable, free, every dependency already in yoiCore or cheap): administration (ananicy, djbdns-logparse, gtkdiskfree, lnxhc, usermode-utilities, vzquota), archives and backups (gtk-splitter, libpar2, reoback, sarab), benchmarks (bashmark, cpuburn, httperf, interbench, pipebench, tiobench), forensics (cmospwd, examiner, memdump), hardware (tpb, onerng, uam, xmbmon), authentication (otpcalc, pam_dotfile, pam_mktemp, pam_require, skey, pwdb), toolchain helpers (bin86, dev86, dwz, sparse) and libraries (libhx, libtermcap-compat)
+# yoiCore system extras, fifth set (cheap packages: stable, free, every dependency already in yoiCore or cheap): administration (ananicy, djbdns-logparse, gtkdiskfree, lnxhc, usermode-utilities, vzquota), archives and backups (gtk-splitter, libpar2, reoback, sarab), benchmarks (bashmark, httperf, interbench, pipebench, tiobench), forensics (cmospwd, examiner, memdump), hardware (tpb, onerng, uam, xmbmon), authentication (otpcalc, pam_dotfile, pam_mktemp, pam_require, skey, pwdb), toolchain helpers (bin86, dev86, dwz, sparse) and libraries (libhx, libtermcap-compat)
 app-admin/ananicy
 app-admin/djbdns-logparse
 app-admin/gtkdiskfree
@@ -7,7 +7,6 @@ app-arch/libpar2
 app-backup/reoback
 app-backup/sarab
 app-benchmarks/bashmark
-app-benchmarks/cpuburn
 app-benchmarks/httperf
 app-benchmarks/interbench
 app-benchmarks/pipebench

@@ -1,0 +1,22 @@
+It tested a variable that is never set: clang then left out the end of the function, a crash
+
+--- a/os/Linux.c
++++ b/os/Linux.c
+@@ -61,8 +61,6 @@
+   char *file_text, *file_off;
+   off_t file_len;
+ 
+-  unsigned long long total_memory;
+-
+   boot_time     = -1;
+   system_memory = -1;
+ 
+@@ -127,7 +125,7 @@
+   obstack_free(&mem_pool, file_text);
+ 
+   /* did we scrape the number of pages successfuly? */
+-  if(total_memory == -1) {
++  if(system_memory == -1) {
+     goto fail;
+   }
+ 

@@ -1,0 +1,14 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/tools/lirc-lsplugins.cpp
++++ b/tools/lirc-lsplugins.cpp
+@@ -68,7 +68,8 @@
+ 	{ "yaml",	  no_argument,	     NULL, 'y' },
+ 	{ "default-path", no_argument,	     NULL, 'p' },
+ 	{ "version",	  no_argument,	     NULL, 'v' },
+-	{ "help",	  no_argument,	     NULL, 'h' }
++	{ "help",	  no_argument,	     NULL, 'h' },
++	{ NULL, 0, NULL, 0 }
+ };
+ 
+ 

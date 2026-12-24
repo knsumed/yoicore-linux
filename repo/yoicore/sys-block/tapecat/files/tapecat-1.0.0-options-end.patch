@@ -1,0 +1,14 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/cmdline.c
++++ b/cmdline.c
+@@ -66,7 +66,8 @@
+ 		{"norewind", 0, NULL, 'r'}, 
+ 		{"dumpsize", 1, NULL, 's'}, 
+ 		{"dumpdata", 0, NULL, 'u'}, 
+-		{"help", 0, NULL, 'h'}
++		{"help", 0, NULL, 'h'},
++		{NULL, 0, NULL, 0}
+ 	};
+ 	
+ 	while ((opt = getopt_long(argc, argv, "dfkrs:u", longopts, NULL)) != -1) {

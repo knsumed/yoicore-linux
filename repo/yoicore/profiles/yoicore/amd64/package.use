@@ -1156,3 +1156,6 @@ dev-util/llvm-mingw64 -arm64-pe -arm64ec-pe x86-64-pe i686-pe
 media-sound/ncspot -ncurses
 # openjdk 11: its bootstrap archives exist for other architectures only
 dev-java/openjdk:11 system-bootstrap
+
+# nwg-panel: its Python code uses the bindings of playerctl
+media-sound/playerctl introspection

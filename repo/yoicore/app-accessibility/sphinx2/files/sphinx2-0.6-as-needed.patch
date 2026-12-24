@@ -30,3 +30,14 @@
 +	libsphinx2 \
  	examples
  
+--- a/src/libsphinx2fe/Makefile.am
++++ b/src/libsphinx2fe/Makefile.am
+@@ -3,6 +3,8 @@
+ lib_LTLIBRARIES = libsphinx2fe.la
+ 
+ libsphinx2fe_la_LDFLAGS = -version-info 0:6:0
++# sin() is an IFUNC: without the link the programs crash at start
++libsphinx2fe_la_LIBADD = -lm
+ 
+ libsphinx2fe_la_SOURCES = \
+ 	fe_interface.c \
