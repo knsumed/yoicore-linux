@@ -41,6 +41,9 @@ pkg_setup() {
 }
 
 src_configure() {
+	# The ncurses crate starts curses to read its constants.
+	export TERM=linux
+
 	local myfeaturesdef=""
 
 	use clipboard && myfeaturesdef+="share_clipboard,share_selection,"

@@ -33,6 +33,12 @@ BDEPEND="${RDEPEND}"
 
 QA_PREBUILT="/usr/lib*/odin/vendor"
 
+src_prepare() {
+	default
+	# Our LLVM has none of these targets; asking for one is then an error of the compiler.
+	sed -i -E '/LLVMInitialize(AArch64|ARM|RISCV|WebAssembly)/d' src/llvm_backend.cpp || die
+}
+
 src_compile() {
 	./build_odin.sh release || die "failed to build odin"
 }

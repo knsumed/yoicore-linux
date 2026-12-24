@@ -115,7 +115,7 @@ x11-terms/kterm  termio.bashrc
 sci-chemistry/mpqc  legacy-cxx.bashrc
 dev-scheme/mit-scheme  gcc.bashrc
 app-cdr/dvdisaster  gcc.bashrc
-media-sound/jack-audio-connection-kit  legacy-cxx.bashrc
+media-sound/jack-audio-connection-kit  legacy-cxx.bashrc legacy-c.bashrc
 sys-apps/utempter  legacy-c.bashrc
 dev-perl/mecab-perl  legacy-cxx.bashrc
 app-misc/sphinx  legacy-cxx.bashrc
@@ -124,3 +124,23 @@ app-office/magicpoint  legacy-c.bashrc
 mail-filter/mapson  legacy-c.bashrc
 mail-mta/netqmail  legacy-c.bashrc
 net-ftp/pureadmin  legacy-c.bashrc
+dev-libs/OpenNI  legacy-cxx.bashrc
+dev-libs/OpenNI2  legacy-cxx.bashrc
+dev-ruby/mecab-ruby  legacy-cxx.bashrc
+games-puzzle/cuyo  legacy-cxx.bashrc
+sci-biology/piler  legacy-cxx.bashrc
+net-misc/netkit-telnetd  legacy-cxx.bashrc
+dev-db/percona-xtrabackup  legacy-cxx.bashrc
+mail-filter/gld  legacy-c.bashrc
+dev-ruby/ruby-odbc  legacy-c.bashrc
+net-dialup/kpnadsl4linux  legacy-c.bashrc
+media-libs/mesa-amber  legacy-c.bashrc
+net-misc/casync  legacy-c.bashrc
+phosh-base/phosh-shell  legacy-c.bashrc
+phosh-base/phosh-osk-stevia  legacy-c.bashrc
+app-cdr/cdck  gcc.bashrc
+dev-build/parmasan-remake  gcc.bashrc
+games-arcade/performous  gcc.bashrc
+media-sound/bespokesynth  gcc.bashrc
+net-libs/socket_wrapper  gcc.bashrc
+net-p2p/monero  gcc.bashrc

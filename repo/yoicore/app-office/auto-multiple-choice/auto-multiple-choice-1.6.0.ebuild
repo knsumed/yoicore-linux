@@ -34,6 +34,7 @@ COMMON_DEPEND="
 "
 DEPEND="${COMMON_DEPEND}
 	app-text/dblatex
+	media-fonts/dejavu
 	app-text/docbook-xml-simple-dtd:*
 	app-text/docbook-xsl-stylesheets
 "

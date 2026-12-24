@@ -103,6 +103,9 @@ src_prepare() {
 	# We install to a valid location, no need to muck with ld.so.conf
 	# --without-loadlibfile is supposed to do this for us...
 	sed -i '/mk_default_ld_lib_file || return 1/d' buildutils/pbs_mkdirs.in || die
+	# Since libxml2 2.12 the last error is const.
+	grep -rlZ 'xmlErrorPtr.*xmlGetLastError' src | xargs -0 \
+		sed -i 's/xmlErrorPtr\( *[A-Za-z_]* *= *xmlGetLastError\)/const xmlError *\1/' || die
 	eautoreconf
 }
 

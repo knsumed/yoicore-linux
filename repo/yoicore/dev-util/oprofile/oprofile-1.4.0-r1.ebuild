@@ -50,6 +50,7 @@ src_prepare() {
 	eapply "${FILESDIR}/musl.patch"
 	eapply "${FILESDIR}/gcc12.patch"
 	eapply "${FILESDIR}/config-implicit.patch"
+	eapply "${FILESDIR}/binutils-2.47.patch"
 	# bug 723092
 	sed -i 's/==/=/g' configure.ac || die
 

@@ -106,12 +106,6 @@ PATCHES=(
 
 QA_FLAGS_IGNORED="usr/bin/${PN}"
 
-pkg_setup() {
-	rust_pkg_setup
-	# Requires nightly feature proc-macro2
-	export RUSTC_BOOTSTRAP=1
-}
-
 src_install() {
 	cargo_src_install
 	einstalldocs

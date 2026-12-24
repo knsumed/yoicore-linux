@@ -23,6 +23,8 @@ BDEPEND=">=dev-python/cython-3[${PYTHON_USEDEP}]"
 
 src_prepare(){
 	default
+	# Debug output only, and ccache fails on it.
+	sed -i "/^run_command(cc, '-v'/d" meson.build || die
 
 	# rename cypari2.py to cypari2.pc.in
 	mv cypari2/cypari2.py.in cypari2/cypari2.pc.in || die

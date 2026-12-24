@@ -31,6 +31,7 @@ BDEPEND="
 	${PYTHON_DEPS}
 	dev-libs/appstream-glib
 	dev-util/desktop-file-utils
+	dev-util/itstool
 	sys-devel/gettext
 "
 

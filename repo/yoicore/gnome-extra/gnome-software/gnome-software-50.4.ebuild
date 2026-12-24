@@ -45,6 +45,7 @@ BDEPEND="
 	dev-libs/libxml2:2
 	>=dev-util/gdbus-codegen-2.80.5-r1
 	dev-util/glib-utils
+	dev-util/itstool
 	>=sys-devel/gettext-0.19.8
 	virtual/pkgconfig
 	gtk-doc? (

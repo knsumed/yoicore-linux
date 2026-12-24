@@ -37,6 +37,13 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	cmake_src_prepare
+	# libunicode renamed it.
+	sed -i 's/grapheme_segmenter::breakable/grapheme_segmenter::is_breakable/' \
+		src/vtbackend/{Line,Screen}.cpp || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCCACHE=Off

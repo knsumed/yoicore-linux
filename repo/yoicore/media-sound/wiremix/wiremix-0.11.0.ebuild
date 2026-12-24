@@ -250,6 +250,10 @@ LICENSE+="
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="media-video/pipewire:="
+RDEPEND="${DEPEND}"
+BDEPEND="virtual/pkgconfig"
+
 DOCS=(
 	CHANGELOG.md
 	README.md

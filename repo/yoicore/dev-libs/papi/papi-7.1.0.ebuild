@@ -44,6 +44,8 @@ src_configure() {
 	# little gain
 	local myeconfargs=(
 		--with-perf-events
+		# The Fortran ones need the OpenMP module, which our GCC does not have.
+		--with-tests=no
 		--with-pfm-prefix="${EPREFIX}/usr"
 		--with-pfm-libdir="${EPREFIX}/usr/$(get_libdir)"
 	)

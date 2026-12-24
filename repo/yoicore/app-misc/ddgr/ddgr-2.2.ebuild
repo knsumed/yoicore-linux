@@ -31,5 +31,5 @@ src_prepare() {
 src_compile() { :; }
 
 src_install() {
-	emake DESTDIR="${D}" PREFIX="${EPREFIX}/usr" DOCDIR="${D}/usr/share/doc/${PF}" install
+	emake DESTDIR="${D}" PREFIX="${EPREFIX}/usr" DOCDIR="${EPREFIX}/usr/share/doc/${PF}" install
 }

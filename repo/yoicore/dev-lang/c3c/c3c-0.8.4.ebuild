@@ -1,6 +1,6 @@
 EAPI=8
 
-inherit cmake
+inherit cmake flag-o-matic
 
 DESCRIPTION="The C3 programming language compiler"
 HOMEPAGE="https://c3-lang.org/"
@@ -27,6 +27,9 @@ RDEPEND="${DEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 src_configure() {
+	# Our LLVM has none of these targets.
+	append-cflags -D{AVR,ARM,AARCH64,RISCV,WASM}_DISABLE
+
 	local mycmakeargs=(
 		-DC3_LINK_DYNAMIC=ON
 		-DC3_FETCH_LLVM=OFF

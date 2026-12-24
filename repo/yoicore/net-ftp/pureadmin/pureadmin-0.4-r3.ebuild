@@ -33,6 +33,9 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# Undeclared, crypt() would return a truncated pointer.
+	sed -i '/^#include <unistd.h>/a #include <crypt.h>' src/helper.c || die
+
 	# prevent "make check" from complaining
 	cat >> po/POTFILES.skip <<- EOF || die
 		src/eggstatusicon.c

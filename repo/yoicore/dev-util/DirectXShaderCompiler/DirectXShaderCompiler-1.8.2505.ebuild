@@ -36,7 +36,8 @@ RDEPEND="
 	virtual/zlib:=
 	>=dev-libs/libffi-3.4.2-r1:0=
 "
-BDEPEND="sys-devel/gnuconfig"
+BDEPEND="dev-vcs/git
+	sys-devel/gnuconfig"
 
 CHECKREQS_MEMORY="4G"
 CHECKREQS_DISK_BUILD="4G"

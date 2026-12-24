@@ -22,9 +22,8 @@ DEPEND="
 RDEPEND="${DEPEND}"
 BDEPEND="virtual/pkgconfig"
 
-MAKEOPTS="${MAKEOPTS} -C src"
 
-S="${WORKDIR}/${PN}-${MY_PV}"
+S="${WORKDIR}/${PN}-${MY_PV}/src"
 export PREFIX="/usr"
 
 src_compile() {

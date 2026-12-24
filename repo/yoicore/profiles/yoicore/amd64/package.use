@@ -971,3 +971,8 @@ media-libs/qhull static-libs
 # for net-voip/murmur
 dev-db/soci sqlite
 # for sci-physics/yoda
+# Clang needs the blocks runtime.
+net-misc/asterisk blocks
+dev-db/pgvector postgres_targets_postgres18
+# The extension is for GNOME Shell 42.
+x11-misc/gpaste -gnome -introspection

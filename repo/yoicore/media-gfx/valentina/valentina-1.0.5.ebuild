@@ -56,6 +56,11 @@ qbs_config() {
 	edo qbs config "profiles.gentoo.${key}" "${value}"
 }
 
+src_prepare() {
+	default
+	sed -i '/^#include <QSet>/a #include <QSharedPointer>' src/libs/vformat/vdimensions.h || die
+}
+
 src_configure() {
 	# setup the toolchain in a profile 'mytoolchain'
 	edo qbs setup-toolchains "$(tc-getCC)" mytoolchain
