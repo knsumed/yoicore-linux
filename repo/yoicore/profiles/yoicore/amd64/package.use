@@ -1100,3 +1100,24 @@ app-arch/rpm caps
 # for kde-apps/kamoso
 media-plugins/gst-plugins-meta v4l theora
 net-p2p/bitcoin-core gui
+# for net-p2p/bitcoin-core
+dev-libs/libsecp256k1 musig
+# for media-plugins/vdr-ttxtsubs
+media-video/vdr ttxtsubs
+# for net-nds/389-ds-base
+app-crypt/mit-krb5 openldap
+dev-python/python-ldap sasl
+# for sys-fs/bcachefs-tools
+dev-lang/rust-bin rust-src
+# for sci-geosciences/qgis
+sci-libs/gdal spatialite geos sqlite
+x11-libs/qwt polar
+# for sci-libs/blas-lapack-aux-wrapper
+sci-libs/lapack lapacke flexiblas
+sci-libs/flexiblas system-blas
+# for media-plugins/vdr-menuorg
+media-video/vdr menuorg
+# for media-plugins/vdr-permashift
+media-video/vdr permashift
+# for media-plugins/vdr-serial
+acct-user/vdr serial
