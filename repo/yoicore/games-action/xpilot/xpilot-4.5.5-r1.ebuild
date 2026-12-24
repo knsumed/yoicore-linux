@@ -51,7 +51,8 @@ src_prepare() {
 src_configure() {
 	append-cflags -std=gnu89 # old codebase, incompatible with c2x
 
-	CC="$(tc-getBUILD_CC)" LD="$(tc-getLD)" \
+	# an n in the flags of make means make -n to the rules of imake
+	MAKEFLAGS= CC="$(tc-getBUILD_CC)" LD="$(tc-getLD)" \
 		IMAKECPP="${IMAKECPP:-${CHOST}-gcc -E}" xmkmf -a || die
 }
 

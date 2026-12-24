@@ -15,3 +15,9 @@ LICENSE="LGPL-2.1+"
 SLOT="0"
 
 PATCHES=( "${FILESDIR}"/${PN}-0.8.1_pre20070522-docpath.patch )
+
+src_prepare() {
+	default
+	# setLineDash takes CGFloat, a double here
+	sed -i "s/static const float dash/static const CGFloat dash/" Source/AutoLayout/*.m || die
+}

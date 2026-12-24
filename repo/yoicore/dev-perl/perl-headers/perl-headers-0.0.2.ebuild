@@ -23,6 +23,11 @@ BDEPEND="${RDEPEND}
 
 S="${WORKDIR}/${PN}-${MY_GITV}"
 
+src_prepare() {
+	default
+	sed -i "s/main(char \*argc/main(int argc/" specs/*.c specs/*/*.c || die
+}
+
 src_compile() {
 	use sizeof-warning && append-cppflags "-DSIZEOF_WARNING=1"
 	emake H2PHARGS="$(usex debug " -h" "")"

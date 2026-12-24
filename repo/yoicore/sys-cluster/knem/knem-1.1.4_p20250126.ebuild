@@ -32,6 +32,9 @@ pkg_setup() {
 }
 
 src_prepare() {
+	# names of the timer functions since Linux 6.16
+	sed -i -e "s/\bdel_timer\(_sync\)\?(/timer_delete\1(/" -e "s/\bfrom_timer(/timer_container_of(/" \
+		driver/linux/knem_main.c || die
 	sed 's:driver/linux::g' -i Makefile.am
 	eautoreconf
 	default

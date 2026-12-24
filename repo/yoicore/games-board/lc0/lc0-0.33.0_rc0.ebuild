@@ -42,7 +42,8 @@ src_configure() {
 		$(meson_use ispc ispc)
 		$(meson_use dnnl dnnl)
 		$(meson_use opencl opencl)
-		'-Donnx_libdir=/usr/lib64'
+		$(meson_use onnx)
+		'-Donnx_libdir=/usr/lib'
 		'-Donnx_include=/usr/include/onnxruntime'
 		'-Dcpp_args=-I/usr/include/eigen3'
 		)

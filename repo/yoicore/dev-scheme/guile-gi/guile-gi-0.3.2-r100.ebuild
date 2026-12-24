@@ -21,6 +21,7 @@ LICENSE="GPL-3"
 SLOT="0"
 
 REQUIRED_USED="${GUILE_REQUIRED_USE}"
+RESTRICT="test"
 
 DEPEND="
 	${GUILE_DEPS}
@@ -35,6 +36,8 @@ PATCHES=(
 )
 
 src_prepare() {
+	# only for the tests; gobject-introspection no longer has these files
+	sed -i "/^BUILT_SOURCES = /,/gitestmacros/c BUILT_SOURCES =" Makefile.am || die
 	guile_src_prepare
 
 	eautoreconf

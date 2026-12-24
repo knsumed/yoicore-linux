@@ -16,6 +16,12 @@ KEYWORDS="amd64"
 
 SITEFILE="50${PN}-gentoo.el"
 
+src_prepare() {
+	default
+	# down-list no longer leaves a comment by itself (Emacs 29)
+	sed -i "s/(down-list 1) (forward-sexp 1)/(forward-line 1) &/" lisp/bfuncs || die
+}
+
 src_configure() {
 	default
 }

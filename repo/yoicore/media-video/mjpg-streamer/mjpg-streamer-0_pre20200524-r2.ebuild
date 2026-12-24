@@ -36,6 +36,8 @@ DEPEND="${RDEPEND}
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}/${PN}-experimental"
 
 src_prepare() {
+	# CMake 4 refuses anything older
+	sed -i -e "/^cmake_minimum_required/s/2\.8\.3/3.10/" CMakeLists.txt || die
 	sed -i -e "s|.*RPATH.*||g" CMakeLists.txt || die
 	if use wxp-compat; then
 		sed -i -e \

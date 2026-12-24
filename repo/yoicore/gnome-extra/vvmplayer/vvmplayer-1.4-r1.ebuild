@@ -15,7 +15,7 @@ KEYWORDS="amd64"
 
 RDEPEND="
 	>=dev-libs/glib-2.50:2
-	gnome-extra/evolution-data-server:=
+	>=gnome-extra/evolution-data-server-3.60:=
 	>=gui-libs/libhandy-1.0:1
 	media-libs/gst-plugins-base:1.0
 	>=media-libs/gstreamer-1.16.0:1.0
@@ -29,6 +29,13 @@ PATCHES=(
 	# requires network access
 	"${FILESDIR}/${P}-skip-appstream-validation.patch"
 )
+
+src_prepare() {
+	default
+	# evolution-data-server 3.60 renamed it; the attributes still belong to the contact
+	sed -i "s/e_contact_get_attributes (contact, field_id)/e_vcard_get_attributes_by_name (E_VCARD (contact), e_contact_vcard_attribute (field_id))/" \
+		src/vvmplayer-contact-provider.c || die
+}
 
 pkg_postinst() {
 	xdg_pkg_postinst

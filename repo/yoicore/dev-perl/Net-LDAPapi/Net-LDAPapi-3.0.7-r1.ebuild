@@ -5,7 +5,7 @@ EAPI=8
 
 DIST_AUTHOR=MISHIKAL
 DIST_EXAMPLES=( "examples/*" )
-inherit perl-module
+inherit flag-o-matic perl-module
 
 DESCRIPTION="Perl5 Module Supporting LDAP API"
 HOMEPAGE="https://sourceforge.net/projects/net-ldapapi/
@@ -28,6 +28,8 @@ PATCHES=(
 )
 
 src_configure() {
+	# the functions of LDAP version 2, hidden by default
+	append-cflags -DLDAP_DEPRECATED=1
 	myconf="-sdk OpenLDAP -lib_path /usr/$(get_libdir) -include_path /usr/include"
 	perl-module_src_configure
 }

@@ -23,6 +23,12 @@ BDEPEND="app-text/scdoc"
 # binaries are hare-built
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# Hare 0.26: a function that does not return has the type never
+	sed -i -E "s/^@noreturn (fn .*) void = /\1 never = /" src/main.ha || die
+}
+
 src_test() {
 	PATH="${S}/bin:$PATH" ./bin/haredo test || die
 }

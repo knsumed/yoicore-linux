@@ -15,7 +15,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 src_compile() {
-	edo $(tc-getCC) -W -Wall -std=c99 ${CFLAGS} ${LDFLAGS} -DLINUX -o ${PN} pp.c mpz_int128.h
+	edo $(tc-getCC) -W -Wall -std=c99 ${CFLAGS} ${LDFLAGS} -DLINUX -o ${PN} pp.c
 }
 
 src_install() {

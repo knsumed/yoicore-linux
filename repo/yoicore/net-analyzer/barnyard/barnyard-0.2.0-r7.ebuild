@@ -42,6 +42,9 @@ SGUIL_PATCHES=(
 )
 
 src_prepare() {
+	# tv_sec has 32 bits in the log format, time_t 64
+	sed -i -E "s/(localtime|gmtime)\(&record->ts.tv_sec\)/\1(\&(time_t){record->ts.tv_sec})/" \
+		src/output-plugins/op_alert_syslog2.c || die
 	use sguil && PATCHES+=( "${SGUIL_PATCHES[@]}" )
 	default
 

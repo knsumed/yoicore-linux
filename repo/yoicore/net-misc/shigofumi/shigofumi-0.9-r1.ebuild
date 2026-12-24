@@ -36,6 +36,10 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# only its own tests; ccache stops on their -DSRCDIR
+	sed -i "/^SUBDIRS = /s/ test//" Makefile.{am,in} || die
+	# the generated files must not look older than Makefile.am
+	touch aclocal.m4 configure config.h.in Makefile.in */Makefile.in || die
 	[[ ${PV} == *9999 ]] && eautoreconf
 }
 

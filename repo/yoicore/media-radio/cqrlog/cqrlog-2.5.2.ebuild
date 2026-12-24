@@ -14,24 +14,25 @@ SLOT="0"
 KEYWORDS="amd64"
 
 BDEPEND="
-	>=dev-lang/lazarus-1.8.0
+	>=dev-lang/lazarus-1.8.0[qt6]
 	>=dev-lang/fpc-3.0.2
 "
 RDEPEND="
-	dev-libs/atk
-	dev-libs/glib
+	dev-libs/libqt6pas
 	virtual/mysql[server]
-	x11-libs/cairo
-	x11-libs/gdk-pixbuf
-	x11-libs/gtk+
-	x11-libs/libX11
-	x11-libs/pango
 "
+DEPEND="dev-libs/libqt6pas"
 
 PATCHES=(
 	"${FILESDIR}/${PN}-2.5.2-makefile.patch"
 )
 
-pkg_postist() {
+src_prepare() {
+	default
+	# our lazarus has Qt 6 only; the code for Qt 5 fits
+	sed -i 's/{$ifdef LCLQT5}/{$if defined(LCLQT5) or defined(LCLQT6)}/' src/lnet/lib/lclnet.pas || die
+}
+
+pkg_postinst() {
 	optfeature "monitoring radio settings" media-libs/hamlib
 }

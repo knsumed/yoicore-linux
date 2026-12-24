@@ -43,7 +43,8 @@ src_compile() {
 	)
 	linux-mod-r1_src_compile
 
-	emake LDFLAGS="${LDFLAGS}" CFLAGS="${CFLAGS}" -C logger
+	# the logger has a variable called true
+	emake CC="$(tc-getCC)" LDFLAGS="${LDFLAGS}" CFLAGS="${CFLAGS} -std=gnu17" -C logger
 }
 
 src_install() {

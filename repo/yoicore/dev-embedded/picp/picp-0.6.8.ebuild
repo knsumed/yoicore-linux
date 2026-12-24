@@ -22,6 +22,8 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# glibc 2.42 dropped termio.h; the code only uses termios
+	sed -i "s:<termio\.h>:<termios.h>\n#include <sys/ioctl.h>:" picsnoop/{serial,picsnoop}.c || die
 	# remove stale binaries
 	rm picsnoop/{picsnoop,*.o} || die
 }

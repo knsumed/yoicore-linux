@@ -662,7 +662,6 @@ dev-util/makepp
 dev-util/maxcso
 dev-util/measureme
 dev-util/mh
-dev-util/mig
 dev-util/minify
 dev-util/mock-core-configs
 dev-util/neocmakelsp

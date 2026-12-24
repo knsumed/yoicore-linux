@@ -22,7 +22,10 @@ RDEPEND="
 		virtual/zlib:=
 	)
 "
-DEPEND="${RDEPEND}"
+DEPEND="
+	${RDEPEND}
+	breakpad? ( dev-libs/linux-syscall-support )
+"
 BDEPEND="virtual/pkgconfig"
 
 PATCHES=(

@@ -18,6 +18,13 @@ DEPEND="${RDEPEND}
 	test? ( dev-libs/check )"
 BDEPEND="doc? ( app-text/doxygen )"
 
+src_prepare() {
+	default
+	# Open MPI in /usr needs no compile flags; the test took that for no MPI
+	sed -i 's/\[ ! -z "$lx_mpi_compile_line" -a ! -z "$lx_mpi_link_line" \]/[ ! -z "$lx_mpi_link_line" ]/' \
+		configure || die
+}
+
 src_configure() {
 	econf \
 		--disable-static \

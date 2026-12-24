@@ -24,5 +24,8 @@ RESTRICT=test
 # Override with EAPI default because it's missing cowlib.app.src and doesn't
 # have any deps.
 src_prepare() {
+	# Erlang 27 and later refuse a type variable that is used once
+	sed -i "s/parsed_event(), State} | {more, State}/parsed_event(), state()} | {more, state()}/" \
+		src/cow_sse.erl || die
 	default
 }

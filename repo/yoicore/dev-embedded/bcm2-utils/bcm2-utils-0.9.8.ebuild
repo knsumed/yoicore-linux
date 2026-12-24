@@ -21,6 +21,7 @@ RDEPEND="dev-libs/openssl"
 
 src_prepare(){
 	default
+	sed -i "1i #include <algorithm>" util.cc || die
 	sed -i 's@shell git describe --always@shell git describe --always 2>/dev/null@' "Makefile" || die
 }
 
