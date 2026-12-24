@@ -71,7 +71,7 @@ while read -r p; do
 		if x=$(grep '^??' <<< "${changes}" | grep -m1 -oE 'dev-qt/qtwebengine|sys-apps/systemd/|dev-lang/python/|llvm-core/|llvm-runtimes/|sys-devel/gcc/|dev-lang/rust(-bin)?/|dev-lang/ghc/|dev-lang/gnat[^/]*/|sys-kernel/[^/]*'); then
 			why="needs ${x}"; break
 		fi
-		if x=$(grep '^ M' <<< "${changes}" | grep -vE 'IMPORTS|package\.use|profiles/categories|licenses' | head -n1 | grep .); then
+		if x=$(grep '^ M' <<< "${changes}" | grep -vE 'IMPORTS|package\.use|profiles/categories|licenses|[^/]+/[^/]+/(Manifest|metadata\.xml|files/.*)$' | head -n1 | grep .); then
 			why="changes ${x# M }"; break
 		fi
 		((rc == 0)) && { ok=1; break; }
