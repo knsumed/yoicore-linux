@@ -5,10 +5,13 @@
 
 Such a package breaks on a system that installs only binaries.  Compares
 REQUIRES and PROVIDES (sonames) of the binhost's indexes with the closure of
-RDEPEND and PDEPEND; what @system brings counts as always there.
+RDEPEND and PDEPEND; what @system brings counts as always there.  Of an any-of
+group elsewhere than in the package itself, only the first published
+alternative counts, as Portage installs that one.
 
 Usage: binhost_links.py SYSTEM-PACKAGES INDEX...   (profiles/yoicore/amd64/packages)
-Prints "package soname provider", one per line; exit status 1 if there are any.
+Prints "package soname provider", one per line; the provider is "-" when no
+published package has that soname (the user needs a rebuild).  Exit status 1 if there are any.
 """
 import collections
 import re
@@ -16,7 +19,7 @@ import sys
 
 VERSION = r"-\d[\w.*]*(?:-r\d+)?"
 ATOM = re.compile(
-    rf"(?<![!\w/])[<>=~]*([a-z0-9]+(?:-[a-z0-9]+)*/[\w+.-]+?)(?:{VERSION})?(?=[:\[\s]|$)"
+    rf"(?<![-!<>=~\w/])[<>=~]*([a-z0-9]+(?:-[a-z0-9]+)*/[\w+.-]+?)(?:{VERSION})?(?=[:\[\s]|$)"
 )
 
 
@@ -45,13 +48,35 @@ def parse(text: str) -> dict[str, dict[str, str]]:
     return best
 
 
+def brought(dependencies: str, published: set[str]) -> set[str]:
+    """Packages that dependencies bring; of an any-of group, the first choice."""
+    tokens = iter(dependencies.split())
+
+    def group(any_of: bool) -> set[str]:
+        found: set[str] = set()
+        for token in tokens:
+            if token == ")":
+                break
+            if token == "||":
+                next(tokens)
+            new = group(token == "||") if token in ("||", "(") else set(ATOM.findall(token))
+            if not any_of:
+                found |= new
+            elif not found and new <= published:
+                found = new
+        return found
+
+    return group(False)
+
+
 def undeclared(text: str, system: set[str]) -> list[tuple[str, str, str]]:
     packages = parse(text).values()
+    published = {entry["CP"] for entry in packages}
     provides, needs = collections.defaultdict(set), collections.defaultdict(set)
     for entry in packages:
         for soname in sonames(entry.get("PROVIDES", "")):
             provides[soname].add(entry["CP"])
-        needs[entry["CP"]] |= set(ATOM.findall(entry.get("RDEPEND", "") + " " + entry.get("PDEPEND", "")))
+        needs[entry["CP"]] |= brought(entry.get("RDEPEND", "") + " " + entry.get("PDEPEND", ""), published)
 
     def closure(start: set[str]) -> set[str]:
         seen, todo = set(start), list(start)
@@ -63,8 +88,13 @@ def undeclared(text: str, system: set[str]) -> list[tuple[str, str, str]]:
 
     base, found = closure(system), []
     for entry in packages:
-        wanted = [s for s in sonames(entry.get("REQUIRES", "")) if s in provides and not provides[s] & base]
-        have = closure({entry["CP"]}) if wanted else set()
+        required = sonames(entry.get("REQUIRES", ""))
+        # Without a version it can be a development link, which PROVIDES does not list.
+        found += [(entry["CP"], s, "-") for s in required if s not in provides and ".so." in s]
+        wanted = [s for s in required if s in provides and not provides[s] & base]
+        # The package's own any-of groups name what it was built with.
+        own = ATOM.findall(entry.get("RDEPEND", "") + " " + entry.get("PDEPEND", ""))
+        have = closure({entry["CP"]}).union(own) if wanted else set()
         found += [(entry["CP"], s, min(provides[s])) for s in wanted if not provides[s] & have]
     return sorted(found)
 

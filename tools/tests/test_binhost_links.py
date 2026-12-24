@@ -20,7 +20,7 @@ RDEPEND: virtual/opencl:0=
 REQUIRES: x86_64: libOpenCL.so.1 libc.so.6
 
 CPV: app-misc/bad-100dpi-1.0
-RDEPEND: !media-libs/ocl
+RDEPEND: !media-libs/ocl !<=media-libs/ocl-2020
 REQUIRES: x86_64: libOpenCL.so.1 libc.so.6 x86_32: libOther.so.1
 """
 
@@ -29,3 +29,30 @@ def test_only_the_undeclared_library_is_reported():
     assert undeclared(INDEX, {"sys-libs/glibc"}) == [
         ("app-misc/bad-100dpi", "libOpenCL.so.1", "media-libs/ocl")
     ]
+
+
+def test_an_any_of_group_brings_its_first_published_alternative():
+    index = INDEX + """
+CPV: sys-libs/terminal-1.0
+RDEPEND: || ( app-misc/none app-misc/plain ( media-libs/ocl app-misc/plain ) )
+
+CPV: app-misc/plain-1.0
+
+CPV: app-misc/indirect-1.0
+RDEPEND: sys-libs/terminal
+REQUIRES: x86_64: libOpenCL.so.1
+
+CPV: app-misc/direct-1.0
+RDEPEND: || ( app-misc/plain media-libs/ocl )
+REQUIRES: x86_64: libOpenCL.so.1
+"""
+    assert [line[0] for line in undeclared(index, {"sys-libs/glibc"})] == ["app-misc/bad-100dpi", "app-misc/indirect"]
+
+
+def test_a_soname_nobody_provides_any_more():
+    index = INDEX + """
+CPV: app-misc/stale-1.0
+REQUIRES: x86_64: libgone.so.1 libdevel.so
+"""
+    assert ("app-misc/stale", "libgone.so.1", "-") in undeclared(index, {"sys-libs/glibc"})
+    assert not [line for line in undeclared(index, {"sys-libs/glibc"}) if "libdevel.so" in line]
