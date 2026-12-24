@@ -54,3 +54,7 @@ pkg_postinst() {
 	einfo 'You can find an example motd/conf file here:'
 	einfo " /usr/share/doc/${PF}"
 }
+
+# Linked whenever the build finds them.
+RDEPEND+=" net-libs/libnsl:="
+DEPEND+=" net-libs/libnsl:="
