@@ -18,6 +18,7 @@ RESTRICT="!test? ( test )"
 
 RDEPEND="
 	!games-misc/sex
+	sci-libs/cfitsio:0=
 	modelfit? (
 		sci-libs/openblas:=[relapack]
 		sci-libs/fftw:3.0=
