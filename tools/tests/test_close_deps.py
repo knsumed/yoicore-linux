@@ -102,3 +102,36 @@ def test_atom_to_cp_keeps_name_parts_that_look_like_versions():
     assert cd.atom_to_cp(">=media-fonts/font-adobe-75dpi-1.0.4:0") == "media-fonts/font-adobe-75dpi"
     assert cd.atom_to_cp("=dev-libs/foo-1.2.3_rc1-r2") == "dev-libs/foo"
     assert cd.atom_to_cp("x11-libs/gtk+-3.24.5b") == "x11-libs/gtk+"
+
+
+def test_culprits_names_the_failing_package_then_its_requirer():
+    out = ('emerge: there are no ebuilds to satisfy "<dev-python/pathspec-1.1.0[python_targets_python3_14(-)?]".\n'
+           '(dependency required by "app-admin/ansible-lint-26.3.0::yoicore" [ebuild])\n'
+           '(dependency required by "app-admin/ansible-lint" [argument])\n')
+    assert cd.culprits(out) == ["dev-python/pathspec", "app-admin/ansible-lint"]
+    out = ("The ebuild selected to satisfy \"dev-python/foo\" has unmet requirements.\n"
+           "- dev-python/foo-1.0::yoicore USE=\"-test\"\n")
+    assert cd.culprits(out) == ["dev-python/foo"]
+
+
+def test_allow_python314(tmp_path):
+    eb = tmp_path / "a-1.ebuild"
+    for old, new in (("python3_{11..13} pypy3", "python3_{11..14} pypy3"),
+                     ("python3_13", "python3_{13..14}"),
+                     ("python3_{12,13}", "python3_{12,13,14}")):
+        eb.write_text(f"EAPI=8\nPYTHON_COMPAT=( {old} )\n")
+        assert cd.allow_python314(eb)
+        assert eb.read_text() == f"EAPI=8\n{cd.PYTHON_NOTE}PYTHON_COMPAT=( {new} )\n"
+        assert not cd.allow_python314(eb)
+    eb.write_text("PYTHON_COMPAT=( python3_{10..12} )\n")
+    assert not cd.allow_python314(eb)
+    assert cd.allow_python314(eb, 12) and "{10..14}" in eb.read_text()
+
+
+def test_matches():
+    assert cd.matches("~dev-ruby/activesupport-7.2.4[ruby_targets_ruby33(-)]", "7.2.4-r1")
+    assert not cd.matches("~dev-ruby/activesupport-7.2.4", "7.2.40")
+    assert cd.matches("<dev-python/pathspec-1.1.0[a(-)?]", "1.0.4")
+    assert not cd.matches("<dev-python/pathspec-1.1.0", "1.1.0")
+    assert cd.matches("=dev-ruby/rack-3.1*", "3.1.2") and not cd.matches("=dev-ruby/rack-3.1*", "3.10")
+    assert cd.matches("dev-ruby/rack", "1")

@@ -23,6 +23,7 @@ app-metrics
 app-misc
 app-mobilephone
 app-office
+app-officeext
 app-pda
 app-portage
 app-shells
@@ -33,13 +34,17 @@ budgie-base
 cosmic-base
 dev-build
 dev-cpp
+dev-crystal
 dev-db
 dev-debug
+dev-dotnet
+dev-elixir
 dev-embedded
 dev-erlang
 dev-games
 dev-gap
 dev-go
+dev-hare
 dev-haskell
 dev-java
 dev-lang
@@ -47,6 +52,7 @@ dev-libs
 dev-lisp
 dev-lua
 dev-ml
+dev-nim
 dev-perl
 dev-php
 dev-python
@@ -58,6 +64,8 @@ dev-tex
 dev-texlive
 dev-util
 dev-vcs
+dev-zig
+dux-desktop
 games-action
 games-arcade
 games-board
@@ -70,6 +78,7 @@ games-mud
 games-puzzle
 games-roguelike
 games-rpg
+games-server
 games-simulation
 games-sports
 games-strategy
@@ -176,11 +185,3 @@ x11-wm
 xfce-base
 xfce-extra
 yoicore-test
-dev-dotnet
-games-server
-dev-hare
-dev-crystal
-dev-nim
-dux-desktop
-dev-elixir
-dev-zig

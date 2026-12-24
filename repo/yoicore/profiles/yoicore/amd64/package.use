@@ -46,8 +46,7 @@ sys-process/psmisc -X
 sys-apps/dbus -X
 sys-boot/grub -truetype
 dev-cpp/eigen -opengl
-# docutils (man pages) pulls pillow; font rendering would pull harfbuzz, cairo and X11.
-dev-python/pillow -truetype
+# docutils (man pages) pulls pillow; font rendering adds only freetype (checked 2026-12-24).
 # WebP, TIFF and colour management in pillow, needed by inkscape, matplotlib,
 # pdfarranger and freecad; maintainer's decision 2026-12-19 (architecture C47).
 # Adds libwebp, tiff and lcms to the base system; their OpenGL tools stay off.
@@ -96,8 +95,8 @@ sys-kernel/installkernel dracut grub
 net-firewall/nftables json
 
 # --- media set ---
-# mpv: its lua targets (lua5-1/luajit) are not the system Lua; skip scripting.
-media-video/mpv -lua
+# mpv: its on-screen controls and plugins are Lua scripts; it takes LuaJIT, not our Lua 5.4.
+media-video/mpv lua lua_single_target_luajit
 
 # --- gfx set ---
 # gimp needs babl with lcms colour management
@@ -1018,3 +1017,138 @@ media-libs/xine-lib imagemagick
 media-video/motion ffmpeg v4l
 # seamonkey: our SQLite and libpng lack secure-delete and APNG; it brings its own
 www-client/seamonkey -system-sqlite -system-png
+# Options that packages refused by the large import asked for.  Each adds at most
+# a small library; checked against @system and the desktop sets.
+dev-python/pillow truetype jpeg2k
+dev-lang/perl berkdb gdbm
+sys-apps/util-linux caps
+net-libs/gnutls tools pkcs11
+dev-libs/openssl rfc3779
+app-shells/bash plugins
+media-libs/freetype brotli
+dev-python/requests socks5
+sys-fs/dosfstools compat
+media-video/ffmpeg vpx lame webp sdl vaapi
+media-libs/mesa vaapi
+x11-base/xorg-server xvfb
+x11-libs/gdk-pixbuf tiff
+# for app-text/OCRmyPDF
+app-text/tesseract webp tiff
+media-libs/leptonica webp tiff
+# for dev-util/quilttools
+net-mail/notmuch python
+# for dev-db/phppgadmin
+dev-lang/php postgres
+# for app-misc/liquidctl
+net-libs/libwebsockets socks5 http-proxy
+media-video/ffmpeg xvid theora vorbis
+dev-ruby/mysql2 mariadb
+dev-libs/xapian-bindings python
+# for net-misc/seafile
+# for net-wireless/nanovna-saver
+dev-python/pyside tools
+dev-qt/qtdeclarative qmlls
+# for net-misc/moonlight
+media-libs/libsdl2 kms
+# for dev-build/osc
+app-arch/rpm python
+# for media-sound/nickvision-tagger
+media-libs/chromaprint tools
+# for www-apps/bareos-webui
+dev-lang/php mhash
+# for www-apps/davical
+dev-lang/php imap
+# for kde-apps/kdenlive
+# for app-emulation/quickemu
+app-emulation/qemu sdl
+# for sci-visualization/kst
+sci-libs/getdata cxx
+# for app-admin/keepass
+dev-dotnet/libgdiplus cairo
+# for www-apps/drupal
+dev-lang/php argon2
+media-libs/libpng apng
+dev-lang/lazarus gui qt6 -gtk
+dev-games/mygui opengl -ogre
+# These refused packages want one of several options, or a Lua that is not 5.4.
+games-engines/stratagus theora vorbis
+media-gfx/netgen -jpeg
+media-libs/libmetalink expat
+net-analyzer/ossec-hids local
+www-apps/phpBB sqlite
+app-dicts/myspell-large-en l10n_en
+games-action/descent2-freedata opl3-musicpack
+x11-libs/sdl-fakeqwerty sdl2
+dev-lua/croissant lua_targets_luajit
+dev-lua/lua-bit32 lua_targets_luajit
+dev-lua/lua-utf8-simple lua_targets_luajit
+dev-lua/lua-wcwidth lua_targets_luajit
+dev-lua/sirocco lua_targets_luajit
+dev-util/hermes lua_single_target_lua5-3
+games-misc/solarus-quest-editor lua_single_target_luajit
+games-util/rusty-path-of-building lua_single_target_luajit
+games-engines/solarus lua_single_target_luajit
+sys-cluster/lmod lua_single_target_lua5-3
+media-libs/wivrn vaapi x264
+media-video/ffmpeg-compat vpx lame webp vaapi opus xvid theora vorbis
+games-util/slade lua_single_target_lua5-3
+www-client/luakit lua_single_target_luajit
+# for dev-lua/croissant
+dev-lua/lua-term lua_targets_luajit
+dev-lua/hump lua_targets_luajit
+dev-lua/lua-argparse lua_targets_luajit
+dev-lua/compat53 lua_targets_luajit
+dev-lua/lua-tui lua_targets_luajit
+# for dev-util/hermes
+dev-lua/luafilesystem lua_targets_lua5-3
+dev-lua/luaposix lua_targets_lua5-3
+# for games-engines/openmw
+# for games-util/rusty-path-of-building
+dev-lua/lua-curlv3 lua_targets_luajit
+dev-lua/lua-utf8 lua_targets_luajit
+dev-lua/luasocket lua_targets_luajit
+# for games-util/slade
+media-libs/freeimage tiff
+# for www-client/luakit
+dev-lua/luafilesystem lua_targets_luajit
+# for media-video/h264enc
+media-video/mplayer x264
+# for media-video/oxine
+# for sys-cluster/lmod
+dev-lua/luajson lua_targets_lua5-3
+dev-lua/lua-term lua_targets_lua5-3
+dev-lua/lpeg lua_targets_lua5-3
+# for media-video/obs-vaapi
+media-libs/gst-plugins-bad vaapi
+# for media-tv/ivtvplayer
+# for dev-util/mock
+app-arch/rpm caps
+# for kde-apps/kamoso
+net-p2p/bitcoin-core gui
+# for net-p2p/bitcoin-core
+dev-libs/libsecp256k1 musig
+# for media-plugins/vdr-ttxtsubs
+media-video/vdr ttxtsubs
+# for sys-fs/bcachefs-tools
+# for sci-geosciences/qgis
+sci-libs/gdal spatialite geos sqlite
+# for media-plugins/vdr-menuorg
+media-video/vdr menuorg
+# for media-plugins/vdr-permashift
+media-video/vdr permashift
+# for media-plugins/vdr-serial
+acct-user/vdr serial
+mail-client/roundcube sqlite
+games-engines/instead lua_single_target_luajit
+dev-games/ogre glslang egl-only
+sci-libs/pcl usb vtk qt6
+app-editors/neovim -nvimpager
+sys-boot/grub mount
+# for app-misc/calamares-gentoo-livecd
+app-admin/calamares livecd
+# for media-gfx/blender
+media-libs/opensubdiv tbb
+# for sci-libs/rtabmap
+sci-libs/pcl openni
+sci-libs/vtk imaging
+sci-libs/lapack lapacke

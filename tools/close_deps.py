@@ -38,6 +38,11 @@ _MERGE_RE = re.compile(r"^\[(?:ebuild|binary)\s+[^\]]*\]\s+(\S+)", re.MULTILINE)
 _CYCLE_MEMBER_RE = re.compile(r"\(([\w+.-]+/[\w+.-]+)-\d[^\s:,]*(?::[^\s,]*)?::\S+, ebuild scheduled")
 _USE_CHANGES_RE = re.compile(r"The following USE changes are necessary|has unmet requirements"
                              r"|resulting in a slot conflict")
+_REQUIRER_RE = re.compile(r'\(dependency required by "([^"\s]+?)(?:::\S+)?" \[ebuild\]\)')
+_UNMET_RE = re.compile(r"has unmet requirements\.\n- (\S+?)::")
+_BUILT_WITH_RE = re.compile(r'no ebuilds built with USE flags to satisfy "([^"]+)"')
+_KEYWORD_RE = re.compile(r"^- (\S+?)::\S+ \(masked by: missing keyword\)", re.M)
+MAX_OTHER_VERSIONS = 8
 PROVIDED_TSV = TOP / "bootstrap" / "portage" / "stage0-provided.tsv"
 BOOTSTRAP_USE = TOP / "bootstrap" / "portage" / "package.use.bootstrap"
 STAGE0_USE = TOP / "bootstrap" / "portage" / "package.use.stage0"
@@ -146,6 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", type=Path, default=TOP / "repo" / "yoicore")
     ap.add_argument("--max-iterations", type=int, default=500)
     ap.add_argument("--allow-testing", action="store_true")
+    ap.add_argument("--other-versions", action="store_true",
+                    help="when a package imported in this run does not resolve, try its other versions")
     ap.add_argument("--overlay", action="append", default=[], type=Path, metavar="DIR",
                     help="third-party repository (master: --gentoo) used for packages "
                          "Gentoo does not have; its ~amd64 versions are accepted")
@@ -160,22 +167,141 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(os.environ["WORKDIR"], ignore_errors=True)
 
 
-def import_from_sources(cp: str, args, slot: str | None) -> dict:
+def import_from_sources(cp: str, args, slot: str | None, version: str | None = None) -> dict:
     """Import from Gentoo; when Gentoo has no such package, from the overlays."""
     try:
-        return import_gentoo.import_package(cp, args.gentoo, args.repo,
+        return import_gentoo.import_package(cp, args.gentoo, args.repo, version=version,
                                             allow_testing=args.allow_testing, slot=slot)
     except SystemExit as exc:
         if f"{cp} not found in" not in str(exc):
             raise
         for overlay in args.overlay:
             if (overlay / cp).is_dir():
-                return import_gentoo.import_package(cp, overlay, args.repo, allow_testing=True,
-                                                    slot=slot, masters=[args.gentoo])
+                return import_gentoo.import_package(cp, overlay, args.repo, version=version,
+                                                    allow_testing=True, slot=slot, masters=[args.gentoo])
         raise
 
 
+def culprits(output: str) -> list[str]:
+    """cat/pkg of the packages whose version may be the cause of a failure:
+    the one with unmet requirements or without the wanted USE flag or version,
+    then the one that asked for it."""
+    cps = []
+    if m := _UNMET_RE.search(output):
+        cps.append(atom_to_cp("=" + m.group(1)))
+    for atom in _BUILT_WITH_RE.findall(output) + _MISSING_RE.findall(output):
+        cps.append(atom_to_cp(atom))
+    if m := _KEYWORD_RE.search(output):
+        cps.insert(0, atom_to_cp("=" + m.group(1)))
+    if m := _REQUIRER_RE.search(output):
+        cps.append(atom_to_cp("=" + m.group(1)))
+    return list(dict.fromkeys(cps))
+
+
+def repo_slots(pkgdir: Path) -> set[str | None]:
+    return {import_gentoo.ebuild_slot(eb.read_text(), import_gentoo.ebuild_version(pkgdir.name, eb), pkgdir.name)
+            for eb in pkgdir.glob("*.ebuild")}
+
+
+def matches(atom: str, version: str) -> bool:
+    """Whether a version fits the operator and version of an atom (slot and USE not looked at)."""
+    m = re.match(rf"^([<>=~]=?|)[\w+.-]+/[\w+-]+?-({_VER})(\*?)(?=[:\[]|$)", atom)
+    if not m or not m.group(1):
+        return True
+    op, want, glob = m.groups()
+    if op == "~":
+        version, op = re.sub(r"-r\d+$", "", version), "="
+    if glob:
+        return re.match(re.escape(want) + r"(?![0-9])", version) is not None
+    c = import_gentoo.vercmp(version, want)
+    return {"<": c < 0, "<=": c <= 0, "=": c == 0, ">=": c >= 0, ">": c > 0}[op]
+
+
+def other_slot(atom: str, cp: str, args) -> tuple[str, str] | None:
+    """(version, slot) that fits an atom without a slot and can stand next to
+    the slots of the package that ::yoicore has."""
+    src = next((r / cp for r in [args.gentoo, *args.overlay] if (r / cp).is_dir()), None)
+    have = repo_slots(args.repo / cp)
+    for ver in other_versions(cp, "", args, limit=None) if None not in have else []:
+        slot = import_gentoo.ebuild_slot((src / f"{src.name}-{ver}.ebuild").read_text(), ver, src.name)
+        if slot and slot not in have and matches(atom, ver):
+            return ver, slot
+    return None
+
+
+def other_versions(cp: str, current: str, args, limit: int | None = MAX_OTHER_VERSIONS) -> list[str]:
+    """The other amd64 and ~amd64 versions of a package at its source, newest first."""
+    src = next((r / cp for r in [args.gentoo, *args.overlay] if (r / cp).is_dir()), None)
+    if src is None:
+        return []
+    found = []
+    for eb in src.glob("*.ebuild"):
+        ver = import_gentoo.ebuild_version(src.name, eb)
+        text = eb.read_text()
+        if import_gentoo.unkeyworded_prerelease(text, ver):
+            continue
+        kw = import_gentoo.keywords(text) or import_gentoo.eclass_keywords(
+            import_gentoo.inherited(text), [args.gentoo / "eclass"])
+        if ver != current and not import_gentoo.is_live(ver) and {"amd64", "~amd64"} & set(kw):
+            found.append(ver)
+    found.sort(key=lambda v: import_gentoo._cmp_key(v), reverse=True)
+    return found[:limit]
+
+
+_PYTHON_COMPAT_RE = re.compile(r"^\s*PYTHON_COMPAT=\([^)]*\)", re.M)
+PYTHON_NOTE = "# yoiCore: our only Python is 3.14\n"
+
+
+def allow_python314(ebuild: Path, newest: int = 13) -> bool:
+    """Add 3.14, our only Python, to an ebuild whose newest is 3.13 (or `newest`)."""
+    text = ebuild.read_text()
+    m = _PYTHON_COMPAT_RE.search(text)
+    if not m or "14" in m.group(0):
+        return False
+    new = re.sub(rf"\.\.{newest}\}}", "..14}", m.group(0))
+    if new == m.group(0):
+        new = re.sub(rf"\b{newest}\}}", f"{newest},14}}", new)
+    if new == m.group(0):
+        new = re.sub(rf"python3_{newest}(?!t)", f"python3_{{{newest}..14}}", new)
+    if new == m.group(0):
+        return False
+    ebuild.write_text(text[:m.start()] + PYTHON_NOTE + new + text[m.end():])
+    return True
+
+
 def _loop(args, imported: list[str]) -> int:
+    python314: set[str] = set()
+    done: set[tuple[str, str | None]] = set()
+    versions: dict[str, list[str]] = {}  # packages new in this run: versions not tried yet
+
+    def try_other_version(out: str) -> bool:
+        """Import another version of the package that fails, when it is new in this run."""
+        if not args.other_versions or "license(s)" in out:
+            return False
+        for cp in culprits(out):
+            while versions.get(cp):
+                ver = versions[cp].pop(0)
+                try:
+                    import_from_sources(cp, args, None, ver)
+                except SystemExit:
+                    continue
+                print(f"other version: {cp}-{ver}", flush=True)
+                return True
+            # 3.12 only when Python is a build tool: the build itself is then the test.
+            build_tool = re.search(r'dev-lang/python:3\.1[23]', out)
+            if cp in versions and ("python3_13" in out or build_tool) and cp not in python314:
+                python314.add(cp)
+                versions[cp] = other_versions(cp, "", args)
+                if not versions[cp]:
+                    continue
+                import_from_sources(cp, args, None, versions[cp].pop(0))
+                if any([allow_python314(eb) or (build_tool and allow_python314(eb, 12))
+                        for eb in (args.repo / cp).glob("*.ebuild")]):
+                    print(f"python3_14 added: {cp}", flush=True)
+                    versions[cp] = []
+                    return True
+        return False
+
     for _ in range(args.max_iterations):
         proc = resolve(args.targets)
         out = proc.stdout + proc.stderr
@@ -204,24 +330,42 @@ def _loop(args, imported: list[str]) -> int:
             print(f"imported eclasses {' '.join(copied)}", flush=True)
             continue
         if not missing:
+            if try_other_version(out):
+                continue
             sys.stderr.write(out[-4000:])
             print(f"\nstopped: unresolved for another reason; imported this run: {len(imported)}",
                   file=sys.stderr)
             return 1
         cp = atom_to_cp(missing[0])
         slot = atom_slot(missing[0])
-        if (args.repo / cp).is_dir() and slot is None:
+        # An import that has already been made did not satisfy the atom either.
+        if (args.repo / cp).is_dir() and (slot is None or (cp, slot) in done
+                                          or slot in repo_slots(args.repo / cp)):
+            if args.other_versions and slot is None and (found := other_slot(missing[0], cp, args)):
+                import_from_sources(cp, args, found[1], found[0])
+                imported.append(f"{cp}-{found[0]}")
+                print(f"imported {cp}-{found[0]} (additional SLOT {found[1]})  (needed by {missing[0]})",
+                      flush=True)
+                continue
+            if try_other_version(out):
+                continue
             sys.stderr.write(out[-4000:])
             print(f"\nstopped: {cp} exists in ::yoicore but does not satisfy {missing[0]!r}",
                   file=sys.stderr)
             return 1
-        if not (args.repo / cp).is_dir():
+        done.add((cp, slot))
+        new = not (args.repo / cp).is_dir()
+        if new:
             slot = None  # first version of a package: plain import
         try:
             r = import_from_sources(cp, args, slot)
         except SystemExit as exc:
+            if try_other_version(out):
+                continue
             print(f"stopped: cannot import {cp}: {exc}", file=sys.stderr)
             return 1
+        if new:
+            versions[cp] = other_versions(cp, r["version"], args)
         imported.append(f"{cp}-{r['version']}")
         extra = f" (additional SLOT {slot})" if slot else ""
         print(f"imported {cp}-{r['version']}{extra}  (needed by {missing[0]})", flush=True)
