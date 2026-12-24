@@ -1,0 +1,11 @@
+# yoiCore desktop: awesome (its bar, menu and notifications are its own)
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/i3lock
+x11-misc/picom
+x11-misc/xss-lock
+x11-terms/xterm
+x11-wm/awesome

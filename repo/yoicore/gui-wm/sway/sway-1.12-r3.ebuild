@@ -63,6 +63,8 @@ else
 fi
 RDEPEND="
 	${DEPEND}
+	sys-apps/dbus
+	x11-misc/dex
 	x11-misc/xkeyboard-config
 "
 BDEPEND="
@@ -111,6 +113,10 @@ src_install() {
 	meson_src_install
 	insinto /usr/share/xdg-desktop-portal
 	doins "${FILESDIR}/sway-portals.conf"
+	insinto /etc/sway/config.d
+	doins "${FILESDIR}/50-yoicore.conf"
+	# yoiCore: OpenRC starts no session bus
+	sed -i -e 's|^Exec=|Exec=dbus-run-session |' "${ED}"/usr/share/wayland-sessions/sway.desktop || die
 }
 
 pkg_postinst() {

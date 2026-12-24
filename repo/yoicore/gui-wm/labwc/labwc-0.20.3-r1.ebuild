@@ -28,6 +28,8 @@ RDEPEND="
 	dev-libs/libxml2:=
 	>=gui-libs/wlroots-0.20.1:0.20[X?,libinput]
 	media-libs/libpng:=
+	sys-apps/dbus
+	x11-misc/dex
 	x11-libs/cairo[X?]
 	x11-libs/libdrm:=
 	x11-libs/libxkbcommon[X?]
@@ -68,4 +70,9 @@ src_install() {
 	meson_src_install
 
 	mv "${ED}"/usr/share/doc/${PN} "${ED}"/usr/share/doc/${PF} || die
+
+	insinto /etc/xdg/labwc
+	doins "${FILESDIR}"/autostart
+	# yoiCore: OpenRC starts no session bus
+	sed -i -e 's|^Exec=|Exec=dbus-run-session |' "${ED}"/usr/share/wayland-sessions/labwc.desktop || die
 }

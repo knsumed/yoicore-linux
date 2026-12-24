@@ -23,7 +23,6 @@ sys-fs/mergerfs
 app-crypt/gocryptfs
 sys-fs/udiskie
 sys-fs/duperemove
-app-arch/hardlink
 app-misc/recoll
 sys-apps/plocate
 sys-apps/ugrep

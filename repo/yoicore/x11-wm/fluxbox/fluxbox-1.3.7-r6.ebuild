@@ -30,6 +30,7 @@ RDEPEND="bidi? ( >=dev-libs/fribidi-0.19.2 )
 	x11-libs/libXrandr
 	x11-libs/libXrender
 	xinerama? ( x11-libs/libXinerama )
+	x11-misc/dex
 	|| ( x11-misc/gxmessage x11-apps/xmessage )"
 
 BDEPEND="bidi? ( virtual/pkgconfig )

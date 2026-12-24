@@ -1,14 +1,12 @@
-# yoiCore sound extras, second set (cheap packages: stable, free, every dependency already in yoiCore): console players (alsaplayer, bplay, mpfc, orpheus, sexypsf, aylet), CD players and rippers (cdtool, cdplay, dcd, mcdp, dagrab), mixers (rexima, aumix, setmixer, smixer, alsamixergui), decoders and encoders (alac_decoder, dcadec, toolame), MP3 and Ogg tools (mp3asm, vbrfixc, mp32ogg, ogg2mp3, taginfo, tagtool), WAV tools (rawrec, wavsplit), stream recording (icecream), playlists (fapg), JACK meters (meterbridge), PulseAudio emulation (apulse), audio loopback (vsound), AWE32 utilities, a virtual MIDI keyboard (vkeybd) and saydate
+# yoiCore sound extras, second set (cheap packages: stable, free, every dependency already in yoiCore): console players (alsaplayer, bplay, mpfc, orpheus, sexypsf, aylet), CD players and rippers (cdtool, dcd, mcdp, dagrab), mixers (rexima, aumix, setmixer, smixer, alsamixergui), decoders and encoders (alac_decoder, dcadec, toolame), MP3 and Ogg tools (mp3asm, vbrfixc, mp32ogg, ogg2mp3, taginfo, tagtool), WAV tools (rawrec, wavsplit), stream recording (icecream), playlists (fapg), JACK meters (meterbridge), audio loopback (vsound), AWE32 utilities, a virtual MIDI keyboard (vkeybd) and saydate
 media-sound/rexima
 media-sound/toolame
 media-sound/cdtool
 media-sound/aumix
 media-sound/meterbridge
 media-sound/alac_decoder
-media-sound/apulse
 media-sound/aylet
 media-sound/bplay
-media-sound/cdplay
 media-sound/dagrab
 media-sound/dcadec
 media-sound/dcd

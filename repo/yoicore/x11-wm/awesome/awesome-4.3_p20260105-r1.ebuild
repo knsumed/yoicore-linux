@@ -65,6 +65,7 @@ DEPEND="
 	)
 "
 # graphicsmagick's 'convert -channel' has no Alpha support, bug #352282
+RDEPEND+=" x11-misc/dex"
 BDEPEND="
 	media-gfx/imagemagick[png]
 	virtual/pkgconfig
@@ -127,6 +128,7 @@ src_install() {
 
 	exeinto /etc/X11/Sessions
 	newexe "${FILESDIR}"/${PN}-session ${PN}
+	echo "DesktopNames=awesome" >> "${ED}"/usr/share/xsessions/awesome.desktop || die
 
 	# GNOME-based awesome
 	if use gnome; then

@@ -1,0 +1,17 @@
+# yoiCore desktop: Cinnamon, complete, with the programs of its default panel
+@yoicore-session-x11
+app-admin/system-config-printer
+app-arch/file-roller
+gnome-base/gnome-keyring
+gnome-extra/cinnamon
+gnome-extra/gnome-calculator
+gnome-extra/gnome-calendar
+gnome-extra/gnome-system-monitor
+gnome-extra/gucharmap
+gnome-extra/nemo-fileroller
+media-gfx/eog
+media-gfx/gnome-screenshot
+media-sound/pavucontrol
+net-wireless/blueman
+sys-apps/inxi
+x11-terms/gnome-terminal

@@ -1,0 +1,27 @@
+# yoiCore desktop: LXQt, complete (X11 and Wayland sessions), with its login
+# screen SDDM; openbox manages the windows of the X11 session, labwc those of the
+# Wayland one, and xscreensaver and swaylock lock the screen
+@yoicore-session-base
+app-editors/featherpad
+gnome-base/gnome-keyring
+gnome-extra/nm-applet
+gui-apps/sddm
+gui-apps/swaybg
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/wlopm
+gui-apps/wlr-randr
+gui-libs/display-manager-init
+gui-wm/labwc
+lxqt-base/lxqt-meta
+lxqt-base/lxqt-powermanagement
+media-sound/pavucontrol-qt
+net-wireless/blueman
+x11-apps/setxkbmap
+x11-apps/xinit
+x11-base/xorg-server
+x11-base/xwayland
+x11-drivers/xf86-input-libinput
+x11-misc/obconf-qt
+x11-misc/xscreensaver
+x11-wm/openbox

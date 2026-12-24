@@ -39,6 +39,7 @@ RDEPEND="
 	media-libs/mesa
 	sys-apps/util-linux
 	x11-base/xwayland
+	x11-misc/dex
 	x11-libs/cairo
 	x11-libs/libdrm
 	x11-libs/libxcb:=
@@ -66,6 +67,19 @@ BDEPEND="
 src_prepare() {
 	# yoiCore: OpenRC; elogind gives the session, this gives it a D-Bus.
 	sed -i -e 's|^Exec=|Exec=dbus-run-session |' example/hyprland.desktop.in || die
+	# yoiCore: the default configuration, copied to the user's home at the first
+	# start, names programs we do not install with it and starts nothing: name those
+	# of @yoicore-desktop-hyprland, start the bar and the programs of
+	# /etc/xdg/autostart (sound, network, passwords).
+	sed -i -e 's|"dolphin"|"thunar"|' -e 's|"hyprlauncher"|"fuzzel"|' example/hyprland.lua || die
+	cat >> example/hyprland.lua <<-EOF || die
+
+		-- yoiCore: programs started with the session
+		hl.on("hyprland.start", function ()
+		    hl.exec_cmd("waybar")
+		    hl.exec_cmd("dex --autostart --environment Hyprland")
+		end)
+	EOF
 	cmake_src_prepare
 }
 

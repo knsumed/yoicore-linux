@@ -63,6 +63,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+	x11-misc/dex
 	screencast? ( sys-apps/xdg-desktop-portal-gnome )
 "
 # libclang is required for bindgen
@@ -103,6 +104,12 @@ src_prepare() {
 		use dbus && cmd="dbus-run-session $cmd"
 		sed -i "s/niri-session/$cmd/" resources/niri.desktop || die
 	fi
+
+	# yoiCore: in the default configuration, copied to the user's home at the first
+	# start: the programs of /etc/xdg/autostart (sound, network, passwords)
+	sed -i '/^spawn-at-startup "waybar"$/a spawn-at-startup "dex" "--autostart" "--environment" "niri"' \
+		resources/default-config.kdl || die
+	grep -q '^spawn-at-startup "dex"' resources/default-config.kdl || die
 
 	# bug #979547
 	pushd "${ECARGO_VENDOR}/smithay" >/dev/null || die

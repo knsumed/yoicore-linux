@@ -30,6 +30,7 @@ sys-auth/polkit
 media-libs/libpulse
 x11-misc/xdg-user-dirs
 gnome-base/gnome-keyring
+gnome-extra/polkit-gnome
 gnome-base/gsettings-desktop-schemas
 app-admin/sudo
 sys-apps/dbus

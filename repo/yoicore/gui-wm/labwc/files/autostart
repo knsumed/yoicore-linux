@@ -1,0 +1,7 @@
+# yoiCore: run by labwc when there is no ~/.config/labwc/autostart (copy it there
+# to change it): background, panel, screen lock, and the programs of
+# /etc/xdg/autostart (sound, network, passwords).
+swaybg -c '#113344' > /dev/null 2>&1 &
+waybar > /dev/null 2>&1 &
+swayidle -w timeout 600 'swaylock -f -c 000000' before-sleep 'swaylock -f -c 000000' > /dev/null 2>&1 &
+dex --autostart --environment labwc &

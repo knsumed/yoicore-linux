@@ -45,6 +45,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-50.1-Make-systemd-optional.patch
+	"${FILESDIR}"/${PN}-50.1-autostart-without-systemd.patch
 )
 
 src_prepare() {

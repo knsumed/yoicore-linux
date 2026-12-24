@@ -74,6 +74,7 @@ COMMON_DEPEND+="
 
 RDEPEND+="
 	${COMMON_DEPEND}
+	x11-misc/dex
 	x11-misc/xkeyboard-config
 "
 DEPEND+="
@@ -104,6 +105,17 @@ pkg_setup() {
 
 src_prepare() {
 	default
+
+	# yoiCore: in the default configuration, copied to the user's home at the first
+	# start: the programs of /etc/xdg/autostart (sound, network, passwords), and
+	# programs we have instead of light, wlogout, and wlsunset without a location.
+	sed -i -e '/^\[autostart\]$/a xdg = dex --autostart --environment Wayfire' \
+		-e '/^0_env = /s/$/ XDG_CURRENT_DESKTOP/' \
+		-e '/^gamma = wlsunset$/d' \
+		-e 's/^command_launcher = wofi$/& --show drun/' \
+		-e 's/^command_logout = wlogout$/command_logout = (echo Stay; echo Log out) | wofi --dmenu | grep -qx "Log out" \&\& pkill -x wayfire/' \
+		-e 's/light -A 5$/brightnessctl set 5%+/' -e 's/light -U 5$/brightnessctl set 5%-/' \
+		wayfire.ini || die
 
 	local dbusrunsession=$(usev dbus dbus-run-session)
 	sed -e "s:@EPREFIX@:${EPREFIX}:g" -e "s:@DBUS_RUN_SESSION@:${dbusrunsession}:" \
@@ -145,9 +157,10 @@ src_install() {
 
 	insinto "/usr/share/wayland-sessions/"
 	insopts -m644
-	doins wayfire.desktop
 	doins "${T}"/wayfire-session.desktop
 
+	# yoiCore: started without wayfire-session there is no configuration and no bus
+	rm -f "${ED}"/usr/share/wayland-sessions/wayfire.desktop || die
 	insinto "/usr/share/wayfire/"
 	doins wayfire.ini
 

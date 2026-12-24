@@ -126,6 +126,9 @@ src_install() {
 		account         include         login
 		password        include         login
 		session         include         login
+		# yoiCore: the login password opens the keyring, as with GDM and SDDM
+		-auth           optional        pam_gnome_keyring.so
+		-session        optional        pam_gnome_keyring.so auto_start
 	EOF
 }
 

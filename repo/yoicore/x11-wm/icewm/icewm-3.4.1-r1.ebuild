@@ -38,6 +38,7 @@ CORE_DEPEND="
 RDEPEND="
 	${CORE_DEPEND}
 	dev-libs/glib:2
+	x11-misc/dex
 	x11-libs/libICE
 	x11-libs/libSM
 	x11-libs/libXft
@@ -144,4 +145,9 @@ src_install() {
 
 	exeinto /etc/X11/Sessions
 	doexe "${FILESDIR}/icewm"
+
+	exeinto /etc/icewm
+	doexe "${FILESDIR}/startup"
+	# yoiCore: one login entry, icewm-session: the other has no tray and no startup
+	rm "${ED}"/usr/share/xsessions/icewm.desktop || die
 }
