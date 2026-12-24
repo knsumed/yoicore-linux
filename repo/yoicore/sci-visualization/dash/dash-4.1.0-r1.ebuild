@@ -54,6 +54,8 @@ src_prepare() {
 	cp "${DISTDIR}"/${PN}-jupyterlab-${JUPV}.tgz \
 		dash/labextension/dist/${PN}-jupyterlab.tgz \
 		|| die
+	# for the developers of dash; needs python-fire
+	sed -i '/"renderer = /d' setup.py || die
 	distutils-r1_src_prepare
 }
 

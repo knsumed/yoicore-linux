@@ -16,7 +16,10 @@ IUSE=""
 
 RDEPEND="
 	app-arch/advancecomp
+	dev-build/make
 	dev-perl/XML-DOM
+	dev-vcs/cvs
+	dev-vcs/subversion
 	media-gfx/optipng
 "
 

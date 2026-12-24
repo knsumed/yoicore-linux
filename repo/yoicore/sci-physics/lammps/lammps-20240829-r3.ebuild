@@ -101,6 +101,7 @@ src_configure() {
 		-DCMAKE_INSTALL_SYSCONFDIR="${EPREFIX}/etc"
 		-DBUILD_SHARED_LIBS=ON
 		-DBUILD_MPI=$(usex mpi)
+		-DBUILD_OMP=$(usex openmp)
 		-DBUILD_DOC=OFF
 		#-DBUILD_DOC=$(usex doc)
 		-DENABLE_TESTING=$(usex test)
