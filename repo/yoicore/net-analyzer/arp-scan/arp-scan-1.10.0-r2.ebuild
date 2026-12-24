@@ -18,6 +18,7 @@ DEPEND="
 	sys-libs/libcap
 "
 RDEPEND="
+	dev-perl/Text-CSV
 	${DEPEND}
 	dev-lang/perl
 	dev-perl/libwww-perl

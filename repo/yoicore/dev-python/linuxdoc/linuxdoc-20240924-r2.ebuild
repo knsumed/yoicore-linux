@@ -23,5 +23,6 @@ RDEPEND="
 	dev-python/fspath[${PYTHON_USEDEP}]
 	dev-python/pkg-resources[${PYTHON_USEDEP}]
 	dev-python/setuptools[${PYTHON_USEDEP}]
+	dev-python/setuptools[${PYTHON_USEDEP}]
 	dev-python/sphinx[${PYTHON_USEDEP}]
 "
