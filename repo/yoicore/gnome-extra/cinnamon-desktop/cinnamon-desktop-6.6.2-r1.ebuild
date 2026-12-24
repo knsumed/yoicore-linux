@@ -36,6 +36,7 @@ DEPEND="
 RDEPEND="
 	${DEPEND}
 	sys-apps/accountsservice
+	x11-themes/gnome-backgrounds
 	x11-themes/xapp-symbolic-icon-theme
 "
 BDEPEND="
@@ -49,6 +50,11 @@ BDEPEND="
 src_prepare() {
 	default
 	python_fix_shebang install-scripts
+
+	# yoiCore: the default background is a file that no package installs any more
+	sed -i 's|file://@datadir@/themes/Adwaita/backgrounds/adwaita-timed.xml|file://@datadir@/backgrounds/gnome/adwaita-l.jxl|' \
+		schemas/org.cinnamon.desktop.background.gschema.xml.in || die
+	grep -q adwaita-l.jxl schemas/org.cinnamon.desktop.background.gschema.xml.in || die
 }
 
 src_configure() {

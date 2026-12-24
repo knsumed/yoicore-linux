@@ -56,3 +56,14 @@ src_prepare() {
 src_test() {
 	:; # No tests
 }
+
+src_install() {
+	meson_src_install
+
+	# yoiCore: the cursor of every X11 and Wayland session that chooses none
+	insinto /usr/share/icons/default
+	newins - index.theme <<-EOF
+		[Icon Theme]
+		Inherits=Adwaita
+	EOF
+}

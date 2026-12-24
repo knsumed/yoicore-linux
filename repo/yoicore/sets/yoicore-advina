@@ -6,6 +6,7 @@ gui-libs/greetd
 gui-libs/greetd-openrc
 media-video/pipewire
 media-video/wireplumber
+sys-auth/rtkit
 net-misc/networkmanager
 net-wireless/bluez
 media-sound/playerctl

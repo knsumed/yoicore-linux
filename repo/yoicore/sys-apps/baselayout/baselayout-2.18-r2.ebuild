@@ -286,6 +286,9 @@ src_install() {
 
 	dodoc ChangeLog
 
+	# yoiCore: "make layout" creates only some of them, and only with USE=build
+	keepdir /usr/local/{bin,etc,include,lib,$(get_libdir),sbin,share,src}
+
 	# bug 858596
 	if use prefix-guest ; then
 		dodir sbin

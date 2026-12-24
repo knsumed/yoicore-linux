@@ -50,6 +50,11 @@ RDEPEND="${COMMON_DEPEND}
 
 PDEPEND="netifrc? ( net-misc/netifrc )"
 
+PATCHES=(
+	# yoiCore: quick logins stopped the services of the user
+	"${FILESDIR}"/${P}-pam-count-logins.patch
+)
+
 src_configure() {
 	local emesonargs=(
 		--bindir="${EPREFIX}/bin"
