@@ -20,10 +20,10 @@ GHC_BOOTSTRAP_PACKAGES=(
 	gi-atk
 	gi-glib
 	gi-gobject
-	gi-gdk
+	gi-gdk3
 	gi-gdkpixbuf
 	gi-gio
-	gi-gtk
+	gi-gtk3
 	gi-pango
 	gi-cairo
 )

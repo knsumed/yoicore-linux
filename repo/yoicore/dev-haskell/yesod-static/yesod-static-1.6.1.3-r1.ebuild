@@ -14,6 +14,9 @@ HOMEPAGE="https://www.yesodweb.com/"
 LICENSE="MIT"
 SLOT="0/${PV}"
 KEYWORDS="amd64"
+PATCHES=(
+	"${FILESDIR}/${P}-ram.patch"
+)
 
 RDEPEND="dev-haskell/async:=[profile?]
 	>=dev-haskell/attoparsec-0.10:=[profile?]
@@ -29,6 +32,7 @@ RDEPEND="dev-haskell/async:=[profile?]
 	dev-haskell/hjsmin:=[profile?]
 	>=dev-haskell/http-types-0.7:=[profile?]
 	dev-haskell/memory:=[profile?]
+	>=dev-haskell/ram-0.21:=[profile?] <dev-haskell/ram-0.23:=[profile?]
 	>=dev-haskell/mime-types-0.1:=[profile?]
 	>=dev-haskell/text-0.9:=[profile?]
 	>=dev-haskell/unix-compat-0.2:=[profile?]

@@ -1,0 +1,22 @@
+diff -ru a/src/C2HS/Config.hs b/src/C2HS/Config.hs
+--- a/src/C2HS/Config.hs	2026-12-24 12:09:51.958037468 +0000
++++ b/src/C2HS/Config.hs	2026-12-24 12:09:52.006862503 +0000
+@@ -62,10 +62,17 @@
+ cppopts  = case (os,cpp) of
+   -- why is gcc different between all these platforms?
+   ("openbsd","cpp") -> ["-xc"]
+-  (_,"cpp")         -> ["-x", "c"]
++  (_,"cpp")         -> ["-x", "c"] ++ floatNames
+   (_,"gcc")         -> ["-E", "-x", "c"]
+   _                 -> []
+ 
++-- | With clang, glibc declares the _FloatN types as typedefs, but language-c
++-- reads their names as keywords: give the typedefs other names.
++--
++floatNames :: [String]
++floatNames  = [ "-D" ++ t ++ "=__c2hs" ++ t
++              | t <- ["_Float32", "_Float32x", "_Float64", "_Float64x", "_Float128"] ]
++
+ -- | C2HS Library file name
+ --
+ libfname :: FilePath

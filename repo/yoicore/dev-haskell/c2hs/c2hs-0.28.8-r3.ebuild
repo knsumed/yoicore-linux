@@ -20,6 +20,8 @@ KEYWORDS="amd64"
 
 RESTRICT=test # needs unprefixed 'cpp'
 
+PATCHES=( "${FILESDIR}"/${P}-clang-float-names.patch )
+
 RDEPEND="
 	dev-haskell/dlist:=
 	>=dev-haskell/language-c-0.7.1:= <dev-haskell/language-c-0.11:=

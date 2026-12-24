@@ -24,6 +24,9 @@ GHC_BOOTSTRAP_PACKAGES=(
 	unix-compat
 )
 
+# crypton 2 uses the ByteArray classes of ram, no longer those of memory
+CABAL_CHDEPS=( '^   memory,$' '   ram,' )
+
 RDEPEND=">=dev-haskell/aeson-2.0.0:=
 	>=dev-haskell/ansi-terminal-0.9:=
 	dev-haskell/async:=
@@ -54,7 +57,6 @@ RDEPEND=">=dev-haskell/aeson-2.0.0:=
 	>=dev-haskell/http-conduit-2.3.0:=
 	>=dev-haskell/http-types-0.7:=
 	dev-haskell/ifelse:=
-	dev-haskell/memory:=
 	dev-haskell/microlens:=
 	dev-haskell/monad-control:=
 	>=dev-haskell/monad-logger-0.3.10:=
@@ -71,6 +73,7 @@ RDEPEND=">=dev-haskell/aeson-2.0.0:=
 	dev-haskell/regex-tdfa:=
 	dev-haskell/resourcet:=
 	dev-haskell/safesemaphore:=
+	dev-haskell/ram:=
 	dev-haskell/sandi:=
 	dev-haskell/securemem:=
 	dev-haskell/servant:=
