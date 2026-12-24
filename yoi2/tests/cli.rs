@@ -556,3 +556,64 @@ fn slots_blockers_sets_and_provided() {
     let text = w.ok(&["remove", "--unneeded", "@work"]);
     assert!(text.find("removing x11-misc/desk-2").unwrap() < text.find("removing x11-misc/notify-ng-1").unwrap(), "{text}");
 }
+
+#[test]
+fn a_package_under_a_wrong_name_stops_everything() {
+    // Signed, but offered as another package: known before the first install.
+    let mut w = World::new("name");
+    w.publish("app-misc/first-1", "", "", &[("first", Some("1"), 0o644)]);
+    w.publish("app-misc/second-1", "app-misc/first", "", &[("second", Some("2"), 0o644)]);
+    let index = w.dir.join("binhost/Packages");
+    let text = fs::read_to_string(&index).unwrap().replace("CPV: app-misc/second-1", "CPV: app-misc/other-1");
+    fs::write(&index, text).unwrap();
+    w.ok(&["refresh"]);
+    let (ok, text) = w.yoi(&["install", "other"]);
+    assert!(!ok && text.contains("nothing was installed, because app-misc/other-1 is app-misc/second-1 under a wrong name"), "{text}");
+    assert!(w.file("first").is_none() && w.file("second").is_none());
+}
+
+#[test]
+fn signed_package_lists() {
+    let mut w = World::new("lists");
+    let key = testkey::generate("yoiCore test <test@yoicore.invalid>");
+    let keyring = w.dir.join("keyring.asc");
+    fs::write(&keyring, testkey::armored_public(&key)).unwrap();
+    let bin = w.dir.join("binhost");
+    let list = |cpv: &str, time: u32| {
+        fs::read_to_string(bin.join("Packages")).unwrap().replace("app-misc/a-1", cpv)
+            .replace("VERSION: 0", &format!("TIMESTAMP: {time}\nVERSION: 0\nYOI_RELEASE: binhost"))
+    };
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    let (one, two) = (list("app-misc/a-1", 10), list("app-misc/a-2", 20));
+    let put = |text: &str, signature: Option<Vec<u8>>| {
+        fs::write(bin.join("Packages"), text).unwrap();
+        let _ = fs::remove_file(bin.join("Packages.asc"));
+        if let Some(s) = signature {
+            fs::write(bin.join("Packages.asc"), s).unwrap();
+        }
+    };
+    let sign = |text: &str| Some(testkey::detached(&key, text.as_bytes()));
+    let run = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(args)
+            .env("YOI_BINHOST", format!("file://{}", bin.display())).env("YOI_KEYRING", &keyring).output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
+    };
+    let (ok, text) = run(&["refresh"]);
+    assert!(ok && text.matches("not signed yet").count() == 1, "{text}");
+    put(&two, sign(&two));
+    let (ok, text) = run(&["refresh"]);
+    assert!(ok && !text.contains("not signed"), "{text}");
+    // Older, unsigned or altered: refused, and the good list stays in use.
+    for (text, signature, why) in [(&one, sign(&one), "older"), (&one, None, "not signed"), (&one, sign(&two), "altered")] {
+        put(text, signature);
+        for _ in 0..2 {
+            let (ok, text) = run(&["refresh"]);
+            assert!(!ok && text.contains(why), "{text}");
+            assert!(run(&["info", "a"]).1.contains("Version     : 2"));
+        }
+    }
+    // The user's choice, forgotten by the next run.
+    assert!(run(&["--unverified", "refresh"]).0);
+    assert!(run(&["info", "a"]).1.contains("Version     : 1"));
+    assert!(!run(&["refresh"]).0);
+}

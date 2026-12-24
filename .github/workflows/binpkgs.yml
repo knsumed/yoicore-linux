@@ -90,6 +90,9 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           KEEP_PUBLISHED: 1
+          # For the signature of the package lists (C75).
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
           # One package can outlast a step (qtwebengine): nothing to publish yet.
           [ -f /mnt/yoi/var/cache/binpkgs/Packages ] || exit 0

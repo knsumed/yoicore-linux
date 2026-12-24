@@ -8,7 +8,7 @@ use crate::gpkg;
 use crate::scripts::Scripts;
 use crate::vdb::{self, Entry, Installed};
 use md5::{Digest, Md5};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::{c_char, CString, OsStr};
 use std::fs;
 use std::io::{self, Read};
@@ -416,6 +416,17 @@ pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<()> {
     gpkg::unpack_image(pkg, &stage)
 }
 
+/// The package a gpkg holds; an error unless it is the one the list promised:
+/// the signature of a package says nothing about the name it is offered under.
+pub fn named(meta: &BTreeMap<String, Vec<u8>>, promised: &str) -> io::Result<String> {
+    let text = |k: &str| meta.get(k).map(|v| String::from_utf8_lossy(v).trim().to_string()).unwrap_or_default();
+    let cpv = format!("{}/{}", text("CATEGORY"), text("PF"));
+    if cpv != promised {
+        return Err(err(format!("is {} under a wrong name", cpv.escape_debug())));
+    }
+    Ok(cpv)
+}
+
 /// Installs one gpkg into `root`, replacing `old` (same package and slot);
 /// `unpacked`: [`unpack`] already ran for it.
 pub fn install(
@@ -433,10 +444,7 @@ pub fn install(
     let text = |k: &str| {
         meta.get(k).map(|v| String::from_utf8_lossy(v).trim().to_string()).unwrap_or_default()
     };
-    let cpv = format!("{}/{}", text("CATEGORY"), text("PF"));
-    if cpv != expect_cpv {
-        return Err(err(format!("{}: holds {cpv}, the index says {expect_cpv}", pkg.display())));
-    }
+    let cpv = named(&meta, expect_cpv)?;
     let pf = text("PF");
     let stage = stage_dir(root, &cpv);
     let old_contents = old.map(Installed::contents).transpose()?.unwrap_or_default();

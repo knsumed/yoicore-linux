@@ -36,6 +36,7 @@ date=${name#yoicore-} date=${date%%-*}
 
 # --- binhost ------------------------------------------------------------------------
 "${top}/pipeline/publish-binhost.sh" "${pkgdir}"
+unset YOI_SUBKEYS YOI_KEY_PASSPHRASE # only for the signature of the package lists
 
 # --- ISO ------------------------------------------------------------------------------
 tag=iso-${date}

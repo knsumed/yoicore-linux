@@ -1,0 +1,203 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""pipeline/publish-binhost.sh against a directory in place of GitHub (C75):
+fake `gh` and `curl`, a throwaway key."""
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+TOP = Path(__file__).resolve().parents[2]
+SHARDS = ["packages", "packages-2", "packages-3"]
+PRESET = ("/usr/libexec/gpg-preset-passphrase", "/usr/lib/gnupg/gpg-preset-passphrase",
+          "/usr/lib/gnupg2/gpg-preset-passphrase", "/usr/bin/gpg-preset-passphrase")
+pytestmark = pytest.mark.skipif(
+    not (all(map(shutil.which, ("gpg", "gpgv", "jq"))) and any(map(os.path.exists, PRESET))),
+    reason="needs gpg, gpgv, gpg-preset-passphrase and jq")
+
+# $FAKE/<release>/<file>, and $FAKE/<release>.ids: {file: id}.
+FAKE_GH = r'''#!/usr/bin/env python3
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys
+assert not [k for k in os.environ if k.startswith(("YOI_SUBKEYS", "YOI_KEY"))], "the key is in the environment"
+fake, a = pathlib.Path(os.environ["FAKE"]), sys.argv[1:]
+with (fake / "log").open("a") as f:
+    f.write(" ".join(x.rsplit("/", 1)[-1] if x.startswith("/") else x for x in a) + "\n")
+def ids(rel, new=None):
+    p = fake / f"{rel}.ids"
+    if new is not None:
+        p.write_text(json.dumps(new))
+    return json.loads(p.read_text())
+def by_id(n):
+    return next((r.stem, f) for r in fake.glob("*.ids") for f, i in ids(r.stem).items() if i == int(n))
+def out(data):
+    if "--jq" in a:
+        subprocess.run(["jq", "-r", a[a.index("--jq") + 1]], input=json.dumps(data), text=True, check=True)
+if a[0] == "release":
+    rel = a[2]
+    have = ids(rel)
+    if a[1] == "upload":
+        for f in map(pathlib.Path, a[a.index("--clobber") + 1:]):
+            shutil.copy(f, fake / rel / f.name)
+            have[f.name] = int((fake / "next").read_text())
+            (fake / "next").write_text(str(have[f.name] + 1))
+    elif a[1] == "delete-asset":
+        (fake / rel / a[3]).unlink()
+        del have[a[3]]
+    ids(rel, have)
+    sys.exit()
+url = next(x for x in a[1:] if x.startswith("repos/") or x == "rate_limit").split("?")[0]
+if m := re.search(r"releases/tags/(.*)", url):
+    out({"id": m[1]})
+elif m := re.search(r"releases/(packages[^/]*)/assets", url):
+    out([{"id": i, "name": f, "state": "uploaded",
+          "digest": "sha256:" + hashlib.sha256((fake / m[1] / f).read_bytes()).hexdigest()} for f, i in ids(m[1]).items()])
+elif m := re.search(r"releases/assets/(\d+)", url):
+    rel, f = by_id(m[1])
+    have = ids(rel)
+    n = have.pop(f)
+    if "DELETE" in a:
+        (fake / rel / f).unlink()
+    else:
+        name = a[a.index("-f") + 1].removeprefix("name=")
+        assert name not in have
+        (fake / rel / f).rename(fake / rel / name)
+        have[name] = n
+    ids(rel, have)
+elif url == "rate_limit":
+    out({"resources": {"core": {"remaining": 5000, "reset": 0}}})
+elif "/ref/tags/" in url:
+    out({"object": {"sha": "lock"}})
+else:
+    out({"sha": "lock"})
+'''
+FAKE_CURL = r'''#!/usr/bin/env bash
+out='' code=0
+while (($#)); do
+	case $1 in -o) out=$2; shift ;; -w) code=1; shift ;; https://*) url=$1 ;; esac
+	shift
+done
+file=$FAKE/${url##*/releases/download/}
+if [[ -f $file ]]; then cp "$file" "$out"; ((!code)) || printf 200; exit 0; fi
+if ((code)); then echo 'Not Found' > "$out"; printf 404; exit 0; fi
+exit 22
+'''
+
+
+@pytest.fixture(scope="module")
+def key(tmp_path_factory):
+    # Not tmp_path: the socket of gpg-agent needs a short path.
+    home = Path(subprocess.check_output(["mktemp", "-d"], text=True).strip())
+    env = os.environ | {"GNUPGHOME": str(home)}
+
+    def gpg(*args):
+        return subprocess.run(["gpg", "--batch", "--quiet", "--pinentry-mode", "loopback", "--passphrase", "a secret", *args],
+                              env=env, check=True, capture_output=True, text=True).stdout
+    gpg("--quick-generate-key", "Throwaway test key", "ed25519", "cert", "never")
+    fpr = next(ln.split(":")[9] for ln in gpg("--with-colons", "--list-keys").splitlines() if ln.startswith("fpr:"))
+    for _ in range(3):
+        gpg("--quick-add-key", fpr, "ed25519", "sign", "1y")
+    yield {"public": gpg("--armor", "--export"), "secret": gpg("--armor", "--export-secret-subkeys")}
+    subprocess.run(["gpgconf", "--kill", "all"], env=env)
+    shutil.rmtree(home)
+
+
+class Host:
+    def __init__(self, tmp, key):
+        self.tmp, self.key = tmp, key
+        self.fake, self.tree, self.pkgdir = tmp / "github", tmp / "tree", tmp / "pkgdir"
+        shutil.copytree(TOP / "pipeline", self.tree / "pipeline")
+        shutil.copytree(TOP / "tools", self.tree / "tools")
+        conf = self.tree / "config/client/etc/portage/binrepos.conf"
+        conf.mkdir(parents=True)
+        (conf / "yoicore.conf").write_text(
+            "".join(f"[{s}]\nsync-uri = https://github.com/a/b/releases/download/{s}\n" for s in SHARDS))
+        public = self.tree / "repo/yoicore/sec-keys/openpgp-keys-yoicore/files"
+        public.mkdir(parents=True)
+        (public / "test.asc").write_text(key["public"])
+        gpg = subprocess.run(["gpg", "--dearmor"], input=key["public"].encode(), capture_output=True, check=True)
+        (tmp / "public.gpg").write_bytes(gpg.stdout)
+        for s in SHARDS:
+            (self.fake / s).mkdir(parents=True)
+            (self.fake / f"{s}.ids").write_text("{}")
+        (self.fake / "next").write_text("1")
+        (tmp / "bin").mkdir()
+        for name, text in (("gh", FAKE_GH), ("curl", FAKE_CURL), ("sleep", "#!/bin/sh\n")):
+            (tmp / "bin" / name).write_text(text)
+            (tmp / "bin" / name).chmod(0o755)
+
+    def publish(self, version, signed):
+        """One package; returns what gh was asked."""
+        shutil.rmtree(self.pkgdir, ignore_errors=True)
+        (self.pkgdir / "a/x").mkdir(parents=True)
+        (self.pkgdir / f"a/x/x-{version}-1.gpkg.tar").write_text(version)
+        (self.pkgdir / "Packages").write_text(
+            f"ARCH: amd64\nPACKAGES: 1\nTIMESTAMP: 5\n\nBUILD_TIME: {version}\nCPV: a/x-{version}\nPATH: a/x/x-{version}-1.gpkg.tar\n\n")
+        (self.fake / "log").write_text("")
+        env = os.environ | {"PATH": f"{self.tmp}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "GH_TOKEN": "x",
+                            "YOI_SUBKEYS": self.key["secret"] if signed else "",
+                            "YOI_KEY_PASSPHRASE": "a secret" if signed else ""}
+        r = subprocess.run([self.tree / "pipeline/publish-binhost.sh", self.pkgdir], env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "PRIVATE KEY" not in r.stdout + r.stderr and "a secret" not in r.stdout + r.stderr
+        assert not list(Path("/dev/shm").glob("yoi-sign.*"))
+        for s in SHARDS:
+            assert not list((self.fake / s).glob("*.new"))
+            assert f"YOI_RELEASE: {s}\n" in (self.fake / s / "Packages").read_text()
+        subprocess.run(["sha256sum", "--quiet", "--check"], check=True, cwd=self.fake, text=True,
+                       input="".join(ln + "/Packages\n" for ln in self.sums().splitlines()))
+        return (self.fake / "log").read_text()
+
+    def sums(self):
+        return (self.fake / "packages/Packages.sums").read_text()
+
+    def good(self, s):
+        d = self.fake / s
+        return (d / "Packages.asc").exists() and subprocess.run(
+            ["gpgv", "--keyring", self.tmp / "public.gpg", d / "Packages.asc", d / "Packages"],
+            capture_output=True).returncode == 0
+
+    def time(self, s):
+        return int(next(ln for ln in (self.fake / s / "Packages").read_text().split("\n") if ln.startswith("TIMESTAMP: "))[11:])
+
+
+def test_signatures(tmp_path, key):
+    h = Host(tmp_path, key)
+    # No key: as before.
+    h.publish("1", signed=False)
+    assert not list(h.fake.glob("*/*.asc"))
+    first = h.time("packages")
+    # The key comes: every index gets a signature, with a new index.
+    h.publish("1", signed=True)
+    assert all(map(h.good, SHARDS)) and h.time("packages") > first
+    # Nothing new: nothing is replaced, with the key or without.
+    for signed in (True, False):
+        assert "upload" not in h.publish("1", signed)
+    # One index changes.
+    log = h.publish("2", signed=True)
+    assert all(map(h.good, SHARDS)) and "upload packages-2" not in log
+    assert [ln.split()[-1] for ln in log.splitlines() if " upload " in ln] == [
+        "a__x__x-2-1.gpkg.tar", "Packages.sums", "Packages.asc.new", "Packages.sums"]
+    # A publisher that died between the index and its signature.
+    asc = h.fake / "packages-2/Packages.asc"
+    asc.write_bytes((h.fake / "packages/Packages.asc").read_bytes())
+    h.publish("2", signed=True)
+    assert all(map(h.good, SHARDS))
+    # Without the key a changed index loses the signature of the old one.
+    h.publish("3", signed=False)
+    assert not (h.fake / "packages/Packages.asc").exists() and h.good("packages-2")
+    assert json.loads((h.fake / "packages.ids").read_text()).keys() == {
+        "Packages", "Packages.sums", "a__x__x-3-1.gpkg.tar"}
+
+
+def test_a_key_that_is_not_the_published_one(tmp_path, key):
+    h = Host(tmp_path, key)
+    h.publish("1", signed=False)
+    before = (h.fake / "packages/Packages").read_text()
+    files = h.tree / "repo/yoicore/sec-keys/openpgp-keys-yoicore/files/test.asc"
+    files.write_text(next((TOP / "repo/yoicore/sec-keys/openpgp-keys-yoicore/files").glob("*.asc")).read_text())
+    with pytest.raises(AssertionError, match="does not match the published key"):
+        h.publish("2", signed=True)
+    assert (h.fake / "packages/Packages").read_text() == before

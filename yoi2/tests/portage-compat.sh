@@ -35,9 +35,12 @@ make_gpkg() {
 }
 
 index() {
-	printf 'ARCH: amd64\nREPO: yoicore\nVERSION: 0\n\nBUILD_ID: 1\nCPV: app-misc/hello-1\nPATH: %s\nSHA512: %s\nSIZE: %s\nSLOT: 0\n' \
-		"$(basename "${pkg}")" "$(sha512sum "${pkg}" | cut -d' ' -f1)" "$(stat -c%s "${pkg}")" \
+	printf 'ARCH: amd64\nREPO: yoicore\nTIMESTAMP: %s\nVERSION: 0\nYOI_RELEASE: host\n\nBUILD_ID: 1\nCPV: app-misc/hello-1\nPATH: %s\nSHA512: %s\nSIZE: %s\nSLOT: 0\n' \
+		"${EPOCHSECONDS}" "$(basename "${pkg}")" "$(sha512sum "${pkg}" | cut -d' ' -f1)" "$(stat -c%s "${pkg}")" \
 		> "${work}/host/Packages"
+	# The package list, signed as pipeline/publish-binhost.sh does (C75).
+	[[ -z ${list_key:-} ]] || gpg --batch --quiet --yes --local-user "${list_key}!" --armor --detach-sign \
+		--output "${work}/host/Packages.asc" "${work}/host/Packages"
 }
 
 unverified=--unverified
@@ -128,6 +131,7 @@ cp "${work}/keys/public.asc" "${work}/keyring.asc"
 make_gpkg "$(sed -n 's/^S-pkg *//p' "${work}/keys/fingerprints.txt")!"
 tar -tf "${pkg}" | grep -q 'hello-1/image.tar.zst.sig'
 tar -xOf "${pkg}" hello-1/Manifest | grep -q 'BEGIN PGP SIGNED MESSAGE'
+list_key=$(sed -n 's/^S-pkg *//p' "${work}/keys/fingerprints.txt")
 index
 unset YOI_BINHOST
 unverified=
@@ -135,6 +139,26 @@ mkdir -p "${work}/root/etc/portage/binrepos.conf"
 printf '[yoicore]\nsync-uri = file://%s\nverify-signature = true\n' "${work}/host" \
 	> "${work}/root/etc/portage/binrepos.conf/yoicore.conf"
 export YOI_KEYRING=${work}/keyring.asc
+if out=$(y refresh 2>&1) && grep 'not signed' <<< "${out}" || ! grep -q "${work}/host" "${work}/root/var/cache/yoi/signed"; then
+	echo "portage-compat: FAIL, the signature of the package list was not used: ${out}" >&2
+	exit 1
+fi
+# Portage reads the same list.
+PYTHONPATH=${PORTAGE_SRC}/lib python3 -c '
+import sys
+from portage.getbinpkg import PackageIndex
+i = PackageIndex()
+with open(sys.argv[1]) as f:
+    i.read(f)
+assert i.header["YOI_RELEASE"] == "host" and [p["CPV"] for p in i.packages] == ["app-misc/hello-1"], i.header
+' "${work}/host/Packages" 2> /dev/null
+sed 's/SLOT: 0/SLOT: 1/' -i "${work}/host/Packages"
+if out=$(y refresh 2>&1); then
+	echo "portage-compat: FAIL, an altered package list was accepted" >&2
+	exit 1
+fi
+grep -q 'bad signature' <<< "${out}"
+index
 y refresh > /dev/null
 y install hello > /dev/null
 grep -qx hi "${work}/root/usr/bin/hello"
@@ -158,8 +182,10 @@ tar -xf "${pkg}" -C "${work}/x"
 printf 'x' >> "${work}/x/hello-1/image.tar.zst"
 (cd "${work}/x" && tar --format=ustar -cf "${pkg}" hello-1/gpkg-1 hello-1/metadata.tar.zst \
 	hello-1/metadata.tar.zst.sig hello-1/image.tar.zst hello-1/image.tar.zst.sig hello-1/Manifest)
+list_key= # gpg refuses to sign with the key revoked above
+rm "${work}/host/Packages.asc"
 index
-y refresh > /dev/null
+y --unverified refresh > /dev/null
 if out=$(y install hello 2>&1); then
 	echo "portage-compat: FAIL, an altered signed package was installed" >&2
 	exit 1

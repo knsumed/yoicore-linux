@@ -12,7 +12,9 @@ use std::process::ExitCode;
 use std::time::Instant;
 use yoi2::atom::Atom;
 use yoi2::fetch::{self, Client, Job};
+use yoi2::gpkg::read_metadata;
 use yoi2::index::{cp_of, main_ones, Index};
+use yoi2::lists::{self, List, Sums};
 use yoi2::merge::{self, Owners};
 use yoi2::resolve::{Plan, Resolver};
 use yoi2::scripts::Scripts;
@@ -37,6 +39,7 @@ commands:
   unhold NAME...    let them be updated again
   clean             delete the downloaded packages
   refresh           only download the package list
+  setup             detect the CPU and write Portage's compiler flags
 
 options:
   --root DIR        work on the system mounted at DIR (default /)
@@ -48,7 +51,7 @@ options:
   --reinstall       install again packages that are up to date
   --force           remove even if other packages need it
   --jobs N          parallel downloads (default 8)
-  --unverified      do not check package signatures
+  --unverified      do not check signatures (packages and package list)
   --no-scripts      do not run package install scripts
   --time            print how long the command took";
 
@@ -149,9 +152,9 @@ fn cache_dir(o: &Opts) -> PathBuf {
     o.root.join("var/cache/yoi")
 }
 
-const COMMANDS: [&str; 14] = [
+const COMMANDS: [&str; 15] = [
     "update", "install", "remove", "search", "info", "list", "files", "owner", "check", "unneeded", "hold",
-    "unhold", "clean", "refresh",
+    "unhold", "clean", "refresh", "setup",
 ];
 
 fn run(o: &Opts) -> Result<(), String> {
@@ -181,6 +184,7 @@ fn run(o: &Opts) -> Result<(), String> {
         "hold" => hold(o),
         "unhold" => unhold(o),
         "clean" => clean(o),
+        "setup" => yoi2::setup::run(&o.root, o.dry_run),
         c => Err(match yoi2::index::nearest(c, COMMANDS.into_iter()).as_slice() {
             [] => format!("unknown command '{c}' (see yoi --help)"),
             near => format!("unknown command '{c}'. Did you mean {}?", near.join(", ")),
@@ -216,53 +220,97 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     say!(":: downloading the package list from {} binhost(s)", repos.len());
     let client = Client::new();
     let raw = |i: usize| dir.join(if i == 0 { "Packages".to_string() } else { format!("Packages-{i}") });
-    let states: Vec<io::Result<bool>> = std::thread::scope(|s| {
-        let (client, raw) = (&client, &raw);
-        let handles: Vec<_> = repos
-            .iter()
-            .enumerate()
-            .map(|(i, r)| s.spawn(move || client.refresh(&format!("{}/Packages", r.uri), &raw(i))))
-            .collect();
+    let tag_file = |i: usize| raw(i).with_extension("etag");
+    // First line of the tag file: what was fetched, and whether it was checked.
+    let origin = |r: &fetch::Repo| format!("{}{}", r.uri, if checked(o, r) { "" } else { " unchecked" });
+    let signed_file = dir.join("signed");
+    let mut accepted = lists::read_accepted(&fs::read_to_string(&signed_file).unwrap_or_default());
+    let keys = keyring(o);
+    let check = lists::Check { keys: &keys, accepted: &accepted, require: lists::REQUIRE_SIGNATURE };
+    let sums = Sums::fetch(&client, &repos[0].uri, &dir.join("sums"));
+    let fetch_one = |i: usize, r: &fetch::Repo| {
+        let known = fs::read_to_string(tag_file(i)).ok().filter(|_| raw(i).exists());
+        let tag = known.as_deref().and_then(|t| t.split_once('\n')).filter(|(from, _)| *from == origin(r)).map(|(_, t)| t);
+        // Fetched before signatures were required: look again.
+        let tag = tag.filter(|_| !(checked(o, r) && check.require && !accepted.contains_key(&r.uri)));
+        // With the right origin only: an unchecked list must be fetched again.
+        let tag = match tag.and_then(|_| sums.same(&r.uri, &raw(i))) {
+            Some(true) => return Ok(List::Same),
+            Some(false) => None,
+            None => tag,
+        };
+        lists::fetch(&client, &r.uri, tag, checked(o, r).then_some(&check))
+    };
+    let states: Vec<io::Result<List>> = std::thread::scope(|s| {
+        let fetch_one = &fetch_one;
+        let handles: Vec<_> = repos.iter().enumerate().map(|(i, r)| s.spawn(move || fetch_one(i, r))).collect();
         handles.into_iter().map(|h| h.join().unwrap_or_else(|_| Err(io::Error::other("download thread panicked")))).collect()
     });
+    // Nothing below is written unless every list is good: the ones we have
+    // stay in use, and the next run sees the same changes.
+    let states = repos
+        .iter()
+        .zip(states)
+        .map(|(r, s)| s.map_err(|e| format!("package list of {}: {e}", r.uri)))
+        .collect::<Result<Vec<List>, String>>()?;
     // binrepos.conf also lists releases that are still to come (C54): a
     // missing one is empty, unless they all are.
-    let missing = |s: &io::Result<bool>| s.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
-    let none = states.iter().all(missing);
-    let mut changed = false;
-    let mut current = Vec::new();
-    for (i, (r, state)) in repos.iter().zip(states).enumerate() {
-        if missing(&state) && !none {
-            changed |= raw(i).exists();
-            let _ = fs::remove_file(raw(i));
-            continue;
-        }
-        changed |= state.map_err(|e| format!("package list of {}: {e}", r.uri))?;
-        current.push((raw(i), r));
+    if states.iter().all(|s| matches!(s, List::Missing)) {
+        return Err(format!("package list of {}: not found", repos[0].uri));
     }
     // Lists of releases that binrepos.conf no longer names.
-    for i in repos.len().. {
-        if fs::remove_file(raw(i)).is_err() {
-            break;
-        }
-        changed = true;
-    }
+    let extra = (repos.len()..).take_while(|i| raw(*i).exists()).count();
+    let changed = extra > 0
+        || states.iter().enumerate().any(|(i, s)| match s {
+            List::Same => false,
+            List::Missing => raw(i).exists(),
+            List::New { .. } => true,
+        });
     let cache = dir.join("index.bin");
     if !changed && let Ok(idx) = Index::read_cache(&cache) {
         say!("   {} packages, no change", idx.pkgs.len());
         return Ok(idx);
     }
+    let unsigned = repos.iter().zip(&states);
+    let unsigned = unsigned.filter(|(r, s)| checked(o, r) && matches!(s, List::New { signed: None, .. })).count();
+    if unsigned > 0 {
+        say!("note: {unsigned} new package list(s) not signed yet: only HTTPS protects them");
+    }
     // A stop between the lists and the cache must not look like "no change".
     let _ = fs::remove_file(&cache);
+    for (r, s) in repos.iter().zip(&states) {
+        if let List::New { signed: Some(time), .. } = s {
+            accepted.insert(r.uri.clone(), *time);
+        }
+    }
+    let text = |p: &Path, e: io::Error| format!("{}: {e}", p.display());
+    let tmp = dir.join("signed.tmp");
+    fs::write(&tmp, lists::write_accepted(&accepted)).and_then(|_| fs::rename(&tmp, &signed_file)).map_err(|e| text(&tmp, e))?;
+    for i in repos.len()..repos.len() + extra {
+        fs::remove_file(raw(i)).map_err(|e| text(&raw(i), e))?;
+    }
     let mut header = Vec::new();
     let mut pkgs = Vec::new();
-    for (file, r) in current {
-        let part = fs::read_to_string(&file)
-            .map_err(|e| format!("{}: {e}", file.display()))
-            .and_then(|t| Index::parse_packages(&t))
-            .inspect_err(|_| {
-                let _ = fs::remove_file(&file); // download it again next time
-            })?;
+    for (i, (r, state)) in repos.iter().zip(states).enumerate() {
+        let file = raw(i);
+        let part = match state {
+            List::Same => fs::read_to_string(&file)
+                .map_err(|e| text(&file, e))
+                .and_then(|t| Index::parse_packages(&t))
+                .inspect_err(|_| {
+                    let _ = fs::remove_file(&file); // download it again next time
+                })?,
+            List::Missing => {
+                let _ = fs::remove_file(&file);
+                continue;
+            }
+            List::New { text: list, index, tag, .. } => {
+                let _ = fs::remove_file(tag_file(i)); // never the new tag with the old list
+                fs::write(&file, list).map_err(|e| text(&file, e))?;
+                fs::write(tag_file(i), format!("{}\n{tag}", origin(r))).map_err(|e| text(&file, e))?;
+                index
+            }
+        };
         if header.is_empty() {
             header = part.header;
         }
@@ -275,6 +323,19 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     idx.write_cache(&cache).map_err(|e| e.to_string())?;
     say!("   {} packages", idx.pkgs.len());
     Ok(idx)
+}
+
+/// Whether the signatures of this binhost count.
+fn checked(o: &Opts, r: &fetch::Repo) -> bool {
+    r.verify_signature && !o.unverified
+}
+
+fn keyring(o: &Opts) -> Result<Keyring, String> {
+    let path = std::env::var_os("YOI_KEYRING")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| o.root.join("usr/share/openpgp-keys/yoicore.asc"));
+    Keyring::load(&path)
+        .map_err(|e| format!("signatures cannot be checked without the key of sec-keys/openpgp-keys-yoicore ({e})"))
 }
 
 fn load_index(o: &Opts) -> Result<Index, String> {
@@ -417,17 +478,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     if o.dry_run || !confirm(o, "\nProceed?") {
         return Ok(false);
     }
-    let verify = repos(o)?.iter().any(|r| r.verify_signature);
-    let keys = if verify && !o.unverified {
-        let path = std::env::var_os("YOI_KEYRING")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| o.root.join("usr/share/openpgp-keys/yoicore.asc"));
-        Some(Keyring::load(&path).map_err(|e| {
-            format!("signatures cannot be checked without the key of sec-keys/openpgp-keys-yoicore ({e})")
-        })?)
-    } else {
-        None
-    };
+    let keys = if repos(o)?.iter().any(|r| checked(o, r)) { Some(keyring(o)?) } else { None };
     // Unpacked files of a run that was cut short: we hold the lock.
     let _ = fs::remove_dir_all(merge::stage_root(&o.root));
     let cache = cache_dir(o).join("pkgs");
@@ -445,19 +496,17 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         return Err(errors.join("\n       "));
     }
     match &keys {
-        Some(k) => {
-            say!(":: checking signatures");
-            let mut errors = verify_all(k, &jobs, o.jobs);
-            errors.sort();
-            if let Some(first) = errors.first() {
-                let more = match errors.len() - 1 {
-                    0 => String::new(),
-                    n => format!(" (and {n} more packages fail this check)"),
-                };
-                return Err(format!("nothing was installed, because {first}{more}"));
-            }
-        }
+        Some(_) => say!(":: checking signatures"),
         None => say!(":: signatures not checked (checksums from the package list only)"),
+    }
+    let mut errors = verify_all(keys.as_ref(), &jobs, o.jobs);
+    errors.sort();
+    if let Some(first) = errors.first() {
+        let more = match errors.len() - 1 {
+            0 => String::new(),
+            n => format!(" (and {n} more packages fail this check)"),
+        };
+        return Err(format!("nothing was installed, because {first}{more}"));
     }
     if o.download_only {
         say!("downloaded to {}", cache.display());
@@ -611,15 +660,21 @@ fn scripts(o: &Opts) -> Scripts {
     if o.no_scripts { Scripts::none() } else { Scripts::detect() }
 }
 
-/// Checks every package, `jobs` at a time; returns the failures.
-fn verify_all(keys: &Keyring, list: &[Job], jobs: usize) -> Vec<String> {
+/// Checks the signature (with `keys`) and the name of every package, `jobs` at
+/// a time; returns the failures.
+fn verify_all(keys: Option<&Keyring>, list: &[Job], jobs: usize) -> Vec<String> {
     let next = std::sync::atomic::AtomicUsize::new(0);
     let errors = std::sync::Mutex::new(Vec::new());
     std::thread::scope(|s| {
         for _ in 0..jobs.min(list.len()).max(1) {
             s.spawn(|| {
                 while let Some(j) = list.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
-                    if let Err(e) = verify_gpkg(&j.dest, keys) {
+                    let signature = keys.map_or(Ok(()), |k| verify_gpkg(&j.dest, k));
+                    let name = || match read_metadata(&j.dest) {
+                        Ok(meta) => merge::named(&meta, &j.pkg.cpv).map(|_| ()).map_err(|e| e.to_string()),
+                        Err(e) => Err(format!("cannot be read: {e}")),
+                    };
+                    if let Err(e) = signature.and_then(|_| name()) {
                         errors.lock().unwrap().push(format!("{} {e}", j.pkg.cpv));
                     }
                 }
