@@ -1016,3 +1016,5 @@ media-video/mplayer v4l
 media-libs/xine-lib imagemagick
 # motioneye
 media-video/motion ffmpeg v4l
+# seamonkey: our SQLite and libpng lack secure-delete and APNG; it brings its own
+www-client/seamonkey -system-sqlite -system-png

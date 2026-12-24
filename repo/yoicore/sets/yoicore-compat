@@ -31,6 +31,7 @@ media-video/videotrans
 media-video/xine-ui
 net-misc/seafile
 net-misc/seafile-client
+net-misc/snarf
 net-misc/tigervnc
 net-proxy/mitmproxy
 net-wireless/kismet
@@ -39,5 +40,6 @@ sci-ml/oneDNN
 sys-apps/system-monitoring-center
 sys-boot/limine
 sys-power/apcupsd
+www-client/seamonkey
 www-client/zen-bin
 x11-misc/safeeyes

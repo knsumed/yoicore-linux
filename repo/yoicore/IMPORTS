@@ -19367,3 +19367,6 @@ dev-ml/fmt-0.11.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/astring-0.8.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/ocurl-0.9.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/xmlm-1.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+net-misc/snarf-7.0-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-build/autoconf-2.13-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+www-client/seamonkey-2.53.24	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
