@@ -1,0 +1,334 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.5
+	android_system_properties@0.1.7
+	anstream@1.0.1
+	anstyle@1.0.15
+	anstyle-parse@1.0.1
+	anstyle-query@1.1.6
+	anstyle-wincon@3.0.12
+	anyhow@1.0.105
+	ar_archive_writer@0.5.5
+	async-channel@2.5.0
+	async-lock@3.5.0
+	async-trait@0.1.92
+	atomic_refcell@0.1.14
+	autocfg@1.5.1
+	bitflags@2.13.2
+	block@0.1.6
+	block-buffer@0.12.1
+	bon@3.10.3
+	bon-macros@3.10.3
+	bumpalo@3.20.4
+	bytes@1.12.2
+	cairo-rs@0.22.11
+	cairo-sys-rs@0.22.9
+	cc@1.13.0
+	cfg-expr@0.20.11
+	cfg-if@1.0.5
+	chrono@0.4.45
+	clap@4.6.10
+	clap_builder@4.6.10
+	clap_derive@4.6.9
+	clap_lex@1.1.2
+	colorchoice@1.0.6
+	concurrent-queue@2.5.0
+	const-oid@0.10.3
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.7
+	cpufeatures@0.3.1
+	crossbeam-utils@0.8.23
+	crypto-common@0.2.2
+	darling@0.24.1
+	darling_core@0.24.1
+	darling_macro@0.24.1
+	deranged@0.5.9
+	digest@0.11.3
+	directories@6.0.0
+	dirs-sys@0.5.0
+	dot-generator@0.2.0
+	dot-structures@0.1.2
+	either@1.19.0
+	endi@1.1.1
+	equivalent@1.0.3
+	errno@0.3.15
+	event-listener@5.4.2
+	event-listener-strategy@0.5.4
+	fastrand@2.5.0
+	field-offset@0.3.6
+	filetime@0.2.30
+	find-msvc-tools@0.1.17
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-executor@0.3.34
+	futures-io@0.3.34
+	futures-macro@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	gdk-pixbuf@0.22.11
+	gdk-pixbuf-sys@0.22.9
+	gdk4@0.11.5
+	gdk4-sys@0.11.5
+	gdk4-wayland@0.11.5
+	gdk4-wayland-sys@0.11.5
+	gdk4-win32@0.11.5
+	gdk4-win32-sys@0.11.5
+	gdk4-x11@0.11.5
+	gdk4-x11-sys@0.11.5
+	getrandom@0.4.3
+	gettext-rs@0.9.0
+	gettext-sys@0.27.1
+	gio@0.22.11
+	gio-sys@0.22.11
+	glib@0.22.11
+	glib-macros@0.22.11
+	glib-sys@0.22.11
+	gobject-sys@0.22.9
+	graphene-rs@0.22.8
+	graphene-sys@0.22.9
+	graphviz-rust@0.9.10
+	gsk4@0.11.5
+	gsk4-sys@0.11.5
+	gst-plugin-gtk4@0.15.2
+	gst-plugin-version-helper@0.8.4
+	gstreamer@0.25.4
+	gstreamer-allocators@0.25.4
+	gstreamer-allocators-sys@0.25.4
+	gstreamer-audio@0.25.4
+	gstreamer-audio-sys@0.25.4
+	gstreamer-base@0.25.4
+	gstreamer-base-sys@0.25.4
+	gstreamer-gl@0.25.4
+	gstreamer-gl-egl@0.25.0
+	gstreamer-gl-egl-sys@0.25.4
+	gstreamer-gl-sys@0.25.4
+	gstreamer-gl-wayland@0.25.0
+	gstreamer-gl-wayland-sys@0.25.4
+	gstreamer-gl-x11@0.25.0
+	gstreamer-gl-x11-sys@0.25.4
+	gstreamer-pbutils@0.25.4
+	gstreamer-pbutils-sys@0.25.4
+	gstreamer-play@0.25.0
+	gstreamer-play-sys@0.25.4
+	gstreamer-sys@0.25.4
+	gstreamer-video@0.25.4
+	gstreamer-video-sys@0.25.4
+	gtk4@0.11.5
+	gtk4-macros@0.11.5
+	gtk4-sys@0.11.5
+	hashbrown@0.17.2
+	heck@0.5.0
+	hex@0.4.3
+	hybrid-array@0.4.15
+	iana-time-zone@0.1.65
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	indexmap@2.14.2
+	into-attr@0.1.1
+	into-attr-derive@0.2.1
+	is-docker@0.2.0
+	is-wsl@0.4.0
+	is_terminal_polyfill@1.70.2
+	itertools@0.15.0
+	itoa@1.0.19
+	js-sys@0.3.107
+	kstring@2.0.5
+	lazy_static@1.5.1
+	libadwaita@0.9.2
+	libadwaita-sys@0.9.2
+	libc@0.2.191
+	libredox@0.1.25
+	linux-raw-sys@0.12.1
+	locale_config@0.3.0
+	log@0.4.35
+	malloc_buf@0.0.6
+	memchr@2.8.4
+	memoffset@0.9.1
+	mio@1.2.5
+	mpris-server@0.11.0
+	muldiv@1.0.1
+	num-conv@0.2.2
+	num-integer@0.1.47
+	num-rational@0.4.2
+	num-traits@0.2.19
+	num_threads@0.1.8
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	object@0.39.1
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	open@5.4.5
+	option-ext@0.2.0
+	option-operations@0.6.1
+	ordered-stream@0.2.0
+	pango@0.22.9
+	pango-sys@0.22.11
+	parking@2.2.1
+	pastey@0.2.3
+	pest@2.9.7
+	pest_derive@2.9.7
+	pest_generator@2.9.7
+	pest_meta@2.9.7
+	pest_stack_guard@1.0.1
+	pin-project-lite@0.2.19
+	pkg-config@0.3.34
+	powerfmt@0.2.1
+	prettyplease@0.3.0
+	proc-macro-crate@3.5.0
+	proc-macro2@1.0.107
+	psm@0.1.32
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_users@0.5.3
+	regex@1.13.2
+	regex-automata@0.4.19
+	regex-syntax@0.8.12
+	rustc_version@0.4.1
+	rustix@1.1.6
+	rustversion@1.0.23
+	semver@1.0.28
+	serde@1.0.229
+	serde_bytes@0.11.19
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	serde_repr@0.1.21
+	serde_spanned@1.1.3
+	sha2@0.11.3
+	shlex@2.0.1
+	signal-hook-registry@1.4.9
+	slab@0.4.12
+	smallvec@1.16.6
+	socket2@0.6.5
+	stacker@0.1.25
+	static_assertions@1.1.0
+	strsim@0.11.1
+	syn@1.0.109
+	syn@2.0.119
+	syn@3.0.10
+	system-deps@7.0.8
+	system-deps@9.0.1
+	tar@0.4.46
+	target-lexicon@0.13.5
+	temp-dir@0.1.16
+	tempfile@3.27.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	time@0.3.55
+	time-core@0.1.9
+	time-macros@0.2.32
+	tokio@1.54.1
+	toml@1.2.3+spec-1.1.0
+	toml_datetime@1.1.3+spec-1.1.0
+	toml_edit@0.25.21+spec-1.1.0
+	toml_parser@1.1.7+spec-1.1.0
+	toml_writer@1.2.0+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	trait-variant@0.1.3
+	typenum@1.20.1
+	ucd-trie@0.1.8
+	uds_windows@1.2.1
+	unicode-ident@1.0.27
+	utf8parse@0.2.2
+	uuid@1.29.3
+	vergen@10.1.0
+	vergen-gitcl@10.1.0
+	vergen-lib@10.1.0
+	version-compare@0.2.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.130
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.101.0
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.101.0
+	windows-sys@0.61.2
+	winnow@1.0.5
+	xattr@1.7.0
+	zbus@6.6.0
+	zbus_macros@6.6.0
+	zbus_utils@6.2.0
+	zcheapstr@1.4.0
+	zmij@1.0.23
+	zruntime@0.2.4
+"
+
+inherit cargo gnome2-utils meson xdg
+
+DESCRIPTION="Simple and minimalistic media player based on GStreamer and GTK"
+HOMEPAGE="https://philn.github.io/glide"
+SRC_URI="
+	https://github.com/philn/glide/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	gui-libs/gtk:4
+	gui-libs/libadwaita:1
+	media-libs/gst-plugins-bad:1.0
+	media-libs/gst-plugins-base:1.0
+	media-libs/gstreamer:1.0
+	x11-libs/cairo
+"
+RDEPEND="
+	${DEPEND}
+	media-libs/gst-plugins-good:1.0
+	media-plugins/gst-plugin-gtk4
+"
+BDEPEND="
+	dev-libs/appstream
+	dev-util/blueprint-compiler
+	dev-util/desktop-file-utils
+	dev-util/gtk-update-icon-cache
+	sys-devel/gettext
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	meson_src_configure
+	# upstream sets CARGO_HOME to this directory: point it to the vendored crates
+	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo-home" || die
+}
+
+src_compile() {
+	meson_src_compile
+}
+
+src_install() {
+	meson_src_install
+}
+
+pkg_postinst() {
+	xdg_pkg_postinst
+	gnome2_schemas_update
+}
+
+pkg_postrm() {
+	xdg_pkg_postrm
+	gnome2_schemas_update
+}
