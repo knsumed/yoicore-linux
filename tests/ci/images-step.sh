@@ -312,6 +312,9 @@ run_sets() {
 				> "${B}/var/cache/ccache/ccache.conf"
 			# shellcheck disable=SC2016 # ${FEATURES} is for Portage
 			printf 'FEATURES="${FEATURES} ccache"\nCCACHE_DIR="/var/cache/ccache"\n' >> "${B}/etc/portage/make.conf/91-sets.conf"
+			mkdir -p "${B}/etc/portage/env" "${B}/etc/portage/package.env"
+			echo 'FEATURES="-ccache"' > "${B}/etc/portage/env/no-ccache.conf"
+			echo "dev-java/openjdk no-ccache.conf" > "${B}/etc/portage/package.env/no-ccache" # its ebuild refuses ccache
 		fi
 		build_set ci-list "${B}/etc/portage/sets/ci-list" --oneshot || log "some packages failed"
 		echo "done" > "${SETS_NEXT}"

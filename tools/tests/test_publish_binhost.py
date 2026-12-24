@@ -31,7 +31,11 @@ def ids(rel, new=None):
         p.write_text(json.dumps(new))
     return json.loads(p.read_text())
 def by_id(n):
-    return next((r.stem, f) for r in fake.glob("*.ids") for f, i in ids(r.stem).items() if i == int(n))
+    for r in fake.glob("*.ids"):
+        for f, i in ids(r.stem).items():
+            if i == int(n):
+                return r.stem, f
+    sys.exit("gh: Not Found (HTTP 404)")
 def out(data):
     if "--jq" in a:
         subprocess.run(["jq", "-r", a[a.index("--jq") + 1]], input=json.dumps(data), text=True, check=True)
@@ -152,6 +156,7 @@ class Host:
                             "YOI_KEY_PASSPHRASE": "a secret" if signed else ""}
         r = subprocess.run([self.tree / "pipeline/publish-binhost.sh", self.pkgdir], env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
+        assert "failed:" not in r.stdout, r.stdout
         assert "PRIVATE KEY" not in r.stdout + r.stderr and "a secret" not in r.stdout + r.stderr
         assert not list(Path("/dev/shm").glob("yoi-sign.*"))
         for s in SHARDS:
@@ -197,6 +202,12 @@ def test_signatures(tmp_path, key):
     asc.write_bytes((h.fake / "packages/Packages.asc").read_bytes())
     h.publish("2", signed=True)
     assert all(map(h.good, SHARDS))
+    # A file that no index lists (a publisher died before its index) goes away.
+    (h.fake / "packages/a__lost-1-1.gpkg.tar").write_text("x")
+    have = json.loads((h.fake / "packages.ids").read_text()) | {"a__lost-1-1.gpkg.tar": 999}
+    (h.fake / "packages.ids").write_text(json.dumps(have))
+    h.publish("2", signed=True)
+    assert not (h.fake / "packages/a__lost-1-1.gpkg.tar").exists()
     # Without the key a changed index loses the signature of the old one.
     h.publish("3", signed=False)
     assert not (h.fake / "packages/Packages.asc").exists() and h.good("packages-2")

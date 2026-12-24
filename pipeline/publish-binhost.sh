@@ -173,6 +173,15 @@ assets_of() {
 	gh api "repos/${repo}/releases/tags/$1" \
 		--jq '.assets[] | "\(.id) \(.state) \(.name) \(.digest // "")"' > "${work}/$1.assets"
 }
+# drop NAME ID: delete an asset.  One that is gone already (404) is no failure:
+# five attempts for each once blocked the lock for an hour.
+drop() {
+	local answer
+	answer=$(gh api -X DELETE "repos/${repo}/releases/assets/$2" 2>&1) || [[ ${answer} == *"HTTP 404"* ]] || {
+		printf '%s\n' "${answer}" >&2
+		return 1
+	}
+}
 # An upload cut short leaves an asset that only the full list shows but that
 # keeps its name taken: look for those when an upload fails.
 upload() {
@@ -192,7 +201,7 @@ for s in "${shards[@]}"; do
 	# Files that neither the current nor the new index lists (a publisher died
 	# before its index) take room that binhost_shards.py does not count.
 	while read -r f; do
-		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")"
+		retry drop "${s}/${f}" "$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")"
 	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.asc)?(\.new)?|Packages\.sums' |
 		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
@@ -294,7 +303,7 @@ for s in "${shards[@]}"; do
 		continue
 	fi
 	while read -r f; do
-		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")" ||
+		retry drop "${s}/${f}" "$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")" ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
 	done < "${work}/${s}.drop"
 done
