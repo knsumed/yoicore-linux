@@ -1035,7 +1035,7 @@ dev-dotnet/libgdiplus cairo
 # for www-apps/drupal
 dev-lang/php argon2
 media-libs/libpng apng
-dev-lang/lazarus gui qt6
+dev-lang/lazarus gui qt6 -gtk
 dev-games/mygui opengl -ogre
 # These refused packages want one of several options, or a Lua that is not 5.4.
 games-engines/stratagus theora vorbis
@@ -1054,5 +1054,30 @@ dev-lua/sirocco lua_targets_luajit
 dev-util/hermes lua_single_target_lua5-3
 games-misc/solarus-quest-editor lua_single_target_luajit
 games-util/rusty-path-of-building lua_single_target_luajit
+games-engines/solarus lua_single_target_luajit
+sys-cluster/lmod lua_single_target_lua5-3
+media-libs/wivrn vaapi x264
+media-video/ffmpeg-compat vpx lame webp vaapi opus xvid theora vorbis
 games-util/slade lua_single_target_lua5-3
 www-client/luakit lua_single_target_luajit
+# for app-officeext/ooo2gd
+app-office/libreoffice java
+# for dev-lua/croissant
+dev-lua/lua-term lua_targets_luajit
+dev-lua/hump lua_targets_luajit
+dev-lua/lua-argparse lua_targets_luajit
+dev-lua/compat53 lua_targets_luajit
+dev-lua/lua-tui lua_targets_luajit
+# for dev-util/hermes
+dev-lua/luafilesystem lua_targets_lua5-3
+dev-lua/luaposix lua_targets_lua5-3
+# for games-engines/openmw
+sci-physics/bullet double-precision
+# for games-util/rusty-path-of-building
+dev-lua/lua-curlv3 lua_targets_luajit
+dev-lua/lua-utf8 lua_targets_luajit
+dev-lua/luasocket lua_targets_luajit
+# for games-util/slade
+media-libs/freeimage tiff
+# for www-client/luakit
+dev-lua/luafilesystem lua_targets_luajit

@@ -235,6 +235,8 @@ def other_versions(cp: str, current: str, args, limit: int | None = MAX_OTHER_VE
     for eb in src.glob("*.ebuild"):
         ver = import_gentoo.ebuild_version(src.name, eb)
         text = eb.read_text()
+        if import_gentoo.unkeyworded_prerelease(text, ver):
+            continue
         kw = import_gentoo.keywords(text) or import_gentoo.eclass_keywords(
             import_gentoo.inherited(text), [args.gentoo / "eclass"])
         if ver != current and not import_gentoo.is_live(ver) and {"amd64", "~amd64"} & set(kw):

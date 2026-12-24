@@ -132,6 +132,14 @@ def is_live(ver: str) -> bool:
     return re.search(r"(^|\.)9{4,}(-r\d+)?$", ver) is not None
 
 
+def unkeyworded_prerelease(text: str, ver: str) -> bool:
+    """An _rc or _beta whose ebuild sets KEYWORDS only for releases (kodi, bitcoin-core)."""
+    m = re.search(r"_(alpha|beta|pre|rc)\d*", ver)
+    kw = _KEYWORDS_RE.search(text)
+    return bool(m and kw and kw.group("indent")
+                and re.search(rf"\[\[[^\n]*PV[^\n]*_{m.group(1)}\b", text))
+
+
 def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
                    allow_testing: bool = False, slot: str | None = None,
                    eclass_dirs: list[Path] | None = None) -> tuple[str, Path]:
@@ -145,7 +153,8 @@ def choose_version(pkgdir: Path, arch: str = "amd64", wanted: str | None = None,
         text = eb.read_text()
         if slot is not None and ebuild_slot(text, ver, pkg) != slot:
             continue
-        kw = keywords(text) or eclass_keywords(inherited(text), eclass_dirs)
+        kw = [] if unkeyworded_prerelease(text, ver) else (
+            keywords(text) or eclass_keywords(inherited(text), eclass_dirs))
         candidates.append((ver, eb, kw))
     if wanted:
         for ver, eb, _ in candidates:
@@ -186,6 +195,9 @@ def ebuild_slot(text: str, version: str, pn: str = "") -> str | None:
         lo = int(a)
         hi = int(b) if b else lo
         return ".".join(parts[lo - 1:hi])
+    if slot.startswith("${_}") and "FFMPEG_" in text:  # ffmpeg and ffmpeg-compat
+        slot = slot.replace("${_}", pv.split(".")[0] if pn.endswith("-compat") else "0")
+        slot = slot.split("/", 1)[0]
     slot = re.sub(r"\$\{PV:(\d+):(\d+)\}", lambda x: pv[int(x[1]):int(x[1]) + int(x[2])], slot)
     slot = re.sub(r"\$\(ver_cut (\d+(?:-\d+)?)\)", ver_cut, slot)
     if "$" in slot:

@@ -151,3 +151,17 @@ def test_conditional_keywords_line():
 def test_is_live():
     assert ig.is_live("9999") and ig.is_live("1.2.9999-r1")
     assert not ig.is_live("9999.320.0-r1") and not ig.is_live("1.9")
+
+
+def test_unkeyworded_prerelease():
+    text = 'if [[ "${PV}" != *_rc* ]] ; then\n\tKEYWORDS="~amd64"\nfi\n'
+    assert ig.unkeyworded_prerelease(text, "32.2_rc1")
+    assert not ig.unkeyworded_prerelease(text, "32.1")
+    assert not ig.unkeyworded_prerelease('KEYWORDS="~amd64"\n', "1_rc1")
+
+
+def test_slot_forms():
+    assert ig.ebuild_slot('SLOT="${PV:0:3}"\n', "2.13-r9") == "2.1"
+    ff = 'FFMPEG_SUBSLOT=58.60.60\nSLOT="${_}/${FFMPEG_SUBSLOT}"\n'
+    assert ig.ebuild_slot(ff, "6.1.6-r1", "ffmpeg-compat") == "6"
+    assert ig.ebuild_slot(ff, "8.1", "ffmpeg") == "0"
