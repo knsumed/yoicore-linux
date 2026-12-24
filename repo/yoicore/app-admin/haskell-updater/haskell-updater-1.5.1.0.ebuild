@@ -26,6 +26,13 @@ RDEPEND="
 DEPEND="
 	>=dev-lang/ghc-9.0.2:=
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	|| ( >=sys-apps/portage-2.1.10 sys-apps/pkgcore )
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_prepare() {
 	haskell-cabal_src_prepare

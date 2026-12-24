@@ -26,6 +26,12 @@ DEPEND="${RDEPEND}
 	doc? ( ~app-text/docbook-xml-dtd-4.2
 			app-text/docbook-xsl-stylesheets )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_prepare() {
 	default

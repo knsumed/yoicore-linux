@@ -22,6 +22,12 @@ KEYWORDS="amd64"
 RDEPEND="
 	dev-lang/ghc:=
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 BDEPEND="
 	>=dev-haskell/cabal-1.10
 "

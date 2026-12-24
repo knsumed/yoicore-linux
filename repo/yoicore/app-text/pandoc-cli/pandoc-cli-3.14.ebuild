@@ -30,6 +30,16 @@ RDEPEND="~dev-haskell/pandoc-3.14:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.10.1.0
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ['>=dev-haskell/text-1.1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ['>=dev-haskell/text-1.2.3.0', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+"
 
 src_configure() {
 	haskell-cabal_src_configure \

@@ -8,7 +8,7 @@ EAPI=8
 CABAL_HACKAGE_REVISION=1
 CABAL_PN="Agda"
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour"
+CABAL_FEATURES=""
 inherit haskell-cabal
 
 DESCRIPTION="A dependently typed functional programming language and proof assistant"
@@ -34,42 +34,42 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.8.0-add-emacs-flag.patch"
 )
 
-RDEPEND=">=dev-haskell/aeson-1.4.7.1:=[profile?] <dev-haskell/aeson-2.4:=[profile?]
-	>=dev-haskell/ansi-terminal-0.10.3:=[profile?] <dev-haskell/ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/async-2.2.2:=[profile?] <dev-haskell/async-2.3:=[profile?]
-	>=dev-haskell/blaze-html-0.9.1.2:=[profile?] <dev-haskell/blaze-html-0.10:=[profile?]
-	>=dev-haskell/boxes-0.1.5:=[profile?] <dev-haskell/boxes-0.2:=[profile?]
-	>=dev-haskell/case-insensitive-1.2.1.0:=[profile?] <dev-haskell/case-insensitive-1.3:=[profile?]
-	>=dev-haskell/data-hash-0.2.0.1:=[profile?] <dev-haskell/data-hash-0.3:=[profile?]
-	>=dev-haskell/dlist-0.8.0.8:=[profile?] <dev-haskell/dlist-1.1:=[profile?]
-	>=dev-haskell/edit-distance-0.2.2.1:=[profile?] <dev-haskell/edit-distance-0.3:=[profile?]
-	>=dev-haskell/enummapset-0.6.0.3:=[profile?] <dev-haskell/enummapset-0.8:=[profile?]
-	>=dev-haskell/equivalence-0.3.5:=[profile?] <dev-haskell/equivalence-0.5:=[profile?]
-	>=dev-haskell/filelock-0.1.1.5:=[profile?] <dev-haskell/filelock-0.2:=[profile?]
-	>=dev-haskell/filemanip-0.3.6.3:=[profile?] <dev-haskell/filemanip-0.4:=[profile?]
-	>=dev-haskell/generic-data-0.9.2.0:=[profile?] <dev-haskell/generic-data-1.2:=[profile?]
-	>=dev-haskell/hashable-1.3.0.0:=[profile?] <dev-haskell/hashable-1.6:=[profile?]
-	>=dev-haskell/haskeline-0.7.5.0:=[profile?] <dev-haskell/haskeline-0.9:=[profile?]
-	>=dev-haskell/monad-control-1.0.2.3:=[profile?] <dev-haskell/monad-control-1.1:=[profile?]
-	>=dev-haskell/murmur-hash-0.1.0.9:=[profile?] <dev-haskell/murmur-hash-0.2:=[profile?]
-	>=dev-haskell/nonempty-containers-0.3.4.1:=[profile?] <dev-haskell/nonempty-containers-0.5:=[profile?]
-	>=dev-haskell/parallel-3.2.2.0:=[profile?] <dev-haskell/parallel-3.4:=[profile?]
-	>=dev-haskell/peano-0.1.0.1:=[profile?] <dev-haskell/peano-0.2:=[profile?]
-	>=dev-haskell/pqueue-1.4.1.3:=[profile?] <dev-haskell/pqueue-1.8:=[profile?]
-	>=dev-haskell/process-extras-0.7.4:=[profile?] <dev-haskell/process-extras-0.8:=[profile?]
-	>=dev-haskell/regex-tdfa-1.3.1.0:=[profile?] <dev-haskell/regex-tdfa-1.4:=[profile?]
-	>=dev-haskell/split-0.2.3.4:=[profile?] <dev-haskell/split-0.3:=[profile?]
-	>=dev-haskell/stmonadtrans-0.4.5:=[profile?] <dev-haskell/stmonadtrans-0.5:=[profile?]
-	>=dev-haskell/strict-0.4.0.1:=[profile?] <dev-haskell/strict-0.6:=[profile?]
-	>=dev-haskell/text-1.2.4.0:=[profile?] <dev-haskell/text-2.2:=[profile?]
-	>=dev-haskell/th-lift-instances-0.1.18:=[profile?] <dev-haskell/th-lift-instances-0.1.21:=[profile?]
-	>=dev-haskell/unordered-containers-0.2.10.0:=[profile?] <dev-haskell/unordered-containers-0.3:=[profile?]
-	>=dev-haskell/uri-encode-1.5.0.7:=[profile?] <dev-haskell/uri-encode-1.6:=[profile?]
-	>=dev-haskell/vector-0.12.1.2:=[profile?] <dev-haskell/vector-0.14:=[profile?]
-	>=dev-haskell/vector-hashtables-0.1.1.1:=[profile?] <dev-haskell/vector-hashtables-0.2:=[profile?]
-	>=dev-haskell/zlib-0.6.2.2:=[profile?] <dev-haskell/zlib-0.8:=[profile?]
+RDEPEND=">=dev-haskell/aeson-1.4.7.1:= <dev-haskell/aeson-2.4:=
+	>=dev-haskell/ansi-terminal-0.10.3:= <dev-haskell/ansi-terminal-1.2:=
+	>=dev-haskell/async-2.2.2:= <dev-haskell/async-2.3:=
+	>=dev-haskell/blaze-html-0.9.1.2:= <dev-haskell/blaze-html-0.10:=
+	>=dev-haskell/boxes-0.1.5:= <dev-haskell/boxes-0.2:=
+	>=dev-haskell/case-insensitive-1.2.1.0:= <dev-haskell/case-insensitive-1.3:=
+	>=dev-haskell/data-hash-0.2.0.1:= <dev-haskell/data-hash-0.3:=
+	>=dev-haskell/dlist-0.8.0.8:= <dev-haskell/dlist-1.1:=
+	>=dev-haskell/edit-distance-0.2.2.1:= <dev-haskell/edit-distance-0.3:=
+	>=dev-haskell/enummapset-0.6.0.3:= <dev-haskell/enummapset-0.8:=
+	>=dev-haskell/equivalence-0.3.5:= <dev-haskell/equivalence-0.5:=
+	>=dev-haskell/filelock-0.1.1.5:= <dev-haskell/filelock-0.2:=
+	>=dev-haskell/filemanip-0.3.6.3:= <dev-haskell/filemanip-0.4:=
+	>=dev-haskell/generic-data-0.9.2.0:= <dev-haskell/generic-data-1.2:=
+	>=dev-haskell/hashable-1.3.0.0:= <dev-haskell/hashable-1.6:=
+	>=dev-haskell/haskeline-0.7.5.0:= <dev-haskell/haskeline-0.9:=
+	>=dev-haskell/monad-control-1.0.2.3:= <dev-haskell/monad-control-1.1:=
+	>=dev-haskell/murmur-hash-0.1.0.9:= <dev-haskell/murmur-hash-0.2:=
+	>=dev-haskell/nonempty-containers-0.3.4.1:= <dev-haskell/nonempty-containers-0.5:=
+	>=dev-haskell/parallel-3.2.2.0:= <dev-haskell/parallel-3.4:=
+	>=dev-haskell/peano-0.1.0.1:= <dev-haskell/peano-0.2:=
+	>=dev-haskell/pqueue-1.4.1.3:= <dev-haskell/pqueue-1.8:=
+	>=dev-haskell/process-extras-0.7.4:= <dev-haskell/process-extras-0.8:=
+	>=dev-haskell/regex-tdfa-1.3.1.0:= <dev-haskell/regex-tdfa-1.4:=
+	>=dev-haskell/split-0.2.3.4:= <dev-haskell/split-0.3:=
+	>=dev-haskell/stmonadtrans-0.4.5:= <dev-haskell/stmonadtrans-0.5:=
+	>=dev-haskell/strict-0.4.0.1:= <dev-haskell/strict-0.6:=
+	>=dev-haskell/text-1.2.4.0:= <dev-haskell/text-2.2:=
+	>=dev-haskell/th-lift-instances-0.1.18:= <dev-haskell/th-lift-instances-0.1.21:=
+	>=dev-haskell/unordered-containers-0.2.10.0:= <dev-haskell/unordered-containers-0.3:=
+	>=dev-haskell/uri-encode-1.5.0.7:= <dev-haskell/uri-encode-1.6:=
+	>=dev-haskell/vector-0.12.1.2:= <dev-haskell/vector-0.14:=
+	>=dev-haskell/vector-hashtables-0.1.1.1:= <dev-haskell/vector-hashtables-0.2:=
+	>=dev-haskell/zlib-0.6.2.2:= <dev-haskell/zlib-0.8:=
 	>=dev-lang/ghc-9.0.2:=
-	enable-cluster-counting? ( >=dev-haskell/text-icu-0.7.1.0:=[profile?] <dev-haskell/text-icu-0.9:=[profile?] )
+	enable-cluster-counting? ( >=dev-haskell/text-icu-0.7.1.0:= <dev-haskell/text-icu-0.9:= )
 "
 
 RDEPEND+="
@@ -88,6 +88,14 @@ DEPEND="${RDEPEND}
 	>=dev-haskell/alex-3.2.5
 	>=dev-haskell/cabal-3.4.1.0
 	>=dev-haskell/happy-1.19.12
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	emacs? ( >=app-editors/emacs-23.1:* app-emacs/haskell-mode )
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
 "
 BDEPEND="
 	emacs? (

@@ -23,5 +23,11 @@ RDEPEND="dev-haskell/random:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.2
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 PATCHES=("${FILESDIR}"/${P}-ghc-7.10.patch)

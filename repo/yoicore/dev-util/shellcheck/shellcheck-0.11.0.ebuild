@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_PN="ShellCheck"
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="Shell script analysis tool"
@@ -17,15 +17,21 @@ LICENSE="GPL-3"
 SLOT="0/${PV}"
 KEYWORDS="amd64"
 
-RDEPEND=">=dev-haskell/aeson-1.4.0:=[profile?] <dev-haskell/aeson-2.3:=[profile?]
-	>=dev-haskell/diff-0.4.0:=[profile?] <dev-haskell/diff-1.1:=[profile?]
-	dev-haskell/fgl:=[profile?]
-	>=dev-haskell/parsec-3.1.14:=[profile?] <dev-haskell/parsec-3.2:=[profile?]
-	>=dev-haskell/quickcheck-2.14.2:=[profile?] <dev-haskell/quickcheck-2.17:=[profile?]
-	>=dev-haskell/regex-tdfa-1.2.0:=[profile?] <dev-haskell/regex-tdfa-1.4:=[profile?]
+RDEPEND=">=dev-haskell/aeson-1.4.0:= <dev-haskell/aeson-2.3:=
+	>=dev-haskell/diff-0.4.0:= <dev-haskell/diff-1.1:=
+	dev-haskell/fgl:=
+	>=dev-haskell/parsec-3.1.14:= <dev-haskell/parsec-3.2:=
+	>=dev-haskell/quickcheck-2.14.2:= <dev-haskell/quickcheck-2.17:=
+	>=dev-haskell/regex-tdfa-1.2.0:= <dev-haskell/regex-tdfa-1.4:=
 	>=dev-lang/ghc-9.0.2:=
-	>=dev-haskell/fgl-5.7.0:=[profile?] <dev-haskell/fgl-5.9:=[profile?]
+	>=dev-haskell/fgl-5.7.0:= <dev-haskell/fgl-5.9:=
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
 "

@@ -41,6 +41,18 @@ DEPEND="${RDEPEND}
 		dev-haskell/test-framework
 		dev-haskell/test-framework-hunit )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/glib:2
+	net-libs/libpcap
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	x11-libs/cairo
+	x11-libs/gtk+:3
+	x11-libs/pango
+	x11-libs/pango[introspection]
+"
 
 src_configure() {
 	haskell-cabal_src_configure \

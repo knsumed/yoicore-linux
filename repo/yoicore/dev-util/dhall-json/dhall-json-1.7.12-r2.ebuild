@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=3
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="Convert between Dhall and JSON or YAML"
@@ -23,19 +23,19 @@ CABAL_CHDEPS=(
 	'text                      >= 0.11.1.0  && < 2.1' 'text >= 0.11.1.0'
 	)
 
-RDEPEND=">=dev-haskell/aeson-1.4.6.0:=[profile?]
-	>=dev-haskell/aeson-pretty-0.8.5:=[profile?] <dev-haskell/aeson-pretty-0.9:=[profile?]
-	>=dev-haskell/aeson-yaml-1.1.0:=[profile?] <dev-haskell/aeson-yaml-1.2:=[profile?]
-	>=dev-haskell/ansi-terminal-0.6.3.1:=[profile?] <dev-haskell/ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/lens-family-core-1.0.0:=[profile?] <dev-haskell/lens-family-core-2.2:=[profile?]
-	>=dev-haskell/optparse-applicative-0.14.0.0:=[profile?] <dev-haskell/optparse-applicative-0.19:=[profile?]
-	>=dev-haskell/prettyprinter-1.7.0:=[profile?] <dev-haskell/prettyprinter-1.8:=[profile?]
-	>=dev-haskell/prettyprinter-ansi-terminal-1.1.1:=[profile?] <dev-haskell/prettyprinter-ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/scientific-0.3.0.0:=[profile?] <dev-haskell/scientific-0.4:=[profile?]
-	>=dev-haskell/text-0.11.1.0:=[profile?]
-	<dev-haskell/unordered-containers-0.3:=[profile?]
-	dev-haskell/vector:=[profile?]
-	>=dev-lang/dhall-1.42.0:=[profile?] <dev-lang/dhall-1.43:=[profile?]
+RDEPEND=">=dev-haskell/aeson-1.4.6.0:=
+	>=dev-haskell/aeson-pretty-0.8.5:= <dev-haskell/aeson-pretty-0.9:=
+	>=dev-haskell/aeson-yaml-1.1.0:= <dev-haskell/aeson-yaml-1.2:=
+	>=dev-haskell/ansi-terminal-0.6.3.1:= <dev-haskell/ansi-terminal-1.2:=
+	>=dev-haskell/lens-family-core-1.0.0:= <dev-haskell/lens-family-core-2.2:=
+	>=dev-haskell/optparse-applicative-0.14.0.0:= <dev-haskell/optparse-applicative-0.19:=
+	>=dev-haskell/prettyprinter-1.7.0:= <dev-haskell/prettyprinter-1.8:=
+	>=dev-haskell/prettyprinter-ansi-terminal-1.1.1:= <dev-haskell/prettyprinter-ansi-terminal-1.2:=
+	>=dev-haskell/scientific-0.3.0.0:= <dev-haskell/scientific-0.4:=
+	>=dev-haskell/text-0.11.1.0:=
+	<dev-haskell/unordered-containers-0.3:=
+	dev-haskell/vector:=
+	>=dev-haskell/dhall-1.42.0:= <dev-haskell/dhall-1.43:=
 	>=dev-lang/ghc-9.0.2:=
 "
 DEPEND="${RDEPEND}
@@ -43,4 +43,12 @@ DEPEND="${RDEPEND}
 	test? ( <dev-haskell/tasty-1.6
 		>=dev-haskell/tasty-hunit-0.2
 		>=dev-haskell/tasty-silver-3.0 )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "

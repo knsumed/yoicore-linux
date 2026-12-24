@@ -37,6 +37,12 @@ RDEPEND=">=dev-haskell/cmdargs-0.7:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_prepare() {
 	haskell-cabal_src_prepare

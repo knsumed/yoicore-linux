@@ -31,3 +31,10 @@ DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.8
 	test? ( >=dev-haskell/doctest-0.9 )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	|| ( <dev-haskell/parsec-3.1.12 >=dev-haskell/parsec-3.1.13 )
+"

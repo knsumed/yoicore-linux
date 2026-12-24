@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=1
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour"
+CABAL_FEATURES=""
 inherit haskell-cabal
 
 DESCRIPTION="Terminal interface for the hledger accounting system"
@@ -26,31 +26,39 @@ PATCHES=(
 	"${FILESDIR}"/${P}-brick-3.1.patch
 )
 
-RDEPEND=">=app-office/hledger-1.52.4:=[profile?] <app-office/hledger-1.53:=[profile?]
-	>=dev-haskell/ansi-terminal-0.9:=[profile?]
-	dev-haskell/async:=[profile?]
-	>=dev-haskell/cmdargs-0.8:=[profile?]
-	dev-haskell/data-default:=[profile?]
-	>=dev-haskell/doclayout-0.3:=[profile?] <dev-haskell/doclayout-0.7:=[profile?]
-	>=dev-haskell/extra-1.7.11:=[profile?]
-	>=dev-haskell/fsnotify-0.4.2.0:=[profile?] <dev-haskell/fsnotify-0.5:=[profile?]
-	>=dev-haskell/githash-0.1.6.2:=[profile?]
-	>=dev-haskell/hledger-lib-1.52.4:=[profile?] <dev-haskell/hledger-lib-1.53:=[profile?]
-	>=dev-haskell/microlens-0.4:=[profile?]
-	>=dev-haskell/microlens-platform-0.2.3.1:=[profile?]
-	>=dev-haskell/safe-0.3.20:=[profile?]
-	>=dev-haskell/split-0.1:=[profile?]
-	>=dev-haskell/text-1.2.4.1:=[profile?]
-	>=dev-haskell/text-zipper-0.4:=[profile?]
-	dev-haskell/vector:=[profile?]
-	>=dev-haskell/vty-6.1:=[profile?]
-	>=dev-haskell/vty-crossplatform-0.4.0.0:=[profile?]
+RDEPEND=">=dev-haskell/hledger-1.52.4:= <dev-haskell/hledger-1.53:=
+	>=dev-haskell/ansi-terminal-0.9:=
+	dev-haskell/async:=
+	>=dev-haskell/cmdargs-0.8:=
+	dev-haskell/data-default:=
+	>=dev-haskell/doclayout-0.3:= <dev-haskell/doclayout-0.7:=
+	>=dev-haskell/extra-1.7.11:=
+	>=dev-haskell/fsnotify-0.4.2.0:= <dev-haskell/fsnotify-0.5:=
+	>=dev-haskell/githash-0.1.6.2:=
+	>=dev-haskell/hledger-lib-1.52.4:= <dev-haskell/hledger-lib-1.53:=
+	>=dev-haskell/microlens-0.4:=
+	>=dev-haskell/microlens-platform-0.2.3.1:=
+	>=dev-haskell/safe-0.3.20:=
+	>=dev-haskell/split-0.1:=
+	>=dev-haskell/text-1.2.4.1:=
+	>=dev-haskell/text-zipper-0.4:=
+	dev-haskell/vector:=
+	>=dev-haskell/vty-6.1:=
+	>=dev-haskell/vty-crossplatform-0.4.0.0:=
 	>=dev-lang/ghc-9.6.2:=
-	>=dev-haskell/brick-2.1.1:=[profile?]
-	>=dev-haskell/megaparsec-7.0.0:=[profile?] <dev-haskell/megaparsec-9.9:=[profile?]
+	>=dev-haskell/brick-2.1.1:=
+	>=dev-haskell/megaparsec-7.0.0:= <dev-haskell/megaparsec-9.9:=
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.10.1.0
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "
 
 src_configure() {

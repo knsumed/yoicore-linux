@@ -8,7 +8,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=1
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="Pandoc filter for cross-references"
@@ -21,25 +21,35 @@ CABAL_CHDEPS=(
 	'pandoc >=3.12 && <3.14' 'pandoc >=3.12'
 )
 
-RDEPEND=">=dev-haskell/data-default-0.4:=[profile?] <dev-haskell/data-default-0.9:=[profile?]
-	>=dev-haskell/gitrev-1.3.1:=[profile?] <dev-haskell/gitrev-1.4:=[profile?]
-	>=dev-haskell/microlens-0.4.12:=[profile?] <dev-haskell/microlens-0.6:=[profile?]
-	>=dev-haskell/microlens-ghc-0.4.3.10:=[profile?] <dev-haskell/microlens-ghc-0.5:=[profile?]
-	>=dev-haskell/microlens-mtl-0.2.0.1:=[profile?] <dev-haskell/microlens-mtl-0.3:=[profile?]
-	>=dev-haskell/microlens-th-0.4.3.10:=[profile?] <dev-haskell/microlens-th-0.5:=[profile?]
-	>=dev-haskell/open-browser-0.2:=[profile?] <dev-haskell/open-browser-0.6:=[profile?]
-	>=dev-haskell/optparse-applicative-0.13:=[profile?] <dev-haskell/optparse-applicative-0.20:=[profile?]
-	>=dev-haskell/pandoc-3.12:=[profile?]
-	>=dev-haskell/pandoc-types-1.23:=[profile?] <dev-haskell/pandoc-types-1.24:=[profile?]
-	>=dev-haskell/syb-0.4:=[profile?] <dev-haskell/syb-0.8:=[profile?]
-	>=dev-haskell/temporary-1.2:=[profile?] <dev-haskell/temporary-1.4:=[profile?]
-	>=dev-haskell/text-1.2.2:=[profile?] <dev-haskell/text-2.2:=[profile?]
-	>=dev-haskell/utility-ht-0.0.11:=[profile?] <dev-haskell/utility-ht-0.1:=[profile?]
+RDEPEND=">=dev-haskell/data-default-0.4:= <dev-haskell/data-default-0.9:=
+	>=dev-haskell/gitrev-1.3.1:= <dev-haskell/gitrev-1.4:=
+	>=dev-haskell/microlens-0.4.12:= <dev-haskell/microlens-0.6:=
+	>=dev-haskell/microlens-ghc-0.4.3.10:= <dev-haskell/microlens-ghc-0.5:=
+	>=dev-haskell/microlens-mtl-0.2.0.1:= <dev-haskell/microlens-mtl-0.3:=
+	>=dev-haskell/microlens-th-0.4.3.10:= <dev-haskell/microlens-th-0.5:=
+	>=dev-haskell/open-browser-0.2:= <dev-haskell/open-browser-0.6:=
+	>=dev-haskell/optparse-applicative-0.13:= <dev-haskell/optparse-applicative-0.20:=
+	>=dev-haskell/pandoc-3.12:=
+	>=dev-haskell/pandoc-types-1.23:= <dev-haskell/pandoc-types-1.24:=
+	>=dev-haskell/syb-0.4:= <dev-haskell/syb-0.8:=
+	>=dev-haskell/temporary-1.2:= <dev-haskell/temporary-1.4:=
+	>=dev-haskell/text-1.2.2:= <dev-haskell/text-2.2:=
+	>=dev-haskell/utility-ht-0.0.11:= <dev-haskell/utility-ht-0.1:=
 	>=dev-lang/ghc-9.8.2:=
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.10.3.0
 	test? ( >=dev-haskell/hspec-2.4.4 <dev-haskell/hspec-3 )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ['>=dev-haskell/text-1.1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ['>=dev-haskell/text-1.2.3.0', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "
 
 src_configure() {

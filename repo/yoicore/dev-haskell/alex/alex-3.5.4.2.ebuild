@@ -38,6 +38,12 @@ DEPEND="${RDEPEND}
 		dev-libs/gmp[static-libs]
 	)
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_prepare() {
 	if use doc; then

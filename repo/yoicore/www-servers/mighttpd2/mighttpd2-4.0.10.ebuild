@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=1
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="High performance web server on WAI/warp"
@@ -18,43 +18,52 @@ SLOT="0/${PV}"
 KEYWORDS="amd64"
 IUSE="dhall quic tls"
 
-RDEPEND="dev-haskell/async:=[profile?]
-	dev-haskell/auto-update:=[profile?]
-	dev-haskell/byteorder:=[profile?]
-	dev-haskell/case-insensitive:=[profile?]
-	>=dev-haskell/conduit-1.1:=[profile?]
-	dev-haskell/conduit-extra:=[profile?]
-	>=dev-haskell/http-client-0.5:=[profile?]
-	dev-haskell/http-date:=[profile?]
-	dev-haskell/http-types:=[profile?]
-	dev-haskell/http2:=[profile?]
-	dev-haskell/network:=[profile?]
-	dev-haskell/old-locale:=[profile?]
-	>=dev-haskell/parsec-3:=[profile?]
-	dev-haskell/resourcet:=[profile?]
-	dev-haskell/split:=[profile?]
-	dev-haskell/streaming-commons:=[profile?]
-	dev-haskell/text:=[profile?]
-	dev-haskell/time-manager:=[profile?]
-	dev-haskell/unix-time:=[profile?]
-	dev-haskell/unordered-containers:=[profile?]
-	>=dev-haskell/wai-3.2:=[profile?] <dev-haskell/wai-3.3:=[profile?]
-	>=dev-haskell/wai-app-file-cgi-3.1.9:=[profile?] <dev-haskell/wai-app-file-cgi-3.3:=[profile?]
-	>=dev-haskell/wai-logger-2.3.0:=[profile?]
-	>=dev-haskell/warp-3.4:=[profile?] <dev-haskell/warp-3.5:=[profile?]
+RDEPEND="dev-haskell/async:=
+	dev-haskell/auto-update:=
+	dev-haskell/byteorder:=
+	dev-haskell/case-insensitive:=
+	>=dev-haskell/conduit-1.1:=
+	dev-haskell/conduit-extra:=
+	>=dev-haskell/http-client-0.5:=
+	dev-haskell/http-date:=
+	dev-haskell/http-types:=
+	dev-haskell/http2:=
+	dev-haskell/network:=
+	dev-haskell/old-locale:=
+	>=dev-haskell/parsec-3:=
+	dev-haskell/resourcet:=
+	dev-haskell/split:=
+	dev-haskell/streaming-commons:=
+	dev-haskell/text:=
+	dev-haskell/time-manager:=
+	dev-haskell/unix-time:=
+	dev-haskell/unordered-containers:=
+	>=dev-haskell/wai-3.2:= <dev-haskell/wai-3.3:=
+	>=dev-haskell/wai-app-file-cgi-3.1.9:= <dev-haskell/wai-app-file-cgi-3.3:=
+	>=dev-haskell/wai-logger-2.3.0:=
+	>=dev-haskell/warp-3.4:= <dev-haskell/warp-3.5:=
 	>=dev-lang/ghc-9.0.2:=
-	dhall? ( dev-lang/dhall:=[profile?] )
-	quic? ( dev-haskell/base16-bytestring:=[profile?]
-		dev-haskell/http3:=[profile?]
-		>=dev-haskell/quic-0.3:=[profile?] <dev-haskell/quic-0.4:=[profile?]
-		>=dev-haskell/warp-quic-0.0.2:=[profile?] )
-	tls? ( dev-haskell/tls:=[profile?]
-		>=dev-haskell/tls-session-manager-0.1.0:=[profile?]
-		>=dev-haskell/warp-tls-3.2.12:=[profile?] <dev-haskell/warp-tls-3.5:=[profile?] )
+	dhall? ( dev-haskell/dhall:= )
+	quic? ( dev-haskell/base16-bytestring:=
+		dev-haskell/http3:=
+		>=dev-haskell/quic-0.3:= <dev-haskell/quic-0.4:=
+		>=dev-haskell/warp-quic-0.0.2:= )
+	tls? ( dev-haskell/tls:=
+		>=dev-haskell/tls-session-manager-0.1.0:=
+		>=dev-haskell/warp-tls-3.2.12:= <dev-haskell/warp-tls-3.5:= )
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 	test? ( >=dev-haskell/hspec-1.3 )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	quic? ( dev-haskell/http3:=[profile?] >=dev-haskell/quic-0.3:=[profile?] <dev-haskell/quic-0.4:=[profile?] >=dev-haskell/warp-quic-0.0.2:=[profile?] )
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "
 
 src_configure() {

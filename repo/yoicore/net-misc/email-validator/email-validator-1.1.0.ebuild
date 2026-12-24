@@ -30,6 +30,13 @@ DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.16.0
 	test? ( >=dev-haskell/doctest-0.9 )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	dev-libs/libpcre
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_install() {
 	haskell-cabal_src_install

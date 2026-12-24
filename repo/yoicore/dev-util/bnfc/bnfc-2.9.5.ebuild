@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_PN="BNFC"
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 CABAL_FEATURES+=" rebuild-after-doc-workaround"
 inherit haskell-cabal
 
@@ -18,7 +18,7 @@ LICENSE="BSD"
 SLOT="0/${PV}"
 KEYWORDS="amd64"
 
-RDEPEND="dev-haskell/string-qq:=[profile?]
+RDEPEND="dev-haskell/string-qq:=
 	>=dev-lang/ghc-9.0.2:=
 "
 DEPEND="${RDEPEND}
@@ -29,4 +29,10 @@ DEPEND="${RDEPEND}
 		dev-haskell/hunit
 		>=dev-haskell/quickcheck-2.5
 		dev-haskell/temporary )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
 "

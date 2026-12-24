@@ -43,3 +43,15 @@ DEPEND="${RDEPEND}
 		>=dev-haskell/tasty-golden-2.2.0.2 <dev-haskell/tasty-golden-2.4
 		>=dev-haskell/tasty-hunit-0.2 <dev-haskell/tasty-hunit-0.11 )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	dev-libs/libpcre
+	sys-libs/ncurses:=[unicode(+)]
+	x11-libs/libX11
+	x11-libs/libXScrnSaver
+	x11-libs/libXext
+	x11-libs/libXinerama
+	x11-libs/libXrandr
+"

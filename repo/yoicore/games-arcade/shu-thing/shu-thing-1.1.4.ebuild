@@ -26,5 +26,13 @@ RDEPEND="dev-haskell/glut:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.6
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/glu
+	virtual/opengl
+"
 
 S="${WORKDIR}/${MY_P}"

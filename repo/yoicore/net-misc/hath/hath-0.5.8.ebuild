@@ -28,6 +28,12 @@ DEPEND="${RDEPEND}
 		sys-apps/grep[pcre]
 	)
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_install() {
 	cabal_src_install

@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=4
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="Convert between Dhall and YAML"
@@ -22,22 +22,32 @@ CABAL_CHDEPS=(
 	'text                      >= 0.11.1.0  && < 2.1' 'text >= 0.11.1.0'
 	)
 
-RDEPEND=">=dev-haskell/aeson-1.0.0.0:=[profile?] <dev-haskell/aeson-2.3:=[profile?]
-	>=dev-haskell/ansi-terminal-0.6.3.1:=[profile?] <dev-haskell/ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/hsyaml-0.2:=[profile?] <dev-haskell/hsyaml-0.3:=[profile?]
-	>=dev-haskell/hsyaml-aeson-0.2:=[profile?] <dev-haskell/hsyaml-aeson-0.3:=[profile?]
-	>=dev-haskell/optparse-applicative-0.14.0.0:=[profile?] <dev-haskell/optparse-applicative-0.19:=[profile?]
-	>=dev-haskell/prettyprinter-1.7.0:=[profile?]
-	>=dev-haskell/prettyprinter-ansi-terminal-1.1.1:=[profile?] <dev-haskell/prettyprinter-ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/text-0.11.1.0:=[profile?]
-	dev-haskell/vector:=[profile?]
-	>=dev-lang/dhall-1.31.0:=[profile?] <dev-lang/dhall-1.43:=[profile?]
+RDEPEND=">=dev-haskell/aeson-1.0.0.0:= <dev-haskell/aeson-2.3:=
+	>=dev-haskell/ansi-terminal-0.6.3.1:= <dev-haskell/ansi-terminal-1.2:=
+	>=dev-haskell/hsyaml-0.2:= <dev-haskell/hsyaml-0.3:=
+	>=dev-haskell/hsyaml-aeson-0.2:= <dev-haskell/hsyaml-aeson-0.3:=
+	>=dev-haskell/optparse-applicative-0.14.0.0:= <dev-haskell/optparse-applicative-0.19:=
+	>=dev-haskell/prettyprinter-1.7.0:=
+	>=dev-haskell/prettyprinter-ansi-terminal-1.1.1:= <dev-haskell/prettyprinter-ansi-terminal-1.2:=
+	>=dev-haskell/text-0.11.1.0:=
+	dev-haskell/vector:=
+	>=dev-haskell/dhall-1.31.0:= <dev-haskell/dhall-1.43:=
 	>=dev-lang/ghc-9.0.2:=
-	>=dev-util/dhall-json-1.6.0:=[profile?] <dev-util/dhall-json-1.8:=[profile?]
+	>=dev-haskell/dhall-json-1.6.0:= <dev-haskell/dhall-json-1.8:=
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 	test? ( <dev-haskell/tasty-1.6
 		<dev-haskell/tasty-expected-failure-0.13
 		>=dev-haskell/tasty-hunit-0.2 )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/aeson-1.4.0.0', '<dev-haskell/aeson-1.6'] ['>=dev-haskell/aeson-2.0.0.0', '<dev-haskell/aeson-2.3'] )
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ['>=dev-haskell/text-1.2.3', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "

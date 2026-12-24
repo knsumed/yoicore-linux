@@ -25,3 +25,15 @@ RDEPEND=">=dev-haskell/random-1.0:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.6
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	virtual/libcrypt:=
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	x11-libs/libX11
+	x11-libs/libXScrnSaver
+	x11-libs/libXext
+	x11-libs/libXinerama
+	x11-libs/libXrandr
+"

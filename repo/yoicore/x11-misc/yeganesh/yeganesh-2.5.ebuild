@@ -28,6 +28,13 @@ RDEPEND+="
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-1.6
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	x11-misc/dmenu
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_configure() {
 	haskell-cabal_src_configure \

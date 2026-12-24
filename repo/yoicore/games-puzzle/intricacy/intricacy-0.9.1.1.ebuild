@@ -111,6 +111,20 @@ DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 	curses? ( virtual/pkgconfig )
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	curses? ( !sdl1? ( <dev-haskell/hscurses-1.6:= sys-libs/ncurses server? ( >=dev-haskell/argon2-1.3:= <dev-haskell/argon2-1.4:= >=dev-haskell/mime-mail-0.4.4:= <dev-haskell/mime-mail-0.6:= >=dev-haskell/network-fancy-0.1.5:= <dev-haskell/network-fancy-0.3:= >=dev-haskell/pipes-4:= <dev-haskell/pipes-4.4:= sendmail? ( >=dev-haskell/smtp-mail-0.1.4.1:= <dev-haskell/smtp-mail-0.6:= ) ) ) )
+	!curses? ( server? ( >=dev-haskell/argon2-1.3:= <dev-haskell/argon2-1.4:= >=dev-haskell/mime-mail-0.4.4:= <dev-haskell/mime-mail-0.6:= >=dev-haskell/network-fancy-0.1.5:= <dev-haskell/network-fancy-0.3:= >=dev-haskell/pipes-4:= <dev-haskell/pipes-4.4:= sendmail? ( >=dev-haskell/smtp-mail-0.1.4.1:= <dev-haskell/smtp-mail-0.6:= ) ) )
+	sdl1? ( >=dev-haskell/sdl-0.6.5:= <dev-haskell/sdl-0.7:= >=dev-haskell/sdl-gfx-0.6:= <dev-haskell/sdl-gfx-0.8:= >=dev-haskell/sdl-ttf-0.6:= <dev-haskell/sdl-ttf-0.7:= curses? ( <dev-haskell/hscurses-1.6:= sys-libs/ncurses ) server? ( >=dev-haskell/argon2-1.3:= <dev-haskell/argon2-1.4:= >=dev-haskell/mime-mail-0.4.4:= <dev-haskell/mime-mail-0.6:= >=dev-haskell/network-fancy-0.1.5:= <dev-haskell/network-fancy-0.3:= >=dev-haskell/pipes-4:= <dev-haskell/pipes-4.4:= sendmail? ( >=dev-haskell/smtp-mail-0.1.4.1:= <dev-haskell/smtp-mail-0.6:= ) ) sound? ( >=dev-haskell/sdl-mixer-0.6:= <dev-haskell/sdl-mixer-0.7:= ) )
+	!sdl2? ( !curses? ( !sdl1? ( server? ( sendmail? ( >=dev-haskell/smtp-mail-0.1.4.1:= <dev-haskell/smtp-mail-0.6:= ) ) ) ) )
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	media-libs/libsdl2
+	media-libs/sdl2-gfx
+	media-libs/sdl2-mixer[midi]
+	media-libs/sdl2-ttf
+	sys-libs/ncurses:=[unicode(+)]
+"
 
 src_configure() {
 	haskell-cabal_src_configure \

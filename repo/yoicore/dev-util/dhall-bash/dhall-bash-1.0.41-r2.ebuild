@@ -7,7 +7,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=2
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour"
+CABAL_FEATURES=""
 inherit haskell-cabal
 
 DESCRIPTION="Compile Dhall to Bash"
@@ -22,13 +22,21 @@ CABAL_CHDEPS=(
 	'text                      >= 0.2      && < 2.1' 'text >= 0.2')
 
 RDEPEND="
-	<dev-haskell/neat-interpolation-0.6:=[profile?]
-	>=dev-haskell/optparse-generic-1.1.1:=[profile?] <dev-haskell/optparse-generic-1.6:=[profile?]
-	<dev-haskell/shell-escape-0.3:=[profile?]
-	>=dev-haskell/text-0.2:=[profile?]
-	>=dev-lang/dhall-1.42.0:=[profile?] <dev-lang/dhall-1.43:=[profile?]
+	<dev-haskell/neat-interpolation-0.6:=
+	>=dev-haskell/optparse-generic-1.1.1:= <dev-haskell/optparse-generic-1.6:=
+	<dev-haskell/shell-escape-0.3:=
+	>=dev-haskell/text-0.2:=
+	>=dev-haskell/dhall-1.42.0:= <dev-haskell/dhall-1.43:=
 	>=dev-lang/ghc-8.10.6:=
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.2.1.0
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "

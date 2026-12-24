@@ -29,3 +29,11 @@ RDEPEND=">=dev-haskell/regex-compat-0.95.2:= <dev-haskell/regex-compat-0.96:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0 <dev-haskell/cabal-3.15
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-texlive/texlive-mathscience:=
+	dev-texlive/texlive-latexextra:=
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"

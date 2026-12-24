@@ -81,7 +81,7 @@ RDEPEND=">=dev-haskell/aeson-1.4:=[profile?] <dev-haskell/aeson-2.4:=[profile?]
 	>=dev-haskell/xml-1.3:=[profile?] <dev-haskell/xml-1.4:=[profile?]
 	>=dev-haskell/xml-helpers-1.0:=[profile?] <dev-haskell/xml-helpers-1.1:=[profile?]
 	>=dev-haskell/yaml-0.11:=[profile?] <dev-haskell/yaml-0.12:=[profile?]
-	>=dev-lang/dhall-1.40:=[profile?] <dev-lang/dhall-1.43:=[profile?]
+	>=dev-haskell/dhall-1.40:=[profile?] <dev-haskell/dhall-1.43:=[profile?]
 	>=dev-lang/ghc-9.0.2:=
 	virtual/libudev
 	x11-libs/gtk+:3

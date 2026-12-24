@@ -8,7 +8,7 @@ EAPI=8
 
 CABAL_HACKAGE_REVISION=2
 
-CABAL_FEATURES="lib profile haddock hoogle hscolour test-suite"
+CABAL_FEATURES="test-suite"
 inherit haskell-cabal
 
 DESCRIPTION="A configuration language guaranteed to terminate"
@@ -27,49 +27,49 @@ PATCHES=(
 	"${FILESDIR}"/${P}-time.patch
 )
 
-RDEPEND=">=dev-haskell/aeson-1.0.0.0:=[profile?] <dev-haskell/aeson-2.3:=[profile?]
-	<dev-haskell/aeson-pretty-0.9:=[profile?]
-	>=dev-haskell/ansi-terminal-0.6.3.1:=[profile?] <dev-haskell/ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/atomic-write-0.2.0.7:=[profile?] <dev-haskell/atomic-write-0.3:=[profile?]
-	>=dev-haskell/base16-bytestring-1.0.0.0:=[profile?]
-	<dev-haskell/case-insensitive-1.3:=[profile?]
-	>=dev-haskell/cborg-0.2.0.0:=[profile?] <dev-haskell/cborg-0.3:=[profile?]
-	>=dev-haskell/cborg-json-0.2.2.0:=[profile?] <dev-haskell/cborg-json-0.3:=[profile?]
-	<dev-haskell/contravariant-1.6:=[profile?]
-	dev-haskell/cryptohash-sha256:=[profile?]
-	<dev-haskell/data-fix-0.4:=[profile?]
-	>=dev-haskell/diff-0.2:=[profile?] <dev-haskell/diff-1.1:=[profile?]
-	>=dev-haskell/dotgen-0.4.2:=[profile?] <dev-haskell/dotgen-0.5:=[profile?]
-	>=dev-haskell/either-5:=[profile?] <dev-haskell/either-5.1:=[profile?]
-	>=dev-haskell/half-0.2.2.3:=[profile?] <dev-haskell/half-0.4:=[profile?]
-	>=dev-haskell/hashable-1.2:=[profile?] <dev-haskell/hashable-1.6:=[profile?]
-	>=dev-haskell/haskeline-0.7.2.1:=[profile?] <dev-haskell/haskeline-0.9:=[profile?]
-	<dev-haskell/indexed-traversable-0.2:=[profile?]
-	>=dev-haskell/megaparsec-8:=[profile?] <dev-haskell/megaparsec-10:=[profile?]
-	>=dev-haskell/microlens-0.4.14.0:=[profile?] <dev-haskell/microlens-0.6:=[profile?]
-	>=dev-haskell/microlens-mtl-0.1:=[profile?] <dev-haskell/microlens-mtl-0.3:=[profile?]
-	<dev-haskell/mmorph-1.3:=[profile?]
-	>=dev-haskell/network-uri-2.6:=[profile?] <dev-haskell/network-uri-2.7:=[profile?]
-	>=dev-haskell/optparse-applicative-0.14.0.0:=[profile?] <dev-haskell/optparse-applicative-0.20:=[profile?]
-	dev-haskell/parser-combinators:=[profile?]
-	>=dev-haskell/parsers-0.12.4:=[profile?] <dev-haskell/parsers-0.13:=[profile?]
-	<dev-haskell/pretty-simple-4.2:=[profile?]
-	>=dev-haskell/prettyprinter-1.7.0:=[profile?] <dev-haskell/prettyprinter-1.8:=[profile?]
-	>=dev-haskell/prettyprinter-ansi-terminal-1.1.2:=[profile?] <dev-haskell/prettyprinter-ansi-terminal-1.2:=[profile?]
-	>=dev-haskell/repline-0.4.0.0:=[profile?] <dev-haskell/repline-0.5:=[profile?]
-	>=dev-haskell/scientific-0.3.0.0:=[profile?] <dev-haskell/scientific-0.4:=[profile?]
-	>=dev-haskell/serialise-0.2.0.0:=[profile?] <dev-haskell/serialise-0.3:=[profile?]
-	>=dev-haskell/text-0.11.1.0:=[profile?] <dev-haskell/text-2.2:=[profile?]
-	>=dev-haskell/text-manipulate-0.2.0.1:=[profile?] <dev-haskell/text-manipulate-0.4:=[profile?]
-	>=dev-haskell/text-short-0.1:=[profile?] <dev-haskell/text-short-0.2:=[profile?]
-	>=dev-haskell/th-lift-instances-0.1.13:=[profile?] <dev-haskell/th-lift-instances-0.2:=[profile?]
-	>=dev-haskell/unix-compat-0.4.2:=[profile?] <dev-haskell/unix-compat-0.8:=[profile?]
-	>=dev-haskell/unordered-containers-0.1.3.0:=[profile?] <dev-haskell/unordered-containers-0.3:=[profile?]
-	>=dev-haskell/vector-0.11.0.0:=[profile?] <dev-haskell/vector-0.14:=[profile?]
+RDEPEND=">=dev-haskell/aeson-1.0.0.0:= <dev-haskell/aeson-2.3:=
+	<dev-haskell/aeson-pretty-0.9:=
+	>=dev-haskell/ansi-terminal-0.6.3.1:= <dev-haskell/ansi-terminal-1.2:=
+	>=dev-haskell/atomic-write-0.2.0.7:= <dev-haskell/atomic-write-0.3:=
+	>=dev-haskell/base16-bytestring-1.0.0.0:=
+	<dev-haskell/case-insensitive-1.3:=
+	>=dev-haskell/cborg-0.2.0.0:= <dev-haskell/cborg-0.3:=
+	>=dev-haskell/cborg-json-0.2.2.0:= <dev-haskell/cborg-json-0.3:=
+	<dev-haskell/contravariant-1.6:=
+	dev-haskell/cryptohash-sha256:=
+	<dev-haskell/data-fix-0.4:=
+	>=dev-haskell/diff-0.2:= <dev-haskell/diff-1.1:=
+	>=dev-haskell/dotgen-0.4.2:= <dev-haskell/dotgen-0.5:=
+	>=dev-haskell/either-5:= <dev-haskell/either-5.1:=
+	>=dev-haskell/half-0.2.2.3:= <dev-haskell/half-0.4:=
+	>=dev-haskell/hashable-1.2:= <dev-haskell/hashable-1.6:=
+	>=dev-haskell/haskeline-0.7.2.1:= <dev-haskell/haskeline-0.9:=
+	<dev-haskell/indexed-traversable-0.2:=
+	>=dev-haskell/megaparsec-8:= <dev-haskell/megaparsec-10:=
+	>=dev-haskell/microlens-0.4.14.0:= <dev-haskell/microlens-0.6:=
+	>=dev-haskell/microlens-mtl-0.1:= <dev-haskell/microlens-mtl-0.3:=
+	<dev-haskell/mmorph-1.3:=
+	>=dev-haskell/network-uri-2.6:= <dev-haskell/network-uri-2.7:=
+	>=dev-haskell/optparse-applicative-0.14.0.0:= <dev-haskell/optparse-applicative-0.20:=
+	dev-haskell/parser-combinators:=
+	>=dev-haskell/parsers-0.12.4:= <dev-haskell/parsers-0.13:=
+	<dev-haskell/pretty-simple-4.2:=
+	>=dev-haskell/prettyprinter-1.7.0:= <dev-haskell/prettyprinter-1.8:=
+	>=dev-haskell/prettyprinter-ansi-terminal-1.1.2:= <dev-haskell/prettyprinter-ansi-terminal-1.2:=
+	>=dev-haskell/repline-0.4.0.0:= <dev-haskell/repline-0.5:=
+	>=dev-haskell/scientific-0.3.0.0:= <dev-haskell/scientific-0.4:=
+	>=dev-haskell/serialise-0.2.0.0:= <dev-haskell/serialise-0.3:=
+	>=dev-haskell/text-0.11.1.0:= <dev-haskell/text-2.2:=
+	>=dev-haskell/text-manipulate-0.2.0.1:= <dev-haskell/text-manipulate-0.4:=
+	>=dev-haskell/text-short-0.1:= <dev-haskell/text-short-0.2:=
+	>=dev-haskell/th-lift-instances-0.1.13:= <dev-haskell/th-lift-instances-0.2:=
+	>=dev-haskell/unix-compat-0.4.2:= <dev-haskell/unix-compat-0.8:=
+	>=dev-haskell/unordered-containers-0.1.3.0:= <dev-haskell/unordered-containers-0.3:=
+	>=dev-haskell/vector-0.11.0.0:= <dev-haskell/vector-0.14:=
 	>=dev-lang/ghc-9.0.2:=
-	http? ( >=dev-haskell/http-client-0.5.0:=[profile?] <dev-haskell/http-client-0.8:=[profile?]
-		>=dev-haskell/http-types-0.7.0:=[profile?] <dev-haskell/http-types-0.13:=[profile?]
-		http-client-tls? ( >=dev-haskell/http-client-tls-0.2.0:=[profile?] <dev-haskell/http-client-tls-0.5:=[profile?] ) )
+	http? ( >=dev-haskell/http-client-0.5.0:= <dev-haskell/http-client-0.8:=
+		>=dev-haskell/http-types-0.7.0:= <dev-haskell/http-types-0.13:=
+		http-client-tls? ( >=dev-haskell/http-client-tls-0.2.0:= <dev-haskell/http-client-tls-0.5:= ) )
 "
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
@@ -91,6 +91,14 @@ DEPEND="${RDEPEND}
 	http? ( test? ( !http-client-tls? ( dev-haskell/http-client-tls ) ) )
 	!http? ( test? ( dev-haskell/http-client
 				dev-haskell/http-client-tls ) )
+"
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/zlib:=
+	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
 "
 
 src_configure() {

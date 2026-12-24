@@ -35,3 +35,14 @@ RDEPEND=">=dev-haskell/glut-2.7:= <dev-haskell/glut-2.8:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	media-libs/libsdl2
+	media-libs/sdl2-image
+	media-libs/sdl2-mixer[midi]
+	sys-libs/ncurses:=[unicode(+)]
+	virtual/glu
+	virtual/opengl
+"

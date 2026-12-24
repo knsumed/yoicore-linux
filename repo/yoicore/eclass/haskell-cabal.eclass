@@ -573,7 +573,9 @@ cabal-configure() {
 			cabalconf+=(--enable-shared)
 			# Known to break on ghc-7.8/Cabal-1.18
 			# https://ghc.haskell.org/trac/ghc/ticket/9625
-			cabalconf+=(--enable-executable-dynamic)
+			# yoiCore: packages without a library link their programs
+			# statically, so that they install without GHC.
+			[[ -n ${CABAL_HAS_LIBRARIES} ]] && cabalconf+=(--enable-executable-dynamic)
 		fi
 	fi
 
@@ -615,6 +617,12 @@ cabal-copy() {
 	set -- copy "$@" --destdir="${D}"
 	echo ./setup "$@"
 	./setup "$@" || die "setup copy failed"
+
+	# yoiCore: Cabal copies the library too when the ebuild leaves out "lib".
+	if [[ -z ${CABAL_HAS_LIBRARIES} ]]; then
+		rm -rf "${ED}/usr/$(get_libdir)/${P}" "${ED}/usr/$(get_libdir)"/*-linux-ghc-* || die
+		rmdir "${ED}/usr/$(get_libdir)" 2> /dev/null
+	fi
 
 	# cabal is a bit eager about creating dirs,
 	# so remove them if they are empty

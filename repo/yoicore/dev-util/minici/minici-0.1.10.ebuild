@@ -30,3 +30,10 @@ RDEPEND=">=dev-haskell/glob-0.10.2:= <dev-haskell/glob-0.11:=
 DEPEND="${RDEPEND}
 	>=dev-haskell/cabal-3.4.1.0
 "
+# yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
+RDEPEND="
+	>=dev-vcs/git-2.49.1
+	dev-libs/gmp:0=
+	dev-libs/libffi:=
+	sys-libs/ncurses:=[unicode(+)]
+"
