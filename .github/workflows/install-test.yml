@@ -1,11 +1,18 @@
 # Installs a published ISO in QEMU/KVM on the runner and checks the
-# installed system (tests/vm/e2e-install.sh, test plan E2E-2): ext4 in BIOS
-# and UEFI, then the advina desktop from the binhost.
+# installed system (test plan §5).  Tests:
+#   bios, uefi   ext4 without a desktop (tests/vm/e2e-install.sh, E2E-2)
+#   advina       UEFI with the advina desktop from the binhost
+#   system       French keyboard, yoi install/remove/update, signatures
+#                (tests/vm/system-test.sh, E2E-5)
+# Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
 # Manual trigger; the images workflow does not depend on it.
 name: install-test
 on:
   workflow_dispatch:
     inputs:
+      tests:
+        description: 'JSON list: bios, uefi, advina, system'
+        default: '["bios","uefi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -18,10 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { firmware: bios, desktop: none }
-          - { firmware: uefi, desktop: none }
-          - { firmware: uefi, desktop: advina }
+        test: ${{ fromJSON(inputs.tests) }}
     steps:
       - uses: actions/checkout@v4
       - name: QEMU, OVMF and KVM
@@ -31,21 +35,33 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Download and check the ISO
+        shell: bash # with pipefail: a failed check stops the job
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p work/iso && cd work/iso
-          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p SHA256SUMS
-          sha256sum --check SHA256SUMS
-      - name: Install and boot (${{ matrix.firmware }}, desktop ${{ matrix.desktop }})
+          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
+          ../../tests/vm/verify-iso.sh . | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test ${{ matrix.test }}
+        env:
+          TEST: ${{ matrix.test }}
         run: |
-          tests/vm/e2e-install.sh --fs ext4 --firmware ${{ matrix.firmware }} \
-            --desktop ${{ matrix.desktop }} work/iso/yoicore-*.iso
+          case $TEST in
+            bios | uefi) tests/vm/e2e-install.sh --fs ext4 --firmware "$TEST" work/iso/yoicore-*.iso ;;
+            advina) tests/vm/e2e-install.sh --fs ext4 --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
+            system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
+            *) echo "unknown test $TEST"; exit 1 ;;
+          esac
+      - name: Verdicts of the cases
+        if: always()
+        run: if [ -f work/vm/system/results.txt ]; then sed 's/^/    /' work/vm/system/results.txt >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: install-${{ matrix.firmware }}-${{ matrix.desktop }}
-          path: work/vm/*.log
+          name: install-${{ matrix.test }}
+          path: |
+            work/vm/*.log
+            work/vm/system/
           if-no-files-found: ignore

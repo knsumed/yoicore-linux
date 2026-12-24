@@ -19,24 +19,27 @@
 # its SHA256SUMS (C54).
 #
 # Usage: tests/vm/e2e-install.sh [--fs ext4|btrfs|all] [--firmware bios|uefi|all]
-#                                [--desktop none|advina] [--install-only] [--keep] ISO
+#                                [--desktop none|advina] [--keymap K]
+#                                [--install-only] [--keep] ISO
 #   --desktop advina  install @yoicore-desktop from the binhost (needs Internet),
 #                     then check advina, greetd and its services on the disk
+#   --keymap K      console keymap of the answers (default us)
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none install_only=0 keep=0 iso=
+fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 iso=
 while (($#)); do
 	case $1 in
 	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
 	--firmware) [[ $2 == all ]] || fw_list=("$2"); shift 2 ;;
 	--desktop) desktop=$2; shift 2 ;;
+	--keymap) keymap=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
@@ -67,6 +70,7 @@ run_one() { # fs fw
 	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
+	    -e "s|^keymap = .*|keymap = \"${keymap}\"|" \
 	    -e "s|^name = \"none\"|name = \"${desktop}\"|" \
 	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"
 	fwargs=$(vm_firmware_args "${fw}" "${name}")
