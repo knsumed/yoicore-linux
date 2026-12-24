@@ -76,6 +76,9 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 qpid=$(cat "${VM_WORK}/desktop.pid")
 trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
 
+# One login for all commands: pam_openrc 0.64 loses count of logins that follow
+# each other within a second, then stops the user's services (GNOME) at a logout.
+VM_SSH_CONTROL=$(mktemp -u)
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 root() { guest sudo bash -s "$@"; } # script on stdin
 greetd_config() { # as the installer writes it; agreety replaces advina's when absent
@@ -181,7 +184,7 @@ logs() {
 	guest "cat /var/tmp/session.log" >"${out}/session.log" 2>&1 || true
 	guest "ps -eo user,pid,ppid,comm,args --forest" >"${out}/ps.log" 2>&1 || true
 	guest "sudo grep -h -e pam_openrc -e greetd -e elogind /var/log/auth.log /var/log/syslog; sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
-	guest "sh -c 'cat \$XDG_RUNTIME_DIR/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
+	guest "sh -c 'cat /run/user/*/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
 	guest cat terminal.log >"${out}/terminal.log" 2>&1 || true
 }
 pid=
@@ -197,7 +200,7 @@ if [[ ${x11} ]]; then
 	guest "DISPLAY=:0 setsid -f xterm -fa DejaVuSansMono -e sh -c 'fastfetch; sleep 600' >terminal.log 2>&1" || true
 else
 	# shellcheck disable=SC2016 # expanded in the guest
-	guest 'cd $XDG_RUNTIME_DIR && export WAYLAND_DISPLAY=$(ls -d wayland-? | tail -1) && cd && setsid -f foot -e sh -c "fastfetch; sleep 600" >terminal.log 2>&1' || true
+	guest 'export XDG_RUNTIME_DIR=/run/user/$(id -u); cd $XDG_RUNTIME_DIR && export WAYLAND_DISPLAY=$(ls -d wayland-? | tail -1) && cd && setsid -f foot -e sh -c "fastfetch; sleep 600" >terminal.log 2>&1' || true
 fi
 sleep 12
 screenshot terminal || ok=0
