@@ -10099,7 +10099,7 @@ dev-java/leiningen-bin-2.12.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	20
 media-gfx/gnome-photos-44.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 media-gfx/kgeotag-2.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 media-gfx/plantuml-1.2026.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-media-gfx/valentina-1.0.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+media-gfx/valentina-1.1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 media-sound/flac123-2.1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 media-sound/grip-4.2.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 media-sound/jack-audio-connection-kit-0.125.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -10279,7 +10279,7 @@ acct-user/deluge-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-ftp/frox-0.7.18-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-group/ftpproxy-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-user/ftpproxy-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-net-ftp/pureadmin-0.4-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+net-ftp/pureadmin-0.4-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/fam-0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-dns/dnssec-validator-2.2.3-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-dns/dnsviz-0.11.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -10398,6 +10398,7 @@ dev-java/javax-jsp-api-2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 dev-java/javax-servlet-api-3.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-java/javax-servlet-api-2.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/jdk-1.8.0-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+dev-java/openjdk-bin-11.0.33.1_p1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-java/openjdk-bin-8.514_p01	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/jre-1.8.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-nds/smbldap-tools-0.9.11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -10688,7 +10689,7 @@ app-emacs/whine-20231020	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12
 app-emacs/yasnippet-snippets-1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-emulation/diskimage-builder-3.41.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-emulation/dxvk-3.1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-app-emulation/glean-1.24.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-emulation/glean-1.24.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/ocaml-gettext-0.4.2-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/ocaml-gettext-stub-0.4.2-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ml/base-0.16.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -10921,7 +10922,6 @@ dev-db/libdbi-0.9.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/libdbi-drivers-0.9.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/myodbc-8.0.32	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/mysql-workbench-8.0.46	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-dev-db/percona-xtrabackup-8.3.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/pg-gvm-22.6.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-db/pgLatLon-0.16	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-debug/bpftrace-0.26.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11671,7 +11671,7 @@ dev-ruby/loofah-2.25.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-2
 dev-ruby/mail-2.9.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/maruku-0.7.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/maxitest-6.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-dev-ruby/mecab-ruby-0.996-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+dev-ruby/mecab-ruby-0.996-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/mechanize-2.14.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/mime-types-3.7.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/net-http-digest_auth-1.4.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11867,7 +11867,7 @@ app-misc/nwg-look-1.0.6	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23
 sci-ml/ollama-0.40.23	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 acct-group/ollama-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-user/ollama-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-sci-ml/ggml-1.3.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
+sci-ml/ggml-1.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 gui-terms/ghostty-1.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 gui-terms/ghostty-terminfo-1.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-lang/zig-bin-0.15.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11920,7 +11920,7 @@ dev-python/proton-core-0.7.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-
 dev-python/proton-keyring-linux-0.2.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-python/proton-vpn-api-core-6.2.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-python/proton-vpn-local-agent-1.6.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-app-admin/ananicy-cpp-1.1.1-r4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+app-admin/ananicy-cpp-1.1.1-r5	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-text/typst-0.15.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 gui-apps/wlr-randr-0.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 games-emulation/RetroArch-1.22.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
@@ -12145,7 +12145,7 @@ games-util/game-device-udev-rules-20260625	gentoo@fd46fd0259e3e5f3e04024fef5119e
 media-sound/lxmusic-0.4.7-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 media-sound/spotify-player-0.21.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 media-sound/zita-ajbridge-0.8.4-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-media-sound/ncspot-1.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
+media-sound/ncspot-1.5.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 dev-util/go-task-3.54.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-crypt/acme-sh-3.1.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 app-admin/kubectx-0.11.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
@@ -12298,7 +12298,7 @@ xfce-extra/xfce4-mixer-4.20.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	20
 xfce-extra/xfce4-docklike-plugin-0.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 dev-python/mdformat-1.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 net-im/gomuks-26.11.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-gui-apps/contour-0.6.1.7494	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/contour-0.6.1.7494-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-cpp/boxed-cpp-1.4.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-cpp/reflection-cpp-0.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 media-libs/libunicode-0.8.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
@@ -12336,7 +12336,7 @@ net-misc/batctl-2022.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-2
 games-simulation/singularity-1.00-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 gui-apps/ironbar-0.19.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-misc/gopsuinfo-0.1.9-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-games-board/cockatrice-20230914-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
+games-board/cockatrice-20230914-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 dev-util/bats-assert-2.2.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-admin/boinctui-2.7.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 net-misc/sshx-0.2.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
@@ -12585,7 +12585,7 @@ app-emulation/vendor-reset-0.1.1_pre20221205-r2	gentoo@fd46fd0259e3e5f3e04024fef
 app-emulation/virt-v2v-2.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ml/libvirt-ocaml-0.6.1.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-emulation/virtualbox-additions-7.2.22	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-app-emulation/virtualbox-guest-additions-7.2.22	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+app-emulation/virtualbox-guest-additions-7.2.22-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-group/vboxguest-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-group/vboxsf-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/vboxguest-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
@@ -12626,7 +12626,7 @@ app-admin/aerospike-amc-community-5.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29
 acct-group/aerospike-amc-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/aerospike-amc-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-admin/ansible-molecule-26.3.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-admin/authbind-2.1.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-admin/authbind-2.1.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-admin/aws-session-manager-plugin-1.2.896.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-admin/bitwarden-cli-bin-2026.9.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-admin/bitwarden-desktop-bin-2026.11.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -12710,7 +12710,7 @@ app-arch/tapeutils-0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 app-arch/tardelta-1.0.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-arch/unrpa-2.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-arch/zpaq-extras-3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-backup/bareos-25.0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-backup/bareos-25.0.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/bareos-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/bareos-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-backup/cdbackup-0.7.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -12725,7 +12725,7 @@ app-backup/rdup-1.1.15-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 app-backup/simplebackup-1.8.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-benchmarks/bootchart2-0.14.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-benchmarks/filebench-1.5.0_alpha3_p20200220	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-benchmarks/forkbomb-1.4-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-benchmarks/forkbomb-1.4-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-benchmarks/libc-bench-20110206	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-benchmarks/pmbw-0.6.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-containers/amazon-ecr-credential-helper-0.13.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -14264,8 +14264,6 @@ app-misc/dpscreenocr-1.4.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12
 app-misc/dragon-1.2.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/durdraw-0.29.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/egads-0.9.5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-misc/electricsheep-3.0.4_p20240213-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-media-libs/glee-5.4.0-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/ente-cli-0.4.8	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/enum-1.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/faq-0.0.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -14429,7 +14427,7 @@ dev-util/lottieconverter-0.2-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	20
 acct-group/mautrix-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-im/mautrix-linkedin-0.2609.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-linkedin-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-im/mautrix-meta-0.2510.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/mautrix-meta-0.2510.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-meta-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-im/mautrix-signal-26.09.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-signal-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
@@ -14457,7 +14455,7 @@ sci-libs/profnet-1.0.22	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 sci-libs/profphd-utils-1.0.10-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-biology/rebase-1901-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-biology/recon-1.08-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sci-biology/seqan-3.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sci-biology/seqan-3.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/lemon-1.3.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/coinor-cbc-2.10.12-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/coinor-clp-1.17.10-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -14982,12 +14980,12 @@ net-misc/taskchampion-sync-server-0.7.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29
 acct-user/taskchampion-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-group/taskchampion-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-mathematics/frama-c-server-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-sci-mathematics/frama-c-25.0-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+sci-mathematics/frama-c-25.0-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-ml/ocamlgraph-2.2.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/ppx_import-1.11.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/graphics-5.2.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-mathematics/frama-c-slicing-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-sci-mathematics/frama-c-callgraph-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+sci-mathematics/frama-c-callgraph-25.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sci-mathematics/frama-c-eva-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sci-mathematics/frama-c-pdg-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sci-mathematics/frama-c-sparecode-25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -15169,7 +15167,7 @@ games-arcade/alienwave-0.4.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 games-arcade/amphetamine-0.8.10-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-arcade/aop-0.6-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-arcade/apricots-0.2.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-games-simulation/flightgear-2024.1.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-simulation/flightgear-2024.1.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-games/simgear-2024.1.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-simulation/flightgear-data-2024.1.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-simulation/gl117-1.3.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15251,7 +15249,7 @@ sys-apps/fwts-24.03.00	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-2
 sys-apps/gat-0.23.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sys-apps/goawk-1.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-apps/grepcidr-2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sys-apps/heirloom-tools-070715-r8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sys-apps/heirloom-tools-070715-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-apps/hex-0.7.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sys-apps/highway-1.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-apps/hprofile-6.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15403,7 +15401,7 @@ games-board/eboard-1.1.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 games-board/freedoko-0.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/fruit-2.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/gambit-1.0.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-games-board/gmchess-0.29.6-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-board/gmchess-0.29.6-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/gnuchess-book-1.02-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/grhino-0.16.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/gtkatlantic-0.6.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15541,7 +15539,7 @@ dev-java/jna-5.19.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-lisp/roswell-23.10.14.114	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lua/basexx-0.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lua/binaryheap-0.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-lua/dromozoa-utf8-1.19	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-lua/dromozoa-utf8-1.19-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lua/fifo-0.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lua/hump-0.4.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lua/inifile-1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15636,7 +15634,7 @@ gui-apps/wbg-1.3.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	test
 media-sound/musikcube-3.0.5-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-sound/ncpamixer-1.3.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-sound/neocrystal-2.1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-media-sound/nuclear-bin-1.52.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+media-sound/nuclear-bin-1.52.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-sound/orca-c-0_pre20250416-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-sound/owntone-29.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-user/owntone-0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
@@ -15663,7 +15661,7 @@ net-misc/dhcdrop-0.5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 net-misc/dpibreak-0.6.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/ena-driver-2.18.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/ethercard-diag-20050321.1g-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/eventd-0.29.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/eventd-0.29.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/exabgp-5.0.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/exabgp-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/exabgp-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
@@ -15925,7 +15923,7 @@ sci-mathematics/sha1-polyml-5.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 sci-mathematics/slepc-3.25.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/spin-6.5.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/stp-2.3.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sci-mathematics/topcom-1.1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sci-mathematics/topcom-1.1.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/twelf-1.7.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/vampire-5.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/verifpal-0.27.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16012,7 +16010,7 @@ dev-ml/xml-light-2.5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 dev-nim/boomer-0_pre20240208	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-nim/x11-1.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-nim/opengl-1.2.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-dev-nim/nimbus-1.1.5	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-nim/nimbus-1.1.5-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-perl/ZMQ-FFI-1.190.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/FFI-Platypus-2.120.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/constant-boolean-0.20.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16233,7 +16231,7 @@ dev-libs/libgcrypt-compat-1.5.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 dev-libs/libite-2.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/libmelf-0.4.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/libpcre-debian-8-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-libs/libpkgmanifest-0.5.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-libs/libpkgmanifest-0.5.9-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-perl/Data-Serializer-0.650.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Data-Stream-Bulk-0.110.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Data-URIEncode-0.110.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16262,7 +16260,7 @@ dev-python/channels-4.3.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-
 dev-python/click-didyoumean-0.3.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/click-repl-0.4.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/click-threading-0.5.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-python/cloudflare-5.11.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-python/cloudflare-5.11.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/segno-1.6.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/sentry-sdk-2.73.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/serverfiles-0.3.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16388,7 +16386,7 @@ x11-themes/apple-cursor-2.0.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2
 x11-themes/arc-darkest-colors-0_pre20201112	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 x11-themes/arc-kde-20220908	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-editors/logseq-desktop-bin-2.0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-editors/mined-2015.25	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-editors/mined-2015.25-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-editors/pulsar-bin-1.132.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-editors/remarkable-1.9.0_pre20210320-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-editors/sandy-0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16901,7 +16899,7 @@ games-strategy/unciv-bin-4.15.6_p1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0
 games-strategy/vcmi-1.7.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-strategy/warmux-11.04.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-strategy/zedonline-bin-0.3.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-games-util/atlas-0.6.1_beta_pre20181202	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-util/atlas-0.6.1_beta_pre20181202-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-plugins/alsa-sndio-0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-plugins/alsaequal-0.7.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-plugins/argotlunar-bin-2.06-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -16955,7 +16953,6 @@ sci-astronomy/galaxy-2.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 sci-astronomy/gasgano-2.4.8-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-java/gnu-regexp-1.1.4-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-astronomy/idlastro-20161220-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sci-astronomy/psfex-3.17.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-biology/STAR-2.7.10a	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-biology/aaindex-9.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-biology/amap-2.2-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -17136,7 +17133,7 @@ games-emulation/mgba-jg-0.10.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8
 games-emulation/nestopia-jg-2.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-emulation/prosystem-jg-1.5.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-emulation/vecx-jg-1.2.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-gnustep-libs/gsldap-0.0.1_pre20070219-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+gnustep-libs/gsldap-0.0.1_pre20070219-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 gui-apps/ReGreet-0.3.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/corearchiver-5.0.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-plugins/whysynth-20170701_p20180323-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -17581,7 +17578,7 @@ media-gfx/beeref-0.3.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	
 media-gfx/blender-bin-5.3.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-gfx/bonzomatic-2023.06.15	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-gfx/cropgui-0.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-media-gfx/czkawka-12.0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+media-gfx/czkawka-12.0.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-gfx/digikam-9.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 media-gfx/displaycal-py3-3.9.19-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-gfx/dmtx-utils-0.7.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -17673,17 +17670,17 @@ app-misc/bb-1.3.0_rc1-r7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12
 app-misc/beancounter-0.8.10-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/bfetch-0.20260427	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/bgrep-0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-misc/bitfake2-1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-misc/bitfake2-1.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/blahaj-2.2.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-db/libpg_query-17.6.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-db/pg_query_vala-0.1.0_pre20241001	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-dev-db/pg_repack-1.5.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-db/pg_repack-1.5.3-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-db/rum-1.3.15	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-db/sqlcmd-1.11.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-db/tdscpp-20250301	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/bas-2.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/bun-bin-1.4.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-dev-lang/c-intercal-33.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-lang/c-intercal-33.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/cc65-2.19-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/cll1h-0.6-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/crystal-bin-1.22.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -17739,7 +17736,7 @@ dev-python/pytest-repeat-0.9.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2
 dev-python/pytest-reraise-2.1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/pytest-snapshot-0.9.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/pytest-socket-0.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-python/pytest-steps-1.8.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-python/pytest-steps-1.8.0-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-ruby/settingslogic-2.0.9-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ruby/simpleidn-0.2.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ruby/slop-4.10.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18025,7 +18022,7 @@ sci-libs/cartopy-0.26.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 sci-libs/clblas-2.12-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/clblast-1.6.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/cmpfit-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sci-libs/coinor-alps-1.5.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sci-libs/coinor-alps-1.5.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/coinor-bcp-1.4.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/coinor-bcps-0.94.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-libs/coinor-blis-0.94.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18034,7 +18031,7 @@ sys-cluster/opencoarrays-2.11.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	20
 sys-cluster/pconsole-1.0-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-cluster/poolmon-0.6-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-cluster/rocm-k8s-device-plugin-0.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sys-cluster/slurm-24.05.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sys-cluster/slurm-24.05.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-user/slurm-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-group/slurm-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sys-cluster/spark-bin-3.1.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18210,8 +18207,8 @@ acct-group/vdr-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/vdr-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 media-tv/gtk-v4l-0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-tv/tvbrowser-bin-4.2.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-java/openjdk-25.0.5.1_p2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-dev-java/openjdk-11.0.33.1_p1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/openjdk-25.0.5.1_p2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/openjdk-11.0.33.1_p1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 media-video/alevt-1.8.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-video/aravis-0.8.34-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/lyrics-in-terminal-1.8.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -18220,7 +18217,7 @@ net-misc/mbpoll-1.5.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	t
 net-misc/megacmd-2.5.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/midentd-2.3.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/minissdpd-1.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/mulk-0.7.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/mulk-0.7.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/myip-1.2.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/ncman-0.0.1_p20190327-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/ncp-1.2.4-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18304,7 +18301,7 @@ dev-ml/pp-2.0.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 dev-ml/pp_loc-2.1.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ml/pprint-20230830-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ml/ppx_blob-0.9.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-dev-ml/ppx_deriving_yojson-3.10.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-ml/ppx_deriving_yojson-3.10.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Template-Plugin-Cycle-1.60.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Template-Tiny-1.160.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Term-ReadLine-TTYtter-1.400.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18408,7 +18405,7 @@ dev-go/protobuf-go-1.36.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 dev-go/protoc-gen-go-grpc-1.82.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-proxy/byedpi-0.17.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/byedpi-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-proxy/cntlm-0.93_beta5-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-proxy/cntlm-0.93_beta5-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/cntlm-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/cntlm-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-proxy/dnss-0.1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -18452,7 +18449,7 @@ app-misc/cfiles-1.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	t
 app-misc/chayang-0.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/cheat-4.3.3-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/clifm-1.18	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-misc/clipboard-0.10.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-misc/clipboard-0.10.0-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/cmd-timer-2.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/consoleet-utils-1.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-misc/crunch-3.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18472,14 +18469,13 @@ dev-embedded/esp-idf-kconfig-3.14.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca
 dev-embedded/esp-idf-monitor-1.10.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-embedded/esp-idf-nvs-partition-gen-0.1.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/neko-2.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-lang/opencilk-2.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/opencilk-bin-2.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/parrot-8.1.0-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/picolisp-26.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/quickjs-2026.06.04-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/scrapscript-0.1.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/snobol-2.3.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-lang/souffle-2.5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-lang/souffle-2.5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/teyjus-2.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-lang/uiua-0.18.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-lang/unison-lang-bin-2.0.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18555,7 +18551,6 @@ games-util/lgogdownloader-3.21	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2
 games-util/libtess2-1.0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/linux-wbfs-manager-0.1.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/linuxtrack-qt6-wayland-1.4.10	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-games-util/loki_patch-20091105-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-util/xdelta-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 games-util/mcrcon-0.7.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/minigalaxy-1.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -18925,7 +18920,7 @@ dev-util/riffdiff-3.7.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 dev-util/rocm-smi-7.2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-util/rtc-testbench-5.5	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-util/runme-3.15.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-util/rz-ghidra-0.8.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+dev-util/rz-ghidra-0.9.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-misc/sdljoytest-11102003	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-misc/sex-1.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-misc/sound-of-sorting-0.6.6_pre20221012-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -19197,6 +19192,33 @@ www-nginx/ngx-lua-module-0.10.27	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8
 www-nginx/ngx-lua-upstream-0.07	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 www-nginx/ngx-memc-0.20	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-libs/atlas-3.11.41	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+virtual/jre-17	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+virtual/jdk-17	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/openjdk-bin-17.0.21.1_p2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/gradle-bin-9.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-cpp/antlr-cpp-2.7.7-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/jaxb-api-2.3.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/jakarta-activation-api-1.2.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/commons-io-2.18.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/jakarta-activation-1.2.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/asm-9.7.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/hamcrest-core-1.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/javacc-4.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/javax-servlet-api-3.0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/jansi-1.18	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-java/commons-digester-2.1-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-ruby/activesupport-8.1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-ruby/rack-3.1.19	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+media-libs/allegro-5.2.10.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-engines/love-0.7.2-r100	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-engines/love-0.8.0-r100	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-libs/openssl-compat-1.0.2u-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-util/xdelta-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-games/clanlib-0.8.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+sci-physics/hepmc-3.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-java/antlr-3.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+sci-biology/hmmer-2.3.2-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-lang/php-8.3.38	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-geosciences/gnome-maps-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 media-sound/gnome-sound-recorder-42.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-i18n/mozc-3.33.6133	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24

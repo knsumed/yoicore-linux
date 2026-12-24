@@ -370,7 +370,6 @@ games-util/lgogdownloader
 games-util/libtess2
 games-util/linux-wbfs-manager
 games-util/linuxtrack-qt6-wayland
-games-util/loki_patch
 games-util/mcrcon
 games-util/minigalaxy
 games-util/modrinth-app-bin

@@ -107,6 +107,7 @@ app-misc/cmsv7 licence babelstar
 app-misc/crush licence FSL-1.1-MIT
 app-misc/doublecmd-bin licence freedist
 app-misc/elasticsearch licence Elastic-2.0
+app-misc/electricsheep needs media-libs/glee
 app-misc/fr24feed licence Flightradar24
 app-misc/geneweb no ebuilds to satisfy "=dev-ml/calendars-1*:=[ocamlopt?]" (for app-misc/geneweb-7.1.0_beta2-r2)
 app-misc/gentodo requirement of app-misc/gentodo: python_targets_python3_12 python_targets_python3_12
@@ -188,6 +189,7 @@ dev-db/mongodb licence SSPL-1
 dev-db/mongodb-compass-bin licence SSPL-1
 dev-db/ocp licence OTN of dev-db/oracle-instantclient
 dev-db/oracle-instantclient licence OTN
+dev-db/percona-xtrabackup bundles MySQL 8.3 with a Boost that Clang 22 refuses
 dev-db/pglogical requirement of dev-db/pglogical: any-of ( postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14 )
 dev-db/pgpool2 requirement of dev-db/pgpool2: any-of ( postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14 )
 dev-db/plr requirement of dev-db/plr: postgres_targets_postgres14
@@ -261,6 +263,7 @@ dev-lang/haxe no ebuilds to satisfy ">=dev-lang/ocaml-5.0:=[ocamlopt?]" (for dev
 dev-lang/inform licence Inform
 dev-lang/jwasm licence Watcom-1.0
 dev-lang/mmix licence mmix
+dev-lang/opencilk is a fork of LLVM 14 that takes hours; dev-lang/opencilk-bin replaces it
 dev-lang/pico8 licence PICO-8
 dev-lang/pypy3-exe no ebuilds to satisfy ">=dev-lang/pypy-2.7.8.0.0-r1:2.7" (for dev-lang/pypy3-exe-3.11.8.0.1)
 dev-lang/rust needs dev-lang/rust/
@@ -702,6 +705,7 @@ games-util/datutil licence all-rights-reserved
 games-util/hydra-launcher-bin licence Commons-Clause-1.0
 games-util/itch-bin would change x11-libs/gtk+ cups
 games-util/libstrangle would change sys-libs/glibc hash-sysv-compat
+games-util/loki_patch looks for a pkg-config file that xdelta does not have
 games-util/r2modman-bin would change x11-libs/gtk+ cups
 games-util/xone licence MS-TOU
 gnome-extra/gnome-logs needs sys-apps/systemd/
@@ -780,6 +784,7 @@ media-gfx/zwcad licence all-rights-reserved
 media-libs/alsa-ucm-pinephone no version for amd64
 media-libs/amdgpu-pro-vulkan licence AMD-GPU-PRO-EULA
 media-libs/faac licence MPEG-4
+media-libs/glee source archive is gone (401)
 media-libs/osl requirement of media-libs/osl: exactly-one-of ( python_single_target_python3_12 python_single_target_python3_13 )
 media-plugins/dtmediawiki only a live version (9999)
 media-plugins/gimp-avif-plugin only a live version (9999)
@@ -988,6 +993,7 @@ net-wireless/sdrplay licence SDRplay
 net-wireless/soapysdrplay licence SDRplay of net-wireless/sdrplay
 net-wireless/unifi licence ubiquiti
 sci-astronomy/cdsclient licence all-rights-reserved
+sci-astronomy/psfex needs sci-libs/atlas
 sci-astronomy/pysiril would change dev-lang/python tk
 sci-astronomy/scamp licence all-rights-reserved of sci-astronomy/cdsclient
 sci-astronomy/sofa_c licence SOFA
@@ -1040,6 +1046,7 @@ sci-electronics/yosys-slang no ebuilds to satisfy "<sci-electronics/slang-12.2" 
 sci-geosciences/google-earth-pro licence Google-Enterprise-Geo-Master
 sci-geosciences/mapserver licence free-noncomm of x11-libs/agg
 sci-libs/arborx would change dev-cpp/kokkos -openmp
+sci-libs/atlas tunes itself to the CPU of the builder for hours
 sci-libs/blas-lapack-aux-wrapper needs sci-libs/lapack flexiblas, which numpy excludes
 sci-libs/cdf licence CDF
 sci-libs/clashscore-db licence richardson

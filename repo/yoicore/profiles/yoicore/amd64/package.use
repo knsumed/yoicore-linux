@@ -871,8 +871,6 @@ dev-lang/php exif
 # for dev-php/PHP_CodeSniffer
 # for net-dns/hash-slinger
 net-dns/unbound python
-# for sci-astronomy/psfex
-sci-libs/atlas lapack
 # for x11-misc/notify-osd
 x11-misc/notify-osd minimal
 # for sys-cluster/kube-router
@@ -1152,3 +1150,9 @@ media-libs/opensubdiv tbb
 sci-libs/pcl openni
 sci-libs/vtk imaging
 sci-libs/lapack lapacke
+dev-db/pg_repack postgres_targets_postgres18
+www-apps/moodle mysqli
+dev-util/llvm-mingw64 -arm64-pe -arm64ec-pe x86-64-pe i686-pe
+media-sound/ncspot -ncurses
+# openjdk 11: its bootstrap archives exist for other architectures only
+dev-java/openjdk:11 system-bootstrap
