@@ -17,8 +17,11 @@ BDEPEND="
 	sys-devel/gettext
 	virtual/pkgconfig
 "
-RDEPEND="lxde-base/lxsession"
-PDEPEND="lxde-base/lxde-icon-theme"
+# lxsession needs this package
+PDEPEND="
+	lxde-base/lxde-icon-theme
+	lxde-base/lxsession
+"
 
 src_install() {
 	emake DESTDIR="${D}" install
