@@ -1,13 +1,21 @@
 // Copyright 2026 yoiCore-linux contributors
 // SPDX-License-Identifier: GPL-2.0-only
-//! Dependency resolution on binary packages, pacman style: one version per
-//! package and slot, the best one in the index, installed packages kept
-//! when they already satisfy a dependency (architecture C50).
+//! Dependency resolution on binary packages (architecture C50): the best
+//! version of each package and slot, installed packages kept when they
+//! already satisfy a dependency.
+//!
+//! What counts is the system after the change: nothing installed may lose a
+//! dependency, nothing new may lack one. An attempt follows the dependencies
+//! from what is wanted; when a package turns out to be impossible, it is
+//! ruled out with the reason and the next attempt does without it. The whole
+//! request fails only if that reaches what the user asked for.
 
 use crate::atom::{Atom, Blocker, Dep};
 use crate::index::{cp_of, main_ones, Index, Pkg};
 use crate::vdb::Installed;
-use std::collections::{HashMap, HashSet};
+use crate::version::Cpv;
+use std::cell::{Cell, OnceCell};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 /// One package to install, in order: dependencies come first.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +24,9 @@ pub struct Step {
     pub pkg: usize,
     /// Position of the installed package it replaces, if any.
     pub replaces: Option<usize>,
+    /// Installed packages that go because this one blocks them, and whether
+    /// they must be gone before it is there (`!!`).
+    pub removes: Vec<(usize, bool)>,
 }
 
 #[derive(Debug, Default)]
@@ -26,19 +37,95 @@ pub struct Plan {
     pub warnings: Vec<String>,
 }
 
+/// What a package needs, parsed once.
+struct Deps {
+    /// RDEPEND and IDEPEND: installed before it.
+    first: Vec<Dep>,
+    /// PDEPEND: after it.
+    post: Vec<Dep>,
+    blockers: Vec<Atom>,
+}
+
+impl Deps {
+    fn all(&self) -> impl Iterator<Item = &Dep> {
+        self.first.iter().chain(&self.post)
+    }
+}
+
+/// A package of the system that is being worked out.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum At {
+    New(usize),
+    Old(usize),
+}
+
+/// Packages of the index to install, and installed ones to complete.
+type Wanted = (Vec<usize>, Vec<usize>);
+
+/// Packages of the index that cannot be used, and why.
+type Ruled = HashMap<usize, String>;
+
+/// Why an attempt ended.
+enum Stop {
+    /// These cannot be installed, whatever else is chosen.
+    RuleOut(Ruled),
+    /// One of these has to go; the best guess first.
+    OneOf(Vec<(usize, String)>),
+    Fail(Vec<String>),
+}
+
+/// The system as one attempt makes it.
+#[derive(Default)]
+struct State<'s> {
+    planned: HashMap<(&'s str, &'s str), usize>,
+    by_cp: HashMap<&'s str, Vec<usize>>,
+    order: Vec<usize>,
+    /// Installed packages and the planned one that takes their slot.
+    replaced: HashMap<usize, usize>,
+    /// Installed packages and the planned one that blocks them.
+    gone: BTreeMap<usize, (usize, bool)>,
+    todo: VecDeque<At>,
+    /// `||` groups wait until all that is certain is planned.
+    groups: VecDeque<(At, &'s Dep)>,
+    looked_at: HashSet<usize>,
+    /// What earlier attempts ruled out, and what this one adds.
+    ruled: Ruled,
+    impossible: Ruled,
+    notes: BTreeSet<String>,
+}
+
+impl State<'_> {
+    fn stays(&self, j: usize) -> bool {
+        !self.replaced.contains_key(&j) && !self.gone.contains_key(&j)
+    }
+
+    /// The planned package that makes the installed one go.
+    fn cause(&self, j: usize) -> Option<usize> {
+        self.replaced.get(&j).copied().or(self.gone.get(&j).map(|g| g.0))
+    }
+}
+
 pub struct Resolver<'a> {
     index: &'a Index,
     installed: &'a [Installed],
     installed_by_cp: HashMap<&'a str, Vec<usize>>,
-    planned: HashMap<(String, String), usize>,
-    planned_by_cp: HashMap<String, Vec<usize>>,
-    order: Vec<usize>,
-    blockers: Vec<(Atom, String, HashSet<String>)>,
-    errors: Vec<String>,
+    new_deps: Vec<OnceCell<Result<Deps, String>>>,
+    old_deps: Vec<OnceCell<Result<Deps, String>>>,
+    /// Installed packages by the names in their dependencies.
+    users: OnceCell<HashMap<String, Vec<usize>>>,
+    targets: Vec<usize>,
     pub reinstall: bool,
     /// `category/name` of the packages the user keeps at their version.
     pub held: HashSet<String>,
+    /// What the user asked for and the base system: never removed for a
+    /// blocker, and updated to new slots.
+    pub roots: Vec<Atom>,
+    /// `package.provided`.
+    pub provided: Vec<Cpv>,
 }
+
+/// Attempts before giving up; each one rules out at least one package.
+const ATTEMPTS: usize = 500;
 
 impl<'a> Resolver<'a> {
     pub fn new(index: &'a Index, installed: &'a [Installed]) -> Self {
@@ -50,13 +137,14 @@ impl<'a> Resolver<'a> {
             index,
             installed,
             installed_by_cp,
-            planned: HashMap::new(),
-            planned_by_cp: HashMap::new(),
-            order: Vec::new(),
-            blockers: Vec::new(),
-            errors: Vec::new(),
+            new_deps: index.pkgs.iter().map(|_| OnceCell::new()).collect(),
+            old_deps: installed.iter().map(|_| OnceCell::new()).collect(),
+            users: OnceCell::new(),
+            targets: Vec::new(),
             reinstall: false,
             held: HashSet::new(),
+            roots: Vec::new(),
+            provided: Vec::new(),
         }
     }
 
@@ -87,253 +175,600 @@ impl<'a> Resolver<'a> {
     /// Plans the installation of the given targets.
     pub fn install(mut self, targets: &[Atom]) -> Result<Plan, Vec<String>> {
         let mut plan = Plan::default();
-        let none = HashSet::new();
+        let mut errors = Vec::new();
+        let mut current = Vec::new();
         for t in targets {
-            let best = self.index.versions(&t.cp()).position(|p| {
-                t.matches(&p.candidate()) && t.use_ok(&none, &p.candidate())
-            });
-            let Some(pos) = best else {
-                self.errors.push(format!("{t}: no package in the repository matches"));
+            let best = self.index.version_ids(&t.cp()).iter().copied().find(|&i| self.fits(t, &HashSet::new(), &self.index.pkgs[i]));
+            let Some(i) = best else {
+                errors.push(format!("{t}: no package in the repository matches"));
                 continue;
             };
-            let i = self.index_pos(&t.cp(), pos);
             let p = &self.index.pkgs[i];
-            let current = self.installed_same_slot(p).map(|j| &self.installed[j].pkg);
-            if !self.reinstall && current.is_some_and(|c| same_build(c, p)) {
-                plan.up_to_date.push(p.cpv.clone());
-                continue;
+            match self.installed_same_slot(p) {
+                Some(j) if !self.reinstall && self.installed[j].pkg.cpv == p.cpv && !p.newer_than(&self.installed[j].pkg) => {
+                    plan.up_to_date.push(p.cpv.clone());
+                    current.push(j);
+                }
+                Some(j) if self.held.contains(cp_of(&p.cpv)) => errors.push(self.held_text(i, j, "the command line")),
+                _ => self.targets.push(i),
             }
-            self.pick(i, "the command line");
         }
-        self.finish(plan)
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        let state = self.solve(&|_| (self.targets.clone(), current.clone()), Ruled::new(), &Cell::new(ATTEMPTS))?;
+        Ok(self.finish(state, plan))
     }
 
     /// Plans the update of every installed package to the best version in
-    /// its slot.
-    pub fn update_all(mut self) -> Result<Plan, Vec<String>> {
+    /// its slot, and of what the user asked for to the best slot. What
+    /// cannot be updated is kept, with a note.
+    pub fn update_all(self) -> Result<Plan, Vec<String>> {
+        let everything = || (0..self.installed.len()).collect();
+        let state = self.solve(&|ruled| (self.updates(ruled), everything()), Ruled::new(), &Cell::new(ATTEMPTS))?;
         let mut plan = Plan::default();
-        for inst in self.installed {
-            let cur = &inst.pkg;
-            let cp = cp_of(&cur.cpv);
-            let best = self
-                .index
-                .versions(cp)
-                .position(|p| p.slot_name() == cur.slot_name());
-            let Some(pos) = best else {
-                plan.warnings.push(format!("{}: not in the repository, kept", cur.cpv));
-                continue;
-            };
-            let i = self.index_pos(cp, pos);
-            let p = &self.index.pkgs[i];
-            let newer = p.cpv().version > cur.cpv().version
-                || (p.cpv().version == cur.cpv().version && p.build_id_num() > cur.build_id_num());
-            if newer && self.held.contains(cp) {
-                plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
-            } else if newer {
-                self.pick(i, &cur.cpv.clone());
-            }
-        }
-        self.finish(plan)
-    }
-
-    fn index_pos(&self, cp: &str, pos: usize) -> usize {
-        self.index.version_ids(cp)[pos]
-    }
-
-    fn installed_same_slot(&self, p: &Pkg) -> Option<usize> {
-        self.installed_by_cp
-            .get(cp_of(&p.cpv))?
-            .iter()
-            .copied()
-            .find(|&j| self.installed[j].pkg.slot_name() == p.slot_name())
-    }
-
-    fn pick(&mut self, i: usize, parent: &str) {
-        let p = &self.index.pkgs[i];
-        let cp = cp_of(&p.cpv).to_string();
-        let key = (cp.clone(), p.slot_name().to_string());
-        if let Some(&other) = self.planned.get(&key) {
-            if other != i {
-                self.errors.push(format!(
-                    "{} (needed by {parent}) conflicts with {}: one version per slot",
-                    p.cpv, self.index.pkgs[other].cpv
-                ));
-            }
-            return;
-        }
-        if self.held.contains(&cp)
-            && let Some(j) = self.installed_same_slot(p) {
-                self.errors.push(format!(
-                    "{} (needed by {parent}) would replace {}, which is held (yoi unhold {cp})",
-                    p.cpv, self.installed[j].pkg.cpv
-                ));
-                return;
-            }
-        self.planned.insert(key, i);
-        self.planned_by_cp.entry(cp).or_default().push(i);
-        let use_flags = p.use_set().clone();
-        let deps = |s: &str| Dep::parse(s, &use_flags);
-        let first = format!("{} {}", p.rdepend, p.idepend);
-        match deps(&first) {
-            Ok(d) => self.resolve_all(&d, &use_flags, &p.cpv.clone()),
-            Err(e) => self.errors.push(format!("{}: {e}", p.cpv)),
-        }
-        self.order.push(i);
-        let p = &self.index.pkgs[i];
-        match deps(&p.pdepend) {
-            Ok(d) => self.resolve_all(&d, &use_flags, &p.cpv.clone()),
-            Err(e) => self.errors.push(format!("{}: {e}", p.cpv)),
-        }
-    }
-
-    fn resolve_all(&mut self, deps: &[Dep], use_flags: &HashSet<String>, parent: &str) {
-        for d in deps {
-            self.resolve_dep(d, use_flags, parent);
-        }
-    }
-
-    fn resolve_dep(&mut self, dep: &Dep, use_flags: &HashSet<String>, parent: &str) {
-        match dep {
-            Dep::Atom(a) => self.resolve_atom(a, use_flags, parent),
-            Dep::All(v) => self.resolve_all(v, use_flags, parent),
-            Dep::AnyOf(v) => {
-                if v.iter().any(|d| self.satisfied(d, use_flags)) {
-                    return;
-                }
-                match v.iter().find(|d| self.available(d, use_flags)) {
-                    Some(d) => self.resolve_dep(d, use_flags, parent),
-                    None => self.errors.push(format!(
-                        "{parent}: none of the alternatives of a || group is in the repository"
-                    )),
-                }
-            }
-        }
-    }
-
-    fn resolve_atom(&mut self, a: &Atom, use_flags: &HashSet<String>, parent: &str) {
-        if a.blocker != Blocker::None {
-            self.blockers.push((a.clone(), parent.to_string(), use_flags.clone()));
-            return;
-        }
-        if self.satisfied_atom(a, use_flags) {
-            return;
-        }
-        let cp = a.cp();
-        let found = self
-            .index
-            .versions(&cp)
-            .position(|p| a.matches(&p.candidate()) && a.use_ok(use_flags, &p.candidate()));
-        match found {
-            Some(pos) => {
-                let i = self.index_pos(&cp, pos);
-                self.pick(i, parent);
-            }
-            None if self.index.contains_cp(&cp) => self.errors.push(format!(
-                "{a} (needed by {parent}): no version or USE combination in the repository matches"
-            )),
-            None => self.errors.push(format!("{a} (needed by {parent}): not in the repository")),
-        }
-    }
-
-    fn satisfied_atom(&self, a: &Atom, use_flags: &HashSet<String>) -> bool {
-        if a.blocker != Blocker::None {
-            return true;
-        }
-        let cp = a.cp();
-        let ok = |p: &Pkg| a.matches(&p.candidate()) && a.use_ok(use_flags, &p.candidate());
-        self.planned_by_cp
-            .get(&cp)
-            .is_some_and(|v| v.iter().any(|&i| ok(&self.index.pkgs[i])))
-            || self
-                .installed_by_cp
-                .get(cp.as_str())
-                .is_some_and(|v| v.iter().any(|&j| ok(&self.installed[j].pkg)))
-    }
-
-    fn satisfied(&self, d: &Dep, use_flags: &HashSet<String>) -> bool {
-        match d {
-            Dep::Atom(a) => self.satisfied_atom(a, use_flags),
-            Dep::All(v) => v.iter().all(|d| self.satisfied(d, use_flags)),
-            Dep::AnyOf(v) => v.iter().any(|d| self.satisfied(d, use_flags)),
-        }
-    }
-
-    fn available(&self, d: &Dep, use_flags: &HashSet<String>) -> bool {
-        match d {
-            Dep::Atom(a) => {
-                a.blocker != Blocker::None
-                    || self.satisfied_atom(a, use_flags)
-                    || self.index.versions(&a.cp()).any(|p| {
-                        a.matches(&p.candidate()) && a.use_ok(use_flags, &p.candidate())
-                    })
-            }
-            Dep::All(v) => v.iter().all(|d| self.available(d, use_flags)),
-            Dep::AnyOf(v) => v.iter().any(|d| self.available(d, use_flags)),
-        }
-    }
-
-    fn finish(mut self, mut plan: Plan) -> Result<Plan, Vec<String>> {
-        let replaced: HashSet<usize> = self
-            .order
-            .iter()
-            .filter_map(|&i| self.installed_same_slot(&self.index.pkgs[i]))
-            .collect();
-        // Blockers of the new packages against everything that will be there.
-        for (b, parent, use_flags) in &self.blockers {
-            let hit = |p: &Pkg| {
-                p.cpv != *parent && b.matches(&p.candidate()) && b.use_ok(use_flags, &p.candidate())
-            };
-            for &i in &self.order {
-                if hit(&self.index.pkgs[i]) {
-                    self.errors.push(format!("{parent} blocks {}", self.index.pkgs[i].cpv));
-                }
-            }
-            for (j, inst) in self.installed.iter().enumerate() {
-                if !replaced.contains(&j) && hit(&inst.pkg) {
-                    self.errors.push(format!(
-                        "{parent} blocks the installed {}: remove it first (yoi remove {})",
-                        inst.pkg.cpv,
-                        cp_of(&inst.pkg.cpv)
-                    ));
-                }
-            }
-        }
-        // Blockers of the packages that stay against the new ones.
         for (j, inst) in self.installed.iter().enumerate() {
-            if replaced.contains(&j) || !inst.pkg.rdepend.contains('!') {
-                continue;
+            let cur = &inst.pkg;
+            let mut same_slot = self.in_slot(cur).map(|i| &self.index.pkgs[i]).peekable();
+            if same_slot.peek().is_none() && state.stays(j) {
+                plan.warnings.push(format!("{}: not in the repository, kept", cur.cpv));
             }
-            let use_flags = inst.pkg.use_set();
-            let Ok(deps) = Dep::parse(&inst.pkg.rdepend, use_flags) else { continue };
-            let mut atoms = Vec::new();
-            Dep::atoms(&deps, &mut atoms);
-            for b in atoms.into_iter().filter(|a| a.blocker != Blocker::None) {
-                for &i in &self.order {
-                    let c = self.index.pkgs[i].candidate();
-                    if b.matches(&c) && b.use_ok(use_flags, &c) {
-                        self.errors.push(format!(
-                            "the installed {} blocks {}",
-                            inst.pkg.cpv, self.index.pkgs[i].cpv
-                        ));
+            if self.held.contains(cp_of(&cur.cpv))
+                && let Some(p) = same_slot.find(|p| p.newer_than(cur)) {
+                    plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
+                }
+        }
+        for i in self.updates(&Ruled::new()) {
+            if let Some(why) = state.ruled.get(&i) {
+                let note = format!("{} is left out: {why}", self.index.pkgs[i].cpv);
+                if !plan.warnings.contains(&note) {
+                    plan.warnings.push(note);
+                }
+            }
+        }
+        Ok(self.finish(state, plan))
+    }
+
+    /// What `update_all` starts from.
+    fn updates(&self, ruled: &Ruled) -> Vec<usize> {
+        let usable = |i: &usize| !ruled.contains_key(i);
+        let mut out: Vec<usize> = Vec::new();
+        for inst in self.installed.iter().filter(|i| !self.held.contains(cp_of(&i.pkg.cpv))) {
+            out.extend(self.in_slot(&inst.pkg).filter(usable).find(|&i| self.index.pkgs[i].newer_than(&inst.pkg)));
+        }
+        for a in self.roots.iter().filter(|a| a.slot.is_none() && !self.held.contains(&a.cp())) {
+            let cp = a.cp();
+            let have = self.old_ones(&cp).filter(|&j| a.matches(&self.installed[j].pkg.candidate()));
+            let Some(have) = have.map(|j| &self.installed[j].pkg.cpv().version).max() else { continue };
+            let best = self.index.version_ids(&cp).iter().copied().filter(usable);
+            let Some(i) = best.into_iter().find(|&i| a.matches(&self.index.pkgs[i].candidate())) else { continue };
+            // shortcut: an atom like `<foo-3` does not limit the update within
+            // the slot; `yoi hold` does.
+            if self.index.pkgs[i].cpv().version > *have && !out.iter().any(|&o| self.key(o) == self.key(i)) {
+                out.push(i);
+            }
+        }
+        out
+    }
+
+    /// Attempts until one holds. `wanted`: the packages to install and the
+    /// installed ones whose dependencies must be there.
+    fn solve<'s>(
+        &'s self,
+        wanted: &dyn Fn(&Ruled) -> Wanted,
+        mut ruled: Ruled,
+        left: &Cell<usize>,
+    ) -> Result<State<'s>, Vec<String>> {
+        loop {
+            if left.get() == 0 {
+                return Err(vec!["too many conflicts between packages: no solution found".into()]);
+            }
+            left.set(left.get() - 1);
+            match self.attempt(wanted(&ruled), &ruled) {
+                Ok(state) => return Ok(state),
+                Err(Stop::Fail(why)) => return Err(why),
+                Err(Stop::RuleOut(more)) => ruled.extend(more),
+                Err(Stop::OneOf(mut choices)) => {
+                    let last = choices.pop().expect("never empty");
+                    let mut first_error = None;
+                    for (i, why) in choices {
+                        let mut without = ruled.clone();
+                        without.insert(i, why);
+                        match self.solve(wanted, without, left) {
+                            Ok(r) => return Ok(r),
+                            Err(e) => first_error.get_or_insert(e),
+                        };
+                    }
+                    ruled.insert(last.0, last.1);
+                    if let Some(e) = first_error {
+                        return self.solve(wanted, ruled, left).map_err(|_| e);
                     }
                 }
             }
         }
-        if !self.errors.is_empty() {
-            self.errors.dedup();
-            return Err(self.errors);
+    }
+
+    fn attempt<'s>(&'s self, (new, old): Wanted, ruled: &Ruled) -> Result<State<'s>, Stop> {
+        let bad: BTreeSet<&String> = new.iter().filter_map(|i| ruled.get(i)).collect();
+        if !bad.is_empty() {
+            return Err(Stop::Fail(bad.into_iter().cloned().collect()));
         }
-        let gone: HashSet<usize> = replaced;
-        let new: Vec<&Pkg> = self.order.iter().map(|&i| &self.index.pkgs[i]).collect();
-        for (user, what) in broken_without(self.installed, &gone, &new) {
-            plan.warnings.push(format!("{user} needs {what}, which this change takes away"));
+        let mut s = State { ruled: ruled.clone(), ..State::default() };
+        for i in new {
+            match s.planned.get(&self.key(i)) {
+                Some(&o) if o != i => {
+                    let (a, b) = (&self.index.pkgs[i].cpv, &self.index.pkgs[o].cpv);
+                    return Err(Stop::Fail(vec![format!("{a} conflicts with {b}: one version per slot")]));
+                }
+                _ => self.pick(&mut s, i),
+            }
         }
-        plan.steps = self
-            .order
+        for j in old {
+            self.look_at(&mut s, j);
+        }
+        loop {
+            if let Some(at) = s.todo.pop_front() {
+                if matches!(at, At::Old(j) if !s.stays(j)) {
+                    continue;
+                }
+                match (self.deps(at), at) {
+                    (Ok(deps), _) => {
+                        for d in deps.all() {
+                            self.need(&mut s, at, d)?;
+                        }
+                    }
+                    (Err(e), At::New(i)) => {
+                        s.impossible.insert(i, format!("{}: {e}", self.index.pkgs[i].cpv));
+                    }
+                    (Err(_), At::Old(_)) => {}
+                }
+            } else if !s.impossible.is_empty() {
+                return Err(Stop::RuleOut(s.impossible));
+            } else if let Some((at, d)) = s.groups.pop_front() {
+                self.choose(&mut s, at, d)?;
+            } else if !self.check(&mut s)? {
+                return Ok(s);
+            }
+        }
+    }
+
+    fn pkg(&self, at: At) -> &'a Pkg {
+        match at {
+            At::New(i) => &self.index.pkgs[i],
+            At::Old(j) => &self.installed[j].pkg,
+        }
+    }
+
+    fn deps(&self, at: At) -> &Result<Deps, String> {
+        let cell = match at {
+            At::New(i) => &self.new_deps[i],
+            At::Old(j) => &self.old_deps[j],
+        };
+        cell.get_or_init(|| {
+            let p = self.pkg(at);
+            let first = Dep::parse(&format!("{} {}", p.rdepend, p.idepend), p.use_set())?;
+            let post = Dep::parse(&p.pdepend, p.use_set())?;
+            let mut atoms = Vec::new();
+            Dep::atoms(&first, &mut atoms);
+            Dep::atoms(&post, &mut atoms);
+            let blockers = atoms.into_iter().filter(|a| a.blocker != Blocker::None).cloned().collect();
+            Ok(Deps { first, post, blockers })
+        })
+    }
+
+    fn key(&self, i: usize) -> (&'a str, &'a str) {
+        let p = &self.index.pkgs[i];
+        (cp_of(&p.cpv), p.slot_name())
+    }
+
+    fn fits(&self, a: &Atom, flags: &HashSet<String>, p: &Pkg) -> bool {
+        a.matches(&p.candidate()) && a.use_ok(flags, &p.candidate())
+    }
+
+    fn old_ones(&self, cp: &str) -> impl Iterator<Item = usize> {
+        self.installed_by_cp.get(cp).into_iter().flatten().copied()
+    }
+
+    fn installed_same_slot(&self, p: &Pkg) -> Option<usize> {
+        self.old_ones(cp_of(&p.cpv)).find(|&j| self.installed[j].pkg.slot_name() == p.slot_name())
+    }
+
+    /// Versions of the index in the slot of `p`, best first.
+    fn in_slot(&self, p: &Pkg) -> impl Iterator<Item = usize> {
+        let ids = self.index.version_ids(cp_of(&p.cpv)).iter().copied();
+        ids.filter(|&i| self.index.pkgs[i].slot_name() == p.slot_name())
+    }
+
+    /// Whether planning `i` would replace a package the user holds.
+    fn over_held(&self, i: usize) -> Option<usize> {
+        let p = &self.index.pkgs[i];
+        self.installed_same_slot(p).filter(|_| self.held.contains(cp_of(&p.cpv)))
+    }
+
+    fn held_text(&self, i: usize, j: usize, parent: &str) -> String {
+        let (p, old) = (&self.index.pkgs[i].cpv, &self.installed[j].pkg.cpv);
+        format!("{p} (needed by {parent}) would replace {old}, which is held (yoi unhold {})", cp_of(p))
+    }
+
+    fn pick<'s>(&'s self, s: &mut State<'s>, i: usize) {
+        let key = self.key(i);
+        if s.planned.insert(key, i).is_some() {
+            return;
+        }
+        s.by_cp.entry(key.0).or_default().push(i);
+        s.order.push(i);
+        if let Some(j) = self.installed_same_slot(&self.index.pkgs[i]) {
+            s.replaced.insert(j, i);
+        }
+        s.todo.push_back(At::New(i));
+    }
+
+    fn look_at(&self, s: &mut State, j: usize) {
+        if s.looked_at.insert(j) {
+            s.todo.push_back(At::Old(j));
+        }
+    }
+
+    pub fn is_provided(&self, a: &Atom) -> bool {
+        self.provided.iter().any(|c| c.category == a.category && c.name == a.name && a.version_ok(&c.version))
+    }
+
+    /// The package that satisfies `a` once everything is done.
+    fn have(&self, s: &State, a: &Atom, flags: &HashSet<String>) -> Option<At> {
+        let cp = a.cp();
+        let new = s.by_cp.get(cp.as_str()).into_iter().flatten().copied();
+        new.map(At::New)
+            .chain(self.old_ones(&cp).filter(|&j| s.stays(j)).map(At::Old))
+            .find(|&at| self.fits(a, flags, self.pkg(at)))
+    }
+
+    fn satisfied(&self, s: &State, d: &Dep, flags: &HashSet<String>) -> bool {
+        holds(d, &|a| self.is_provided(a) || self.have(s, a, flags).is_some())
+    }
+
+    /// Whether the system had `d` before the change.
+    fn had(&self, d: &Dep, flags: &HashSet<String>) -> bool {
+        holds(d, &|a| self.is_provided(a) || self.old_ones(&a.cp()).any(|j| self.fits(a, flags, &self.installed[j].pkg)))
+    }
+
+    /// A version of the index for `a` that nothing speaks against.
+    fn candidate(&self, s: &State, a: &Atom, flags: &HashSet<String>) -> Option<usize> {
+        self.index.version_ids(&a.cp()).iter().copied().find(|&i| {
+            self.fits(a, flags, &self.index.pkgs[i])
+                && !s.ruled.contains_key(&i)
+                && self.over_held(i).is_none()
+                && !s.planned.contains_key(&self.key(i))
+        })
+    }
+
+    /// Makes sure that `at` gets `d`.
+    fn need<'s>(&'s self, s: &mut State<'s>, at: At, d: &'s Dep) -> Result<(), Stop> {
+        let flags = self.pkg(at).use_set();
+        match d {
+            Dep::Atom(a) if a.blocker != Blocker::None || self.is_provided(a) => {}
+            Dep::Atom(a) => match self.have(s, a, flags) {
+                Some(At::New(_)) => {}
+                Some(At::Old(j)) => self.look_at(s, j),
+                None => match self.candidate(s, a, flags) {
+                    Some(i) => self.pick(s, i),
+                    None => return self.missing(s, at, d),
+                },
+            },
+            Dep::All(v) => {
+                for d in v {
+                    self.need(s, at, d)?;
+                }
+            }
+            Dep::AnyOf(_) => s.groups.push_back((at, d)),
+        }
+        Ok(())
+    }
+
+    /// Takes the best alternative of a `||` group.
+    fn choose<'s>(&'s self, s: &mut State<'s>, at: At, d: &'s Dep) -> Result<(), Stop> {
+        let Dep::AnyOf(v) = d else { return Ok(()) };
+        if matches!(at, At::Old(j) if !s.stays(j)) {
+            return Ok(());
+        }
+        let flags = self.pkg(at).use_set();
+        let best = match v.iter().find(|d| self.satisfied(s, d, flags)) {
+            Some(d) => Some(d),
+            None => v
+                .iter()
+                .filter_map(|d| Some((self.cost(s, d, flags)?, d)))
+                .min_by_key(|(cost, _)| *cost)
+                .map(|(_, d)| d),
+        };
+        match best {
+            Some(d) => self.need(s, at, d),
+            None => self.missing(s, at, d),
+        }
+    }
+
+    /// How little an alternative is liked: conflicts with what is there,
+    /// then names the system does not have. `None`: not possible.
+    fn cost(&self, s: &State, d: &Dep, flags: &HashSet<String>) -> Option<(usize, usize)> {
+        let add = |a: (usize, usize), b: (usize, usize)| (a.0 + b.0, a.1 + b.1);
+        match d {
+            Dep::Atom(a) if a.blocker != Blocker::None || self.is_provided(a) || self.have(s, a, flags).is_some() => Some((0, 0)),
+            Dep::Atom(a) => {
+                let i = self.candidate(s, a, flags)?;
+                let cp = a.cp();
+                let known = s.by_cp.contains_key(cp.as_str()) || self.installed_by_cp.contains_key(cp.as_str());
+                Some((usize::from(self.clashes(s, i)), usize::from(!known)))
+            }
+            Dep::All(v) => v.iter().try_fold((0, 0), |sum, d| Some(add(sum, self.cost(s, d, flags)?))),
+            Dep::AnyOf(v) => v.iter().filter_map(|d| self.cost(s, d, flags)).min(),
+        }
+    }
+
+    fn clashes(&self, s: &State, i: usize) -> bool {
+        let there = || s.order.iter().map(|&o| At::New(o)).chain((0..self.installed.len()).filter(|&j| s.stays(j)).map(At::Old));
+        there().any(|at| self.blocks(At::New(i), at).is_some() || self.blocks(at, At::New(i)).is_some())
+    }
+
+    /// The blocker of `a` that `b` meets.
+    fn blocks(&self, a: At, b: At) -> Option<&Atom> {
+        let blockers = self.deps(a).as_ref().map_or(&[][..], |d| &d.blockers);
+        let (p, q) = (self.pkg(a), self.pkg(b));
+        blockers.iter().find(|x| q.cpv != p.cpv && self.fits(x, p.use_set(), q))
+    }
+
+    /// `at` lacks `d` and no package for it can be added as things are.
+    fn missing<'s>(&'s self, s: &mut State<'s>, at: At, d: &Dep) -> Result<(), Stop> {
+        let p = self.pkg(at);
+        let mut atoms = Vec::new();
+        Dep::atoms(std::slice::from_ref(d), &mut atoms);
+        let (mut why, mut in_the_way, mut known) = (None, Vec::new(), false);
+        for a in atoms.iter().filter(|a| a.blocker == Blocker::None) {
+            let fits = |p: &Pkg| self.fits(a, self.pkg(at).use_set(), p);
+            known |= self.index.contains_cp(&a.cp());
+            for &i in self.index.version_ids(&a.cp()).iter().filter(|&&i| fits(&self.index.pkgs[i])) {
+                if let Some(r) = s.ruled.get(&i) {
+                    why.get_or_insert_with(|| r.clone());
+                } else if let Some(j) = self.over_held(i) {
+                    why.get_or_insert_with(|| self.held_text(i, j, &p.cpv));
+                } else {
+                    in_the_way.extend(s.planned.get(&self.key(i)));
+                }
+            }
+            in_the_way.extend(self.old_ones(&a.cp()).filter(|&j| fits(&self.installed[j].pkg)).filter_map(|j| s.cause(j)));
+        }
+        let what = show(d);
+        if let At::Old(j) = at {
+            return self.mend(s, j, d, why);
+        }
+        let At::New(i) = at else { unreachable!() };
+        if in_the_way.is_empty() {
+            let why = why.unwrap_or_else(|| {
+                let end = if known { "no version or USE combination in the repository matches" } else { "not in the repository" };
+                format!("{what} (needed by {}): {end}", p.cpv)
+            });
+            s.impossible.insert(i, why);
+            return Ok(());
+        }
+        let mut choices: Vec<(usize, String)> = in_the_way
             .iter()
-            .map(|&i| Step { pkg: i, replaces: self.installed_same_slot(&self.index.pkgs[i]) })
+            .map(|&o| (o, format!("{} is not possible with {}, which needs {what}", self.index.pkgs[o].cpv, p.cpv)))
             .collect();
-        Ok(plan)
+        choices.push((i, format!("{what} (needed by {}) is not possible with {}", p.cpv, self.index.pkgs[in_the_way[0]].cpv)));
+        Err(self.one_of(s, choices))
+    }
+
+    /// An installed package that stays lacks `d`: its newer build, or an end
+    /// to what takes `d` away. If it lacked it before, only a note.
+    fn mend<'s>(&'s self, s: &mut State<'s>, j: usize, d: &Dep, why: Option<String>) -> Result<(), Stop> {
+        let p = &self.installed[j].pkg;
+        if let Some(i) = self.newer_build(s, j) {
+            self.pick(s, i);
+            return Ok(());
+        }
+        if !self.had(d, p.use_set()) {
+            let end = why.unwrap_or_else(|| "not in the repository".into());
+            s.notes.insert(format!("the installed {} lacks {}: {end}", p.cpv, show(d)));
+            return Ok(());
+        }
+        let mut atoms = Vec::new();
+        Dep::atoms(std::slice::from_ref(d), &mut atoms);
+        let mut choices: Vec<(usize, String)> = Vec::new();
+        for a in atoms {
+            for k in self.old_ones(&a.cp()).filter(|&k| self.fits(a, p.use_set(), &self.installed[k].pkg)) {
+                let Some(o) = s.cause(k) else { continue };
+                let new = &self.index.pkgs[o].cpv;
+                choices.push((o, match s.gone.contains_key(&k) {
+                    true => format!("{new} blocks the installed {}, which {} needs", self.installed[k].pkg.cpv, p.cpv),
+                    false => format!("{new} would break the installed {}, which needs {}", p.cpv, show(d)),
+                }));
+            }
+        }
+        Err(self.one_of(s, choices))
+    }
+
+    /// The update of an installed package, when it can be planned.
+    fn newer_build(&self, s: &State, j: usize) -> Option<usize> {
+        let old = &self.installed[j].pkg;
+        self.in_slot(old).find(|i| {
+            !s.ruled.contains_key(i) && self.index.pkgs[*i].newer_than(old) && self.over_held(*i).is_none()
+                && !s.planned.contains_key(&self.key(*i))
+        })
+    }
+
+    /// One of these packages has to go: rather not one that what the user
+    /// asked for cannot do without, and never what the user asked for.
+    fn one_of(&self, s: &State, mut choices: Vec<(usize, String)>) -> Stop {
+        let why = choices[0].1.clone();
+        let mut seen = HashSet::new();
+        choices.retain(|(i, _)| !self.targets.contains(i) && seen.insert(*i));
+        if choices.is_empty() {
+            return Stop::Fail(vec![why]);
+        }
+        let certain = self.certain(s);
+        choices.sort_by_key(|(i, _)| certain.contains(i));
+        Stop::OneOf(choices)
+    }
+
+    /// The targets and what they need without any choice.
+    fn certain(&self, s: &State) -> HashSet<usize> {
+        let mut seen: HashSet<usize> = self.targets.iter().copied().collect();
+        let mut todo = self.targets.clone();
+        while let Some(i) = todo.pop() {
+            let Ok(deps) = self.deps(At::New(i)) else { continue };
+            let mut plain: Vec<&Dep> = deps.all().collect();
+            while let Some(d) = plain.pop() {
+                match d {
+                    Dep::All(v) => plain.extend(v),
+                    Dep::Atom(a) if a.blocker == Blocker::None => {
+                        if let Some(At::New(k)) = self.have(s, a, self.index.pkgs[i].use_set())
+                            && seen.insert(k) {
+                                todo.push(k);
+                            }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        seen
+    }
+
+    fn users(&self) -> &HashMap<String, Vec<usize>> {
+        self.users.get_or_init(|| {
+            let mut out: HashMap<String, Vec<usize>> = HashMap::new();
+            for j in 0..self.installed.len() {
+                let Ok(deps) = self.deps(At::Old(j)) else { continue };
+                let mut atoms = Vec::new();
+                Dep::atoms(&deps.first, &mut atoms);
+                Dep::atoms(&deps.post, &mut atoms);
+                for a in atoms {
+                    out.entry(a.cp()).or_default().push(j);
+                }
+            }
+            out
+        })
+    }
+
+    /// Everything wanted is planned: does the result hold together? True if
+    /// something had to be added.
+    fn check<'s>(&'s self, s: &mut State<'s>) -> Result<bool, Stop> {
+        let mut more = false;
+        for i in s.order.clone() {
+            let Ok(deps) = self.deps(At::New(i)) else { continue };
+            for d in deps.all() {
+                if !self.satisfied(s, d, self.index.pkgs[i].use_set()) {
+                    more = true;
+                    self.need(s, At::New(i), d)?;
+                }
+            }
+        }
+        // Installed packages that stay and use something that changes.
+        let changed = s.replaced.keys().chain(s.gone.keys()).map(|&j| cp_of(&self.installed[j].pkg.cpv));
+        let users: BTreeSet<usize> = changed.filter_map(|cp| self.users().get(cp)).flatten().copied().collect();
+        for j in users {
+            let flags = self.installed[j].pkg.use_set();
+            let Ok(deps) = self.deps(At::Old(j)) else { continue };
+            for d in deps.all() {
+                if s.stays(j) && !self.satisfied(s, d, flags) && self.had(d, flags) {
+                    more = true;
+                    self.need(s, At::Old(j), d)?;
+                }
+            }
+        }
+        if more {
+            return Ok(true);
+        }
+        self.check_blockers(s)
+    }
+
+    fn check_blockers<'s>(&'s self, s: &mut State<'s>) -> Result<bool, Stop> {
+        let cpv = |at: At| self.pkg(at).cpv.as_str();
+        let has_blockers = |at: At| self.deps(at).as_ref().is_ok_and(|d| !d.blockers.is_empty());
+        let old: Vec<usize> = (0..self.installed.len()).filter(|&j| s.stays(j)).collect();
+        for i in s.order.clone().into_iter().filter(|&i| has_blockers(At::New(i))) {
+            let new = At::New(i);
+            if let Some(&o) = s.order.iter().find(|&&o| self.blocks(new, At::New(o)).is_some()) {
+                let why = format!("{} blocks {}", cpv(new), cpv(At::New(o)));
+                return Err(self.one_of(s, vec![(o, why.clone()), (i, why)]));
+            }
+            for &j in &old {
+                let Some(b) = self.blocks(new, At::Old(j)) else { continue };
+                let p = &self.installed[j].pkg;
+                if let Some(k) = self.newer_build(s, j).filter(|&k| self.blocks(new, At::New(k)).is_none()) {
+                    self.pick(s, k);
+                    return Ok(true);
+                }
+                let mut asked = self.roots.iter().filter(|a| a.matches(&p.candidate()));
+                if self.held.contains(cp_of(&p.cpv)) || asked.any(|a| !self.other_than(s, a, j)) {
+                    let why = format!("{} blocks the installed {}: remove it first (yoi remove {})", cpv(new), p.cpv, cp_of(&p.cpv));
+                    return Err(self.one_of(s, vec![(i, why)]));
+                }
+                s.gone.insert(j, (i, b.blocker == Blocker::Strong));
+                return Ok(true);
+            }
+        }
+        for j in old.into_iter().filter(|&j| has_blockers(At::Old(j))) {
+            let Some(&i) = s.order.iter().find(|&&i| self.blocks(At::Old(j), At::New(i)).is_some()) else { continue };
+            if let Some(k) = self.newer_build(s, j) {
+                self.pick(s, k);
+                return Ok(true);
+            }
+            let why = format!("the installed {} blocks {}", cpv(At::Old(j)), cpv(At::New(i)));
+            return Err(self.one_of(s, vec![(i, why)]));
+        }
+        Ok(false)
+    }
+
+    /// Whether something else than the installed `j` answers `a` in the end.
+    fn other_than(&self, s: &State, a: &Atom, j: usize) -> bool {
+        let cp = a.cp();
+        let new = s.by_cp.get(cp.as_str()).into_iter().flatten().map(|&i| &self.index.pkgs[i]);
+        let old = self.old_ones(&cp).filter(|&k| k != j && s.stays(k)).map(|k| &self.installed[k].pkg);
+        new.chain(old).any(|p| a.matches(&p.candidate()))
+    }
+
+    /// The planned packages, each after what it needs, also by way of
+    /// installed packages.
+    fn ordered(&self, s: &State) -> Vec<usize> {
+        fn visit(r: &Resolver, s: &State, at: At, seen: &mut HashSet<At>, out: &mut Vec<usize>) {
+            if !seen.insert(at) {
+                return;
+            }
+            let Ok(deps) = r.deps(at) else { return };
+            for (now, list) in [(false, &deps.first), (true, &deps.post)] {
+                if let (true, At::New(i)) = (now, at) {
+                    out.push(i);
+                }
+                let mut atoms = Vec::new();
+                Dep::atoms(list, &mut atoms);
+                for a in atoms.iter().filter(|a| a.blocker == Blocker::None) {
+                    let cp = a.cp();
+                    let new = s.by_cp.get(cp.as_str()).into_iter().flatten().map(|&k| At::New(k));
+                    let old = r.old_ones(&cp).filter(|j| s.looked_at.contains(j) && s.stays(*j)).map(At::Old);
+                    for to in new.chain(old).collect::<Vec<_>>() {
+                        if r.fits(a, r.pkg(at).use_set(), r.pkg(to)) {
+                            visit(r, s, to, seen, out);
+                        }
+                    }
+                }
+            }
+        }
+        let (mut seen, mut out) = (HashSet::new(), Vec::new());
+        for &i in &s.order {
+            visit(self, s, At::New(i), &mut seen, &mut out);
+        }
+        out
+    }
+
+    fn finish(&self, s: State, mut plan: Plan) -> Plan {
+        plan.steps = self
+            .ordered(&s)
+            .into_iter()
+            .map(|i| Step {
+                pkg: i,
+                replaces: self.installed_same_slot(&self.index.pkgs[i]),
+                removes: s.gone.iter().filter(|(_, g)| g.0 == i).map(|(&j, g)| (j, g.1)).collect(),
+            })
+            .collect();
+        plan.warnings.extend(s.notes);
+        plan
     }
 }
 
@@ -357,81 +792,131 @@ fn show(d: &Dep) -> String {
     }
 }
 
-/// What stops working when the packages at `gone` leave and `new` arrive:
-/// (installed package, dependency it had and loses).
-pub fn broken_without(installed: &[Installed], gone: &HashSet<usize>, new: &[&Pkg]) -> Vec<(String, String)> {
-    let mut lost: HashSet<&str> = HashSet::new();
-    let mut by_cp: HashMap<&str, Vec<(&Pkg, bool, bool)>> = HashMap::new(); // package, before, after
+fn by_cp(installed: &[Installed]) -> HashMap<&str, Vec<usize>> {
+    let mut out: HashMap<&str, Vec<usize>> = HashMap::new();
     for (j, i) in installed.iter().enumerate() {
-        let cp = cp_of(&i.pkg.cpv);
-        by_cp.entry(cp).or_default().push((&i.pkg, true, !gone.contains(&j)));
-        if gone.contains(&j) {
-            lost.insert(cp);
-        }
-    }
-    for p in new {
-        by_cp.entry(cp_of(&p.cpv)).or_default().push((p, false, true));
-    }
-    let mut out = Vec::new();
-    for (j, user) in installed.iter().enumerate() {
-        if gone.contains(&j) {
-            continue;
-        }
-        let Ok(deps) = deps_of(&user.pkg) else { continue };
-        for d in &deps {
-            let mut atoms = Vec::new();
-            Dep::atoms(std::slice::from_ref(d), &mut atoms);
-            if !atoms.iter().any(|a| lost.contains(a.cp().as_str())) {
-                continue;
-            }
-            let flags = user.pkg.use_set();
-            let sat = |after: bool| {
-                holds(d, &|a| {
-                    by_cp.get(a.cp().as_str()).is_some_and(|v| {
-                        v.iter().any(|(p, b, n)| {
-                            (if after { *n } else { *b })
-                                && a.matches(&p.candidate())
-                                && a.use_ok(flags, &p.candidate())
-                        })
-                    })
-                })
-            };
-            if sat(false) && !sat(true) {
-                out.push((user.pkg.cpv.clone(), show(d)));
-            }
-        }
+        out.entry(cp_of(&i.pkg.cpv)).or_default().push(j);
     }
     out
 }
 
-/// The installed packages at `start` and all they need, directly or not.
-/// Every installed member of a `||` group counts as needed.
-pub fn reach(installed: &[Installed], start: impl IntoIterator<Item = usize>) -> Result<HashSet<usize>, String> {
-    let mut by_cp: HashMap<&str, Vec<usize>> = HashMap::new();
-    for (j, i) in installed.iter().enumerate() {
-        by_cp.entry(cp_of(&i.pkg.cpv)).or_default().push(j);
+/// What stops working when the packages at `gone` leave: (installed package,
+/// what it had and loses).
+pub fn broken_without(installed: &[Installed], gone: &HashSet<usize>) -> Vec<(String, String)> {
+    let by_cp = by_cp(installed);
+    let mut out = Vec::new();
+    for (_, user) in installed.iter().enumerate().filter(|(j, _)| !gone.contains(j)) {
+        let Ok(deps) = deps_of(&user.pkg) else { continue };
+        let flags = user.pkg.use_set();
+        for d in &deps {
+            let sat = |after: bool| {
+                holds(d, &|a| {
+                    by_cp.get(a.cp().as_str()).into_iter().flatten().any(|k| {
+                        let p = &installed[*k].pkg;
+                        !(after && gone.contains(k)) && a.matches(&p.candidate()) && a.use_ok(flags, &p.candidate())
+                    })
+                })
+            };
+            if !sat(true) && sat(false) {
+                out.push((user.pkg.cpv.clone(), show(d)));
+            }
+        }
     }
+    let libs = libs_lost(installed, &|j| gone.contains(&j)).into_iter().map(|(j, lib, _)| (installed[j].pkg.cpv.clone(), lib));
+    let known: HashSet<String> = out.iter().map(|(user, _)| user.clone()).collect();
+    out.extend(libs.filter(|(user, _)| !known.contains(user)));
+    out
+}
+
+/// Libraries that packages which stay are linked to and that only packages
+/// which go have, declared or not: (user, library, its package).
+pub fn libs_lost(installed: &[Installed], goes: &dyn Fn(usize) -> bool) -> Vec<(usize, String, usize)> {
+    let mut theirs: HashMap<String, usize> = HashMap::new();
+    for j in (0..installed.len()).filter(|&j| goes(j)) {
+        theirs.extend(installed[j].libs("PROVIDES").into_iter().map(|l| (l, j)));
+    }
+    let stay = || (0..installed.len()).filter(|&j| !goes(j));
+    if !theirs.is_empty() {
+        for j in stay() {
+            for l in installed[j].libs("PROVIDES") {
+                theirs.remove(&l);
+            }
+        }
+    }
+    if theirs.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for j in stay() {
+        for l in installed[j].libs("REQUIRES") {
+            if let Some(&k) = theirs.get(&l) {
+                out.push((j, l.rsplit(':').next().unwrap_or(&l).to_string(), k));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The installed packages at `start` and all they need, directly or not.
+/// Every installed member of a `||` group counts as needed, and every
+/// version of a package when none is the one asked for.
+pub fn reach(installed: &[Installed], start: impl IntoIterator<Item = usize>) -> Result<HashSet<usize>, String> {
+    let by_cp = by_cp(installed);
     let mut todo: Vec<usize> = start.into_iter().collect();
     let mut seen: HashSet<usize> = todo.iter().copied().collect();
     while let Some(j) = todo.pop() {
         let p = &installed[j].pkg;
-        let deps = deps_of(p).map_err(|e| format!("{}: {e}", p.cpv))?;
-        let mut atoms = Vec::new();
-        Dep::atoms(&deps, &mut atoms);
-        for a in atoms.into_iter().filter(|a| a.blocker == Blocker::None) {
-            for &k in by_cp.get(a.cp().as_str()).into_iter().flatten() {
-                if a.matches(&installed[k].pkg.candidate()) && seen.insert(k) {
-                    todo.push(k);
-                }
+        for d in deps_of(p).map_err(|e| format!("{}: {e}", p.cpv))? {
+            let versions = |a: &Atom| by_cp.get(a.cp().as_str()).into_iter().flatten().copied();
+            let fits = |a: &Atom, k: usize| a.matches(&installed[k].pkg.candidate());
+            let met = holds(&d, &|a| versions(a).any(|k| fits(a, k)));
+            let mut atoms = Vec::new();
+            Dep::atoms(std::slice::from_ref(&d), &mut atoms);
+            for a in atoms.into_iter().filter(|a| a.blocker == Blocker::None) {
+                todo.extend(versions(a).filter(|&k| (!met || fits(a, k)) && seen.insert(k)));
             }
         }
     }
     Ok(seen)
 }
 
-/// Same version and same build of a package.
-pub fn same_build(a: &Pkg, b: &Pkg) -> bool {
-    a.cpv == b.cpv && a.build_id_num() == b.build_id_num()
+/// [`reach`], and the libraries that the programs which stay are linked to
+/// without saying so, as `emerge --depclean` does. `fixed` go in any case.
+pub fn needed(installed: &[Installed], mut keep: HashSet<usize>, fixed: &BTreeSet<usize>) -> Result<HashSet<usize>, String> {
+    loop {
+        let needed = reach(installed, keep.iter().copied())?;
+        let lost = libs_lost(installed, &|j| fixed.contains(&j) || !needed.contains(&j));
+        let before = keep.len();
+        keep.extend(lost.into_iter().map(|(_, _, k)| k).filter(|k| !fixed.contains(k)));
+        if keep.len() == before {
+            return Ok(needed);
+        }
+    }
+}
+
+/// `list` with every package before those it needs: the order to remove in.
+pub fn users_first(installed: &[Installed], list: &BTreeSet<usize>) -> Vec<usize> {
+    fn visit(installed: &[Installed], list: &BTreeSet<usize>, j: usize, seen: &mut HashSet<usize>, out: &mut Vec<usize>) {
+        if !seen.insert(j) {
+            return;
+        }
+        let deps = deps_of(&installed[j].pkg).unwrap_or_default();
+        let mut atoms = Vec::new();
+        Dep::atoms(&deps, &mut atoms);
+        for a in atoms.iter().filter(|a| a.blocker == Blocker::None) {
+            for &k in list.iter().filter(|&&k| a.matches(&installed[k].pkg.candidate())) {
+                visit(installed, list, k, seen, out);
+            }
+        }
+        out.push(j);
+    }
+    let (mut seen, mut out) = (HashSet::new(), Vec::new());
+    for &j in list {
+        visit(installed, list, j, &mut seen, &mut out);
+    }
+    out.reverse();
+    out
 }
 
 #[cfg(test)]
@@ -496,7 +981,7 @@ mod tests {
         let mut r = Resolver::new(&idx, &inst);
         r.reinstall = true;
         let plan = r.install(&atoms(&["dev-libs/b"])).unwrap();
-        assert_eq!(plan.steps, [Step { pkg: 0, replaces: Some(0) }]);
+        assert_eq!(plan.steps, [Step { pkg: 0, replaces: Some(0), removes: vec![] }]);
     }
 
     #[test]
@@ -536,10 +1021,12 @@ mod tests {
         ]);
         let err = Resolver::new(&idx, &[]).install(&atoms(&["app-misc/top"])).unwrap_err();
         assert!(err[0].contains("dev-libs/nothere (needed by app-misc/top-1): not in the repository"));
-        let err = Resolver::new(&idx, &installed(&[("dev-libs/b-1", "0")]))
-            .install(&atoms(&["app-misc/blk"]))
-            .unwrap_err();
-        assert!(err[0].contains("blocks the installed dev-libs/b-1"), "{err:?}");
+        // The user asked for dev-libs/b: not removed behind his back.
+        let inst = installed(&[("dev-libs/b-1", "0")]);
+        let mut r = Resolver::new(&idx, &inst);
+        r.roots = atoms(&["dev-libs/b"]);
+        let err = r.install(&atoms(&["app-misc/blk"])).unwrap_err();
+        assert!(err[0].contains("blocks the installed dev-libs/b-1: remove it first"), "{err:?}");
     }
 
     #[test]
@@ -585,5 +1072,193 @@ mod tests {
         assert!(r.target_atom("foo").unwrap_err().contains("ambiguous"));
         assert!(r.target_atom("zzz").is_err());
         assert!(r.target_atom("dev-libs/zzz").is_err());
+    }
+
+    /// `cpv[:slot]` and its dependencies; `BUILD_TIME` after `@`, PDEPEND
+    /// after `;`.
+    fn pkgs(list: &[(&str, &str)]) -> Vec<Pkg> {
+        list.iter()
+            .map(|(name, deps)| {
+                let (name, time) = name.split_once('@').unwrap_or((name, "1"));
+                let (cpv, slot) = name.split_once(':').unwrap_or((name, "0"));
+                let (rdepend, pdepend) = deps.split_once(';').unwrap_or((deps, ""));
+                let mut p = Pkg::default();
+                for (k, v) in [("CPV", cpv), ("SLOT", slot), ("RDEPEND", rdepend), ("PDEPEND", pdepend), ("BUILD_TIME", time)] {
+                    p.set(k, v);
+                }
+                p
+            })
+            .collect()
+    }
+
+    fn repo(list: &[(&str, &str)]) -> Index {
+        Index::from_parts(Vec::new(), pkgs(list))
+    }
+
+    fn system(list: &[(&str, &str)]) -> Vec<Installed> {
+        pkgs(list).into_iter().map(|pkg| Installed { pkg, dir: Default::default() }).collect()
+    }
+
+    /// What is installed and, after `-`, what is uninstalled, in order.
+    fn done(idx: &Index, inst: &[Installed], plan: &Plan) -> Vec<String> {
+        let mut out = Vec::new();
+        for s in &plan.steps {
+            out.push(idx.pkgs[s.pkg].cpv.clone());
+            out.extend(s.removes.iter().map(|r| format!("-{}", inst[r.0].pkg.cpv)));
+        }
+        out
+    }
+
+    fn install(idx: &Index, inst: &[Installed], words: &[&str]) -> Result<Vec<String>, String> {
+        let plan = Resolver::new(idx, inst).install(&atoms(words)).map_err(|e| e.join("; "))?;
+        Ok(done(idx, inst, &plan))
+    }
+
+    fn update(idx: &Index, inst: &[Installed], roots: &[&str]) -> (Vec<String>, String) {
+        let mut r = Resolver::new(idx, inst);
+        r.roots = atoms(roots);
+        let plan = r.update_all().unwrap();
+        (done(idx, inst, &plan), plan.warnings.join("; "))
+    }
+
+    #[test]
+    fn a_new_library_brings_its_rebuilt_users() {
+        let inst = system(&[("a/icu-78:0/78", ""), ("a/gspell-1", "a/icu:0/78="), ("a/tool-1", "a/icu")]);
+        let idx = repo(&[("a/icu-79:0/79", ""), ("a/gspell-1@2", "a/icu:0/79="), ("a/pg-1", "a/icu:0/79=")]);
+        assert_eq!(install(&idx, &inst, &["a/icu"]).unwrap(), ["a/icu-79", "a/gspell-1"]);
+        assert_eq!(install(&idx, &inst, &["a/pg"]).unwrap(), ["a/icu-79", "a/pg-1", "a/gspell-1"]);
+        assert_eq!(update(&idx, &inst, &[]).0, ["a/icu-79", "a/gspell-1"]);
+
+        // Half published: gspell is still the old build.
+        let idx = repo(&[("a/icu-79:0/79", ""), ("a/gspell-1", "a/icu:0/78="), ("a/tool-2", "")]);
+        let err = install(&idx, &inst, &["a/icu"]).unwrap_err();
+        assert!(err.contains("a/icu-79 would break the installed a/gspell-1, which needs a/icu:0/78"), "{err}");
+        let (steps, notes) = update(&idx, &inst, &[]);
+        assert_eq!(steps, ["a/tool-2"]);
+        assert!(notes.contains("a/icu-79 is left out: a/icu-79 would break the installed a/gspell-1"), "{notes}");
+    }
+
+    #[test]
+    fn a_later_build_of_the_same_version_is_an_update() {
+        let inst = system(&[("a/foo-1@5", "")]);
+        assert_eq!(update(&repo(&[("a/foo-1@6", "")]), &inst, &[]).0, ["a/foo-1"]);
+        assert!(update(&repo(&[("a/foo-1@5", "")]), &inst, &[]).0.is_empty());
+        assert!(update(&repo(&[("a/foo-1@4", "")]), &inst, &[]).0.is_empty());
+    }
+
+    #[test]
+    fn what_was_asked_for_moves_to_a_new_slot() {
+        let inst = system(&[("a/rust-1:1", ""), ("a/wine-1:1", ""), ("a/py-1:1", "")]);
+        let idx = repo(&[("a/rust-2:2", ""), ("a/rust-1:1", ""), ("a/wine-2:2", ""), ("a/py-2:2", "")]);
+        assert_eq!(update(&idx, &inst, &["a/rust", "a/wine:1"]).0, ["a/rust-2"]);
+        let idx = repo(&[("a/foo-3", ""), ("a/foo-2", "")]);
+        assert_eq!(update(&idx, &system(&[("a/foo-1", "")]), &["<a/foo-3"]).0, ["a/foo-3"]);
+    }
+
+    #[test]
+    fn choices_wait_for_what_is_certain() {
+        // b-real is needed anyway and blocks b-bin, the first alternative.
+        let list = [
+            ("a/one-1", "|| ( a/b-bin a/b-real )"),
+            ("a/two-1", "a/b-real"),
+            ("a/b-bin-1", "!a/b-real"),
+            ("a/b-real-1", "!a/b-bin"),
+        ];
+        let idx = repo(&list);
+        assert_eq!(install(&idx, &[], &["a/one", "a/two"]).unwrap(), ["a/b-real-1", "a/one-1", "a/two-1"]);
+        assert_eq!(install(&idx, &[], &["a/two", "a/one"]).unwrap(), ["a/b-real-1", "a/two-1", "a/one-1"]);
+        // A choice that turns out to be impossible is taken back.
+        let idx = repo(&[("a/one-1", "|| ( a/x a/y )"), ("a/x-1", "a/z"), ("a/z-1", "a/missing"), ("a/y-1", "")]);
+        assert_eq!(install(&idx, &[], &["a/one"]).unwrap(), ["a/y-1", "a/one-1"]);
+    }
+
+    #[test]
+    fn a_blocked_package_nobody_needs_any_more_goes() {
+        let inst = system(&[("a/foo-1", ""), ("a/a-1", "a/foo"), ("a/other-1", "")]);
+        let list = [("a/foo-ng-2", "!a/foo"), ("a/a-2", "a/foo-ng"), ("a/other-2", ""), ("a/foo-1", "")];
+        let idx = repo(&list);
+        assert_eq!(update(&idx, &inst, &["a/a"]).0, ["a/foo-ng-2", "-a/foo-1", "a/a-2", "a/other-2"]);
+        // Asked for by the user: it stays, and only a-2 waits.
+        let (steps, notes) = update(&idx, &inst, &["a/a", "a/foo"]);
+        assert_eq!(steps, ["a/other-2"]);
+        assert!(notes.contains("a/a-2 is left out: a/foo-ng-2 blocks the installed a/foo-1"), "{notes}");
+        // Still needed by something that stays.
+        let inst = system(&[("a/foo-1", ""), ("a/user-1", "a/foo")]);
+        let err = install(&idx, &inst, &["a/foo-ng"]).unwrap_err();
+        assert!(err.contains("a/foo-ng-2 blocks the installed a/foo-1, which a/user-1 needs"), "{err}");
+    }
+
+    #[test]
+    fn dependencies_an_interrupted_install_left_out_are_added() {
+        let idx = repo(&[("a/pw-1", ";a/plumber"), ("a/plumber-1", ""), ("a/fox-1", "a/pw")]);
+        let inst = system(&[("a/pw-1", ";a/plumber")]);
+        assert_eq!(install(&idx, &inst, &["a/pw"]).unwrap(), ["a/plumber-1"]);
+        assert_eq!(install(&idx, &inst, &["a/fox"]).unwrap(), ["a/plumber-1", "a/fox-1"]);
+        assert_eq!(update(&idx, &inst, &[]).0, ["a/plumber-1"]);
+        // Never there and not to be had: a note, not an error.
+        let (steps, notes) = update(&repo(&[("a/pw-1", "")]), &system(&[("a/pw-1", "a/gone")]), &[]);
+        assert!(steps.is_empty() && notes.contains("the installed a/pw-1 lacks a/gone"), "{notes}");
+    }
+
+    #[test]
+    fn new_packages_must_fit_together() {
+        let inst = system(&[("a/icu-78:0/78", "")]);
+        let idx = repo(&[("a/icu-79:0/79", ""), ("a/gspell-1", "a/icu:0/78="), ("a/pg-1", "a/icu:0/79=")]);
+        let err = install(&idx, &inst, &["a/gspell", "a/pg"]).unwrap_err();
+        assert!(err.contains("a/icu:0/78") && err.contains("a/gspell-1"), "{err}");
+        assert_eq!(install(&idx, &inst, &["a/gspell"]).unwrap(), ["a/gspell-1"]);
+    }
+
+    #[test]
+    fn a_held_package_does_not_stop_the_others() {
+        let inst = system(&[("a/lib-1", ""), ("a/a-1", "=a/lib-1"), ("a/b-1", ""), ("a/kept-1", "=a/lib-1")]);
+        let idx = repo(&[("a/lib-2", ""), ("a/a-2", "=a/lib-2"), ("a/b-2", ""), ("a/kept-2", "=a/lib-2")]);
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/kept".into());
+        let plan = r.update_all().unwrap();
+        assert_eq!(done(&idx, &inst, &plan), ["a/b-2"]);
+        let notes = plan.warnings.join("; ");
+        for n in ["a/kept-1 is held; 2 is available", "a/lib-2 is left out: ", "a/a-2 is left out: "] {
+            assert!(notes.contains(n), "{notes}");
+        }
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/lib".into());
+        assert_eq!(done(&idx, &inst, &r.update_all().unwrap()), ["a/b-2"]);
+    }
+
+    #[test]
+    fn package_provided_counts_as_installed() {
+        let idx = repo(&[("a/top-1", "a/mine >=a/old-2"), ("a/old-2", "")]);
+        let mut r = Resolver::new(&idx, &[]);
+        r.provided = vec![Cpv::parse("a/mine-3").unwrap(), Cpv::parse("a/old-1").unwrap()];
+        let plan = r.install(&atoms(&["a/top"])).unwrap();
+        assert_eq!(names(&idx, &plan), ["a/old-2", "a/top-1"]);
+    }
+
+    #[test]
+    fn needed_packages_and_the_order_to_remove() {
+        // The user's dependency is on another sub-slot: nobody can tell which
+        // version it uses.
+        let inst = system(&[("a/icu-78:0/79", ""), ("a/user-1", "a/icu:0/78="), ("a/x-1", ""), ("a/w-1", "a/x")]);
+        let mut need: Vec<usize> = needed(&inst, HashSet::from([1]), &BTreeSet::new()).unwrap().into_iter().collect();
+        need.sort();
+        assert_eq!(need, [0, 1]);
+        assert_eq!(users_first(&inst, &BTreeSet::from([0, 1, 2, 3])), [3, 2, 1, 0]);
+    }
+
+    #[test]
+    fn a_library_used_without_saying_so_is_needed() {
+        let dir = std::env::temp_dir().join(format!("yoi2-libs-{}", std::process::id()));
+        let mut inst = system(&[("a/lowdown-1", ""), ("a/libmd-1", "")]);
+        for (p, file) in inst.iter_mut().zip(["REQUIRES", "PROVIDES"]) {
+            p.dir = dir.join(&p.pkg.cpv);
+            std::fs::create_dir_all(&p.dir).unwrap();
+            std::fs::write(p.dir.join(file), "x86_64: libmd.so.0\n").unwrap();
+        }
+        let need = needed(&inst, HashSet::from([0]), &BTreeSet::new()).unwrap();
+        let broken = broken_without(&inst, &HashSet::from([1]));
+        std::fs::remove_dir_all(dir).unwrap();
+        assert!(need.contains(&1));
+        assert_eq!(broken, [("a/lowdown-1".to_string(), "libmd.so.0".to_string())]);
     }
 }

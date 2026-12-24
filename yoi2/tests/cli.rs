@@ -40,27 +40,29 @@ impl World {
         files: &[(&str, Option<&str>, u32)],
         sign: &dyn Fn(&[u8]) -> Vec<u8>,
     ) {
+        self.publish_as(cpv, &format!("RDEPEND: {rdepend}\nDESCRIPTION: {desc}\nSLOT: 0"), files, sign)
+    }
+
+    /// `fields`: `KEY: value` lines for the package and the index.
+    fn publish_as(&mut self, cpv: &str, fields: &str, files: &[(&str, Option<&str>, u32)], sign: &dyn Fn(&[u8]) -> Vec<u8>) {
         let (cat, pf) = cpv.split_once('/').unwrap();
         let flat = format!("{cat}__{pf}-1.gpkg.tar");
         let path = self.dir.join("binhost").join(&flat);
+        let mut meta = vec![("CATEGORY", format!("{cat}\n")), ("PF", format!("{pf}\n"))];
+        meta.extend(fields.lines().filter_map(|l| l.split_once(": ")).map(|(k, v)| (k, format!("{v}\n"))));
         build::gpkg_signed(
             &path,
             pf,
-            &[
-                ("CATEGORY", &format!("{cat}\n")),
-                ("PF", &format!("{pf}\n")),
-                ("SLOT", "0\n"),
-                ("RDEPEND", &format!("{rdepend}\n")),
-                ("DESCRIPTION", &format!("{desc}\n")),
-            ],
+            &meta.iter().map(|(k, v)| (*k, v.as_str())).collect::<Vec<_>>(),
             files,
             sign,
         );
         let data = fs::read(&path).unwrap();
         let sha: String = sha2::Sha512::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
         self.entries.push(format!(
-            "BUILD_ID: 1\nCPV: {cpv}\nDESC: {desc}\nPATH: {flat}\nRDEPEND: {rdepend}\nSHA512: {sha}\nSIZE: {}\nSLOT: 0\n",
-            data.len()
+            "BUILD_ID: 1\nCPV: {cpv}\nPATH: {flat}\nSHA512: {sha}\nSIZE: {}\n{}\n",
+            data.len(),
+            fields.replace("DESCRIPTION: ", "DESC: ")
         ));
         let index = format!("ARCH: amd64\nREPO: yoicore\nVERSION: 0\n\n{}", self.entries.join("\n"));
         fs::write(self.dir.join("binhost/Packages"), index).unwrap();
@@ -450,11 +452,83 @@ fn hold_download_and_clean() {
     assert!(text.contains("app-misc/tool-1 is held; 2 is available") && w.file("tool").as_deref() == Some("1"), "{text}");
     assert!(w.yoi(&["install", "tool"]).1.contains("which is held"));
     w.ok(&["unhold", "tool"]);
-    // What the update breaks is said before the question.
-    let text = w.ok(&["--download-only", "update"]);
-    assert!(text.contains("app-misc/more-1 needs =app-misc/tool-1, which this change takes away"), "{text}");
+    // What would break an installed package waits, with a note.
+    let text = w.ok(&["update"]);
+    assert!(text.contains("app-misc/tool-2 is left out: app-misc/tool-2 would break the installed app-misc/more-1"), "{text}");
+    w.publish("app-misc/more-2", "app-misc/tool", "", &[("more", Some("2"), 0o644)]);
+    w.ok(&["--download-only", "update"]);
     assert_eq!(w.file("tool").as_deref(), Some("1"));
     assert!(w.root().join("var/cache/yoi/pkgs/app-misc__tool-2-1.gpkg.tar").exists());
     w.ok(&["clean"]);
     assert!(!w.root().join("var/cache/yoi/pkgs").exists());
+}
+
+#[test]
+fn a_library_changes_under_its_users() {
+    let mut w = World::new("abi");
+    let add = |w: &mut World, cpv: &str, fields: &str, file: &str, text: &str| {
+        w.publish_as(cpv, fields, &[(file, Some(text), 0o644)], &|m| m.to_vec())
+    };
+    add(&mut w, "dev-libs/icu-78", "SLOT: 0/78\nPROVIDES: x86_64: libicu.so.78", "libicu.so.78", "78");
+    add(&mut w, "app-misc/spell-1", "SLOT: 0\nBUILD_TIME: 5\nRDEPEND: dev-libs/icu:0/78=\nREQUIRES: x86_64: libicu.so.78", "spell", "old build");
+    add(&mut w, "app-misc/theirs-1", "SLOT: 0\nREQUIRES: x86_64: libicu.so.78", "theirs", "1");
+    w.ok(&["refresh"]);
+    w.ok(&["install", "spell", "theirs"]);
+    // theirs uses the library without saying so.
+    let (ok, text) = w.yoi(&["remove", "spell", "icu"]);
+    assert!(!ok && text.contains("app-misc/theirs-1 needs libicu.so.78"), "{text}");
+    fs::create_dir_all(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64")).unwrap();
+    fs::write(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64/packages"), "*app-misc/theirs\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "");
+
+    add(&mut w, "dev-libs/icu-79", "SLOT: 0/79\nPROVIDES: x86_64: libicu.so.79", "libicu.so.79", "79");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("dev-libs/icu-79 is left out") && w.file("libicu.so.78").is_some(), "{text}");
+    w.entries.retain(|e| !e.contains("spell-1") && !e.contains("icu-78"));
+    add(&mut w, "app-misc/spell-1", "SLOT: 0\nBUILD_TIME: 9\nRDEPEND: dev-libs/icu:0/79=\nREQUIRES: x86_64: libicu.so.79", "spell", "new build");
+    let text = w.ok(&["update"]);
+    assert_eq!((w.file("spell").as_deref(), w.file("libicu.so.79").as_deref()), (Some("new build"), Some("79")), "{text}");
+    // The old library stays for the program that still loads it.
+    assert!(w.file("libicu.so.78").is_some() && text.contains("installed programs still use it"), "{text}");
+}
+
+#[test]
+fn slots_blockers_sets_and_provided() {
+    let mut w = World::new("slots");
+    let add = |w: &mut World, cpv: &str, fields: &str| {
+        let name = cpv.split('/').next_back().unwrap().to_string();
+        w.publish_as(cpv, fields, &[(name.as_str(), Some("x"), 0o644)], &|m| m.to_vec())
+    };
+    add(&mut w, "sys-apps/base-1", "SLOT: 0");
+    add(&mut w, "sys-kernel/linux-1", "SLOT: 1");
+    add(&mut w, "x11-misc/notify-1", "SLOT: 0");
+    add(&mut w, "x11-misc/desk-1", "SLOT: 0\nRDEPEND: x11-misc/notify app-misc/mine");
+    w.ok(&["refresh"]);
+    let etc = w.root().join("etc/portage");
+    fs::create_dir_all(etc.join("sets")).unwrap();
+    fs::create_dir_all(etc.join("profile")).unwrap();
+    fs::write(etc.join("profile/package.provided"), "app-misc/mine-3\n").unwrap();
+    fs::write(etc.join("sets/work"), "@system\nx11-misc/desk\n").unwrap();
+    let profile = w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64");
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(profile.join("packages"), "*sys-apps/base\n*sys-kernel/linux\n").unwrap();
+    // umask 077 of a careful root must not hide the database from users.
+    let out = Command::new("sh").args(["-c", "umask 077; exec \"$@\"", "sh", env!("CARGO_BIN_EXE_yoi"), "--root"]).arg(w.root())
+        .args(["--yes", "install", "@work"]).env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
+        .output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(w.ok(&["list"]).lines().count(), 4);
+    let mode = |p: &str| std::os::unix::fs::PermissionsExt::mode(&fs::metadata(w.root().join(p)).unwrap().permissions()) & 0o777;
+    assert_eq!((mode("var/db/pkg/sys-apps/base-1"), mode("var/db/pkg/sys-apps/base-1/SLOT")), (0o755, 0o644));
+
+    add(&mut w, "sys-kernel/linux-2", "SLOT: 2");
+    add(&mut w, "x11-misc/notify-ng-1", "SLOT: 0\nRDEPEND: !x11-misc/notify");
+    add(&mut w, "x11-misc/desk-2", "SLOT: 0\nRDEPEND: x11-misc/notify-ng");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("x11-misc/notify-1  (blocked by x11-misc/notify-ng-1)"), "{text}");
+    assert_eq!(w.ok(&["list"]), "sys-apps/base 1\nsys-kernel/linux 1\nsys-kernel/linux 2\nx11-misc/desk 2\nx11-misc/notify-ng 1\n");
+    assert!(w.file("notify-1").is_none());
+    assert_eq!(w.ok(&["unneeded"]), "sys-kernel/linux-1\n");
+    let text = w.ok(&["remove", "--unneeded", "@work"]);
+    assert!(text.find("removing x11-misc/desk-2").unwrap() < text.find("removing x11-misc/notify-ng-1").unwrap(), "{text}");
 }

@@ -125,6 +125,12 @@ fn main() -> ExitCode {
             return ExitCode::from(if msg.starts_with("usage") || msg.starts_with("yoi ") { 0 } else { 2 });
         }
     };
+    unsafe extern "C" {
+        fn umask(mask: u32) -> u32;
+    }
+    // SAFETY: only sets the process's file mode mask. A root shell with
+    // umask 077 would make the package database unreadable for users.
+    unsafe { umask(0o022) };
     let start = Instant::now();
     let r = run(&o);
     if o.time {
@@ -275,7 +281,7 @@ fn load_index(o: &Opts) -> Result<Index, String> {
     let path = cache_dir(o).join("index.bin");
     Index::read_cache(&path).map_err(|e| match e.kind() {
         io::ErrorKind::NotFound => "no package list yet: run `yoi refresh` or `yoi update`".into(),
-        _ => format!("{}: {e}", path.display()),
+        _ => format!("{}: {e}: run `yoi refresh`", path.display()),
     })
 }
 
@@ -307,14 +313,17 @@ fn install(o: &Opts) -> Result<(), String> {
     }
     let idx = load_index(o)?;
     let inst = installed(o)?;
-    let mut r = Resolver::new(&idx, &inst);
+    let mut r = resolver(o, &idx, &inst)?;
     r.reinstall = o.reinstall;
-    r.held = held(o)?;
     let mut words = yoi2::sets::expand(&o.root, &o.args)?;
     // Installed from the system image but not on the binhost (the base
     // system): nothing to do for it.
     words.retain(|w| {
         let Ok(a) = Atom::parse(w) else { return true };
+        if r.is_provided(&a) {
+            say!("{w} is in package.provided");
+            return false;
+        }
         let kept = !w.contains('/')
             || idx.contains_cp(&a.cp())
             || !inst.iter().any(|i| a.matches(&i.pkg.candidate()));
@@ -347,6 +356,17 @@ fn install(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {
+    let mut r = Resolver::new(idx, inst);
+    r.held = held(o)?;
+    r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
+    r.roots = roots_without(o, &[]).unwrap_or_else(|e| {
+        say!("note: {e}; every installed package counts as asked for");
+        inst.iter().filter_map(|i| Atom::parse(&format!("{}:{}", cp_of(&i.pkg.cpv), i.pkg.slot_name())).ok()).collect()
+    });
+    Ok(r)
+}
+
 fn r_atom(idx: &Index, inst: &[Installed], word: &str) -> Option<Atom> {
     Resolver::new(idx, inst).target_atom(word).or_else(|_| Atom::parse(word)).ok()
 }
@@ -357,22 +377,20 @@ fn held(o: &Opts) -> Result<HashSet<String>, String> {
 
 fn update(o: &Opts, idx: &Index) -> Result<(), String> {
     let inst = installed(o)?;
-    let mut r = Resolver::new(idx, &inst);
-    r.held = held(o)?;
-    let plan = r.update_all().map_err(|e| e.join("\n       "))?;
+    let plan = resolver(o, idx, &inst)?.update_all().map_err(|e| e.join("\n       "))?;
+    apply(o, idx, &inst, &plan)?;
     if plan.steps.is_empty() {
-        for w in &plan.warnings {
-            say!("note: {w}");
-        }
         say!("everything is up to date");
-        return Ok(());
     }
-    apply(o, idx, &inst, &plan).map(|_| ())
+    Ok(())
 }
 
 /// Shows the plan and carries it out; false: the user did not want it.
 fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool, String> {
     if plan.steps.is_empty() {
+        for w in &plan.warnings {
+            say!("note: {w}");
+        }
         return Ok(!o.dry_run && !o.download_only);
     }
     let size: u64 = plan.steps.iter().map(|s| idx.pkgs[s.pkg].size).sum();
@@ -382,6 +400,14 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         match s.replaces {
             Some(j) => say!("  {}  (was {})", p.cpv, inst[j].pkg.cpv().version),
             None => say!("  {}", p.cpv),
+        }
+    }
+    if plan.steps.iter().any(|s| !s.removes.is_empty()) {
+        say!("\nRemoved, because a new package blocks them:");
+        for s in &plan.steps {
+            for (j, _) in &s.removes {
+                say!("  {}  (blocked by {})", inst[*j].pkg.cpv, idx.pkgs[s.pkg].cpv);
+            }
         }
     }
     for w in &plan.warnings {
@@ -403,7 +429,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         None
     };
     // Unpacked files of a run that was cut short: we hold the lock.
-    let _ = fs::remove_dir_all(o.root.join("var/tmp/yoi"));
+    let _ = fs::remove_dir_all(merge::stage_root(&o.root));
     let cache = cache_dir(o).join("pkgs");
     let jobs: Vec<Job> = plan
         .steps
@@ -434,7 +460,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         return Ok(false);
     }
     let mut owners = Owners::load(&o.root, inst).map_err(|e| e.to_string())?;
-    owners.leaving = plan.steps.iter().filter_map(|s| Some(inst[s.replaces?].pkg.cpv.clone())).collect();
+    let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
+    owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
+    owners.restore = o.reinstall;
     let scripts = scripts(o);
     stop::catch();
     let n = plan.steps.len();
@@ -485,6 +513,10 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 if stop::asked() {
                     return Err(format!("stopped: {k} of {n} packages installed; the same command does the rest"));
                 }
+                let uninstall = |first: bool, owners: &mut Owners| {
+                    s.removes.iter().filter(|r| r.1 == first).try_for_each(|r| remove_one(o, &inst[r.0], owners, &scripts))
+                };
+                uninstall(true, &mut owners)?;
                 say!("({}/{n}) installing {}", k + 1, cpv(k));
                 let old = s.replaces.map(|j| &inst[j]);
                 let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, true)
@@ -492,6 +524,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 for note in notes {
                     say!("  note: {note}");
                 }
+                uninstall(false, &mut owners)?;
                 merged.fetch_add(1, Ordering::Release);
                 wake();
             }
@@ -508,8 +541,21 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             let _ = fs::remove_dir_all(merge::stage_dir(&o.root, cpv(k)));
         }
     }
+    // After an error too: programs not updated yet keep their libraries.
+    let cleaned = merge::drop_old_libs(&o.root, &mut owners).map_err(|e| format!("old libraries: {e}"));
+    for note in cleaned.iter().flatten() {
+        say!("note: {note}");
+    }
     finish(&o.root);
-    result.map(|()| true)
+    result.and(cleaned.map(|_| true))
+}
+
+fn remove_one(o: &Opts, p: &Installed, owners: &mut Owners, scripts: &Scripts) -> Result<(), String> {
+    say!("removing {}", p.pkg.cpv);
+    for note in merge::remove(&o.root, p, owners, scripts).map_err(|e| trouble(&p.pkg.cpv, e))? {
+        say!("  note: {note}");
+    }
+    Ok(())
 }
 
 fn trouble(cpv: &str, e: io::Error) -> String {
@@ -582,7 +628,7 @@ fn verify_all(keys: &Keyring, paths: &[&Path], jobs: usize) -> Vec<String> {
 fn ldconfig(root: &Path) {
     for c in ["sbin/ldconfig", "usr/sbin/ldconfig", "usr/bin/ldconfig"] {
         if root.join(c).exists() {
-            let mut cmd = std::process::Command::new(root.join(c));
+            let mut cmd = yoi2::scripts::command(&root.join(c), root);
             if root != Path::new("/") {
                 cmd.arg("-r").arg(root);
             }
@@ -625,6 +671,13 @@ fn matching(inst: &[Installed], atoms: &[Atom]) -> HashSet<usize> {
     (0..inst.len()).filter(|&i| atoms.iter().any(|a| a.matches(&inst[i].pkg.candidate()))).collect()
 }
 
+/// The installed package that answers each atom: the best version only, so
+/// that old kernels and other old slots are not kept for ever.
+fn best_matching(inst: &[Installed], atoms: &[Atom]) -> HashSet<usize> {
+    let ids = |a: &Atom| (0..inst.len()).filter(|&i| a.matches(&inst[i].pkg.candidate())).max_by_key(|&i| &inst[i].pkg.cpv().version);
+    atoms.iter().filter_map(ids).collect()
+}
+
 fn remove(o: &Opts) -> Result<(), String> {
     if o.args.is_empty() && !o.unneeded {
         return Err("remove what? (yoi remove NAME...)".into());
@@ -654,14 +707,14 @@ fn remove(o: &Opts) -> Result<(), String> {
             extra.extend(resolve::reach(&inst, members.into_iter().chain(doomed.iter().copied()))?);
         }
         // Every other package stays with what it needs, asked for or not.
-        let mut keep = matching(&inst, &roots_without(o, &sets)?);
+        let mut keep = best_matching(&inst, &roots_without(o, &sets)?);
         keep.extend((0..inst.len()).filter(|i| !extra.contains(i)));
         keep.retain(|i| !doomed.contains(i));
-        let needed = resolve::reach(&inst, keep)?;
+        let needed = resolve::needed(&inst, keep, &doomed)?;
         doomed.extend(extra.into_iter().filter(|i| !needed.contains(i)));
     }
     if !o.force {
-        let broken = resolve::broken_without(&inst, &doomed.iter().copied().collect(), &[]);
+        let broken = resolve::broken_without(&inst, &doomed.iter().copied().collect());
         if !broken.is_empty() {
             return Err(format!(
                 "other packages need what you remove (--force to remove anyway):\n       {}",
@@ -684,14 +737,11 @@ fn remove(o: &Opts) -> Result<(), String> {
     let scripts = scripts(o);
     stop::catch();
     let mut gone = HashSet::new();
-    let result = doomed.iter().try_for_each(|&i| {
+    let result = resolve::users_first(&inst, &doomed).into_iter().try_for_each(|i| {
         if stop::asked() {
             return Err(format!("stopped: {} of {} packages removed", gone.len(), doomed.len()));
         }
-        say!("removing {}", inst[i].pkg.cpv);
-        for note in merge::remove(&o.root, &inst[i], &mut owners, &scripts).map_err(|e| trouble(&inst[i].pkg.cpv, e))? {
-            say!("  note: {note}");
-        }
+        remove_one(o, &inst[i], &mut owners, &scripts)?;
         gone.insert(i);
         Ok(())
     });
@@ -720,7 +770,7 @@ fn roots_without(o: &Opts, sets: &[&String]) -> Result<Vec<Atom>, String> {
 
 fn unneeded(o: &Opts) -> Result<(), String> {
     let inst = installed(o)?;
-    let needed = resolve::reach(&inst, matching(&inst, &roots_without(o, &[])?))?;
+    let needed = resolve::needed(&inst, best_matching(&inst, &roots_without(o, &[])?), &BTreeSet::new())?;
     for (i, p) in inst.iter().enumerate() {
         if !needed.contains(&i) {
             say!("{}", p.pkg.cpv);
@@ -831,8 +881,8 @@ fn check(o: &Opts) -> Result<(), String> {
                         let file = o.root.join(real.file(e.path()).trim_start_matches('/'));
                         let state = match merge::same(e, &file) {
                             Ok(true) => continue,
-                            Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
                             Ok(false) if rules.protected(e.path()) => continue,
+                            Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
                             Ok(false) => "changed".to_string(),
                             Err(e) => e.to_string(),
                         };
@@ -894,7 +944,7 @@ fn info(o: &Opts) -> Result<(), String> {
     let versions: Vec<String> = here.iter().map(|&i| inst[i].pkg.cpv().version.to_string()).collect();
     say!("Installed   : {}", if here.is_empty() { "no".into() } else { versions.join(" ") });
     if !here.is_empty() {
-        let users: BTreeSet<String> = resolve::broken_without(&inst, &here.into_iter().collect(), &[])
+        let users: BTreeSet<String> = resolve::broken_without(&inst, &here.into_iter().collect())
             .iter()
             .map(|(user, _)| cp_of(user).to_string())
             .collect();
