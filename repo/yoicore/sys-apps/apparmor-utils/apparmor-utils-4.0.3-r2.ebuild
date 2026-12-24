@@ -38,6 +38,7 @@ RDEPEND="
 "
 
 PATCHES=(
+	"${FILESDIR}"/apparmor-utils-4.0.3-options-end.patch
 	"${FILESDIR}/${PN}-4.0.3-binutils-Fix-missing-include-limits.h.patch"
 	"${FILESDIR}/${PN}-4.0.3-py3.13.patch"
 )

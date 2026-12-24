@@ -1,5 +1,17 @@
 getopt_long() read behind the end of the array: a crash
 
+--- a/example-clients/midi_latency_test.c
++++ b/example-clients/midi_latency_test.c
+@@ -619,7 +619,8 @@
+         {"help", 0, NULL, 'h'},
+         {"message-size", 1, NULL, 'm'},
+         {"samples", 1, NULL, 's'},
+-        {"timeout", 1, NULL, 't'}
++        {"timeout", 1, NULL, 't'},
++        {NULL, 0, NULL, 0}
+     };
+     size_t name_arg_count;
+     size_t name_size;
 --- a/example-clients/server_control.c
 +++ b/example-clients/server_control.c
 @@ -162,6 +162,7 @@

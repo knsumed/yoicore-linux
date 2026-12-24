@@ -1,0 +1,15 @@
+dulwich gives the path as text: bzr-receive-pack and bzr-upload-pack stopped
+
+--- a/breezy/git/server.py
++++ b/breezy/git/server.py
+@@ -44,7 +44,9 @@
+ 
+     def open_repository(self, path):
+         # FIXME: More secure path sanitization
+-        transport = self.transport.clone(decode_git_path(path).lstrip("/"))
++        if isinstance(path, bytes):
++            path = decode_git_path(path)
++        transport = self.transport.clone(path.lstrip("/"))
+         trace.mutter("client opens %r: %r", path, transport)
+         return BzrBackendRepo(transport, self.mapping)
+ 

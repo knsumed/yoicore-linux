@@ -13,6 +13,8 @@ IUSE=""
 DEPEND="sys-apps/file:="
 RDEPEND="${DEPEND}"
 
+PATCHES=( "${FILESDIR}"/tapecat-1.0.0-options-end.patch )
+
 src_compile() {
 	emake CFLAGS="${CFLAGS} -Wall -ansi"
 }

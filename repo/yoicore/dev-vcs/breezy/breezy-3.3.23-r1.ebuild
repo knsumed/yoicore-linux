@@ -56,6 +56,8 @@ QA_FLAGS_IGNORED="
 	usr/bin/brz
 "
 
+PATCHES=( "${FILESDIR}"/breezy-3.3.23-server-path.patch )
+
 src_prepare() {
 	sed -e 's@man/man1@share/&@' \
 		-e 's@, strip=Strip\.All@@' \

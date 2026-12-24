@@ -98,6 +98,9 @@ src_test() {
 src_install() {
 	cmake_src_install
 
+	# These need Qt.py and PyQt5
+	rm "${ED}"/usr/bin/part{edit,inspect} "${D}/$(python_get_sitedir)"/part{edit,inspect}.py || die
+
 	python_optimize
 
 	# only remove test binaries when they are built #955625

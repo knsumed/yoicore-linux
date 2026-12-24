@@ -1,0 +1,22 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/binutils/aa_exec.c
++++ b/binutils/aa_exec.c
+@@ -120,6 +120,7 @@
+ 		{"namespace", required_argument, 0, 'n'},
+ 		{"immediate", no_argument, 0, 'i'},
+ 		{"verbose", no_argument, 0, 'v'},
++		{NULL, 0, 0, 0},
+ 	};
+ 
+ 	while ((opt = getopt_long(argc, argv, "+dhp:n:iv", long_opts, NULL)) != -1) {
+--- a/binutils/aa_features_abi.c
++++ b/binutils/aa_features_abi.c
+@@ -122,6 +122,7 @@
+ 		{"file", required_argument, 0, 'f'},
+ 		{"write", required_argument, 0, 'w'},
+ 		{"stdout", no_argument, 0, ARG_STDOUT},
++		{NULL, 0, 0, 0},
+ 	};
+ 
+ 	while ((opt = getopt_long(argc, argv, "+dvhxf:l:w:", long_opts, NULL)) != -1) {

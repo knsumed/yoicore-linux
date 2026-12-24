@@ -80,6 +80,7 @@ BDEPEND="
 "
 
 PATCHES=(
+	"${FILESDIR}/${PN}-0.10.2-options-end.patch"
 	"${FILESDIR}/${PN}-0.10.1-runtimedirectory.patch"
 	"${FILESDIR}/${PN}-0.10.2-fix-python-pkg.patch"
 	"${FILESDIR}/${PN}-0.10.2-require-version-order.patch"

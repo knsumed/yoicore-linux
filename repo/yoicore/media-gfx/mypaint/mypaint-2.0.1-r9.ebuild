@@ -84,6 +84,9 @@ src_compile() {
 src_install() {
 	edo ${EPYTHON} setup.py install --prefix="${EPREFIX}/usr" --root="${D}"
 	python_fix_shebang "${ED}"/usr/bin
+	# "lib" is not in the path of this program
+	sed -i -e 's/from lib.gibindings import GdkPixbuf/from gi.repository import GdkPixbuf/' \
+		"${ED}"/usr/bin/mypaint-ora-thumbnailer || die
 	python_optimize
 	python_optimize "${ED}/usr/lib/mypaint"
 	einstalldocs
