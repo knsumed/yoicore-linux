@@ -198,6 +198,7 @@ src_configure() {
 		$(use_enable opengl)
 		$(use_enable opengl glu)
 		$(use_enable oss)
+		--disable-sndio # else linked when installed
 		$(use_enable samba)
 		$(use_enable sftp)
 		$(use_enable v4l libv4l)

@@ -41,7 +41,10 @@ RDEPEND="
 	png? ( >=media-libs/libpng-1.5.18:0=[${MULTILIB_USEDEP}] )
 	pulseaudio? ( media-libs/libpulse[${MULTILIB_USEDEP}] )
 	truetype? ( >=media-libs/freetype-2.5.0.1[${MULTILIB_USEDEP}] )
-	vorbis? ( >=media-libs/libvorbis-1.3.3-r1[${MULTILIB_USEDEP}] )
+	vorbis? (
+		media-libs/libtheora:=[${MULTILIB_USEDEP}]
+		>=media-libs/libvorbis-1.3.3-r1[${MULTILIB_USEDEP}]
+	)
 	webp? ( media-libs/libwebp:0=[${MULTILIB_USEDEP}] )
 	X? (
 		>=x11-libs/libX11-1.6.2[${MULTILIB_USEDEP}]
@@ -90,6 +93,7 @@ src_configure() {
 		-DWANT_VORBIS=$(usex vorbis)
 		-DWANT_X11=$(usex X)
 		-DWANT_X11_XINERAMA=$(usex xinerama)
+		-DWANT_X11_XSCREENSAVER=OFF # else linked when installed
 	)
 
 	cmake-multilib_src_configure

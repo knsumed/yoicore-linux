@@ -313,6 +313,7 @@ src_configure() {
 		--disable-libilbc
 		--disable-libnut
 		--disable-libopus
+		--disable-sndio
 		--disable-svga --disable-svgalib_helper
 		$(use_enable network networking)
 		$(use_enable joystick)
