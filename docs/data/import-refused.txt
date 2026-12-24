@@ -731,7 +731,7 @@ gui-apps/organicmaps no version for amd64
 gui-apps/packettracer licence Cisco
 gui-apps/sunsetr licence ODbL-1.0
 gui-apps/wscreensaver only a live version (9999)
-gui-terms/foot-terminfo blocked by gui-apps/foot, which installs the same files
+gui-terms/foot-terminfo blocked by gui-terms/foot, which installs the same files
 kde-apps/dolphin-plugins-dropbox licence CC-BY-ND-3.0 dropbox of net-misc/dropbox
 kde-misc/kwin-type no ebuilds to satisfy ">=kde-plasma/kwin-6.8" (for kde-misc/kwin-type-0.2)
 kde-plasma/drkonqi needs sys-apps/systemd/
