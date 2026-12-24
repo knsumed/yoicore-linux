@@ -344,11 +344,12 @@ build_sets() {
 	# Keep the build logs of failed packages (artifact names cannot hold ':').
 	mkdir -p "${YOI_LOGS}/failed"
 	grep -rl --include='*.log' ' ERROR: .* failed' "${B}/var/log/portage/build" 2>/dev/null |
-		while read -r f; do install -m 0644 "${f}" "${YOI_LOGS}/failed/$(basename "${f}" | tr ':' '_')"; done
+		while read -r f; do install -m 0644 "${f}" "${YOI_LOGS}/failed/$(basename "${f}" | tr ':' '_')"; done || true # grep fails when nothing failed
 	unmount_builder
 	tail -n 30 "${YOI_LOGS}/sets.log" >&2
 	next=$(cat "${SETS_NEXT}")
-	if [[ ${from} == */* && ${next} != "done" ]] && (( timeout )); then
+	# Not SETS_NEXT: stopping emerge lets run_sets write "done" before it dies.
+	if [[ ${from} == */* ]] && (( timeout )); then
 		echo "next=${from}" # the list again: what is published is fetched
 		echo "state=continue"
 		return
