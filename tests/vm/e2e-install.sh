@@ -40,7 +40,7 @@ while (($#)); do
 	--keymap) keymap=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
