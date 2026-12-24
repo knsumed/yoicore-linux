@@ -73,6 +73,7 @@ REQUIRED_USE="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-2.64.1-cmake_lua_version.patch
+	"${FILESDIR}"/${PN}-2.70.0-yoicore-logo.patch # the LFS logo, normal and small, for ID=yoicore
 )
 
 pkg_setup() {

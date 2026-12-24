@@ -645,7 +645,9 @@ Mitigation:
 - `branding/yoi-logo.png` is the logo (the maintainer's file, never edited).
   `branding/yoi-ascii.{txt,ans}` is the terminal logo, generated from
   `branding/yoi-ascii-source.jpg` and drawn in gray; the live ISO prints it
-  before the installer. The artwork license is an open question (§17).
+  before the installer. fastfetch shows the logo of Linux From Scratch, normal
+  and small (patch in `app-misc/fastfetch`). The artwork license is an open
+  question (§17).
 
 ---
 
