@@ -73,7 +73,7 @@ RDEPEND="
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
 	virtual/zlib:=
-	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ( >=dev-haskell/text-1.1 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
 "
 #test? ( >=dev-haskell/cmdargs-0.10.10 <dev-haskell/cmdargs-0.11
 # 		>=dev-haskell/findbin-0.0.5 <dev-haskell/findbin-0.1

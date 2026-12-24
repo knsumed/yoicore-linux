@@ -32,7 +32,7 @@ RDEPEND="
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
-	|| ( ['>=dev-haskell/text-1.2.3.0', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-3'] )
+	|| ( ( >=dev-haskell/text-1.2.3.0 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-3 ) )
 "
 PATCHES=(
 	"${FILESDIR}/${PN}-0.2.1.0-ghc-9.patch"

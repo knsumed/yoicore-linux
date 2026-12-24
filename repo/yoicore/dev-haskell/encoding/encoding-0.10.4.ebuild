@@ -19,7 +19,7 @@ IUSE="generate-encodings"
 RDEPEND=">=dev-haskell/regex-compat-0.71:=[profile?] <dev-haskell/regex-compat-0.96:=[profile?]
 	>=dev-lang/ghc-9.0.2:=
 	generate-encodings? ( >=dev-haskell/cabal-2.0:=[profile?] <dev-haskell/cabal-3.17:=[profile?]
-				>=dev-haskell/haxml-1.22:=[profile?] <dev-haskell/haxml-1.27:=[profile?]
+				>=dev-haskell/haxml-1.22:= <dev-haskell/haxml-1.27:=
 				dev-haskell/optparse-applicative:=[profile?] )
 "
 DEPEND="${RDEPEND}

@@ -31,7 +31,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	>=sci-mathematics/agda-${MY_UPSTREAM_AGDA_V}:=[profile?]
+	>=sci-mathematics/agda-${MY_UPSTREAM_AGDA_V}:=
 	>=dev-haskell/filemanip-0.3.6.2:= <dev-haskell/filemanip-0.4:=
 	>=dev-haskell/text-1.2.3.1:= <dev-haskell/text-2.2:=
 	>=dev-lang/ghc-9.0.2:=

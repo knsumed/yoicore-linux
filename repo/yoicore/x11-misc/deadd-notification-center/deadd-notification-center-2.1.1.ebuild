@@ -68,5 +68,5 @@ RDEPEND="
 	x11-libs/gtk+:3
 	x11-libs/pango[introspection]
 	|| ( <dev-haskell/parsec-3.1.12 >=dev-haskell/parsec-3.1.13 )
-	|| ( ['>=dev-haskell/text-1.2.3.0', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ( >=dev-haskell/text-1.2.3.0 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
 "

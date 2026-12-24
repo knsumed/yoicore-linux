@@ -41,7 +41,7 @@ RDEPEND="
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
-	|| ( dev-lang/ghc dev-haskell/process[profile?] )
+	|| ( dev-lang/ghc dev-haskell/process )
 "
 
 src_configure() {

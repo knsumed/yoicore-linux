@@ -89,9 +89,9 @@ RDEPEND="
 	ghcide-bench? (
 		dev-haskell/aeson:=[profile?]
 		dev-haskell/hls-graph:=[profile?]
-		dev-haskell/hls-test-utils:=[profile?]
+		dev-haskell/hls-test-utils:=
 		dev-haskell/lens:=[profile?]
-		dev-haskell/lsp-test:=[profile?]
+		dev-haskell/lsp-test:=
 		dev-haskell/safe-exceptions:=[profile?]
 		dev-util/shake:=[profile?]
 		>=dev-haskell/tasty-hunit-0.10:=[profile?]
@@ -101,9 +101,9 @@ RDEPEND="
 		dev-haskell/async:=[profile?]
 		dev-haskell/ghcide[executable]
 		dev-haskell/hashable:=[profile?]
-		dev-haskell/hls-test-utils:=[profile?]
+		dev-haskell/hls-test-utils:=
 		dev-haskell/lens:=[profile?]
-		dev-haskell/lsp-test:=[profile?]
+		dev-haskell/lsp-test:=
 		dev-haskell/parser-combinators:=[profile?]
 		dev-haskell/row-types:=[profile?]
 		dev-haskell/safe-exceptions:=[profile?]

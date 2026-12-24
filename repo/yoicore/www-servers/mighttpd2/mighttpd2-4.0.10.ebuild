@@ -58,12 +58,12 @@ DEPEND="${RDEPEND}
 "
 # yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
 RDEPEND="
-	quic? ( dev-haskell/http3:=[profile?] >=dev-haskell/quic-0.3:=[profile?] <dev-haskell/quic-0.4:=[profile?] >=dev-haskell/warp-quic-0.0.2:=[profile?] )
+	quic? ( dev-haskell/http3:= >=dev-haskell/quic-0.3:= <dev-haskell/quic-0.4:= >=dev-haskell/warp-quic-0.0.2:= )
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
 	virtual/zlib:=
-	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ( >=dev-haskell/text-1.1 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
 "
 
 src_configure() {

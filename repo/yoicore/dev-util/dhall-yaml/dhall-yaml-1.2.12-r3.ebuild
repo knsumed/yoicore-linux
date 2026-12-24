@@ -47,7 +47,7 @@ RDEPEND="
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
 	virtual/zlib:=
-	|| ( ['>=dev-haskell/aeson-1.4.0.0', '<dev-haskell/aeson-1.6'] ['>=dev-haskell/aeson-2.0.0.0', '<dev-haskell/aeson-2.3'] )
-	|| ( ['>=dev-haskell/text-1.1', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
-	|| ( ['>=dev-haskell/text-1.2.3', '<dev-haskell/text-1.3'] ['>=dev-haskell/text-2.0', '<dev-haskell/text-2.2'] )
+	|| ( ( >=dev-haskell/aeson-1.4.0.0 <dev-haskell/aeson-1.6 ) ( >=dev-haskell/aeson-2.0.0.0 <dev-haskell/aeson-2.3 ) )
+	|| ( ( >=dev-haskell/text-1.1 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
+	|| ( ( >=dev-haskell/text-1.2.3 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
 "

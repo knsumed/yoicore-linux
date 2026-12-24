@@ -91,7 +91,7 @@ RDEPEND=">=dev-haskell/aeson-1.4:=[profile?] <dev-haskell/aeson-2.4:=[profile?]
 "
 # gi-wireplumber needs Wp-0.5.gir, but media-video/wireplumber is built with
 # -Dintrospection=disabled in ::gentoo.
-#	wireplumber? ( >=dev-haskell/gi-wireplumber-0.5.14.2:=[profile?] <dev-haskell/gi-wireplumber-0.6:=[profile?] )
+#	wireplumber? ( >=dev-haskell/gi-wireplumber-0.5.14.2:= <dev-haskell/gi-wireplumber-0.6:= )
 
 # yoiCore: Xvfb, xprop and xterm are for the tests only.
 DEPEND="${RDEPEND}

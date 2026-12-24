@@ -49,7 +49,7 @@ DEPEND="${RDEPEND}
 "
 # yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
 RDEPEND="
-	implicitsnap? ( dev-haskell/snap-core:=[profile?] dev-haskell/snap-server:=[profile?] )
+	implicitsnap? ( dev-haskell/snap-core:= dev-haskell/snap-server:= )
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]
