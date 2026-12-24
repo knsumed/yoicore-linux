@@ -72,7 +72,7 @@ impl World {
         let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
             .arg("--root")
             .arg(self.root())
-            .arg("--yes")
+            .args(["--yes", "--unverified"])
             .args(args)
             .env("YOI_BINHOST", format!("file://{}", self.dir.join("binhost").display()))
             .output()
@@ -119,7 +119,7 @@ fn several_binhosts() {
     fs::rename(one.join("app-misc__hello-1-1.gpkg.tar"), two.join("app-misc__hello-1-1.gpkg.tar")).unwrap();
     let run = |args: &[&str]| {
         let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
-            .arg("--root").arg(w.root()).arg("--yes").args(args)
+            .arg("--root").arg(w.root()).args(["--yes", "--unverified"]).args(args)
             .env("YOI_BINHOST", format!("file://{} file://{}/", one.display(), two.display()))
             .output().unwrap();
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
@@ -205,8 +205,14 @@ fn signed_binhost() {
     let (ok, err) = run(&["install", "plain"], false);
     assert!(!ok && err.contains("openpgp-keys-yoicore"), "{err}");
     let (ok, err) = run(&["install", "plain"], true);
-    assert!(!ok && err.contains("Manifest") && err.contains("nothing installed"), "{err}");
+    assert!(!ok);
+    assert_eq!(err, "error: nothing was installed, because app-misc/plain-1 is not signed\n");
     assert!(w.file("usr/plain").is_none());
+    // Another mirror does not turn the check off.
+    let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(&root).args(["--yes", "install", "plain"])
+        .env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display())).env("YOI_KEYRING", &keyring)
+        .output().unwrap();
+    assert!(!out.status.success() && w.file("usr/plain").is_none());
     assert!(run(&["--unverified", "install", "plain"], false).0);
     assert!(w.file("usr/plain").is_some());
 
@@ -217,6 +223,24 @@ fn signed_binhost() {
     let (ok, err) = run(&["install", "signed"], true);
     assert!(ok, "{err}");
     assert_eq!(w.file("usr/signed").as_deref(), Some("s"));
+
+    // Signed after its publication (C73): a new name, in the same list. One
+    // bad package stops the good ones that come with it.
+    let index = w.dir.join("binhost/Packages");
+    let bin = w.dir.join("binhost");
+    w.publish_signed("app-misc/late-1", "", "", &[("late", Some("l"), 0o644)], &|m| testkey::clearsign(&key, m));
+    let other = testkey::generate("Someone else");
+    w.publish_signed("app-misc/foreign-1", "", "", &[("foreign", Some("f"), 0o644)], &|m| testkey::clearsign(&other, m));
+    fs::rename(bin.join("app-misc__late-1-1.gpkg.tar"), bin.join("app-misc__late-1-1.signed.gpkg.tar")).unwrap();
+    let text = fs::read_to_string(&index).unwrap().replace("late-1-1.gpkg", "late-1-1.signed.gpkg");
+    fs::write(&index, text).unwrap();
+    assert!(run(&["refresh"], true).0);
+    let (ok, err) = run(&["install", "late", "foreign"], true);
+    assert!(!ok && w.file("late").is_none() && w.file("foreign").is_none());
+    assert_eq!(err, "error: nothing was installed, because app-misc/foreign-1 has a bad signature: \
+        made by a key that is not ours\n");
+    let (ok, err) = run(&["install", "late"], true);
+    assert!(ok && w.file("late").is_some(), "{err}");
 }
 
 // --- what must never lose the user's data --------------------------------
@@ -344,7 +368,7 @@ fn two_at_once() {
     w.publish("app-misc/a-1", "", "", &[("file", Some("a"), 0o644)]);
     w.publish("app-misc/b-1", "", "", &[("file", Some("b"), 0o644)]);
     w.ok(&["refresh"]);
-    let mut first = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["install", "a"])
+    let mut first = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["--unverified", "install", "a"])
         .env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
         .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
     let mut seen = Vec::new();
@@ -514,7 +538,7 @@ fn slots_blockers_sets_and_provided() {
     fs::write(profile.join("packages"), "*sys-apps/base\n*sys-kernel/linux\n").unwrap();
     // umask 077 of a careful root must not hide the database from users.
     let out = Command::new("sh").args(["-c", "umask 077; exec \"$@\"", "sh", env!("CARGO_BIN_EXE_yoi"), "--root"]).arg(w.root())
-        .args(["--yes", "install", "@work"]).env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
+        .args(["--yes", "--unverified", "install", "@work"]).env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display()))
         .output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     assert_eq!(w.ok(&["list"]).lines().count(), 4);

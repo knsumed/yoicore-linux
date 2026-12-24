@@ -21,12 +21,12 @@ pub struct Repo {
 
 /// Reads `ROOT/etc/portage/binrepos.conf` (a file or a directory of
 /// `*.conf` files). `YOI_BINHOST` (URIs separated by spaces) overrides it,
-/// for tests and mirrors.
+/// for tests and mirrors. Signatures are checked unless a repository says no.
 pub fn binrepos(root: &Path) -> io::Result<Vec<Repo>> {
     if let Ok(uris) = std::env::var("YOI_BINHOST") {
         return Ok(uris
             .split_whitespace()
-            .map(|u| Repo { name: "env".into(), uri: u.trim_end_matches('/').into(), verify_signature: false })
+            .map(|u| Repo { name: "env".into(), uri: u.trim_end_matches('/').into(), verify_signature: true })
             .collect());
     }
     let base = root.join("etc/portage/binrepos.conf");
@@ -53,11 +53,11 @@ fn parse_binrepos(text: &str, repos: &mut Vec<Repo>) {
     for line in text.lines() {
         let line = line.split('#').next().unwrap_or("").trim();
         if let Some(name) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
-            repos.push(Repo { name: name.into(), uri: String::new(), verify_signature: false });
+            repos.push(Repo { name: name.into(), uri: String::new(), verify_signature: true });
         } else if let (Some((k, v)), Some(r)) = (line.split_once('='), repos.last_mut()) {
             match k.trim() {
                 "sync-uri" => r.uri = v.trim().trim_end_matches('/').to_string(),
-                "verify-signature" => r.verify_signature = v.trim() == "true",
+                "verify-signature" => r.verify_signature = !matches!(v.trim().to_lowercase().as_str(), "false" | "no"),
                 _ => {}
             }
         }
@@ -267,6 +267,22 @@ mod tests {
                 verify_signature: true
             }]
         );
+        // Only a clear "no" turns the check off.
+        for (line, want) in [("", true), ("verify-signature = yes", true), ("verify-signature = False", false)] {
+            let mut repos = Vec::new();
+            parse_binrepos(&format!("[a]\nsync-uri = file:///x\n{line}\n"), &mut repos);
+            assert_eq!(repos[0].verify_signature, want, "{line}");
+        }
+    }
+
+    #[test]
+    fn reads_the_shipped_binrepos() {
+        let file = "../config/client/etc/portage/binrepos.conf/yoicore.conf";
+        let Ok(text) = fs::read_to_string(file) else { return }; // built from a release archive
+        let mut repos = Vec::new();
+        parse_binrepos(&text, &mut repos);
+        assert!(repos.len() >= 28 && repos.iter().all(|r| r.verify_signature));
+        assert!(repos[27].uri.ends_with("/packages-28"), "{}", repos[27].uri);
     }
 
     #[test]
