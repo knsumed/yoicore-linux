@@ -19,18 +19,12 @@
 # its SHA256SUMS (C54).
 #
 # Usage: tests/vm/e2e-install.sh [--fs ext4|btrfs|all] [--firmware bios|uefi|all]
-<<<<<<< HEAD
-#                                [--desktop none|advina|NAME] [--install-only] [--keep] ISO
-#   --desktop advina  install @yoicore-desktop from the binhost (needs Internet),
-#                     then check advina, greetd and its services on the disk
-#   --desktop NAME    another desktop of the installer (gnome, kde...): check its login screen
-=======
-#                                [--desktop none|advina] [--keymap K]
+#                                [--desktop none|advina|NAME] [--keymap K]
 #                                [--install-only] [--keep] ISO
 #   --desktop advina  install @yoicore-desktop from the binhost (needs Internet),
 #                     then check advina, greetd and its services on the disk
+#   --desktop NAME    another desktop of the installer (gnome, kde...): check its login screen
 #   --keymap K      console keymap of the answers (default us)
->>>>>>> w-vmtests
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
@@ -46,7 +40,7 @@ while (($#)); do
 	--keymap) keymap=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
