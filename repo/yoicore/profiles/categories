@@ -155,6 +155,7 @@ sys-kernel
 sys-libs
 sys-power
 sys-process
+ukui-base
 virtual
 www-apache
 www-apps
