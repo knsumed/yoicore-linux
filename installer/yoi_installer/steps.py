@@ -40,6 +40,26 @@ def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
     return Step(title, "write", path=str(path), content=content, mode=mode, append=append)
 
 
+# Console keymap -> (X keyboard layout, variant)
+XKB = {"us": ("us", ""), "uk": ("gb", ""), "fr": ("fr", ""), "fr-latin9": ("fr", ""),
+       "be-latin1": ("be", ""), "cf": ("ca", ""), "fr_CH": ("ch", "fr"), "de": ("de", ""),
+       "es": ("es", ""), "it": ("it", ""), "br-abnt2": ("br", ""), "jp106": ("jp", "")}
+
+
+def xkb_steps(plan, t):
+    """The same layout for X11 and for the compositors that read libxkbcommon's defaults."""
+    if plan.keymap not in XKB:  # an answers file may name any console keymap
+        return []
+    layout, variant = XKB[plan.keymap]
+    return [
+        write("Set X11 layout", t / "etc/X11/xorg.conf.d/00-keyboard.conf",
+              'Section "InputClass"\n\tIdentifier "keyboard"\n\tMatchIsKeyboard "on"\n'
+              f'\tOption "XkbLayout" "{layout}"\n\tOption "XkbVariant" "{variant}"\nEndSection\n'),
+        write("Set Wayland layout", t / "etc/env.d/02keyboard",
+              f'XKB_DEFAULT_LAYOUT="{layout}"\nXKB_DEFAULT_VARIANT="{variant}"\n'),
+    ]
+
+
 def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False) -> Step:
     return run(title, "chroot", plan.target, *argv, stdin=stdin, secret=secret)
 
@@ -93,6 +113,7 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         write("Set hostname", t / "etc/conf.d/hostname", f'hostname="{plan.hostname}"\n'),
         write("Set keymap", t / "etc/conf.d/keymaps",
               f'keymap="{plan.keymap}"\nwindowkeys="YES"\nfix_euro="NO"\n'),
+        *xkb_steps(plan, t),
         write("Select locale", t / "etc/locale.gen", f"{plan.locale} {_charset(plan.locale)}\n"),
         write("Set default language", t / "etc/env.d/02locale",
               f'LANG="{plan.locale}"\nLC_COLLATE="C.UTF-8"\n'),

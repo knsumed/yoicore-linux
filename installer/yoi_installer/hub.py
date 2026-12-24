@@ -24,6 +24,7 @@ Nothing is written to disk here: the result is a validated InstallPlan.
 
 from __future__ import annotations
 
+import subprocess
 import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -242,7 +243,24 @@ class Hub:
 
     def _open_keymap(self):
         self._choose("Keyboard layout", [(k, k) for k in KEYMAPS], self.settings.keymap,
-                     self._set("keymap"))
+                     self._set_keymap)
+
+    def _set_keymap(self, keymap):
+        """Use the layout at once: the passwords must be typed as at the first login."""
+        s = self.settings
+        if keymap == s.keymap:
+            return
+        s.keymap = keymap
+        try:
+            loaded = subprocess.run(["loadkeys", keymap], capture_output=True).returncode == 0
+        except OSError:
+            loaded = False
+        self.message, self.message_style = "", "warn"
+        if not loaded:
+            self.message = "This terminal keeps its own layout; the installed system uses " + keymap + "."
+        if s.root_password or s.user_password:
+            s.root_password = s.user_name = s.user_password = None
+            self.message = "Layout changed: enter the root password and the user again."
 
     def _open_locale(self):
         self._choose("Language", [(lc, lc) for lc in LOCALES], self.settings.locale,

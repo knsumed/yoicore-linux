@@ -566,3 +566,19 @@ def test_signature_checked_only_when_signed(tmp_path):
     assert sig not in [s.title for s in steps.build_steps(plan)]
     (tmp_path / "SHA256SUMS.asc").write_text("x")
     assert sig in [s.title for s in steps.build_steps(plan)]
+
+
+def test_layout_used_at_once_and_on_the_desktop(monkeypatch):
+    calls = []
+    monkeypatch.setattr(hub.subprocess, "run",
+                        lambda argv, **kw: calls.append(argv) or type("R", (), {"returncode": 0}))
+    h = hub.Hub(DISKS)
+    h.settings.user_name, h.settings.user_password = "ana", "typed on us"
+    h._set_keymap("fr_CH")
+    assert calls == [["loadkeys", "fr_CH"]]
+    assert h.settings.user_name is None and h.settings.user_password is None and h.message
+    out = {s.path: s.content for s in steps.xkb_steps(make_plan(keymap="fr_CH"), Path("/t"))}
+    assert '"XkbLayout" "ch"' in out["/t/etc/X11/xorg.conf.d/00-keyboard.conf"]
+    assert out["/t/etc/env.d/02keyboard"] == 'XKB_DEFAULT_LAYOUT="ch"\nXKB_DEFAULT_VARIANT="fr"\n'
+    assert steps.xkb_steps(make_plan(keymap="dvorak"), Path("/t")) == []
+    assert set(steps.XKB) == set(hub.KEYMAPS)
