@@ -119,7 +119,6 @@ app-emulation/fex-xtajit cannot import app-emulation/fex-xtajit: no amd64 versio
 app-emulation/genymotion-bin unresolved
 app-emulation/grub-xen-host would change sys-boot/grub
 app-emulation/guestfs-tools refused by choice
-app-emulation/open-vm-tools would change media-libs/mesa -video_cards_vmware
 app-emulation/open-vmdk would change dev-libs/libxml2
 app-emulation/quickemu stopped: cannot import dev-lang/python: error: no amd64 version with SLOT 3.13
 app-emulation/vagrant unresolved
@@ -169,8 +168,6 @@ app-misc/lcd4linux unresolved
 app-misc/ledger-live-bin unresolved: man page or refer to the Gentoo Handbook.
 app-misc/ledit unresolved
 app-misc/libation unresolved: (dependency required by "app-misc/libation" [argument])
-app-misc/liquidctl unresolved: (dependency required by "app-misc/liquidctl" [argument])
-app-misc/mat2 would change x11-libs/gdk-pixbuf tiff
 app-misc/metadata-cleaner would change x11-libs/gdk-pixbuf tiff
 app-misc/morgen unresolved: man page or refer to the Gentoo Handbook.
 app-misc/ola unresolved
@@ -235,7 +232,6 @@ app-text/pandoc-crossref-bin unresolved: (dependency required by "app-text/pando
 app-text/pdfsandwich unresolved
 app-text/pstotext unresolved
 app-text/rnv unresolved
-app-text/sigil would change dev-lang/python
 app-text/simplenote-desktop-bin unresolved: man page or refer to the Gentoo Handbook.
 app-text/sioyek stopped: cannot import app-text/sioyek: error: no amd64 version in /mnt/guru/app-text/sioyek (use --version or --allow-testing)
 app-text/ttf2pt1 unresolved
@@ -760,7 +756,6 @@ dev-python/urlmatch unresolved:     any-of ( python_targets_python3_12 )
 dev-python/usb-monitor unresolved:     any-of ( python_targets_python3_13 )
 dev-python/volatile unresolved:     any-of ( python_targets_python3_13 )
 dev-python/w3lib unresolved:     any-of ( python_targets_python3_13 )
-dev-python/weasyprint would change dev-python/pillow
 dev-python/webrtcvad unresolved:     any-of ( python_targets_python3_12 )
 dev-python/xpybutil unresolved: man page or refer to the Gentoo Handbook.
 dev-python/xvfbwrapper would change x11-base/xorg-server xvfb
@@ -944,7 +939,6 @@ dev-vcs/pkgcruft-git cannot import llvm-core/clang: no stable amd64 version with
 dev-vcs/pwclient unresolved:     any-of ( python_targets_python3_12 python_targets_python3_13 )
 dev-vcs/python-gitlab unresolved
 dev-vcs/sourcegit cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
-dev-zig/zls stopped: cannot import dev-lang/zig: error: no amd64 version with SLOT 0.17
 games-action/a-story-about-my-uncle unresolved
 games-action/apotheon unresolved
 games-action/assault-android-cactus+ unresolved
@@ -1028,7 +1022,6 @@ games-engines/devilutionx unresolved: man page or refer to the Gentoo Handbook.
 games-engines/gargoyle unresolved: man page or refer to the Gentoo Handbook.
 games-engines/instead unresolved:     exactly-one-of ( lua_single_target_luajit lua_single_target_lua5-1 )
 games-engines/nxengine-evo unresolved: man page or refer to the Gentoo Handbook.
-games-engines/openmw unresolved: (dependency required by "games-engines/openmw" [argument])
 games-engines/solarus unresolved:     exactly-one-of ( lua_single_target_luajit lua_single_target_lua5-1 )
 games-engines/uzdoom unresolved: man page or refer to the Gentoo Handbook.
 games-fps/alephone-apotheosis-x unresolved: man page or refer to the Gentoo Handbook.
@@ -1477,21 +1470,17 @@ media-plugins/vdr-zappilot unresolved
 media-radio/svxlink unresolved
 media-radio/tqsl unresolved
 media-sound/Tauon would change sci-libs/kissfft -cpu_flags_x86_sse
-media-sound/a2jmidid unresolved:     dbus? ( exactly-one-of ( python_single_target_python3_12 python_single_target_python3_13 ) )
 media-sound/aimp unresolved: man page or refer to the Gentoo Handbook.
-media-sound/amarok unresolved: (dependency required by "media-sound/amarok" [argument])
 media-sound/apetag cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
 media-sound/aucdtect unresolved: man page or refer to the Gentoo Handbook.
 media-sound/audiotools unresolved
 media-sound/baudline unresolved: man page or refer to the Gentoo Handbook.
 media-sound/cantata would change dev-lang/perl
 media-sound/cmix stopped: cannot import media-sound/cmix: error: no amd64 version
-media-sound/csound unresolved:     exactly-one-of ( python_single_target_python3_12 python_single_target_python3_13 ) alsa? ( threads ) java? ( cxx ) l
 media-sound/denemo unresolved:     exactly-one-of ( guile_single_target_2-2 )
 media-sound/eartag stopped: cannot import dev-lang/python: error: no amd64 version with SLOT 3.12
 media-sound/flacon unresolved: (dependency required by "media-sound/flacon" [argument])
 media-sound/fmdrv unresolved
-media-sound/frescobaldi unresolved: (dependency required by "media-sound/frescobaldi" [argument])
 media-sound/goxlr-utility unresolved: man page or refer to the Gentoo Handbook.
 media-sound/jriver unresolved: man page or refer to the Gentoo Handbook.
 media-sound/kmetronome unresolved
@@ -1517,7 +1506,6 @@ media-sound/spotify-adblock unresolved: man page or refer to the Gentoo Handbook
 media-sound/teamspeak-client unresolved: man page or refer to the Gentoo Handbook.
 media-sound/teamspeak-server unresolved: man page or refer to the Gentoo Handbook.
 media-sound/timidity-eawpatches unresolved
-media-sound/vmpk unresolved: (dependency required by "media-sound/vmpk" [argument])
 media-sound/xineadump cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
 media-sound/yandex-music unresolved: man page or refer to the Gentoo Handbook.
 media-tv/ivtvplayer stopped: cannot import media-video/ffmpeg-compat: error: no amd64 version with SLOT 6
@@ -1614,7 +1602,6 @@ net-im/discord-canary-bin unresolved: man page or refer to the Gentoo Handbook.
 net-im/discord-ptb-bin unresolved: man page or refer to the Gentoo Handbook.
 net-im/err unresolved:     any-of ( python_targets_python3_12 python_targets_python3_13 )
 net-im/forkgram would change media-video/ffmpeg vpx
-net-im/gajim unresolved
 net-im/gitter-bin unresolved: man page or refer to the Gentoo Handbook.
 net-im/legcord-bin unresolved: man page or refer to the Gentoo Handbook.
 net-im/mastoposter unresolved:     any-of ( python_targets_python3_12 )
@@ -1893,7 +1880,6 @@ sys-apps/hponcfg unresolved: man page or refer to the Gentoo Handbook.
 sys-apps/ibm-powerpc-utils stopped: cannot import sys-apps/ibm-powerpc-utils: error: no amd64 version
 sys-apps/intune-portal unresolved: man page or refer to the Gentoo Handbook.
 sys-apps/ipmicfg unresolved: man page or refer to the Gentoo Handbook.
-sys-apps/kmscon unresolved: (dependency required by "sys-apps/kmscon" [argument])
 sys-apps/lcdsplash stopped: cannot import sys-apps/lcdsplash: error: no amd64 version
 sys-apps/lcdutils stopped: cannot import sys-apps/lcdutils: error: no amd64 version
 sys-apps/lsadb stopped: cannot import sys-apps/lsadb: error: no amd64 version
@@ -1922,7 +1908,6 @@ sys-apps/systemd-initctl needs sys-apps/systemd/
 sys-apps/systemd-readahead needs sys-apps/systemd/
 sys-apps/tas unresolved: man page or refer to the Gentoo Handbook.
 sys-apps/unscd would change sys-libs/glibc
-sys-apps/usbguard unresolved
 sys-apps/x86info stopped: cannot import dev-lang/python: error: no amd64 version with SLOT 3.12
 sys-apps/zorroutils stopped: cannot import sys-apps/zorroutils: error: no amd64 version
 sys-auth/libfprint-2-tod1-broadcom unresolved: man page or refer to the Gentoo Handbook.
@@ -2028,7 +2013,6 @@ www-apps/icingaweb2-module-pnp4nagios unresolved
 www-apps/invidious unresolved: (dependency required by "www-apps/invidious" [argument])
 www-apps/jellyfin-bin would change media-video/ffmpeg vpx
 www-apps/lasuite-meet unresolved: (dependency required by "www-apps/lasuite-meet" [argument])
-www-apps/nextcloud unresolved
 www-apps/phpBB unresolved:     any-of ( mssql mysqli postgres sqlite )
 www-apps/pleroma unresolved: (dependency required by "www-apps/pleroma" [argument])
 www-apps/prowlarr stopped: cannot import dev-dotnet/dotnet-sdk-bin: error: no amd64 version with SLOT 10.0

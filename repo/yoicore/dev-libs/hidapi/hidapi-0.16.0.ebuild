@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -13,7 +13,8 @@ S="${WORKDIR}/${PN}-${P}"
 LICENSE="|| ( BSD GPL-3 HIDAPI )"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="doc"
+IUSE="doc test"
+RESTRICT="!test? ( test )"
 
 DEPEND="
 	virtual/libusb:1[${MULTILIB_USEDEP}]
@@ -26,8 +27,7 @@ multilib_src_configure() {
 	append-lfs-flags
 
 	local mycmakeargs=(
-		# Doesn't do anything as of 0.14.0
-		-DHIDAPI_WITH_TESTS=OFF
+		-DHIDAPI_WITH_TESTS=$(usex test)
 	)
 
 	cmake_src_configure

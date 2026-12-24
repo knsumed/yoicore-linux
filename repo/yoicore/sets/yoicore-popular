@@ -24,6 +24,7 @@ app-editors/lite-xl
 app-editors/xemacs
 app-emulation/cloud-init
 app-emulation/libguestfs
+app-emulation/open-vm-tools
 app-emulation/ruffle
 app-emulation/virtualbox
 app-emulation/wine-vanilla
@@ -37,6 +38,8 @@ app-misc/golly
 app-misc/hivex
 app-misc/hl
 app-misc/lcdproc
+app-misc/liquidctl
+app-misc/mat2
 app-misc/mdp
 app-misc/openrgb
 app-misc/qrtool
@@ -44,9 +47,11 @@ app-misc/tgpt
 app-misc/up
 app-office/calligra
 app-office/gnucash
+app-office/kongress
 app-office/ledger
 app-shells/pwsh-bin
 app-shells/zshdb
+app-text/arianna
 app-text/bibletime
 app-text/calibre
 app-text/delta
@@ -54,6 +59,7 @@ app-text/gron
 app-text/llpp
 app-text/pdftk
 app-text/rednotebook
+app-text/sigil
 app-text/xiphos
 app-text/xreader
 dev-cpp/plog
@@ -71,8 +77,17 @@ dev-libs/libfyaml
 dev-libs/litehtml
 dev-libs/wolfssl
 dev-php/composer
+dev-python/eventlet
+dev-python/gevent
+dev-python/inflate64
+dev-python/multivolumefile
 dev-python/poetry-plugin-export
+dev-python/py7zr
+dev-python/pybcj
+dev-python/pyppmd
 dev-python/reportlab
+dev-python/validate-pyproject
+dev-python/weasyprint
 dev-util/arduino-language-server
 dev-util/bcc
 dev-util/bugstalker
@@ -102,10 +117,12 @@ dev-util/gnome-builder
 dev-util/goreleaser
 dev-util/jadx
 dev-util/kcov
+dev-util/kirigami-gallery
 dev-util/lcov
 dev-util/osv-scanner
 dev-util/premake
 dev-util/prettier
+dev-util/pyenv
 dev-util/rustlings
 dev-util/selene
 dev-util/shellcheck-bin
@@ -123,12 +140,14 @@ dev-vcs/kdesvn
 dev-vcs/repo
 dev-vcs/subversion
 dev-vcs/svn2cl
+dev-zig/zls
 games-action/prismlauncher
 games-arcade/mari0
 games-emulation/dolphin
 games-emulation/mgba
 games-emulation/pcsx2
 games-emulation/ppsspp
+games-engines/openmw
 games-fps/doomretro
 games-fps/vkquake
 games-puzzle/skladnik
@@ -138,6 +157,8 @@ gnome-extra/gnome-tour
 gui-apps/hyprshot
 kde-apps/kamoso
 kde-apps/kdenlive
+kde-misc/ktrip
+media-fonts/awesome-terminal-fonts
 media-gfx/gifski
 media-gfx/libspiro
 media-gfx/lsix
@@ -157,10 +178,14 @@ media-libs/openjph
 media-libs/openslide
 media-libs/vapoursynth
 media-libs/vpl-gpu-rt
+media-sound/a2jmidid
+media-sound/amarok
+media-sound/csound
 media-sound/drumstick
 media-sound/easyeffects
 media-sound/ecasound
 media-sound/elisa
+media-sound/frescobaldi
 media-sound/gnome-podcasts
 media-sound/gnome-sound-recorder
 media-sound/helvum
@@ -174,6 +199,7 @@ media-sound/pasystray
 media-sound/shairport-sync
 media-sound/sound-juicer
 media-sound/termusic
+media-sound/vmpk
 media-sound/zynaddsubfx
 media-video/aegisub
 media-video/av1an
@@ -183,6 +209,7 @@ media-video/glide
 media-video/kooha
 media-video/peek
 media-video/pitivi
+media-video/plasmatube
 media-video/snapshot
 media-video/video-trimmer
 media-video/ytfzf
@@ -195,6 +222,7 @@ net-analyzer/pwru
 net-analyzer/slowhttptest
 net-analyzer/sniffglue
 net-dns/dns-over-https
+net-im/gajim
 net-im/profanity
 net-irc/polari
 net-libs/libdatachannel
@@ -221,6 +249,8 @@ sci-geosciences/qgis
 sci-libs/inchi
 sci-libs/libdicom
 sys-apps/dool
+sys-apps/kmscon
+sys-apps/usbguard
 sys-block/impression
 sys-block/mediawriter
 sys-boot/cpio3
@@ -236,6 +266,7 @@ sys-power/batsignal
 sys-power/tlpui
 sys-process/criu
 sys-process/zenith
+www-apps/nextcloud
 x11-misc/clipcat
 x11-misc/gpick
 x11-misc/handlr-regex

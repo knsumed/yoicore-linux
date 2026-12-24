@@ -993,3 +993,9 @@ net-misc/tigervnc -viewer
 sci-libs/gdal spatialite sqlite geos
 x11-libs/qwt polar
 gnome-extra/aisleriot guile_single_target_3-0
+app-text/sigil -plugins
+app-emulation/open-vm-tools -resolutionkms
+www-apps/nextcloud -imagemagick
+dev-games/mygui -ogre
+sci-physics/bullet double-precision
+sys-apps/i2c-tools python
