@@ -21,6 +21,7 @@ SLOT="0"
 IUSE="postfix ipv6 syslog"
 
 RDEPEND="
+	dev-perl/Net-IP
 	acct-group/smtpd
 	acct-user/smtpd
 	dev-lang/perl

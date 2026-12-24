@@ -17,6 +17,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	dev-python/pygobject:3[${PYTHON_USEDEP}]
 	x11-libs/gtk+:3
 	gui-libs/gtk-layer-shell[introspection]
 	gui-libs/greetd

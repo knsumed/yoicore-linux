@@ -14,6 +14,7 @@ KEYWORDS="amd64"
 IUSE="dbus"
 
 DEPEND=">=dev-libs/libical-0.27
+	gnustep-apps/addresses
 	>=virtual/gnustep-back-0.20.0
 	dbus? ( gnustep-libs/dbuskit )"
 RDEPEND="${DEPEND}"

@@ -3190,7 +3190,7 @@ sci-astronomy/wcslib-8.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 sci-biology/clustal-omega-1.2.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 sci-biology/mafft-7.525	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 sci-biology/muscle-5.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
-sci-biology/samtools-1.23.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+sci-biology/samtools-1.23.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 sci-calculators/bc-gh-7.0.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 sci-calculators/wcalc-2.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 sci-chemistry/gromacs-2026.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
@@ -3948,7 +3948,7 @@ sci-biology/kalign-2.03-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 sci-biology/kallisto-0.46.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-biology/mothur-1.48.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sci-biology/mrbayes-3.2.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
-sci-biology/mummer-3.23-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+sci-biology/mummer-3.23-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-biology/newick-utils-1.6-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-biology/paml-4.10.10	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-biology/phylip-3.698	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
@@ -3983,7 +3983,7 @@ sci-chemistry/elem-1.0.3-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 sci-chemistry/gelemental-2.0.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sci-chemistry/gnome-chemistry-utils-0.14.17_p6-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/gperiodic-3.0.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-sci-chemistry/ksdssp-040728-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+sci-chemistry/ksdssp-040728-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/mdtraj-1.11.1_p1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/moldy-2.16e-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sci-chemistry/molsketch-0.8.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
@@ -3991,7 +3991,7 @@ sci-chemistry/mpqc-2.3.1-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 sci-chemistry/mustang-3.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sci-chemistry/propka-3.5.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/psi-3.4.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-sci-chemistry/raster3d-3.0.6-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+sci-chemistry/raster3d-3.0.6-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/theseus-3.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-chemistry/wxmacmolplt-7.7.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 sci-libs/libint-2.11.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -8665,7 +8665,7 @@ dev-util/vulkan-utility-libraries-1.4.363.0	gentoo@fd46fd0259e3e5f3e04024fef5119
 dev-vcs/cssc-1.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-vcs/tortoisehg-7.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/cinnamon-menus-6.6.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-gnome-extra/cinnamon-screensaver-6.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+gnome-extra/cinnamon-screensaver-6.6.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/eiciel-0.10.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/gnome-directory-thumbnailer-0.1.11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/gnome-user-docs-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -9134,7 +9134,7 @@ gnome-base/gnome-core-libs-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 gnome-base/gnome-settings-daemon-50.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-base/libgnomecanvas-2.30.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/cinnamon-settings-daemon-6.6.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-gnome-extra/krb5-auth-dialog-43.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+gnome-extra/krb5-auth-dialog-43.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gui-libs/libwlembed-0.0.0_pre20250715	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gui-libs/libwpe-1.16.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gui-libs/neatvnc-0.9.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -12307,7 +12307,7 @@ app-text/jrnl-4.2.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	tes
 sci-mathematics/rink-0.9.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 x11-misc/py3status-3.63	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 net-nntp/pan-0.165	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-gui-apps/nwg-hello-0.4.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/nwg-hello-0.4.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 net-misc/ntpd-rs-1.9.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-admin/git-credential-oauth-0.17.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 sys-fs/fswatch-1.18.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
@@ -12914,14 +12914,14 @@ x11-plugins/e16-epplets-0.18	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	202
 kde-plasma/plasma-nano-6.7.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 gnustep-base/libobjc2-2.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 gnustep-base/gnustep-gui-0.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-gnustep-base/gnustep-back-cairo-0.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+gnustep-base/gnustep-back-cairo-0.32.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 virtual/gnustep-back-0.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/gworkspace-1.1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/systempreferences-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/terminal-0.9.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/textedit-5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/preview-0.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-gnustep-apps/simpleagenda-0.47	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+gnustep-apps/simpleagenda-0.47-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/addresses-0.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/aclock-0.4.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/zipper-1.5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
@@ -14929,7 +14929,7 @@ games-puzzle/gottet-1.2.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 mail-filter/spampd-2.61	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 mail-filter/zdkimfilter-3.24	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 mail-mta/notqmail-1.08-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-mail-mta/qpsmtpd-0.95-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+mail-mta/qpsmtpd-0.95-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 mate-extra/mate-tweak-22.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-fonts/Humor-Sans-1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-fonts/alef-1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16315,9 +16315,9 @@ gnustep-libs/sope-5.12.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12
 acct-group/sogo-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-apps/talksoup-1.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 gnustep-libs/netclasses-1.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-gnustep-base/gnustep-back-art-0.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+gnustep-base/gnustep-back-art-0.32.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-base/mknfonts-0.5-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-gnustep-base/gnustep-back-xlib-0.32.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+gnustep-base/gnustep-back-xlib-0.32.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 gnustep-base/gnustep-updater-0.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-irc/ircmap-0.99-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-irc/ircstats-1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing

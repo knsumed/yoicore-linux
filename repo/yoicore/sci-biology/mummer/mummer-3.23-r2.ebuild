@@ -36,7 +36,7 @@ src_install() {
 	dobin scripts/{exact-tandems,mapview,mummerplot,dnadiff,nucmer,promer,run-mummer1,run-mummer3,nucmer2xfig}
 	newbin src/tigr/annotate mummer-annotate
 
-	insinto /usr/share/mummer/lib
+	insinto /usr/share/mummer/scripts
 	doins scripts/Foundation.pm
 
 	einstalldocs

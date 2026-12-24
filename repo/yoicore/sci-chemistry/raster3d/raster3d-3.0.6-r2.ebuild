@@ -19,6 +19,7 @@ KEYWORDS="amd64"
 IUSE="gd tiff"
 
 RDEPEND="
+	app-shells/tcsh
 	gd? ( media-libs/gd[jpeg,png] )
 	tiff? ( media-libs/tiff:= )"
 DEPEND="${RDEPEND}"

@@ -13,7 +13,10 @@ LICENSE="BSD"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="sci-libs/libpdb++"
+RDEPEND="
+	app-shells/tcsh
+	sci-libs/libpdb++
+"
 DEPEND="${RDEPEND}"
 BDEPEND="app-arch/sharutils"
 

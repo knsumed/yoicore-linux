@@ -15,6 +15,7 @@ KEYWORDS="amd64"
 
 RDEPEND="
 	dev-lang/perl
+	dev-perl/URI
 	=sci-libs/htslib-$(ver_cut 1-2)*:=
 	sys-libs/ncurses:=[unicode(+)]
 	virtual/zlib:="
