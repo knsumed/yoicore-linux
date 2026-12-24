@@ -29,6 +29,7 @@ app-shells
 app-text
 app-vim
 app-xemacs
+budgie-base
 cosmic-base
 dev-build
 dev-cpp
@@ -125,6 +126,7 @@ net-proxy
 net-voip
 net-vpn
 net-wireless
+pantheon-base
 perl-core
 phosh-base
 sci-astronomy

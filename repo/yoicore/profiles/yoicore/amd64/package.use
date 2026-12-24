@@ -786,3 +786,18 @@ gnustep-base/gnustep-make libobjc2 native-exceptions
 gnustep-base/libobjc2 libdispatch
 # for dev-haskell/hpack: the hpack program itself
 dev-haskell/hpack executable
+# for pantheon-base (Vala bindings of the libraries it is written against)
+app-i18n/ibus vala
+app-text/gtkspell vala
+dev-libs/appstream vala
+media-libs/libshumate vala
+net-libs/libcloudproviders vala
+net-libs/libnma vala
+sys-apps/accountsservice vala
+sys-apps/fwupd introspection
+x11-misc/lightdm vala
+# for budgie-base (Vala bindings of the libraries it is written against)
+dev-libs/libpeas:2 vala
+gui-libs/gtk-layer-shell vala
+xfce-base/libxfce4windowing vala
+gui-apps/swaybg gdk-pixbuf
