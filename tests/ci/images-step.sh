@@ -155,9 +155,13 @@ phase_ref() {
 }
 
 phase_iso() {
-	# make-iso installs from binpkgs only; lvm2 (dmsetup for dracut's
-	# dmsquash-live) is in none of the sets above.
-	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --noreplace sys-fs/lvm2"
+	# make-iso installs from binpkgs only: these must have the options of this
+	# checkout's profile, and a resumed chain does not run the phases above again.
+	# lvm2 (dmsetup for dracut's dmsquash-live) and iwd are in none of their sets.
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --newuse \
+		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh \
+		sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel sys-kernel/linux-firmware \
+		sys-firmware/intel-microcode"
 	# @system with this checkout's profile (USE changes since the stage3),
 	# as binpkgs that make-iso then installs over the stage3's packages.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --update --deep --newuse @system"

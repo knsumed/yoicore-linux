@@ -31,9 +31,11 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 Know this before you try it:
 
 - **Nothing is signed yet.** The maintainer's keys do not exist, so the ISO
-  and the packages are protected only by HTTPS and SHA-256 checksums.
-- **There is no update server for the recipes yet**: `yoi update` needs the
-  manual step given in the [user guide](docs/user-guide.md#updating).
+  and the packages are protected only by HTTPS and SHA-256 checksums, and the
+  recipes only by HTTPS.
+- **Systems installed from `iso-20261223` or older** cannot run `yoi update`
+  until you do the one-time step given in the
+  [user guide](docs/user-guide.md#systems-installed-from-iso-20261223-or-older).
 - The installer **erases a whole disk**. It has no dual boot, encryption or RAID.
 - It has been tested in virtual machines, not on a range of real computers.
   Use a virtual machine or a spare computer.
@@ -41,7 +43,9 @@ Know this before you try it:
 ## Try it
 
 Requirements: a 64-bit x86 processor with x86-64-v2 (most since 2009), 2 GB
-of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection.
+of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection
+(ISOs made after 2026-12-23 also
+[support Wi-Fi](docs/user-guide.md#wi-fi-during-the-installation)).
 
 1. Download `yoicore-<date>-x86_64.iso` and `SHA256SUMS` from the
    [latest release](https://github.com/knsumed/yoicore-linux/releases/latest)

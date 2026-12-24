@@ -171,6 +171,13 @@ impl Cpv {
     pub fn parse(text: &str) -> Option<Cpv> {
         let (category, pf) = text.split_once('/')?;
         let (name, version) = split_pf(pf)?;
+        // PMS 3.1: nothing else may reach a path or a terminal.
+        let plain = |s: &str| {
+            !s.starts_with(['.', '-', '+']) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"+_.-".contains(&b))
+        };
+        if category.is_empty() || !plain(category) || !plain(name) {
+            return None;
+        }
         Some(Cpv { category: category.to_string(), name: name.to_string(), version })
     }
 

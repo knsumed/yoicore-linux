@@ -238,8 +238,7 @@ class Hub:
         return lambda v: setattr(self.settings, attr, v)
 
     def _open_network(self):
-        self.message = ("The system image is on the installation medium: "
-                        "no network is needed to install.")
+        self.message = "The base system needs no network; the desktop is downloaded."
 
     def _open_keymap(self):
         self._choose("Keyboard layout", [(k, k) for k in KEYMAPS], self.settings.keymap,
@@ -412,11 +411,16 @@ class Hub:
             lines += [("", "text"), ("The whole disk is used (GPT): BIOS boot,", "dim"),
                       ("EFI system partition, root.", "dim")]
         elif key == "network":
-            lines.append(("Not required: the system image is on this medium.", "dim"))
+            lines.append(("Needed for the desktop only: the base system is on this medium.", "dim"))
+            if self._offline():
+                lines += [("", "text"), ("Cable: plug it in and wait a few seconds.", "dim"),
+                          ("Wi-Fi: press Ctrl+Alt+F2, log in as root (no password), type", "dim"),
+                          ('  iwctl station wlan0 connect "NAME"', "dim"),
+                          ("then come back with Ctrl+Alt+F1 and choose the Desktop.", "dim")]
         elif key == "root":
             lines.append(("Locked by default; the user administers with sudo.", "dim"))
         elif key == "desktop":
-            lines.append(("Installed from this medium; no network needed.", "dim"))
+            lines.append(("Downloaded during the installation: needs Internet.", "dim"))
         elif key == "bootloader":
             lines.append((f"Firmware detected: {self.firmware.upper()}.", "dim"))
         elif key in REQUIRED and self.value(key) == "not set":

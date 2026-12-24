@@ -62,31 +62,49 @@ echo "portage-compat: unsigned PASS"
 
 # 2. Install scripts: Portage's `ebuild` runs pkg_preinst on the unpacked
 # image (a file it adds is merged and owned), then pkg_postinst, pkg_prerm and
-# pkg_postrm on the vdb entry yoi wrote (needs a Portage that runs on this
+# pkg_postrm on the vdb entry yoi wrote; ${T} is one for preinst and postinst,
+# the replaced package learns the new version, another build of the installed
+# version runs its own preinst, and env-update applies /etc/env.d (needs a Portage that runs on this
 # bash: 3.0.84 wants bash 5.3).
 cat > "${work}/hello-1.ebuild" << 'EBUILD'
 EAPI=8
 DESCRIPTION="yoi2 script test"
 SLOT="0"
-pkg_preinst() { echo pre > "${ED}/usr/bin/hello.pre" || die; }
-pkg_postinst() { echo "postinst ${ROOT}" > "${EROOT}/postinst.marker"; }
-pkg_prerm() { [[ -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/prerm.marker"; }
+pkg_preinst() { echo pre > "${ED}/usr/bin/hello.pre" || die; echo first > "${T}/kept" || die; }
+pkg_postinst() { echo "postinst ${ROOT}" > "${EROOT}/postinst.marker"; cp "${T}/kept" "${EROOT}/t.marker"; }
+pkg_prerm() { [[ -e ${EROOT}/usr/bin/hello ]] && echo "by ${REPLACED_BY_VERSION}" > "${EROOT}/prerm.marker"; }
 pkg_postrm() { [[ ! -e ${EROOT}/usr/bin/hello ]] && touch "${EROOT}/postrm.marker"; }
 EBUILD
-GPKG_EBUILD=${work}/hello-1.ebuild GPKG_PHASES="postinst postrm preinst prerm" make_gpkg
+mkdir -p "${work}/img/etc/env.d"
+echo 'YOI_COMPAT="applied"' > "${work}/img/etc/env.d/50hello"
+export GPKG_PHASES="postinst postrm preinst prerm"
+GPKG_EBUILD=${work}/hello-1.ebuild make_gpkg
 index
 mkdir -p "${work}/bin"
 mkdir -p "${work}/tmp"
-# shellcheck disable=SC2016 # ${PORTAGE_TMPDIR...} is for the wrapper
-printf '#!/bin/sh\nPORTAGE_TMPDIR=${PORTAGE_TMPDIR:-%s} PYTHONPATH=%s/lib exec python3 %s/bin/ebuild "$@"\n' \
-	"${work}/tmp" "${PORTAGE_SRC}" "${PORTAGE_SRC}" \
-	> "${work}/bin/ebuild"
-chmod 755 "${work}/bin/ebuild"
+for tool in ebuild env-update; do
+	# shellcheck disable=SC2016 # ${PORTAGE_TMPDIR...} is for the wrapper
+	printf '#!/bin/sh\nPORTAGE_TMPDIR=${PORTAGE_TMPDIR:-%s} PYTHONPATH=%s/lib exec python3 %s/bin/%s "$@"\n' \
+		"${work}/tmp" "${PORTAGE_SRC}" "${PORTAGE_SRC}" "${tool}" \
+		> "${work}/bin/${tool}"
+	chmod 755 "${work}/bin/${tool}"
+done
 export YOI_EBUILD=${work}/bin/ebuild
 y refresh > /dev/null
 y install hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
 if ! grep -qx pre "${work}/root/usr/bin/hello.pre" ||
-	! grep -qx "postinst ${work}/root" "${work}/root/postinst.marker"; then
+	! grep -qx "postinst ${work}/root" "${work}/root/postinst.marker" ||
+	! grep -qx first "${work}/root/t.marker" ||
+	! grep -q "YOI_COMPAT='applied'" "${work}/root/etc/profile.env"; then
+	cat "${work}/scripts.log" >&2
+	exit 1
+fi
+sed -i 's/echo first/echo second/' "${work}/hello-1.ebuild"
+GPKG_EBUILD=${work}/hello-1.ebuild make_gpkg
+index
+y refresh > /dev/null
+y --reinstall install hello > "${work}/scripts.log" 2>&1 || { cat "${work}/scripts.log" >&2; exit 1; }
+if ! grep -qx "by 1" "${work}/root/prerm.marker" || ! grep -qx second "${work}/root/t.marker"; then
 	cat "${work}/scripts.log" >&2
 	exit 1
 fi

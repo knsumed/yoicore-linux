@@ -1,0 +1,50 @@
+# Publishes ::yoicore for installed systems: the branch "recipes" holds
+# repo/yoicore of main and its metadata cache as one commit, which `yoi update`
+# syncs from (pipeline/publish-recipes.sh, architecture C66).
+# Signed with the maintainer's S-repo subkey when the YOI_SUBKEYS and
+# YOI_KEY_PASSPHRASE secrets exist (docs/signing.md); unsigned otherwise.
+name: recipes
+on:
+  push:
+    branches: [main]
+    paths:
+      - repo/yoicore/**
+      - pipeline/publish-recipes.sh
+      - .github/workflows/recipes.yml
+  workflow_dispatch:
+permissions:
+  contents: write  # push the branch "recipes": built-in token, no secret
+# One at a time.  Of the runs that wait, GitHub keeps the last: it publishes
+# the tip of main, so nothing is lost.
+concurrency:
+  group: recipes
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Portage and its bash
+        run: |
+          sudo tests/ci/bootstrap-step.sh portage
+          echo "PORTAGE_SRC=/opt/portage-src" >> "$GITHUB_ENV"
+          echo "YOI_BASH=$(pipeline/host-bash.sh)" >> "$GITHUB_ENV"
+      - name: Publish
+        env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          if [ -n "$YOI_SUBKEYS" ]; then
+            (umask 077
+             printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+             printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase")
+            pipeline/keys/ci-unlock.sh "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase" > "$RUNNER_TEMP/fingerprints"
+            rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
+            YOI_REPO_KEY=$(sed -n 's/^S-repo //p' "$RUNNER_TEMP/fingerprints")
+            export YOI_REPO_KEY
+          fi
+          unset YOI_SUBKEYS YOI_KEY_PASSPHRASE
+          pipeline/publish-recipes.sh origin

@@ -1,17 +1,19 @@
 // Copyright 2026 yoiCore-linux contributors
 // SPDX-License-Identifier: GPL-2.0-only
-//! Package install scripts (pkg_postinst, pkg_prerm, pkg_postrm), run by
-//! Portage's `ebuild` command on the installed package's vdb entry (C50).
+//! Package install scripts (pkg_preinst, pkg_postinst, pkg_prerm,
+//! pkg_postrm), run by Portage's `ebuild` command on the installed package's
+//! vdb entry (C50), and Portage's `env-update`.
 //!
 //! yoi does not run bash itself: Portage already knows how to load the
-//! saved build environment (environment.bz2) and call a phase. preinst is
-//! not run: it works on the package image before the merge, which only
-//! Portage's own merge sets up.
+//! saved build environment (environment.bz2) and call a phase.
 
 use crate::merge::Notes;
+use std::ffi::OsStr;
 use std::fs;
+use std::io;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 /// Who runs the scripts: Portage's `ebuild` command, or nobody.
 pub struct Scripts {
@@ -42,13 +44,16 @@ impl Scripts {
 
     /// Runs `phase` of the package installed in `vdb_dir` if it defines
     /// it. A failure is noted, not fatal: the files are already in place.
-    pub fn run(&self, root: &Path, vdb_dir: &Path, phase: &str, notes: &mut Notes) {
-        self.run_in(root, vdb_dir, phase, None, notes);
+    pub fn run(&self, root: &Path, vdb_dir: &Path, phase: &str, env: &[(&str, &OsStr)], notes: &mut Notes) {
+        if let Err(e) = self.call(root, vdb_dir, phase, env, notes) {
+            notes.push(e);
+        }
     }
 
     /// pkg_preinst on the unpacked `image` before it is merged, as Portage
-    /// does: its build dir, under `tmp`, gets `image` as `${D}`.
-    pub fn preinst(&self, root: &Path, vdb_dir: &Path, image: &Path, tmp: &Path, notes: &mut Notes) {
+    /// does: its build dir, under `tmp`, gets `image` as `${D}`. An error if
+    /// the script fails: that is how a package refuses to be installed.
+    pub fn preinst(&self, root: &Path, vdb_dir: &Path, image: &Path, tmp: &Path, notes: &mut Notes) -> io::Result<()> {
         let build = vdb_dir
             .parent()
             .and_then(Path::file_name)
@@ -59,14 +64,16 @@ impl Scripts {
         });
         if !linked {
             notes.push(format!("{}: pkg_preinst not run (no build dir in {})", vdb_dir.display(), tmp.display()));
-            return;
+            return Ok(());
         }
-        self.run_in(root, vdb_dir, "preinst", Some(tmp), notes);
+        self.call(root, vdb_dir, "preinst", &[("PORTAGE_TMPDIR", tmp.as_os_str())], notes)
+            .map_err(|e| io::Error::other(format!("{e}, not installed")))
     }
 
-    fn run_in(&self, root: &Path, vdb_dir: &Path, phase: &str, tmp: Option<&Path>, notes: &mut Notes) {
+    /// `Err`: the script ran and failed.
+    fn call(&self, root: &Path, vdb_dir: &Path, phase: &str, env: &[(&str, &OsStr)], notes: &mut Notes) -> Result<(), String> {
         if !defines(vdb_dir, phase) {
-            return;
+            return Ok(());
         }
         let pf = vdb_dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let cpv = format!(
@@ -75,29 +82,45 @@ impl Scripts {
         );
         let Some(ebuild) = &self.ebuild else {
             notes.push(format!("{cpv}: pkg_{phase} not run (no Portage `ebuild` command)"));
-            return;
+            return Ok(());
         };
         let file = vdb_dir.join(format!("{pf}.ebuild"));
         if !file.is_file() {
             notes.push(format!("{cpv}: pkg_{phase} not run ({pf}.ebuild missing from the package)"));
-            return;
+            return Ok(());
         }
-        let mut root_s = root.to_string_lossy().into_owned();
-        if !root_s.ends_with('/') {
-            root_s.push('/');
-        }
-        let mut cmd = Command::new(ebuild);
-        cmd.arg(&file).arg(phase).env("ROOT", &root_s);
-        if let Some(t) = tmp {
-            cmd.env("PORTAGE_TMPDIR", t);
-        }
-        let status = cmd.status();
-        match status {
-            Ok(s) if s.success() => {}
-            Ok(s) => notes.push(format!("{cpv}: pkg_{phase} failed ({s})")),
+        match command(ebuild, root).arg(&file).arg(phase).envs(env.iter().copied()).status() {
+            Ok(s) if s.success() => return Ok(()),
+            Ok(s) => return Err(format!("{cpv}: pkg_{phase} failed ({s})")),
             Err(e) => notes.push(format!("{cpv}: pkg_{phase} not run ({}: {e})", ebuild.display())),
         }
+        Ok(())
     }
+
+    /// Portage's `env-update`, next to its `ebuild` or in PATH: /etc/env.d
+    /// goes into /etc/profile.env and /etc/ld.so.conf.
+    pub fn env_update(&self, root: &Path, notes: &mut Notes) {
+        let tool = self.ebuild.as_ref().and_then(|e| {
+            Some(e.with_file_name("env-update")).filter(|p| p.is_file()).or_else(|| find_in_path("env-update"))
+        });
+        let done = tool.is_some_and(|t| command(&t, root).stdout(Stdio::null()).status().is_ok_and(|s| s.success()));
+        if !done {
+            notes.push("/etc/env.d changed: run env-update".into());
+        }
+    }
+}
+
+/// A command on `root`, out of reach of the terminal's Ctrl-C: yoi finishes
+/// the package, then stops.
+pub fn command(program: &Path, root: &Path) -> Command {
+    let mut root_s = root.to_string_lossy().into_owned();
+    if !root_s.ends_with('/') {
+        root_s.push('/');
+    }
+    let mut cmd = Command::new(program);
+    // A background process group may not read from the terminal.
+    cmd.env("ROOT", root_s).process_group(0).stdin(Stdio::null());
+    cmd
 }
 
 /// Whether the vdb entry's DEFINED_PHASES lists `phase`.

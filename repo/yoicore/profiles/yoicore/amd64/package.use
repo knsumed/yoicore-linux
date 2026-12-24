@@ -286,6 +286,9 @@ x11-misc/picom -doc
 # wayfire needs wlroots with its nested X11 backend; sway must match wlroots
 gui-libs/wlroots x11-backend
 gui-wm/sway x11-backend
+# the default configuration of sway names its wallpaper
+gui-wm/sway wallpapers
+gui-apps/swaybg gdk-pixbuf
 # wf-shell uses gtk4-layer-shell through GObject introspection
 gui-libs/gtk4-layer-shell introspection
 
@@ -754,3 +757,16 @@ gnome-extra/nm-applet appindicator
 gui-wm/sway tray
 # waybar: the modules of its default configuration
 gui-apps/waybar evdev network pulseaudio tray
+# for dev-db/pgmemcache
+dev-libs/libmemcached-awesome sasl
+# for dev-db/redict
+dev-libs/jemalloc stats
+# for app-emulation/virt-v2v
+sys-libs/libnbd ocaml
+sys-block/nbdkit python nbd libssh curl
+# for app-office/auto-multiple-choice
+app-text/texlive cjk l10n_zh pstricks humanities publishers xml
+# for app-benchmarks/phoronix-test-suite
+dev-lang/php pcntl zip
+# for app-crypt/certbot-dns-rfc2136
+app-crypt/certbot certbot-dns-rfc2136

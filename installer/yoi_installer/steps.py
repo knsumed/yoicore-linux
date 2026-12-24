@@ -149,6 +149,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
     # --- 6. services and CPU flags -------------------------------------------------------------------
     services = plan.services + (("sshd",) if plan.ssh_authorized_keys else ())
+    if plan.desktop == "advina":     # NetworkManager runs the network there (C69)
+        services = tuple(s for s in services if s != "dhcpcd")
     for svc in services:
         steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
     steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
@@ -209,15 +211,19 @@ def _advina_steps(plan: InstallPlan, t: Path) -> list[Step]:
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
         # --getbinpkgonly: nothing is compiled; a package missing on the binhost is an error.
+        # respect-use=n: the binhost moves on after the ISO; a package rebuilt with
+        # another option must not block the installation.
         chroot(plan, "Install the advina desktop (@yoicore-desktop)", "emerge",
-               "--getbinpkgonly", "--noreplace", "--quiet", "@yoicore-desktop"),
+               "--getbinpkgonly", "--binpkg-respect-use=n", "--noreplace", "--quiet",
+               "@yoicore-desktop"),
         write("Use advina's login screen", t / "etc/greetd/config.toml", GREETD_CONFIG),
         chroot(plan, "Let the login screen use the display", "usermod", "--append",
                "--groups", "seat,video,input", "greetd"),
-        chroot(plan, f"Let {plan.user.name} use the display", "usermod", "--append",
-               "--groups", "seat,video,input", plan.user.name),
+        # plugdev: NetworkManager lets its members add networks without a password.
+        chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
+               "--groups", "seat,video,input,plugdev", plan.user.name),
     ] + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
-         for svc in ("dbus", "seatd", "greetd")]
+         for svc in ("dbus", "seatd", "greetd", "NetworkManager")]
 
 
 def _charset(locale: str) -> str:

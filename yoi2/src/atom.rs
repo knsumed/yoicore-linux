@@ -177,9 +177,13 @@ impl Atom {
             && repo != c.repo {
                 return false;
             }
+        self.version_ok(c.version)
+    }
+
+    /// The version part alone (`package.provided` gives no slot or USE).
+    pub fn version_ok(&self, have: &Version) -> bool {
         match (&self.op, &self.version) {
             (Some(op), Some(want)) => {
-                let have = c.version;
                 match op {
                     Op::Lt => have < want,
                     Op::Le => have <= want,

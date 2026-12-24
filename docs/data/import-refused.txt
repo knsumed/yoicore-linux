@@ -1,0 +1,595 @@
+# Packages of Gentoo and GURU refused by tools/import_loop.sh, with the reason
+# (architecture C65).  The next run skips them; delete a line to try it again.
+app-accessibility/julius unresolved
+app-accessibility/mbrola unresolved
+app-accessibility/mbrola-voices unresolved
+app-accessibility/rhvoice unresolved
+app-accessibility/rhvoice-core unresolved
+app-accessibility/speech-tools unresolved
+app-admin/ansible-lint unresolved
+app-admin/ansible-modules-hashivault unresolved
+app-admin/bpftune cannot import llvm-core/clang: no amd64 version with SLOT 21
+app-admin/calamares would change sys-boot/grub
+app-admin/consul unresolved
+app-admin/dotbot unresolved
+app-admin/haskell-updater needs dev-lang/ghc/
+app-admin/himitsu unresolved
+app-admin/himitsu-secret-service unresolved
+app-admin/himitsu-ssh unresolved
+app-admin/himitsu-totp unresolved
+app-admin/hiprompt-gtk unresolved
+app-admin/keepass unresolved
+app-admin/krapplet unresolved
+app-admin/logsurfer+ unresolved
+app-admin/mkosi needs sys-apps/systemd/
+app-admin/op-cli-bin unresolved
+app-admin/pass-audit unresolved
+app-admin/salt unresolved
+app-admin/systemdgenie needs sys-apps/systemd/
+app-admin/terraform unresolved
+app-admin/vault unresolved
+app-admin/winbox unresolved
+app-antivirus/mdatp unresolved
+app-arch/alien cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+app-arch/createrepo_c cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+app-arch/drpm cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+app-arch/lha unresolved
+app-arch/pack needs dev-lang/ghc/
+app-arch/rar unresolved
+app-arch/rpm cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+app-arch/stuffit unresolved
+app-arch/unace unresolved
+app-arch/unar would change sys-devel/gcc
+app-backup/backuppc unresolved
+app-backup/borgbackup unresolved
+app-backup/borgmatic unresolved
+app-backup/duplicati cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+app-backup/pika-backup cannot import dev-lang/python: no amd64 version with SLOT 3.13
+app-backup/spideroak-bin unresolved
+app-backup/synology-cloud-station-backup unresolved
+app-backup/tarsnap unresolved
+app-backup/tsm unresolved
+app-backup/vorta unresolved
+app-benchmarks/bonnie unresolved
+app-benchmarks/geekbench unresolved
+app-benchmarks/geekbench-ai unresolved
+app-benchmarks/iozone unresolved
+app-benchmarks/nbench unresolved
+app-benchmarks/occt-bin unresolved
+app-benchmarks/poop cannot import dev-lang/zig: no amd64 version with SLOT 0.13
+app-benchmarks/ramspeed unresolved
+app-benchmarks/unigine-superposition unresolved
+app-cdr/cdlabelgen unresolved
+app-containers/lxd unresolved
+app-containers/snapd needs sys-apps/systemd/
+app-containers/waydroid-images cannot import app-containers/waydroid-images: no amd64 version
+app-crypt/certbot-dns-cloudflare unresolved
+app-crypt/certbot-dns-poweradmin unresolved
+app-crypt/clevis unresolved
+app-crypt/efitools cannot import dev-perl/File-Slurp: no stable amd64 version
+app-crypt/freepg would change app-alternatives/gpg
+app-crypt/rpm-sequoia cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+app-crypt/swtpm would change net-libs/gnutls
+app-dicts/aspell-nl unresolved
+app-doc/geant-docs unresolved
+app-doc/gimp-help would change dev-libs/libxml2
+app-doc/linuxfromscratch unresolved
+app-doc/phrack unresolved
+app-doc/phrack-all unresolved
+app-editors/levee unresolved
+app-editors/teco unresolved
+app-editors/uemacs-pk unresolved
+app-editors/wily unresolved
+app-emacs/elpy unresolved
+app-emacs/flycheck-guile unresolved
+app-emacs/mpg123-el unresolved
+app-emacs/pinentry would change app-crypt/pinentry
+app-emulation/crossover-bin unresolved
+app-emulation/dinero unresolved
+app-emulation/fex-xtajit cannot import app-emulation/fex-xtajit: no amd64 version
+app-emulation/genymotion-bin unresolved
+app-emulation/grub-xen-host would change sys-boot/grub
+app-emulation/guestfs-tools refused by choice
+app-emulation/open-vm-tools would change media-libs/mesa -video_cards_vmware
+app-emulation/open-vmdk would change dev-libs/libxml2
+app-emulation/vagrant unresolved
+app-emulation/virtualbox-extpack-oracle unresolved
+app-forensics/aflplusplus cannot import llvm-core/clang: no stable amd64 version with SLOT 21
+app-forensics/volatility3 unresolved
+app-i18n/ibus would change sys-apps/dbus
+app-i18n/ibus-anthy would change sys-apps/dbus
+app-i18n/ibus-cangjie would change sys-apps/dbus
+app-i18n/ibus-chewing unresolved
+app-i18n/ibus-handwrite would change sys-apps/dbus
+app-i18n/ibus-hangul would change sys-apps/dbus
+app-i18n/ibus-libpinyin would change sys-apps/dbus
+app-i18n/ibus-m17n would change sys-apps/dbus
+app-i18n/ibus-pinyin cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+app-i18n/ibus-skk would change sys-apps/dbus
+app-i18n/ibus-table would change sys-apps/dbus
+app-i18n/ibus-table-chinese would change sys-apps/dbus
+app-i18n/ibus-table-others would change sys-apps/dbus
+app-i18n/ibus-typing-booster would change sys-apps/dbus
+app-i18n/ibus-unikey would change sys-apps/dbus
+app-i18n/librime-lua unresolved
+app-i18n/mozc would change sys-apps/dbus
+app-i18n/poedit refused by choice
+app-i18n/pyzy cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+app-i18n/qkc unresolved
+app-metrics/ceph_exporter unresolved
+app-metrics/fusioninventory-agent would change dev-lang/perl
+app-metrics/nginx-lua-prometheus unresolved
+app-misc/cdctl unresolved
+app-misc/geneweb unresolved
+app-misc/lcd4linux unresolved
+app-misc/ledit unresolved
+app-misc/ola unresolved
+app-misc/prog-express unresolved
+app-office/calligra unresolved
+app-office/calligraplan unresolved
+app-office/denaro cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+app-office/moneydance unresolved
+app-office/naps2 cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+app-office/unoconv cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+app-office/worklog-assistant-bin unresolved
+app-office/wps-office unresolved
+app-officeext/barcode unresolved
+app-officeext/ct2n unresolved
+app-officeext/dmaths unresolved
+app-officeext/languagetool unresolved
+app-officeext/ooo2gd unresolved
+app-officeext/ooofbtools unresolved
+app-officeext/sun-templates unresolved
+app-officeext/texmaths unresolved
+app-portage/pfl would change sys-apps/util-linux
+app-shells/bashdb cannot import app-shells/bash: no stable amd64 version with SLOT 5.1
+app-shells/fsh cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+app-shells/platyps cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+app-shells/pwsh cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+app-text/kramdown-rfc unresolved
+app-text/linuxdoc-tools unresolved
+app-text/pdfsandwich unresolved
+app-text/pstotext unresolved
+app-text/rnv unresolved
+app-text/ttf2pt1 unresolved
+app-vim/bnf-syntax unresolved
+app-vim/colorschemes unresolved
+app-vim/csscomplete unresolved
+app-vim/diffchar unresolved
+app-vim/errsign unresolved
+app-vim/eruby-syntax unresolved
+app-vim/extra-syntax unresolved
+app-vim/increment unresolved
+app-vim/indentpython unresolved
+app-vim/matrix unresolved
+app-vim/nagios-syntax unresolved
+app-vim/omnicppcomplete unresolved
+app-vim/perlomni unresolved
+app-vim/pgn-syntax unresolved
+app-vim/pydoc cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+app-vim/vim-latex cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+app-vim/vim-spell-ru unresolved
+app-vim/xquery-syntax unresolved
+dev-cpp/notcurses cannot import media-video/ffmpeg-compat: no amd64 version with SLOT 6
+dev-db/citus unresolved
+dev-db/cockroach unresolved
+dev-db/hypopg unresolved
+dev-db/litedb cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-db/mongodb unresolved
+dev-db/mongodb-compass-bin unresolved
+dev-db/ocp unresolved
+dev-db/oracle-instantclient unresolved
+dev-db/pg_background unresolved
+dev-db/pg_qualstats unresolved
+dev-db/pg_stat_kcache unresolved
+dev-db/pg_track_settings unresolved
+dev-db/pg_wait_sampling unresolved
+dev-db/pglogical unresolved
+dev-db/pgmodeler unresolved
+dev-db/pgpool2 unresolved
+dev-db/pgrouting unresolved
+dev-db/pgtap unresolved
+dev-db/phppgadmin unresolved
+dev-db/plr unresolved
+dev-db/powa-archivist unresolved
+dev-db/repmgr unresolved
+dev-db/slony1 unresolved
+dev-db/sqlcl-bin unresolved
+dev-db/sqldeveloper unresolved
+dev-db/sqlitestudio unresolved
+dev-db/timescaledb unresolved
+dev-debug/d-feet unresolved
+dev-debug/gfxreconstruct unresolved
+dev-debug/gprofng-gui would change sys-devel/binutils
+dev-debug/peda unresolved
+dev-debug/pwndbg unresolved
+dev-dotnet/avalonia-ilspy cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/cake cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/coco cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/csharp-gentoodotnetinfo cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/csharp-language-server cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/csharprepl cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/dotnet-outdated cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/dotnet-script cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/dotnet-sdk unresolved
+dev-dotnet/dotnet-sdk-bin unresolved
+dev-dotnet/fable cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/fantomas cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/fsautocomplete cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/gentoo-dotnet-maintainer-tools cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/ilspy cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/libgdiplus unresolved
+dev-dotnet/nake cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/netcoredbg cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/nuget-license cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-dotnet/omnisharp-roslyn cannot import dev-dotnet/dotnet-sdk-bin: no amd64 version with SLOT 10.0
+dev-games/libnw unresolved
+dev-lang/boogie cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-lang/dafny cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-lang/inform unresolved
+dev-lang/jint cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-lang/jwasm unresolved
+dev-lang/mmix unresolved
+dev-lang/mond cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-lang/mono-basic needs dev-dotnet/
+dev-lang/pypy3-exe cannot import dev-lang/pypy: no stable amd64 version with SLOT 2.7
+dev-lang/qu-prolog cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+dev-lang/rust needs dev-lang/rust/
+dev-lang/spidermonkey cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+dev-lang/uasm unresolved
+dev-libs/9libs unresolved
+dev-libs/intel-compute-runtime unresolved
+dev-libs/libunique would change sys-apps/dbus
+dev-libs/opencl-clang unresolved
+dev-libs/pocl cannot import llvm-core/clang: no stable amd64 version with SLOT 20
+dev-libs/spsdeclib unresolved
+dev-libs/xapian-bindings unresolved
+dev-lua/lua-bit32 unresolved
+dev-perl/Alien-wxWidgets would change x11-libs/wxGTK -gstreamer
+dev-perl/Apache-AuthCookie unresolved
+dev-perl/Apache-Reload unresolved
+dev-perl/Apache-SizeLimit unresolved
+dev-perl/Apache2-AuthenNTLM unresolved
+dev-perl/Cache would change dev-lang/perl
+dev-perl/Daemon-Generic cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Dist-Zilla-Plugin-RPM cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.94.1
+dev-perl/File-Slurp cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/LaTeX-Driver cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Lab-Measurement unresolved
+dev-perl/Locale-PO cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Mail-SRS would change dev-lang/perl
+dev-perl/PDL unresolved
+dev-perl/PDL-GSL unresolved
+dev-perl/PDL-Graphics-Gnuplot unresolved
+dev-perl/PDL-IO-CSV unresolved
+dev-perl/PDL-IO-GD unresolved
+dev-perl/PDL-IO-HDF unresolved
+dev-perl/PDL-Transform-Color unresolved
+dev-perl/Plucene cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Pod-Readme cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Search-Xapian unresolved
+dev-perl/Template-Plugin-Latex cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Text-CSV-Simple cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-perl/Video-Info unresolved
+dev-perl/Wx would change x11-libs/wxGTK -gstreamer
+dev-python/backports-zstd unresolved
+dev-python/clang unresolved
+dev-python/clr-loader cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-python/cvxopt unresolved
+dev-python/ewmh unresolved
+dev-python/jack-client unresolved
+dev-python/keep unresolved
+dev-python/nbsphinx unresolved
+dev-python/pmw would change dev-lang/python
+dev-python/poetry-plugin-export unresolved
+dev-python/pygresql unresolved
+dev-python/pymdown-lexers unresolved
+dev-python/pypi-attestations unresolved
+dev-python/pypy-exe cannot import dev-lang/pypy: no stable amd64 version with SLOT 2.7
+dev-python/pyqtgraph unresolved
+dev-python/pytest-salt-factories unresolved
+dev-python/pytest-xvfb would change dev-lang/python
+dev-python/python-caja unresolved
+dev-python/pythonnet cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-python/reportlab would change dev-python/pillow
+dev-python/sigstore unresolved
+dev-python/simpy would change dev-lang/python
+dev-python/socksio unresolved
+dev-python/sphinxcontrib-github-alt unresolved
+dev-python/weasyprint would change dev-python/pillow
+dev-python/xvfbwrapper would change x11-base/xorg-server xvfb
+dev-ruby/actionpack unresolved
+dev-ruby/actionview unresolved
+dev-ruby/activejob unresolved
+dev-ruby/activemodel unresolved
+dev-ruby/activerecord unresolved
+dev-ruby/async-container unresolved
+dev-ruby/async-io unresolved
+dev-ruby/capybara unresolved
+dev-ruby/faraday-httpclient unresolved
+dev-ruby/faraday-patron unresolved
+dev-ruby/faraday-rack unresolved
+dev-ruby/faraday_middleware unresolved
+dev-ruby/mysql2 unresolved
+dev-ruby/railties unresolved
+dev-ruby/redcloth unresolved
+dev-ruby/regexp_parser unresolved
+dev-ruby/tty-editor unresolved
+dev-ruby/tty-prompt unresolved
+dev-ruby/tty-reader unresolved
+dev-tcltk/scwoop unresolved
+dev-tcltk/tkpiechart unresolved
+dev-tex/foiltex unresolved
+dev-tex/frakturx unresolved
+dev-tex/latex-calendar unresolved
+dev-tex/lgrind unresolved
+dev-util/bpf-linker cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.98.1
+dev-util/cvise cannot import llvm-core/clang: no stable amd64 version with SLOT 21
+dev-util/dogtail would change x11-base/xorg-server xvfb
+dev-util/howdoi unresolved
+dev-util/marksman cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+dev-util/pwntools unresolved
+dev-util/pycharm-community unresolved
+dev-util/pycharm-professional unresolved
+dev-util/rbtools unresolved
+dev-util/vint unresolved
+dev-util/visualvm unresolved
+dev-util/xxdi cannot import dev-perl/File-Slurp: no stable amd64 version
+dev-vcs/pkgcruft-git cannot import llvm-core/clang: no stable amd64 version with SLOT 21
+dev-vcs/python-gitlab unresolved
+dev-vcs/sourcegit cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+games-action/a-story-about-my-uncle unresolved
+games-action/apotheon unresolved
+games-action/assault-android-cactus+ unresolved
+games-arcade/blobwars unresolved
+games-util/cartridges would change media-libs/tiff
+gnome-base/gnome cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-base/gnome-light cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-extra/cjs cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-extra/gnome-boxes unresolved
+gnome-extra/gnome-characters cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-extra/gnome-logs needs sys-apps/systemd/
+gnome-extra/gnome-network-displays unresolved
+gnome-extra/gnome-shell-extension-control-blur-effect-on-lock-screen unresolved
+gnome-extra/gnome-shell-extension-weather-oclock cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-extra/gnome-weather cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+gnome-extra/office-runner needs sys-apps/systemd/
+gnome-extra/pch-session unresolved
+gnome-extra/sushi cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+kde-apps/dolphin-plugins-dropbox unresolved
+kde-apps/kamoso unresolved
+kde-apps/kde-dev-utils unresolved
+kde-apps/kdenlive would change media-video/ffmpeg sdl
+kde-plasma/drkonqi needs sys-apps/systemd/
+mail-client/roundcube unresolved
+mail-filter/amavisd-milter unresolved
+mail-filter/amavisd-new unresolved
+mate-extra/caja-dropbox unresolved
+media-fonts/aquafont unresolved
+media-fonts/aquapfont unresolved
+media-fonts/corefonts unresolved
+media-fonts/efont-unicode unresolved
+media-fonts/font-bh-ttf unresolved
+media-fonts/font-bh-type1 unresolved
+media-fonts/kochi-substitute unresolved
+media-fonts/mgopen unresolved
+media-fonts/mikachan-font-otf unresolved
+media-fonts/mikachan-font-ttc unresolved
+media-fonts/mikachan-font-ttf unresolved
+media-fonts/tengwar-fonts unresolved
+media-fonts/texcm-ttf unresolved
+media-fonts/urwvn-fonts unresolved
+media-gfx/ahoviewer unresolved
+media-gfx/album unresolved
+media-gfx/exact-image unresolved
+media-gfx/iscan unresolved
+media-gfx/iscan-plugin-gt-f720 unresolved
+media-gfx/netgen unresolved
+media-gfx/pablodraw cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+media-gfx/superslicer would change net-misc/curl
+media-gfx/xv unresolved
+media-libs/faac unresolved
+media-libs/libmetalink unresolved
+media-libs/oidn cannot import dev-lang/python: no stable amd64 version with SLOT 3.13
+media-libs/osl cannot import llvm-core/clang: no stable amd64 version with SLOT 20
+media-libs/wxsvg cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-libs/xine-lib cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-plugins/gst-plugins-faac unresolved
+media-plugins/vdr-actuator unresolved
+media-plugins/vdr-avards unresolved
+media-plugins/vdr-cinebars unresolved
+media-plugins/vdr-clock unresolved
+media-plugins/vdr-devstatus unresolved
+media-plugins/vdr-dummydevice unresolved
+media-plugins/vdr-duplicates unresolved
+media-plugins/vdr-dvbapi unresolved
+media-plugins/vdr-dvbhddevice unresolved
+media-plugins/vdr-dvbsddevice unresolved
+media-plugins/vdr-dvd unresolved
+media-plugins/vdr-dvdswitch unresolved
+media-plugins/vdr-epgsearch unresolved
+media-plugins/vdr-epgsync unresolved
+media-plugins/vdr-extrecmenu unresolved
+media-plugins/vdr-femon unresolved
+media-plugins/vdr-freecell unresolved
+media-plugins/vdr-fritzbox unresolved
+media-plugins/vdr-live unresolved
+media-plugins/vdr-mlist unresolved
+media-plugins/vdr-newsticker unresolved
+media-plugins/vdr-osdteletext unresolved
+media-plugins/vdr-powermate unresolved
+media-plugins/vdr-remote unresolved
+media-plugins/vdr-remoteosd unresolved
+media-plugins/vdr-rssreader unresolved
+media-plugins/vdr-screenshot unresolved
+media-plugins/vdr-skinsoppalusikka unresolved
+media-plugins/vdr-streamdev unresolved
+media-plugins/vdr-svdrposd unresolved
+media-plugins/vdr-svdrpservice unresolved
+media-plugins/vdr-ttxtsubs unresolved
+media-plugins/vdr-undelete unresolved
+media-plugins/vdr-vcd unresolved
+media-plugins/vdr-vompserver unresolved
+media-plugins/vdr-zappilot unresolved
+media-radio/svxlink unresolved
+media-radio/tqsl unresolved
+media-sound/apetag cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+media-sound/audiotools unresolved
+media-sound/drumstick unresolved
+media-sound/fmdrv unresolved
+media-sound/gnome-sound-recorder cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+media-sound/kmetronome unresolved
+media-sound/kmidimon unresolved
+media-sound/nickvision-tagger cannot import dev-dotnet/dotnet-sdk-bin: no stable amd64 version with SLOT 10.0
+media-sound/shorten unresolved
+media-sound/sidplayfp unresolved
+media-sound/timidity-eawpatches unresolved
+media-sound/xineadump cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-tv/kodi cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-tv/shoutcast2vdr unresolved
+media-tv/tvheadend cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-tv/v4l-dvb-saa716x unresolved
+media-tv/xmltv cannot import dev-perl/File-Slurp: no stable amd64 version
+media-video/acidrip cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-video/binkplayer unresolved
+media-video/noad cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 4
+media-video/ttcut cannot import media-video/ffmpeg-compat: no stable amd64 version with SLOT 6
+media-video/vcsi would change dev-python/pillow
+net-analyzer/greenbone-feed-sync would change net-libs/gnutls
+net-analyzer/gsad would change net-libs/gnutls
+net-analyzer/gvm would change net-libs/gnutls
+net-analyzer/gvmd would change net-libs/gnutls
+net-analyzer/lft unresolved
+net-analyzer/nagstamon unresolved
+net-analyzer/ossec-hids unresolved
+net-analyzer/sflowtool unresolved
+net-dialup/isdn-firmware unresolved
+net-dns/idnkit unresolved
+net-fs/cvmfs would change net-misc/curl
+net-im/bitlbee cannot import dev-lang/python: no stable amd64 version with SLOT 3.13
+net-im/bitlbee-facebook cannot import dev-lang/python: no stable amd64 version with SLOT 3.13
+net-im/gajim unresolved
+net-im/qtox would change media-video/ffmpeg webp
+net-im/telegram-desktop would change media-video/ffmpeg vpx
+net-irc/polari cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+net-libs/davix cannot import dev-lang/python: no stable amd64 version with SLOT 3.13
+net-mail/pop-before-smtp would change dev-lang/perl
+net-mail/public-inbox unresolved
+net-misc/clusterssh cannot import dev-perl/File-Slurp: no stable amd64 version
+net-misc/dropbox-cli unresolved
+net-misc/hylafaxplus unresolved
+net-misc/jlj unresolved
+net-misc/mrouted unresolved
+net-misc/omniORB cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+net-misc/openvswitch would change sys-apps/util-linux
+net-misc/rabbitmq-server unresolved
+net-misc/shmux unresolved
+net-misc/snarf cannot import dev-build/autoconf: no stable amd64 version with SLOT 2.1
+net-misc/tigervnc unresolved
+net-misc/tigervnc-xorg-module unresolved
+net-misc/yandex-disk unresolved
+net-p2p/bitcoin-core unresolved
+net-p2p/freenet unresolved
+net-print/cndrvcups-common-lb unresolved
+net-print/cndrvcups-lb unresolved
+net-print/cnijfilter2 unresolved
+net-print/cnrdrvcups-lb unresolved
+net-print/fax4cups unresolved
+net-proxy/mitmproxy unresolved
+net-proxy/mitmproxy-linux cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.98.1
+net-proxy/mitmproxy-rs cannot import dev-lang/rust-bin: no stable amd64 version with SLOT 1.98.1
+net-vpn/i2p unresolved
+net-wireless/kismet unresolved
+net-wireless/nanovna-saver unresolved
+net-wireless/qdmr unresolved
+net-wireless/sdrplay unresolved
+sci-astronomy/pysiril would change dev-lang/python
+sci-astronomy/siril would change dev-lang/python
+sci-astronomy/sirilic unresolved
+sci-biology/augustus unresolved
+sci-biology/bioperl cannot import dev-perl/Bio-ASN1-EntrezGene: no stable amd64 version
+sci-biology/bioperl-db cannot import dev-perl/Bio-ASN1-EntrezGene: no stable amd64 version
+sci-biology/bioperl-network cannot import dev-perl/Bio-ASN1-EntrezGene: no stable amd64 version
+sci-biology/bioperl-run cannot import dev-perl/Bio-ASN1-EntrezGene: no stable amd64 version
+sci-biology/finchtv unresolved
+sci-chemistry/clashlist unresolved
+sci-chemistry/cluster unresolved
+sci-chemistry/molmol unresolved
+sci-chemistry/probe unresolved
+sci-chemistry/surf unresolved
+sci-electronics/geda unresolved
+sci-electronics/ghdl unresolved
+sci-electronics/gwave unresolved
+sci-electronics/kicad-packages3d unresolved
+sci-electronics/klayout unresolved
+sci-electronics/magic cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+sci-geosciences/gnome-maps cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+sci-libs/blas-lapack-aux-wrapper unresolved
+sci-libs/clashscore-db unresolved
+sci-libs/dcmtk unresolved
+sci-libs/fetk unresolved
+sci-libs/inchi unresolved
+sci-libs/mc unresolved
+sci-libs/pastix cannot import dev-lang/python: no stable amd64 version with SLOT 3.12
+sci-libs/pgplot unresolved
+sci-libs/suitesparse unresolved
+sci-libs/superlu_mt unresolved
+sci-libs/szip unresolved
+sci-libs/udunits unresolved
+sci-mathematics/alt-ergo unresolved
+sci-mathematics/pspp cannot import dev-lang/python: no stable amd64 version with SLOT 3.13
+sci-misc/nco would change sci-libs/netcdf -dap
+sci-misc/netlogo-bin unresolved
+sci-physics/geant unresolved
+sci-physics/geant-data unresolved
+sys-apps/dbus-broker needs sys-apps/systemd/
+sys-apps/man-pages-posix unresolved
+sys-apps/system-monitoring-center would change dev-lang/python
+sys-apps/unscd would change sys-libs/glibc
+sys-apps/usbguard unresolved
+sys-block/qla-fc-firmware unresolved
+sys-block/seekwatcher unresolved
+sys-block/storcli unresolved
+sys-block/tw_cli unresolved
+sys-block/wait-for-dri-devices-rules needs sys-apps/systemd/
+sys-boot/os-prober would change sys-boot/grub
+sys-boot/refind unresolved
+sys-cluster/ceph unresolved
+sys-cluster/galera unresolved
+sys-firmware/alsa-firmware unresolved
+sys-firmware/atmel-firmware unresolved
+sys-firmware/broadcom-bt-firmware unresolved
+sys-firmware/ipw2100-firmware unresolved
+sys-firmware/ipw2200-firmware unresolved
+sys-firmware/ivtv-firmware unresolved
+sys-fs/bcachefs-tools cannot import llvm-core/clang: no stable amd64 version with SLOT 21
+sys-power/apcupsd would change sys-apps/util-linux
+sys-power/sandmann-bin needs sys-apps/systemd/
+sys-process/criu unresolved
+www-apps/Apache-Gallery unresolved
+www-apps/gitea unresolved
+www-apps/icingadb-web unresolved
+www-apps/icingaweb2 unresolved
+www-apps/icingaweb2-module-graphite unresolved
+www-apps/icingaweb2-module-pnp4nagios unresolved
+www-apps/nextcloud unresolved
+www-client/seamonkey cannot import dev-build/autoconf: no stable amd64 version with SLOT 2.1
+www-client/tangram cannot import llvm-core/llvm: no stable amd64 version with SLOT 21
+www-misc/profile-sync-daemon needs sys-apps/systemd/
+www-servers/tomcat unresolved
+x11-misc/macopix unresolved
+x11-misc/obmenu-generator would change dev-lang/perl
+x11-misc/safeeyes would change dev-lang/python
+x11-misc/sddm cannot import x11-misc/sddm: x11-misc/sddm not found
+x11-misc/sunflower unresolved
+x11-misc/xearth unresolved
+x11-misc/xfractint unresolved
+x11-misc/xsnow unresolved
+x11-misc/xvfb-run would change x11-base/xorg-server xvfb
+x11-themes/commonbox-styles-extra unresolved
+x11-themes/vdr-channel-logos unresolved
+x11-wm/aewm unresolved
+x11-wm/e16 unresolved
+x11-wm/evilwm unresolved
+x11-wm/larswm unresolved
+x11-wm/xpra unresolved

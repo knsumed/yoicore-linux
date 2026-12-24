@@ -78,8 +78,29 @@ pub fn unpack_image(path: &Path, dest: &Path) -> io::Result<()> {
                 inner.set_unpack_xattrs(true);
                 inner.set_preserve_mtime(true);
                 inner.set_overwrite(true);
-                // tar::Archive::unpack refuses members that leave `dest`.
-                inner.unpack(dest)?;
+                // As tar::Archive::unpack: directories last, a read-only
+                // one would refuse its files. unpack_in skips members that
+                // leave `dest`.
+                std::fs::create_dir_all(dest)?;
+                let mut dirs = Vec::new();
+                for f in inner.entries()? {
+                    let mut f = f?;
+                    match f.header().entry_type() {
+                        tar::EntryType::Directory => dirs.push(f),
+                        // Neither CONTENTS nor the tar crate has them.
+                        tar::EntryType::Fifo | tar::EntryType::Char | tar::EntryType::Block => {
+                            let p = f.path()?.display().to_string();
+                            return Err(err(format!("{}: {p:?} is a device or a FIFO: not supported", path.display())));
+                        }
+                        _ => {
+                            f.unpack_in(dest)?;
+                        }
+                    }
+                }
+                dirs.sort_by(|a, b| b.path_bytes().cmp(&a.path_bytes()));
+                for mut d in dirs {
+                    d.unpack_in(dest)?;
+                }
                 return Ok(());
             }
             Some("unsupported") => {
@@ -107,7 +128,7 @@ pub mod build {
     use std::path::Path;
 
     /// `files`: (path under image/, content, mode); a content starting with
-    /// "->" makes a symbolic link; `None` makes a directory.
+    /// "->" makes a symbolic link, "|" a FIFO; `None` makes a directory.
     pub fn gpkg(
         out: &Path,
         basename: &str,
@@ -140,6 +161,12 @@ pub mod build {
                 let p = format!("image/{p}");
                 match content {
                     None => dir(&mut t, &p),
+                    Some("|") => {
+                        let mut h = tar::Header::new_gnu();
+                        h.set_entry_type(tar::EntryType::Fifo);
+                        h.set_size(0);
+                        t.append_data(&mut h, &p, std::io::empty()).unwrap();
+                    }
                     Some(c) if c.starts_with("->") => {
                         let mut h = tar::Header::new_gnu();
                         h.set_entry_type(tar::EntryType::Symlink);
@@ -219,6 +246,10 @@ mod tests {
         unpack_image(&pkg, &dest).unwrap();
         assert_eq!(std::fs::read_to_string(dest.join("image/usr/bin/foo")).unwrap(), "hi");
         assert_eq!(std::fs::read_link(dest.join("image/usr/bin/bar")).unwrap(), Path::new("foo"));
+        // Would become an empty regular file.
+        build::gpkg(&pkg, "foo-1", &[("SLOT", "0\n")], &[("run", None, 0), ("run/pipe", Some("|"), 0)]);
+        let e = unpack_image(&pkg, &dir.join("stage2")).unwrap_err().to_string();
+        assert!(e.contains("run/pipe") && e.contains("FIFO"), "{e}");
         std::fs::write(dir.join("junk.tar"), b"").unwrap();
         assert!(read_metadata(&dir.join("junk.tar")).is_err());
         std::fs::remove_dir_all(dir).unwrap();

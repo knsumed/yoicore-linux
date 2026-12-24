@@ -6,6 +6,7 @@ When a merge fails, Portage keeps the remaining merge list in mtimedb
 ("resume" entry), with the package that failed at its head.  yoi reads that
 list instead of parsing emerge's output, assigns the next fallback step to
 the failed package in /etc/portage/package.env/yoi-fallback, and resumes.
+emerge.log tells a build that failed from a download that did.
 
     step 0   profile / `yoi setup` flags (e.g. -march=x86-64-v3), Clang
     step 1   -march=x86-64 -O2, Clang
@@ -21,6 +22,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MAX_STEP = 2
+
+# shortcut: with another EMERGE_LOG_DIR no build is seen and the ladder stays off;
+# ask Portage for the directory if somebody needs both.
+EMERGE_LOG = Path("/var/log/emerge.log")
+MERGE_STARTED = " >>> emerge ("
 
 ENV_FILES = {
     1: (
@@ -42,7 +48,7 @@ ENV_FILES = {
     ),
 }
 
-_CPV_RE = re.compile(r"^(?P<cp>[\w+.-]+/[\w+-]+?)-\d")
+_CPV_RE = re.compile(r"^(?P<cp>[\w+.-]+/[\w+-]+)-\d[^-]*(?:-r\d+)?$")
 _ENTRY_RE = re.compile(r"^(?P<cp>\S+)\s+yoi-fallback-(?P<step>\d)\.conf\s*$")
 
 
@@ -73,7 +79,8 @@ def cpv_to_cp(cpv: str) -> str:
 
 
 def resume_head(paths: Paths) -> str | None:
-    """cpv at the head of Portage's resume list (the failed package), if any."""
+    """cpv at the head of Portage's resume list, if it is built from source.
+    A binary package that failed has nothing to gain from other compiler flags."""
     try:
         data = json.loads(paths.mtimedb.read_text())
     except (OSError, ValueError):
@@ -83,17 +90,35 @@ def resume_head(paths: Paths) -> str | None:
     for entry in mergelist:
         # entries look like ["ebuild", "/", "cat/pkg-1.0", "merge"]
         if isinstance(entry, list) and len(entry) >= 4 and entry[3] == "merge":
-            return entry[2]
+            return entry[2] if entry[0] == "ebuild" else None
     return None
 
 
-def resume_signature(paths: Paths) -> str | None:
-    """Opaque value that changes whenever the resume list changes."""
+def log_size() -> int:
     try:
-        data = json.loads(paths.mtimedb.read_text())
-    except (OSError, ValueError):
-        return None
-    return json.dumps(data.get("resume"), sort_keys=True)
+        return EMERGE_LOG.stat().st_size
+    except OSError:
+        return 0
+
+
+def log_since(size: int) -> str:
+    """What emerge has logged since the log had this size."""
+    try:
+        with EMERGE_LOG.open("rb") as f:
+            f.seek(size)
+            return f.read().decode(errors="replace")
+    except OSError:
+        return ""
+
+
+def failed_build(paths: Paths, log: str) -> str | None:
+    """cpv of the package whose build failed, None after any other failure.
+    emerge logs "Compiling" after the download and "Merging" after the build."""
+    head = resume_head(paths)
+    if head and re.search(rf"\) Compiling/\w+ \({re.escape(head)}::", log) \
+            and f") Merging ({head}::" not in log:
+        return head
+    return None
 
 
 def read_steps(paths: Paths) -> dict[str, int]:

@@ -1,16 +1,11 @@
-// yoiCore-linux fastfetch config (grey only).
+// yoiCore-linux fastfetch config (grey text, LFS logo).
 // Install: /etc/xdg/fastfetch/config.jsonc (or ~/.config/fastfetch/config.jsonc)
-// plus branding/yoi-ascii.txt -> /usr/share/yoicore/yoi-ascii.txt
 // Keys checked against fastfetch 2.73.0 doc/json_schema.json.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  "logo": {
-    // plain 42x24 art; "file" pads every row to the same width, color 1 = grey 250 (#bcbcbc)
-    "type": "file",
-    "source": "/usr/share/yoicore/yoi-ascii.txt",
-    "color": { "1": "38;5;250" },
-    "padding": { "top": 2, "right": 3 }
-  },
+  // No source: fastfetch picks its logo for "yoicore", the one of Linux From
+  // Scratch (our patch to app-misc/fastfetch); `fastfetch --logo small` for the small one.
+  "logo": { "padding": { "top": 1, "right": 3 } },
   "display": {
     "brightColor": false,
     "key": { "width": 10 },
@@ -25,14 +20,14 @@
     "uptime",
     "packages",
     "shell",
-    "display",
+    { "type": "display", "key": "Display" }, // the default keys of these two are wider than "width"
     "de",
     "wm",
     "terminal",
     "cpu",
     "gpu",
     "memory",
-    "disk",
+    { "type": "disk", "folders": "/" },
     "locale",
     "break",
     // grey-only palette block instead of the 16 ANSI colors
