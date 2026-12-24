@@ -1,0 +1,15 @@
+# yoiCore: login screens to choose from beside GDM, SDDM and LightDM. Enable one
+# only: rc-update del the old one, then rc-update add the new one default.
+gui-apps/gtkgreet
+gui-apps/noctalia-greeter
+gui-apps/qtgreet
+gui-apps/regreet
+gui-apps/tuigreet
+gui-apps/wlgreet
+x11-misc/cdm
+x11-misc/emptty
+x11-misc/lightdm-mini-greeter
+x11-misc/ly
+x11-misc/silent-sddm-theme
+x11-misc/slick-greeter
+x11-misc/tbsm

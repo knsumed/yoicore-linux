@@ -1,0 +1,8 @@
+# yoiCore desktop: niri with Dank Material Shell: panel, launcher, notifications, settings, lock screen and keys in one program
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/dms
+gui-apps/xwayland-satellite
+gui-terms/alacritty
+gui-wm/niri
+sys-apps/xdg-desktop-portal-gnome

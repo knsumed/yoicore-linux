@@ -1,0 +1,17 @@
+# yoiCore desktop: dk with sxhkd (keys), a panel, a launcher and a terminal
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+media-gfx/scrot
+media-sound/pamixer
+x11-misc/arandr
+x11-misc/dmenu
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/picom
+x11-misc/sxhkd
+x11-misc/tint2
+x11-misc/xss-lock
+x11-terms/st
+x11-wm/dk

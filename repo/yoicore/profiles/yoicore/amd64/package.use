@@ -774,3 +774,5 @@ app-text/texlive cjk l10n_zh pstricks humanities publishers xml
 dev-lang/php pcntl zip
 # for app-crypt/certbot-dns-rfc2136
 app-crypt/certbot certbot-dns-rfc2136
+# for x11-misc/silent-sddm-theme
+media-fonts/redhat otf variable
