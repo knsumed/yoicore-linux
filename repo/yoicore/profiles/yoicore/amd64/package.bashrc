@@ -120,3 +120,7 @@ sys-apps/utempter  legacy-c.bashrc
 dev-perl/mecab-perl  legacy-cxx.bashrc
 app-misc/sphinx  legacy-cxx.bashrc
 net-irc/muh  legacy-c.bashrc
+app-office/magicpoint  legacy-c.bashrc
+mail-filter/mapson  legacy-c.bashrc
+mail-mta/netqmail  legacy-c.bashrc
+net-ftp/pureadmin  legacy-c.bashrc
