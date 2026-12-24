@@ -15,6 +15,7 @@ pub struct Pkg {
     pub cpv: String,
     pub slot: String,
     pub build_id: String,
+    pub build_time: u64,
     pub path: String,
     pub size: u64,
     pub sha512: String,
@@ -42,8 +43,8 @@ struct Parsed {
     iuse_set: HashSet<String>,
 }
 
-const FIELDS: [&str; 19] = [
-    "CPV", "SLOT", "BUILD_ID", "PATH", "SIZE", "SHA512", "BLAKE2B", "SHA1", "MD5", "DESC",
+const FIELDS: [&str; 20] = [
+    "CPV", "SLOT", "BUILD_ID", "BUILD_TIME", "PATH", "SIZE", "SHA512", "BLAKE2B", "SHA1", "MD5", "DESC",
     "RDEPEND", "PDEPEND", "IDEPEND", "USE", "IUSE", "LICENSE", "REPO", "DEFINED_PHASES", "YOI_BASE",
 ];
 
@@ -75,6 +76,7 @@ impl Pkg {
     fn field(&self, key: &str) -> std::borrow::Cow<'_, str> {
         let v: &str = match key {
             "SIZE" => return self.size.to_string().into(),
+            "BUILD_TIME" => return self.build_time.to_string().into(),
             "CPV" => &self.cpv,
             "SLOT" => &self.slot,
             "BUILD_ID" => &self.build_id,
@@ -101,8 +103,12 @@ impl Pkg {
     pub fn set(&mut self, key: &str, value: &str) {
         if key == "SIZE" {
             self.size = value.trim().parse().unwrap_or(0);
+        } else if key == "BUILD_TIME" {
+            self.build_time = value.trim().parse().unwrap_or(0);
         } else if let Some(f) = self.field_mut(key) {
-            *f = value.to_string();
+            // The list is not signed: no control character of it may reach
+            // the terminal (`search`, `info`, error messages).
+            *f = value.replace(char::is_control, " ");
         }
     }
 
@@ -146,6 +152,20 @@ impl Pkg {
 
     pub fn build_id_num(&self) -> u64 {
         self.build_id.parse().unwrap_or(0)
+    }
+
+    /// Whether this package replaces `old`, the same package in the same
+    /// slot: a higher version, or a later build of the same one. As Portage
+    /// (--rebuilt-binaries) by date: every builder counts its own BUILD_ID.
+    pub fn newer_than(&self, old: &Pkg) -> bool {
+        self.cpv().version.cmp(&old.cpv().version).then_with(|| self.cmp_build(old)).is_gt()
+    }
+
+    fn cmp_build(&self, other: &Pkg) -> std::cmp::Ordering {
+        if self.build_time == 0 || other.build_time == 0 {
+            return self.build_id_num().cmp(&other.build_id_num());
+        }
+        self.build_time.cmp(&other.build_time)
     }
 
     pub fn candidate(&self) -> crate::atom::Candidate<'_> {
@@ -198,7 +218,7 @@ impl Index {
                 }
             }
             if p.cpv.is_empty() {
-                return Err(format!("index entry without CPV:\n{block}"));
+                return Err(format!("index entry without CPV: {}", block.escape_debug()));
             }
             if Cpv::parse(&p.cpv).is_none() {
                 return Err(format!("invalid CPV '{}' in the index", p.cpv));
@@ -218,13 +238,13 @@ impl Index {
             by_cp.entry(cp_of(&p.cpv).to_string()).or_default().push(i);
         }
         for list in by_cp.values_mut() {
-            // Best first: highest version, then highest build id.
+            // Best first: highest version, then last build.
             list.sort_by(|&a, &b| {
                 let (pa, pb) = (&pkgs[a], &pkgs[b]);
                 pb.cpv()
                     .version
                     .cmp(&pa.cpv().version)
-                    .then(pb.build_id_num().cmp(&pa.build_id_num()))
+                    .then_with(|| pb.cmp_build(pa))
             });
         }
         Index { header, pkgs, by_cp }
@@ -297,7 +317,7 @@ impl Index {
 
     // Compact binary copy: magic, header, then each package's fields as
     // length-prefixed strings, in the order of FIELDS.
-    const MAGIC: &'static [u8; 8] = b"YOI2IX02";
+    const MAGIC: &'static [u8; 8] = b"YOI2IX03";
 
     pub fn write_cache(&self, path: &Path) -> io::Result<()> {
         let mut buf = Vec::with_capacity(self.pkgs.len() * 512);
@@ -542,6 +562,31 @@ SIZE: 5
     fn bad_entries_are_errors() {
         assert!(Index::parse_packages("ARCH: amd64\n\nSIZE: 1\n").is_err());
         assert!(Index::parse_packages("ARCH: amd64\n\nCPV: nonsense\n").is_err());
+    }
+
+    #[test]
+    fn a_hostile_list_cannot_drive_the_terminal() {
+        let idx = Index::parse_packages("A: b\n\nCPV: dev-libs/a-1\nDESC: x\x1b[31m y\u{9b}2K\nLICENSE: \x07\n").unwrap();
+        assert_eq!((idx.pkgs[0].desc.as_str(), idx.pkgs[0].license.as_str()), ("x [31m y 2K", " "));
+        for block in ["CPV: dev-libs/\x1b[2Ka-1\n", "CPV: ../a-1\n", "CPV: dev-libs/a[-1\n", "DESC: \x1b[2K\n"] {
+            let e = Index::parse_packages(&format!("A: b\n\n{block}")).unwrap_err();
+            assert!(!e.contains('\x1b'), "{e:?}");
+        }
+    }
+
+    #[test]
+    fn the_later_build_is_newer() {
+        let p = |id: &str, time: &str| {
+            let mut p = Pkg::default();
+            for (k, v) in [("CPV", "a/b-1"), ("BUILD_ID", id), ("BUILD_TIME", time)] {
+                p.set(k, v);
+            }
+            p
+        };
+        // Two builders, each with its own count.
+        assert!(p("2", "200").newer_than(&p("2", "100")) && p("1", "200").newer_than(&p("5", "100")));
+        assert!(!p("9", "100").newer_than(&p("1", "100")));
+        assert!(p("2", "").newer_than(&p("1", "100")) && !p("1", "").newer_than(&p("1", "100")));
     }
 
     #[test]

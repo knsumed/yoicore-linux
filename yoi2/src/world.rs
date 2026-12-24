@@ -7,6 +7,7 @@
 
 use crate::atom::Atom;
 use crate::sets;
+use crate::version::Cpv;
 use std::collections::BTreeSet;
 use std::fs;
 use std::io;
@@ -63,6 +64,28 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
         let _ = std::os::unix::fs::chown(&tmp, Some(m.uid()), Some(m.gid()));
     }
     fs::rename(tmp, path)
+}
+
+/// Packages the user says are there without Portage or yoi
+/// (`package.provided`).
+pub fn provided(root: &Path) -> io::Result<Vec<Cpv>> {
+    let text = config_text(&root.join("etc/portage/profile/package.provided"))?;
+    Ok(text.lines().filter_map(|l| Cpv::parse(l.split('#').next()?.trim())).collect())
+}
+
+/// A file of /etc/portage, or all the files of the directory of that name;
+/// empty when it is missing.
+pub fn config_text(path: &Path) -> io::Result<String> {
+    if !path.is_dir() {
+        return match fs::read_to_string(path) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+            r => r.map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display()))),
+        };
+    }
+    let mut files = fs::read_dir(path)?.map(|e| e.map(|e| e.path())).collect::<io::Result<Vec<_>>>()?;
+    files.retain(|p| !p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.') || n.to_string_lossy().ends_with('~')));
+    files.sort();
+    files.iter().map(|p| Ok(config_text(p)? + "\n")).collect()
 }
 
 /// The packages of the base system.
