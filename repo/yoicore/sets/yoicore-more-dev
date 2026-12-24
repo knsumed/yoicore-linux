@@ -19,7 +19,6 @@ dev-debug/gef
 dev-embedded/arduino
 dev-embedded/arduino-builder
 dev-embedded/arduino-listserialportsc
-dev-embedded/avr-libc
 dev-games/hdl_dump
 dev-games/libmaitretarot
 dev-games/libmt_client

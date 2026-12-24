@@ -68,7 +68,6 @@ dev-util/lua-language-server
 dev-util/mise
 dev-util/nvchecker
 dev-util/peg
-dev-util/pixi
 dev-util/prek
 dev-util/rgbds
 dev-util/rt-tests

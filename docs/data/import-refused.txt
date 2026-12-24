@@ -2140,3 +2140,11 @@ x11-wm/xmonad needs dev-lang/ghc/
 x11-wm/xmonad-contrib needs dev-lang/ghc/
 x11-wm/xpra unresolved
 xfce-base/xfwl4 unresolved: (dependency required by "xfce-base/xfwl4" [argument])
+app-antivirus/lkrg 0.9.9 does not build against Linux 6.18
+app-containers/anbox-modules uses kernel functions that Linux 6.18 no longer has
+dev-embedded/avr-libc needs a crossdev AVR toolchain
+dev-tex/culmus-latex wants font files our culmus does not install
+dev-util/pixi uses a library feature that is unstable in our Rust 1.98.1
+sci-mathematics/polymake 4.15 refuses perl 5.44
+x11-terms/rio needs Rust 1.99.1
+app-arch/nix-compress source archive changed at codeberg, not contacted

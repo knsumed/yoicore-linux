@@ -296,7 +296,6 @@ sci-libs/flexiblas
 sci-libs/libdap
 sci-libs/libsvm
 sci-libs/netcdf-cxx
-sci-mathematics/polymake
 sci-mathematics/smtinterpol
 sci-mathematics/why3-for-spark
 sci-misc/boinc

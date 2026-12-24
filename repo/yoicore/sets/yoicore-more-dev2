@@ -32,7 +32,6 @@ dev-lua/lua-resty-core
 dev-lua/lua-resty-lrucache
 dev-qt/qt-creator
 dev-tex/catdvi
-dev-tex/culmus-latex
 dev-tex/hevea
 dev-tex/html2latex
 dev-tex/hyphen_show

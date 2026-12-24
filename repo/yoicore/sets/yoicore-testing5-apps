@@ -73,7 +73,6 @@ app-admin/terragrunt-bin
 app-admin/tpm
 app-admin/yolk
 app-alternatives/sh
-app-antivirus/lkrg
 app-arch/arqiver
 app-arch/brzip
 app-arch/cfv
@@ -85,7 +84,6 @@ app-arch/libarchive-qt
 app-arch/lrzip-next
 app-arch/lz5
 app-arch/microtar
-app-arch/nix-compress
 app-arch/pet2tgz
 app-arch/qpress
 app-arch/sasquatch
@@ -133,7 +131,6 @@ app-cdr/mp3burn
 app-cdr/plextor-tool
 app-containers/amazon-ecr-credential-helper
 app-containers/amd-container-toolkit
-app-containers/anbox-modules
 app-containers/arachsys-containers
 app-containers/cadvisor
 app-containers/docker-bench-security
