@@ -167,8 +167,13 @@ dev-haskell/cryptohash-sha1
 dev-haskell/cryptohash-sha256
 dev-haskell/cryptohash-sha512
 dev-haskell/crypton
+dev-haskell/crypton-asn1-encoding
+dev-haskell/crypton-asn1-parse
+dev-haskell/crypton-asn1-types
 dev-haskell/crypton-conduit
 dev-haskell/crypton-connection
+dev-haskell/crypton-pem
+dev-haskell/crypton-socks
 dev-haskell/crypton-x509
 dev-haskell/crypton-x509-store
 dev-haskell/crypton-x509-system
@@ -842,6 +847,7 @@ dev-haskell/tidal
 dev-haskell/tidal-core
 dev-haskell/tidal-link
 dev-haskell/time-compat
+dev-haskell/time-hourglass
 dev-haskell/time-locale-compat
 dev-haskell/time-manager
 dev-haskell/time-units
