@@ -112,3 +112,25 @@ def test_culprits_names_the_failing_package_then_its_requirer():
     out = ("The ebuild selected to satisfy \"dev-python/foo\" has unmet requirements.\n"
            "- dev-python/foo-1.0::yoicore USE=\"-test\"\n")
     assert cd.culprits(out) == ["dev-python/foo"]
+
+
+def test_allow_python314(tmp_path):
+    eb = tmp_path / "a-1.ebuild"
+    for old, new in (("python3_{11..13} pypy3", "python3_{11..14} pypy3"),
+                     ("python3_13", "python3_{13..14}"),
+                     ("python3_{12,13}", "python3_{12,13,14}")):
+        eb.write_text(f"EAPI=8\nPYTHON_COMPAT=( {old} )\n")
+        assert cd.allow_python314(eb)
+        assert eb.read_text() == f"EAPI=8\n{cd.PYTHON_NOTE}PYTHON_COMPAT=( {new} )\n"
+        assert not cd.allow_python314(eb)
+    eb.write_text("PYTHON_COMPAT=( python3_{10..12} )\n")
+    assert not cd.allow_python314(eb)
+
+
+def test_matches():
+    assert cd.matches("~dev-ruby/activesupport-7.2.4[ruby_targets_ruby33(-)]", "7.2.4-r1")
+    assert not cd.matches("~dev-ruby/activesupport-7.2.4", "7.2.40")
+    assert cd.matches("<dev-python/pathspec-1.1.0[a(-)?]", "1.0.4")
+    assert not cd.matches("<dev-python/pathspec-1.1.0", "1.1.0")
+    assert cd.matches("=dev-ruby/rack-3.1*", "3.1.2") and not cd.matches("=dev-ruby/rack-3.1*", "3.10")
+    assert cd.matches("dev-ruby/rack", "1")

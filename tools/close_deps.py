@@ -200,7 +200,33 @@ def repo_slots(pkgdir: Path) -> set[str | None]:
             for eb in pkgdir.glob("*.ebuild")}
 
 
-def other_versions(cp: str, current: str, args) -> list[str]:
+def matches(atom: str, version: str) -> bool:
+    """Whether a version fits the operator and version of an atom (slot and USE not looked at)."""
+    m = re.match(rf"^([<>=~]=?|)[\w+.-]+/[\w+-]+?-({_VER})(\*?)(?=[:\[]|$)", atom)
+    if not m or not m.group(1):
+        return True
+    op, want, glob = m.groups()
+    if op == "~":
+        version, op = re.sub(r"-r\d+$", "", version), "="
+    if glob:
+        return re.match(re.escape(want) + r"(?![0-9])", version) is not None
+    c = import_gentoo.vercmp(version, want)
+    return {"<": c < 0, "<=": c <= 0, "=": c == 0, ">=": c >= 0, ">": c > 0}[op]
+
+
+def other_slot(atom: str, cp: str, args) -> tuple[str, str] | None:
+    """(version, slot) that fits an atom without a slot and can stand next to
+    the slots of the package that ::yoicore has."""
+    src = next((r / cp for r in [args.gentoo, *args.overlay] if (r / cp).is_dir()), None)
+    have = repo_slots(args.repo / cp)
+    for ver in other_versions(cp, "", args, limit=None) if None not in have else []:
+        slot = import_gentoo.ebuild_slot((src / f"{src.name}-{ver}.ebuild").read_text(), ver, src.name)
+        if slot and slot not in have and matches(atom, ver):
+            return ver, slot
+    return None
+
+
+def other_versions(cp: str, current: str, args, limit: int | None = MAX_OTHER_VERSIONS) -> list[str]:
     """The other amd64 and ~amd64 versions of a package at its source, newest first."""
     src = next((r / cp for r in [args.gentoo, *args.overlay] if (r / cp).is_dir()), None)
     if src is None:
@@ -214,10 +240,30 @@ def other_versions(cp: str, current: str, args) -> list[str]:
         if ver != current and not ver.startswith("9999") and {"amd64", "~amd64"} & set(kw):
             found.append(ver)
     found.sort(key=lambda v: import_gentoo._cmp_key(v), reverse=True)
-    return found[:MAX_OTHER_VERSIONS]
+    return found[:limit]
+
+
+_PYTHON_COMPAT_RE = re.compile(r"^\s*PYTHON_COMPAT=\([^)]*\)", re.M)
+PYTHON_NOTE = "# yoiCore: our only Python is 3.14\n"
+
+
+def allow_python314(ebuild: Path) -> bool:
+    """Add 3.14, our only Python, to an ebuild whose newest is 3.13."""
+    text = ebuild.read_text()
+    m = _PYTHON_COMPAT_RE.search(text)
+    if not m or "14" in m.group(0):
+        return False
+    new = re.sub(r"\.\.13\}", "..14}", m.group(0))
+    new = re.sub(r"\b13\}", "13,14}", new) if new == m.group(0) else new
+    new = re.sub(r"python3_13(?!t)", "python3_{13..14}", new) if new == m.group(0) else new
+    if new == m.group(0):
+        return False
+    ebuild.write_text(text[:m.start()] + PYTHON_NOTE + new + text[m.end():])
+    return True
 
 
 def _loop(args, imported: list[str]) -> int:
+    python314: set[str] = set()
     done: set[tuple[str, str | None]] = set()
     versions: dict[str, list[str]] = {}  # packages new in this run: versions not tried yet
 
@@ -234,6 +280,16 @@ def _loop(args, imported: list[str]) -> int:
                     continue
                 print(f"other version: {cp}-{ver}", flush=True)
                 return True
+            if cp in versions and "python3_13" in out and cp not in python314:
+                python314.add(cp)
+                versions[cp] = other_versions(cp, "", args)
+                if not versions[cp]:
+                    continue
+                import_from_sources(cp, args, None, versions[cp].pop(0))
+                if any([allow_python314(eb) for eb in (args.repo / cp).glob("*.ebuild")]):
+                    print(f"python3_14 added: {cp}", flush=True)
+                    versions[cp] = []
+                    return True
         return False
 
     for _ in range(args.max_iterations):
@@ -275,6 +331,12 @@ def _loop(args, imported: list[str]) -> int:
         # An import that has already been made did not satisfy the atom either.
         if (args.repo / cp).is_dir() and (slot is None or (cp, slot) in done
                                           or slot in repo_slots(args.repo / cp)):
+            if args.other_versions and slot is None and (found := other_slot(missing[0], cp, args)):
+                import_from_sources(cp, args, found[1], found[0])
+                imported.append(f"{cp}-{found[0]}")
+                print(f"imported {cp}-{found[0]} (additional SLOT {found[1]})  (needed by {missing[0]})",
+                      flush=True)
+                continue
             if try_other_version(out):
                 continue
             sys.stderr.write(out[-4000:])

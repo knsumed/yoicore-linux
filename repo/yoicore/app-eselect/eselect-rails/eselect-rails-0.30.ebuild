@@ -1,11 +1,11 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 DESCRIPTION="Manages Ruby on Rails symlinks"
 HOMEPAGE="https://gitweb.gentoo.org/proj/ruby-scripts.git/tree/eselect-rails"
-SRC_URI="https://dev.gentoo.org/~graaff/ruby-team/${P}.tar.xz"
+SRC_URI="https://distfiles.gentoo.org/pub/proj/ruby/eselect-rails/${P}.tar.xz"
 S=${WORKDIR}
 
 LICENSE="GPL-2"
