@@ -843,3 +843,4 @@ The following are **never cut**:
 | 2026-12-24 | Desktop test in a VM: KDE Plasma starts (14 of 14 desktops tested so far), GNOME, sway and LXQt again with their fixes. `iso-20261224` published; installation without a desktop checked with UEFI and BIOS |
 | 2026-12-24 | About 50 packages that never had a binary repaired, or dropped with a reason in IMPORTS |
 | 2026-12-24 | Haskell: 1019 packages of the Gentoo tree and the gentoo-haskell overlay on our own GHC 9.8.4; programs link their Haskell libraries statically and install without GHC. They resolve together (1621 packages); not compiled yet, except GHC |
+| 2026-12-24 | Desktops: Budgie 10 and Pantheon (elementary OS), sets `@yoicore-desktop-budgie` and `-pantheon`; both resolve, not compiled yet. `binpkgs.yml`: a step whose only package is not finished goes on to the next step instead of failing (qtwebengine). Desktop test on `iso-20261224`: advina and KDE pass; installation with advina (UEFI) passes |

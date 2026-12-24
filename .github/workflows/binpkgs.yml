@@ -81,6 +81,8 @@ jobs:
         env:
           KEEP_PUBLISHED: 1
         run: |
+          # One package can outlast a step (qtwebengine): nothing to publish yet.
+          [ -f /mnt/yoi/var/cache/binpkgs/Packages ] || exit 0
           sudo chown -R "$USER" /mnt/yoi/var/cache/binpkgs
           pipeline/publish-binhost.sh /mnt/yoi/var/cache/binpkgs
       - name: Logs
