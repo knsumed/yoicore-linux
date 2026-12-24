@@ -1115,3 +1115,9 @@ app-editors/neovim -nvimpager
 sys-boot/grub mount
 # for app-misc/calamares-gentoo-livecd
 app-admin/calamares livecd
+# for media-gfx/blender
+media-libs/opensubdiv tbb
+# for sci-libs/rtabmap
+sci-libs/pcl openni
+sci-libs/vtk imaging
+sci-libs/lapack lapacke

@@ -28,9 +28,10 @@ DEPEND="
 	)
 "
 RDEPEND="${DEPEND}"
+# yoiCore: fbc-bootstrap first, or a clean machine needs fbc to build fbc
 BDEPEND="|| (
-		dev-lang/fbc
-		dev-lang/fbc-bootstrap )"
+		dev-lang/fbc-bootstrap
+		dev-lang/fbc )"
 
 DOCS="${S}/doc/fbc.1"
 
