@@ -37,7 +37,7 @@ src_install() {
 	insinto /usr/share/xsessions
 	doins contrib/freedesktop/bspwm.desktop
 	# yoiCore: bspwm alone has no keys, no panel and no sound
-	sed -i -e 's|^Exec=.*|Exec=/etc/X11/Sessions/bspwm|' -e '$aDesktopNames=bspwm' \
+	sed -i -e 's|^Exec=.*|Exec=/etc/X11/Sessions/bspwm|' \
 		"${ED}"/usr/share/xsessions/bspwm.desktop || die
 	exeinto /etc/xdg/bspwm
 	doexe examples/bspwmrc
