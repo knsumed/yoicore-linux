@@ -39,6 +39,8 @@ def by_id(n):
 def out(data):
     if "--jq" in a:
         subprocess.run(["jq", "-r", a[a.index("--jq") + 1]], input=json.dumps(data), text=True, check=True)
+    else:
+        print(json.dumps(data))
 if a[0] == "release":
     rel = a[2]
     if a[1] == "view":
@@ -83,10 +85,12 @@ elif m := re.search(r"releases/assets/(\d+)", url):
     ids(rel, have)
 elif url == "rate_limit":
     out({"resources": {"core": {"remaining": 5000, "reset": 0}}})
-elif "/ref/tags/" in url:
-    out({"object": {"sha": "lock"}})
+elif url.endswith("/actions/runs/7"):
+    out({"status": "in_progress"})
+elif url.endswith("/actions/runs/7/jobs"):
+    out({"jobs": [{"name": "build", "status": "completed"}, {"name": "publish-again", "status": "queued"}]})
 else:
-    out({"sha": "lock"})
+    sys.exit("unexpected: " + url)
 '''
 FAKE_CURL = r'''#!/usr/bin/env bash
 out='' code=0
@@ -139,9 +143,23 @@ class Host:
             (self.fake / f"{s}.ids").write_text("{}")
         (self.fake / "next").write_text("1")
         (tmp / "bin").mkdir()
-        for name, text in (("gh", FAKE_GH), ("curl", FAKE_CURL), ("sleep", "#!/bin/sh\n"), ("git", "#!/bin/sh\n")):
+        for name, text in (("gh", FAKE_GH), ("curl", FAKE_CURL), ("sleep", "#!/bin/sh\n")):
             (tmp / "bin" / name).write_text(text)
             (tmp / "bin" / name).chmod(0o755)
+
+        # The lock goes over git: a local repository in place of github.com.
+        for args in (["init", "-q", "--bare", tmp / "git"], ["init", "-q", self.tree]):
+            subprocess.run(["git", *args], check=True)
+        self.env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_VALUE_0": "https://github.com/a/b",
+                    "GIT_CONFIG_KEY_0": f"url.{tmp}/git.insteadOf", "RELEASES_REPO": "a/b"}
+
+    def lock(self, text=None):
+        """The run named by the lock ("" without one); TEXT makes one."""
+        git = ["git", "-C", self.tmp / "git"]
+        if text:
+            sha = subprocess.check_output([*git, "hash-object", "-w", "--stdin"], input=text, text=True).strip()
+            subprocess.run([*git, "update-ref", "refs/tags/binhost-lock", sha], check=True)
+        return subprocess.run([*git, "cat-file", "-p", "binhost-lock"], capture_output=True, text=True).stdout
 
     def publish(self, version, signed):
         """One package; returns what gh was asked."""
@@ -151,12 +169,13 @@ class Host:
         (self.pkgdir / "Packages").write_text(
             f"ARCH: amd64\nPACKAGES: 1\nTIMESTAMP: 5\n\nBUILD_TIME: {version}\nCPV: a/x-{version}\nPATH: a/x/x-{version}-1.gpkg.tar\n\n")
         (self.fake / "log").write_text("")
-        env = os.environ | {"PATH": f"{self.tmp}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "GH_TOKEN": "x",
+        env = os.environ | self.env | {"PATH": f"{self.tmp}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "GH_TOKEN": "x",
                             "YOI_SUBKEYS": self.key["secret"] if signed else "",
                             "YOI_KEY_PASSPHRASE": "a secret" if signed else ""}
         r = subprocess.run([self.tree / "pipeline/publish-binhost.sh", self.pkgdir], env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
         assert "failed:" not in r.stdout, r.stdout
+        assert self.lock() == ""
         assert "PRIVATE KEY" not in r.stdout + r.stderr and "a secret" not in r.stdout + r.stderr
         assert not list(Path("/dev/shm").glob("yoi-sign.*"))
         for s in SHARDS:
@@ -202,6 +221,9 @@ def test_signatures(tmp_path, key):
     asc.write_bytes((h.fake / "packages/Packages.asc").read_bytes())
     h.publish("2", signed=True)
     assert all(map(h.good, SHARDS))
+    # The lock of a job that was killed, in a run that goes on.
+    h.lock("7 build\n1 2\n")
+    h.publish("2", signed=True)
     # A file that no index lists (a publisher died before its index) goes away.
     (h.fake / "packages/a__lost-1-1.gpkg.tar").write_text("x")
     have = json.loads((h.fake / "packages.ids").read_text()) | {"a__lost-1-1.gpkg.tar": 999}
@@ -233,7 +255,7 @@ def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
         tool = h.tree / "tools/binhost_shards.py"
         tool.write_text((TOP / "tools/binhost_shards.py").read_text().replace("PEAK = 995", "PEAK = 153"))
         (h.fake / "log").write_text("")
-        env = os.environ | {"PATH": f"{h.tmp}/bin:{os.environ['PATH']}", "FAKE": str(h.fake), "GH_TOKEN": "x",
+        env = os.environ | h.env | {"PATH": f"{h.tmp}/bin:{os.environ['PATH']}", "FAKE": str(h.fake), "GH_TOKEN": "x",
                             "YOI_SUBKEYS": h.key["secret"], "YOI_KEY_PASSPHRASE": "a secret"}
         r = subprocess.run([h.tree / "pipeline/publish-binhost.sh", h.pkgdir], env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr

@@ -86,22 +86,33 @@ trap 'rm -rf "${work}"' EXIT
 public=$(find "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files" -name '*.asc' 2>/dev/null | sort | tail -1)
 [[ -z ${public} ]] || gpg --batch --quiet --dearmor < "${public}" > "${work}/public.gpg"
 
-# --- lock: creating a ref is atomic; it points at a tag object naming its run ---
-lock_ref=repos/${repo}/git/ref/tags/binhost-lock
-lock_refs=repos/${repo}/git/refs
-quota
-lock_sha=$(gh api "repos/${repo}/git/tags" -f tag=binhost-lock \
-	-f message="${GITHUB_RUN_ID:-local} ${GITHUB_JOB:-}" -f type=commit \
-	-f object="$(gh api "repos/${repo}/commits/HEAD" --jq .sha)" --jq .sha)
-holder() { # empty when there is no lock (gh prints the error body on stdout)
-	local h
-	if h=$(gh api "${lock_ref}" --jq .object.sha 2>/dev/null); then echo "${h}"; fi
+# --- lock: the ref below exists while a publisher works; it names its run ---
+# Over git, not the API: after many uploads GitHub refuses to create anything
+# there for half an hour, and no publisher could start.  A push with a lease
+# creates or deletes the ref only if it still is what this script saw.  The ref
+# points at a blob: a commit with older workflows would need more rights.
+remote=https://github.com/${repo}
+lock=refs/tags/binhost-lock
+lock_sha=$(printf '%s %s\n%s %s\n' "${GITHUB_RUN_ID:-local}" "${GITHUB_JOB:-}" "${EPOCHSECONDS}" "${RANDOM}" |
+	git -C "${top}" hash-object -w --stdin)
+holder() { git ls-remote "${remote}" "${lock}" 2>/dev/null | cut -f1; } # empty: no lock
+move_lock() { # FROM TO (empty: no ref)
+	git -C "${top}" push -q --force-with-lease="${lock}:$1" "${remote}" "$2:${lock}" 2>/dev/null
 }
 unlock() {
 	rm -rf "${work}"
-	[[ $(holder) != "${lock_sha}" ]] ||
-		gh api -X DELETE "${lock_refs}/tags/binhost-lock" || # at once: 200 calls are left for this
-		retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
+	local n
+	for n in 1 2 3 4 5; do
+		! move_lock "${lock_sha}" "" || return 0
+		[[ $(holder) == "${lock_sha}" ]] || return 0
+		sleep $((n * 10))
+	done
+}
+# "RUN JOB" of the lock SHA; until 2026-12-24 locks were tag objects.
+owner() {
+	git -C "${top}" fetch -q --depth=1 "${remote}" "${lock}" 2>/dev/null || return 0
+	git -C "${top}" cat-file blob "$1" 2>/dev/null | head -1 ||
+		git -C "${top}" cat-file tag "$1" 2>/dev/null | sed '1,/^$/d' | head -1 || true
 }
 # over "RUN JOB": that job has ended.  A run goes on after a job that was killed
 # (publish-again of binpkgs.yml), and may wait for a runner behind those that
@@ -114,29 +125,23 @@ over() {
 			jq --arg job "${job}" '[.jobs[] | select(.name == $job or (.name | startswith($job + " ("))) | .status] | length > 0 and all(. == "completed")') == true ]]
 }
 locked=0
-# A publisher ahead may wait an hour for the quota.  Every publisher shares that
-# quota, so waiting must not use it: git tells for free whether the lock exists.
-for ((i = 0; i < 120; i++)); do
-	h=$(git ls-remote "https://github.com/${repo}" refs/tags/binhost-lock 2>/dev/null | cut -f1) || h=unknown
-	if [[ -n ${h} ]] && ((i % 10)); then
-		sleep 60
-		continue
-	fi
-	quota
-	if [[ -z ${h} ]] && gh api "${lock_refs}" -f ref=refs/tags/binhost-lock -f sha="${lock_sha}" >/dev/null 2>&1; then
+for ((i = 0; i < 360; i++)); do # two hours
+	if move_lock "" "${lock_sha}"; then
+		locked=1
 		trap unlock EXIT
-		sleep 5 # another waiter may have removed this lock instead of a dead run's
-		if [[ $(holder) == "${lock_sha}" ]]; then locked=1; break; fi
+		break
 	fi
-	h=$(holder)
-	run=$([[ -z ${h} ]] || gh api "repos/${repo}/git/tags/${h}" --jq .message 2>/dev/null || true)
-	if over "${run}"; then
-		msg "removing the lock of finished run ${run}"
-		[[ $(holder) != "${h}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock" || true
-		continue
+	if ((i % 30 == 0)); then # `over` costs API quota
+		h=$(holder)
+		run=$([[ -z ${h} ]] || owner "${h}")
+		if over "${run}"; then
+			msg "removing the lock of finished run ${run}"
+			move_lock "${h}" "" || true
+			continue
+		fi
+		msg "waiting for the publisher of run ${run:-?}"
 	fi
-	msg "waiting for the publisher of run ${run:-?}"
-	sleep 60
+	sleep 20
 done
 ((locked)) || die "the binhost lock is still held (tag binhost-lock)"
 
