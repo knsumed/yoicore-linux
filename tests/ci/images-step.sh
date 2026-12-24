@@ -135,6 +135,7 @@ BINPKG_GPG_SIGNING_GPG_HOME=\"${KEYRUN}/gnupg\""
 KEYRUN=/run/yoicore-keys
 unlock_keys() {
 	[[ -s ${YOI_SUBKEYS_FILE:-} && -s ${YOI_PASSPHRASE_FILE:-} ]] || return 1
+	mkdir -p "${B}/run/lock" # a new tmpfs: make.globals signs under a lock file there
 	install -d -m 0700 "${B}${KEYRUN}" "${B}${KEYRUN}/gnupg"
 	install -m 0600 "${YOI_SUBKEYS_FILE}" "${B}${KEYRUN}/subkeys.asc"
 	install -m 0600 "${YOI_PASSPHRASE_FILE}" "${B}${KEYRUN}/passphrase"
