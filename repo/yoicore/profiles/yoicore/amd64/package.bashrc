@@ -165,3 +165,5 @@ games-engines/love  legacy-c.bashrc
 games-board/pasang-emas  legacy-c.bashrc
 net-voip/yate  legacy-cxx-cflags.bashrc
 app-forensics/afl  gcc.bashrc
+gnustep-apps/gworkspace  legacy-c.bashrc
+gnustep-apps/textedit  legacy-c.bashrc

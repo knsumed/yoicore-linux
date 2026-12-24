@@ -20,4 +20,8 @@ src_prepare() {
 	default
 	sed -i -e "s|#include <GNUstepBase/GSCategories.h>||" \
 		GSLDAPCom.h || die "GSCategories.h sed failed"
+	# the functions of LDAP version 2, hidden by default
+	sed -i "1i #define LDAP_DEPRECATED 1" GSLDAPCom.h || die
+	# name of the old runtime of GCC
+	sed -i "s/object_get_class_name/object_getClassName/g" *.m || die
 }
