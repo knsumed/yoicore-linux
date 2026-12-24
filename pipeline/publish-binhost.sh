@@ -42,7 +42,7 @@ retry() {
 	for n in 1 2 3 4 5; do
 		quota
 		"$@" && return
-		msg "attempt ${n} failed: $1 $2 $3"
+		msg "attempt ${n} failed: $1 $2 ${3:-}"
 		sleep $((n * 30))
 	done
 	return 1
@@ -99,7 +99,10 @@ for s in "${shards[@]}"; do
 		"https://github.com/${repo}/releases/download/${s}/Packages") || die "cannot read the index of ${s}"
 	case ${code} in
 		200) ;;
-		404) rm -f "${work}/remote/${s}/Packages" ;;
+		404) # empty, unless a publisher died while it swapped the index (below)
+			curl -fsSL --retry 5 -o "${work}/remote/${s}/Packages" \
+				"https://github.com/${repo}/releases/download/${s}/Packages.new" 2>/dev/null ||
+				rm -f "${work}/remote/${s}/Packages" ;;
 		*) die "HTTP ${code} for the index of ${s}" ;;
 	esac
 done
@@ -124,7 +127,7 @@ for s in "${shards[@]}"; do
 	# before its index) take room that binhost_shards.py does not count.
 	while read -r f; do
 		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes
-	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vx Packages |
+	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.new)?' |
 		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
 	while read -r f; do
@@ -136,12 +139,29 @@ for s in "${shards[@]}"; do
 		retry gh release upload "${s}" -R "${repo}" --clobber "${new[@]:i:20}"
 	done
 done
+# --clobber deletes an asset before it uploads the new one, and a client that
+# comes in between finds no package: upload beside it, then delete and rename.
+same_index() { cmp -s <(grep -v '^TIMESTAMP: ' "$1") <(grep -v '^TIMESTAMP: ' "$2"); }
+asset_id() { gh api --paginate "repos/${repo}/releases/${rid[$1]}/assets?per_page=100" --jq ".[] | select(.name == \"$2\") | .id"; }
+swap_index() {
+	local old new
+	new=$(asset_id "$1" Packages.new) && old=$(asset_id "$1" Packages) || return 1
+	[[ -n ${new} ]] || { [[ -n ${old} ]]; return; } # renamed by an attempt that lost its answer
+	[[ -z ${old} ]] || gh api -X DELETE "repos/${repo}/releases/assets/${old}" || return 1
+	gh api -X PATCH "repos/${repo}/releases/assets/${new}" -f name=Packages >/dev/null
+}
 for s in "${shards[@]}"; do
-	retry gh release upload "${s}" -R "${repo}" --clobber "${work}/out/${s}/Packages"
+	if [[ -f ${work}/remote/${s}/Packages ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
+		same_index "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages"; then
+		continue
+	fi
+	cp "${work}/out/${s}/Packages" "${work}/Packages.new"
+	retry gh release upload "${s}" -R "${repo}" --clobber "${work}/Packages.new"
+	retry swap_index "${s}"
 done
 # Delete what the new index does not list any more: the replaced binpkgs.
 for s in "${shards[@]}"; do
-	{ echo Packages; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
+	{ echo Packages; echo Packages.new; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	while read -r f; do
 		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
