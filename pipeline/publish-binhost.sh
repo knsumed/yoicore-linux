@@ -125,7 +125,7 @@ over() {
 			jq --arg job "${job}" '[.jobs[] | select(.name == $job or (.name | startswith($job + " ("))) | .status] | length > 0 and all(. == "completed")') == true ]]
 }
 locked=0
-for ((i = 0; i < 360; i++)); do # two hours
+for ((i = 0; i < 900; i++)); do # five hours: the jobs that call this end after 350 minutes
 	if move_lock "" "${lock_sha}"; then
 		locked=1
 		trap unlock EXIT
