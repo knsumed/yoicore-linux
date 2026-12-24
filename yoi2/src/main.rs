@@ -392,8 +392,8 @@ fn keyring(o: &Opts) -> Result<Keyring, String> {
 fn load_index(o: &Opts) -> Result<Index, String> {
     let path = cache_dir(o).join("index.bin");
     Index::read_cache(&path).map_err(|e| match e.kind() {
-        io::ErrorKind::NotFound => "no package list yet: run `yoi refresh` or `yoi update`".into(),
-        _ => format!("{}: {e}: run `yoi refresh`", path.display()),
+        io::ErrorKind::NotFound => "no package list yet: run `sudo yoi refresh`".into(),
+        _ => format!("{}: {e}: run `sudo yoi refresh`", path.display()),
     })
 }
 
@@ -423,8 +423,8 @@ fn install(o: &Opts) -> Result<(), String> {
     if o.args.is_empty() {
         return Err("install what? (yoi install NAME...)".into());
     }
-    // The first command on a new system.
-    let idx = if o.dry_run || cache_dir(o).join("index.bin").exists() { load_index(o)? } else { refresh(o)? };
+    // No list yet, or one that another version of yoi wrote.
+    let idx = load_index(o).or_else(|e| if o.dry_run { Err(e) } else { refresh(o) })?;
     let inst = installed(o)?;
     let mut r = resolver(o, &idx, &inst)?;
     r.reinstall = o.reinstall;
@@ -447,7 +447,7 @@ fn install(o: &Opts) -> Result<(), String> {
     });
     let targets = words
         .iter()
-        .map(|w| r.target_atom(w).map_err(|e| no_binary(o, w).unwrap_or(e)))
+        .map(|w| r.target_atom(w).map_err(|e| no_binary(o, &idx, w).unwrap_or(e)))
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
     for p in &plan.up_to_date {
@@ -470,17 +470,19 @@ fn install(o: &Opts) -> Result<(), String> {
 }
 
 /// What to say about a package that has a recipe but no binary package.
-fn no_binary(o: &Opts, word: &str) -> Option<String> {
+fn no_binary(o: &Opts, idx: &Index, word: &str) -> Option<String> {
     let name = Atom::parse(word).map_or(word.to_string(), |a| if word.contains('/') { a.cp() } else { a.name });
     let repo = o.root.join("var/db/repos/yoicore");
     let cp = if name.contains('/') {
         name
+    } else if !idx.cps_named(&name).is_empty() {
+        return None; // several packages with that name
     } else {
         // Categories only: profiles/, sets/ and the like hold no ebuilds.
         let categories = fs::read_to_string(repo.join("profiles/categories")).ok()?;
         format!("{}/{name}", categories.lines().find(|c| repo.join(c).join(&name).is_dir())?)
     };
-    repo.join(&cp).is_dir().then(|| {
+    (repo.join(&cp).is_dir() && !idx.contains_cp(&cp)).then(|| {
         format!("{cp} has no binary package yet. To compile it on this machine (it can take hours):\n       sudo yoi install --source {cp}")
     })
 }
@@ -678,7 +680,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     for note in cleaned.iter().flatten() {
         say!("note: {note}");
     }
-    finish(&o.root);
+    finish(&o.root, &scripts);
     result.and(cleaned.map(|_| true))
 }
 
@@ -725,9 +727,12 @@ mod stop {
     }
 }
 
-/// After the files changed: the library cache, and all of it on the disk.
-fn finish(root: &Path) {
+/// After the files changed: the caches, and all of it on the disk.
+fn finish(root: &Path, scripts: &Scripts) {
     ldconfig(root);
+    for note in scripts.finish(root) {
+        say!("note: {note}");
+    }
     unsafe extern "C" {
         fn sync();
     }
@@ -893,7 +898,7 @@ fn remove(o: &Opts) -> Result<(), String> {
     if result.is_ok() {
         world::edit(&o.root, world::WORLD_SETS, &[], &|l| sets.iter().any(|s| *s == l)).map_err(|e| e.to_string())?;
     }
-    finish(&o.root);
+    finish(&o.root, &scripts);
     result
 }
 

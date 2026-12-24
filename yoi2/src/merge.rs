@@ -452,7 +452,8 @@ pub fn install(
     let dest = cat_dir.join(&pf);
     // Portage's own name for an unfinished entry: it ignores and cleans it.
     let tmp = cat_dir.join(format!("-MERGING-{pf}"));
-    let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
+    let preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst")
+        && !scripts.skip_preinst(meta.get("environment.bz2").map(Vec::as_slice));
     if dest.join(vdb::UNFINISHED).exists() {
         fs::remove_dir_all(&dest)?; // left by an interrupted install
     }

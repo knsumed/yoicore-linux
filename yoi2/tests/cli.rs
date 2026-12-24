@@ -140,13 +140,15 @@ fn full_cycle() {
         &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/hello", Some("hello 1"), 0o755)]);
 
     let (ok, text) = w.yoi(&["--dry-run", "install", "hello"]);
-    assert!(!ok && text.contains("run `yoi refresh`"), "{text}");
+    assert!(!ok && text.contains("run `sudo yoi refresh`"), "{text}");
     assert!(w.ok(&["refresh"]).contains("2 packages"));
     let found = w.ok(&["search", "GREET"]);
     assert!(found.contains("dev-libs/libgreet 1") && !found.contains("hello"), "{found}");
 
     let dry = w.ok(&["--dry-run", "install", "hello"]);
     assert!(dry.contains("Packages (2)") && w.file("usr/bin/hello").is_none(), "{dry}");
+    // The list of an older yoi.
+    fs::write(w.root().join("var/cache/yoi/index.bin"), "YOI2IX01").unwrap();
     let text = w.ok(&["install", "hello"]);
     assert!(text.find("libgreet-1").unwrap() < text.find("installing app-misc/hello-1").unwrap());
     assert_eq!(w.file("usr/bin/hello").as_deref(), Some("hello 1"));
@@ -399,6 +401,15 @@ fn compiling_is_left_to_portage() {
         let (ok, text) = w.yoi(&["install", "hello", name]);
         assert!(!ok && text.contains("sudo yoi install --source app-misc/rare\n"), "{text}");
     }
+    // Two programs with one name: which one?  A library of that name does not count.
+    for (cpv, n) in [("games-emulation/dolphin-1", "a"), ("kde-apps/dolphin-1", "b"), ("app-text/tree-1", "c"), ("dev-cpp/tree-1", "d")] {
+        w.publish(cpv, "", "", &[(n, Some("x"), 0o644)]);
+    }
+    w.ok(&["refresh"]);
+    fs::create_dir_all(repo.join("app-misc/dolphin")).unwrap();
+    let (ok, text) = w.yoi(&["install", "dolphin"]);
+    assert!(!ok && text.contains("ambiguous: games-emulation/dolphin, kde-apps/dolphin"), "{text}");
+    assert!(w.ok(&["install", "tree"]).contains("installing app-text/tree-1"));
     let (ok, text) = w.yoi(&["install", "sets"]);
     assert!(!ok && text.contains("sets: not in the repository"), "{text}");
     // --source runs yoi-source, the options last.

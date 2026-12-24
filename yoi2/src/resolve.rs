@@ -1066,7 +1066,7 @@ mod tests {
 
     #[test]
     fn target_words() {
-        let idx = index(&[("dev-libs/foo-1", "0", ""), ("app-misc/foo-1", "0", ""), ("dev-libs/bar-1", "0", "")]);
+        let idx = index(&[("app-text/foo-1", "0", ""), ("app-misc/foo-1", "0", ""), ("dev-libs/bar-1", "0", "")]);
         let r = Resolver::new(&idx, &[]);
         assert_eq!(r.target_atom("bar").unwrap().cp(), "dev-libs/bar");
         assert!(r.target_atom("foo").unwrap_err().contains("ambiguous"));

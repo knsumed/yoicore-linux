@@ -367,19 +367,20 @@ impl Index {
     }
 }
 
-/// Categories whose packages carry the name of the program they belong to:
-/// accounts, stand-ins, language modules, editor and desktop plugins.
-const SIDE: [&str; 15] = [
-    "acct-group", "acct-user", "app-alternatives", "app-emacs", "app-vim", "dev-haskell", "dev-java", "dev-lua",
-    "dev-ml", "dev-perl", "dev-php", "dev-python", "dev-ruby", "virtual", "x11-plugins",
-];
+/// Libraries, modules, accounts and documentation, not programs.
+fn side(cp: &str) -> bool {
+    let cat = cp.split('/').next().unwrap_or("");
+    let programs = ["dev-build", "dev-db", "dev-debug", "dev-lang", "dev-util", "dev-vcs"];
+    ["acct-group", "acct-user", "app-alternatives", "app-doc", "app-emacs", "app-vim", "virtual", "x11-plugins"].contains(&cat)
+        || cat.ends_with("-libs")
+        || cat.starts_with("dev-") && !programs.contains(&cat)
+}
 
 /// `docker` means the program, not its Python module or its system user:
 /// of several packages with one name, the only one that is not a side
 /// package; all of them when that does not decide.
 pub fn main_ones(cps: Vec<&str>) -> Vec<&str> {
-    let main: Vec<&str> =
-        cps.iter().copied().filter(|cp| !SIDE.contains(&cp.split('/').next().unwrap_or(""))).collect();
+    let main: Vec<&str> = cps.iter().copied().filter(|cp| !side(cp)).collect();
     if main.len() == 1 { main } else { cps }
 }
 
