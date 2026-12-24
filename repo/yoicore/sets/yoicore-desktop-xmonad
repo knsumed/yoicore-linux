@@ -1,0 +1,16 @@
+# yoiCore desktop: xmonad, the tiling window manager written in Haskell, with the xmobar panel
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dmenu
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/picom
+x11-misc/trayer-srg
+x11-misc/xmobar
+x11-misc/xss-lock
+x11-terms/xterm
+x11-wm/xmonad
+x11-wm/xmonad-contrib
