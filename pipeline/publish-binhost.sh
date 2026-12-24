@@ -99,7 +99,9 @@ holder() { # empty when there is no lock (gh prints the error body on stdout)
 }
 unlock() {
 	rm -rf "${work}"
-	[[ $(holder) != "${lock_sha}" ]] || retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
+	[[ $(holder) != "${lock_sha}" ]] ||
+		gh api -X DELETE "${lock_refs}/tags/binhost-lock" || # at once: 200 calls are left for this
+		retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
 }
 locked=0
 # A publisher ahead may wait an hour for the quota.  Every publisher shares that
