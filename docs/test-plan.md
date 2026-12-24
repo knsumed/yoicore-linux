@@ -35,11 +35,11 @@
 | U-YOI-4 | `update` runs sync → world → preserved-rebuild → depclean in order; `--no-sync` skips sync; stops at first failure | [auto] |
 | U-YOI-5 | Exit codes match architecture §10.2 | [auto] |
 | U-YOI-6 | CPU detection: psABI level parsed from recorded `ld.so --help` samples (glibc 2.33+ format), `v1` fallback when unparseable | [auto] |
-| U-YOI-7 | Fallback ladder: failed package read from a recorded resume list (`mtimedb`); `package.env` entry written; ladder stops at step 3 with exit 4; unreadable list, refused answer or failed download → exit 3 without retry | [auto] |
+| U-YOI-7 | Fallback ladder: failed package read from a recorded resume list (`mtimedb`) and from `emerge.log`; `package.env` entry written; ladder stops at step 3 with exit 4; unreadable list, refused answer, failed download (binary or source) or failed installation → exit 3 without retry; an identical list left by a Ctrl-C does not stop the ladder | [auto] |
 | U-YOI-8 | **No resolver**: no module imports `_emerge.depgraph`, `_emerge.resolver`, `_emerge.create_depgraph_params` | [auto] |
 | U-YOI-9 | `--help` works for the main command and every subcommand | [auto] |
 | U-YOI-10 | `search` formats results from a fake repository index | [auto] |
-| U-YOI-11 | Binary only (C70): a package without a binary, an unknown name and no network each give their own message; `update` leaves out an `@system` package without a binary; `--source` installs the compiler first; changes need root | [auto], with a fake `Binhost` |
+| U-YOI-11 | Binary only (C70): a package without a binary, an unknown name and no network each give their own message, as does a missing part of the binhost's list; Ctrl-C waits for emerge; `update` leaves out an `@system` package without a binary; `--source` installs the compiler first; changes need root | [auto], with a fake `Binhost` |
 
 ### 2.2 Installer
 

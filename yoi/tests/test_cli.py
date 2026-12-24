@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """U-YOI-2..5, U-YOI-7, U-YOI-9: behaviour of the CLI with a fake runner."""
 
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
 import pytest
 
 from conftest import FakeRunner, put_mtimedb
@@ -56,9 +63,10 @@ class FakeBinhost:
     """What yoi.binhost would answer: zig has a recipe but no binary."""
 
     reachable = True
+    absent_lists = []
 
     def missing(self, args):
-        return (["dev-lang/zig"] if {"zig", "@langs"} & set(args) else [],
+        return (["dev-lang/zig"] if {"zig", ">=zig-1", "@langs"} & set(args) else [],
                 [a for a in args if a == "typo"])
 
     def system(self):
@@ -76,9 +84,10 @@ def fake_binhost(monkeypatch):
 @pytest.mark.parametrize("args,message", [
     (["nano", "zig"], "no binary package fits: dev-lang/zig"),
     (["nano", "zig"], "  sudo yoi install --source zig\n"),
+    (["nano", ">=zig-1"], "  sudo yoi install --source '>=zig-1'\n"),
     (["@langs"], "  sudo yoi install --source @langs\n"),
     (["typo"], "no package named typo"),
-    (["nano"], "After a download error"),
+    (["nano"], "If one is a download error"),
 ])
 def test_install_without_binary_says_what_to_do(args, message, eroot, out, capsys, fake_binhost):
     rc, r = run(["install", *args], eroot, out, FakeRunner(codes=[1]))
@@ -90,6 +99,17 @@ def test_install_without_network(eroot, out, capsys, fake_binhost, monkeypatch):
     monkeypatch.setattr(FakeBinhost, "reachable", False)
     assert run(["install", "zig"], eroot, out, FakeRunner(codes=[1]))[0] == errors.EMERGE_FAILED
     assert "check the network" in capsys.readouterr().err
+
+
+def test_install_with_a_part_of_the_list(eroot, out, capsys, fake_binhost, monkeypatch):
+    monkeypatch.setattr(FakeBinhost, "absent_lists", ["yoicore-10"])
+    assert run(["install", "zig"], eroot, out, FakeRunner(codes=[1]))[0] == errors.EMERGE_FAILED
+    assert "(yoicore-10):\ntry again in a few minutes" in capsys.readouterr().err
+
+
+def test_install_empty_name_is_usage_error(eroot, out):
+    rc, r = run(["install", ""], eroot, out)
+    assert rc == errors.USAGE and r.calls == []
 
 
 def test_install_answer_no_is_not_explained(eroot, out, capsys, fake_binhost):
@@ -107,7 +127,7 @@ def test_source_installs_the_compiler_first(eroot, out):
 
 def test_changes_need_root(eroot, out, capsys, monkeypatch):
     monkeypatch.setattr("os.geteuid", lambda: 1000)
-    monkeypatch.setattr("subprocess.call", lambda argv: pytest.fail("ran emerge"))
+    monkeypatch.setattr("subprocess.Popen", lambda argv: pytest.fail("ran emerge"))
     for argv in (["install", "nano"], ["remove", "nano"], ["update"], ["setup"]):
         assert cli.main(argv, paths=fallback.Paths(eroot), out=out) == errors.USAGE
         assert "sudo yoi" in capsys.readouterr().err
@@ -133,20 +153,10 @@ def test_fallback_step1_then_success(eroot, out):
     assert "fallback step 1" in out.getvalue()
 
 
-def _touch_resume(eroot, n):
-    """Write a resume list that differs on each call (a new failure)."""
-    def effect():
-        put_mtimedb(eroot)
-        p = eroot / "var/cache/edb/mtimedb"
-        p.write_text(p.read_text().replace('"starttime": 0', f'"starttime": 0, "n": {n}')
-                     .replace('"myopts": {"--verbose": true}', f'"myopts": {{"n": {n}}}'))
-    return effect
-
-
 def test_fallback_ladder_exhausted_is_exit_4(eroot, out):
-    # emerge --resume writes the same list again when the package fails again
-    runner = FakeRunner(codes=[1, 1, 1],
-                        effects=[_touch_resume(eroot, i) for i in (0, 1, 1)])
+    # The list is the same each time, even before the first run (a Ctrl-C).
+    put_mtimedb(eroot)
+    runner = FakeRunner(codes=[1, 1, 1], effects=[lambda: put_mtimedb(eroot)] * 3)
     rc, r = run(["install", "--yes", "nano"], eroot, out, runner)
     assert rc == errors.FALLBACK_EXHAUSTED
     assert len(r.calls) == 3          # initial + resume step 1 + resume step 2
@@ -155,7 +165,7 @@ def test_fallback_ladder_exhausted_is_exit_4(eroot, out):
     assert 'CC="gcc"' in (eroot / "etc/portage/env/yoi-fallback-2.conf").read_text()
 
 
-def test_unchanged_resume_list_is_not_a_new_failure(eroot, out):
+def test_stale_resume_list_is_not_a_new_failure(eroot, out):
     put_mtimedb(eroot)                 # stale resume list from an earlier run
     rc, r = run(["install", "--yes", "nano"], eroot, out, FakeRunner(codes=[1]))
     assert rc == errors.EMERGE_FAILED and len(r.calls) == 1
@@ -171,6 +181,14 @@ def test_no_fallback_after_ctrl_c_or_for_a_binary(rc, binary, eroot, out):
             p.write_text(p.read_text().replace('"ebuild"', '"binary"'))
     code, r = run(["install", "--yes", "nano"], eroot, out, FakeRunner([rc], [effect]))
     assert code == errors.EMERGE_FAILED and len(r.calls) == 1
+    assert not (eroot / "etc/portage/package.env/yoi-fallback").exists()
+
+
+def test_no_fallback_after_a_failed_download(eroot, out, capsys):
+    runner = FakeRunner([1], [lambda: put_mtimedb(eroot, building=False)])
+    code, r = run(["update", "--yes", "--no-sync"], eroot, out, runner)
+    assert code == errors.EMERGE_FAILED and len(r.calls) == 1
+    assert "could not be downloaded" in capsys.readouterr().err
     assert not (eroot / "etc/portage/package.env/yoi-fallback").exists()
 
 
@@ -294,7 +312,8 @@ def test_search_without_portage_falls_back_to_emerge(eroot, out, monkeypatch):
 def test_main_without_runner_uses_subprocess(eroot, out, monkeypatch):
     seen = []
     monkeypatch.setattr("os.geteuid", lambda: 0)
-    monkeypatch.setattr("subprocess.call", lambda argv: seen.append(argv) or 0)
+    monkeypatch.setattr("yoi.runner.SubprocessRunner.run",
+                        lambda self, argv: seen.append(argv) or 0)
     rc = cli.main(["remove", "--yes", "app-editors/nano"], paths=fallback.Paths(eroot), out=out)
     assert rc == errors.OK and seen == [
         ["emerge", "--depclean", "--with-bdeps=n", "--verbose", "app-editors/nano"]]
@@ -302,8 +321,21 @@ def test_main_without_runner_uses_subprocess(eroot, out, monkeypatch):
 
 def test_missing_emerge_binary(monkeypatch):
     from yoi.runner import SubprocessRunner
-
-    def boom(argv):
-        raise FileNotFoundError(argv[0])
-    monkeypatch.setattr("subprocess.call", boom)
+    monkeypatch.setenv("PATH", "/nonexistent")
     assert SubprocessRunner().run(["emerge"]) == 127
+
+
+def test_ctrl_c_waits_for_emerge(tmp_path):
+    """The child gets SIGINT itself and cleans up; yoi must not kill it."""
+    script = ("trap 'sleep 1; touch cleaned; exit 1' INT; "
+              "touch ready; while :; do sleep 0.1; done")
+    code = ("from yoi.runner import SubprocessRunner; import sys; "
+            "sys.exit(SubprocessRunner().run(['bash', '-c', sys.argv[1]]))")
+    proc = subprocess.Popen([sys.executable, "-c", code, script], cwd=tmp_path,
+                            env={**os.environ, "PYTHONPATH": str(Path(cli.__file__).parents[1])},
+                            start_new_session=True)
+    while not (tmp_path / "ready").exists():
+        time.sleep(0.05)
+    os.killpg(proc.pid, signal.SIGINT)
+    assert proc.wait(timeout=10) == 130
+    assert (tmp_path / "cleaned").exists()

@@ -25,12 +25,17 @@ class Runner(Protocol):
 class SubprocessRunner:
     def run(self, argv: list[str]) -> int:
         try:
-            return subprocess.call(argv)
+            proc = subprocess.Popen(argv)
         except FileNotFoundError:
             print(f"yoi: command not found: {argv[0]} (is Portage installed?)", file=sys.stderr)
             return 127
-        except KeyboardInterrupt:
-            return INTERRUPTED
+        interrupted = False
+        while True:
+            try:
+                rc = proc.wait()
+                return INTERRUPTED if interrupted else rc
+            except KeyboardInterrupt:    # emerge got it too: let it clean up and exit
+                interrupted = True
 
 
 class DryRunner:

@@ -2,11 +2,13 @@
 """U-YOI-6 (CPU), U-YOI-7 (fallback helpers), U-YOI-10 (search), policy helpers."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from conftest import DATA, put_mtimedb
 from yoi import cpu, fallback, policy
+from yoi.binhost import Binhost
 from yoi.errors import YoiError
 from yoi.search import Package, format_results, search
 
@@ -44,7 +46,22 @@ def test_resume_head(tmp_path):
     paths = fallback.Paths(tmp_path)
     assert fallback.resume_head(paths) is None
     put_mtimedb(tmp_path)
-    assert fallback.resume_head(paths) == "sys-libs/ncurses-6.5_p20250809"
+    head = "sys-libs/ncurses-6.5_p20250809"
+    assert fallback.resume_head(paths) == head
+    log = fallback.log_since(0)
+    assert fallback.failed_build(paths, log) == head
+    # built, then not installed: other compiler flags cannot help
+    assert fallback.failed_build(paths, log + f"1:  === (1 of 2) Merging ({head}::/r)\n") is None
+
+
+def test_absent_lists(tmp_path):
+    host = tmp_path / "var/cache/edb/binhost/h.example/dl"
+    repos = [SimpleNamespace(name=n, sync_uri=f"https://h.example/dl/{n}") for n in ("a", "b")]
+    db = SimpleNamespace(_settings={"EROOT": str(tmp_path)})
+    assert Binhost._absent_lists(db, repos) == []       # no list at all: no network
+    (host / "a").mkdir(parents=True)
+    (host / "a/Packages").touch()
+    assert Binhost._absent_lists(db, repos) == ["b"]
 
 
 def test_resume_head_corrupt(tmp_path):

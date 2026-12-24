@@ -625,11 +625,12 @@ yoi/
 ### 10.4 Known weak point
 
 The fallback ladder finds the failing package in the resume list of
-`/var/cache/edb/mtimedb`, and a failed resolution is told from a failed merge
-by that list not changing. This file is not a stable API. Mitigation:
+`/var/cache/edb/mtimedb`, and reads in `/var/log/emerge.log` whether that
+package was being built: a failed resolution, download or installation never
+starts the ladder. These files are not a stable API. Mitigation:
 
 - the parser is isolated in `yoi/fallback.py`;
-- it is covered by a recorded sample;
+- it is covered by a recorded resume list and by log lines in Portage's format;
 - on a parse failure, `yoi` stops with code 3 instead of guessing.
 
 ---
@@ -860,7 +861,7 @@ They can be revisited.
 | glibc cannot be built with Clang | toolchain not "pure LLVM" | GCC exception (T1); recheck at J2 |
 | Portage from stage0 is impractical | +4–8 h per bootstrap | fallback ADR-3 (full LFS ch. 8) |
 | LLVM build time on 2 vCPU | J2 slips | binpkg cache; build once, reuse |
-| Portage's `mtimedb` format changes | fallback ladder parse errors | isolated parser, fail-safe (§10.4) |
+| Portage's `mtimedb` or `emerge.log` format changes | fallback ladder parse errors | isolated parser, fail-safe (§10.4) |
 | One-version repository vs overlays | overlay deps not resolvable | documented limit (T2) |
 | Thin qcow2 growth | false "disk full" | `discard=unmap` + `fstrim` (T5) |
 

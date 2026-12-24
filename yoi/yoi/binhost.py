@@ -9,6 +9,9 @@ here (ADR-1).
 
 from __future__ import annotations
 
+from pathlib import Path
+from urllib.parse import urlparse
+
 
 class Binhost:
     """Recipes, installed packages and binary packages (API imported lazily)."""
@@ -35,6 +38,18 @@ class Binhost:
         self._bin = db["bintree"].dbapi
         # False: no index at all, neither downloaded now nor kept from before.
         self.reachable = bool(db["bintree"]._remotepkgs)
+        self.absent_lists = self._absent_lists(db["bintree"]._binrepos_conf.values())
+
+    def _absent_lists(self, repos) -> list[str]:
+        """Shards of the binhost without an index, while others have one."""
+        cache = Path(self._settings["EROOT"], "var/cache/edb/binhost")
+        absent, present = [], []
+        for repo in repos:
+            url = urlparse(repo.sync_uri)
+            index = cache / (url.hostname or "") / url.path.lstrip("/") / "Packages"
+            (present if index.exists() else absent).append(repo.name or repo.name_fallback)
+        # None at all: no network, or a user who cannot write the cache.
+        return absent if present else []
 
     def _expand(self, args: list[str]):
         """The atoms that `args` (names, atoms, sets) stand for, and the unknown names."""

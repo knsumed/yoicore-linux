@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shlex
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -64,17 +65,17 @@ class Context:
 
 def merge_with_fallback(ctx: Context, argv: list[str]) -> int:
     """Run a merge; on a build failure apply the next fallback step and resume."""
-    before = fallback.resume_signature(ctx.paths)
+    size = fallback.log_size()
     rc = ctx.runner.run(argv)
     while rc != 0:
         if rc == INTERRUPTED or rc < 0:      # rc < 0: killed by a signal
             raise YoiError("emerge was stopped", EMERGE_FAILED)
-        after = fallback.resume_signature(ctx.paths)
-        if ctx.opts.pretend or after == before:
+        log = fallback.log_since(size)
+        if ctx.opts.pretend or fallback.MERGE_STARTED not in log:
             raise NotResolved()
-        head = fallback.resume_head(ctx.paths)
+        head = fallback.failed_build(ctx.paths, log)
         if head is None:
-            # Nothing was being built: a download, a file collision, ...
+            # No build failed: a download, a file collision, ...
             raise YoiError("some packages could not be downloaded or installed; see above.\n"
                            "Run the same command again, or continue with: sudo emerge --resume",
                            EMERGE_FAILED)
@@ -88,8 +89,7 @@ def merge_with_fallback(ctx: Context, argv: list[str]) -> int:
         ctx.say(f"yoi: {head} failed to build; retrying with fallback step {step} "
                 f"({'generic x86-64 flags' if step == 1 else 'generic flags + GCC'})")
         fallback.write_step(ctx.paths, cp, step)
-        # A resumed merge that fails again leaves the same list: that is a failure too.
-        before = None
+        size = fallback.log_size()
         rc = ctx.runner.run(commands.resume(ctx.opts))
     return OK
 
@@ -110,20 +110,28 @@ def open_binhost() -> binhost.Binhost | None:
         return None
 
 
-def no_binary(packages: list[str], command: str, what: str = "no binary package fits") -> str:
-    return (f"{what}: {', '.join(packages)}\n"
+def no_binary(packages: list[str], command: str, index: binhost.Binhost,
+              what: str = "no binary package fits") -> str:
+    partial = (f"But a part of the list of packages could not be downloaded "
+               f"({', '.join(index.absent_lists)}):\ntry again in a few minutes first.\n"
+               if index.absent_lists else "")
+    return (f"{what}: {', '.join(packages)}\n{partial}"
             "yoi compiles only when you ask. To build on this machine (it can take hours):\n"
             f"  {command}")
 
 
 def no_fit(what: str, command: str) -> str:
     return (f"{what}; emerge's messages above say why.\n"
-            "After a download error, run the same command again. After \"no binary packages\"\n"
-            "or \"use flag\", you can build on this machine (it can take hours):\n"
+            'If one is a download error (such as "HTTP Error 404"), run the same command again\n'
+            'in a few minutes. If not, "no binary packages" or "use flag" means that a package\n'
+            "that is needed has no binary that fits.\n"
+            "To build on this machine (it can take hours):\n"
             f"  {command}")
 
 
 def cmd_install(ctx: Context, atoms: list[str]) -> int:
+    if not all(atoms):
+        raise YoiError("a package name is empty", USAGE)
     argv = commands.install(atoms, ctx.opts)
     if ctx.opts.source:
         ensure_compiler(ctx)
@@ -141,9 +149,9 @@ def cmd_install(ctx: Context, atoms: list[str]) -> int:
                            EMERGE_FAILED) from exc
         if missing:
             wanted = [a for a in atoms if a.startswith("@") or index.missing([a])[0]]
-            raise YoiError(no_binary(missing, command + " ".join(wanted)),
+            raise YoiError(no_binary(missing, command + shlex.join(wanted), index),
                            EMERGE_FAILED) from exc
-        raise YoiError(no_fit("nothing was installed", command + " ".join(atoms)),
+        raise YoiError(no_fit("nothing was installed", command + shlex.join(atoms)),
                        EMERGE_FAILED) from exc
 
 
@@ -167,7 +175,7 @@ def update_world(ctx: Context, argv: list[str]) -> int:
         if not absent:
             raise YoiError(no_fit("the update is not complete", "sudo yoi update --source"),
                            EMERGE_FAILED) from exc
-        ctx.say("yoi: " + no_binary(absent, "sudo yoi update --source")
+        ctx.say("yoi: " + no_binary(absent, "sudo yoi update --source", index)
                 + "\nyoi: updating everything else")
         return merge_with_fallback(ctx, [*argv[:-1], "--oneshot", "@selected", *present])
 
@@ -203,7 +211,7 @@ def cmd_update(ctx: Context, do_sync: bool) -> int:
         index = open_binhost()
         kept = index.kept_back() if index else []
         if kept:
-            ctx.say("yoi: " + no_binary(kept, "sudo yoi update --source --no-sync",
+            ctx.say("yoi: " + no_binary(kept, "sudo yoi update --source --no-sync", index,
                                         "no binary package fits the new version, kept"))
     return OK
 

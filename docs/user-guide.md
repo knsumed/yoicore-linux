@@ -79,14 +79,18 @@ any more.
 ### Binary or source?
 
 `yoi` installs binary packages only. When none is published, or when your
-build options (USE flags) differ from the published ones, it installs nothing,
-names the packages and prints the command that builds them:
+build options (USE flags) differ from the published ones, it installs nothing
+and prints the command that builds:
 
 ```sh
 sudo yoi install --source NAME
 ```
 
-This compiles the packages you name, and what they need when it has no
+`yoi` names the packages without a binary when they are among those you asked
+for. When it is a package that they need, `yoi` says so in general terms and
+the name is in emerge's message just above.
+
+`--source` compiles the packages you name, and what they need when it has no
 binary. It can take hours; it installs the compiler first if it is missing.
 In the list, `[binary ...]` is downloaded and `[ebuild ...]` is compiled.
 
@@ -116,12 +120,14 @@ sudo yoi update --no-sync
 
 Preview it with `yoi update -p`. Nothing is compiled: when a recipe is newer
 than the published binary, the installed version stays and `yoi` names it at
-the end. `yoi update --source` builds those too.
+the end. `yoi update --source` builds those too, except yoiCore's own packages
+(`app-admin/yoi`, `app-admin/yoi-installer`, `app-misc/yoicore-branding`):
+their source has no public address yet, so the command stops there. Wait for
+their binaries.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO
-in a chroot, not yet on an installed machine. Until the maintainer's signing
-key exists, every update also names `sec-keys/openpgp-keys-yoicore`: ignore it.
+in a chroot, not yet on an installed machine.
 
 Also refresh the recipes this way to see packages and sets added after your
 ISO was made. The first `yoi search` afterwards is slow: Portage reads every
@@ -291,7 +297,7 @@ There are no snapshots and no automatic rollback; back up your files.
 | Problem | What to do |
 |---|---|
 | `yoi update`: sync or signature verification failed | expected for now: see [Updating](#updating) |
-| "no binary package fits" | see [Binary or source?](#binary-or-source) |
+| "no binary package fits" | if it adds that a part of the list could not be downloaded, or emerge prints "HTTP Error 404", the binaries are being published again: try later. Otherwise see [Binary or source?](#binary-or-source) |
 | "some packages could not be downloaded" (404) | the binaries are being published again: try later |
 | "there are no ebuilds" or an unknown set | refresh the recipes ([Updating](#updating)) |
 | "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
