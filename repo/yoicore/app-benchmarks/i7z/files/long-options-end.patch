@@ -1,0 +1,14 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/i7z.c
++++ b/i7z.c
+@@ -431,7 +431,8 @@
+         {"socket1", required_argument,0 ,'y'},
+         {"logfile", required_argument,0,'l'},
+         {"help", no_argument, 0, 'h'},
+-        {"nogui", no_argument, 0, 'n'}
++        {"nogui", no_argument, 0, 'n'},
++        {0, 0, 0, 0}
+     };
+ 
+     prog_options.logging = 0;

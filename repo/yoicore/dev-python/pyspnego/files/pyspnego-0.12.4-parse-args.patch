@@ -1,0 +1,17 @@
+pyspnego-parse calls main() without arguments; from version 0.13.0
+
+--- a/src/spnego/__main__.py
++++ b/src/spnego/__main__.py
+@@ -674,8 +674,11 @@
+     return extensions
+ 
+ 
+-def main(args: typing.List[str]) -> None:
++def main(args: typing.Optional[typing.List[str]] = None) -> None:
+     """Main program entry point."""
++    if args is None:
++        args = sys.argv[1:]
++
+     parsed_args = parse_args(args)
+ 
+     if parsed_args.token:

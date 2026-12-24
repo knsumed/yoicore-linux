@@ -14,6 +14,7 @@ Usage: smoke_test.py CATEGORY/PACKAGE...
 Prints "package FAIL|warn module|program: message", one per line, then the
 totals; "warn" is a Python traceback of another kind.  Exit status 1 if there is a FAIL.
 """
+import errno
 import os
 import re
 import signal
@@ -26,7 +27,7 @@ VDB = Path("/var/db/pkg")
 VERSION = r"-\d[\w.]*(?:-r\d+)?$"
 SITE = re.compile(r"/usr/lib(?:64)?/python3\.\d+/site-packages/(.+)$")
 MODULE = re.compile(r"(\w+)(?:\.py|(?:\.abi3|\.cpython-\w[\w-]*)?\.so)$")
-NOT_MODULES = {"test", "tests", "testing", "doc", "docs", "example", "examples", "conftest", "setup", "__main__"}
+NOT_MODULES = re.compile(r"tests?|testing|test_.*|.*tests|docs?|examples?|conftest|setup|__main__")
 BROKEN = re.compile(
     r"symbol lookup error|error while loading shared libraries|cannot open shared object file"
     r"|undefined symbol|version `[^']+' not found"
@@ -34,6 +35,7 @@ BROKEN = re.compile(
     r"|DistributionNotFound|Can't locate \S+ in @INC|Can't locate loadable object|cannot load such file"
     r"|module '[^']+' not found:|bad interpreter|[^\n]*: command not found|Could not find or load main class"
 )
+NO_SCREEN = re.compile(r"(?i)without a display|no display|(?:can't|cannot|could not|couldn't|unable to|failed to)[^\n]* (?:display|x server)\b")
 CRASHES = {signal.SIGSEGV, signal.SIGILL, signal.SIGABRT, signal.SIGBUS, signal.SIGFPE}
 
 
@@ -48,7 +50,7 @@ def modules(files: list[str]) -> list[str]:
         name = next((p for p in parents if p in packages), None)
         if not name and (match := MODULE.match(parts[-1])):
             name = "/".join([*parts[:-1], match[1]])
-        if name and all(p.isidentifier() for p in name.split("/")) and not NOT_MODULES & set(name.split("/")):
+        if name and all(p.isidentifier() for p in name.split("/")) and not any(map(NOT_MODULES.fullmatch, name.split("/"))):
             found.add(name.replace("/", "."))
     return sorted(found)
 
@@ -61,6 +63,8 @@ def verdict(status: int, output: str, is_import: bool = False) -> tuple[str, str
     """What the end of a process says: ("FAIL" or "warn", message), None if all is well."""
     crash = -status if status < 0 else status - 128
     if crash in CRASHES:
+        if NO_SCREEN.search(output):
+            return None
         return "FAIL", signal.Signals(crash).name
     # An optional import that a program reports and survives is no breakage.
     if status and (lines := [line for line in output.split("\n") if BROKEN.search(line)]):
@@ -72,13 +76,17 @@ def verdict(status: int, output: str, is_import: bool = False) -> tuple[str, str
 
 def run(command: list[str], limit: int, home: str) -> tuple[int, str]:
     env = {**os.environ, "HOME": home, "TMPDIR": home, "LANG": "C.UTF-8", "TERM": "dumb"}
-    env["XDG_RUNTIME_DIR"] = home
+    env.update(XDG_RUNTIME_DIR=home, QT_QPA_PLATFORM="offscreen")  # without a screen, Qt aborts
     user = {"user": 65534, "group": 65534, "extra_groups": []} if os.getuid() == 0 else {}
     with tempfile.TemporaryFile() as out:
         try:
             process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=out, cwd=home, env=env,
                                        start_new_session=True, **user)
-        except OSError as error:  # no interpreter, or no program format
+        except PermissionError:  # not for this user
+            return 0, ""
+        except OSError as error:
+            if error.errno == errno.ENOEXEC:  # a script without "#!", for the shell
+                return 0, ""
             return 127, f"bad interpreter: {error}"
         try:
             status = process.wait(limit)

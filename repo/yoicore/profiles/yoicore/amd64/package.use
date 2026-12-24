@@ -1152,3 +1152,6 @@ media-libs/opensubdiv tbb
 sci-libs/pcl openni
 sci-libs/vtk imaging
 sci-libs/lapack lapacke
+
+# nwg-panel: its Python code uses the bindings of playerctl
+media-sound/playerctl introspection

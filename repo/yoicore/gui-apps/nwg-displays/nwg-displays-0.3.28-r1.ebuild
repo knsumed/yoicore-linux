@@ -1,0 +1,46 @@
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+# yoiCore: our only Python is 3.14
+PYTHON_COMPAT=( python3_{13..14} )
+DISTUTILS_USE_PEP517=setuptools
+inherit desktop distutils-r1 xdg-utils
+
+DESCRIPTION="Output management utility for sway and Hyprland"
+HOMEPAGE="https://github.com/nwg-piotr/nwg-displays"
+SRC_URI="https://github.com/nwg-piotr/nwg-displays/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+LICENSE="MIT"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	dev-python/i3ipc[${PYTHON_USEDEP}]
+	dev-python/pygobject:3[${PYTHON_USEDEP}]
+	gui-apps/wlr-randr
+	gui-libs/gtk-layer-shell[introspection]
+	x11-libs/gtk+:3
+"
+DEPEND="${RDEPEND}"
+
+src_prepare() {
+	# without it, setuptools leaves out the modules of two programs
+	touch nwg_displays/scripts/__init__.py || die
+	distutils-r1_src_prepare
+}
+
+python_install_all() {
+	distutils-r1_python_install_all
+	domenu nwg-displays.desktop
+	doicon nwg-displays.svg
+}
+
+pkg_postinst() {
+	xdg_desktop_database_update
+
+}
+
+pkg_postrm() {
+	xdg_desktop_database_update
+}

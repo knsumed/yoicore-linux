@@ -1,6 +1,8 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -20,14 +22,17 @@ def test_only_real_breakage_counts():
     assert verdict(1, "unknown option --version") is None
     assert verdict(0, "ImportError: optional, ignored") is None
     assert verdict(-11, "") == ("FAIL", "SIGSEGV")
+    assert verdict(-6, "Can't create a GtkStyleContext without a display connection") is None
     assert verdict(134, "") == ("FAIL", "SIGABRT")
     assert verdict(1, "x\nModuleNotFoundError: No module named 'imp'\n")[0] == "FAIL"
     assert verdict(1, "Traceback (most recent call last):\nKeyError: 'HOME'")[0] == "warn"
 
 
-def test_run(tmp_path):
-    script = tmp_path / "prog"
-    script.write_text("#!/no/such/interpreter\n")
-    script.chmod(0o755)
-    assert verdict(*run([str(script)], 5, str(tmp_path)))[0] == "FAIL"
-    assert run(["sleep", "9"], 1, str(tmp_path))[0] == 0
+def test_run():
+    with tempfile.TemporaryDirectory() as folder:
+        os.chmod(folder, 0o755)
+        script = Path(folder) / "prog"
+        script.write_text("#!/no/such/interpreter\n")
+        script.chmod(0o755)
+        assert verdict(*run([str(script)], 5, folder))[0] == "FAIL"
+        assert run(["sleep", "9"], 1, folder)[0] == 0
