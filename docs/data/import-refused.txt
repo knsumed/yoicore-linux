@@ -2148,3 +2148,6 @@ dev-util/pixi uses a library feature that is unstable in our Rust 1.98.1
 sci-mathematics/polymake 4.15 refuses perl 5.44
 x11-terms/rio needs Rust 1.99.1
 app-arch/nix-compress source archive changed at codeberg, not contacted
+dev-lang/zig needs an LLVM with every target; dev-lang/zig-bin replaces it
+media-radio/wsjtx_improved passes Clang options to gfortran; media-radio/wsjtx builds
+net-firewall/ipt_netflow its configure script accepts GCC only

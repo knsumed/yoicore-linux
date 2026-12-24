@@ -83,7 +83,8 @@ src_compile() {
 }
 
 src_install() {
-	VERBOSE=1 emake DESTDIR="${D}" install
+	# post-inst runs the engine that another job is still installing
+	VERBOSE=1 emake -j1 DESTDIR="${D}" install
 	VERBOSE=1 einstalldocs
 
 	# drop static libraries files and not needed *.la files

@@ -43,3 +43,9 @@ RDEPEND="${COMMON_DEPEND}
 	>=dev-qt/qtmultimedia-${QTMIN}:6[qml]
 "
 DEPEND="${COMMON_DEPEND}"
+
+src_prepare() {
+	# upstream uses the command without its module
+	sed -i '1i include(ECMQmlModule)' src/models/CMakeLists.txt || die
+	ecm_src_prepare
+}

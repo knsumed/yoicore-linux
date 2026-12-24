@@ -99,7 +99,6 @@ net-dns/redis-knot
 net-dns/valtz
 net-firewall/firewalld
 net-firewall/ipkungfu
-net-firewall/ipt_netflow
 net-firewall/rtsp-conntrack
 net-firewall/shorewall
 net-fs/cifs-utils

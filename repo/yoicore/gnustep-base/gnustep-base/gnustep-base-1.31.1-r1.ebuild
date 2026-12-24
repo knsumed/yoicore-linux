@@ -90,6 +90,9 @@ src_prepare() {
 src_configure() {
 	egnustep_env
 
+	# Clang 22 refuses the constant string test of configure
+	export OBJCFLAGS="${CFLAGS} -Wno-error=incompatible-pointer-types"
+
 	local myconf=(
 		$(use_enable libffi)
 		$(use_enable !libffi ffcall)

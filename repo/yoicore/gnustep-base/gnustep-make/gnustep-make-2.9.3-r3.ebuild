@@ -105,7 +105,8 @@ src_configure() {
 		--with-layout=fhs-system \
 		--with-config-file="${EPREFIX}"/etc/GNUstep/GNUstep.conf \
 		--with-objc-lib-flag=-l:${libobjc_version} \
-		$(use_enable native-exceptions native-objc-exceptions)
+		$(use_enable native-exceptions native-objc-exceptions) \
+		$(usev libobjc2 --with-library-combo=ng-gnu-gnu)
 }
 
 src_compile() {
