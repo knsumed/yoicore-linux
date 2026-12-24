@@ -168,11 +168,11 @@ Their settings name a server that never existed, and `yoi update` stops with
 sudo rm -rf /var/db/repos/gentoo
 sudo chown -R root:root /etc/portage
 sudo yoi install dev-vcs/git
-sudo emerge --oneshot sys-apps/dbus
 cd /var/db/repos
 sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
 sudo mv yoicore yoicore.old
 sudo mv yoicore.new yoicore
+sudo emerge --oneshot sys-apps/dbus sys-apps/portage
 sudo curl -fL -o /etc/portage/repos.conf/yoicore.conf \
   https://raw.githubusercontent.com/knsumed/yoicore-linux/main/config/client/etc/portage/repos.conf/yoicore.conf
 sudo sed -i '/verify-commit-signature/s/true/false/' /etc/portage/repos.conf/yoicore.conf
@@ -183,7 +183,7 @@ The last line must end with "returned code = 0"; then delete `yoicore.old`.
 
 The first line removes Gentoo's own repository, which `yoi update` fetched on
 these systems: Portage would take newer packages from it and mix them with
-these. The new settings file stops Portage from fetching it again. The second
+these. The new `sys-apps/portage` no longer knows that repository. The second
 line takes the settings back from user number 1001, who owned them by mistake.
 Reinstalling `sys-apps/dbus` repairs the file that kept every desktop session
 from starting on these ISOs.
