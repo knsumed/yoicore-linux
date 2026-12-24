@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>bratishkaerik@landless-city.net</email>
+		<name>Eric Joldasov</name>
+	</maintainer>
+	<upstream>
+		<bugs-to>https://github.com/zigtools/zls/issues</bugs-to>
+		<changelog>https://zigtools.org/zls/releases/</changelog>
+		<doc>https://zigtools.github.io/zig-lsp-codegen/</doc>
+		<remote-id type="github">zigtools/zls</remote-id>
+	</upstream>
+</pkgmetadata>

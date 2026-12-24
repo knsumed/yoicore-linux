@@ -95,8 +95,8 @@ sys-kernel/installkernel dracut grub
 net-firewall/nftables json
 
 # --- media set ---
-# mpv: its lua targets (lua5-1/luajit) are not the system Lua; skip scripting.
-media-video/mpv -lua
+# mpv: its on-screen controls and plugins are Lua scripts; it takes LuaJIT, not our Lua 5.4.
+media-video/mpv lua lua_single_target_luajit
 
 # --- gfx set ---
 # gimp needs babl with lcms colour management
@@ -990,3 +990,12 @@ media-video/ffmpeg vpx lame webp sdl vaapi
 media-libs/mesa vaapi
 x11-base/xorg-server xvfb
 x11-libs/gdk-pixbuf tiff
+# for app-text/OCRmyPDF
+app-text/tesseract webp tiff
+media-libs/leptonica webp tiff
+# for dev-util/quilttools
+net-mail/notmuch python
+# for dev-db/phppgadmin
+dev-lang/php postgres
+# for app-misc/liquidctl
+sys-apps/i2c-tools python
