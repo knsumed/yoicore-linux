@@ -13,3 +13,4 @@ __pycache__/
 /repo/yoicore/metadata/md5-cache/
 /yoi2/target/
 /.claude/worktrees/
+/yoicore-keys-*/

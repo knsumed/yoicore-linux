@@ -801,3 +801,173 @@ dev-libs/libpeas:2 vala
 gui-libs/gtk-layer-shell vala
 xfce-base/libxfce4windowing vala
 gui-apps/swaybg gdk-pixbuf
+# for www-servers/mongrel2
+net-libs/mbedtls havege
+# for app-benchmarks/phoronix-test-suite
+dev-lang/php zip pcntl
+# for dev-embedded/mcu8051ide
+dev-embedded/sdcc mcs51
+# for games-arcade/tecnoballz
+media-libs/sdl-mixer mikmod
+# for app-office/auto-multiple-choice
+app-text/texlive l10n_zh cjk xml pstricks humanities publishers
+# for media-sound/mopidy-spotify
+media-plugins/gst-plugins-rs spotify
+media-sound/librespot gstreamer
+# for sci-mathematics/gretl
+sci-visualization/gnuplot cairo
+# for www-apps/baikal
+dev-lang/php xmlwriter
+# for games-action/trosh
+media-libs/devil tiff mng
+# for media-libs/libpqstego
+sci-libs/gsl cblas-external
+# for sci-chemistry/avogadro2
+sci-libs/avogadrolibs archive qt6 python
+sci-chemistry/openbabel json
+# for dev-lua/lua-resty-mysql
+dev-lua/LuaBitOp lua_targets_luajit
+# for dev-python/fastsimdjson
+dev-libs/simdjson nan
+# for media-sound/piper
+sci-libs/onnxruntime python
+sci-ml/onnx disableStaticReg
+# for media-sound/pithos
+media-plugins/gst-plugins-meta http aac
+# for dev-ml/ocaml-containers
+dev-ml/either ocamlopt
+# for dev-util/vala-language-server
+dev-libs/jsonrpc-glib vala
+# for media-video/pgsrip
+media-libs/opencv python
+# for net-misc/vmpsd
+net-analyzer/net-snmp ucd-compat
+# for www-apps/moodle
+dev-lang/php zip sodium soap
+# for games-arcade/bumprace
+media-libs/sdl-image gif
+# for net-client/starfish
+# for app-crypt/certbot-dns-rfc2136
+# for app-crypt/ekeyd
+dev-lua/luasocket lua_targets_lua5-1
+# for games-board/openriichi
+media-libs/sdl2-image tiff webp
+# for gnustep-apps/sogo
+gnustep-libs/sope ldap
+# for media-sound/qpaeq
+media-sound/pulseaudio-daemon fftw
+# for media-sound/shortwave
+media-plugins/gst-plugins-meta http pulseaudio vorbis
+# for sci-libs/onnxruntime
+# for app-vim/command-t
+app-editors/vim ruby
+# for dev-perl/Quota
+sys-fs/quota rpc
+# for media-fonts/unscii
+media-fonts/unifont utils
+# for net-nds/phpldapadmin
+dev-lang/php ldap
+# for www-apps/piwigo
+dev-lang/php exif
+# for dev-php/PHP_CodeSniffer
+# for net-dns/hash-slinger
+net-dns/unbound python
+# for sci-astronomy/psfex
+sci-libs/atlas lapack
+# for x11-misc/notify-osd
+x11-misc/notify-osd minimal
+# for sys-cluster/kube-router
+net-firewall/iptables conntrack
+# for sys-cluster/libquo
+sys-apps/hwloc xml
+# for games-kids/gcompris
+dev-qt/qtsensors qml
+# for sci-libs/scalapack
+virtual/mpi fortran
+sys-cluster/openmpi fortran
+# for app-vim/lustyexplorer
+# for games-puzzle/xwelltris
+# for net-analyzer/cloudshark
+net-analyzer/wireshark lua
+# for net-p2p/feather
+media-gfx/zbar v4l
+# for www-apps/webdavcgi
+media-gfx/graphicsmagick perl
+# for app-misc/ani-cli
+net-misc/aria2 adns
+# for dev-db/pgmemcache
+# for dev-db/redict
+# for dev-perl/Bio-ASN1-EntrezGene
+sci-biology/bioperl minimal
+# for games-arcade/mrrescue
+media-libs/devil mng tiff
+# for games-arcade/opensonic
+media-libs/allegro vorbis
+# for games-arcade/opensurge
+media-libs/allegro physfs
+# for sci-biology/cmdock
+dev-libs/cxxopts icu
+# for x11-misc/revelation
+dev-libs/libpwquality python
+# for x11-misc/silent-sddm-theme
+media-fonts/redhat variable otf
+# for app-crypt/simple-tpm-pk11
+app-crypt/tpm-tools pkcs11
+# for sci-libs/cartopy
+sci-libs/gdal python
+# for sys-cluster/opencoarrays
+sys-cluster/mpich mpi-threads fortran threads
+# for x11-themes/notify-osd-icons
+# for kde-frameworks/kapidox
+media-gfx/graphviz python
+# for www-apache/libapreq2
+dev-libs/apr-util openssl
+# for media-gfx/hydrus
+dev-python/qtpy multimedia
+dev-python/pyside multimedia
+# for net-analyzer/flowgrind
+dev-libs/xmlrpc-c abyss
+# for sci-physics/rivet
+sci-libs/hdf5 cxx
+# for dev-dotnet/gtk-sharp
+dev-lang/mono minimal
+# for games-util/oversteer
+dev-python/matplotlib gtk3
+# for dev-util/coccigrep
+dev-util/coccinelle python
+# for games-engines/openxcom
+media-libs/sdl-mixer flac mikmod
+# for media-sound/justeport
+# for sys-firmware/sigrok-firmware-fx2lafw
+dev-embedded/sdcc mcs51 device-lib
+# for app-emacs/emacs-ansilove
+app-editors/emacs imagemagick
+# for mail-client/convey
+dev-libs/libpeas vala
+# for mail-filter/exim-geoip
+mail-mta/exim dlfunc
+# for media-video/bluray_info
+media-libs/libbluray aacs
+media-video/mpv bluray
+# for media-video/dvd_info
+media-video/mpv dvd
+# for www-apache/mod_backtrace
+www-servers/apache debug
+# for www-apache/mod_limitipconn
+www-servers/apache apache2_modules_status
+# for www-apache/mod_security
+www-servers/apache apache2_modules_unique_id
+# for app-emulation/virt-v2v
+sys-block/nbdkit libssh nbd curl python
+# for dev-build/buildstream
+dev-util/buildbox recc casd fuse
+# for games-action/gltron
+media-libs/sdl-sound mikmod vorbis
+# for games-rpg/kqlives
+media-libs/dumb allegro
+# for media-gfx/pqstego
+# for media-gfx/preflight
+media-libs/qhull static-libs
+# for net-voip/murmur
+dev-db/soci sqlite
+# for sci-physics/yoda
