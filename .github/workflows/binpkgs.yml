@@ -42,6 +42,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 355
+    outputs:
+      publish: ${{ steps.publish.outcome }}
     env:
       GH_TOKEN: ${{ github.token }}
       CHAIN: ${{ inputs.chain || github.run_id }}
@@ -87,7 +89,12 @@ jobs:
           sudo --preserve-env=YOI_CCACHE env "${keys[@]}" tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
           rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
       - name: Publish the binhost (GitHub releases, C54)
+        id: publish
         if: ${{ !cancelled() }}
+        # Many builds that end together wait for each other: what is not
+        # published in time goes to the job publish-again.
+        continue-on-error: true
+        timeout-minutes: 90
         env:
           KEEP_PUBLISHED: 1
           # For the signature of the package lists (C75).
@@ -98,6 +105,14 @@ jobs:
           [ -f /mnt/yoi/var/cache/binpkgs/Packages ] || exit 0
           sudo chown -R "$USER" /mnt/yoi/var/cache/binpkgs
           pipeline/publish-binhost.sh /mnt/yoi/var/cache/binpkgs
+      - name: Keep the binpkgs that were not published
+        if: ${{ !cancelled() && steps.publish.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: binpkgs-${{ env.CHAIN }}-step${{ inputs.step }}
+          path: /mnt/yoi/var/cache/binpkgs
+          retention-days: 3
+          compression-level: 0
       - name: Logs
         if: always()
         continue-on-error: true # the binpkgs are published: go on without the logs
@@ -130,3 +145,25 @@ jobs:
           until gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/binpkgs.yml/dispatches" --input - <<<"$next"; do
             sleep 60
           done
+  publish-again:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.publish == 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the binpkgs
+        run: gh run download "$GITHUB_RUN_ID" -n "binpkgs-${{ inputs.chain || github.run_id }}-step${{ inputs.step }}" -D work/binpkgs
+      - name: Publish
+        env:
+          KEEP_PUBLISHED: 1
+          DEAD_JOB: build
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          for i in 1 2; do
+            pipeline/publish-binhost.sh work/binpkgs && exit
+          done
+          exit 1

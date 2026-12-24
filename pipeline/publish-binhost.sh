@@ -91,7 +91,7 @@ lock_ref=repos/${repo}/git/ref/tags/binhost-lock
 lock_refs=repos/${repo}/git/refs
 quota
 lock_sha=$(gh api "repos/${repo}/git/tags" -f tag=binhost-lock \
-	-f message="${GITHUB_RUN_ID:-local}" -f type=commit \
+	-f message="${GITHUB_RUN_ID:-local} ${GITHUB_JOB:-}" -f type=commit \
 	-f object="$(gh api "repos/${repo}/commits/HEAD" --jq .sha)" --jq .sha)
 holder() { # empty when there is no lock (gh prints the error body on stdout)
 	local h
@@ -102,19 +102,26 @@ unlock() {
 	[[ $(holder) != "${lock_sha}" ]] || retry gh api -X DELETE "${lock_refs}/tags/binhost-lock"
 }
 locked=0
-# A publisher ahead may wait an hour for the quota.
-for ((i = 0; i < 100; i++)); do
+# A publisher ahead may wait an hour for the quota.  Every publisher shares that
+# quota, so waiting must not use it: git tells for free whether the lock exists.
+for ((i = 0; i < 120; i++)); do
+	h=$(git ls-remote "https://github.com/${repo}" refs/tags/binhost-lock 2>/dev/null | cut -f1) || h=unknown
+	if [[ -n ${h} ]] && ((i % 10)); then
+		sleep 60
+		continue
+	fi
 	quota
-	if gh api "${lock_refs}" -f ref=refs/tags/binhost-lock -f sha="${lock_sha}" >/dev/null 2>&1; then
+	if [[ -z ${h} ]] && gh api "${lock_refs}" -f ref=refs/tags/binhost-lock -f sha="${lock_sha}" >/dev/null 2>&1; then
 		trap unlock EXIT
 		sleep 5 # another waiter may have removed this lock instead of a dead run's
 		if [[ $(holder) == "${lock_sha}" ]]; then locked=1; break; fi
 	fi
 	h=$(holder)
 	run=$([[ -z ${h} ]] || gh api "repos/${repo}/git/tags/${h}" --jq .message 2>/dev/null || true)
+	# DEAD_JOB: a job of this run that is over (binpkgs.yml).
 	if [[ ${run} =~ ^[0-9]+ ]] &&
-		[[ $(gh api "repos/${repo}/actions/runs/${BASH_REMATCH[0]}" --jq .status 2>/dev/null) == completed ]]; then
-		msg "removing the lock of finished run ${BASH_REMATCH[0]}"
+		[[ ${run} == "${GITHUB_RUN_ID:-} ${DEAD_JOB:-none}" || $(gh api "repos/${repo}/actions/runs/${BASH_REMATCH[0]}" --jq .status 2>/dev/null) == completed ]]; then
+		msg "removing the lock of finished run ${run}"
 		[[ $(holder) != "${h}" ]] || gh api -X DELETE "${lock_refs}/tags/binhost-lock" || true
 		continue
 	fi
@@ -239,7 +246,8 @@ fi
 for s in "${shards[@]}"; do
 	{ printf '%s\n' Packages{,.asc}{,.new} Packages.sums; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	while read -r f; do
-		retry gh release delete-asset "${s}" "${f}" -R "${repo}" --yes ||
+		# By id: gh release delete-asset asks for the whole release first.
+		retry gh api -X DELETE "repos/${repo}/releases/assets/$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")" ||
 			msg "left behind: ${s}/${f}" # harmless: the index does not list it
 	done < <(cut -d' ' -f1 "${work}/${s}.have" | sort | comm -23 - "${work}/${s}.keep")
 done

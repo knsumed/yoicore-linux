@@ -124,7 +124,7 @@ class Host:
             (self.fake / f"{s}.ids").write_text("{}")
         (self.fake / "next").write_text("1")
         (tmp / "bin").mkdir()
-        for name, text in (("gh", FAKE_GH), ("curl", FAKE_CURL), ("sleep", "#!/bin/sh\n")):
+        for name, text in (("gh", FAKE_GH), ("curl", FAKE_CURL), ("sleep", "#!/bin/sh\n"), ("git", "#!/bin/sh\n")):
             (tmp / "bin" / name).write_text(text)
             (tmp / "bin" / name).chmod(0o755)
 
