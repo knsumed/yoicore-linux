@@ -102,3 +102,13 @@ def test_atom_to_cp_keeps_name_parts_that_look_like_versions():
     assert cd.atom_to_cp(">=media-fonts/font-adobe-75dpi-1.0.4:0") == "media-fonts/font-adobe-75dpi"
     assert cd.atom_to_cp("=dev-libs/foo-1.2.3_rc1-r2") == "dev-libs/foo"
     assert cd.atom_to_cp("x11-libs/gtk+-3.24.5b") == "x11-libs/gtk+"
+
+
+def test_culprits_names_the_failing_package_then_its_requirer():
+    out = ('emerge: there are no ebuilds to satisfy "<dev-python/pathspec-1.1.0[python_targets_python3_14(-)?]".\n'
+           '(dependency required by "app-admin/ansible-lint-26.3.0::yoicore" [ebuild])\n'
+           '(dependency required by "app-admin/ansible-lint" [argument])\n')
+    assert cd.culprits(out) == ["dev-python/pathspec", "app-admin/ansible-lint"]
+    out = ("The ebuild selected to satisfy \"dev-python/foo\" has unmet requirements.\n"
+           "- dev-python/foo-1.0::yoicore USE=\"-test\"\n")
+    assert cd.culprits(out) == ["dev-python/foo"]
