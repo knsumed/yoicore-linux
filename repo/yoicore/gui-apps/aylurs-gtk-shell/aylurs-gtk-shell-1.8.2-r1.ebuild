@@ -52,6 +52,9 @@ PATCHES=(
 src_prepare() {
 	default
 	mv "${WORKDIR}/node_modules" "${S}" || die
+	# TypeScript 6 wants rootDir and refuses the old settings
+	sed -i 's|"baseUrl": "."|"rootDir": "./src", "types": ["*"], "ignoreDeprecations": "6.0", &|' tsconfig.json || die
+	sed -i 's/data.get_data()?.buffer || \[0\]/(data.get_data()?.buffer || [0]) as ArrayBuffer/' src/service/greetd.ts || die
 }
 
 src_configure() {

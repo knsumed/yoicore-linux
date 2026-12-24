@@ -144,3 +144,4 @@ games-arcade/performous  gcc.bashrc
 media-sound/bespokesynth  gcc.bashrc
 net-libs/socket_wrapper  gcc.bashrc
 net-p2p/monero  gcc.bashrc
+budgie-base/budgie-control-center  legacy-c.bashrc

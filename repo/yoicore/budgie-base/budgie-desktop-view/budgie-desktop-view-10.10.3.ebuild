@@ -24,6 +24,7 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	$(vala_depend)
 	dev-util/glib-utils
+	dev-util/intltool
 	sys-devel/gettext
 	virtual/pkgconfig
 "

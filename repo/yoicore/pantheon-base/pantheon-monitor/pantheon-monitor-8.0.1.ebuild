@@ -28,6 +28,8 @@ BDEPEND="
 	dev-lang/sassc
 "
 
+PATCHES=( "${FILESDIR}"/${PN}-no-xnvctrl.patch )
+
 src_prepare() {
 	pantheon_src_prepare
 	# yoiCore: dev-libs/live-chart is used, never the bundled download.

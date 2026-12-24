@@ -15,7 +15,8 @@ LICENSE="BSD-2"
 SLOT="0"
 KEYWORDS="amd64"
 
-DEPEND="virtual/commonlisp
+# compiled here: not every Lisp of virtual/commonlisp can (gcl)
+DEPEND="dev-lisp/sbcl
 	dev-lisp/flexi-streams"
 RDEPEND="dev-lisp/cl-ppcre"
 

@@ -61,7 +61,7 @@ diff -ru a/src/Plug.vala b/src/Plug.vala
 diff -ru a/src/meson.build b/src/meson.build
 --- a/src/meson.build	2026-12-08 12:29:00.000000000 +0000
 +++ b/src/meson.build	2026-12-24 00:53:26.033544501 +0000
-@@ -5,21 +5,13 @@
+@@ -5,21 +5,14 @@
  )
  
  plug_files = files(
@@ -76,7 +76,7 @@ diff -ru a/src/meson.build b/src/meson.build
 -    'Views/TrackPanel.vala',
 -    'Views/LocationPanel.vala',
 -    'Widgets/AppChooser.vala',
--    'Widgets/AppRow.vala',
+     'Widgets/AppRow.vala',
 -    'Widgets/ClearUsageDialog.vala',
 -    'Widgets/ExcludeTreeView.vala',
 -    'Widgets/IncludeTreeView.vala'
@@ -84,7 +84,7 @@ diff -ru a/src/meson.build b/src/meson.build
  )
  
  plug_dependencies = [
-@@ -28,7 +20,6 @@
+@@ -28,7 +21,6 @@
          dependency('gobject-2.0'),
          dependency('granite-7'),
          dependency('gtk4', version: '>= 4.10'),
