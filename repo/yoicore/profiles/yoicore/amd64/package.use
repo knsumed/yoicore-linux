@@ -1081,3 +1081,22 @@ dev-lua/luasocket lua_targets_luajit
 media-libs/freeimage tiff
 # for www-client/luakit
 dev-lua/luafilesystem lua_targets_luajit
+# for media-video/h264enc
+media-video/mplayer x264
+# for media-video/oxine
+media-libs/xine-lib imagemagick
+# for sys-cluster/lmod
+dev-lua/luajson lua_targets_lua5-3
+dev-lua/lua-term lua_targets_lua5-3
+dev-lua/lpeg lua_targets_lua5-3
+# for app-vim/haskellmode
+dev-lang/ghc doc
+# for media-video/obs-vaapi
+media-libs/gst-plugins-bad vaapi
+# for media-tv/ivtvplayer
+media-video/mplayer v4l
+# for dev-util/mock
+app-arch/rpm caps
+# for kde-apps/kamoso
+media-plugins/gst-plugins-meta v4l theora
+net-p2p/bitcoin-core gui
