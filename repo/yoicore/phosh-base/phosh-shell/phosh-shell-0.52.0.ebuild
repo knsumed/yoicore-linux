@@ -85,6 +85,7 @@ RDEPEND="
 	${COMMON_DEPEND:?}
 	${RUNTIME_DEPEND:?}
 	systemd? ( sys-libs/libcap )
+	!systemd? ( gnome-base/gnome-session-standalone )
 "
 BDEPEND="
 	dev-libs/glib:2
@@ -130,6 +131,14 @@ pkg_setup() {
 src_prepare() {
 	use vala && vala_setup
 	default
+
+	# yoiCore: gnome-session 50 starts phosh with systemd units only.
+	if ! use systemd; then
+		sed -e 's|:-gnome-session}|:-/usr/libexec/gnome-session-standalone}|' \
+			-e '/^COMPOSITOR=/i [ -n "${DBUS_SESSION_BUS_ADDRESS}" ] || exec dbus-run-session -- "$0" "$@"' \
+			-i data/phosh-session.in || die
+		grep -q session-standalone data/phosh-session.in || die
+	fi
 
 	sed "/^set -e/d; /^exec /d" -i tests/integration/run-pytest.in || die
 

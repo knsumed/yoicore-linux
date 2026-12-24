@@ -776,3 +776,11 @@ dev-lang/php pcntl zip
 app-crypt/certbot certbot-dns-rfc2136
 # for x11-misc/silent-sddm-theme
 media-fonts/redhat otf variable
+# for x11-wm/e16: its OpenGL support needs the compositor
+x11-wm/e16 xcomposite
+# for x11-wm/enlightenment: its network, Bluetooth, volume and Xwayland gadgets
+x11-wm/enlightenment bluetooth networkmanager sound xwayland
+# for the GNUstep programs: GCC is built without Objective-C, so its runtime is
+# missing; Clang uses GNUstep's own (libdispatch, already here, blocks its default)
+gnustep-base/gnustep-make libobjc2 native-exceptions
+gnustep-base/libobjc2 libdispatch

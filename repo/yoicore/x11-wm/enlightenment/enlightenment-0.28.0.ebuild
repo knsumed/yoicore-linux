@@ -44,6 +44,7 @@ RDEPEND=">=dev-libs/efl-1.29.0[eet,fontconfig,sound,X]
 	systemd? ( sys-apps/systemd )
 	udisks? ( sys-fs/udisks:2 )
 	wayland? (
+		x11-misc/xsession-dbus
 		|| (
 			dev-libs/efl[systemd]
 			dev-libs/efl[elogind]
@@ -109,6 +110,14 @@ src_configure() {
 src_install() {
 	use doc && local HTML_DOCS=( doc/. )
 	meson_src_install
+
+	# yoiCore: no user session bus on OpenRC (enlightenment_start falls back to
+	# dbus-launch, which needs an X display to end with the session), and nothing
+	# starts /etc/xdg/autostart, sound included
+	if use wayland; then
+		sed -i '/^Exec=/s|=|=dbus-run-session -- /usr/libexec/session-autostart |' \
+			"${ED}"/usr/share/wayland-sessions/*.desktop || die
+	fi
 }
 
 pkg_postinst() {

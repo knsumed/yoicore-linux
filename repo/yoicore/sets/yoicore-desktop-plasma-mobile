@@ -1,0 +1,63 @@
+# yoiCore desktop: Plasma Mobile, KDE Plasma for phones and tablets, complete: shell,
+# settings, screen keyboard, terminal, files, pictures, camera, calls, messages,
+# contacts, calendar, clock, weather, calculator, podcasts, news, recorder,
+# one-time passwords, software.  Angelfish, its browser, is left out: it needs
+# QtWebEngine.  gnome-extra/iio-sensor-proxy turns the screen
+# (rc-update add iio-sensor-proxy default).
+app-accessibility/at-spi2-core
+app-misc/calindori
+gnome-base/dconf
+gnome-base/gsettings-desktop-schemas
+gnome-base/gvfs
+gnome-extra/iio-sensor-proxy
+gui-apps/tuigreet
+gui-apps/wl-clipboard
+gui-libs/greetd
+gui-libs/greetd-openrc
+kde-misc/kalk
+kde-misc/kclock
+kde-misc/kdeconnect
+kde-misc/kweather
+kde-misc/plasma-phonebook
+kde-misc/plasma-settings
+kde-plasma/breeze
+kde-plasma/kwallet-pam
+kde-plasma/plasma-dialer
+kde-plasma/plasma-keyboard
+kde-plasma/plasma-mobile
+kde-plasma/polkit-kde-agent
+kde-plasma/spacebar
+kde-plasma/xdg-desktop-portal-kde
+media-fonts/dejavu
+media-fonts/noto
+media-fonts/noto-emoji
+media-gfx/koko
+media-libs/libcanberra
+media-libs/libpulse
+media-sound/alsa-utils
+media-sound/kasts
+media-video/pipewire
+media-video/plasma-camera
+media-video/wireplumber
+net-misc/modemmanager
+net-misc/networkmanager
+net-news/alligator
+net-wireless/bluez
+sys-apps/dbus
+sys-apps/xdg-desktop-portal
+sys-apps/xdg-desktop-portal-gtk
+sys-auth/elogind
+sys-auth/polkit
+sys-auth/rtkit
+sys-fs/udisks
+sys-power/power-profiles-daemon
+sys-power/upower
+www-client/firefox-bin
+x11-base/xwayland
+x11-misc/shared-mime-info
+x11-misc/xdg-user-dirs
+x11-misc/xdg-utils
+x11-terms/qmlkonsole
+x11-themes/adwaita-icon-theme
+x11-themes/hicolor-icon-theme
+x11-themes/sound-theme-freedesktop
