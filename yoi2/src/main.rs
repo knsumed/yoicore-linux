@@ -554,6 +554,8 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     if o.dry_run || !confirm(o, "\nProceed?") {
         return Ok(false);
     }
+    let scripts = scripts(o);
+    scripts.prepare(&o.root, plan.steps.iter().map(|s| idx.pkgs[s.pkg].defined_phases.as_str()), &["preinst", "postinst"]);
     let keys = if repos(o)?.iter().any(|r| checked(o, r)) { Some(keyring(o)?) } else { None };
     // Unpacked files of a run that was cut short: we hold the lock.
     let _ = fs::remove_dir_all(merge::stage_root(&o.root));
@@ -597,13 +599,15 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
     owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
     owners.restore = o.reinstall;
-    let scripts = scripts(o);
     stop::catch();
     let n = plan.steps.len();
     let cpv = |k: usize| idx.pkgs[plan.steps[k].pkg].cpv.as_str();
     // Packages are unpacked ahead, in parallel (bounded), and merged in order.
     let workers = std::thread::available_parallelism().map_or(2, |w| w.get());
-    let ahead = 2 * workers;
+    // How far: a big package must not make the others wait, nor all of them
+    // fill the disk twice.
+    let start: Vec<u64> = jobs.iter().scan(0, |sum, j| Some(std::mem::replace(sum, *sum + j.pkg.size))).collect();
+    let too_far = |k: usize, done: usize| k >= done + 2 * workers && start[k] - start[done] > 256 << 20;
     let (next, merged, stop) = (AtomicUsize::new(0), AtomicUsize::new(0), AtomicBool::new(false));
     let gate = (Mutex::new(()), Condvar::new());
     let wake = || {
@@ -611,17 +615,17 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         gate.1.notify_all();
     };
     let result = std::thread::scope(|sc| {
-        let (tx, rx) = mpsc::channel::<(usize, Result<(), String>)>();
+        let (tx, rx) = mpsc::channel::<(usize, Result<merge::Image, String>)>();
         for _ in 0..workers.min(n) {
             let tx = tx.clone();
-            let (next, merged, stop, gate, jobs) = (&next, &merged, &stop, &gate, &jobs);
+            let (next, merged, stop, gate, jobs, too_far) = (&next, &merged, &stop, &gate, &jobs, &too_far);
             sc.spawn(move || loop {
                 let k = next.fetch_add(1, Ordering::Relaxed);
                 if k >= n {
                     break;
                 }
                 let mut g = gate.0.lock().unwrap();
-                while k >= merged.load(Ordering::Acquire) + ahead && !stop.load(Ordering::Acquire) {
+                while too_far(k, merged.load(Ordering::Acquire)) && !stop.load(Ordering::Acquire) {
                     g = gate.1.wait(g).unwrap();
                 }
                 drop(g);
@@ -643,7 +647,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                     let (i, r) = rx.recv().map_err(|_| format!("{}: not unpacked", cpv(k)))?;
                     ready.insert(i, r);
                 };
-                r?;
+                let files = r?;
                 if stop::asked() {
                     return Err(format!("stopped: {k} of {n} packages installed; the same command does the rest"));
                 }
@@ -653,7 +657,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 uninstall(true, &mut owners)?;
                 say!("({}/{n}) installing {}", k + 1, cpv(k));
                 let old = s.replaces.map(|j| &inst[j]);
-                let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, true)
+                let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, Some(files))
                     .map_err(|e| trouble(cpv(k), e))?;
                 for note in notes {
                     say!("  note: {note}");
@@ -680,7 +684,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     for note in cleaned.iter().flatten() {
         say!("note: {note}");
     }
-    finish(&o.root, &scripts);
+    finish(&o.root, &owners, &scripts);
     result.and(cleaned.map(|_| true))
 }
 
@@ -728,8 +732,10 @@ mod stop {
 }
 
 /// After the files changed: the caches, and all of it on the disk.
-fn finish(root: &Path, scripts: &Scripts) {
-    ldconfig(root);
+fn finish(root: &Path, owners: &Owners, scripts: &Scripts) {
+    if owners.libs_changed {
+        ldconfig(root);
+    }
     for note in scripts.finish(root) {
         say!("note: {note}");
     }
@@ -877,8 +883,11 @@ fn remove(o: &Opts) -> Result<(), String> {
     if o.dry_run || (!doomed.is_empty() && !confirm(o, "\nRemove them?")) {
         return Ok(());
     }
-    let mut owners = Owners::load(&o.root, &inst).map_err(|e| e.to_string())?;
     let scripts = scripts(o);
+    scripts.prepare(&o.root, doomed.iter().map(|&i| inst[i].pkg.defined_phases.as_str()), &["prerm", "postrm"]);
+    let contents = doomed.iter().map(|&i| inst[i].contents()).collect::<io::Result<Vec<_>>>().map_err(|e| e.to_string())?;
+    let names = contents.iter().flatten().filter_map(|e| e.path().rsplit('/').next()).collect();
+    let mut owners = Owners::load_named(&o.root, &inst, Some(&names)).map_err(|e| e.to_string())?;
     stop::catch();
     let mut gone = HashSet::new();
     let result = resolve::users_first(&inst, &doomed).into_iter().try_for_each(|i| {
@@ -898,7 +907,7 @@ fn remove(o: &Opts) -> Result<(), String> {
     if result.is_ok() {
         world::edit(&o.root, world::WORLD_SETS, &[], &|l| sets.iter().any(|s| *s == l)).map_err(|e| e.to_string())?;
     }
-    finish(&o.root, &scripts);
+    finish(&o.root, &owners, &scripts);
     result
 }
 
@@ -990,7 +999,9 @@ fn owner(o: &Opts) -> Result<(), String> {
     if o.args.is_empty() {
         return Err("owner of what? (yoi owner FILE...)".into());
     }
-    let owners = Owners::load(&o.root, &installed(o)?).map_err(|e| e.to_string())?;
+    let inst = vdb::names(&o.root).and_then(|names| vdb::read(&o.root, &names, &[]));
+    let names = o.args.iter().map(|w| w.rsplit('/').next().unwrap_or(w)).collect();
+    let owners = inst.and_then(|inst| Owners::load_named(&o.root, &inst, Some(&names))).map_err(|e| e.to_string())?;
     let mut real = merge::Real::new(&o.root);
     let mut unknown = Vec::new();
     for w in &o.args {
@@ -1110,8 +1121,9 @@ fn info(o: &Opts) -> Result<(), String> {
 
 fn list(o: &Opts) -> Result<(), String> {
     let mut out = io::BufWriter::new(io::stdout().lock());
-    for i in installed(o)? {
-        let _ = writeln!(out, "{} {}", cp_of(&i.pkg.cpv), i.pkg.cpv().version);
+    for cpv in vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))? {
+        let version = yoi2::version::Cpv::parse(&cpv).map(|c| c.version.to_string()).unwrap_or_default();
+        let _ = writeln!(out, "{} {version}", cp_of(&cpv));
     }
     Ok(())
 }

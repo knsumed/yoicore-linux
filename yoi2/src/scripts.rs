@@ -77,7 +77,7 @@ fn usual_call(call: &str) -> Option<&'static [Hook]> {
         "gnome2_schemas_savelist" | "gnome2_schemas_update" => &[Hook::Schemas],
         "gnome2_gdk_pixbuf_savelist" | "gnome2_gdk_pixbuf_update" => &[Hook::Pixbuf],
         "gnome2_giomodule_cache_update" => &[Hook::Gio],
-        "font_pkg_postinst" => &[Hook::Fonts],
+        "font_pkg_postinst" | "font_pkg_postrm" => &[Hook::Fonts],
         // Only a check for Java developers.
         "java-pkg-2_pkg_preinst" | "java-pkg-opt-2_pkg_preinst" => &[],
         "udev_reload" => &[Hook::Udev],
@@ -296,6 +296,16 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// What of the usual there is in a script that Portage has to run.  When a
+/// package is removed, those calls do nothing by themselves: they look for a
+/// list that its preinst left in the environment, which yoi does not save.
+fn hooks_in(env: &str, phase: &str) -> BTreeSet<Hook> {
+    let head = format!("pkg_{phase} ()");
+    let body = env.lines().skip_while(|l| l.trim_end() != head).skip(1).take_while(|l| *l != "}");
+    let words = body.flat_map(|l| l.split(|c: char| c.is_whitespace() || c == ';'));
+    words.filter_map(usual_call).flatten().copied().collect()
+}
+
 /// Whether some version of the package `atom` is installed.
 fn installed(root: &Path, atom: &str) -> bool {
     let name = atom.split(['[', ':']).next().unwrap_or_default();
@@ -327,8 +337,8 @@ fn show(root: &Path, says: &[Say]) {
     }
 }
 
-/// `usual` for a compressed environment, with the bzip2 that Portage needs too.
-fn usual_bz2(env: &[u8], phase: &str, root: &Path, fresh: bool) -> Option<Usual> {
+/// The saved build environment, with the bzip2 that Portage needs too.
+fn unpacked(env: &[u8]) -> Option<String> {
     let mut child =
         Command::new("bzip2").arg("-dc").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
     let mut stdin = child.stdin.take()?;
@@ -336,10 +346,7 @@ fn usual_bz2(env: &[u8], phase: &str, root: &Path, fresh: bool) -> Option<Usual>
         s.spawn(move || stdin.write_all(env));
         child.wait_with_output().ok()
     })?;
-    if !out.status.success() {
-        return None;
-    }
-    usual(&String::from_utf8_lossy(&out.stdout), phase, &root.to_string_lossy(), fresh)
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 impl Scripts {
@@ -364,10 +371,20 @@ impl Scripts {
         Scripts { ebuild: None, hooks: Mutex::default(), runner: Runner::default() }
     }
 
+    /// Starts Portage while the packages are fetched or read, if enough of
+    /// them (these are their DEFINED_PHASES) have a script.
+    pub fn prepare<'a>(&self, root: &Path, phases: impl Iterator<Item = &'a str>, wanted: &[&str]) {
+        let with = phases.filter(|p| p.split(' ').any(|p| wanted.contains(&p))).count();
+        if let Some(ebuild) = self.ebuild.as_ref().filter(|_| with >= 4) {
+            self.runner.prepare(ebuild.clone(), root.into());
+        }
+    }
+
     /// What the package's preinst notes for its postinst, if it does nothing
     /// else: it need not run, `postinst` then does what it asks for.
     pub fn usual_preinst(&self, root: &Path, env: Option<&[u8]>, fresh: bool) -> Option<Usual> {
-        self.ebuild.as_ref().and(env).and_then(|e| usual_bz2(e, "preinst", root, fresh))
+        let env = self.ebuild.as_ref().and(env).and_then(unpacked)?;
+        usual(&env, "preinst", &root.to_string_lossy(), fresh)
     }
 
     fn note(&self, root: &Path, vdb_dir: &Path, found: Usual) {
@@ -380,9 +397,13 @@ impl Scripts {
     /// Whether the script is one of the usual ones: noted, for `finish`.
     fn is_usual(&self, root: &Path, vdb_dir: &Path, phase: &str, fresh: bool) -> bool {
         let env = fs::read(vdb_dir.join("environment.bz2")).ok().filter(|_| self.ebuild.is_some());
-        let Some(found) = env.and_then(|e| usual_bz2(&e, phase, root, fresh)) else { return false };
-        self.note(root, vdb_dir, found);
-        true
+        let Some(env) = env.and_then(|e| unpacked(&e)) else { return false };
+        let found = usual(&env, phase, &root.to_string_lossy(), fresh);
+        let known = found.is_some();
+        if known || phase.ends_with("rm") {
+            self.note(root, vdb_dir, found.unwrap_or_else(|| Usual { hooks: hooks_in(&env, phase), says: Vec::new() }));
+        }
+        known
     }
 
     /// Once, after the last package: what the usual scripts asked for.
@@ -663,6 +684,8 @@ mod tests {
         assert_eq!(hooks(&body.replace("gnome2_gio", "gio"), ""), None);
         assert_eq!(hooks("if [[ -n \"${ROOT}\" ]]; then\nx;\nelse\nudev_reload;\nfi", ""), set(&[Hook::Udev]));
         assert_eq!(hooks("    elog one > /etc/passwd", ""), None);
+        let odd = "pkg_postrm () \n{ \n    rm x;\n    use gui && xdg_icon_cache_update\n}\nf () \n{ \n    udev_reload\n}\n";
+        assert_eq!(Some(hooks_in(odd, "postrm")), set(&[Hook::Icons]));
     }
 
     #[test]

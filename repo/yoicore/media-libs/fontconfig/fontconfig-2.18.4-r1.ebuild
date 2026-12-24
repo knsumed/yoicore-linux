@@ -95,6 +95,12 @@ src_prepare() {
 	# On bumps, please check to see if this has been fixed
 	# to allow local access!
 	sed -i -e '/test-crbug1004254/d' test/meson.build || die
+
+	# yoiCore: fc-cache ends with two seconds of sleep for file systems
+	# that keep dates to the second.  Ours keep nanoseconds, which the
+	# caches are compared with.
+	grep -q '^	sleep (2);$' fc-cache/fc-cache.c || die
+	sed -i -e 's/^	sleep (2);$/	;/' fc-cache/fc-cache.c || die
 }
 
 multilib_src_configure() {

@@ -30,6 +30,8 @@ enum Message {
     Run(Job, Result<Sender<io::Result<ExitStatus>>, String>),
     /// A directory that the jobs before it use.
     Remove(PathBuf),
+    /// Start Portage: scripts will come.
+    Prepare(PathBuf, PathBuf),
     /// Portage or what it runs on is replaced: start it again next time.
     Restart,
     Wait(Sender<()>),
@@ -58,6 +60,7 @@ impl Runner {
                             Err(e) => late.lock().unwrap().push(format!("{what} not run ({}: {e})", job.program.display())),
                         },
                         Message::Remove(dir) => drop(std::fs::remove_dir_all(dir)),
+                        Message::Prepare(ebuild, root) => server.start(&ebuild, &root),
                         Message::Restart => server = Server::Off,
                         Message::Wait(reply) => drop(reply.send(())),
                     }
@@ -78,6 +81,10 @@ impl Runner {
     /// Without waiting; `wait` returns `what` if it fails.
     pub fn later(&self, job: Job, what: String) {
         self.send(Message::Run(job, Err(what)));
+    }
+
+    pub fn prepare(&self, ebuild: PathBuf, root: PathBuf) {
+        self.send(Message::Prepare(ebuild, root));
     }
 
     pub fn remove(&self, dir: PathBuf) {
@@ -105,7 +112,8 @@ enum Server {
     Off,
     /// It does not work here.
     Never,
-    On { child: Child, pipe: BufReader<UnixStream>, ebuild: PathBuf },
+    /// `ready`: it said so.
+    On { child: Child, pipe: BufReader<UnixStream>, ebuild: PathBuf, ready: bool },
 }
 
 impl Drop for Server {
@@ -131,15 +139,19 @@ fn python_script(program: &Path) -> Option<(PathBuf, PathBuf)> {
 }
 
 impl Server {
-    fn start(script: PathBuf, python: &Path, root: &Path) -> Option<Server> {
+    fn start(&mut self, program: &Path, root: &Path) {
+        if matches!(self, Server::Off) && program.ends_with("ebuild") {
+            *self = python_script(program).and_then(|(s, python)| Server::spawn(s, &python, root)).unwrap_or(Server::Never);
+        }
+    }
+
+    fn spawn(script: PathBuf, python: &Path, root: &Path) -> Option<Server> {
         let (ours, theirs) = UnixStream::pair().ok()?;
         let mut cmd = command(python, root);
         cmd.args(["-c", include_str!("ebuild_server.py")]).arg(&script).stdin(Stdio::from(OwnedFd::from(theirs)));
         let child = cmd.spawn().ok()?;
         drop(cmd); // our copy of its end: else its death goes unseen
-        let mut server = Server::On { child, pipe: BufReader::new(ours), ebuild: script };
-        server.answer().ok()?;
-        Some(server)
+        Some(Server::On { child, pipe: BufReader::new(ours), ebuild: script, ready: false })
     }
 
     fn answer(&mut self) -> io::Result<ExitStatus> {
@@ -150,10 +162,13 @@ impl Server {
     }
 
     fn run(&mut self, job: &Job) -> io::Result<ExitStatus> {
-        if matches!(self, Server::Off) && job.program.ends_with("ebuild") {
-            *self = python_script(&job.program)
-                .and_then(|(script, python)| Server::start(script, &python, &job.root))
-                .unwrap_or(Server::Never);
+        self.start(&job.program, &job.root);
+        if matches!(self, Server::On { ready: false, .. }) {
+            if self.answer().is_err() {
+                *self = Server::Never;
+            } else if let Server::On { ready, .. } = self {
+                *ready = true;
+            }
         }
         if let Server::On { pipe, ebuild, .. } = self {
             let script = ebuild.with_file_name(job.program.file_name().unwrap_or_default());
@@ -219,16 +234,28 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let module = dir.join("portage/package/ebuild");
         std::fs::create_dir_all(&module).unwrap();
-        std::fs::write(module.join("doebuild.py"), "_post_phase_cmds = {'postinst': 1}\n_spawn_phase = print\n").unwrap();
+        // As much of Portage as the server touches.
+        std::fs::write(module.join("doebuild.py"), "_post_phase_cmds = {'postinst': 1}\n_spawn_phase = lambda phase, s: open(s['T'] + '/seen', 'a').write(open(s['T'] + '/environment').read())\n").unwrap();
+        let portage = format!(
+            "from . import const\nclass Settings(dict):\n    lock = unlock = lambda self: 0\n    backup_changes = lambda self, key: 0\nsettings = Settings(T={dir:?}, EAPI='8')\n_reset_legacy_globals = lambda: 0\n"
+        );
+        std::fs::write(dir.join("portage/__init__.py"), portage).unwrap();
+        std::fs::write(dir.join("portage/const.py"), format!("PORTAGE_BIN_PATH = {dir:?}\n")).unwrap();
+        std::fs::write(dir.join("isolated-functions.sh"), "").unwrap();
+        std::fs::write(dir.join("phase-functions.sh"), "__filter_readonly_variables() { $PORTAGE_PYTHON filter 'ROOT T'; }\n").unwrap();
+        let filter = "def filter_bash_environment(bad, i, o):\n    o.writelines(l for l in i if not bad.match(l.split(b'=')[0]))\n";
+        std::fs::write(dir.join("filter-bash-environment.py"), filter).unwrap();
+        let environment = || std::fs::write(dir.join("environment"), "ROOT=x\nTT=y\n1=z\n").unwrap();
+        environment();
         let say = "open(os.environ['LOG'], 'a').write(f'{os.getppid() == START} {sys.argv[1:]} {os.environ.get(\"X\")}\\n')";
         let script = dir.join("ebuild");
         let ebuild = format!(
-            "import os, sys\nsys.path.insert(0, {dir:?})\nSTART = os.getpid()\ndef main():\n    {say}\n    sys.exit(sys.argv[2] == 'bad')\n"
+            "import os, sys\nsys.path.insert(0, {dir:?})\nSTART = os.getpid()\ndef main():\n    {say}\n    import portage\n    portage.package.ebuild.doebuild._spawn_phase('postinst', portage.settings)\n    sys.exit(sys.argv[2] == 'bad')\n"
         );
         std::fs::write(&script, ebuild).unwrap();
         std::fs::write(dir.join("env-update"), "import os, sys\nSTART = os.getppid()\n".to_string() + say).unwrap();
         let log = dir.join("log");
-        let mut server = Server::start(script, Path::new("python3"), &dir).expect("the server starts");
+        let mut server = Server::spawn(script, Path::new("python3"), &dir).expect("the server starts");
         let mut run = |program: &str, args: &[&str], x: Option<&str>| {
             let env = [("LOG", log.clone().into())].into_iter().chain(x.map(|x| ("X", x.into()))).collect();
             let args = args.iter().map(OsString::from).collect();
@@ -236,9 +263,12 @@ mod tests {
         };
         assert_eq!(run("/usr/bin/ebuild", &["a b", "postinst"], Some("1")), Some(0));
         assert_eq!(run("/usr/bin/env-update", &[], None), Some(0));
+        assert!(!dir.join("environment").exists(), "left for the next script");
+        environment();
         assert_eq!(run("/usr/bin/ebuild", &["c", "bad"], None), Some(1));
         let expect = "True ['a b', 'postinst'] 1\nTrue [] None\nTrue ['c', 'bad'] None\n";
         assert_eq!(std::fs::read_to_string(&log).unwrap(), expect);
+        assert_eq!(std::fs::read_to_string(dir.join("seen")).unwrap(), "TT=y\nTT=y\n");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

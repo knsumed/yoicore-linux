@@ -6,12 +6,20 @@ Usage: python -c THIS EBUILD, with a socket as standard input.  A request is
 one line, SCRIPT NUL ARGS... NUL NUL KEY=VALUE..., and the answer its wait
 status.  Each request runs in a fork, so it starts from a clean Portage.
 """
+import atexit
+import functools
+import gc
+import io
 import os
+import re
 import runpy
+import subprocess
 import sys
+import traceback
 
 ebuild = sys.argv[1]
 main = runpy.run_path(ebuild, run_name="yoi")["main"]
+import portage
 import portage.package.ebuild.doebuild as doebuild
 
 # Portage's checks after a script.  They are for the build machine: yoi does
@@ -19,15 +27,94 @@ import portage.package.ebuild.doebuild as doebuild
 doebuild._post_phase_cmds.pop("preinst", None)
 doebuild._post_phase_cmds.pop("postinst", None)
 
+# Portage saves all variables and functions of the script twice afterwards:
+# for the next phase, which only preinst has here, and in the installed
+# environment.bz2, where yoi keeps the package's own.  A bashrc is the last
+# thing read before the script.
+keep = os.memfd_create("bashrc")
+os.write(
+    keep,
+    b"""if [[ ${EBUILD_PHASE} != preinst ]]; then
+__save_ebuild_env() { :; }
+fi
+__filter_readonly_variables() { cat; }
+""",
+)
+keep = f"/proc/{os.getpid()}/fd/{keep}"
+
+# Before a script Portage filters the saved variables with several programs;
+# here its filter runs in this process.  Only the pattern comes from bash.
+bash_filter = runpy.run_path(os.path.join(portage.const.PORTAGE_BIN_PATH, "filter-bash-environment.py"))
+PATTERN = """
+source "${PORTAGE_BIN_PATH}/isolated-functions.sh" && source "${PORTAGE_BIN_PATH}/phase-functions.sh" || exit
+PORTAGE_PYTHON=echo
+__filter_readonly_variables --filter-features --filter-locale --filter-path --filter-sandbox </dev/null
+"""
+
+
+@functools.cache
+def pattern(eapi, emerge_from):
+    env = {"PORTAGE_BIN_PATH": portage.const.PORTAGE_BIN_PATH, "PATH": os.environ["PATH"]}
+    env |= {"EAPI": eapi, "EMERGE_FROM": emerge_from}
+    out = subprocess.run(["bash", "-c", PATTERN], env=env, stdout=subprocess.PIPE, check=True).stdout
+    return re.compile(b"^(" + b"|".join([*out.split()[1:], rb"\d.*", rb".*\W.*"]) + b")$")
+
 
 def spawn_phase(phase, settings, *args, spawn=doebuild._spawn_phase, **kwargs):
-    if phase == "preinst":  # yoi writes the package's own environment.bz2 after it
-        settings.pop("PORTAGE_UPDATE_ENV", None)
-    return spawn(phase, settings, *args, **kwargs)
+    settings.pop("PORTAGE_UPDATE_ENV", None)
+    files = settings.get("PORTAGE_BASHRC_FILES", "")
+    settings["PORTAGE_BASHRC_FILES"] = f"{files}\n{keep}".strip()
+    saved = os.path.join(settings["T"], "environment")
+    if os.path.exists(saved):
+        out = io.BytesIO()
+        with open(saved, "rb") as f:
+            bash_filter["filter_bash_environment"](
+                pattern(settings["EAPI"], settings.get("EMERGE_FROM", "")), f, out
+            )
+        with open(saved, "wb") as f:
+            f.write(out.getvalue())
+        if os.path.exists(saved + ".raw"):
+            os.unlink(saved + ".raw")
+    try:
+        return spawn(phase, settings, *args, **kwargs)
+    finally:
+        # Written without variables and functions, see above; the package's
+        # next script would find it and do nothing.
+        if phase != "preinst" and os.path.exists(saved):
+            os.unlink(saved)
 
 
 doebuild._spawn_phase = spawn_phase
 
+
+def configured():
+    """What Portage's configuration depends on that packages change."""
+    try:
+        return os.stat(os.path.join(os.environ.get("ROOT", "/"), "etc/profile.env")).st_mtime_ns
+    except OSError:
+        return None
+
+
+def run(args, env):
+    for key, value in env:
+        os.environ[key] = value
+    sys.argv = args
+    if args[0] != ebuild:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+        runpy.run_path(args[0], run_name="__main__")
+        return
+    portage.settings.unlock()
+    for key, value in env:
+        portage.settings[key] = value
+        portage.settings.backup_changes(key)
+    portage.settings.lock()
+    main()
+
+
+loaded = ()
+for eapi in "7", "8", "9":
+    pattern(eapi, "ebuild")
+gc.freeze()  # shared with the forks as it is
 requests = os.fdopen(os.dup(0), "rb")
 answers = os.dup(0)
 os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
@@ -35,18 +122,28 @@ os.write(answers, b"0\n")
 for line in requests:
     args, _, env = line[:-1].partition(b"\0\0")
     args = [os.fsdecode(a) for a in args.split(b"\0")]
+    env = [os.fsdecode(e).split("=", 1) for e in env.split(b"\0") if e]
+    if args[0] == ebuild and loaded != (now := configured()):
+        portage._reset_legacy_globals()
+        portage.settings.lock()  # reads the configuration
+        loaded = now
     pid = os.fork()
     if not pid:
-        requests.close()
-        os.close(answers)
-        for item in filter(None, env.split(b"\0")):
-            key, _, value = item.partition(b"=")
-            os.environb[key] = value
-        sys.argv = args
-        if args[0] == ebuild:
-            main()
-        else:
-            os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
-            runpy.run_path(args[0], run_name="__main__")
-        sys.exit()
+        status = 1
+        try:
+            requests.close()
+            os.close(answers)
+            run(args, env)
+            status = 0
+        except SystemExit as e:
+            status = e.code if isinstance(e.code, int) else int(bool(e.code))
+            if isinstance(e.code, str):
+                print(e.code, file=sys.stderr)
+        except BaseException:
+            traceback.print_exc()
+        finally:  # without the slow end of Python: nothing in memory matters
+            atexit._run_exitfuncs()
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(status & 255)
     os.write(answers, b"%d\n" % os.waitpid(pid, 0)[1])

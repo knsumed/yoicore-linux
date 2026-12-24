@@ -8,13 +8,14 @@ use crate::gpkg;
 use crate::scripts::Scripts;
 use crate::vdb::{self, Entry, Installed};
 use md5::{Digest, Md5};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{hash_map, BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::{c_char, CString, OsStr};
 use std::fs;
 use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{lchown, DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 fn err(msg: String) -> io::Error {
     io::Error::other(msg)
@@ -66,7 +67,7 @@ impl<'a> Real<'a> {
 /// Who owns which path ([`Real`] names), read from every CONTENTS file once
 /// per command.
 pub struct Owners {
-    files: HashMap<String, String>,
+    files: HashMap<String, Arc<str>>,
     /// Files that several packages list, with all of them: a file that moved
     /// from one to the other in an interrupted update, or two versions of one
     /// package. Deleted with the last of them.
@@ -79,12 +80,20 @@ pub struct Owners {
     /// Libraries of replaced versions, by package, with their [`Real`] names:
     /// they stay until the programs that use them are replaced too.
     old_libs: Vec<(String, Vec<(String, Entry)>)>,
+    /// A library was installed or removed: `ldconfig` has to run.
+    pub libs_changed: bool,
     protect: Vec<String>,
     unprotect: Vec<String>,
 }
 
 impl Owners {
     pub fn load(root: &Path, installed: &[Installed]) -> io::Result<Owners> {
+        Owners::load_named(root, installed, None)
+    }
+
+    /// Only of files and directories with these names, whatever directory
+    /// they are in: enough to look them up, or to remove them.
+    pub fn load_named(root: &Path, installed: &[Installed], names: Option<&HashSet<&str>>) -> io::Result<Owners> {
         let mut o = Owners {
             files: HashMap::new(),
             contested: HashMap::new(),
@@ -92,6 +101,7 @@ impl Owners {
             leaving: HashSet::new(),
             restore: false,
             old_libs: Vec::new(),
+            libs_changed: false,
             // As the profile has it; packages add to both in /etc/env.d, the
             // user in make.conf.
             protect: vec!["/etc".into()],
@@ -111,24 +121,33 @@ impl Owners {
                 }
             }
         }
-        let mut real = Real::new(root);
-        for i in installed {
-            o.add(&mut real, &i.pkg.cpv, &i.contents()?);
+        let parts = vdb::in_parallel(installed, |part| {
+            let mut real = Real::new(root);
+            let read = |i: &Installed| names.map_or_else(|| i.contents(), |n| i.contents_named(n));
+            part.iter().map(|i| Ok(Paths::of(&mut real, &read(i)?))).collect::<io::Result<Vec<_>>>()
+        });
+        let parts = parts.into_iter().collect::<io::Result<Vec<_>>>()?;
+        o.files.reserve(parts.iter().flatten().map(|p| p.files.len()).sum());
+        for (i, paths) in installed.iter().zip(parts.into_iter().flatten()) {
+            o.add_paths(&i.pkg.cpv, paths);
         }
         Ok(o)
     }
 
     fn add(&mut self, real: &mut Real, cpv: &str, entries: &[Entry]) {
-        let mut dirs = HashSet::new();
-        for e in entries {
-            match e {
-                Entry::Dir(p) => {
-                    dirs.insert(real.dir(p, 0));
-                }
-                _ => {
-                    let path = real.file(e.path());
-                    if let Some(o) = self.files.insert(path.clone(), cpv.to_string()).filter(|o| o != cpv) {
-                        self.contested.entry(path).or_default().extend([o, cpv.to_string()]);
+        self.libs_changed |= has_libs(entries);
+        self.add_paths(cpv, Paths::of(real, entries));
+    }
+
+    fn add_paths(&mut self, cpv: &str, Paths { files, dirs }: Paths) {
+        let cpv: Arc<str> = cpv.into();
+        for path in files {
+            match self.files.entry(path) {
+                hash_map::Entry::Vacant(e) => drop(e.insert(cpv.clone())),
+                hash_map::Entry::Occupied(mut e) => {
+                    let o = e.insert(cpv.clone());
+                    if o != cpv {
+                        self.contested.entry(e.key().clone()).or_default().extend([o.to_string(), cpv.to_string()]);
                     }
                 }
             }
@@ -139,26 +158,19 @@ impl Owners {
     }
 
     fn forget(&mut self, real: &mut Real, cpv: &str, entries: &[Entry]) {
-        let mut dirs = HashSet::new();
-        for e in entries {
-            match e {
-                Entry::Dir(p) => {
-                    dirs.insert(real.dir(p, 0));
+        self.libs_changed |= has_libs(entries);
+        let Paths { files, dirs } = Paths::of(real, entries);
+        for path in files {
+            if let Some(all) = self.contested.get_mut(&path) {
+                all.remove(cpv);
+                if let Some(o) = all.first() {
+                    self.files.insert(path.clone(), o.as_str().into());
                 }
-                _ => {
-                    let path = real.file(e.path());
-                    if let Some(all) = self.contested.get_mut(&path) {
-                        all.remove(cpv);
-                        if let Some(o) = all.first() {
-                            self.files.insert(path.clone(), o.clone());
-                        }
-                        if all.len() < 2 {
-                            self.contested.remove(&path);
-                        }
-                    } else if self.files.get(&path).is_some_and(|o| o == cpv) {
-                        self.files.remove(&path);
-                    }
+                if all.len() < 2 {
+                    self.contested.remove(&path);
                 }
+            } else if self.owner(&path) == Some(cpv) {
+                self.files.remove(&path);
             }
         }
         for d in dirs {
@@ -170,7 +182,7 @@ impl Owners {
 
     /// The package that owns `path` (a [`Real`] name).
     pub fn owner(&self, path: &str) -> Option<&str> {
-        self.files.get(path).map(String::as_str)
+        self.files.get(path).map(|o| &**o)
     }
 
     /// Whether `path` is configuration the user may have changed.
@@ -182,6 +194,29 @@ impl Owners {
         };
         within(&self.protect) > within(&self.unprotect)
     }
+}
+
+/// The [`Real`] names of what a package has.
+struct Paths {
+    files: Vec<String>,
+    dirs: HashSet<String>,
+}
+
+impl Paths {
+    fn of(real: &mut Real, entries: &[Entry]) -> Paths {
+        let mut p = Paths { files: Vec::with_capacity(entries.len()), dirs: HashSet::new() };
+        for e in entries {
+            match e {
+                Entry::Dir(d) => drop(p.dirs.insert(real.dir(d, 0))),
+                _ => p.files.push(real.file(e.path())),
+            }
+        }
+        p
+    }
+}
+
+fn has_libs(entries: &[Entry]) -> bool {
+    entries.iter().any(|e| !matches!(e, Entry::Dir(_)) && e.path().contains(".so"))
 }
 
 /// The words of every `KEY="..."` (over several lines too) in a shell-like
@@ -407,13 +442,40 @@ pub fn stage_root(root: &Path) -> PathBuf {
     root.join("var/cache/yoi/stage")
 }
 
+/// The files of an unpacked package, parents first, and their CONTENTS.
+#[derive(Default)]
+pub struct Image {
+    tree: Vec<(String, fs::Metadata)>,
+    contents: Vec<Entry>,
+}
+
+impl Image {
+    /// Reads `image`; files that did not change since `before` are not hashed
+    /// again.
+    fn read(image: &Path, before: &Image) -> io::Result<Image> {
+        let mut tree = Vec::new();
+        if image.exists() {
+            walk(image, "", &mut tree)?;
+        }
+        let id = |m: &fs::Metadata| (m.ino(), m.len(), m.ctime(), m.ctime_nsec());
+        let known: HashMap<_, _> = before.tree.iter().zip(&before.contents).map(|((rel, m), e)| (rel, (id(m), e))).collect();
+        let entry = |(rel, m): &(String, fs::Metadata)| match known.get(rel) {
+            Some((same, e)) if *same == id(m) => Ok((*e).clone()),
+            _ => image_entry(image, rel, m),
+        };
+        let contents = tree.iter().map(entry).collect::<io::Result<_>>()?;
+        Ok(Image { tree, contents })
+    }
+}
+
 /// Unpacks the image of `pkg` (the index's `cpv`) into its stage dir; safe
 /// to run ahead of time and in parallel, the merge itself stays in order.
-pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<()> {
+pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<Image> {
     let stage = stage_dir(root, cpv);
     let _ = fs::remove_dir_all(&stage);
     fs::DirBuilder::new().recursive(true).mode(0o700).create(&stage)?;
-    gpkg::unpack_image(pkg, &stage)
+    gpkg::unpack_image(pkg, &stage)?;
+    Image::read(&stage.join("image"), &Image::default())
 }
 
 /// The package a gpkg holds; an error unless it is the one the list promised:
@@ -428,7 +490,7 @@ pub fn named(meta: &BTreeMap<String, Vec<u8>>, promised: &str) -> io::Result<Str
 }
 
 /// Installs one gpkg into `root`, replacing `old` (same package and slot);
-/// `unpacked`: [`unpack`] already ran for it.
+/// `unpacked`: what [`unpack`] returned, if it already ran for it.
 pub fn install(
     root: &Path,
     pkg: &Path,
@@ -436,7 +498,7 @@ pub fn install(
     old: Option<&Installed>,
     owners: &mut Owners,
     scripts: &Scripts,
-    unpacked: bool,
+    unpacked: Option<Image>,
 ) -> io::Result<Notes> {
     let expect_cpv = entry.cpv.as_str();
     let mut notes = Notes::new();
@@ -468,9 +530,10 @@ pub fn install(
     let replaced = [("REPLACED_BY_VERSION", OsStr::new(&version))];
     let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
     let result = (|| -> io::Result<Vec<Entry>> {
-        if !unpacked {
-            unpack(root, pkg, &cpv)?;
-        }
+        let mut files = match unpacked {
+            Some(files) => files,
+            None => unpack(root, pkg, &cpv)?,
+        };
         if preinst {
             // Portage runs an ebuild only from a repository or the vdb.
             let mut lent = None;
@@ -492,15 +555,13 @@ pub fn install(
             }
             done?;
         }
-        let mut tree = Vec::new();
-        if image.exists() {
-            walk(&image, "", &mut tree)?;
-            if own_by_name(root, &stage, &tree)? {
-                tree.clear();
-                walk(&image, "", &mut tree)?;
-            }
+        if preinst {
+            files = Image::read(&image, &files)?;
         }
-        let contents = tree.iter().map(|(rel, m)| image_entry(&image, rel, m)).collect::<io::Result<Vec<_>>>()?;
+        if own_by_name(root, &stage, &files.tree)? {
+            files = Image::read(&image, &files)?;
+        }
+        let Image { tree, contents } = files;
         let mut real = Real::new(root);
         let old_files: HashMap<String, Entry> = old_contents.iter().map(|e| (real.file(e.path()), e.clone())).collect();
         let obstacles = check_collisions(root, &tree, &contents, &cpv, &old_files, owners, &mut notes)?;
@@ -1001,7 +1062,7 @@ mod tests {
             let mut owners = Owners::load(&self.root, &self.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none(), false)
+            install(&self.root, pkg, &entry, old, &mut owners, &Scripts::none(), None)
         }
     }
 
@@ -1178,7 +1239,7 @@ mod tests {
             let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
             let mut entry = crate::index::Pkg::default();
             entry.set("CPV", cpv);
-            let mut notes = install(&env.root, p, &entry, old, &mut owners, &scripts, false).unwrap();
+            let mut notes = install(&env.root, p, &entry, old, &mut owners, &scripts, None).unwrap();
             scripts.wait(&mut notes);
             notes
         };
@@ -1280,7 +1341,7 @@ mod tests {
         let mut owners = Owners::load(&env.root, &installed).unwrap();
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", cpv);
-        install(&env.root, &out, &entry, installed.first(), &mut owners, scripts, false).inspect(|_| scripts.wait(&mut Notes::new()))
+        install(&env.root, &out, &entry, installed.first(), &mut owners, scripts, None).inspect(|_| scripts.wait(&mut Notes::new()))
     }
 
     #[test]
@@ -1406,10 +1467,11 @@ mod tests {
         unpack(&env.root, &p, "a/foo-1").unwrap();
         let image = stage_dir(&env.root, "a/foo-1").join("image");
         fs::hard_link(image.join("usr/bin/a"), image.join("usr/bin/c")).unwrap();
+        let files = Image::read(&image, &Image::default()).unwrap();
         let mut owners = Owners::load(&env.root, &[]).unwrap();
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", "a/foo-1");
-        install(&env.root, &p, &entry, None, &mut owners, &Scripts::none(), true).unwrap();
+        install(&env.root, &p, &entry, None, &mut owners, &Scripts::none(), Some(files)).unwrap();
         fs::remove_dir_all(&shm).unwrap();
         let m = |f: &str| fs::symlink_metadata(env.root.join(f)).unwrap();
         assert_eq!(m("usr/bin/a").ino(), m("usr/bin/c").ino());
@@ -1434,7 +1496,7 @@ mod tests {
         owners.restore = true;
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", "a/foo-3");
-        install(&env.root, &v(3, "b"), &entry, Some(&env.find("a/foo-3")), &mut owners, &Scripts::none(), false).unwrap();
+        install(&env.root, &v(3, "b"), &entry, Some(&env.find("a/foo-3")), &mut owners, &Scripts::none(), None).unwrap();
         assert!(conf.exists());
     }
 
@@ -1469,7 +1531,7 @@ mod tests {
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", "a/lib-2");
         let v2 = env.pkg("a/lib-2", &tree(&[("usr/lib64/libx.so.2", Some("2"))]));
-        install(&env.root, &v2, &entry, Some(&env.find("a/lib-1")), &mut owners, &Scripts::none(), false).unwrap();
+        install(&env.root, &v2, &entry, Some(&env.find("a/lib-1")), &mut owners, &Scripts::none(), None).unwrap();
         // The programs that use them may still come in this transaction.
         assert!(lib("libx.so.1").exists() && lib("liby.so.1").exists() && !lib("other").exists());
         let notes = drop_old_libs(&env.root, &mut owners).unwrap();

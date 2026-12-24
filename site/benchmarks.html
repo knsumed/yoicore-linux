@@ -18,65 +18,65 @@
 </nav>
 <main>
 <h1>yoi against pacman</h1>
-<p>yoi is faster at searching and at small installations. pacman is faster at large installations and at removing. Shorter bars are better.</p>
+<p>yoi is faster in nine of ten tests. pacman is faster at the first download of the full package list. Shorter bars are better.</p>
 <h2>yoi is faster</h2>
 <div class="bench">
-  <h3>Search for a package</h3>
-  <div class="bar yoi">yoi<span style="width:33%"></span><em>80 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>240 ms</em></div>
-</div>
-<div class="bench">
-  <h3>Show a package</h3>
-  <div class="bar yoi">yoi<span style="width:26%"></span><em>60 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>230 ms</em></div>
+  <h3>Install VLC, GIMP and OBS Studio</h3>
+  <div class="bar yoi">yoi<span style="width:74%"></span><em>7.4 s</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>10.0 s</em></div>
 </div>
 <div class="bench">
   <h3>Install a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:34%"></span><em>130 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:32%"></span><em>120 ms</em></div>
   <div class="bar arch">pacman<span style="width:100%"></span><em>380 ms</em></div>
 </div>
 <div class="bench">
+  <h3>Remove VLC, GIMP, OBS and what only they needed</h3>
+  <div class="bar yoi">yoi<span style="width:78%"></span><em>2.1 s</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>2.7 s</em></div>
+</div>
+<div class="bench">
+  <h3>Remove a small package (tree)</h3>
+  <div class="bar yoi">yoi<span style="width:84%"></span><em>43 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>51 ms</em></div>
+</div>
+<div class="bench">
+  <h3>Search for a package</h3>
+  <div class="bar yoi">yoi<span style="width:36%"></span><em>95 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>270 ms</em></div>
+</div>
+<div class="bench">
+  <h3>Show a package</h3>
+  <div class="bar yoi">yoi<span style="width:35%"></span><em>85 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>240 ms</em></div>
+</div>
+<div class="bench">
   <h3>Check for new packages, none there</h3>
-  <div class="bar yoi">yoi<span style="width:55%"></span><em>340 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>620 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:77%"></span><em>400 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>520 ms</em></div>
+</div>
+<div class="bench">
+  <h3>List installed packages</h3>
+  <div class="bar yoi">yoi<span style="width:27%"></span><em>3 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>11 ms</em></div>
+</div>
+<div class="bench">
+  <h3>Find the owner of a file</h3>
+  <div class="bar yoi">yoi<span style="width:88%"></span><em>7 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>8 ms</em></div>
 </div>
 <h2>pacman is faster</h2>
 <div class="bench">
   <h3>Download the full package list</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>1.8 s</em></div>
-  <div class="bar arch">pacman<span style="width:80%"></span><em>1.4 s</em></div>
-</div>
-<div class="bench">
-  <h3>List installed packages</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>11 ms</em></div>
-  <div class="bar arch">pacman<span style="width:82%"></span><em>9 ms</em></div>
-</div>
-<div class="bench">
-  <h3>Find the owner of a file</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>74 ms</em></div>
-  <div class="bar arch">pacman<span style="width:12%"></span><em>9 ms</em></div>
-</div>
-<div class="bench">
-  <h3>Install VLC, GIMP and OBS Studio</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>10.5 s</em></div>
-  <div class="bar arch">pacman<span style="width:78%"></span><em>8.2 s</em></div>
-</div>
-<div class="bench">
-  <h3>Remove a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>140 ms</em></div>
-  <div class="bar arch">pacman<span style="width:29%"></span><em>40 ms</em></div>
-</div>
-<div class="bench">
-  <h3>Remove VLC, GIMP, OBS and what only they needed</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>3.3 s</em></div>
-  <div class="bar arch">pacman<span style="width:67%"></span><em>2.2 s</em></div>
+  <div class="bar yoi">yoi<span style="width:100%"></span><em>1.7 s</em></div>
+  <div class="bar arch">pacman<span style="width:76%"></span><em>1.3 s</em></div>
 </div>
 <h2>How it was measured</h2>
 <ul>
-  <li>24 December 2026, one virtual machine with 4 processors, both systems in memory, one after the other. Median of four rounds; two rounds for the large installation.</li>
-  <li>yoi 0.2.0-r1 against pacman from the Arch Linux bootstrap image 2026.12.01.</li>
+  <li>25 December 2026, one virtual machine with 4 processors, both systems in memory, one after the other. Median of four rounds.</li>
+  <li>yoi 0.2.0-r2 against pacman from the Arch Linux bootstrap image 2026.12.01.</li>
   <li>Packages were downloaded beforehand. For the three programs pacman installs 305 packages and yoi 187, because the two distributions split and build them differently.</li>
-  <li>Signature checks were off on both sides, as not all of our packages were signed yet. With them pacman takes 12.4 s for the large installation; yoi has not been measured with them.</li>
+  <li>Signature checks were off on both sides, as not all of our packages were signed yet. With them pacman takes 16.6 s for the large installation; yoi has not been measured with them.</li>
   <li>The two package lists come from different servers, so those two tests also measure the network.</li>
 </ul>
 </main>
