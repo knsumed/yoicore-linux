@@ -74,7 +74,9 @@ games-strategy
 games-util
 gnome-base
 gnome-extra
+gnustep-apps
 gnustep-base
+gnustep-libs
 gui-apps
 gui-libs
 gui-terms

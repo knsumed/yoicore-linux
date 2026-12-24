@@ -1,0 +1,16 @@
+#!/bin/sh
+# Session bus for the X11 sessions of startx, LightDM, SDDM and LXDM: they source
+# this file, then run ${command}.  sys-apps/dbus is built without X11 on yoiCore,
+# so its own script, which needs dbus-launch to follow the X server, is missing.
+case ${command} in
+	""|*dbus-run-session*|*dbus-launch*) ;;
+	*)
+		# Window managers that do not start /etc/xdg/autostart themselves.
+		case ${DESKTOP_SESSION##*/} in
+			cde|e16|enlightenment|moksha|nscde|wmaker)
+				command="/usr/libexec/session-autostart ${command}" ;;
+		esac
+		if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ]; then
+			command="dbus-run-session -- ${command}"
+		fi ;;
+esac

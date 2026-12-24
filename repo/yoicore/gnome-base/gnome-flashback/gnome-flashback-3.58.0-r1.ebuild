@@ -60,7 +60,17 @@ RDEPEND="${RDEPEND}
 	gnome-base/gnome-panel
 	gnome-base/gnome-settings-daemon
 	gnome-extra/tecla
+	elogind? ( gnome-base/gnome-session-standalone )
 "
+
+src_prepare() {
+	# yoiCore: gnome-session 50 starts the shell and panel with systemd units only.
+	if use elogind; then
+		sed -i -e 's|exec gnome-session |exec /usr/libexec/gnome-session-standalone |' data/Makefile.in || die
+		grep -q session-standalone data/Makefile.in || die
+	fi
+	gnome2_src_prepare
+}
 
 src_configure() {
 	local myconf=(
