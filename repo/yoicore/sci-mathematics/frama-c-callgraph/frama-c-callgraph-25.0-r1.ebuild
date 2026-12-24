@@ -43,11 +43,11 @@ src_configure() {
 	printf 'include share/Makefile.dynamic\n' >> src/plugins/callgraph/Makefile || die
 	export FRAMAC_SHARE="${ESYSROOT}/usr/share/frama-c"
 	export FRAMAC_LIBDIR="${EPREFIX}/usr/$(get_libdir)/frama-c"
-	export HAS_DGRAPH=$(usex gtk yes no)
+	# our ocamlgraph has no GTK viewer
+	export HAS_DGRAPH=no
 }
 
 src_compile() {
-	use gtk && emake src/plugins/callgraph/cg_viewer.ml
 	emake -f src/plugins/callgraph/Makefile FRAMAC_SHARE="${FRAMAC_SHARE}" FRAMAC_LIBDIR="${FRAMAC_LIBDIR}" HAS_DGRAPH="${HAS_DGRAPH}"
 }
 
