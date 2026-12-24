@@ -29,7 +29,6 @@ app-shells/zsh-completions
 app-shells/zsh-syntax-highlighting
 app-shells/nushell
 app-shells/ksh
-app-shells/loksh
 app-shells/autojump
 app-shells/powerline
 app-shells/bash-completion

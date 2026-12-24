@@ -38,6 +38,7 @@ RDEPEND="${DEPEND}
 	acct-group/video
 	acct-user/lightdm
 	>=sys-auth/pambase-20101024-r2
+	x11-apps/xinit
 	elogind? ( sys-auth/elogind[pam] )
 	systemd? ( sys-apps/systemd[pam] )
 "
@@ -143,6 +144,11 @@ src_install() {
 	rm -r "${ED}"/etc/pam.d/${PN}{,-greeter} || die
 	pamd_mimic system-local-login ${PN} auth account password session #372229
 	pamd_mimic system-local-login ${PN}-greeter auth account password session #372229
+	# yoiCore: the login password opens the keyring, as with GDM and SDDM
+	cat >> "${ED}"/etc/pam.d/${PN} <<-EOF || die
+		-auth	optional	pam_gnome_keyring.so
+		-session	optional	pam_gnome_keyring.so auto_start
+	EOF
 	dopamd "${FILESDIR}"/${PN}-autologin #390863, #423163
 
 	readme.gentoo_create_doc

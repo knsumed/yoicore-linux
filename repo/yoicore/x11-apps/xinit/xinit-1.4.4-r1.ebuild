@@ -45,7 +45,7 @@ src_install() {
 	exeinto /etc/X11/xinit
 	newexe "${FILESDIR}"/xserverrc.2 xserverrc
 	exeinto /etc/X11/xinit/xinitrc.d/
-	doexe "${FILESDIR}"/00-xhost
+	doexe "${FILESDIR}"/{00-xhost,80-dbus-session}
 
 	insinto /usr/share/xsessions
 	doins "${FILESDIR}"/Xsession.desktop

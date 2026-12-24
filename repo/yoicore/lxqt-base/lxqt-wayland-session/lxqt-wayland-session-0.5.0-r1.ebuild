@@ -33,7 +33,16 @@ DEPEND="
 	>=lxqt-base/lxqt-session-2.5.0
 	x11-misc/xdg-user-dirs
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	sys-apps/dbus
+"
+
+src_prepare() {
+	# yoiCore: startlxqtwayland falls back to "dbus-launch --exit-with-session",
+	# whose bus ends at once when there is no terminal, as under SDDM.
+	sed -i 's|^Exec=|Exec=dbus-run-session |' waylandsession/lxqt-wayland.desktop.in || die
+	cmake_src_prepare
+}
 
 pkg_postinst() {
 	einfo "By default, the labwc compositor will be used."

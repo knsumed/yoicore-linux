@@ -20,6 +20,7 @@ DEPEND="
 	x11-libs/xcb-util-wm
 "
 RDEPEND="${DEPEND}
+	x11-misc/dex
 	x11-misc/sxhkd
 "
 
@@ -35,6 +36,15 @@ src_install() {
 
 	insinto /usr/share/xsessions
 	doins contrib/freedesktop/bspwm.desktop
+	# yoiCore: bspwm alone has no keys, no panel and no sound
+	sed -i -e 's|^Exec=.*|Exec=/etc/X11/Sessions/bspwm|' -e '$aDesktopNames=bspwm' \
+		"${ED}"/usr/share/xsessions/bspwm.desktop || die
+	exeinto /etc/xdg/bspwm
+	doexe examples/bspwmrc
+	cat >> "${ED}"/etc/xdg/bspwm/bspwmrc <<-EOF || die
+
+		command -v polybar > /dev/null && { pgrep -x polybar > /dev/null || polybar & }
+	EOF
 
 	insinto /etc/xdg/sxhkd
 	doins examples/sxhkdrc

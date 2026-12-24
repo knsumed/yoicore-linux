@@ -1,0 +1,21 @@
+# yoiCore: the programs a window manager alone does not bring (used by the
+# @yoicore-desktop-* sets): file manager, network, Bluetooth and sound windows,
+# password window (polkit agent), keyring, theme settings, media and light keys.
+# x11-misc/dex starts the programs of /etc/xdg/autostart, sound included.
+app-arch/xarchiver
+app-misc/brightnessctl
+gnome-base/gnome-keyring
+gnome-extra/nm-applet
+gnome-extra/polkit-gnome
+lxde-base/lxappearance
+media-fonts/fontawesome
+media-gfx/ristretto
+media-sound/pavucontrol
+media-sound/playerctl
+net-wireless/blueman
+x11-libs/libnotify
+x11-misc/dex
+xfce-base/thunar
+xfce-base/thunar-volman
+xfce-base/tumbler
+xfce-extra/thunar-archive-plugin

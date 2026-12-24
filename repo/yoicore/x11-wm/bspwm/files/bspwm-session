@@ -86,5 +86,15 @@ if [ -d /etc/X11/xinit/xinitrc.d ]; then
 	done
 fi
 
-exec /usr/bin/sxhkd &
-exec /usr/bin/bspwm
+# yoiCore: start the programs of /etc/xdg/autostart (sound, network, passwords)
+dex --autostart --environment bspwm &
+
+# yoiCore: neither program reads /etc/xdg; without a file there are no keys
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+if [ -e "$config/sxhkd/sxhkdrc" ]; then
+	/usr/bin/sxhkd &
+else
+	/usr/bin/sxhkd -c /etc/xdg/sxhkd/sxhkdrc &
+fi
+[ -e "$config/bspwm/bspwmrc" ] || set -- -c /etc/xdg/bspwm/bspwmrc
+exec /usr/bin/bspwm "$@"

@@ -745,3 +745,12 @@ dev-python/audioread ffmpeg
 dev-python/python-lsp-server all-plugins
 # for dev-python/pytest-qt
 dev-python/qtpy testlib
+
+# --- desktops: what the sets yoicore-desktop-* need, each line changes only its package ---
+# openbox: runs /etc/xdg/autostart itself, and so starts the sound (PipeWire)
+x11-wm/openbox xdg
+# network icon in the bars of Wayland, which only know the new kind of tray icon
+gnome-extra/nm-applet appindicator
+gui-wm/sway tray
+# waybar: the modules of its default configuration
+gui-apps/waybar evdev network pulseaudio tray

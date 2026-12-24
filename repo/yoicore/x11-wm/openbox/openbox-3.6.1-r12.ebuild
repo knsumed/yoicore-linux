@@ -109,6 +109,10 @@ src_install() {
 	EOF
 
 	emake DESTDIR="${D}" install
+
+	# yoiCore: a panel for openbox alone (LXQt starts openbox without this file)
+	echo 'command -v tint2 > /dev/null && tint2 &' >> "${ED}"/etc/xdg/openbox/autostart || die
+	sed -i -e '$aDesktopNames=OPENBOX' "${ED}"/usr/share/xsessions/openbox.desktop || die
 	if use branding; then
 		insinto /usr/share/themes
 		doins -r "${WORKDIR}"/Surreal_Gentoo

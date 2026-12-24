@@ -136,6 +136,11 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# yoiCore: cinnamon-session falls back to "dbus-launch --exit-with-session",
+	# whose bus ends at once when there is no terminal, as under LightDM.
+	sed -i 's|^Exec=|Exec=dbus-run-session |' \
+		data/wayland_sessions/cinnamon-wayland.desktop.in || die
+
 	# shebang fixing craziness
 	local p
 	for p in $(grep -rl '#!.*python3' || die); do

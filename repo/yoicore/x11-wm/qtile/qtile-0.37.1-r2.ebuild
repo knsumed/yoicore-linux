@@ -39,6 +39,7 @@ RDEPEND="
 	x11-libs/cairo[X,xcb(+)]
 	x11-libs/libnotify[introspection]
 	x11-libs/pango
+	x11-misc/dex
 	pulseaudio? (
 		dev-python/pulsectl-asyncio[${PYTHON_USEDEP}]
 		media-libs/libpulse
@@ -73,6 +74,17 @@ python_prepare_all() {
 	distutils-r1_python_prepare_all
 
 	mkdir bin || die
+
+	# yoiCore: the X11 session is started by our script (sound, tray programs);
+	# the Wayland one needs a bus, and starts them from the default configuration.
+	sed -i -e 's|^Exec=.*|Exec=/etc/X11/Sessions/qtile|' \
+		-e '$aDesktopNames=qtile' resources/qtile.desktop || die
+	sed -i -e 's|^Exec=|Exec=dbus-run-session |' \
+		-e '$aDesktopNames=qtile' resources/qtile-wayland.desktop || die
+	sed -i -e '/^from libqtile import /s/bar, /bar, hook, /' \
+		libqtile/resources/default_config.py || die
+	grep -q "import bar, hook, " libqtile/resources/default_config.py || die
+	cat "${FILESDIR}"/autostart.py >> libqtile/resources/default_config.py || die
 }
 
 src_compile() {

@@ -1,0 +1,7 @@
+# yoiCore desktop: COSMIC, complete: session, panel, settings, files, terminal
+@yoicore-session-wayland
+app-arch/file-roller
+cosmic-base/cosmic-greeter
+cosmic-base/cosmic-meta
+gnome-base/gnome-keyring
+x11-themes/adw-gtk3

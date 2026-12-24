@@ -1,0 +1,13 @@
+# yoiCore desktop: GNOME, complete, with its login screen GDM
+@yoicore-session-base
+app-arch/file-roller
+gnome-base/gdm
+gnome-base/gnome
+gnome-base/gnome-control-center
+gnome-base/gnome-shell
+gnome-extra/gnome-shell-extension-appindicator
+gnome-extra/gnome-tweaks
+gui-apps/gnome-console
+gui-libs/display-manager-init
+sys-apps/xdg-desktop-portal-gnome
+x11-base/xwayland

@@ -1,4 +1,4 @@
-# yoiCore Vim plugins (cheap packages: stable, free, every dependency already in yoiCore or cheap): git (fugitive, gitgutter, gitv), files and buffers (nerdtree, nerdtree-tabs, ctrlp, bufexplorer, minibufexpl, unite, ackvim, ferret), tags (tagbar, taglist), editing (surround, repeat, sleuth, easy-align, nerdcommenter, tcomment, closetag, vim-autoclose, emmet, supertab, neocomplcache, yankring, undotree, editorconfig-vim), checking (syntastic), file types (csv, json), status line and colours (airline, airline-themes, zenburn, molokai), and calendar
+# yoiCore Vim plugins (cheap packages: stable, free, every dependency already in yoiCore or cheap): git (fugitive, gitgutter, gitv), files and buffers (nerdtree, nerdtree-tabs, ctrlp, bufexplorer, minibufexpl, unite, ackvim, ferret), tags (tagbar, taglist), editing (surround, repeat, sleuth, easy-align, nerdcommenter, tcomment, closetag, vim-autoclose, emmet, supertab, yankring, undotree, editorconfig-vim), checking (syntastic), file types (csv, json), status line and colours (airline, airline-themes, zenburn, molokai), and calendar
 app-vim/fugitive
 app-vim/surround
 app-vim/repeat
@@ -22,7 +22,6 @@ app-vim/tcomment
 app-vim/bufexplorer
 app-vim/minibufexpl
 app-vim/unite
-app-vim/neocomplcache
 app-vim/yankring
 app-vim/emmet
 app-vim/csv
