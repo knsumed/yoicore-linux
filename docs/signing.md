@@ -81,6 +81,12 @@ from a signed ISO refuses unsigned recipes. Check: GitHub shows the commit of
 the branch `recipes`, and `git log -1 --format=%GK origin/recipes` prints the
 S-repo key.
 
+The binpkgs published before the key existed are signed once by
+`.github/workflows/sign-binhost.yml` (input: the list of releases). **Run it
+before the first signed ISO**: a system installed from a signed ISO refuses
+unsigned binpkgs. Check: each job ends with `N binpkgs signed`; run again, it
+prints 0 for files that builds did not replace.
+
 Then delete `subkeys-secret.asc` from your computer, or keep it offline with
 the master key.
 
@@ -97,6 +103,6 @@ If a subkey leaks: revoke it with the master key, create a new one, steps 2-3.
 tested with a throwaway key on the development machine (signature made without
 a prompt, then `VALIDSIG` + `TRUST_ULTIMATE` against the keyring). So was the
 signed recipes commit: `emaint sync` took it, and refused an unsigned one and
-one signed by another key. Signing
-inside a real image chain, and installing signed binpkgs, are not tested until
-the key exists.
+one signed by another key. `gpkg-sign` signed
+a published binpkg and Portage refused it before and accepted it after. Signing
+inside a real workflow, and installing signed binpkgs, are not tested yet.

@@ -1,0 +1,82 @@
+# Sign the binpkgs that were published before the maintainer's key existed
+# (C73): one job per release of the binhost.  Signed binpkgs are left alone, so
+# it can run again after unsigned builds.
+name: sign-binhost
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: JSON list of releases
+        default: '["packages"]'
+      stage3_chain:
+        description: bootstrap chain whose stage3 to use (cache key stage3-<id>)
+        default: '50409245817'
+permissions:
+  contents: write # binhost releases
+concurrency:
+  group: sign-binhost
+  cancel-in-progress: false
+jobs:
+  sign:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    name: sign (${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the runner
+        run: |
+          sudo tests/ci/bootstrap-step.sh prepare
+          sudo mkdir -p work/stage3 && sudo chown -R "$USER" work
+      - name: Restore the stage3
+        uses: actions/cache/restore@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ inputs.stage3_chain }}
+          fail-on-cache-miss: true
+      - name: Unpack
+        run: sudo tests/ci/images-step.sh unpack /nonexistent work/stage3
+      - name: Fetch the binpkgs
+        run: |
+          url=https://github.com/$GITHUB_REPOSITORY/releases/download/${{ matrix.shard }}
+          mkdir -p work/sign
+          curl -fsSL --retry 5 -o work/index "$url/Packages"
+          # A build may replace a binpkg meanwhile: a missing one is skipped.
+          sed -n 's/^PATH: //p' work/index | grep -v '\.signed\.gpkg\.tar$' |
+            xargs -r -P 8 -I{} curl -fsSL --retry 5 -o work/sign/{} "$url/{}" || true
+          python3 - <<'PY'
+          # A file that does not match the index must never be signed.
+          import hashlib, pathlib, sys
+          sys.path.insert(0, "tools")
+          from binhost_shards import blocks, field
+          for b in blocks(open("work/index").read())[1]:
+              f = pathlib.Path("work/sign") / field(b, "PATH")
+              if f.is_file() and hashlib.sha1(f.read_bytes()).hexdigest() != field(b, "SHA1"):
+                  print("does not match the index, skipped:", f.name)
+                  f.unlink()
+          PY
+          find work/sign -type f | wc -l; du -sh work/sign
+      - name: Sign
+        env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          umask 077
+          [ -n "$YOI_SUBKEYS" ] || { echo "the secrets are not set (docs/signing.md)"; exit 1; }
+          printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+          printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+          sudo env YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase" \
+            tests/ci/images-step.sh sign "$PWD/work/sign"
+          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
+          sudo chown -R "$USER" work/sign
+      - name: Publish
+        run: |
+          n=$(python3 tools/binhost_signed_index.py work/index work/sign)
+          echo "$n binpkgs signed"
+          [ "$n" = 0 ] || pipeline/publish-binhost.sh work/sign

@@ -5,7 +5,7 @@
 # (pipeline/publish-binhost.sh) and dispatches the next step.
 # Several chains can run at once on ranges of the sets (from, to): publishing
 # takes a lock, and deps built twice keep the published binpkg.
-# Unsigned until the maintainer's key exists, like the image chain.
+# Signed when the maintainer's subkeys are set as secrets (docs/signing.md).
 name: binpkgs
 run-name: binpkgs ${{ inputs.chain || github.run_id }} step ${{ inputs.step }} from set ${{ inputs.from }}
 on:
@@ -73,9 +73,19 @@ jobs:
       - name: Build
         id: build
         env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
           YOI_CCACHE: ${{ contains(inputs.from, '/') && inputs.max_steps != '1' && '1' || '' }}
         run: |
-          sudo --preserve-env=YOI_CCACHE tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
+          umask 077
+          keys=()
+          if [ -n "$YOI_SUBKEYS" ]; then
+            printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+            printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+            keys=(YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase")
+          fi
+          sudo --preserve-env=YOI_CCACHE env "${keys[@]}" tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
       - name: Publish the binhost (GitHub releases, C54)
         if: ${{ !cancelled() }}
         env:

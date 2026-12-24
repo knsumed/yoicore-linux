@@ -285,11 +285,11 @@ build_set() {
 run_sets() {
 	local from=$1 to=$2 i rc sets
 	setup_builder
-	# The binhost as published: unsigned until the maintainer key exists, like make-iso.
+	# The binhost as published.  Not verified here, even with the key: it holds
+	# unsigned binpkgs until sign-binhost.yml has gone over them (C73).
 	install -D -m 0644 "${top}/config/client/etc/portage/binrepos.conf/yoicore.conf" \
 		"${B}/etc/portage/binrepos.conf/yoicore.conf"
-	[[ -s ${B}${KEYRUN}/fingerprints ]] ||
-		sed -i 's/^verify-signature = true/verify-signature = false/' "${B}/etc/portage/binrepos.conf/yoicore.conf"
+	sed -i 's/^verify-signature = true/verify-signature = false/' "${B}/etc/portage/binrepos.conf/yoicore.conf"
 	# shellcheck disable=SC2016 # ${FEATURES} is for Portage
 	echo 'FEATURES="${FEATURES} getbinpkg"' > "${B}/etc/portage/make.conf/91-sets.conf"
 	# The kernel of the builder says nothing about the user's.
@@ -376,12 +376,32 @@ build_sets() {
 	echo "state=continue"
 }
 
+# Sign the binpkgs of DIR in place (sign-binhost.yml), then let Portage check
+# each signature: one that is missing or wrong stops the run.
+sign_binpkgs() {
+	local dir=/var/tmp/sign
+	setup_builder
+	[[ -s ${B}${KEYRUN}/fingerprints ]] || die "no signing key (docs/signing.md)"
+	mkdir -p "${B}${dir}"
+	mount --bind "$1" "${B}${dir}"
+	CHROOT_DIR=${B} in_chroot -c "set -e
+		tool=\$(find /usr/lib/portage /usr/lib/python-exec /usr/bin -name gpkg-sign | head -1)
+		[[ -n \${tool} ]]
+		cd ${dir}
+		all() { find . -name '*.gpkg.tar' -print0 | xargs -0 -r -n 1 -P ${YOI_JOBS} \"\$@\" > /dev/null; }
+		all \${tool} --allow-unsigned --skip-signed
+		export FEATURES='binpkg-request-signature'
+		all \${tool} --skip-signed"
+	unmount_builder
+}
+
 case ${1:-} in
 	unpack) unpack "${2:?checkpoint dir}" "${3:?stage3 dir}" ;;
 	pack) pack "${2:?checkpoint dir}" ;;
 	build) build "${2:?minutes}" ;;
 	run) run_phases ;;
 	sets) build_sets "${2:?first set index}" "${3:?minutes}" "${4:-9999}" ;;
+	sign) sign_binpkgs "${2:?directory of binpkgs}" ;;
 	sets-run) run_sets "${2:?first set index}" "${3:?end index}" ;;
 	*) sed -n '4,29p' "$0"; exit 1 ;;
 esac
