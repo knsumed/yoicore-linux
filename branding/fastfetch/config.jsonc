@@ -20,14 +20,14 @@
     "uptime",
     "packages",
     "shell",
-    "display",
+    { "type": "display", "key": "Display" }, // the default keys of these two are wider than "width"
     "de",
     "wm",
     "terminal",
     "cpu",
     "gpu",
     "memory",
-    "disk",
+    { "type": "disk", "folders": "/" },
     "locale",
     "break",
     // grey-only palette block instead of the 16 ANSI colors
