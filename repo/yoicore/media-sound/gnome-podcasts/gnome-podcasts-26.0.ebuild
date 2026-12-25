@@ -577,6 +577,7 @@ BDEPEND="
 	dev-build/cmake
 	dev-libs/appstream
 	dev-util/blueprint-compiler
+	dev-util/cargo-vendor-filterer
 	dev-util/desktop-file-utils
 	dev-util/gtk-update-icon-cache
 	sys-devel/gettext

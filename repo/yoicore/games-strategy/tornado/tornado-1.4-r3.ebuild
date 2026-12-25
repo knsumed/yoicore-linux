@@ -29,6 +29,9 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# msgfmt refuses the placeholder
+	sed -i 's/charset=CHARSET/charset=iso-8859-1/' po/{no,pt}.po || die
+
 	sed -i "/SCOREFILE_NAME/s|/|${EPREFIX}/|" scores.h || die
 }
 

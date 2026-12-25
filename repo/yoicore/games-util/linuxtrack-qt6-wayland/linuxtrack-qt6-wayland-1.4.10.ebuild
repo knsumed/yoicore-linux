@@ -29,6 +29,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	# there is no 32-bit libc
+	sed -i '/^# liblinuxtrack32/,/^endif/d' src/CMakeLists.txt || die
+
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_WINE_BRIDGE=$(usex winebridge)

@@ -199,6 +199,9 @@ KEYWORDS="amd64"
 
 # Required by dotnet-pkg.eclass
 DOTNET_PKG_PROJECTS=( "Source/LibationAvalonia/LibationAvalonia.csproj" )
+# ReadyToRun wants the Crossgen2 package of exactly the installed SDK
+DOTNET_PKG_RESTORE_EXTRA_ARGS=( -p:PublishReadyToRun=false )
+DOTNET_PKG_BUILD_EXTRA_ARGS=( -p:PublishReadyToRun=false )
 DEPEND="
 	>=dev-dotnet/dotnet-sdk-9.0
 	x11-libs/libX11

@@ -9,15 +9,23 @@
 # SETTLE seconds, the same process, and neither screenshot is empty; the
 # second one has a terminal window opened in the session.
 #
-# Usage: tests/vm/desktop-test.sh DESKTOP ISO
-# DESKTOP: a name of the table below.  The installer's own way to install
-# advina is the business of e2e-install.sh --desktop advina.
+# With --login the installer itself installs the desktop, as for a user who
+# chooses it, and the password is typed at its login screen (GDM, SDDM, LightDM,
+# tuigreet or advina's).  PASS: the desktop then runs as the user, in the active
+# session of seat0, still the same process after SETTLE seconds, and no
+# screenshot is empty.
+#
+# Usage: tests/vm/desktop-test.sh [--login] DESKTOP ISO
+# DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
+# not a choice of the installer).
 # Output: work/vm/desktop-<name>/{verdict.txt,*.png,*.log}
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SETTLE=${SETTLE:-40}
-desktop=${1:?usage: $0 DESKTOP ISO} iso=${2:?usage: $0 DESKTOP ISO}
+login=''
+[[ ${1:-} != --login ]] || { login=1; shift; }
+desktop=${1:?usage: $0 [--login] DESKTOP ISO} iso=${2:?usage: $0 [--login] DESKTOP ISO}
 x11='' bare=''
 # bare: nothing on the screen until a program opens.
 # process: its name as in /proc/PID/comm (15 characters)
@@ -39,6 +47,15 @@ case ${desktop} in
 	openbox) x11=1 bare=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
 	*) vm_die "unknown desktop ${desktop}" ;;
 esac
+# The login screen that installer/yoi_installer/plan.py gives it: its process.
+case ${desktop} in
+	advina) greeter=advina-composit ;;
+	gnome) greeter=gnome-shell ;;
+	kde | lxqt) greeter=sddm-greeter-qt ;;
+	xfce | cinnamon | mate | i3 | openbox) greeter=lightdm-gtk-gre ;;
+	*) greeter=tuigreet ;;
+esac
+[[ ${login}${desktop} != 1lxqt-wayland ]] || vm_die "the installer does not offer ${desktop}"
 # What the login screen, the terminal of the second screenshot and X need.
 atoms+=" gui-libs/greetd-openrc media-fonts/dejavu app-misc/fastfetch"
 if [[ ${x11} ]]; then
@@ -55,7 +72,8 @@ verdict() { # PASS|FAIL reason
 	[[ $1 == PASS ]]
 }
 
-"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios --desktop none \
+"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios \
+	--desktop "$([[ ${login} ]] && echo "${desktop}" || echo none)" \
 	--install-only --keep "${iso}" || verdict FAIL "the installation failed"
 
 disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
@@ -94,9 +112,96 @@ screenshot() { # name
 	((colours >= ${MIN_COLOURS:-64}))
 }
 
+logs() {
+	guest "cat /var/tmp/session.log" >"${out}/session.log" 2>&1 || true
+	guest "ps -eo user,pid,ppid,comm,args --forest" >"${out}/ps.log" 2>&1 || true
+	guest "sudo grep -h -e pam_openrc -e greetd -e elogind /var/log/auth.log /var/log/syslog; sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
+	guest "sh -c 'cat /run/user/*/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
+	guest cat terminal.log >"${out}/terminal.log" 2>&1 || true
+}
+
+wait_process() { # user|"" process: up to a minute, prints the PID
+	local p i limit
+	limit=$(vm_timeout 60)
+	for ((i = 0; i < limit; i += 3)); do
+		p=$(guest "pgrep -o ${1:+-u $1} -x $2" || true)
+		[[ -z ${p} ]] || { echo "${p}"; return 0; }
+		sleep 3
+	done
+	return 1
+}
+type_line() { # keys: then Enter
+	printf 'sendkey %s\n' "$@" ret | vm_monitor "${VM_WORK}/monitor"
+}
+console() { # text: tuigreet shows it on its virtual terminal
+	local i
+	for ((i = 0; i < 20; i++)); do
+		! guest "sudo cat /dev/vcs7" 2>/dev/null | grep -aq "$1" || return 0
+		sleep 1
+	done
+	return 1
+}
+login_test() {
+	local pid="" now session attempt i
+	fail() {
+		logs
+		guest "sudo sh -c 'tail -n 200 /var/log/lightdm/*.log /var/log/sddm.log /var/log/gdm/* /home/tester/.xsession-errors /home/tester/.local/share/sddm/*.log; cat /etc/greetd/config.toml /etc/conf.d/display-manager; rc-status -a'" >"${out}/login.log" 2>&1 || true
+		verdict FAIL "$1"
+	}
+	wait_process "" "${greeter}" >/dev/null ||
+		fail "the login screen, ${greeter}, does not start (login.log)"
+	if [[ ${greeter} == tuigreet ]]; then
+		console "Username" || fail "tuigreet does not ask for a name"
+		for ((i = 0; i < 20; i++)); do ! MIN_COLOURS=2 screenshot login || break; sleep 1; done
+		# The text is on its terminal (above): QEMU sometimes does not show it.
+		((i < 20)) || vm_msg "the picture of the login screen is black"
+	else
+		for ((i = 0; i < 20; i++)); do ! screenshot login || break; sleep 3; done
+		((i < 20)) || fail "the login screen is empty"
+		sleep 10 # painted is not yet ready for keys
+		screenshot login || fail "the login screen is empty"
+	fi
+	# Twice at most: pam_faillock locks the user at the third wrong password.
+	for attempt in 1 2; do
+		vm_msg "typing the password, attempt ${attempt}"
+		if [[ ${greeter} == tuigreet ]]; then
+			((attempt > 1)) || type_line t e s t e r
+			console "Password" || fail "tuigreet does not ask for the password"
+		elif [[ ${desktop} == gnome && ${attempt} == 1 ]]; then
+			type_line # chooses the user, the only one
+			sleep 5
+		fi
+		# yoicore-test, the password of answers-e2e.toml
+		type_line y o i c o r e minus t e s t
+		sleep 2
+		MIN_COLOURS=2 screenshot "password-${attempt}" || true
+		! pid=$(wait_process tester "${process}") || break
+	done
+	[[ ${pid} ]] || fail "the password does not start ${process} (login.log)"
+	# OpenRC's script that starts GNOME has the same name, for a moment.
+	sleep 5
+	pid=$(guest "pgrep -o -u tester -x ${process}") || fail "${process} stopped at once (login.log)"
+	sleep "${SETTLE}"
+	screenshot session || [[ ${bare} ]] || fail "the desktop's screenshot is empty"
+	now=$(guest "pgrep -o -u tester -x ${process}" || true)
+	[[ ${now} == "${pid}" ]] || fail "${process} stopped or restarted (login.log)"
+	# shellcheck disable=SC2016 # expanded in the guest
+	session=$(guest 'for s in $(loginctl list-sessions --no-legend | awk "{print \$1}"); do
+		loginctl show-session "$s" -p Name -p Seat -p Type -p Active | sort | paste -sd" "; done')
+	echo "${session}" >"${out}/sessions.log"
+	session=$(grep "Active=yes Name=tester Seat=seat0" "${out}/sessions.log") ||
+		fail "the user has no active session on seat0 (sessions.log)"
+	logs
+	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
+}
+
 vm_wait_serial "${out}/boot.log" "login:" "$(vm_timeout 180)" "${qpid}" || verdict FAIL "no login prompt"
 vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || verdict FAIL "no SSH"
 guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/test'"
+if [[ ${login} ]]; then
+	login_test
+	exit
+fi
 
 # The recipes and the binhost list of this checkout: the ISO can be older.
 tar -C "${VM_TOP}/repo" -cz yoicore | guest "sudo rm -rf /var/db/repos/yoicore && sudo tar -xzC /var/db/repos --no-same-owner"
@@ -181,13 +286,6 @@ rm -f /run/greetd.run
 rc-service greetd start
 SH
 
-logs() {
-	guest "cat /var/tmp/session.log" >"${out}/session.log" 2>&1 || true
-	guest "ps -eo user,pid,ppid,comm,args --forest" >"${out}/ps.log" 2>&1 || true
-	guest "sudo grep -h -e pam_openrc -e greetd -e elogind /var/log/auth.log /var/log/syslog; sudo dmesg | tail -60; sudo tail -80 /var/log/messages; ls -la /dev/dri; cat ~/.local/share/xorg/Xorg.0.log; loginctl" >"${out}/system.log" 2>&1 || true
-	guest "sh -c 'cat /run/user/*/hypr/*/hyprland.log .local/state/advina/*.log'" >"${out}/compositor.log" 2>/dev/null || true
-	guest cat terminal.log >"${out}/terminal.log" 2>&1 || true
-}
 pid=
 for ((i = 0; i < 60; i += 3)); do
 	pid=$(guest "pgrep -o -u tester -x ${process}" || true)

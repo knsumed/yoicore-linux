@@ -1,5 +1,6 @@
 # Installs a published ISO in QEMU/KVM, adds a desktop from the public
 # binhost, starts its session and takes screenshots (tests/vm/desktop-test.sh).
+# With `login`, the installer installs the desktop and its login screen is used.
 # Manual trigger; publishes nothing.
 name: desktop-test
 on:
@@ -8,6 +9,10 @@ on:
       desktops:
         description: 'JSON list of names from tests/vm/desktop-test.sh'
         default: '["advina","hyprland","niri"]'
+      login:
+        description: "Let the installer install the desktop and log in at its login screen"
+        type: boolean
+        default: false
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -16,7 +21,7 @@ permissions:
 jobs:
   desktop:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +47,8 @@ jobs:
       - name: Start ${{ matrix.desktop }}
         env:
           DESKTOP: ${{ matrix.desktop }}
-        run: tests/vm/desktop-test.sh "$DESKTOP" work/iso/yoicore-*.iso
+          LOGIN: ${{ inputs.login && '--login' || '' }}
+        run: tests/vm/desktop-test.sh $LOGIN "$DESKTOP" work/iso/yoicore-*.iso
       - name: Screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4

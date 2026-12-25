@@ -211,10 +211,20 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
         run("Flush writes", "sync"),
-        run("Unmount everything", "umount", "--recursive", t),
+        run("Unmount everything", "sh", "-c", UNMOUNT, "sh", t),
     ]
     return steps
 
+
+# A program that a package's script left running (a dbus or gpg agent) keeps the
+# target busy.  --ismountpoint: never the live system's own programs.
+UNMOUNT = """for i in 1 2 3 4 5; do
+	umount --recursive "$1" && exit
+	fuser --ismountpoint --kill --mount "$1"
+	sleep 1
+done
+sync
+umount --recursive --lazy "$1\""""
 
 GREETD_CONFIG = """# Written by yoi-installer: advina's login screen (gui-wm/advina).
 # If it cannot start, greetd's text login (agreety) comes instead.
@@ -238,6 +248,7 @@ user = "greetd"
 """
 
 # SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
+CHROOT_CHECK = "etc/kernel/preinst.d/05-check-chroot.install"
 SDDM_SESSIONS = {"kde": "wayland-sessions/plasma", "lxqt": "xsessions/lxqt"}
 
 
@@ -281,8 +292,12 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
             t / "etc/resolv.conf"),
         # The list first: one on the target would be from an earlier attempt.
         chroot(plan, "Download the package list", "yoi", "refresh"),
+        # The drivers can bring a newer kernel than the ISO's: without this file,
+        # installkernel makes no initramfs in a chroot (as in pipeline/make-iso.sh).
+        write("Allow a new kernel to be installed", t / CHROOT_CHECK, ""),
         chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "yoi", "--yes",
                "install", *sets),
+        run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
         chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
                "--groups", groups, plan.user.name),

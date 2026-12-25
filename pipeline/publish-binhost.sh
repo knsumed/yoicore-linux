@@ -219,7 +219,7 @@ for s in "${shards[@]}"; do
 	# before its index) take room that binhost_shards.py does not count.
 	while read -r f; do
 		retry drop "${s}/${f}" "$(awk -v f="${f}" '$3 == f {print $1}' "${work}/${s}.assets")"
-	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.asc)?(\.new)?|Packages\.sums' |
+	done < <(cut -d' ' -f1 "${work}/${s}.have" | grep -vxE 'Packages(\.asc)?(\.new)?|Packages\.(sums|tar\.zst)' |
 		grep -vxFf <(cat "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages" 2>/dev/null | sed -n 's/^PATH: //p'))
 	new=()
 	while read -r f; do
@@ -256,7 +256,13 @@ swap_index() {
 # Packages.sums in the first release: the SHA256 of every index, so that one
 # request tells yoi 2 which ones changed.  No sums while they are replaced, nor
 # after a publisher that died there: clients then ask every release.
-sums() { retry upload "${shards[0]}" "${work}/Packages.sums"; }
+# Packages.tar.zst beside it: all indexes and signatures in one download (C85).
+# yoi 2 takes from it only the indexes that Packages.sums names.
+sums() {
+	local files=("${work}/Packages.sums")
+	[[ ! -f ${work}/Packages.tar.zst ]] || files=("${work}/Packages.tar.zst" "${files[@]}")
+	retry upload "${shards[0]}" "${files[@]}"
+}
 replaced=0
 for s in "${shards[@]}"; do
 	if [[ -f ${work}/remote/${s}/Packages ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
@@ -265,7 +271,7 @@ for s in "${shards[@]}"; do
 		# index did not change need not ask for the signature.
 		if signed_right "${work}/remote/${s}" ||
 			[[ ! -f ${work}/remote/${s}/Packages.asc && ${#signed[@]} == 0 ]]; then
-			cp "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages"
+			cp "${work}/remote/${s}/Packages"* "${work}/out/${s}/"
 			continue
 		fi
 	fi
@@ -283,7 +289,13 @@ for s in "${shards[@]}"; do
 	retry swap_index "${s}"
 done
 (cd "${work}/out" && sha256sum "${shards[@]/%//Packages}" | sed 's|/Packages$||') > "${work}/Packages.sums"
-if ((replaced)) || ! grep -qxF "Packages.sums sha256:$(sha256sum "${work}/Packages.sums" | cut -d' ' -f1)" "${work}/${shards[0]}.have"; then
+if ((replaced)) || ! grep -q '^Packages\.tar\.zst ' "${work}/${shards[0]}.have" ||
+	! grep -qxF "Packages.sums sha256:$(sha256sum "${work}/Packages.sums" | cut -d' ' -f1)" "${work}/${shards[0]}.have"; then
+	(cd "${work}/out" && tar -c --owner=0 --group=0 --numeric-owner -- */Packages*) |
+		zstd -q -19 -T0 -o "${work}/Packages.tar.zst" || {
+		msg "no Packages.tar.zst: clients ask every release"
+		rm -f "${work}/Packages.tar.zst"
+	}
 	sums
 fi
 # renew SHARD: delete the release and create it with the files of its new index.
@@ -305,13 +317,13 @@ renew() {
 	retry create "$1"
 	((!${#files[@]})) || retry upload "$1" "${files[@]}"
 	files=("${work}/out/$1/Packages")
-	((!${#signed[@]})) || files+=("${work}/out/$1/Packages.asc")
+	[[ ! -f ${work}/out/$1/Packages.asc ]] || files+=("${work}/out/$1/Packages.asc")
 	retry upload "$1" "${files[@]}"
 	[[ $1 != "${shards[0]}" ]] || sums
 }
 # Delete what the new index does not list any more: the replaced binpkgs.
 for s in "${shards[@]}"; do
-	{ printf '%s\n' Packages{,.asc}{,.new} Packages.sums; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
+	{ printf '%s\n' Packages{,.asc}{,.new} Packages.{sums,tar.zst}; sed -n 's/^PATH: //p' "${work}/out/${s}/Packages"; } | sort > "${work}/${s}.keep"
 	cut -d' ' -f1 "${work}/${s}.have" | sort | comm -23 - "${work}/${s}.keep" > "${work}/${s}.drop"
 	# Each deletion costs quota (1000 calls an hour).  When nearly all goes
 	# (sign-binhost.yml moves whole releases), make the release anew instead.

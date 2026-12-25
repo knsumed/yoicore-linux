@@ -4,14 +4,14 @@
 //! it (architecture C75): `Packages.asc` is its signature, `TIMESTAMP` its
 //! age, `YOI_RELEASE` the release it is for.
 
-use crate::fetch::Client;
+use crate::fetch::{Client, MAX_LIST};
 use crate::index::Index;
 use crate::merge::hex;
 use crate::verify::Keyring;
 use sha2::Digest;
 use std::collections::HashMap;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::Path;
 use std::time::Duration;
 
@@ -36,8 +36,8 @@ pub struct Sums<'a> {
 }
 
 impl Sums<'_> {
-    /// `file` keeps the last one, below its tag.
-    pub fn fetch<'a>(client: &Client, first: &'a str, file: &Path) -> Sums<'a> {
+    /// `file` keeps the last one, below its tag. An error: there is no network.
+    pub fn fetch<'a>(client: &Client, first: &'a str, file: &Path) -> io::Result<Sums<'a>> {
         let known = fs::read_to_string(file).unwrap_or_default();
         let (tag, text) = known.split_once('\n').unwrap_or_default();
         let text = match client.get(&format!("{first}/Packages.sums"), Some(tag)) {
@@ -47,16 +47,57 @@ impl Sums<'_> {
                 let _ = fs::write(file, format!("{tag}\n{text}")); // without it, asked again
                 text
             }
+            Err(e) if e.kind() == io::ErrorKind::NotConnected => return Err(e),
             Err(_) => String::new(), // no hint: every release is asked
         };
-        Sums { parent: first.rsplit_once('/').map_or("", |(p, _)| p), text }
+        Ok(Sums { parent: first.rsplit_once('/').map_or("", |(p, _)| p), text })
+    }
+
+    /// SHA256 and name of the release at `uri`.
+    fn find(&self, uri: &str) -> Option<(&str, &str)> {
+        let name = uri.strip_prefix(self.parent)?.strip_prefix('/')?;
+        self.text.lines().filter_map(|l| l.split_once("  ")).find(|(_, n)| *n == name)
+    }
+
+    pub fn knows(&self, uri: &str) -> bool {
+        self.find(uri).is_some()
     }
 
     /// Whether the release at `uri` still has the list in `file`; `None`: ask it.
     pub fn same(&self, uri: &str, file: &Path) -> Option<bool> {
-        let name = uri.strip_prefix(self.parent)?.strip_prefix('/')?;
-        let sum = self.text.lines().filter_map(|l| l.split_once("  ")).find(|(_, n)| *n == name)?.0;
+        let (sum, _) = self.find(uri)?;
         Some(hex(&sha2::Sha256::digest(fs::read(file).ok()?)) == sum)
+    }
+}
+
+/// `Packages.tar.zst` of the first release (C85): every list and signature in
+/// one download. It may be older than they are: a list counts only if it is
+/// the one that `Packages.sums` names, and is then checked like any other.
+#[derive(Default)]
+pub struct Bundle(HashMap<String, Vec<u8>>);
+
+impl Bundle {
+    /// Empty when there is none: the releases are asked.
+    pub fn fetch(client: &Client, first: &str) -> Bundle {
+        let read = || {
+            let (data, _) = client.get(&format!("{first}/Packages.tar.zst"), None)?.unwrap_or_default();
+            let mut files = HashMap::new();
+            for e in tar::Archive::new(zstd::Decoder::new(&data[..])?.take(4 * MAX_LIST)).entries()? {
+                let (mut e, mut file) = (e?, Vec::new());
+                e.read_to_end(&mut file)?;
+                files.insert(e.path()?.to_string_lossy().into_owned(), file);
+            }
+            Ok::<_, io::Error>(files)
+        };
+        Bundle(read().unwrap_or_default())
+    }
+
+    /// The list of the release at `uri`; `None`: ask it.
+    pub fn list(&self, uri: &str, sums: &Sums, check: Option<&Check>) -> Option<List> {
+        let (sum, name) = sums.find(uri)?;
+        let data = self.0.get(&format!("{name}/Packages")).filter(|d| hex(&sha2::Sha256::digest(d)) == sum)?;
+        let sig = |file: &str| self.0.get(&format!("{name}/{file}")).cloned().ok_or(io::ErrorKind::NotFound.into());
+        believe(uri, data.clone(), String::new(), check, sig).ok()
     }
 }
 
@@ -72,7 +113,7 @@ pub enum List {
     /// No such release (yet).
     Missing,
     /// `signed`: the TIMESTAMP under the signature.
-    New { text: String, index: Index, tag: String, signed: Option<u64> },
+    New { text: String, index: Box<Index>, tag: String, signed: Option<u64> },
 }
 
 fn refuse(why: String) -> io::Error {
@@ -96,7 +137,6 @@ pub fn fetch(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check
 }
 
 fn attempt(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>) -> io::Result<List> {
-    let before = check.and_then(|c| c.accepted.get(uri).copied());
     // `.new`: the publisher is about to give it its name.
     let list = || match client.get(&format!("{uri}/Packages"), tag) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => client.get(&format!("{uri}/Packages.new"), None),
@@ -110,18 +150,29 @@ fn attempt(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>)
     let (data, tag) = match list {
         Ok(Some(new)) => new,
         Ok(None) => return Ok(List::Same),
-        Err(e) if e.kind() == io::ErrorKind::NotFound && before.is_some() => {
+        Err(e) if e.kind() == io::ErrorKind::NotFound && check.is_some_and(|c| c.accepted.contains_key(uri)) => {
             return Err(refuse("there is none any more, but there was a signed one".into()));
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(List::Missing),
         Err(e) => return Err(e),
     };
+    believe(uri, data, tag, check, |name| {
+        let sig = sig.take().unwrap_or_else(|| client.get(&format!("{uri}/{name}"), None))?;
+        Ok(sig.unwrap_or_default().0)
+    })
+}
+
+/// The list in `data`, if it is right; `sig` gives a signature by its name.
+fn believe(
+    uri: &str, data: Vec<u8>, tag: String, check: Option<&Check>, mut sig: impl FnMut(&str) -> io::Result<Vec<u8>>,
+) -> io::Result<List> {
+    let before = check.and_then(|c| c.accepted.get(uri).copied());
     let mut good = false;
     if let Some(c) = check {
         let mut bad = None;
         for name in ["Packages.asc", "Packages.asc.new"] {
-            let sig = match sig.take().unwrap_or_else(|| client.get(&format!("{uri}/{name}"), None)) {
-                Ok(sig) => sig.unwrap_or_default().0,
+            let sig = match sig(name) {
+                Ok(sig) => sig,
                 Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
                 Err(e) => return Err(e),
             };
@@ -141,7 +192,7 @@ fn attempt(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>)
         }
     }
     let text = String::from_utf8(data).map_err(|_| refuse("it is not text".into()))?;
-    let index = Index::parse_packages(&text).map_err(refuse)?;
+    let index = Box::new(Index::parse_packages(&text).map_err(refuse)?);
     let mut signed = None;
     if good {
         let release = index.header("YOI_RELEASE").unwrap_or("no release");
@@ -190,13 +241,13 @@ mod tests {
         let first = format!("file://{}/packages", dir.display());
         let sum = hex(&sha2::Sha256::digest("text"));
         fs::write(dir.join("packages/Packages.sums"), format!("{sum}  packages\n00  packages-2\n")).unwrap();
-        let sums = Sums::fetch(&Client::new(), &first, &kept);
+        let sums = Sums::fetch(&Client::new(), &first, &kept).unwrap();
         assert_eq!(sums.same(&first, &list), Some(true));
         assert_eq!(sums.same(&format!("{first}-2"), &list), Some(false));
         assert_eq!(sums.same(&format!("{first}-3"), &list), None);
         assert_eq!(sums.same("https://example.org/packages", &list), None);
         fs::write(dir.join("packages/Packages.sums"), "being replaced\n").unwrap();
-        assert_eq!(Sums::fetch(&Client::new(), &first, &kept).same(&first, &list), None);
+        assert_eq!(Sums::fetch(&Client::new(), &first, &kept).unwrap().same(&first, &list), None);
         fs::remove_dir_all(dir).unwrap();
     }
 

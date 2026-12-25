@@ -1,0 +1,211 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	adler@1.0.2
+	aho-corasick@0.7.19
+	async-broadcast@0.4.1
+	async-channel@1.7.1
+	async-executor@1.4.1
+	async-io@1.9.0
+	async-lock@2.5.0
+	async-recursion@0.3.2
+	async-task@4.3.0
+	async-trait@0.1.57
+	atty@0.2.14
+	autocfg@1.1.0
+	bit_field@0.10.1
+	bitflags@1.3.2
+	block@0.1.6
+	bumpalo@3.11.0
+	bytemuck@1.12.1
+	byteorder@1.4.3
+	cache-padded@1.2.0
+	cc@1.0.73
+	cfg-if@1.0.0
+	clap@3.2.22
+	clap_derive@3.2.18
+	clap_lex@0.2.4
+	color_quant@1.1.0
+	concurrent-queue@1.2.4
+	crc32fast@1.3.2
+	crossbeam-channel@0.5.6
+	crossbeam-deque@0.8.2
+	crossbeam-epoch@0.9.10
+	crossbeam-utils@0.8.11
+	dbus@0.9.6
+	derivative@2.2.0
+	dirs@4.0.0
+	dirs-next@2.0.0
+	dirs-sys@0.3.7
+	dirs-sys-next@0.1.2
+	either@1.8.0
+	enumflags2@0.7.5
+	enumflags2_derive@0.7.4
+	event-listener@2.5.3
+	exr@1.5.1
+	fastrand@1.8.0
+	flate2@1.0.24
+	flume@0.10.14
+	futures-core@0.3.24
+	futures-io@0.3.24
+	futures-lite@1.12.0
+	futures-sink@0.3.24
+	futures-task@0.3.24
+	futures-util@0.3.24
+	getrandom@0.2.7
+	gif@0.11.4
+	half@1.8.2
+	hashbrown@0.12.3
+	heck@0.3.3
+	heck@0.4.0
+	hermit-abi@0.1.19
+	hex@0.4.3
+	image@0.24.4
+	indexmap@1.9.1
+	instant@0.1.12
+	jpeg-decoder@0.2.6
+	js-sys@0.3.60
+	lazy_static@1.4.0
+	lebe@0.5.2
+	libc@0.2.133
+	libdbus-sys@0.2.2
+	lock_api@0.4.9
+	log@0.4.17
+	mac-notification-sys@0.5.6
+	malloc_buf@0.0.6
+	memchr@2.5.0
+	memoffset@0.6.5
+	miniz_oxide@0.5.4
+	nanorand@0.7.0
+	nix@0.23.1
+	notify-rust@4.5.10
+	num-integer@0.1.45
+	num-rational@0.4.1
+	num-traits@0.2.15
+	num_cpus@1.13.1
+	num_threads@0.1.6
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	once_cell@1.15.0
+	ordered-stream@0.0.1
+	os_str_bytes@6.3.0
+	parking@2.0.0
+	parking_lot@0.12.1
+	parking_lot_core@0.9.3
+	pin-project@1.0.12
+	pin-project-internal@1.0.12
+	pin-project-lite@0.2.9
+	pin-utils@0.1.0
+	pkg-config@0.3.25
+	png@0.17.6
+	polling@2.3.0
+	ppv-lite86@0.2.16
+	proc-macro-crate@1.2.1
+	proc-macro-error@1.0.4
+	proc-macro-error-attr@1.0.4
+	proc-macro2@1.0.44
+	quick-xml@0.23.1
+	quote@1.0.21
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	rayon@1.5.3
+	rayon-core@1.9.3
+	redox_syscall@0.2.16
+	redox_users@0.4.3
+	regex@1.6.0
+	regex-syntax@0.6.27
+	remove_dir_all@0.5.3
+	scoped_threadpool@0.1.9
+	scopeguard@1.1.0
+	serde@1.0.145
+	serde_derive@1.0.145
+	serde_repr@0.1.9
+	sha1@0.6.1
+	sha1_smol@1.0.0
+	slab@0.4.7
+	smallvec@1.9.0
+	socket2@0.4.7
+	spin@0.9.4
+	static_assertions@1.1.0
+	strsim@0.10.0
+	strum@0.22.0
+	strum_macros@0.22.0
+	syn@1.0.101
+	tauri-winrt-notification@0.1.0
+	tempfile@3.3.0
+	termcolor@1.1.3
+	textwrap@0.15.1
+	thiserror@1.0.36
+	thiserror-impl@1.0.36
+	threadpool@1.8.1
+	tiff@0.7.3
+	time@0.3.14
+	toml@0.5.9
+	tracing@0.1.36
+	tracing-attributes@0.1.22
+	tracing-core@0.1.29
+	uds_windows@1.0.2
+	unicode-ident@1.0.4
+	unicode-segmentation@1.10.0
+	version_check@0.9.4
+	waker-fn@1.1.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.83
+	wasm-bindgen-backend@0.2.83
+	wasm-bindgen-macro@0.2.83
+	wasm-bindgen-macro-support@0.2.83
+	wasm-bindgen-shared@0.2.83
+	weezl@0.1.7
+	wepoll-ffi@0.1.2
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.5
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.39.0
+	windows-sys@0.36.1
+	windows_aarch64_msvc@0.36.1
+	windows_aarch64_msvc@0.39.0
+	windows_i686_gnu@0.36.1
+	windows_i686_gnu@0.39.0
+	windows_i686_msvc@0.36.1
+	windows_i686_msvc@0.39.0
+	windows_x86_64_gnu@0.36.1
+	windows_x86_64_gnu@0.39.0
+	windows_x86_64_msvc@0.36.1
+	windows_x86_64_msvc@0.39.0
+	zbus@2.3.2
+	zbus_macros@2.3.2
+	zbus_names@2.2.0
+	zvariant@3.6.0
+	zvariant_derive@3.6.0
+"
+
+inherit cargo
+
+DESCRIPTION="Commandline tool that shows desktop notifications using notify-rust"
+HOMEPAGE="https://github.com/hoodie/toastify"
+SRC_URI="
+	https://github.com/hoodie/toastify/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" BSD Unicode-DFS-2016 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	sys-apps/dbus
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

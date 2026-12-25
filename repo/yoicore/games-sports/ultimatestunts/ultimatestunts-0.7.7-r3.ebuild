@@ -43,6 +43,8 @@ src_prepare() {
 
 	# The bundled version is ancient, https://bugs.gentoo.org/944445
 	rm -r intl/ || die
+	# eautoreconf writes Makefile.in anew, without what the paths patch did there
+	sed -i 's/\${usdatadir}/$(DESTDIR)&/' data/Makefile.am || die
 	eautoreconf
 }
 

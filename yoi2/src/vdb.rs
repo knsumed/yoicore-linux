@@ -3,11 +3,13 @@
 //! The installed-package database, `/var/db/pkg`, in Portage's own format
 //! so that Portage stays usable on the same system (architecture C50).
 
-use crate::index::Pkg;
-use std::collections::HashSet;
+use crate::index::{put_str, Pkg, Reader};
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const VDB: &str = "var/db/pkg";
 
@@ -143,9 +145,70 @@ pub fn in_parallel<T: Sync, R: Send>(all: &[T], f: impl Fn(&[T]) -> R + Sync) ->
     })
 }
 
-/// Reads every installed package under `root`.
+/// What `read_all` found the last time.
+const CACHE: &str = "var/cache/yoi/installed.bin";
+const CACHE_MAGIC: &str = "yoi installed 1";
+
+/// Reads every installed package under `root`. One whose directory did not
+/// change since the last time comes from the cache; as Portage's own cache, it
+/// relies on files there being replaced, never written into.
 pub fn read_all(root: &Path) -> io::Result<Vec<Installed>> {
-    read(root, &names(root)?, &FILES)
+    let names = names(root)?;
+    let data = fs::read(root.join(CACHE)).unwrap_or_default();
+    let known = read_cache(&data).unwrap_or_default();
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let parts = in_parallel(&names, |names| {
+        let read = |cpv: &String| {
+            let dir = root.join(VDB).join(cpv);
+            let meta = fs::metadata(&dir)?;
+            let stamp = format!("{} {}.{}", meta.ino(), meta.ctime(), meta.ctime_nsec());
+            let hit = known.get(cpv.as_str()).filter(|(s, _)| *s == stamp);
+            let mut pkg = Pkg::default();
+            match hit {
+                Some((_, values)) => {
+                    pkg.set("CPV", cpv);
+                    FILES.iter().zip(values).for_each(|((_, key), v)| pkg.set(key, v));
+                }
+                None => pkg = read_entry(&dir, cpv, &FILES)?,
+            }
+            // Changed just now: a change after this one may have the same time.
+            let keep = hit.is_none() && now - meta.ctime() > 2;
+            Ok((Installed { pkg, dir }, stamp, keep))
+        };
+        names.iter().map(read).collect::<io::Result<Vec<_>>>()
+    });
+    let all: Vec<_> = parts.into_iter().collect::<io::Result<Vec<_>>>()?.into_iter().flatten().collect();
+    if all.iter().any(|(_, _, keep)| *keep) {
+        let mut buf = Vec::new();
+        put_str(&mut buf, CACHE_MAGIC);
+        for (i, stamp, keep) in &all {
+            if *keep || known.get(i.pkg.cpv.as_str()).is_some_and(|(s, _)| s == stamp) {
+                put_str(&mut buf, &i.pkg.cpv);
+                put_str(&mut buf, stamp);
+                FILES.iter().for_each(|(_, key)| put_str(&mut buf, &i.pkg.field(key)));
+            }
+        }
+        // Only root can; without it the packages are read again.
+        let tmp = root.join(format!("{CACHE}.{}", std::process::id()));
+        if fs::write(&tmp, buf).and_then(|_| fs::rename(&tmp, root.join(CACHE))).is_err() {
+            let _ = fs::remove_file(&tmp);
+        }
+    }
+    Ok(all.into_iter().map(|(i, _, _)| i).collect())
+}
+
+/// Stamp and fields of each package in the cache; `None`: it is damaged.
+fn read_cache(data: &[u8]) -> Option<HashMap<&str, (&str, Vec<&str>)>> {
+    let mut r = Reader { data, pos: 0 };
+    if r.str()? != CACHE_MAGIC {
+        return None;
+    }
+    let mut out = HashMap::new();
+    while r.pos < data.len() {
+        let (cpv, stamp) = (r.str()?, r.str()?);
+        out.insert(cpv, (stamp, FILES.iter().map(|_| r.str()).collect::<Option<_>>()?));
+    }
+    Some(out)
 }
 
 /// Reads these installed packages: of what is known of them only `files`.
@@ -264,6 +327,39 @@ mod tests {
         assert_eq!(next_counter(&root).unwrap(), 42);
         set_counter(&root, 99).unwrap();
         assert_eq!(next_counter(&root).unwrap(), 100, "Portage's counter file, no scan");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn the_cache_follows_the_packages() {
+        let root = std::env::temp_dir().join(format!("yoi2-vdbcache-{}", std::process::id()));
+        let entry = |pf: &str, slot: &str| {
+            let d = root.join(VDB).join("dev-libs").join(pf);
+            fs::create_dir_all(&d).unwrap();
+            // As Portage changes a file: a new one takes its name.
+            fs::write(d.join("new"), slot).and_then(|_| fs::rename(d.join("new"), d.join("SLOT"))).unwrap();
+            d
+        };
+        let slots = || read_all(&root).unwrap().into_iter().map(|i| i.pkg.slot).collect::<Vec<_>>();
+        fs::create_dir_all(root.join("var/cache/yoi")).unwrap();
+        let (a, _) = (entry("a-1", "0"), entry("b-1", "0"));
+        assert_eq!(slots(), ["0", "0"]);
+        assert!(!root.join(CACHE).exists(), "too young to be kept");
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        assert_eq!(slots(), ["0", "0"]);
+        // Not how files change there: shows that the cache is used.
+        fs::write(a.join("SLOT"), "9").unwrap();
+        assert_eq!(slots(), ["0", "0"]);
+        entry("a-1", "1");
+        entry("c-1", "3");
+        assert_eq!(slots(), ["1", "0", "3"]);
+        fs::remove_dir_all(a).unwrap();
+        assert_eq!(slots(), ["0", "3"]);
+        let whole = fs::read(root.join(CACHE)).unwrap();
+        for bad in [&b""[..], b"garbage", &whole[..whole.len() - 1]] {
+            fs::write(root.join(CACHE), bad).unwrap();
+            assert_eq!(slots(), ["0", "3"]);
+        }
         fs::remove_dir_all(root).unwrap();
     }
 }

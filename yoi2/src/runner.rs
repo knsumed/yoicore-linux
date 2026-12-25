@@ -269,6 +269,13 @@ mod tests {
         let expect = "True ['a b', 'postinst'] 1\nTrue [] None\nTrue ['c', 'bad'] None\n";
         assert_eq!(std::fs::read_to_string(&log).unwrap(), expect);
         assert_eq!(std::fs::read_to_string(dir.join("seen")).unwrap(), "TT=y\nTT=y\n");
+        // yoi ended before the server was ready.
+        let (ours, theirs) = UnixStream::pair().unwrap();
+        drop(ours);
+        let mut orphan = std::process::Command::new("python3");
+        orphan.args(["-c", include_str!("ebuild_server.py")]).arg(dir.join("ebuild")).env("LOG", &log);
+        let out = orphan.stdin(Stdio::from(OwnedFd::from(theirs))).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stderr), "");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

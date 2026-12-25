@@ -12,7 +12,9 @@ than the one it replaces: yoi 2 checks both under the signature, C75):
     package's shard (its old asset is deleted when its name changes), or in
     another one when that release has no room for both files meanwhile;
   - a new package goes to the first shard with room;
-  - remote packages the PKGDIR does not have are kept (other builds made them).
+  - remote packages the PKGDIR does not have are kept (other builds made them);
+  - an entry without a description gets the one of its recipe (DESC, for
+    `yoi search`): Portage does not write it.
 
 Usage: binhost_shards.py [--keep-published] [--current=FILE] PKGDIR REMOTEDIR OUTDIR SHARD...
   --keep-published: a local build equivalent to the published one does not
@@ -29,6 +31,7 @@ Check: tools/tests/test_binhost_shards.py
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -37,11 +40,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binhost_flat import flatten  # noqa: E402
 from import_gentoo import _cmp_key as version_key  # noqa: E402
 
-# 1000 assets per release, up to five of them Packages, Packages.asc, their
-# successors (.new) and Packages.sums; keep a margin.
+RECIPES = Path(__file__).resolve().parents[1] / "repo/yoicore"
+# 1000 assets per release, up to six of them Packages, Packages.asc, their
+# successors (.new), Packages.sums and Packages.tar.zst; keep a margin.
 ROOM = 990
 # Binpkgs a release can hold while new files are there and the old ones still are.
-PEAK = 995
+PEAK = 994
+# GitHub refuses a file of 2 GiB, and with it the whole publication.
+MAX_SIZE = 2**31
 
 
 def blocks(index: str) -> tuple[str, list[str]]:
@@ -71,13 +77,30 @@ def key(block: str) -> tuple[str, str]:
     return f"{cat}/{pn}", (field(block, "SLOT") or "0").split("/")[0]
 
 
+def descriptions(repo: Path) -> dict[str, str]:
+    """{CP: DESCRIPTION} of the recipes that have a plain one."""
+    out = {}
+    for f in repo.glob("*/*/*.ebuild"):
+        m = re.search(r"""^[ \t]*DESCRIPTION=(["'])(.*?)(?<!\\)\1""", f.read_text(errors="replace"), re.M | re.S)
+        if m and not re.search(r"(?<!\\)[$`]", m[2]):
+            out[f"{f.parts[-3]}/{f.parts[-2]}"] = " ".join(re.sub(r"\\(.)", r"\1", m[2]).split())
+    return out
+
+
+def described(block: str, texts: dict[str, str]) -> str:
+    text = texts.get(key(block)[0])
+    if not text or field(block, "DESC"):
+        return block
+    return re.sub(r"^CPV: .*", lambda m: f"{m[0]}\nDESC: {text}", block, count=1, flags=re.M)
+
+
 def same_build(a: str, b: str) -> bool:
     return all(field(a, k) == field(b, k)
                for k in ("CPV", "USE", "SLOT", "DEPEND", "RDEPEND", "PDEPEND", "PROVIDES", "REQUIRES"))
 
 
 def merge(local: str, remote: dict[str, str], shards: list[str], keep_published: bool = False,
-          current: frozenset[str] = frozenset()):
+          current: frozenset[str] = frozenset(), texts: dict[str, str] = {}):
     """Return ({shard: index text}, {shard: [assets to upload]}, {shard: [assets to delete]}).
 
     Per CP and SLOT one build is kept: of a version in `current`, else of the
@@ -88,6 +111,9 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
         return cpv in current, version_key(cpv.removeprefix(key(c[2])[0] + "-")), c[0], c[1]
 
     header, local_blocks = blocks(local)
+    for b in [b for b in local_blocks if int(field(b, "SIZE") or 0) >= MAX_SIZE]:
+        print(f"too big for a release, not published: {field(b, 'CPV')}", file=sys.stderr)
+        local_blocks.remove(b)
     cands: dict[tuple[str, str], list[tuple[int, int, str, str | None]]] = {}
     for s in shards:
         for b in blocks(remote.get(s, ""))[1]:
@@ -130,7 +156,7 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
         before = int(field(blocks(remote.get(s, ""))[0], "TIMESTAMP") or 0)
         own = {"PACKAGES": len(entries[s]), "TIMESTAMP": max(int(time.time()), before + 1), "YOI_RELEASE": s}
         head = [ln for ln in header.split("\n") if ln.split(": ", 1)[0] not in own]
-        out[s] = "\n".join(head + [f"{k}: {v}" for k, v in own.items()]) + "\n\n" + "".join(entries[s][k] + "\n\n" for k in sorted(entries[s]))
+        out[s] = "\n".join(head + [f"{k}: {v}" for k, v in own.items()]) + "\n\n" + "".join(described(entries[s][k], texts) + "\n\n" for k in sorted(entries[s]))
     return out, uploads, deletes
 
 
@@ -147,7 +173,7 @@ def main(argv: list[str]) -> int:
         local, assets = flatten((pkgdir / "Packages").read_text())
         remote = {s: (remotedir / s / "Packages").read_text()
                   for s in shards if (remotedir / s / "Packages").is_file()}
-        index, uploads, deletes = merge(local, remote, shards, keep, current)
+        index, uploads, deletes = merge(local, remote, shards, keep, current, descriptions(RECIPES))
     except (OSError, ValueError) as exc:
         print(f"binhost_shards: {exc}", file=sys.stderr)
         return 1

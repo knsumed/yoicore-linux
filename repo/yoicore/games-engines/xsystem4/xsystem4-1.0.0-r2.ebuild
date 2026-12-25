@@ -62,6 +62,8 @@ src_unpack() {
 
 src_prepare() {
 	sed -i "s/'git', 'describe', 'HEAD'/'echo', '${PV}'/" src/meson.build || die
+	# declares screenshot_save
+	sed -i 's/^#include "vm.h"/&\n#include "xsystem4.h"/' src/input.c || die
 	default
 }
 

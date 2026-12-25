@@ -19,6 +19,7 @@ KEYWORDS="amd64"
 DEPEND="
 	app-crypt/mhash
 	dev-libs/udis86
+	llvm-runtimes/openmp
 	x11-libs/wxGTK:${WX_GTK_VER}=[X]"
 RDEPEND="${DEPEND}"
 
@@ -28,10 +29,6 @@ PATCHES=(
 	"${FILESDIR}"/${P}-wx3.2.patch
 )
 
-pkg_pretend() {
-	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp
-}
-
 pkg_setup() {
 	[[ ${MERGE_TYPE} != binary ]] && tc-check-openmp
 }
@@ -39,6 +36,9 @@ pkg_setup() {
 src_prepare() {
 	setup-wxwidgets
 	default
+
+	# -fopenmp names the runtime of the compiler
+	sed -i '/^LDFLAGS/s/ -lgomp//' Makefile || die
 
 	# -Werror=odr, -Werror=lto-type-mismatch
 	# https://bugs.gentoo.org/854414

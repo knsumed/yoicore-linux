@@ -37,6 +37,13 @@ DEPEND="${RDEPEND}"
 QA_PREBUILT="usr/*/${PN}/guile/*/site-ccache/*"
 
 src_prepare() {
+	# Guile 3.0 loses the temporaries of this portable macro; its own define-values works
+	cat <<-EOF > .akku/lib/spells/define-values.sls || die
+		(library (spells define-values)
+		  (export define-values)
+		  (import (only (guile) define-values)))
+	EOF
+
 	guile_src_prepare
 
 	eautoreconf

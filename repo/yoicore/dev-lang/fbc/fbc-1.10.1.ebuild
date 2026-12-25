@@ -27,13 +27,24 @@ DEPEND="
 		x11-libs/libXrender
 	)
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	sys-devel/binutils
+"
 # yoiCore: fbc-bootstrap first, or a clean machine needs fbc to build fbc
 BDEPEND="|| (
 		dev-lang/fbc-bootstrap
-		dev-lang/fbc )"
+		dev-lang/fbc )
+	sys-devel/binutils
+"
 
 DOCS="${S}/doc/fbc.1"
+
+src_prepare() {
+	default
+
+	# fbc calls the linker itself and counts on the library paths built into GNU ld
+	sed -i 's/( "ld"  *,/( "ld.bfd" ,/' src/compiler/fbc.bas || die
+}
 
 src_compile() {
 	local xcflags=(
@@ -56,7 +67,8 @@ src_compile() {
 		fblflags+=" -prefix ${EPREFIX}/usr/share/freebasic-bootstrap"
 	fi
 
-	# Build fbc
+	# Build fbc; the linker for the installed fbc-bootstrap comes from the environment
+	local -x LD=ld.bfd
 	emake AR="$(tc-getAR)" AS="$(tc-getAS)" CC="$(tc-getCC)" \
 		CFLAGS="${CFLAGS} ${xcflags[*]} -I/usr/$(get_libdir)/libffi/include" \
 		FBC="${fbc}" FBCFLAGS="${fbcflags}" FBLFLAGS="${fblflags}" TARGET="${CHOST}" V=1

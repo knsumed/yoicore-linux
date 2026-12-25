@@ -145,10 +145,10 @@ This downloads the package list and, when they changed, the recipes and sets
 (about 36 MB the first time) from the branch `recipes` of the public
 repository, then updates every package. Nothing is compiled.
 
-`sudo yoi update --source` also builds what has a newer recipe but no binary,
-except yoiCore's own packages (`app-admin/yoi`, `app-admin/yoi-source`,
+`sudo yoi update --source` also builds what has a newer recipe but no binary.
+It leaves out yoiCore's own packages (`app-admin/yoi`, `app-admin/yoi-source`,
 `app-admin/yoi-installer`, `app-misc/yoicore-branding`): their source has no
-public address yet, so the command stops there. Wait for their binaries.
+public address yet. `sudo yoi update` brings their new binaries.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO

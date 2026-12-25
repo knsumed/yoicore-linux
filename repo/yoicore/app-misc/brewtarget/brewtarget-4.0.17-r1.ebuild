@@ -45,6 +45,13 @@ PATCHES=(
 	"${FILESDIR}/${PN}-4.0.17-dont-touch-CFLAGS.patch"
 )
 
+src_prepare() {
+	default
+
+	# Clang says that it is GCC 4, which had another syntax for concepts
+	sed -i 's/^#define CONCEPT_FIX_UP bool/#define CONCEPT_FIX_UP/' src/utils/TypeTraits.h || die
+}
+
 src_test() {
 	local -x QT_QPA_PLATFORM=offscreen
 

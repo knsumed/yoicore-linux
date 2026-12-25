@@ -1,0 +1,411 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	abi_stable@0.11.3
+	abi_stable_derive@0.11.3
+	abi_stable_shared@0.11.0
+	aho-corasick@1.1.4
+	alloc-no-stdlib@2.0.4
+	alloc-stdlib@0.2.2
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	as_derive_utils@0.11.0
+	async-compression@0.4.34
+	async-stream@0.3.6
+	async-stream-impl@0.3.6
+	atomic-waker@1.1.2
+	autocfg@1.5.0
+	aws-lc-rs@1.18.1
+	aws-lc-sys@0.45.0
+	base64@0.21.7
+	base64@0.22.1
+	base64@0.23.1
+	bitflags@1.3.2
+	bitflags@2.10.0
+	block@0.1.6
+	brotli@8.0.2
+	brotli-decompressor@5.0.0
+	bstr@1.12.1
+	bumpalo@3.19.0
+	bytes@1.11.0
+	cairo-rs@0.21.5
+	cairo-sys-rs@0.21.5
+	cc@1.2.48
+	cfg-expr@0.20.4
+	cfg-if@1.0.4
+	cfg_aliases@0.2.2
+	chacha20@0.10.1
+	clap@4.5.53
+	clap_builder@4.5.53
+	clap_derive@4.5.49
+	clap_lex@0.7.6
+	cmake@0.1.58
+	colorchoice@1.0.4
+	combine@4.6.8
+	compression-codecs@0.4.33
+	compression-core@0.4.31
+	const_panic@0.2.15
+	convert_case@0.10.0
+	core-foundation@0.10.1
+	core-foundation-sys@0.8.7
+	core_extensions@1.5.4
+	core_extensions_proc_macros@1.5.4
+	cpufeatures@0.3.1
+	crossbeam-channel@0.5.15
+	crossbeam-utils@0.8.21
+	defmt@1.1.1
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	derive_more@2.1.0
+	derive_more-impl@2.1.0
+	displaydoc@0.2.5
+	dunce@1.0.5
+	either@1.15.0
+	equivalent@1.0.2
+	field-offset@0.3.6
+	find-msvc-tools@0.1.5
+	fixedbitset@0.5.7
+	flume@0.11.1
+	foldhash@0.1.5
+	form_urlencoded@1.2.2
+	fragile@2.0.1
+	freedesktop-desktop-entry@0.7.19
+	fs_extra@1.3.0
+	futures@0.3.31
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-executor@0.3.31
+	futures-io@0.3.31
+	futures-lite@2.6.1
+	futures-macro@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	fuzzy-matcher@0.3.7
+	gdk-pixbuf@0.21.5
+	gdk-pixbuf-sys@0.21.5
+	gdk4@0.10.3
+	gdk4-sys@0.10.3
+	generational-arena@0.2.9
+	getrandom@0.2.16
+	getrandom@0.4.3
+	gettext-rs@0.7.7
+	gettext-sys@0.26.0
+	gio@0.21.5
+	gio-sys@0.21.5
+	gl@0.14.0
+	gl_generator@0.14.0
+	glib@0.21.5
+	glib-macros@0.21.5
+	glib-sys@0.21.5
+	gobject-sys@0.21.5
+	graphene-rs@0.21.5
+	graphene-sys@0.21.5
+	gsk4@0.10.3
+	gsk4-sys@0.10.3
+	gtk4@0.10.3
+	gtk4-layer-shell@0.7.1
+	gtk4-layer-shell-sys@0.5.2
+	gtk4-macros@0.10.3
+	gtk4-sys@0.10.3
+	hashbrown@0.15.5
+	hashbrown@0.16.1
+	heck@0.4.1
+	heck@0.5.0
+	http@1.4.0
+	http-body@1.0.1
+	http-body-util@0.1.3
+	httparse@1.10.1
+	hyper@1.8.1
+	hyper-rustls@0.27.10
+	hyper-util@0.1.18
+	hyprland@0.4.0-beta.3
+	hyprland-macros@0.4.0-beta.3
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.1
+	icu_properties_data@2.1.1
+	icu_provider@2.1.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indexmap@2.12.1
+	ipnet@2.11.0
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.15
+	jiff@0.2.37
+	jiff-core@0.1.1
+	jiff-static@0.2.37
+	jiff-tzdb@0.1.8
+	jiff-tzdb-platform@0.1.3
+	jni@0.22.4
+	jni-macros@0.22.4
+	jni-sys@0.4.1
+	jni-sys-macros@0.4.1
+	jobserver@0.1.35
+	js-sys@0.3.83
+	khronos_api@3.1.0
+	kidex-common@0.1.0
+	lazy_static@1.5.0
+	libc@0.2.178
+	libloading@0.7.4
+	litemap@0.8.1
+	locale_config@0.3.0
+	lock_api@0.4.14
+	log@0.4.28
+	lru-slab@0.1.3
+	malloc_buf@0.0.6
+	memchr@2.7.6
+	memoffset@0.9.1
+	mio@1.1.0
+	nanorand@0.7.0
+	niri-ipc@25.11.0
+	nom@8.0.0
+	num-bigint@0.4.6
+	num-integer@0.1.46
+	num-rational@0.4.2
+	num-traits@0.2.19
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	open@3.2.0
+	openssl-probe@0.2.1
+	pango@0.21.5
+	pango-sys@0.21.5
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	pastey@0.1.1
+	pathdiff@0.2.3
+	percent-encoding@2.3.2
+	petgraph@0.8.3
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	pkg-config@0.3.32
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	potential_utf@0.1.4
+	proc-macro-crate@3.4.0
+	proc-macro2@1.0.103
+	quinn@0.11.12
+	quinn-proto@0.11.19
+	quinn-udp@0.5.16
+	quote@1.0.42
+	r-efi@6.0.0
+	rand@0.10.3
+	rand_core@0.10.1
+	rand_pcg@0.10.2
+	redox_syscall@0.5.18
+	regex@1.12.2
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	repr_offset@0.2.2
+	reqwest@0.13.5
+	ring@0.17.14
+	rink-core@0.9.0
+	ron@0.10.1
+	ron@0.12.0
+	ron@0.8.1
+	rustc-hash@2.1.3
+	rustc_version@0.4.1
+	rustls@0.23.46
+	rustls-native-certs@0.8.4
+	rustls-pki-types@1.15.1
+	rustls-platform-verifier@0.7.1
+	rustls-platform-verifier-android@0.2.0
+	rustls-webpki@0.103.16
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	schannel@0.1.29
+	scopeguard@1.2.0
+	security-framework@3.6.0
+	security-framework-sys@2.17.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.145
+	serde_repr@0.1.20
+	serde_spanned@1.0.3
+	shlex@1.3.0
+	simd_cesu8@1.2.0
+	simdutf8@0.1.5
+	slab@0.4.11
+	smallvec@1.15.1
+	socket2@0.6.1
+	spin@0.9.8
+	stable_deref_trait@1.2.1
+	strsim@0.10.0
+	strsim@0.11.1
+	strum@0.25.0
+	strum_macros@0.25.3
+	sublime_fuzzy@0.7.0
+	subtle@2.6.1
+	syn@1.0.109
+	syn@2.0.111
+	sync_wrapper@1.0.2
+	synstructure@0.13.2
+	system-deps@7.0.7
+	target-lexicon@0.13.3
+	temp-dir@0.1.16
+	thiserror@2.0.17
+	thiserror-impl@2.0.17
+	thread_local@1.1.9
+	tinystr@0.8.2
+	tinyvec@1.13.3
+	tokio@1.48.0
+	tokio-macros@2.6.0
+	tokio-rustls@0.26.6
+	tokio-util@0.7.17
+	toml@0.9.8
+	toml_datetime@0.7.3
+	toml_edit@0.23.7
+	toml_parser@1.0.4
+	toml_writer@1.0.4
+	tower@0.5.2
+	tower-http@0.6.11
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.43
+	tracing-attributes@0.1.31
+	tracing-core@0.1.35
+	tree_magic_mini@3.2.2
+	try-lock@0.2.5
+	tstr@0.2.4
+	tstr_proc_macros@0.2.2
+	typed-arena@2.0.2
+	typeid@1.0.3
+	typewit@1.14.2
+	unicase@2.8.1
+	unicode-ident@1.0.22
+	unicode-segmentation@1.12.0
+	unicode-xid@0.2.6
+	untrusted@0.9.0
+	url@2.5.7
+	urlencoding@2.1.3
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	version-compare@0.2.1
+	walkdir@2.5.0
+	want@0.3.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.106
+	wasm-bindgen-futures@0.4.56
+	wasm-bindgen-macro@0.2.106
+	wasm-bindgen-macro-support@0.2.106
+	wasm-bindgen-shared@0.2.106
+	web-sys@0.3.83
+	web-time@1.1.0
+	webpki-root-certs@1.0.9
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.1
+	windows-sys@0.42.0
+	windows-sys@0.52.0
+	windows-sys@0.60.2
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-targets@0.53.5
+	windows_aarch64_gnullvm@0.42.2
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.1
+	windows_aarch64_msvc@0.42.2
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.1
+	windows_i686_gnu@0.42.2
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.1
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.1
+	windows_i686_msvc@0.42.2
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.1
+	windows_x86_64_gnu@0.42.2
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.1
+	windows_x86_64_gnullvm@0.42.2
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.1
+	windows_x86_64_msvc@0.42.2
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.1
+	winnow@0.7.14
+	writeable@0.6.2
+	xdg@3.0.0
+	xml-rs@0.8.28
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.9.1
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+"
+
+declare -A GIT_CRATES=(
+	[anyrun-interface]='https://github.com/anyrun-org/anyrun-interface;95b4a670bd527b9b8f603a93d682ed61d7df452d;anyrun-interface-%commit%'
+	[anyrun-provider-ipc]='https://github.com/anyrun-org/anyrun-provider;88a786e6029733a4c02c2c6b1024f65029b0b9cf;anyrun-provider-%commit%/anyrun-provider-ipc'
+	[relm4]='https://github.com/anyrun-org/Relm4;1f8c7126167a64f4fad555d228f529e0cc9c106e;Relm4-%commit%/relm4'
+	[relm4-css]='https://github.com/anyrun-org/Relm4;1f8c7126167a64f4fad555d228f529e0cc9c106e;Relm4-%commit%/relm4-css'
+	[relm4-macros]='https://github.com/anyrun-org/Relm4;1f8c7126167a64f4fad555d228f529e0cc9c106e;Relm4-%commit%/relm4-macros'
+)
+
+inherit cargo
+
+DESCRIPTION="Launcher for Wayland with plugins"
+HOMEPAGE="https://github.com/anyrun-org/anyrun"
+SRC_URI="
+	https://github.com/anyrun-org/anyrun/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD CDLA-Permissive-2.0 GPL-3+ ISC MIT MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	gui-libs/gtk4-layer-shell
+	gui-libs/gtk:4
+	media-libs/graphene
+	x11-libs/cairo
+	x11-libs/gdk-pixbuf:2
+	x11-libs/pango
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	dev-build/cmake
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package anyrun --package applications --package symbols --package rink --package shell --package kidex --package actions --package translate --package randr --package stdin --package dictionary --package websearch --package niri-focus
+}
+
+src_install() {
+	cargo_src_install --path anyrun
+	exeinto /usr/lib/anyrun
+	doexe "$(cargo_target_dir)"/*.so
+	insinto /etc/anyrun
+	doins examples/config.ron anyrun/res/style.css
+	einstalldocs
+}

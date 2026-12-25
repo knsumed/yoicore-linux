@@ -136,6 +136,12 @@ src_prepare() {
 	default
 }
 
+src_configure() {
+	# the bundled zydis asks for the policies of an old CMake
+	export CMAKE_POLICY_VERSION_MINIMUM=3.5
+	cargo_src_configure
+}
+
 src_install() {
 	cargo_src_install
 

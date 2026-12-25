@@ -26,3 +26,11 @@ DEPEND="
 	x11-libs/xcb-util-wm
 "
 RDEPEND="${DEPEND}"
+
+src_prepare() {
+	# Qt 6.10 needs the private modules by name
+	sed -i "s/^find_package( Qt6Gui REQUIRED )/&\nfind_package( Qt6CorePrivate REQUIRED )\nfind_package( Qt6GuiPrivate REQUIRED )/" \
+		CMakeLists.txt || die
+
+	cmake_src_prepare
+}

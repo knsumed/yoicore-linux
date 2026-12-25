@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit flag-o-matic vdr-plugin-2
+inherit vdr-plugin-2
 
 MY_PV=0.9.13-MKIV-pre3
 MY_P=${PN}-${MY_PV}
@@ -33,9 +33,6 @@ S=${WORKDIR}/mp3ng-0.9.13-MKIV-pre3
 
 src_prepare() {
 	vdr-plugin-2_src_prepare
-
-	# wrt bug 595248
-	append-cxxflags $(test-flags-CXX -std=gnu++03) -std=gnu++03
 
 	eapply -p0 "${FILESDIR}/${PN}-0.0.1_pre4-gentoo.diff"
 	eapply "${FILESDIR}/${PN}-0.0.1_pre4-gcc4.diff"

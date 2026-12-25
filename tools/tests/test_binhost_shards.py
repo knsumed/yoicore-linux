@@ -90,3 +90,24 @@ def test_a_late_build_of_an_old_version_does_not_come_back():
     # Main went back to r3 on purpose.
     out, _, dele = bs.merge(late, remote, ["packages"], current=frozenset({"a/y-1.9-r3"}))
     assert "CPV: a/y-1.9-r3" in out["packages"] and dele["packages"] == ["a__y-1.9__y-1.9-r4-1.gpkg.tar"]
+
+
+def test_descriptions_come_from_the_recipes(tmp_path):
+    for name, text in (("x", 'DESCRIPTION="Plays\\n  \\"videos\\" for \\$1"'), ("y", 'DESCRIPTION="Virtual for ${PN}"'), ("z", "DESCRIPTION='New'")):
+        (tmp_path / "a" / name).mkdir(parents=True)
+        (tmp_path / "a" / name / f"{name}-1.ebuild").write_text(f"EAPI=8\\n{text}\\nSLOT=0\\n".replace("\\n", "\n"))
+    texts = bs.descriptions(tmp_path)
+    assert texts == {"a/x": 'Plays "videos" for $1', "a/z": "New"}
+    remote = index(entry("a/x-1", 1), entry("a/z-1", 1).replace("PATH", "DESC: Old\nPATH"))
+    out, up, _ = bs.merge(index(entry("a/y-1", 1)), {"packages": remote}, ["packages"], texts=texts)
+    assert [bs.field(b, "DESC") for b in bs.blocks(out["packages"])[1]] == ['Plays "videos" for $1', "", "Old"]
+    # Once there it stays as it is: the index does not change again.
+    again, _, _ = bs.merge(index(), out, ["packages"], texts=texts | {"a/x": "Other"})
+    assert bs.blocks(again["packages"])[1] == bs.blocks(out["packages"])[1]
+
+
+def test_a_file_that_github_refuses_is_left_out(capsys):
+    old, new = entry("a/big-1", 1), entry("a/big-2", 1) + "\nSIZE: 2147483648"
+    out, up, _ = bs.merge(index(new, entry("a/ok-1", 1) + "\nSIZE: 2147483647"), {"packages": index(old)}, ["packages"])
+    assert up["packages"] == ["a__ok__ok-1-1.gpkg.tar"]
+    assert "CPV: a/big-1" in out["packages"] and "a/big-2" in capsys.readouterr().err

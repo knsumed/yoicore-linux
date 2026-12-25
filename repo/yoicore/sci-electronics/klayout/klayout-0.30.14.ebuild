@@ -31,6 +31,7 @@ RDEPEND="
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	dev-qt/qttools:6[designer]
+	dev-qt/qt5compat:6
 	dev-libs/libgit2:=
 	virtual/zlib:=
 	${PYTHON_DEPS}

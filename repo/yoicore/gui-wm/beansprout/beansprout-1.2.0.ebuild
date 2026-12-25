@@ -43,6 +43,7 @@ BDEPEND="
 	app-text/scdoc
 "
 DEPEND="
+	dev-libs/tllist
 	dev-libs/wayland
 	media-libs/fcft
 	x11-libs/libxkbcommon

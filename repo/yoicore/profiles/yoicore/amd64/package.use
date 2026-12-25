@@ -795,7 +795,8 @@ net-libs/libcloudproviders vala
 net-libs/libnma vala
 sys-apps/accountsservice vala
 sys-apps/fwupd introspection
-x11-misc/lightdm vala
+# non-root: the greeter runs as the user lightdm, not as root
+x11-misc/lightdm vala non-root
 # for budgie-base (Vala bindings of the libraries it is written against)
 dev-libs/libpeas:2 vala
 gui-libs/gtk-layer-shell vala
