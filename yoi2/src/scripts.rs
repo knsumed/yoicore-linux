@@ -410,6 +410,13 @@ impl Scripts {
         self.hooks.lock().unwrap().extend(found.hooks.into_iter().filter(|h| files.contains(h.dir())));
     }
 
+    /// The caches of the files it has: not every recipe asks for them.
+    fn note_files(&self, root: &Path, vdb_dir: &Path) {
+        if self.ebuild.is_some() {
+            self.note(root, vdb_dir, Usual { hooks: GNOME.iter().copied().collect(), says: Vec::new() });
+        }
+    }
+
     /// Whether the script is one of the usual ones: noted, for `finish`.
     fn is_usual(&self, root: &Path, vdb_dir: &Path, phase: &str, fresh: bool) -> bool {
         let env = fs::read(vdb_dir.join("environment.bz2")).ok().filter(|_| self.ebuild.is_some());
@@ -469,6 +476,9 @@ impl Scripts {
     /// Runs `phase` of the package installed in `vdb_dir` if it defines
     /// it. A failure is noted, not fatal: the files are already in place.
     pub fn run(&self, root: &Path, vdb_dir: &Path, phase: &str, env: &[(&'static str, &OsStr)], notes: &mut Notes) {
+        if phase == "postrm" {
+            self.note_files(root, vdb_dir);
+        }
         if let Err(e) = self.call(root, vdb_dir, phase, env, false, notes) {
             notes.push(e);
         }
@@ -477,6 +487,7 @@ impl Scripts {
     /// pkg_postinst, after a preinst in `build` or one that is skipped.  The
     /// caller does not wait for it if the package is `fresh`: it replaces none.
     pub fn postinst(&self, root: &Path, vdb_dir: &Path, build: Option<&Path>, skipped: Option<Usual>, fresh: bool, notes: &mut Notes) {
+        self.note_files(root, vdb_dir);
         if let Some(found) = skipped {
             self.note(root, vdb_dir, found);
         }
@@ -741,6 +752,23 @@ mod tests {
         assert_eq!(hooks("    elog one > /etc/passwd", ""), None);
         let odd = "pkg_postrm () \n{ \n    rm x;\n    use gui && xdg_icon_cache_update\n}\nf () \n{ \n    udev_reload\n}\n";
         assert_eq!(Some(hooks_in(odd, "postrm")), set(&[Hook::Icons]));
+    }
+
+    /// libgnomekbd has schemas and no script; pacman's hooks go by the files too.
+    #[test]
+    fn caches_of_a_package_without_scripts() {
+        let root = std::env::temp_dir().join(format!("yoi-files-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        fs::write(root.join("CONTENTS"), "obj /usr/share/glib-2.0/schemas/x.gschema.xml 0 0\n").unwrap();
+        for phase in ["postinst", "postrm"] {
+            let (scripts, notes) = (Scripts::with("ebuild".into()), &mut Notes::new());
+            match phase {
+                "postinst" => scripts.postinst(&root, &root, None, None, true, notes),
+                _ => scripts.run(&root, &root, phase, &[], notes),
+            }
+            assert_eq!(*scripts.hooks.lock().unwrap(), BTreeSet::from([Hook::Schemas]), "{phase}");
+        }
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
