@@ -61,7 +61,7 @@ fi
 xsessionddir="/etc/X11/Xsession.d"
 if [ -d "${xsessionddir}" ] ; then
     for script in "${xsessionddir}"/* ; do
-        local i=$(basename ${script})
+        i=$(basename "${script}")
         script="${xsessionddir}/${i}"
         if [ -r "${script}" ] && [ -f "${script}" ] && expr "${i}" : '^[[:alnum:]_-]\+$' > /dev/null ; then
             echo "Loading X session script ${script}"

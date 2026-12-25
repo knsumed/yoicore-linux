@@ -238,6 +238,7 @@ user = "greetd"
 """
 
 # SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
+CHROOT_CHECK = "etc/kernel/preinst.d/05-check-chroot.install"
 SDDM_SESSIONS = {"kde": "wayland-sessions/plasma", "lxqt": "xsessions/lxqt"}
 
 
@@ -281,8 +282,12 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
             t / "etc/resolv.conf"),
         # The list first: one on the target would be from an earlier attempt.
         chroot(plan, "Download the package list", "yoi", "refresh"),
+        # The drivers can bring a newer kernel than the ISO's: without this file,
+        # installkernel makes no initramfs in a chroot (as in pipeline/make-iso.sh).
+        write("Allow a new kernel to be installed", t / CHROOT_CHECK, ""),
         chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "yoi", "--yes",
                "install", *sets),
+        run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
         chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
                "--groups", groups, plan.user.name),

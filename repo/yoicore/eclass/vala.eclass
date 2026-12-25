@@ -121,6 +121,10 @@ vala_best_api_version() {
 vala_setup() {
 	local p d valafoo version ignore_use
 
+	# yoiCore: called from pkg_setup, this also runs when a binary package is
+	# installed, where there is nothing to compile and no vala
+	[[ ${MERGE_TYPE} == binary ]] && return 0
+
 	while [[ $1 ]]; do
 		case $1 in
 			"--ignore-use" )
