@@ -152,7 +152,8 @@ login_test() {
 		fail "the login screen, ${greeter}, does not start (login.log)"
 	if [[ ${greeter} == tuigreet ]]; then
 		console "Username" || fail "tuigreet does not ask for a name"
-		MIN_COLOURS=2 screenshot login || fail "the login screen is empty"
+		for ((i = 0; i < 20; i++)); do ! MIN_COLOURS=2 screenshot login || break; sleep 1; done
+		((i < 20)) || fail "the login screen is empty"
 	else
 		for ((i = 0; i < 20; i++)); do ! screenshot login || break; sleep 3; done
 		((i < 20)) || fail "the login screen is empty"
