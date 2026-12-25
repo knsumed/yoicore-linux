@@ -25,6 +25,13 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
+src_prepare() {
+	# uic refuses a connection without a sender
+	sed -i '/<connection>/{N;/<receiver>/{:a;N;/<\/connection>/!ba;d}}' src/dlgtestbpmdlg.ui || die
+
+	cmake_src_prepare
+}
+
 src_install() {
 	einstalldocs
 	dobin "${BUILD_DIR}"/src/${PN}

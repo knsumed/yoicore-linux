@@ -39,6 +39,11 @@ src_prepare() {
 
 	# some dependencies use -Werror
 	find "${WORKDIR}" -type f -exec sed -i "s/\-Werror//g" {} + || die "Could not remove -Werror"
+
+	# x/tools 0.25.0 pokes into token.FileSet, whose layout changed; since Go 1.25 the library has the function
+	sed -e '/^func AddExistingFiles/,/^}/c\func AddExistingFiles(fset *token.FileSet, files []*token.File) { fset.AddExistingFiles(files...) }' \
+		-e '/^\t"\(fmt\|sort\)"$/d' \
+		-i "${WORKDIR}"/go-mod/golang.org/x/tools@v0.25.0/internal/tokeninternal/tokeninternal.go || die
 }
 
 src_configure() {

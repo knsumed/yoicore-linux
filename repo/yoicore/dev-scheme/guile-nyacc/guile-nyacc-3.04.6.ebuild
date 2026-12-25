@@ -15,10 +15,7 @@ LICENSE="LGPL-3+"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="
-	${GUILE_DEPS}
-	>=dev-scheme/bytestructures-2.0.2-r100[${GUILE_USEDEP}]
-"
+RDEPEND="${GUILE_DEPS}"
 DEPEND="${RDEPEND}"
 
 src_install() {

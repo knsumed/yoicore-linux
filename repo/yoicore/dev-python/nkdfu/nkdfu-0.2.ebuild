@@ -22,3 +22,16 @@ RDEPEND="
 	dev-python/python-fire[${PYTHON_USEDEP}]
 	dev-python/tqdm[${PYTHON_USEDEP}]
 "
+
+src_prepare() {
+	# flit_core 4 reads the metadata from [project] only
+	sed -e 's/^\[tool\.flit\.metadata\]$/[project]\nname = "nkdfu"\ndynamic = ["version", "description"]/' \
+		-e '/^module\|^dist-name\|^author/d' \
+		-e 's/^home-page = \(.*\)/urls = { Homepage = \1 }/' \
+		-e 's/^description-file *=/readme =/' \
+		-e 's/^requires = \[$/dependencies = [/' \
+		-e 's/^\[tool\.flit\.scripts\]/[project.scripts]/' \
+		-i pyproject.toml || die
+
+	distutils-r1_src_prepare
+}

@@ -35,6 +35,9 @@ BDEPEND="${RDEPEND}"
 
 src_prepare() {
 	default
+	# Babel 2.18 names the domain in this message
+	sed -i "s|err.args == ('no message catalogs found',)|'no message catalogs found' in str(err)|" setup.py || die
+
 	# >=python3_13 only works with >dev-python/pygobject-3.51
 	# https://github.com/Cimbali/pympress/issues/330
 	sed -i 's/ a_widget.props/ list(a_widget.props)/' pympress/builder.py || die

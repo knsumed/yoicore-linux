@@ -117,6 +117,10 @@ gen_git_crate_dir() {
 src_prepare() {
 	default
 
+	# VecDeque::retain_back is new in Rust 1.99
+	sed -i 's/self\.buf\.retain_back(self\.max - data\.len());/self.buf.drain(..(self.buf.len() + data.len()).saturating_sub(self.max));/' \
+		feedback/src/lib.rs || die
+
 	# Fix tokio-tungstenite's git dependency on tungstenite
 	sed -i '/^\[dependencies\.tungstenite\]/,/^$/{
 		s|git = "https://github.com/openai-oss-forks/tungstenite-rs"|path = "'"$(gen_git_crate_dir tungstenite)"'"|

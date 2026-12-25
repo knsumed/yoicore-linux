@@ -35,6 +35,13 @@ BDEPEND="virtual/pkgconfig"
 # We only need the ente-cli app
 PATCHES=( "${FILESDIR}/${PN}-prune-workspace.patch" )
 
+src_prepare() {
+	default
+
+	# cargo refuses to switch off default features that the workspace leaves on
+	sed -i '/^ente-core = /s/, default-features = false//' rust/crates/auth/Cargo.toml || die
+}
+
 src_compile() {
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	export SQLCIPHER_STATIC=0

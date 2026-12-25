@@ -80,10 +80,20 @@ Cflags: "-I\${includedir}"
 EOF
 
 	sed -Ei 's/^(X265_LIBS:=.+\.a)$/\1 -lnuma/' Makefile || die
+
+	# CMake 4.3 wants one more module for each assembler; x265 brings its own for yasm
+	mkdir -p x265/source/cmake/Internal || die
+	cat <<-EOF > x265/source/cmake/Internal/CMakeInspectASM_YASMLinker.cmake || die
+		set(ASM_DIALECT "_YASM")
+		include(Internal/CMakeInspectASMLinker)
+		set(ASM_DIALECT)
+	EOF
 }
 
 src_compile() {
 	tc-export AR CC CXX
+	# the bundled x265 asks for the policies of an old CMake
+	local -x CMAKE_POLICY_VERSION_MINIMUM=3.5
 	emake \
 		USE_X265=y \
 		$(usex bpgview USE_BPGVIEW=y '') \

@@ -6,13 +6,10 @@ EAPI=8
 GUILE_COMPAT=( 2-2 3-0 )
 inherit edo guile
 
-[[ ${PV} == 20211124 ]] && COMMIT=2bdacb72a65ab63264b2edc9dac9692df7ec9b3e
-
 DESCRIPTION="Simple yaml module for Guile using the ffi-helper from nyacc"
 HOMEPAGE="https://github.com/mwette/guile-libyaml/"
-SRC_URI="https://github.com/mwette/${PN}/archive/${COMMIT}.tar.gz
+SRC_URI="https://github.com/mwette/${PN}/archive/refs/tags/V${PV}.tar.gz
 	-> ${P}.tar.gz"
-S="${WORKDIR}"/${PN}-${COMMIT}
 
 LICENSE="LGPL-3+"
 SLOT="0"
@@ -23,9 +20,9 @@ REQUIRED_USE="${GUILE_REQUIRED_USE}"
 RDEPEND="
 	${GUILE_DEPS}
 	dev-libs/libyaml
+	>=dev-scheme/guile-nyacc-3[${GUILE_USEDEP}]
 "
 DEPEND="${RDEPEND}"
-BDEPEND="dev-scheme/guile-nyacc"
 
 src_compile() {
 	my_compile() {

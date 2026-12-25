@@ -28,12 +28,13 @@ BDEPEND="
 "
 
 src_prepare() {
-	sed "s/lrelease-pro-qt6/lrelease-pro/g" -i setup.py || die
+	# Qt 6.10 has no lrelease-pro any more
+	sed -i 's/\["lrelease-pro-qt6", "meteo_qt\/meteo_qt.pro"\]/["lrelease", *map(str, Path("meteo_qt\/translations").glob("*.ts"))]/' setup.py || die
 	distutils-r1_src_prepare
 }
 
 src_compile() {
-	local -x PATH="${EPREFIX}$(qt6_get_libdir)/qt6/libexec:${PATH}"
+	local -x PATH="${EPREFIX}$(qt6_get_bindir):${PATH}"
 	distutils-r1_src_compile
 }
 

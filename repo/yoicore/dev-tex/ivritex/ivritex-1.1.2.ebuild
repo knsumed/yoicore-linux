@@ -14,6 +14,8 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
+BDEPEND="dev-texlive/texlive-latexextra"
+
 src_install() {
 	export VARTEXFONTS="${T}/fonts"
 
