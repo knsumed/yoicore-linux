@@ -677,5 +677,8 @@ def test_layout_used_at_once_and_on_the_desktop(monkeypatch):
     out = {s.path: s.content for s in steps.xkb_steps(make_plan(keymap="fr_CH"), Path("/t"))}
     assert '"XkbLayout" "ch"' in out["/t/etc/X11/xorg.conf.d/00-keyboard.conf"]
     assert out["/t/etc/env.d/02keyboard"] == 'XKB_DEFAULT_LAYOUT="ch"\nXKB_DEFAULT_VARIANT="fr"\n'
+    assert "sources=[('xkb','ch+fr')]" in out[
+        "/t/usr/share/glib-2.0/schemas/90_yoicore-gnome.gschema.override"]
+    assert "LayoutList=ch\nVariantList=fr\n" in out["/t/etc/xdg/kxkbrc"]
     assert steps.xkb_steps(make_plan(keymap="dvorak"), Path("/t")) == []
     assert set(steps.XKB) == set(hub.KEYMAPS)

@@ -48,7 +48,9 @@ XKB = {"us": ("us", ""), "uk": ("gb", ""), "fr": ("fr", ""), "fr-latin9": ("fr",
 
 
 def xkb_steps(plan, t):
-    """The same layout for X11 and for the compositors that read libxkbcommon's defaults."""
+    """The same layout for X11, for the compositors that read libxkbcommon's defaults, and for
+    GNOME, Cinnamon and Plasma, which keep their own.  The files wait for the desktop: its
+    installation compiles the schemas."""
     if plan.keymap not in XKB:  # an answers file may name any console keymap
         return []
     layout, variant = XKB[plan.keymap]
@@ -58,6 +60,13 @@ def xkb_steps(plan, t):
               f'\tOption "XkbLayout" "{layout}"\n\tOption "XkbVariant" "{variant}"\nEndSection\n'),
         write("Set Wayland layout", t / "etc/env.d/02keyboard",
               f'XKB_DEFAULT_LAYOUT="{layout}"\nXKB_DEFAULT_VARIANT="{variant}"\n'),
+        *(write(f"Set the layout of {name}",
+                t / f"usr/share/glib-2.0/schemas/90_yoicore-{name.lower()}.gschema.override",
+                f"[org.{name.lower()}.desktop.input-sources]\n"
+                f"sources=[('xkb','{layout}{'+' + variant if variant else ''}')]\n")
+          for name in ("GNOME", "Cinnamon")),  # two files: a missing schema voids its whole file
+        write("Set the layout of Plasma", t / "etc/xdg/kxkbrc",
+              f"[Layout]\nLayoutList={layout}\nVariantList={variant}\nUse=true\n"),
     ]
 
 

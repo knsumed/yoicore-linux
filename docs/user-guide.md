@@ -27,7 +27,7 @@ search a list with `/`. Entries marked `*` are required.
 
 | Entry | Default | Notes |
 |---|---|---|
-| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the text console of the installed system; the installer and advina's login screen use the US one |
+| Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the installer itself, and for the text console and the desktop of the installed system; advina's login screen uses the US one |
 | Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased** |
 | Filesystem | ext4 | btrfs is offered, but only ext4 was tested with the real ISO |
 | Bootloader | GRUB, for the firmware detected | |

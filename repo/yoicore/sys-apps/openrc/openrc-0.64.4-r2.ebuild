@@ -53,6 +53,7 @@ PDEPEND="netifrc? ( net-misc/netifrc )"
 PATCHES=(
 	# yoiCore: quick logins stopped the services of the user
 	"${FILESDIR}"/${P}-pam-count-logins.patch
+	"${FILESDIR}"/${P}-quiet-modules.patch
 )
 
 src_configure() {
