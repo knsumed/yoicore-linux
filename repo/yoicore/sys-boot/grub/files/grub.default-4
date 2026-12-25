@@ -8,7 +8,7 @@
 # See the grub info page for documentation on possible variables and
 # their associated values.
 
-GRUB_DISTRIBUTOR="Gentoo"
+GRUB_DISTRIBUTOR="yoiCore"
 
 # Default menu entry
 #GRUB_DEFAULT=0
