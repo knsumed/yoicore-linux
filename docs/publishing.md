@@ -92,7 +92,10 @@ every release without a signature.
 
 `Packages.sums` in the release `packages` lists the SHA256 of every list, for
 yoi 2 only. It says `being replaced` while a publisher works, and after one
-that died there; the next one writes it again.
+that died there; the next one writes it again. `Packages.tar.zst` beside it
+holds all lists and signatures, so that a full `yoi refresh` is one download
+(C85); without it yoi asks every release. The first publish with C85 replaces
+every list once, because each entry gets its description (`DESC`).
 
 Optional: to publish elsewhere, set the variable `RELEASES_REPO`
 (`owner/name`) and the secret `RELEASES_TOKEN` (Contents: write on it), and
