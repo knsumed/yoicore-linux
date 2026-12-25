@@ -94,8 +94,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     ]
     # Unsigned builds (no maintainer key, make-iso.sh) have no SHA256SUMS.asc.
     if (rootfs.parent / "SHA256SUMS.asc").exists():
-        steps.append(run("Verify signature of the system image", "gpg", "--verify", "SHA256SUMS.asc",
-                         "SHA256SUMS", cwd=str(rootfs.parent)))
+        # The live system's own keyring: root has none.
+        steps.append(run("Verify signature of the system image", "gpg", "--homedir",
+                         "/etc/portage/gnupg", "--batch", "--verify", "SHA256SUMS.asc", "SHA256SUMS", cwd=str(rootfs.parent)))
     steps += [
         run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
             "SHA256SUMS", cwd=str(rootfs.parent)),

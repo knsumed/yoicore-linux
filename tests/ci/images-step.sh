@@ -29,6 +29,9 @@
 #                                                       prints next=N and state=continue|done
 # ("prepare" is tests/ci/bootstrap-step.sh prepare.)
 set -euo pipefail
+# The workflows write the keys under umask 077; an image made with that would
+# have an /etc that only root can read.
+umask 022
 
 top=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 export LFS=${YOI_BUILDER:-/mnt/yoi}

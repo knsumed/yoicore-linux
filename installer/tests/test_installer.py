@@ -600,7 +600,8 @@ def test_signature_checked_only_when_signed(tmp_path):
     sig = "Verify signature of the system image"
     assert sig not in [s.title for s in steps.build_steps(plan)]
     (tmp_path / "SHA256SUMS.asc").write_text("x")
-    assert sig in [s.title for s in steps.build_steps(plan)]
+    step = [s for s in steps.build_steps(plan) if s.title == sig][0]
+    assert "/etc/portage/gnupg" in step.argv
 
 
 def test_layout_used_at_once_and_on_the_desktop(monkeypatch):
