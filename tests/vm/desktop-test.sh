@@ -95,6 +95,7 @@ import sys; from yoi_installer.plan import DESKTOPS; print(DESKTOPS.get(sys.argv
 	*) greeter=tuigreet ;;
 esac
 [[ ${desktop} != advina ]] || greeter=advina-composit
+[[ ${desktop} != pantheon ]] || greeter=io.elementary.g # its greeter, 15 letters
 [[ ${login}${desktop} != 1lxqt-wayland ]] || vm_die "the installer does not offer ${desktop}"
 # What the login screen, the terminal of the second screenshot and X need.
 atoms+=" gui-libs/greetd-openrc media-fonts/dejavu app-misc/fastfetch"
