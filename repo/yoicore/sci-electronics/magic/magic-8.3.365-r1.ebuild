@@ -49,6 +49,10 @@ DOCS=( README.md README.Tcl TODO )
 src_prepare() {
 	default
 
+	# glibc 2.45 removed termio.h
+	sed -i -e "s/<termio.h>/<termios.h>/" utils/magsgtty.h || die
+	sed -i -e "s/struct termio /struct termios /; s/TCGETA/TCGETS/; s/TCSETAF/TCSETSF/" textio/txInput.c || die
+
 	# Don't embed MAGIC_COMMIT
 	sed -i 's/git rev-parse HEAD//' scripts/defs.mak.in || die
 

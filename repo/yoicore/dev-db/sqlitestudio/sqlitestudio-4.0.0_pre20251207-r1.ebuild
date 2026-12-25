@@ -64,6 +64,9 @@ pkg_setup() {
 src_prepare() {
 	default
 
+	# clang 22 no longer knows evex512 and ignores the whole attribute
+	grep -rl --include="*.c" ",evex512" Plugins | xargs sed -i -e "s/,evex512//" || die
+
 	disable_modules() {
 		[[ $# -lt 2 ]] && die "not enough arguments"
 

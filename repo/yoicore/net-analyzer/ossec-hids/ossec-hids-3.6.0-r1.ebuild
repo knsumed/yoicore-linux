@@ -37,6 +37,8 @@ src_prepare() {
 	# https://github.com/ossec/ossec-hids/pull/1875
 	eapply -p2 "${FILESDIR}/gcc-fno-common-${PV}.patch"
 	eapply -p1 "${FILESDIR}/makefile-${PV}.patch"
+	# the build machine has no /etc/localtime; the log times are in UTC
+	sed -i -e "s:/etc/localtime:/usr/share/zoneinfo/UTC:" Makefile || die
 	eapply_user
 }
 

@@ -46,7 +46,7 @@ make_live_cert() {
 
 src_prepare() {
 	# clang: a constexpr constructor cannot take a cSv
-	sed -i -e 's/constexpr explicit \(const_[a-z0-9_]*iterator(.*cSv s)\)/explicit \1/' \
+	sed -i -e 's/constexpr explicit \(const_[a-z0-9_]*iterator(.*cSv s[,)]\)/explicit \1/' \
 		stringhelpers.h || die
 	vdr-plugin-2_src_prepare
 }

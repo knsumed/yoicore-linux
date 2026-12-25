@@ -87,6 +87,8 @@ pkg_setup() {
 
 src_prepare() {
 	default
+	# xmlsec 1.3.13 no longer includes it from crypto.h
+	sed -i -e "/include <xmlsec.errors.h>/a #include <xmlsec/dl.h>" vgauth/serviceImpl/saml-xmlsec1.c || die
 	eautoreconf
 }
 

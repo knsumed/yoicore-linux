@@ -57,7 +57,6 @@ RDEPEND="
 "
 DEPEND="
 	${RDEPEND}
-	dev-cpp/doctest
 	>=dev-libs/xxhash-0.8.0
 "
 BDEPEND="
@@ -75,7 +74,7 @@ PATCHES=(
 src_prepare() {
 	cmake_src_prepare
 
-	rm -vrf contrib/{doctest,lua-{argparse,bit},snowball,xxhash,zstd} || die
+	rm -vrf contrib/{lua-{argparse,bit},snowball,xxhash,zstd} || die
 
 	> cmake/Toolset.cmake || die #827550
 
@@ -97,7 +96,8 @@ src_configure() {
 		-DLOGDIR=/var/log/rspamd
 		-DLIBDIR="/usr/$(get_libdir)/rspamd"
 
-		-DSYSTEM_DOCTEST=ON
+		# doctest 2.5 refuses the tests that are split over several headers
+		-DSYSTEM_DOCTEST=OFF
 		-DSYSTEM_XXHASH=ON
 		-DSYSTEM_ZSTD=ON
 

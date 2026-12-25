@@ -426,6 +426,9 @@ src_configure() {
 	blender_get_version
 
 	local mycmakeargs=(
+		# clang calls libatomic for the generic __atomic_compare_exchange
+		-DCMAKE_CXX_STANDARD_LIBRARIES="-latomic"
+
 		# we build a host-specific binary
 		-DWITH_CPU_CHECK="no"
 

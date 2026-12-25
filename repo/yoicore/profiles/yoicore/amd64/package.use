@@ -70,6 +70,7 @@ media-libs/harfbuzz icu
 # neovim supports only Lua 5.1/5.2 and LuaJIT, not the system Lua 5.4;
 # its Lua modules are built for LuaJIT alongside 5.4.
 app-editors/neovim lua_single_target_luajit
+sys-apps/nvimpager lua_single_target_luajit
 dev-lua/luv lua_single_target_luajit -lua_single_target_lua5-4
 dev-lua/lpeg lua_targets_luajit
 dev-lua/mpack lua_targets_luajit
@@ -1148,7 +1149,7 @@ app-admin/calamares livecd
 media-libs/opensubdiv tbb
 # for sci-libs/rtabmap
 sci-libs/pcl openni
-sci-libs/vtk imaging
+sci-libs/vtk imaging qt6
 sci-libs/lapack lapacke
 dev-db/pg_repack postgres_targets_postgres18
 www-apps/moodle mysqli

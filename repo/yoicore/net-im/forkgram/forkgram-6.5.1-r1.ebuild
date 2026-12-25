@@ -176,6 +176,9 @@ src_configure() {
 	# See https://bugs.gentoo.org/866055
 	append-cppflags -DNDEBUG
 
+	# tgcalls uses uint8_t without its header
+	append-cxxflags -include cstdint
+
 	# https://github.com/telegramdesktop/tdesktop/issues/17437#issuecomment-1001160398
 	use !libdispatch && append-cppflags -DCRL_FORCE_QT
 

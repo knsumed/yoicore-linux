@@ -53,7 +53,8 @@ src_configure() {
 
 src_compile() {
 	cd build || die "failed to change into the build directory"
-	emake OPTCFLAGS="${CFLAGS}" OPTCXXFLAGS="${CXXFLAGS}"
+	# omkdepend redefines const, which the fortified headers refuse
+	emake OPTCFLAGS="${CFLAGS} -U_FORTIFY_SOURCE" OPTCXXFLAGS="${CXXFLAGS}"
 }
 
 src_install() {

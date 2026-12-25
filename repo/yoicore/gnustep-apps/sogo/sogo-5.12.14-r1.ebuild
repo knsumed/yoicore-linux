@@ -47,6 +47,10 @@ src_prepare() {
 			-i GNUmakefile || die
 	fi
 
+	# a number declared as a pointer
+	sed -i -e "s/NSInteger \*hoursOfOffset/NSInteger hoursOfOffset/" \
+		SOPE/NGCards/iCalYearlyRecurrenceCalculator.m || die
+
 	default
 }
 
