@@ -20,7 +20,10 @@ RDEPEND="
 	|| (
 		(
 			media-libs/libpulse
-			media-sound/pulseaudio-daemon
+			|| (
+				media-video/pipewire[sound-server(-)]
+				media-sound/pulseaudio-daemon
+			)
 		)
 		media-sound/pulseaudio[daemon(+)]
 	)

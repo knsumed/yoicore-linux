@@ -92,6 +92,14 @@ def test_a_late_build_of_an_old_version_does_not_come_back():
     assert "CPV: a/y-1.9-r3" in out["packages"] and dele["packages"] == ["a__y-1.9__y-1.9-r4-1.gpkg.tar"]
 
 
+def test_a_package_without_a_recipe_goes():
+    remote = {"packages": index(entry("a/x-1", 1), entry("a/x-y-1", 1))}
+    local = index(entry("a/z-1", 1))
+    out, up, dele = bs.merge(local, remote, ["packages"], current=frozenset({"a/x-2-r1"}))
+    assert "CPV: a/x-1\n" in out["packages"] and "a/x-y" not in out["packages"] and "a/z" not in out["packages"]
+    assert len(dele["packages"]) == 1 and up["packages"] == []
+
+
 def test_descriptions_come_from_the_recipes(tmp_path):
     for name, text in (("x", 'DESCRIPTION="Plays\\n  \\"videos\\" for \\$1"'), ("y", 'DESCRIPTION="Virtual for ${PN}"'), ("z", "DESCRIPTION='New'")):
         (tmp_path / "a" / name).mkdir(parents=True)

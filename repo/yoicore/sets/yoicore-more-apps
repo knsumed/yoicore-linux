@@ -276,7 +276,6 @@ media-sound/jack-audio-connection-kit
 media-sound/jack2
 media-sound/lash
 media-sound/pulseaudio-daemon
-media-sound/pulseeffects
 media-sound/wmsound-data
 media-tv/channeleditor
 media-tv/dtv-scan-tables
@@ -337,7 +336,6 @@ x11-plugins/wmSpaceWeather
 x11-themes/adapta-gtk-theme
 x11-themes/arc-theme
 x11-themes/fedora-backgrounds
-x11-themes/geany-themes
 x11-themes/gnome-icon-theme-symbolic
 x11-themes/greybird
 x11-themes/gtk-engines-murrine

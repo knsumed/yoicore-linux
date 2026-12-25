@@ -12,7 +12,8 @@ than the one it replaces: yoi 2 checks both under the signature, C75):
     package's shard (its old asset is deleted when its name changes), or in
     another one when that release has no room for both files meanwhile;
   - a new package goes to the first shard with room;
-  - remote packages the PKGDIR does not have are kept (other builds made them);
+  - remote packages the PKGDIR does not have are kept (other builds made them),
+    but those whose recipe is gone from the main branch are deleted;
   - an entry without a description gets the one of its recipe (DESC, for
     `yoi search`): Portage does not write it.
 
@@ -121,6 +122,8 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
     for b in local_blocks:
         cands.setdefault(key(b), []).append((int(field(b, "BUILD_TIME") or 0), 1, b, None))
     entries: dict[str, dict[tuple[str, str], str]] = {s: {} for s in shards}
+    recipes = {re.sub(r"-[0-9][^-]*(-r[0-9]+)?$", "", cpv) for cpv in current}
+    gone = {k for k in cands if current and k[0] not in recipes}
     uploads: dict[str, list[str]] = {s: [] for s in shards}
     deletes: dict[str, list[str]] = {s: [] for s in shards}
     held = {s: {field(b, "PATH") for b in blocks(remote.get(s, ""))[1]} for s in shards}
@@ -136,7 +139,11 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
 
     # Keys already on the binhost first, so new ones only take the room left.
     homeless = []
-    for k in sorted(cands):
+    for k in gone:
+        for c in cands[k]:
+            if c[3] is not None:
+                deletes[c[3]].append(field(c[2], "PATH"))
+    for k in sorted(cands.keys() - gone):
         best = max(cands[k], key=rank)
         if keep_published and best[3] is None:
             best = next((c for c in cands[k] if c[3] is not None and same_build(c[2], best[2])), best)
