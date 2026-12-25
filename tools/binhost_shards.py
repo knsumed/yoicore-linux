@@ -37,11 +37,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binhost_flat import flatten  # noqa: E402
 from import_gentoo import _cmp_key as version_key  # noqa: E402
 
-# 1000 assets per release, up to five of them Packages, Packages.asc, their
-# successors (.new) and Packages.sums; keep a margin.
+# 1000 assets per release, up to six of them Packages, Packages.asc, their
+# successors (.new), Packages.sums and Packages.tar.zst; keep a margin.
 ROOM = 990
 # Binpkgs a release can hold while new files are there and the old ones still are.
-PEAK = 995
+PEAK = 994
 
 
 def blocks(index: str) -> tuple[str, list[str]]:

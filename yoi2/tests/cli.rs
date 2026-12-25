@@ -689,3 +689,79 @@ fn signed_package_lists() {
     assert!(run(&["info", "a"]).1.contains("Version     : 1"));
     assert!(!run(&["refresh"]).0);
 }
+
+#[test]
+fn all_lists_in_one_download() {
+    let w = World::new("bundle");
+    let key = testkey::generate("yoiCore test <test@yoicore.invalid>");
+    let keyring = w.dir.join("keyring.asc");
+    fs::write(&keyring, testkey::armored_public(&key)).unwrap();
+    let names = ["packages-1", "packages-2", "packages-3", "packages-4"];
+    let list = |name: &str, time: u32| {
+        format!("TIMESTAMP: {time}\nYOI_RELEASE: {name}\n\nCPV: app-misc/{name}x-{time}\nSLOT: 0\n").into_bytes()
+    };
+    let sign = |text: &[u8]| testkey::detached(&key, text);
+    let sums = |time: u32| {
+        let line = |n: &&str| format!("{}  {n}\n", yoi2::merge::hex(&sha2::Sha256::digest(list(n, time))));
+        fs::write(w.dir.join("packages-1/Packages.sums"), names.iter().map(line).collect::<String>()).unwrap();
+    };
+    let bundle = |time: u32, sign: &dyn Fn(&[u8]) -> Vec<u8>| {
+        let mut t = tar::Builder::new(Vec::new());
+        for n in names {
+            for (file, data) in [("Packages", list(n, time)), ("Packages.asc", sign(&list(n, time)))] {
+                let mut h = tar::Header::new_gnu();
+                h.set_size(data.len() as u64);
+                t.append_data(&mut h, format!("{n}/{file}"), &data[..]).unwrap();
+            }
+        }
+        fs::write(w.dir.join("packages-1/Packages.tar.zst"), zstd::encode_all(&t.into_inner().unwrap()[..], 3).unwrap()).unwrap();
+    };
+    let releases = |time: u32, sign: &dyn Fn(&[u8]) -> Vec<u8>| {
+        for n in names {
+            fs::write(w.dir.join(n).join("Packages"), list(n, time)).unwrap();
+            fs::write(w.dir.join(n).join("Packages.asc"), sign(&list(n, time))).unwrap();
+        }
+    };
+    let refresh = || {
+        let uris: Vec<String> = names.iter().map(|n| format!("file://{}", w.dir.join(n).display())).collect();
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).arg("refresh")
+            .env("YOI_BINHOST", uris.join(" ")).env("YOI_KEYRING", &keyring).output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned(), w.ok(&["search", "x"]))
+    };
+    for n in names {
+        fs::create_dir_all(w.dir.join(n)).unwrap();
+    }
+    let has = |time: u32| {
+        let (ok, err, found) = refresh();
+        assert!(ok, "{err}");
+        assert_eq!(found, names.iter().map(|n| format!("app-misc/{n}x {time}\n")).collect::<String>());
+    };
+    // The first time, then as an update; the releases have nothing else.
+    for time in [1, 2] {
+        sums(time);
+        bundle(time, &sign);
+        has(time);
+    }
+    // Older than the lists of now.
+    sums(3);
+    releases(3, &sign);
+    has(3);
+    // A bad signature in it: the releases decide.
+    sums(4);
+    bundle(4, &|_| sign(b"other"));
+    releases(4, &sign);
+    has(4);
+    // While lists are being replaced nothing says that it is current.
+    fs::write(w.dir.join("packages-1/Packages.sums"), "being replaced\n").unwrap();
+    bundle(5, &sign);
+    has(4);
+    // Nobody can offer an altered or an older list this way.
+    let wrong = |_: &[u8]| sign(b"other");
+    for (time, sign, why) in [(5, &wrong as &dyn Fn(&[u8]) -> Vec<u8>, "altered"), (1, &sign, "older")] {
+        sums(time);
+        bundle(time, sign);
+        releases(time, sign);
+        let (ok, err, found) = refresh();
+        assert!(!ok && err.contains(why) && found.contains("packages-1x 4"), "{err}");
+    }
+}

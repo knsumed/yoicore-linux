@@ -15,7 +15,7 @@ use yoi2::atom::Atom;
 use yoi2::fetch::{self, Client, Job};
 use yoi2::gpkg::read_metadata;
 use yoi2::index::{cp_of, main_ones, Index};
-use yoi2::lists::{self, List, Sums};
+use yoi2::lists::{self, Bundle, List, Sums};
 use yoi2::merge::{self, Owners};
 use yoi2::resolve::{Plan, Resolver};
 use yoi2::scripts::Scripts;
@@ -235,6 +235,15 @@ fn repos(o: &Opts) -> Result<Vec<fetch::Repo>, String> {
     Ok(repos)
 }
 
+/// `f` for every repository at the same time.
+fn each<T: Send>(repos: &[fetch::Repo], f: impl Fn(usize, &fetch::Repo) -> T + Sync) -> Vec<T> {
+    std::thread::scope(|s| {
+        let f = &f;
+        let handles: Vec<_> = repos.iter().enumerate().map(|(i, r)| s.spawn(move || f(i, r))).collect();
+        handles.into_iter().map(|h| h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
+    })
+}
+
 /// Downloads every binhost's Packages (in parallel: the binhost is split over
 /// several releases, C54) and merges them; each package keeps its binhost URI.
 fn refresh(o: &Opts) -> Result<Index, String> {
@@ -250,24 +259,32 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     let mut accepted = lists::read_accepted(&fs::read_to_string(&signed_file).unwrap_or_default());
     let keys = keyring(o);
     let check = lists::Check { keys: &keys, accepted: &accepted };
-    let sums = Sums::fetch(&client, &repos[0].uri, &dir.join("sums"));
-    let fetch_one = |i: usize, r: &fetch::Repo| {
+    let first = &repos[0].uri;
+    // Nothing here yet: everything will be needed.
+    let (sums, bundle) = std::thread::scope(|s| {
+        let bundle = (!raw(0).exists()).then(|| s.spawn(|| Bundle::fetch(&client, first)));
+        (Sums::fetch(&client, first, &dir.join("sums")), bundle.and_then(|b| b.join().ok()))
+    });
+    // `None`: the list we have is current; else its tag, if that can tell.
+    let wanted = each(&repos, |i, r| {
         let known = fs::read_to_string(tag_file(i)).ok().filter(|_| raw(i).exists());
         let tag = known.as_deref().and_then(|t| t.split_once('\n')).filter(|(from, _)| *from == origin(r)).map(|(_, t)| t);
         // Fetched before signatures were required: look again.
         let tag = tag.filter(|_| !(checked(o, r) && !accepted.contains_key(&r.uri)));
         // With the right origin only: an unchecked list must be fetched again.
-        let tag = match tag.and_then(|_| sums.same(&r.uri, &raw(i))) {
-            Some(true) => return Ok(List::Same),
-            Some(false) => None,
-            None => tag,
-        };
-        lists::fetch(&client, &r.uri, tag, checked(o, r).then_some(&check))
-    };
-    let states: Vec<io::Result<List>> = std::thread::scope(|s| {
-        let fetch_one = &fetch_one;
-        let handles: Vec<_> = repos.iter().enumerate().map(|(i, r)| s.spawn(move || fetch_one(i, r))).collect();
-        handles.into_iter().map(|h| h.join().unwrap_or_else(|_| Err(io::Error::other("download thread panicked")))).collect()
+        match tag.and_then(|_| sums.same(&r.uri, &raw(i))) {
+            Some(true) => None,
+            Some(false) => Some(None),
+            None => Some(tag.map(str::to_string)),
+        }
+    });
+    // For one or two lists, asking their releases is less to download.
+    let many = || repos.iter().zip(&wanted).filter(|(r, w)| w.is_some() && sums.knows(&r.uri)).count() > 2;
+    let bundle = bundle.unwrap_or_else(|| if many() { Bundle::fetch(&client, first) } else { Bundle::default() });
+    let states = each(&repos, |i, r| {
+        let Some(tag) = &wanted[i] else { return Ok(List::Same) };
+        let check = checked(o, r).then_some(&check);
+        bundle.list(&r.uri, &sums, check).map_or_else(|| lists::fetch(&client, &r.uri, tag.as_deref(), check), Ok)
     });
     // Nothing below is written unless every list is good: the ones we have
     // stay in use, and the next run sees the same changes.

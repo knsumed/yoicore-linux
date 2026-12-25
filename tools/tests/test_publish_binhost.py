@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """pipeline/publish-binhost.sh against a directory in place of GitHub (C75):
 fake `gh` and `curl`, a throwaway key."""
+import hashlib
 import json
 import os
 import shutil
@@ -185,7 +186,16 @@ class Host:
             assert f"YOI_RELEASE: {s}\n" in (self.fake / s / "Packages").read_text()
         subprocess.run(["sha256sum", "--quiet", "--check"], check=True, cwd=self.fake, text=True,
                        input="".join(ln + "/Packages\n" for ln in self.sums().splitlines()))
+        self.bundle()
         return (self.fake / "log").read_text()
+
+    def bundle(self):
+        """Packages.tar.zst holds what the releases have (C85)."""
+        r = subprocess.run(["tar", "--zstd", "-xf", self.fake / "packages/Packages.tar.zst", "--to-command",
+                            'echo "$TAR_FILENAME $(sha256sum | cut -c-64)"'], capture_output=True, text=True, check=True)
+        assert sorted(r.stdout.split("\n")[:-1]) == sorted(
+            f"{f.relative_to(self.fake)} {hashlib.sha256(f.read_bytes()).hexdigest()}"
+            for s in SHARDS for f in (self.fake / s).glob("Packages*") if f.suffix in ("", ".asc"))
 
     def sums(self):
         return (self.fake / "packages/Packages.sums").read_text()
@@ -218,6 +228,7 @@ def test_signatures(tmp_path, key):
     assert all(map(h.good, SHARDS)) and "upload packages-2" not in log
     assert [ln.split()[-1] for ln in log.splitlines() if " upload " in ln] == [
         "a__x__x-2-1.gpkg.tar", "Packages.sums", "Packages.asc.new", "Packages.sums"]
+    assert "upload packages -R a/b --clobber Packages.tar.zst Packages.sums\n" in log
     # A publisher that died between the index and its signature.
     asc = h.fake / "packages-2/Packages.asc"
     asc.write_bytes((h.fake / "packages/Packages.asc").read_bytes())
@@ -225,6 +236,12 @@ def test_signatures(tmp_path, key):
     assert all(map(h.good, SHARDS))
     # The lock of a job that was killed, in a run that goes on.
     h.lock("7 build\n1 2\n")
+    h.publish("2", signed=True)
+    # A publisher from before C85 deletes the bundle: it comes back.
+    (h.fake / "packages/Packages.tar.zst").unlink()
+    have = json.loads((h.fake / "packages.ids").read_text())
+    del have["Packages.tar.zst"]
+    (h.fake / "packages.ids").write_text(json.dumps(have))
     h.publish("2", signed=True)
     # A file that no index lists (a publisher died before its index) goes away.
     (h.fake / "packages/a__lost-1-1.gpkg.tar").write_text("x")
@@ -236,7 +253,7 @@ def test_signatures(tmp_path, key):
     h.publish("3", signed=False)
     assert not (h.fake / "packages/Packages.asc").exists() and h.good("packages-2")
     assert json.loads((h.fake / "packages.ids").read_text()).keys() == {
-        "Packages", "Packages.sums", "a__x__x-3-1.gpkg.tar"}
+        "Packages", "Packages.sums", "Packages.tar.zst", "a__x__x-3-1.gpkg.tar"}
 
 
 def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
@@ -255,7 +272,7 @@ def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
         (h.pkgdir / "Packages").write_text(text)
         # Room for two of the new files beside the old ones, as in a full release.
         tool = h.tree / "tools/binhost_shards.py"
-        tool.write_text((TOP / "tools/binhost_shards.py").read_text().replace("PEAK = 995", "PEAK = 153"))
+        tool.write_text((TOP / "tools/binhost_shards.py").read_text().replace("PEAK = 994", "PEAK = 153"))
         (h.fake / "log").write_text("")
         env = os.environ | h.env | {"PATH": f"{h.tmp}/bin:{os.environ['PATH']}", "FAKE": str(h.fake), "GH_TOKEN": "x",
                             "YOI_SUBKEYS": h.key["secret"], "YOI_KEY_PASSPHRASE": "a secret"}
@@ -275,6 +292,7 @@ def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
     assert sorted(listed) == sorted([f"a__{n}-1-1.signed.gpkg.tar" for n in names] + ["a__x__x-1-1.gpkg.tar"])
     subprocess.run(["sha256sum", "--quiet", "--check"], check=True, cwd=h.fake, text=True,
                    input="".join(ln + "/Packages\n" for ln in h.sums().splitlines()))
+    h.bundle()
 
 
 def test_a_key_that_is_not_the_published_one(tmp_path, key):

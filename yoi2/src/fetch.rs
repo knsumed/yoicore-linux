@@ -69,7 +69,7 @@ fn parse_binrepos(text: &str, repos: &mut Vec<Repo>) {
 const SILENCE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 15 });
 
 /// Bytes of a package list or a signature; today's lists have at most 2 MB.
-const MAX_LIST: u64 = 64 << 20;
+pub(crate) const MAX_LIST: u64 = 64 << 20;
 
 pub struct Client {
     agent: ureq::Agent,
