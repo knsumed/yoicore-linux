@@ -496,6 +496,10 @@ def test_desktop_sets_and_login_screens(name):
     atoms = set(members(f"yoicore-desktop-{name}"))
     st = steps.build_steps(make_plan(desktop=name))
     assert any(s.argv[-3:] == (f"@yoicore-desktop-{name}", "@yoicore-hardware", "sys-apps/flatpak") for s in st)
+    # installkernel may make an initramfs in the chroot, only while packages are installed.
+    around = [i for i, s in enumerate(st) if steps.CHROOT_CHECK in f"{s.path} {s.argv}"]
+    assert [i + 1 for i in around[:1]] == [i - 1 for i in around[1:]] == [
+        i for i, s in enumerate(st) if "@yoicore-hardware" in s.argv]
     services = {s.argv[-2] for s in st if "rc-update" in s.argv}
     conf = {s.path.removeprefix("/mnt/yoicore/"): s.content for s in st if s.kind == "write"}
     assert {"dbus", "elogind", "NetworkManager", "bluetooth", "power-profiles-daemon"} <= services

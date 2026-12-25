@@ -26,8 +26,24 @@ pub struct Scripts {
     ebuild: Option<PathBuf>,
     /// What the scripts that were recognised ask for, for `finish`.
     hooks: Mutex<BTreeSet<Hook>>,
+    /// Postinsts that make an initramfs: `finish` runs them, in this order.
+    initramfs: Mutex<Vec<(Initramfs, PathBuf)>>,
     runner: Runner,
 }
+
+/// What a postinst with Gentoo's dist-kernel eclass makes an initramfs for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Initramfs {
+    /// Kernel modules: at most for the kernel they are built for.
+    Module,
+    /// Firmware: for every installed kernel.
+    All,
+    /// The kernel itself, which its script puts into /boot.
+    Kernel,
+}
+
+/// Tells `ebuild_server.py` that a later script makes the initramfs.
+const LATER: (&str, &str) = ("YOI_INITRAMFS", "later");
 
 /// Work shared by many packages: once per transaction is enough.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -358,17 +374,17 @@ impl Scripts {
             Some(v) => Some(PathBuf::from(v)),
             None => find_in_path("ebuild"),
         };
-        Scripts { ebuild, hooks: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild, hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Runs scripts with this command (tests, or a Portage outside PATH).
     pub fn with(ebuild: PathBuf) -> Scripts {
-        Scripts { ebuild: Some(ebuild), hooks: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild: Some(ebuild), hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Never runs anything (`--no-scripts`).
     pub fn none() -> Scripts {
-        Scripts { ebuild: None, hooks: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild: None, hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Starts Portage while the packages are fetched or read, if enough of
@@ -413,6 +429,18 @@ impl Scripts {
         if hooks.remove(&Hook::Env) {
             self.env_update(root, false, &mut notes);
         }
+        // After env-update: their scripts use the PATH of the new packages.
+        // shortcut: only in memory; a power cut before this leaves a new kernel
+        // out of /boot (the old one still starts). Save the list if that hurts.
+        let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
+        held.sort_by_key(|h| h.0);
+        let last = held.last().map(|h| h.0);
+        for (i, (kind, vdb_dir)) in held.iter().enumerate() {
+            // Never if only modules are left: not all of them make one.
+            let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
+            let env = [(LATER.0, OsStr::new(LATER.1))];
+            self.run(root, vdb_dir, "postinst", if later { &env } else { &[] }, &mut notes);
+        }
         notes.extend(std::thread::scope(|s| {
             let all: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
             all.into_iter().filter_map(|h| h.join().unwrap_or_else(|_| Err("a cache was not refreshed".into())).err()).collect::<Notes>()
@@ -455,10 +483,37 @@ impl Scripts {
         if defines(vdb_dir, "postinst") && self.is_usual(root, vdb_dir, "postinst", fresh) {
             return;
         }
+        if let Some(kind) = self.initramfs(vdb_dir) {
+            self.initramfs.lock().unwrap().push((kind, vdb_dir.into()));
+            return;
+        }
         // The same build dir: some scripts keep files in ${T} between.
         let env: Vec<_> = build.map(|b| ("PORTAGE_TMPDIR", b.as_os_str())).into_iter().collect();
         if let Err(e) = self.call(root, vdb_dir, "postinst", &env, fresh, notes) {
             notes.push(e);
+        }
+    }
+
+    /// Whether the postinst makes an initramfs, which takes up to a minute: one
+    /// is enough for a kernel, its modules and the firmware (C85).
+    fn initramfs(&self, vdb_dir: &Path) -> Option<Initramfs> {
+        self.ebuild.as_ref()?;
+        let inherited = fs::read_to_string(vdb_dir.join("INHERITED")).ok()?;
+        if !inherited.split_whitespace().any(|e| e == "dist-kernel-utils") {
+            return None;
+        }
+        let env = unpacked(&fs::read(vdb_dir.join("environment.bz2")).ok()?)?;
+        if env.contains("\nkernel-install_install_all ()") {
+            return Some(Initramfs::Kernel);
+        }
+        let r = Reader { env: &env, root: "", fresh: false, functions: Vec::new(), found: Usual::default() };
+        let used = |flag: &str| r.holds(&format!("use {flag}")) == Some(true);
+        let script = env.lines().skip_while(|l| l.trim_end() != "pkg_postinst ()").take_while(|l| *l != "}");
+        let all = script.into_iter().any(|l| l.contains("dist-kernel_reinstall_initramfs ") && l.contains(" --all"));
+        match (used("dist-kernel"), all) {
+            (true, false) => Some(Initramfs::Module),
+            (true, true) if used("initramfs") => Some(Initramfs::All),
+            _ => None,
         }
     }
 

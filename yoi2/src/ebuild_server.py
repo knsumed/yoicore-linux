@@ -42,6 +42,12 @@ __filter_readonly_variables() { cat; }
 )
 keep = f"/proc/{os.getpid()}/fd/{keep}"
 
+# With YOI_INITRAMFS=later (scripts.rs): another script of the same transaction
+# makes the initramfs after this one.
+later = os.memfd_create("bashrc")
+os.write(later, b'dist-kernel_reinstall_initramfs() { einfo "The initramfs is made at the end."; }\n')
+later = f"/proc/{os.getpid()}/fd/{later}"
+
 # Before a script Portage filters the saved variables with several programs;
 # here its filter runs in this process.  Only the pattern comes from bash.
 bash_filter = runpy.run_path(os.path.join(portage.const.PORTAGE_BIN_PATH, "filter-bash-environment.py"))
@@ -63,7 +69,8 @@ def pattern(eapi, emerge_from):
 def spawn_phase(phase, settings, *args, spawn=doebuild._spawn_phase, **kwargs):
     settings.pop("PORTAGE_UPDATE_ENV", None)
     files = settings.get("PORTAGE_BASHRC_FILES", "")
-    settings["PORTAGE_BASHRC_FILES"] = f"{files}\n{keep}".strip()
+    ours = f"{keep}\n{later}" if os.environ.get("YOI_INITRAMFS") == "later" else keep
+    settings["PORTAGE_BASHRC_FILES"] = f"{files}\n{ours}".strip()
     saved = os.path.join(settings["T"], "environment")
     if os.path.exists(saved):
         out = io.BytesIO()

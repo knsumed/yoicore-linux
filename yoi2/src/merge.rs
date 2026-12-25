@@ -1369,6 +1369,50 @@ mod tests {
         assert_eq!(take(), ["prerm", "by ", "postrm", "by "]);
     }
 
+    /// The order of the postinsts, and which of them make the initramfs.
+    #[test]
+    fn one_initramfs_for_a_transaction() {
+        let env = Env::new("initramfs");
+        let (scripts, log) = fake_scripts(&env, "echo \"$(basename \"$1\" .ebuild) ${YOI_INITRAMFS:-now}\" >> \"$log\"");
+        let firmware = "pkg_postinst () \n{ \n    dist-kernel_reinstall_initramfs \"${KV_DIR}\" \"${KV_FULL}\" --all\n}\n";
+        let module = "pkg_postinst () \n{ \n    linux-mod-r1_pkg_postinst\n}\n";
+        let kernel = "pkg_postinst () \n{ \n    x\n}\nkernel-install_install_all () \n{ \n    x\n}\n";
+        let add = |pf: &str, script: &str, flags: &str| {
+            let dir = env.root.join("var/db/pkg/sys-kernel").join(pf);
+            fs::create_dir_all(&dir).unwrap();
+            let saved = format!("declare -x USE=\"{flags}\"\n{script}");
+            let text = std::process::Command::new("sh").args(["-c", "printf %s \"$1\" | bzip2", "sh", &saved]).output().unwrap().stdout;
+            for (name, text) in [("environment.bz2", text), ("INHERITED", b"toolchain-funcs dist-kernel-utils\n".to_vec()),
+                                 ("DEFINED_PHASES", b"postinst\n".to_vec()), (&format!("{pf}.ebuild"), Vec::new())] {
+                fs::write(dir.join(name), text).unwrap();
+            }
+            scripts.postinst(&env.root, &dir, None, None, false, &mut Notes::new());
+        };
+        let made = || {
+            assert!(scripts.finish(&env.root).is_empty());
+            let text = fs::read_to_string(&log).unwrap_or_default();
+            let _ = fs::remove_file(&log);
+            text.lines().filter(|l| *l != "postinst").map(str::to_string).collect::<Vec<_>>()
+        };
+        let on = "dist-kernel initramfs";
+        add("kernel-2", kernel, "initramfs");
+        add("firmware-1", firmware, on);
+        add("microcode-1", firmware, on);
+        add("module-1", module, on);
+        assert_eq!(made(), ["module-1 later", "firmware-1 later", "microcode-1 later", "kernel-2 now"]);
+        add("firmware-1", firmware, on);
+        add("microcode-1", firmware, on);
+        assert_eq!(made(), ["firmware-1 later", "microcode-1 now"]);
+        // A module may be one that the initramfs does not have.
+        add("module-1", module, on);
+        add("module-2", module, on);
+        assert_eq!(made(), ["module-1 now", "module-2 now"]);
+        // Does not make one: the module's must not wait for it.
+        add("module-1", module, on);
+        add("firmware-1", firmware, "dist-kernel");
+        assert_eq!(made(), ["firmware-1 now", "module-1 now"]);
+    }
+
     #[test]
     fn a_failing_preinst_stops_the_install() {
         let env = Env::new("preinst");
