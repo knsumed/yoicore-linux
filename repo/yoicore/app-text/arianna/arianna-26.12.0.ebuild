@@ -43,3 +43,9 @@ RDEPEND="
 	${DEPEND}
 	>=kde-frameworks/kitemmodels-${KFMIN}:6
 "
+
+src_prepare() {
+	ecm_src_prepare
+	# ecm_add_qml_module() is used without its module
+	sed -i '0,/^include(ECMFindQmlModule)/s//&\ninclude(ECMQmlModule)/' CMakeLists.txt || die
+}

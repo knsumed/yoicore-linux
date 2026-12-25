@@ -244,6 +244,8 @@ src_configure() {
 
 	# https://bazel.build/reference/be/make-variables
 	tc-export CC AR
+	# bazel follows the links of ccache and would run "ccache" itself as the compiler
+	export CC=$(type -aP "${CC}" | grep -v -m1 /ccache/ || die)
 
 	# fix external/zlib+ w/ clang-21
 	append-cppflags -DHAVE_UNISTD_H=1

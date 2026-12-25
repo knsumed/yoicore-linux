@@ -184,3 +184,6 @@ dev-lang/qu-prolog  legacy-cxx.bashrc
 dev-lang/fbc-bootstrap  gcc.bashrc
 games-simulation/pmars-sdl  legacy-c.bashrc
 gnustep-libs/renaissance  legacy-c.bashrc
+games-action/ddnet  legacy-cxx.bashrc
+games-arcade/ceferino  legacy-cxx.bashrc
+media-video/dvdstyler  legacy-cxx.bashrc

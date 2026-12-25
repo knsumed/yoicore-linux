@@ -31,6 +31,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${P}-clang.patch
+	"${FILESDIR}"/${P}-premake5.patch
 )
 
 src_prepare() {

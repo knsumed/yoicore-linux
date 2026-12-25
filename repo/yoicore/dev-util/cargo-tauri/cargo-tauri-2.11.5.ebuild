@@ -1087,6 +1087,13 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# cargo.eclass cannot replace a git source that is itself a [patch]
+	sed -i "s|^schemars_derive = .*|schemars_derive = { path = \"${WORKDIR}/schemars-c30f98480e6e4742aa72202d55d5264c6b2e6476/schemars_derive\" }|" \
+		Cargo.toml || die
+}
+
 src_configure() {
 	export OPENSSL_NO_VENDOR=1
 	cargo_src_configure

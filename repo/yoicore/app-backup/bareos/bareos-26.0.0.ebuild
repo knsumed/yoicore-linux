@@ -111,6 +111,7 @@ REQUIRED_USE="
 PATCHES=(
 	"${FILESDIR}/${PN}-25.0.1-no-xxhash-dispatch.patch"
 	"${FILESDIR}/${PN}-26.0.0-python-common-install.patch"
+	"${FILESDIR}/${PN}-26.0.0-clang-optional.patch"
 )
 
 pkg_pretend() {

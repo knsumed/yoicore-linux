@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit toolchain-funcs
+inherit flag-o-matic toolchain-funcs
 
 DESCRIPTION="Presentations in the terminal, written in Markdown"
 HOMEPAGE="https://github.com/visit1985/mdp"
@@ -24,6 +24,7 @@ BDEPEND="
 "
 
 src_compile() {
+	append-cppflags "-I${ESYSROOT}/usr/include/ncursesw"
 	# tinfo is a library of its own
 	emake CC="$(tc-getCC)" LDFLAGS="${LDFLAGS}" LDLIBS="$($(tc-getPKG_CONFIG) --libs ncursesw)"
 }

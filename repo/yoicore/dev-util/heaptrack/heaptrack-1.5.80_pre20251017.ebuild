@@ -54,6 +54,8 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 src_prepare() {
 	rm -r 3rdparty/{boost-zstd,robin-map} || die # ensure no bundling
 	cmake_src_prepare
+	# Q_DECL_UNUSED is [[maybe_unused]], which Clang refuses after the type
+	sed -i 's/^void Q_DECL_UNUSED /Q_DECL_UNUSED void /' src/analyze/gui/gui.cpp || die
 }
 
 src_configure() {
