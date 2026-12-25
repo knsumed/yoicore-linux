@@ -4,7 +4,7 @@
 EAPI=8
 PYTHON_COMPAT=( python3_{13,14} )
 
-inherit cmake python-any-r1 check-reqs linux-info
+inherit cmake python-any-r1 check-reqs linux-info flag-o-matic
 
 DESCRIPTION="Translation layer for running macOS software on Linux"
 HOMEPAGE="https://www.darlinghq.org"
@@ -179,6 +179,8 @@ src_configure() {
 		"-DTARGET_i386=$(usex multilib ON OFF)"
 	)
 
+	# libkqueue passes one struct kevent for another; an error since clang 16.
+	append-cflags -Wno-error=incompatible-pointer-types
 	cmake_src_configure
 }
 
