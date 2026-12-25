@@ -1,0 +1,22 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+DISTUTILS_USE_PEP517=setuptools
+PYTHON_COMPAT=( python3_14 )
+
+inherit distutils-r1 pypi
+
+DESCRIPTION="Parser for Android XML file and get Application Name without using Androguard"
+HOMEPAGE="https://github.com/appknox/pyaxmlparser"
+
+LICENSE="Apache-2.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	>=dev-python/asn1crypto-0.24.0[${PYTHON_USEDEP}]
+	>=dev-python/click-6.7[${PYTHON_USEDEP}]
+	dev-python/lxml[${PYTHON_USEDEP}]
+"
