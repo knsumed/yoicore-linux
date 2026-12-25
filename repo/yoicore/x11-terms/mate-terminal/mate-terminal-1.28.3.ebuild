@@ -11,6 +11,7 @@ if [[ ${MINOR} -eq 0 ]]; then
 fi
 
 DESCRIPTION="The MATE Terminal"
+SRC_URI="https://github.com/mate-desktop/${PN}/releases/download/v${PV}/${P}.tar.xz"
 LICENSE="FDL-1.1+ GPL-3+ LGPL-3+"
 SLOT="0"
 

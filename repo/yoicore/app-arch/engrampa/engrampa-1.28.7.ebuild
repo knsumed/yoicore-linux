@@ -11,6 +11,7 @@ fi
 inherit mate optfeature
 
 DESCRIPTION="Engrampa archive manager for MATE"
+SRC_URI="https://github.com/mate-desktop/${PN}/releases/download/v${PV}/${P}.tar.xz"
 HOMEPAGE="https://mate-desktop.org/ https://github.com/mate-desktop/engrampa"
 
 LICENSE="FDL-1.1+ GPL-2+ LGPL-2+"

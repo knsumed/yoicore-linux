@@ -40,7 +40,7 @@ DEPEND="
 		t1lib? ( media-libs/t1lib:5 )
 	)
 	epub? (
-		dev-libs/mathjax:=
+		app-text/libgepub
 		net-libs/webkit-gtk:4.1
 	)
 	keyring? ( app-crypt/libsecret )

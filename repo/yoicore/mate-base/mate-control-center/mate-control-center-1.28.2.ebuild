@@ -13,6 +13,7 @@ if [[ ${MINOR} -eq 0 ]]; then
 fi
 
 DESCRIPTION="The MATE Desktop configuration tool"
+SRC_URI="https://github.com/mate-desktop/${PN}/releases/download/v${PV}/${P}.tar.xz"
 LICENSE="FDL-1.1+ GPL-2+ LGPL-2+ LGPL-2.1+ HPND"
 SLOT="0"
 
@@ -65,14 +66,11 @@ BDEPEND="${COMMON_DEPEND}
 	x11-base/xorg-proto
 	virtual/pkgconfig
 "
-PATCHES=(
-	"${FILESDIR}"/${PN}-1.28.0-optional-systemd.patch
-)
-
 src_configure() {
 	mate_src_configure \
 		--disable-update-mimedb \
 		$(use_with accountsservice) \
 		$(use_enable nls) \
+		$(use_enable systemd) \
 		$(use_enable debug)
 }

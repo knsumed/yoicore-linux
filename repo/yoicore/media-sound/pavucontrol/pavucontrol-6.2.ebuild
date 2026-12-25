@@ -29,10 +29,6 @@ BDEPEND="
 	sys-devel/gettext
 "
 
-PATCHES=(
-	"${FILESDIR}/pavucontrol-6.1-libcanberra-automagic.patch"
-)
-
 src_prepare() {
 	default
 

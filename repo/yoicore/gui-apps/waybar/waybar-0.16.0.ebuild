@@ -78,10 +78,6 @@ DEPEND="${RDEPEND}
 	test? ( dev-cpp/catch:0 )
 "
 
-PATCHES=(
-	"${FILESDIR}"/meson-fix-build.patch
-)
-
 src_configure() {
 	local cxx_stdlib=$(tc-get-cxx-stdlib)
 	einfo "C++ standard library: ${cxx_stdlib:-unknown}"
@@ -93,6 +89,7 @@ src_configure() {
 	local emesonargs=(
 		-Dlibcxx=${libcxx}
 		-Dman-pages=enabled
+		-Dwwan=disabled
 		-Dcava=disabled # depends on LukashonakV/cava fork, but media-sound/cava is karlstav/cava
 		$(meson_feature evdev libevdev)
 		$(meson_feature gps)
