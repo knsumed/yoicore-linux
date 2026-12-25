@@ -220,3 +220,4 @@ sys-libs/libstdc++-v3  gcc.bashrc
 x11-misc/primus  gcc.bashrc
 net-dialup/syncterm  gcc.bashrc
 sci-mathematics/dataplot  legacy-c.bashrc
+sci-mathematics/polymake  gcc.bashrc
