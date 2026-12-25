@@ -1,0 +1,221 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	addr2line@0.21.0
+	adler@1.0.2
+	ahash@0.8.11
+	aho-corasick@1.1.2
+	allocator-api2@0.2.18
+	anstream@0.6.13
+	anstyle@1.0.6
+	anstyle-parse@0.2.3
+	anstyle-query@1.0.2
+	anstyle-wincon@3.0.2
+	anyhow@1.0.100
+	assert_cmd@2.1.1
+	autocfg@1.1.0
+	backtrace@0.3.69
+	bit-set@0.8.0
+	bit-vec@0.8.0
+	bitflags@2.9.1
+	bstr@1.9.1
+	bumpalo@3.15.4
+	cached@0.56.0
+	cached_proc_macro@0.25.0
+	cached_proc_macro_types@0.1.1
+	caseless@0.2.1
+	cc@1.2.25
+	cfg-if@1.0.0
+	clap@4.5.13
+	clap_builder@4.5.13
+	clap_complete@4.5.13
+	clap_derive@4.5.13
+	clap_lex@0.7.0
+	colorchoice@1.0.0
+	colored@3.0.0
+	comrak@0.47.0
+	console@0.15.8
+	const_format@0.2.35
+	const_format_proc_macros@0.2.34
+	crossbeam-deque@0.8.5
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.19
+	darling@0.20.10
+	darling_core@0.20.10
+	darling_macro@0.20.10
+	decompound@0.3.0
+	diff@0.1.13
+	difflib@0.4.0
+	either@1.10.0
+	encode_unicode@0.3.6
+	entities@1.0.1
+	enum-iterator@2.3.0
+	enum-iterator-derive@1.5.0
+	env_filter@0.1.0
+	env_logger@0.11.6
+	equivalent@1.0.2
+	errno@0.3.11
+	fancy-regex@0.16.2
+	fastrand@2.1.1
+	fnv@1.0.7
+	foldhash@0.1.5
+	fst@0.4.7
+	getrandom@0.3.1
+	gimli@0.28.1
+	glob@0.3.3
+	globset@0.4.18
+	grep-cli@0.1.12
+	hashbrown@0.15.2
+	heck@0.5.0
+	humantime@2.1.0
+	ident_case@1.0.1
+	ignore@0.4.24
+	indexmap@2.8.0
+	insta@1.41.1
+	itertools@0.14.0
+	itoa@1.0.15
+	jetscii@0.5.3
+	js-sys@0.3.69
+	lazy_static@1.4.0
+	libc@0.2.172
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.4.14
+	linux-raw-sys@0.9.4
+	log@0.4.28
+	memchr@2.7.1
+	miniz_oxide@0.7.2
+	nom@8.0.0
+	num-traits@0.2.18
+	object@0.32.2
+	once_cell@1.19.0
+	pathdiff@0.2.3
+	ppv-lite86@0.2.17
+	predicates@3.1.3
+	predicates-core@1.0.6
+	predicates-tree@1.0.9
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.86
+	proptest@1.9.0
+	quick-error@1.2.3
+	quote@1.0.37
+	rand@0.9.2
+	rand_chacha@0.9.0
+	rand_core@0.9.0
+	rand_regex@0.18.1
+	rand_xorshift@0.4.0
+	rayon@1.11.0
+	rayon-core@1.13.0
+	regex@1.12.2
+	regex-automata@0.4.13
+	regex-syntax@0.8.5
+	relative-path@1.9.3
+	rstest@0.26.1
+	rstest_macros@0.26.1
+	rustc-demangle@0.1.23
+	rustc_version@0.4.1
+	rustix@0.38.37
+	rustix@1.0.7
+	rusty-fork@0.3.0
+	ryu@1.0.20
+	same-file@1.0.6
+	semver@1.0.22
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.140
+	shlex@1.3.0
+	similar@2.6.0
+	streaming-iterator@0.1.9
+	strsim@0.11.1
+	syn@2.0.87
+	tempfile@3.23.0
+	termcolor@1.4.1
+	terminal_size@0.3.0
+	termtree@0.4.1
+	thiserror@2.0.12
+	thiserror-impl@2.0.12
+	tinyvec@1.6.0
+	tinyvec_macros@0.1.1
+	titlecase@3.6.0
+	tree-sitter@0.25.10
+	tree-sitter-c@0.24.1
+	tree-sitter-c-sharp@0.23.1
+	tree-sitter-go@0.25.0
+	tree-sitter-hcl@1.1.0
+	tree-sitter-language@0.1.0
+	tree-sitter-python@0.25.0
+	tree-sitter-rust@0.24.0
+	tree-sitter-typescript@0.23.2
+	typed-arena@2.0.2
+	unarray@0.1.4
+	unescape@0.1.0
+	unicode-ident@1.0.13
+	unicode-normalization@0.1.24
+	unicode-xid@0.2.4
+	unicode_categories@0.1.1
+	unicode_titlecase@2.4.0
+	utf8parse@0.2.1
+	version_check@0.9.4
+	wait-timeout@0.2.0
+	walkdir@2.5.0
+	wasi@0.13.3+wasi-0.2.2
+	wasm-bindgen@0.2.92
+	wasm-bindgen-backend@0.2.92
+	wasm-bindgen-macro@0.2.92
+	wasm-bindgen-macro-support@0.2.92
+	wasm-bindgen-shared@0.2.92
+	web-time@1.1.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.6
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen-rt@0.33.0
+	yansi@1.0.1
+	zerocopy@0.7.35
+	zerocopy@0.8.14
+	zerocopy-derive@0.7.35
+	zerocopy-derive@0.8.14
+"
+
+inherit cargo
+
+DESCRIPTION="A code surgeon for precise text and code transplantation"
+HOMEPAGE="https://github.com/alexpovel/srgn"
+SRC_URI="
+	https://github.com/alexpovel/srgn/archive/refs/tags/srgn-v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/srgn-srgn-v${PV}"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" 0BSD Apache-2.0 BSD-2 MPL-2.0 Unicode-DFS-2016 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,178 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.95.0"
+
+CRATES="
+	addr2line@0.25.1
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	async-trait@0.1.89
+	auto_impl@1.3.0
+	autocfg@1.5.0
+	backtrace@0.3.76
+	backtrace-ext@0.2.1
+	bitflags@1.3.2
+	bitflags@2.10.0
+	bytes@1.10.1
+	cfg-if@1.0.4
+	crossbeam-utils@0.8.21
+	dashmap@5.5.3
+	dashmap@6.1.0
+	diff@0.1.13
+	displaydoc@0.2.5
+	errno@0.3.14
+	form_urlencoded@1.2.2
+	futures@0.3.31
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-io@0.3.31
+	futures-macro@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	gimli@0.32.3
+	hashbrown@0.14.5
+	httparse@1.10.1
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.1
+	icu_properties_data@2.1.1
+	icu_provider@2.1.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	is_ci@1.2.0
+	itoa@1.0.15
+	kdl@4.7.1
+	lazy_static@1.5.0
+	libc@0.2.177
+	linux-raw-sys@0.11.0
+	litemap@0.8.1
+	lock_api@0.4.14
+	log@0.4.28
+	lsp-types@0.94.1
+	matchers@0.2.0
+	memchr@2.7.6
+	miette@5.10.0
+	miette@7.6.0
+	miette-derive@5.10.0
+	miette-derive@7.6.0
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.1.0
+	nom@7.1.3
+	nu-ansi-term@0.50.3
+	num-traits@0.2.19
+	object@0.37.3
+	once_cell@1.21.3
+	owo-colors@4.2.3
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pin-project@1.1.10
+	pin-project-internal@1.1.10
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	potential_utf@0.1.4
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.103
+	quote@1.0.41
+	redox_syscall@0.5.18
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	ropey@1.6.1
+	rustc-demangle@0.1.26
+	rustix@1.1.2
+	ryu@1.0.20
+	scopeguard@1.2.0
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.145
+	serde_repr@0.1.20
+	sharded-slab@0.1.7
+	signal-hook-registry@1.4.6
+	slab@0.4.11
+	smallvec@1.15.1
+	socket2@0.6.1
+	stable_deref_trait@1.2.1
+	str_indices@0.4.4
+	supports-color@3.0.2
+	supports-hyperlinks@3.1.0
+	supports-unicode@3.0.0
+	syn@2.0.108
+	synstructure@0.13.2
+	terminal_size@0.4.3
+	textwrap@0.16.2
+	thiserror@1.0.69
+	thiserror@2.0.17
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.17
+	thread_local@1.1.9
+	tinystr@0.8.2
+	tokio@1.48.0
+	tokio-macros@2.6.0
+	tokio-util@0.7.16
+	tower@0.4.13
+	tower-layer@0.3.3
+	tower-lsp@0.20.0
+	tower-lsp-macros@0.9.0
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-attributes@0.1.30
+	tracing-core@0.1.34
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.20
+	unicode-ident@1.0.22
+	unicode-linebreak@0.1.5
+	unicode-width@0.1.14
+	unicode-width@0.2.2
+	url@2.5.7
+	utf8_iter@1.0.4
+	valuable@0.1.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	windows-link@0.2.1
+	windows-sys@0.60.2
+	windows-sys@0.61.2
+	windows-targets@0.53.5
+	windows_aarch64_gnullvm@0.53.1
+	windows_aarch64_msvc@0.53.1
+	windows_i686_gnu@0.53.1
+	windows_i686_gnullvm@0.53.1
+	windows_i686_msvc@0.53.1
+	windows_x86_64_gnu@0.53.1
+	windows_x86_64_gnullvm@0.53.1
+	windows_x86_64_msvc@0.53.1
+	winnow@0.7.13
+	writeable@0.6.2
+	yansi@1.0.1
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+"
+
+inherit cargo
+
+DESCRIPTION="LSP Server for the KDL Document Language"
+HOMEPAGE="https://github.com/kdl-org/kdl-rs"
+SRC_URI="
+	https://github.com/kdl-org/kdl-rs/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/kdl-rs-${PV}"
+
+LICENSE="Apache-2.0"
+# Dependent crate licenses
+LICENSE+=" ISC MIT Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

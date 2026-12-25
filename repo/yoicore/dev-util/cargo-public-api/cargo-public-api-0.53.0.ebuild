@@ -1,0 +1,225 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.5
+	anstream@0.6.21
+	anstyle@1.0.14
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.104
+	assert_cmd@2.2.0
+	bitflags@2.13.2
+	block-buffer@0.10.4
+	borsh@1.8.1
+	bstr@1.13.1
+	bytes@1.12.1
+	camino@1.2.6
+	cargo-manifest@0.20.0
+	cargo-platform@0.3.3
+	cargo-util@0.2.21
+	cargo_metadata@0.23.1
+	cc@1.11.2
+	cfg-if@1.0.5
+	cfg_aliases@0.2.2
+	clap@4.5.0
+	clap_builder@4.5.0
+	clap_complete@4.5.3
+	clap_complete_command@0.5.1
+	clap_complete_fig@4.5.2
+	clap_complete_nushell@0.1.11
+	clap_derive@4.5.0
+	clap_lex@0.7.7
+	colorchoice@1.0.5
+	console@0.15.11
+	core-foundation@0.10.1
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crates-index@4.0.0
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crypto-common@0.1.7
+	curl@0.4.48
+	curl-sys@0.4.91+curl-8.22.0
+	diff@0.1.13
+	difflib@0.4.0
+	digest@0.10.7
+	dirs@5.0.0
+	dirs-sys@0.4.1
+	either@1.19.0
+	encode_unicode@1.0.0
+	equivalent@1.0.3
+	errno@0.3.15
+	fastrand@2.5.0
+	filetime@0.2.29
+	find-msvc-tools@0.1.15
+	generic-array@0.14.7
+	getrandom@0.2.17
+	getrandom@0.4.3
+	globset@0.4.21
+	hashbag@0.1.13
+	hashbrown@0.17.1
+	heck@0.4.1
+	hex@0.4.3
+	home@0.5.12
+	http@1.5.0
+	ignore@0.4.34
+	indexmap@2.14.2
+	is_terminal_polyfill@1.70.2
+	itertools@0.15.0
+	itoa@1.0.19
+	jiff@0.2.17
+	jiff-static@0.2.17
+	jobserver@0.1.35
+	lazy_static@1.5.1
+	libc@0.2.191
+	libredox@0.1.25
+	libz-sys@1.1.33
+	linux-raw-sys@0.12.1
+	linux-raw-sys@0.4.15
+	log@0.4.35
+	matchers@0.2.0
+	memchr@2.8.3
+	miow@0.6.1
+	nu-ansi-term@0.50.3
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	openssl-probe@0.1.6
+	openssl-sys@0.9.118
+	option-ext@0.2.0
+	pin-project-lite@0.2.17
+	pkg-config@0.3.34
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	predicates@3.1.4
+	predicates-core@1.0.10
+	predicates-tree@1.0.13
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.107
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_users@0.4.6
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc-hash@2.1.2
+	rustc-stable-hash@0.1.2
+	rustdoc-types@0.61.0
+	rustix@0.38.44
+	rustix@1.1.6
+	same-file@1.0.6
+	schannel@0.1.30
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	serde_spanned@0.6.9
+	serde_spanned@1.1.3
+	sha2@0.10.9
+	sharded-slab@0.1.7
+	shell-escape@0.1.5
+	shlex@2.0.1
+	similar@2.7.0
+	similar-asserts@1.7.0
+	smallvec@1.16.5
+	smol_str@0.3.2
+	snapshot-testing@0.1.8
+	socket2@0.5.10
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.10
+	tempfile@3.27.0
+	terminal_size@0.3.0
+	termtree@0.5.1
+	thiserror@1.0.69
+	thiserror@2.0.21
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.21
+	thread_local@1.1.10
+	toml@0.8.23
+	toml@1.0.3+spec-1.1.0
+	toml_datetime@0.6.11
+	toml_datetime@1.1.3+spec-1.1.0
+	toml_edit@0.22.27
+	toml_parser@1.1.5+spec-1.1.0
+	toml_writer@1.2.0+spec-1.1.0
+	tracing@0.1.43
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.22
+	typenum@1.20.1
+	unicode-ident@1.0.27
+	utf8parse@0.2.2
+	valuable@0.1.1
+	vcpkg@0.2.15
+	version_check@0.9.5
+	wait-timeout@0.2.1
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	winapi-util@0.1.11
+	windows-link@0.2.1
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.15
+	winnow@1.0.5
+	yansi@1.0.1
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="List and diff the public API of Rust library crates"
+HOMEPAGE="https://github.com/cargo-public-api/cargo-public-api"
+SRC_URI="
+	https://github.com/cargo-public-api/cargo-public-api/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0 Unlicense"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package cargo-public-api
+}
+
+src_install() {
+	cargo_src_install --path cargo-public-api
+	einstalldocs
+}

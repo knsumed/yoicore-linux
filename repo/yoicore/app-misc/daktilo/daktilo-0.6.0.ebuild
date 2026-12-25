@@ -1,0 +1,261 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.74.0"
+
+CRATES="
+	addr2line@0.21.0
+	adler@1.0.2
+	adler32@1.2.0
+	aho-corasick@1.1.3
+	alsa@0.9.0
+	alsa-sys@0.3.1
+	anstream@0.6.13
+	anstyle@1.0.6
+	anstyle-parse@0.2.3
+	anstyle-query@1.0.2
+	anstyle-wincon@3.0.2
+	arrayvec@0.7.4
+	autocfg@1.2.0
+	backtrace@0.3.71
+	bindgen@0.69.4
+	bitflags@1.3.2
+	bitflags@2.5.0
+	block@0.1.6
+	block-buffer@0.10.4
+	bumpalo@3.16.0
+	bytemuck@1.15.0
+	bytes@1.6.0
+	cc@1.0.92
+	cesu8@1.1.0
+	cexpr@0.6.0
+	cfg-if@1.0.0
+	clang-sys@1.7.0
+	clap@4.5.4
+	clap_builder@4.5.2
+	clap_complete@4.5.2
+	clap_derive@4.5.4
+	clap_lex@0.7.0
+	clap_mangen@0.2.20
+	cocoa@0.22.0
+	colorchoice@1.0.0
+	colored@2.1.0
+	combine@4.6.7
+	core-foundation@0.7.0
+	core-foundation@0.9.4
+	core-foundation-sys@0.7.0
+	core-foundation-sys@0.8.6
+	core-graphics@0.19.2
+	core-graphics@0.21.0
+	coreaudio-rs@0.11.3
+	coreaudio-sys@0.2.15
+	cpal@0.15.3
+	cpufeatures@0.2.12
+	crc32fast@1.4.0
+	crypto-common@0.1.6
+	dasp_sample@0.11.0
+	diff@0.1.13
+	digest@0.10.7
+	dirs@5.0.1
+	dirs-sys@0.4.1
+	either@1.10.0
+	encoding_rs@0.8.34
+	equivalent@1.0.1
+	errno@0.3.8
+	fastrand@2.0.2
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	generic-array@0.14.7
+	getrandom@0.2.14
+	gimli@0.28.1
+	glob@0.3.1
+	hashbrown@0.14.3
+	heck@0.5.0
+	hermit-abi@0.3.9
+	include-flate@0.2.0
+	include-flate-codegen@0.1.4
+	include-flate-codegen-exports@0.1.4
+	indexmap@2.2.6
+	itertools@0.12.1
+	jni@0.21.1
+	jni-sys@0.3.0
+	jobserver@0.1.28
+	js-sys@0.3.69
+	lazy_static@1.4.0
+	lazycell@1.3.0
+	libc@0.2.153
+	libflate@1.4.0
+	libflate_lz77@1.2.0
+	libloading@0.8.3
+	libredox@0.1.3
+	linux-raw-sys@0.4.13
+	log@0.4.21
+	mach2@0.4.2
+	malloc_buf@0.0.6
+	matchers@0.1.0
+	memchr@2.7.2
+	minimal-lexical@0.2.1
+	miniz_oxide@0.7.2
+	ndk@0.8.0
+	ndk-context@0.1.1
+	ndk-sys@0.5.0+25.2.9519653
+	nom@7.1.3
+	nu-ansi-term@0.46.0
+	num-derive@0.4.2
+	num-traits@0.2.18
+	num_cpus@1.16.0
+	num_enum@0.7.2
+	num_enum_derive@0.7.2
+	objc@0.2.7
+	object@0.32.2
+	oboe@0.6.1
+	oboe-sys@0.6.1
+	once_cell@1.19.0
+	option-ext@0.2.0
+	overload@0.1.1
+	pin-project-lite@0.2.14
+	pkg-config@0.3.30
+	pretty_assertions@1.4.0
+	proc-macro-crate@3.1.0
+	proc-macro-hack@0.5.20+deprecated
+	proc-macro2@1.0.79
+	quote@1.0.36
+	rdev@0.5.3
+	redox_users@0.4.5
+	regex@1.10.4
+	regex-automata@0.1.10
+	regex-automata@0.4.6
+	regex-syntax@0.6.29
+	regex-syntax@0.8.3
+	rle-decode-fast@1.0.3
+	rodio@0.17.3
+	roff@0.2.1
+	rust-embed@8.3.0
+	rust-embed-impl@8.3.0
+	rust-embed-utils@8.3.0
+	rustc-demangle@0.1.23
+	rustc-hash@1.1.0
+	rustix@0.38.32
+	same-file@1.0.6
+	serde@1.0.197
+	serde_derive@1.0.197
+	serde_regex@1.1.0
+	serde_spanned@0.6.5
+	sha2@0.10.8
+	sharded-slab@0.1.7
+	shlex@1.3.0
+	smallvec@1.13.2
+	strsim@0.11.1
+	symphonia@0.5.4
+	symphonia-bundle-mp3@0.5.4
+	symphonia-core@0.5.4
+	symphonia-metadata@0.5.4
+	syn@1.0.109
+	syn@2.0.58
+	terminal_size@0.3.0
+	thiserror@1.0.58
+	thiserror-impl@1.0.58
+	thread_local@1.1.8
+	tokio@1.37.0
+	tokio-macros@2.2.0
+	toml@0.8.12
+	toml_datetime@0.6.5
+	toml_edit@0.21.1
+	toml_edit@0.22.9
+	tracing@0.1.40
+	tracing-attributes@0.1.27
+	tracing-core@0.1.32
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.18
+	typenum@1.17.0
+	unicode-ident@1.0.12
+	utf8parse@0.2.1
+	valuable@0.1.0
+	version_check@0.9.4
+	walkdir@2.5.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.92
+	wasm-bindgen-backend@0.2.92
+	wasm-bindgen-futures@0.4.42
+	wasm-bindgen-macro@0.2.92
+	wasm-bindgen-macro-support@0.2.92
+	wasm-bindgen-shared@0.2.92
+	web-sys@0.3.69
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.6
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.54.0
+	windows-core@0.54.0
+	windows-result@0.1.0
+	windows-sys@0.45.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-targets@0.42.2
+	windows-targets@0.48.5
+	windows-targets@0.52.4
+	windows_aarch64_gnullvm@0.42.2
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.4
+	windows_aarch64_msvc@0.42.2
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.4
+	windows_i686_gnu@0.42.2
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.4
+	windows_i686_msvc@0.42.2
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.4
+	windows_x86_64_gnu@0.42.2
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.4
+	windows_x86_64_gnullvm@0.42.2
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.4
+	windows_x86_64_msvc@0.42.2
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.4
+	winnow@0.5.40
+	winnow@0.6.5
+	x11@2.21.0
+	yansi@0.5.1
+"
+
+inherit cargo
+
+DESCRIPTION="Turn your keyboard into a typewriter"
+HOMEPAGE="https://github.com/orhun/daktilo"
+SRC_URI="
+	https://github.com/orhun/daktilo/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC MIT MPL-2.0 Unicode-DFS-2016 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	media-libs/alsa-lib
+	x11-libs/libX11
+	x11-libs/libXi
+	x11-libs/libXtst
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package daktilo
+}
+
+src_install() {
+	cargo_src_install --path crates/daktilo
+	einstalldocs
+}

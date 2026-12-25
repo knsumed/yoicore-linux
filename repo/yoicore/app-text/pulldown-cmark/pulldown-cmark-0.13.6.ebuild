@@ -1,0 +1,288 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.5
+	anes@0.1.6
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.104
+	arbitrary@1.5.0
+	autocfg@1.5.1
+	bincode@1.3.3
+	bindgen@0.69.5
+	bitflags@2.13.2
+	bumpalo@3.20.3
+	calendrical_calculations@0.1.3
+	cast@0.3.0
+	cc@1.10.0
+	cexpr@0.6.0
+	cfg-if@1.0.5
+	ciborium@0.2.2
+	ciborium-io@0.2.2
+	ciborium-ll@0.2.2
+	clang-sys@1.9.1
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_derive@4.6.7
+	clap_lex@1.1.1
+	colorchoice@1.0.5
+	colored@2.2.0
+	core_detect@1.0.0
+	core_maths@0.1.1
+	crc32fast@1.5.3
+	criterion@0.5.1
+	criterion-plot@0.5.0
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crunchy@0.2.4
+	deranged@0.5.9
+	derive_arbitrary@1.5.0
+	diff@0.1.13
+	diplomat@0.8.0
+	diplomat-runtime@0.8.3
+	diplomat_core@0.8.1
+	displaydoc@0.2.7
+	either@1.19.0
+	encoding_c@0.9.8
+	encoding_c_mem@0.2.6
+	encoding_rs@0.8.42
+	errno@0.3.14
+	filetime@0.2.29
+	find-msvc-tools@0.1.15
+	fixed_decimal@0.5.6
+	flate2@1.1.10
+	futures-core@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getopts@0.2.24
+	getrandom@0.2.17
+	getrandom@0.4.3
+	glob@0.3.4
+	half@2.7.1
+	hashbrown@0.12.3
+	heck@0.5.0
+	hermit-abi@0.5.3
+	home@0.5.12
+	icu_calendar@1.5.2
+	icu_calendar_data@1.5.1
+	icu_capi@1.5.1
+	icu_casemap@1.5.1
+	icu_casemap_data@1.5.1
+	icu_collator@1.5.0
+	icu_collator_data@1.5.1
+	icu_collections@1.5.0
+	icu_datetime@1.5.1
+	icu_datetime_data@1.5.1
+	icu_decimal@1.5.0
+	icu_decimal_data@1.5.1
+	icu_experimental@0.1.0
+	icu_experimental_data@0.1.1
+	icu_list@1.5.0
+	icu_list_data@1.5.1
+	icu_locid@1.5.0
+	icu_locid_transform@1.5.0
+	icu_locid_transform_data@1.5.1
+	icu_normalizer@1.5.0
+	icu_normalizer_data@1.5.1
+	icu_pattern@0.2.0
+	icu_plurals@1.5.0
+	icu_plurals_data@1.5.1
+	icu_properties@1.5.1
+	icu_properties_data@1.5.1
+	icu_provider@1.5.0
+	icu_provider_adapters@1.5.0
+	icu_provider_macros@1.5.0
+	icu_segmenter@1.5.0
+	icu_segmenter_data@1.5.1
+	icu_timezone@1.5.0
+	icu_timezone_data@1.5.1
+	indexmap@1.9.3
+	is-terminal@0.4.17
+	is_terminal_polyfill@1.70.2
+	itertools@0.10.5
+	itertools@0.12.1
+	itoa@1.0.18
+	jobserver@0.1.35
+	js-sys@0.3.107
+	lazy_static@1.5.1
+	lazycell@1.3.0
+	libc@0.2.191
+	libfuzzer-sys@0.4.13
+	libloading@0.8.9
+	libm@0.2.16
+	libz-sys@1.1.31
+	linux-raw-sys@0.12.1
+	linux-raw-sys@0.4.15
+	litemap@0.7.5
+	log@0.4.34
+	matrixmultiply@0.3.11
+	memchr@2.8.3
+	minimal-lexical@0.2.1
+	miniz_oxide@0.9.1
+	multiversion_no_op@1.0.0
+	ndarray@0.15.6
+	ndarray-stats@0.5.1
+	noisy_float@0.2.1
+	nom@7.1.3
+	num-bigint@0.4.8
+	num-complex@0.4.6
+	num-conv@0.2.2
+	num-integer@0.1.47
+	num-rational@0.4.2
+	num-traits@0.2.19
+	num_cpus@1.17.0
+	num_threads@0.1.8
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	oorandom@11.1.5
+	pin-project-lite@0.2.17
+	pkg-config@0.3.34
+	plotters@0.3.7
+	plotters-backend@0.3.7
+	plotters-svg@0.3.7
+	powerfmt@0.2.1
+	ppv-lite86@0.2.21
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.107
+	quick-xml@0.29.0
+	quote@1.0.47
+	r-efi@6.0.0
+	rand@0.8.8
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	rand_xoshiro@0.6.0
+	rawpointer@0.2.1
+	rayon@1.12.0
+	rayon-core@1.13.0
+	regex@1.13.1
+	regex-automata@0.2.0
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc-hash@1.1.0
+	rustix@0.38.44
+	rustix@1.1.6
+	rustversion@1.0.23
+	ryu@1.0.23
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	shlex@1.3.0
+	shlex@2.0.1
+	simd-adler32@0.3.10
+	simdutf8@0.1.5
+	simple_logger@4.3.3
+	slab@0.4.12
+	smallvec@1.16.4
+	stable_deref_trait@1.2.1
+	strck@0.1.2
+	strck_ident@0.1.2
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.9
+	synstructure@0.13.2
+	synstructure@0.14.0
+	tar@0.4.46
+	time@0.3.55
+	time-core@0.1.9
+	time-macros@0.2.32
+	tinystr@0.7.6
+	tinytemplate@1.2.1
+	unicase@2.10.0
+	unicode-bidi@0.3.18
+	unicode-ident@1.0.27
+	unicode-width@0.2.3
+	urlencoding@2.1.3
+	utf16_iter@1.1.0
+	utf8_iter@1.1.0
+	utf8parse@0.2.2
+	utf_types@1.0.0
+	vcpkg@0.2.15
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.130
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	web-sys@0.3.107
+	which@4.4.2
+	winapi-util@0.1.11
+	windows-link@0.2.1
+	windows-sys@0.48.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	write16@1.0.0
+	writeable@0.5.5
+	xattr@1.7.0
+	yansi@1.0.1
+	yoke@0.7.5
+	yoke-derive@0.7.5
+	zerocopy@0.8.63
+	zerocopy-derive@0.8.63
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.8
+	zerotrie@0.1.3
+	zerovec@0.10.4
+	zerovec-derive@0.10.4
+	zlib-rs@0.6.8
+	zmij@1.0.23
+"
+
+declare -A GIT_CRATES=(
+	[mozjs]="https://github.com/servo/mozjs;d90edd169aae1e16c1ef8b7bd4b2e0d93dda8ba2;mozjs-%commit%/mozjs"
+	[mozjs_sys]="https://github.com/servo/mozjs;d90edd169aae1e16c1ef8b7bd4b2e0d93dda8ba2;mozjs-%commit%/mozjs-sys"
+)
+
+inherit cargo
+
+DESCRIPTION="Pull parser for CommonMark, written in Rust"
+HOMEPAGE="https://github.com/raphlinus/pulldown-cmark"
+SRC_URI="
+	https://github.com/raphlinus/pulldown-cmark/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC MPL-2.0 Unicode-3.0 UoI-NCSA ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package pulldown-cmark
+}
+
+src_install() {
+	cargo_src_install --path pulldown-cmark
+	einstalldocs
+}
