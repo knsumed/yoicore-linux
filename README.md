@@ -25,7 +25,7 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 | Installation | tested in QEMU/KVM on ext4: BIOS and UEFI, and UEFI with advina |
 | Packages | about 19,600 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
-| Other desktops | GNOME, KDE Plasma, XFCE, Cinnamon, Hyprland and advina start in a virtual machine installed from `iso-20261225`; eight more with an older ISO |
+| Other desktops | 15 start in a virtual machine installed from `iso-20261225`: advina, COSMIC, GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt (X11 and Wayland), Hyprland, niri, Sway, labwc, i3 and Openbox |
 | `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only; `--source` compiles with Portage. On the ISO since `iso-20261225` |
 
 Know this before you try it:
