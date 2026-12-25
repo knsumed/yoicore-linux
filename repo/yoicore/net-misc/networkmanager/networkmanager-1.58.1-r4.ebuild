@@ -356,6 +356,13 @@ multilib_src_install_all() {
 	insinto /usr/lib/NetworkManager/conf.d #702476
 	doins "${S}"/examples/nm-conf.d/31-mac-addr-change.conf
 
+	# OpenRC sets the name of the machine (/etc/conf.d/hostname): without this,
+	# the network renames it (DHCP, reverse DNS).
+	newins - 20-hostname.conf <<-EOF
+		[main]
+		hostname-mode=none
+	EOF
+
 	if use concheck; then
 		# Needed to let the "connect" pop up to show up in captive portals
 		cat <<-EOF > "${ED}"/usr/lib/NetworkManager/conf.d/20-connectivity.conf || die
