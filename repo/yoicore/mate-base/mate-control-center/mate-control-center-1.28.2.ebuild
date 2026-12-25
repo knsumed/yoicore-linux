@@ -5,6 +5,8 @@ EAPI=8
 
 MATE_LA_PUNT="yes"
 
+MATE_FORCE_AUTORECONF="true"
+
 inherit mate
 
 MINOR=$(($(ver_cut 2) % 2))
