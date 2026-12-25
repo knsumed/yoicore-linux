@@ -1,0 +1,263 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.0
+	aho-corasick@1.1.3
+	anstream@0.6.18
+	anstyle@1.0.10
+	anstyle-parse@0.2.6
+	anstyle-query@1.1.2
+	anstyle-wincon@3.0.7
+	anyhow@1.0.95
+	atomic-waker@1.1.2
+	autocfg@1.4.0
+	backtrace@0.3.74
+	base64@0.22.1
+	bitflags@2.8.0
+	bumpalo@3.17.0
+	byteorder@1.5.0
+	bytes@1.9.0
+	cc@1.2.11
+	cfg-if@1.0.0
+	cfg_aliases@0.2.1
+	clap@4.5.27
+	clap_builder@4.5.27
+	clap_derive@4.5.24
+	clap_lex@0.7.4
+	colorchoice@1.0.3
+	combine@4.6.7
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.7
+	csv@1.3.1
+	csv-core@0.1.11
+	dirs-next@2.0.0
+	dirs-sys-next@0.1.2
+	displaydoc@0.2.5
+	encode_unicode@1.0.0
+	encoding_rs@0.8.35
+	env_logger@0.10.2
+	equivalent@1.0.1
+	errno@0.3.10
+	fastrand@2.3.0
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	form_urlencoded@1.2.1
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-io@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	getrandom@0.2.15
+	getrandom@0.3.1
+	gimli@0.31.1
+	graphql-parser@0.4.1
+	h2@0.4.7
+	hashbrown@0.15.2
+	heck@0.5.0
+	hermit-abi@0.4.0
+	http@1.2.0
+	http-body@1.0.1
+	http-body-util@0.1.2
+	httparse@1.10.0
+	humantime@2.1.0
+	hyper@1.6.0
+	hyper-rustls@0.27.5
+	hyper-tls@0.6.0
+	hyper-util@0.1.10
+	icu_collections@1.5.0
+	icu_locid@1.5.0
+	icu_locid_transform@1.5.0
+	icu_locid_transform_data@1.5.0
+	icu_normalizer@1.5.0
+	icu_normalizer_data@1.5.0
+	icu_properties@1.5.1
+	icu_properties_data@1.5.0
+	icu_provider@1.5.0
+	icu_provider_macros@1.5.0
+	idna@1.0.3
+	idna_adapter@1.2.0
+	indexmap@2.7.1
+	ipnet@2.11.0
+	is-terminal@0.4.15
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.14
+	js-sys@0.3.77
+	lazy_static@1.5.0
+	libc@0.2.169
+	libredox@0.1.3
+	linux-raw-sys@0.4.15
+	litemap@0.7.4
+	log@0.4.25
+	memchr@2.7.4
+	mime@0.3.17
+	miniz_oxide@0.8.3
+	mio@1.0.3
+	native-tls@0.2.13
+	object@0.36.7
+	once_cell@1.20.2
+	openssl@0.10.72
+	openssl-macros@0.1.1
+	openssl-probe@0.1.6
+	openssl-sys@0.9.107
+	percent-encoding@2.3.1
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	pkg-config@0.3.31
+	ppv-lite86@0.2.20
+	prettytable-rs@0.10.0
+	proc-macro2@1.0.93
+	quinn@0.11.6
+	quinn-proto@0.11.9
+	quinn-udp@0.5.9
+	quote@1.0.38
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	redox_users@0.4.6
+	regex@1.11.1
+	regex-automata@0.4.9
+	regex-syntax@0.8.5
+	reqwest@0.12.12
+	ring@0.17.8
+	rustc-demangle@0.1.24
+	rustc-hash@2.1.0
+	rustix@0.38.44
+	rustls@0.23.22
+	rustls-pemfile@2.2.0
+	rustls-pki-types@1.11.0
+	rustls-webpki@0.102.8
+	rustversion@1.0.19
+	ryu@1.0.19
+	schannel@0.1.27
+	security-framework@2.11.1
+	security-framework-sys@2.14.0
+	serde@1.0.217
+	serde_derive@1.0.217
+	serde_json@1.0.138
+	serde_urlencoded@0.7.1
+	shlex@1.3.0
+	slab@0.4.9
+	smallvec@1.13.2
+	socket2@0.5.8
+	spin@0.9.8
+	stable_deref_trait@1.2.0
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@2.0.98
+	sync_wrapper@1.0.2
+	synstructure@0.13.1
+	system-configuration@0.6.1
+	system-configuration-sys@0.6.0
+	tempfile@3.16.0
+	term@0.7.0
+	termcolor@1.4.1
+	thiserror@1.0.69
+	thiserror@2.0.11
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.11
+	tinystr@0.7.6
+	tinyvec@1.8.1
+	tinyvec_macros@0.1.1
+	tokio@1.44.2
+	tokio-native-tls@0.3.1
+	tokio-rustls@0.26.1
+	tokio-util@0.7.13
+	tower@0.5.2
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-core@0.1.33
+	try-lock@0.2.5
+	unicode-ident@1.0.16
+	unicode-width@0.1.14
+	untrusted@0.9.0
+	url@2.5.4
+	utf16_iter@1.0.5
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	vcpkg@0.2.15
+	want@0.3.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.13.3+wasi-0.2.2
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-futures@0.4.50
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	web-sys@0.3.77
+	web-time@1.1.0
+	webpki-roots@0.26.8
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-registry@0.2.0
+	windows-result@0.2.0
+	windows-strings@0.1.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen-rt@0.33.0
+	write16@1.0.0
+	writeable@0.5.5
+	yoke@0.7.5
+	yoke-derive@0.7.5
+	zerocopy@0.7.35
+	zerocopy-derive@0.7.35
+	zerofrom@0.1.5
+	zerofrom-derive@0.1.5
+	zeroize@1.8.1
+	zerovec@0.10.4
+	zerovec-derive@0.10.3
+"
+
+inherit cargo
+
+DESCRIPTION="CLI for graphql-client"
+HOMEPAGE="https://github.com/graphql-rust/graphql-client"
+SRC_URI="
+	https://github.com/graphql-rust/graphql-client/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/graphql-client-${PV}"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC MIT MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package graphql_client_cli
+}
+
+src_install() {
+	cargo_src_install --path graphql_client_cli
+	einstalldocs
+}

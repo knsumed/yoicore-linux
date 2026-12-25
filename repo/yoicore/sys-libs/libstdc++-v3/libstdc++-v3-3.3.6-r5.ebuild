@@ -107,7 +107,7 @@ do_filter_flags() {
 	newflags+=" -fno-strict-aliasing"
 
 	# Force older c standard due to incompatibilities, bug #944234
-	newflags+=" -std=gnu99"
+	newflags+=" -std=gnu89"
 
 	# xgcc wont understand gcc 3.4 flags... in fact it won't understand most
 	# things or have most patches, regardless of what the real GCC understands.
@@ -164,6 +164,8 @@ src_configure() {
 	mkdir -p "${WORKDIR}"/build
 	cd "${WORKDIR}"/build
 	do_filter_flags
+	# config.if and libiberty are K&R C and call functions without declaration
+	export CC="$(tc-getCC) -std=gnu89"
 	ECONF_SOURCE=${S} \
 	econf \
 		--enable-shared \

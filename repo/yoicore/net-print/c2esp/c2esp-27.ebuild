@@ -13,6 +13,8 @@ KEYWORDS="amd64"
 
 DEPEND=">=media-libs/jbigkit-2.0-r1:=
 	>=net-print/cups-1.6
+	net-print/libcupsfilters
+	net-print/libppd
 	virtual/zlib:="
 
 RDEPEND="${DEPEND}"
@@ -22,10 +24,22 @@ PATCHES=(
 	"${FILESDIR}"/${P}-fno-common.patch
 )
 
+src_prepare() {
+	default
+	# names and arguments of cups-filters 2
+	sed -i -E \
+		-e 's/cups_(lut|dither|cmyk)_t/cf_\1_t/g' \
+		-e 's/cups(DitherNew|DitherDelete|DitherLine|LutDelete|CMYKDoRGB)\(/cf\1(/g' \
+		-e 's/cupsLutNew\((.*)\);/cfLutNew(\1, NULL, NULL);/' \
+		-e 's/cupsCMYKLoad\((.*)\);/ppdCMYKLoad(\1, NULL, NULL);/' \
+		-e 's:^#include <cupsfilters/driver.h>.*:#include <cupsfilters/driver.h>\n#include <ppd/ppd.h>:' \
+		src/c2esp.c || die
+}
+
 src_configure() {
 	# Don't trust cups-config in case ROOT!=/.
 
-	econf \
+	ac_cv_search_cupsDitherNew=-lcupsfilters LIBS="-lppd" econf \
 		--with-cupsfilterdir="${EPREFIX}"/usr/libexec/cups/filter \
 		--with-cupsdatadir="${EPREFIX}"/usr/share/cups
 }

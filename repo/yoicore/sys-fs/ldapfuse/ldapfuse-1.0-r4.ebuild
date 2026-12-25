@@ -20,4 +20,5 @@ BDEPEND="
 	app-arch/xz-utils
 	virtual/pkgconfig"
 
+PATCHES=( "${FILESDIR}"/${P}-libhx5.patch )
 DOCS=( doc/changelog.txt doc/rfcs.txt )

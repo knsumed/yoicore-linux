@@ -211,10 +211,20 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
         run("Flush writes", "sync"),
-        run("Unmount everything", "umount", "--recursive", t),
+        run("Unmount everything", "sh", "-c", UNMOUNT, "sh", t),
     ]
     return steps
 
+
+# A program that a package's script left running (a dbus or gpg agent) keeps the
+# target busy.  --ismountpoint: never the live system's own programs.
+UNMOUNT = """for i in 1 2 3 4 5; do
+	umount --recursive "$1" && exit
+	fuser --ismountpoint --kill --mount "$1"
+	sleep 1
+done
+sync
+umount --recursive --lazy "$1\""""
 
 GREETD_CONFIG = """# Written by yoi-installer: advina's login screen (gui-wm/advina).
 # If it cannot start, greetd's text login (agreety) comes instead.

@@ -24,6 +24,8 @@ REQUIRED_USE="?? ( mysql postgres sqlite )"
 
 src_prepare() {
 	default
+	# read() and write() are macros or overloads with _FORTIFY_SOURCE
+	sed -i -e "/ssize_t read()/d" -e "/ssize_t write()/d" -e "s:<sys/types.h>:<unistd.h>:" readwrite.h || die
 	echo /usr/bin > conf-bin || die
 	echo /usr/$(get_libdir)/ezmlm > conf-lib || die
 	echo /etc/ezmlm > conf-etc || die

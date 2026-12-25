@@ -18,3 +18,11 @@ KEYWORDS="amd64"
 
 DEPEND="media-video/vdr"
 RDEPEND="${DEPEND}"
+
+src_prepare() {
+	vdr-plugin-2_src_prepare
+
+	# VDR 2.8: the caller holds the lock
+	sed -i -E 's/^( *)cControl \*pControl = cControl::Control\(\);/\1cMutexLock ControlMutexLock;\n\1cControl *pControl = cControl::Control(ControlMutexLock);/' \
+		streamdevice.c || die
+}

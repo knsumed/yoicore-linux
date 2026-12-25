@@ -25,6 +25,8 @@ src_prepare() {
 	eapply "${FILESDIR}/${P}_do-not-strip-3rdp-test.patch"
 	eapply "${FILESDIR}/${P}_disable-parallel-build.patch"
 	eapply "${FILESDIR}/${P}_respect-toolchain-variables.patch"
+	# cryptlib is built with an empty environment, where ccache has no usable directory
+	sed -i 's/env - PATH=/env - CCACHE_DISABLE=1 PATH=/' 3rdp/build/GNUmakefile || die
 	eapply_user
 }
 
@@ -44,7 +46,7 @@ src_compile() {
 
 src_install() {
 	# Regular ‘emake install’ violates policy in multiple ways
-	dobin src/syncterm/gcc.linux.x64.exe.debug/syncterm
+	dobin src/syncterm/*.linux.x64.exe.debug/syncterm
 	doicon src/syncterm/syncterm.png
 	domenu src/syncterm/syncterm.desktop
 	doman src/syncterm/syncterm.1

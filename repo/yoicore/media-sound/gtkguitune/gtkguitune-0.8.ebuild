@@ -22,6 +22,13 @@ BDEPEND="virtual/pkgconfig"
 
 S="${WORKDIR}/${PN}"
 
+src_prepare() {
+	default
+
+	# the declaration has no default argument
+	sed -i 's/str = 0)/str)/' gtkguitune/lcdview.cc || die
+}
+
 src_configure() {
 	# improperly packaged tarball, contains object code
 	emake distclean

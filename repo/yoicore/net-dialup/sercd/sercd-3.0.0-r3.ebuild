@@ -16,6 +16,12 @@ RDEPEND="xinetd? ( virtual/inetd )"
 
 DOCS=( AUTHORS README )
 
+src_prepare() {
+	default
+	# glibc 2.42 dropped it; the code uses termios.h only
+	sed -i "/<termio.h>/d" unix.c || die
+}
+
 src_install() {
 	default
 

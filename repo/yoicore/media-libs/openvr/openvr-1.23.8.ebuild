@@ -29,6 +29,8 @@ src_configure() {
 	my_configure() {
 		mycmakeargs=(
 			-DBUILD_SHARED="$(usex static OFF ON)"
+			-DCMAKE_POLICY_VERSION_MINIMUM=3.5
+			-DUSE_LIBCXX=OFF
 		)
 		cmake_src_configure
 	}

@@ -18,6 +18,8 @@ KEYWORDS="amd64"
 DEPEND="~app-text/mecab-${PV}"
 RDEPEND="${DEPEND}"
 
+ruby_add_bdepend "virtual/rubygems"
+
 DOCS=( AUTHORS README test.rb )
 HTML_DOCS=( bindings.html )
 

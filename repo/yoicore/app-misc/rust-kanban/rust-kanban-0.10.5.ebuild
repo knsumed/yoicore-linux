@@ -1,0 +1,262 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.24.1
+	adler2@2.0.0
+	aead@0.5.2
+	aes@0.8.4
+	aes-gcm@0.10.3
+	ahash@0.8.11
+	aho-corasick@1.1.3
+	allocator-api2@0.2.18
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	anstream@0.6.15
+	anstyle@1.0.8
+	anstyle-parse@0.2.5
+	anstyle-query@1.1.1
+	anstyle-wincon@3.0.4
+	atomic-waker@1.1.2
+	autocfg@1.3.0
+	backtrace@0.3.74
+	base64@0.22.1
+	bitflags@2.6.0
+	bumpalo@3.16.0
+	bunt@0.2.8
+	bunt-macros@0.2.8
+	byteorder@1.5.0
+	bytes@1.7.1
+	cassowary@0.3.0
+	castaway@0.2.3
+	cc@1.1.7
+	cfg-if@1.0.0
+	chrono@0.4.38
+	cipher@0.4.4
+	clap@4.5.20
+	clap_builder@4.5.20
+	clap_derive@4.5.18
+	clap_lex@0.7.2
+	colorchoice@1.0.2
+	compact_str@0.8.0
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.6
+	cpufeatures@0.2.12
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.6
+	ctr@0.9.2
+	either@1.13.0
+	encoding_rs@0.8.34
+	equivalent@1.0.1
+	errno@0.3.9
+	eyre@0.6.12
+	fastrand@2.1.0
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	form_urlencoded@1.2.1
+	futures-channel@0.3.30
+	futures-core@0.3.30
+	futures-sink@0.3.30
+	futures-task@0.3.30
+	futures-util@0.3.30
+	fxhash@0.2.1
+	generic-array@0.14.7
+	getrandom@0.2.15
+	ghash@0.5.1
+	gimli@0.31.0
+	h2@0.4.5
+	hashbrown@0.14.5
+	heck@0.5.0
+	hermit-abi@0.3.9
+	home@0.5.9
+	http@1.1.0
+	http-body@1.0.1
+	http-body-util@0.1.2
+	httparse@1.9.4
+	hyper@1.4.1
+	hyper-rustls@0.27.2
+	hyper-tls@0.6.0
+	hyper-util@0.1.6
+	iana-time-zone@0.1.60
+	iana-time-zone-haiku@0.1.2
+	idna@0.5.0
+	indenter@0.3.3
+	indexmap@2.3.0
+	indoc@2.0.5
+	inout@0.1.3
+	instability@0.3.2
+	ipnet@2.9.0
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itoa@1.0.11
+	js-sys@0.3.69
+	lazy_static@1.5.0
+	libc@0.2.158
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.4.14
+	litrs@0.2.3
+	lock_api@0.4.12
+	log@0.4.22
+	lru@0.12.4
+	memchr@2.7.4
+	mime@0.3.17
+	miniz_oxide@0.8.0
+	mio@1.0.1
+	native-tls@0.2.12
+	num-traits@0.2.19
+	object@0.36.2
+	once_cell@1.19.0
+	opaque-debug@0.3.1
+	openssl@0.10.66
+	openssl-macros@0.1.1
+	openssl-probe@0.1.5
+	openssl-sys@0.9.103
+	parking_lot@0.12.3
+	parking_lot_core@0.9.10
+	paste@1.0.15
+	percent-encoding@2.3.1
+	pin-project@1.1.5
+	pin-project-internal@1.1.5
+	pin-project-lite@0.2.14
+	pin-utils@0.1.0
+	pkg-config@0.3.30
+	polyval@0.6.2
+	portable-atomic@1.9.0
+	proc-macro2@1.0.86
+	quote@1.0.36
+	rand_core@0.6.4
+	ratatui@0.29.0
+	redox_syscall@0.5.3
+	regex@1.11.1
+	regex-automata@0.4.8
+	regex-syntax@0.8.5
+	reqwest@0.12.9
+	ring@0.17.8
+	rustc-demangle@0.1.24
+	rustix@0.38.34
+	rustls@0.23.12
+	rustls-pemfile@2.1.2
+	rustls-pki-types@1.7.0
+	rustls-webpki@0.102.6
+	rustversion@1.0.17
+	ryu@1.0.18
+	schannel@0.1.23
+	scopeguard@1.2.0
+	security-framework@2.11.1
+	security-framework-sys@2.11.1
+	serde@1.0.214
+	serde_derive@1.0.214
+	serde_json@1.0.132
+	serde_urlencoded@0.7.1
+	signal-hook@0.3.17
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.2
+	slab@0.4.9
+	smallvec@1.13.2
+	smawk@0.3.2
+	socket2@0.5.7
+	spin@0.9.8
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	subtle@2.6.1
+	syn@2.0.87
+	sync_wrapper@1.0.1
+	system-configuration@0.6.1
+	system-configuration-sys@0.6.0
+	tempfile@3.11.0
+	termcolor@1.4.1
+	textwrap@0.16.1
+	tinyvec@1.8.0
+	tinyvec_macros@0.1.1
+	tokio@1.41.1
+	tokio-macros@2.4.0
+	tokio-native-tls@0.3.1
+	tokio-rustls@0.26.0
+	tokio-util@0.7.11
+	tower@0.4.13
+	tower-layer@0.3.2
+	tower-service@0.3.2
+	tracing@0.1.40
+	tracing-core@0.1.32
+	try-lock@0.2.5
+	typenum@1.17.0
+	unicode-bidi@0.3.15
+	unicode-ident@1.0.12
+	unicode-linebreak@0.1.5
+	unicode-normalization@0.1.23
+	unicode-segmentation@1.11.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.13
+	unicode-width@0.2.0
+	unicode-xid@0.2.4
+	universal-hash@0.5.1
+	untrusted@0.9.0
+	url@2.5.2
+	utf8parse@0.2.2
+	uuid@1.11.0
+	vcpkg@0.2.15
+	version_check@0.9.5
+	want@0.3.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.92
+	wasm-bindgen-backend@0.2.92
+	wasm-bindgen-futures@0.4.42
+	wasm-bindgen-macro@0.2.92
+	wasm-bindgen-macro-support@0.2.92
+	wasm-bindgen-shared@0.2.92
+	web-sys@0.3.69
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.52.0
+	windows-registry@0.2.0
+	windows-result@0.2.0
+	windows-strings@0.1.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	zerocopy@0.7.35
+	zerocopy-derive@0.7.35
+	zeroize@1.8.1
+"
+
+inherit cargo
+
+DESCRIPTION="A kanban board for the terminal"
+HOMEPAGE="https://github.com/yashs662/rust_kanban"
+SRC_URI="
+	https://github.com/yashs662/rust_kanban/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/rust_kanban-${PV}"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

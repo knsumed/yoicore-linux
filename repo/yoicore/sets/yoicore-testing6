@@ -118,7 +118,6 @@ dev-dotnet/gentoo-dotnet-maintainer-tools
 dev-dotnet/ilspy
 dev-dotnet/nake
 dev-dotnet/netcoredbg
-dev-embedded/avr-libc
 dev-games/godot
 dev-games/mygui
 dev-games/ogre

@@ -45,6 +45,9 @@ src_prepare() {
 	rm -r src/tinyxml/ || die
 
 	cmake_src_prepare
+
+	# the target went away with jvgs-0.5-fix-build-system.patch
+	sed -i '/ADD_DEPENDENCIES( bind swig )/d' src/bind/CMakeLists.txt || die
 }
 
 src_install() {

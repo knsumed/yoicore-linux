@@ -1,0 +1,161 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.1
+	allocator-api2@0.2.21
+	anstream@0.6.20
+	anstyle@1.0.11
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	autocfg@1.5.0
+	backtrace@0.3.75
+	bitflags@2.9.4
+	cassowary@0.3.0
+	castaway@0.2.4
+	cfg-if@1.0.3
+	clap@4.5.47
+	clap_builder@4.5.47
+	clap_derive@4.5.47
+	clap_lex@0.7.5
+	color-eyre@0.6.5
+	color-spantrace@0.3.0
+	colorchoice@1.0.4
+	compact_str@0.8.1
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	eyre@0.6.12
+	fnv@1.0.7
+	foldhash@0.1.5
+	getrandom@0.2.16
+	gimli@0.31.1
+	hashbrown@0.15.5
+	heck@0.5.0
+	ident_case@1.0.1
+	indenter@0.3.4
+	indexmap@2.11.4
+	indoc@2.0.6
+	instability@0.3.9
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itoa@1.0.15
+	lazy_static@1.5.0
+	libc@0.2.175
+	libredox@0.1.10
+	linux-raw-sys@0.4.15
+	lock_api@0.4.13
+	log@0.4.28
+	lru@0.12.5
+	memchr@2.7.5
+	miniz_oxide@0.8.9
+	mio@1.0.4
+	object@0.36.7
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	option-ext@0.2.0
+	owo-colors@4.2.2
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	paste@1.0.15
+	pin-project-lite@0.2.16
+	proc-macro2@1.0.101
+	quote@1.0.40
+	ratatui@0.29.0
+	redox_syscall@0.5.17
+	redox_users@0.5.2
+	rustc-demangle@0.1.26
+	rustix@0.38.44
+	rustversion@1.0.22
+	ryu@1.0.20
+	scopeguard@1.2.0
+	serde_core@1.0.227
+	serde_derive@1.0.227
+	serde_spanned@1.0.2
+	sharded-slab@0.1.7
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.6
+	smallvec@1.15.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.106
+	thiserror@2.0.16
+	thiserror-impl@2.0.16
+	thread_local@1.1.9
+	toml@0.9.7
+	toml_datetime@0.7.2
+	toml_parser@1.0.3
+	toml_writer@1.0.3
+	tracing@0.1.41
+	tracing-core@0.1.34
+	tracing-error@0.2.1
+	tracing-subscriber@0.3.20
+	unicode-ident@1.0.19
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	utf8parse@0.2.2
+	valuable@0.1.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.1.3
+	windows-link@0.2.0
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.0
+	windows-targets@0.52.6
+	windows-targets@0.53.3
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.13
+"
+
+inherit cargo
+
+DESCRIPTION="Configurable hexadecimal viewer and editor for the terminal"
+HOMEPAGE="https://github.com/DVDTSB/hexhog"
+SRC_URI="
+	https://github.com/DVDTSB/hexhog/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

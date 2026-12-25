@@ -56,6 +56,8 @@ src_unpack() {
 
 src_prepare() {
 	default
+	# SPLIT is an intrinsic of Fortran 2023
+	sed -i -E 's/(SUBROUTINE|CALL) SPLIT\(/\1 SPLITX(/' cluster.f || die
 
 	# bug #707176
 	append-cflags -fcommon

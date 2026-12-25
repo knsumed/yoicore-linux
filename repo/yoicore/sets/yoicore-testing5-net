@@ -457,7 +457,6 @@ net-vpn/vpncloud
 net-vpn/vpncwatch
 net-vpn/vtun-embedded
 net-vpn/vtun-ng
-net-vpn/wireguard-modules
 net-wireless/airspyhf
 net-wireless/bluetuith
 net-wireless/bss

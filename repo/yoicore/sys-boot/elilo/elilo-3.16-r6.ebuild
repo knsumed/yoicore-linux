@@ -45,6 +45,9 @@ src_prepare() {
 	*)     die "unknown architecture: $(tc-arch)" ;;
 	esac
 
+	# the input is a normal ELF file, only the output is an EFI application
+	sed -i 's/--target=/-O /' Make.rules || die
+
 	# Now Gentooize it.
 	sed -i \
 		-e '1s:/bin/sh:/bin/bash:' \
@@ -64,7 +67,7 @@ src_compile() {
 	emake -j1 \
 		prefix= \
 		AS="$(tc-getAS)" \
-		CC="$(tc-getCC)" \
+		CC="$(tc-getCC) -std=gnu17" \
 		LD="$(tc-getLD)" \
 		OBJCOPY="$(tc-getOBJCOPY)" \
 		HOSTARCH=${iarch} \

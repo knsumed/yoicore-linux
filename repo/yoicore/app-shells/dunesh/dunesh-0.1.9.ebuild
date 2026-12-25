@@ -1,0 +1,172 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@0.7.18
+	atty@0.2.14
+	autocfg@1.0.1
+	bitflags@1.3.2
+	bstr@0.2.17
+	bumpalo@3.7.1
+	cast@0.2.7
+	cc@1.0.70
+	cfg-if@1.0.0
+	chess-engine@0.1.2
+	chrono@0.4.19
+	clap@2.33.3
+	clap@3.0.0
+	clipboard-win@4.2.1
+	common_macros@0.1.1
+	criterion@0.3.5
+	criterion-plot@0.4.4
+	crossbeam-channel@0.5.1
+	crossbeam-deque@0.8.1
+	crossbeam-epoch@0.9.5
+	crossbeam-utils@0.8.8
+	csv@1.1.6
+	csv-core@0.1.10
+	ctrlc@3.2.0
+	detached-str@0.1.0
+	dirs@4.0.0
+	dirs-next@2.0.0
+	dirs-sys@0.3.6
+	dirs-sys-next@0.1.2
+	dunce@1.0.2
+	either@1.6.1
+	encode_unicode@1.0.0
+	endian-type@0.1.2
+	errno@0.2.8
+	errno-dragonfly@0.1.2
+	error-code@2.3.0
+	fd-lock@3.0.2
+	getrandom@0.2.3
+	half@1.7.1
+	hashbrown@0.11.2
+	hermit-abi@0.1.19
+	hermit-abi@0.3.1
+	indexmap@1.7.0
+	io-lifetimes@1.0.9
+	is-terminal@0.4.5
+	itertools@0.10.1
+	itoa@0.4.8
+	js-sys@0.3.55
+	json@0.12.4
+	lazy_static@1.4.0
+	libc@0.2.140
+	linux-raw-sys@0.1.4
+	log@0.4.14
+	memchr@2.4.1
+	memoffset@0.6.4
+	minimal-lexical@0.1.3
+	nibble_vec@0.1.0
+	nix@0.22.3
+	nix@0.23.1
+	nom@7.0.0
+	num-integer@0.1.44
+	num-traits@0.2.14
+	num_cpus@1.13.0
+	oorandom@11.1.3
+	os_info@3.0.7
+	os_str_bytes@6.0.0
+	plotters@0.3.1
+	plotters-backend@0.3.2
+	plotters-svg@0.3.1
+	ppv-lite86@0.2.10
+	prettytable-rs@0.10.0
+	proc-macro2@1.0.29
+	quote@1.0.9
+	radix_trie@0.2.1
+	rand@0.8.4
+	rand_chacha@0.3.1
+	rand_core@0.6.3
+	rand_hc@0.3.1
+	rayon@1.5.1
+	rayon-core@1.9.1
+	redox_syscall@0.2.10
+	redox_users@0.4.0
+	regex@1.5.6
+	regex-automata@0.1.10
+	regex-syntax@0.6.26
+	rustc_version@0.4.0
+	rustix@0.36.11
+	rustversion@1.0.12
+	rustyline@9.1.2
+	rustyline-derive@0.6.0
+	ryu@1.0.5
+	same-file@1.0.6
+	scopeguard@1.1.0
+	semver@1.0.4
+	serde@1.0.130
+	serde_cbor@0.11.2
+	serde_derive@1.0.130
+	serde_json@1.0.68
+	smallvec@1.7.0
+	smawk@0.3.1
+	snailquote@0.3.0
+	str-buf@1.0.5
+	strsim@0.10.0
+	syn@1.0.77
+	term@0.7.0
+	termcolor@1.1.2
+	terminal_size@0.1.17
+	textwrap@0.11.0
+	textwrap@0.14.2
+	thiserror@1.0.29
+	thiserror-impl@1.0.29
+	tinytemplate@1.2.1
+	toml@0.5.8
+	unicode-linebreak@0.1.2
+	unicode-segmentation@1.8.0
+	unicode-width@0.1.9
+	unicode-xid@0.2.2
+	unicode_categories@0.1.1
+	utf8parse@0.2.0
+	version_check@0.9.3
+	walkdir@2.3.2
+	wasi@0.10.2+wasi-snapshot-preview1
+	wasm-bindgen@0.2.78
+	wasm-bindgen-backend@0.2.78
+	wasm-bindgen-macro@0.2.78
+	wasm-bindgen-macro-support@0.2.78
+	wasm-bindgen-shared@0.2.78
+	web-sys@0.3.55
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.5
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.28.0
+	windows-sys@0.45.0
+	windows-targets@0.42.2
+	windows_aarch64_gnullvm@0.42.2
+	windows_aarch64_msvc@0.28.0
+	windows_aarch64_msvc@0.42.2
+	windows_i686_gnu@0.28.0
+	windows_i686_gnu@0.42.2
+	windows_i686_msvc@0.28.0
+	windows_i686_msvc@0.42.2
+	windows_x86_64_gnu@0.28.0
+	windows_x86_64_gnu@0.42.2
+	windows_x86_64_gnullvm@0.42.2
+	windows_x86_64_msvc@0.28.0
+	windows_x86_64_msvc@0.42.2
+"
+
+inherit cargo
+
+DESCRIPTION="The cozy shell"
+HOMEPAGE="https://github.com/adam-mcdaniel/dune"
+SRC_URI="
+	https://github.com/adam-mcdaniel/dune/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/dune-${PV}"
+
+LICENSE="Apache-2.0"
+# Dependent crate licenses
+LICENSE+=" BSD Boost-1.0 CC0-1.0 GPL-3 MIT"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

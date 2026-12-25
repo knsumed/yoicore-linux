@@ -52,6 +52,12 @@ pkg_setup() {
 	fortran-2_pkg_setup
 }
 
+src_prepare() {
+	default
+	# imported without a use; gcc here has no OpenMP
+	use openmp || sed -i -e '/^ *use omp_lib/d' -e "/^ *include 'omp_lib.h'/d" *.f || die
+}
+
 src_configure() {
 	# many -Wlto-type-mismatch
 	filter-lto

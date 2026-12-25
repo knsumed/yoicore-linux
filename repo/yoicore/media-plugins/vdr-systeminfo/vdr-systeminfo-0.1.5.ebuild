@@ -19,6 +19,13 @@ RDEPEND=${DEPEND}"
 	app-admin/hddtemp
 	sys-apps/lm-sensors"
 
+src_prepare() {
+	vdr-plugin-2_src_prepare
+
+	# before VDRINCDIR is set, this is an empty -I
+	sed -i '/^INCLUDES += -I$(VDR/d' Makefile || die
+}
+
 src_install() {
 	vdr-plugin-2_src_install
 

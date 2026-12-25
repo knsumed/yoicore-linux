@@ -129,3 +129,10 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+
+	# upstream already patches crates.io with this repository: point that patch to the unpacked copy
+	sed -i "s|^ffmpeg-sys-next = .*|ffmpeg-sys-next = { path = \"${WORKDIR}/rust-ffmpeg-sys-1-fd5784d645df2ebe022a204ac36582074da1edf7\" }|" Cargo.toml || die
+}

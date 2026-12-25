@@ -31,3 +31,13 @@ src_prepare() {
 	default
 	eautoreconf
 }
+
+src_configure() {
+	# an explicit exec-prefix keeps the library in libdir, not in /lib
+	econf --exec-prefix="${EPREFIX}"/usr
+}
+
+src_install() {
+	default
+	find "${ED}" -name '*.la' -delete || die
+}

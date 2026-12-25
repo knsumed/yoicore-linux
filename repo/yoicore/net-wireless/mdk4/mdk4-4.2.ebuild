@@ -24,11 +24,19 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	sed -i "/gzip/d" Makefile || die
+	# proofs of concept, copied to /usr/local/src
+	sed -i "/usr\/local/d" src/Makefile || die
+}
+
 src_compile() {
 	emake CC="$(tc-getCC)"
 }
 
 src_install() {
-	emake DESTDIR="${D}" PREFIX="${EPREFIX}"/usr install
+	# DESTDIR does not reach its subdirectories
+	emake PREFIX="${ED}"/usr install
 	einstalldocs
 }

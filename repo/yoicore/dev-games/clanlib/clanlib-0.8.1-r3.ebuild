@@ -72,6 +72,8 @@ src_configure() {
 	# Fixed in newer versions
 	# Do not trust with LTO either.
 	append-flags -fno-strict-aliasing
+	# GCC 15 looks into templates which nobody uses
+	append-cxxflags -Wno-template-body
 	filter-lto
 
 	# clanSound only controls mikmod/vorbis so there's

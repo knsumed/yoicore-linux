@@ -1,0 +1,296 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	aho-corasick@1.1.3
+	alloca@0.4.0
+	anes@0.1.6
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.2
+	anstyle-wincon@3.0.8
+	assert-json-diff@2.0.2
+	atomic-waker@1.1.2
+	autocfg@1.4.0
+	base64@0.22.1
+	base64@0.23.1
+	bitflags@2.9.1
+	bumpalo@3.17.0
+	bytes@1.10.1
+	cast@0.3.0
+	cc@1.2.56
+	cfg-if@1.0.0
+	ciborium@0.2.2
+	ciborium-io@0.2.2
+	ciborium-ll@0.2.2
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_lex@1.0.0
+	colorchoice@1.0.3
+	colored@3.1.1
+	core-foundation@0.10.1
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.7
+	criterion@0.8.2
+	criterion-plot@0.8.2
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crunchy@0.2.3
+	displaydoc@0.2.5
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.12
+	fastrand@2.3.0
+	fern@0.7.1
+	find-msvc-tools@0.1.9
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	form_urlencoded@1.2.2
+	futures@0.3.32
+	futures-channel@0.3.32
+	futures-core@0.3.32
+	futures-executor@0.3.32
+	futures-io@0.3.32
+	futures-macro@0.3.32
+	futures-sink@0.3.32
+	futures-task@0.3.32
+	futures-util@0.3.32
+	getopts@0.2.21
+	getrandom@0.2.16
+	getrandom@0.3.3
+	h2@0.4.10
+	half@2.6.0
+	hashbrown@0.16.1
+	http@1.3.1
+	http-body@1.0.1
+	http-body-util@0.1.3
+	httparse@1.10.1
+	httpdate@1.0.3
+	hyper@1.6.0
+	hyper-rustls@0.27.6
+	hyper-tls@0.6.0
+	hyper-util@0.1.13
+	icu_collections@2.0.0
+	icu_locale_core@2.0.0
+	icu_normalizer@2.0.0
+	icu_normalizer_data@2.0.0
+	icu_properties@2.0.1
+	icu_properties_data@2.0.1
+	icu_provider@2.0.0
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indexmap@2.13.1
+	ipnet@2.11.0
+	iri-string@0.7.8
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itoa@1.0.15
+	js-sys@0.3.77
+	libc@0.2.185
+	linux-raw-sys@0.9.4
+	litemap@0.8.0
+	lock_api@0.4.13
+	log@0.4.34
+	memchr@2.7.4
+	mio@1.2.0
+	mockito@1.7.2
+	native-tls@0.2.18
+	ntest@0.9.5
+	ntest_test_cases@0.9.5
+	ntest_timeout@0.9.5
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	oorandom@11.1.5
+	openssl@0.10.80
+	openssl-macros@0.1.1
+	openssl-probe@0.2.1
+	openssl-src@300.5.0+3.5.0
+	openssl-sys@0.9.116
+	page_size@0.6.0
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.16
+	pkg-config@0.3.32
+	plotters@0.3.7
+	plotters-backend@0.3.7
+	plotters-svg@0.3.7
+	potential_utf@0.1.2
+	ppv-lite86@0.2.21
+	proc-macro-crate@3.3.0
+	proc-macro2@1.0.95
+	pulldown-cmark@0.13.4
+	pulldown-cmark-escape@0.11.0
+	quote@1.0.40
+	r-efi@5.2.0
+	rand@0.9.1
+	rand_chacha@0.9.0
+	rand_core@0.9.3
+	rayon@1.10.0
+	rayon-core@1.12.1
+	redox_syscall@0.5.12
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	reqwest@0.13.5
+	ring@0.17.14
+	rustix@1.0.7
+	rustls@0.23.27
+	rustls-pki-types@1.12.0
+	rustls-webpki@0.103.3
+	rustversion@1.0.21
+	ryu@1.0.20
+	same-file@1.0.6
+	schannel@0.1.29
+	scopeguard@1.2.0
+	security-framework@3.6.0
+	security-framework-sys@2.16.0
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	serde_spanned@1.1.1
+	serde_urlencoded@0.7.1
+	shlex@1.3.0
+	similar@2.7.0
+	slab@0.4.9
+	smallvec@1.15.0
+	socket2@0.5.10
+	socket2@0.6.3
+	stable_deref_trait@1.2.0
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@1.0.109
+	syn@2.0.101
+	syn@3.0.6
+	sync_wrapper@1.0.2
+	synstructure@0.13.2
+	system-configuration@0.6.1
+	system-configuration-sys@0.6.0
+	tempfile@3.20.0
+	tinystr@0.8.1
+	tinytemplate@1.2.1
+	tokio@1.53.1
+	tokio-macros@2.7.0
+	tokio-native-tls@0.3.1
+	tokio-rustls@0.26.2
+	tokio-util@0.7.15
+	toml@1.1.2+spec-1.1.0
+	toml_datetime@0.6.11
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.22.27
+	toml_parser@1.1.2+spec-1.1.0
+	toml_writer@1.1.1+spec-1.1.0
+	tower@0.5.2
+	tower-http@0.6.8
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-core@0.1.33
+	try-lock@0.2.5
+	unicase@2.8.1
+	unicode-ident@1.0.18
+	unicode-width@0.1.14
+	untrusted@0.9.0
+	url@2.5.8
+	url-escape@0.1.2
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	vcpkg@0.2.15
+	walkdir@2.5.0
+	want@0.3.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-futures@0.4.50
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	web-sys@0.3.77
+	wildmatch@2.6.1
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.1.1
+	windows-link@0.2.1
+	windows-registry@0.4.0
+	windows-result@0.3.4
+	windows-strings@0.3.1
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-targets@0.53.0
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.10
+	winnow@1.0.1
+	wit-bindgen-rt@0.39.0
+	writeable@0.6.1
+	yoke@0.8.0
+	yoke-derive@0.8.0
+	zerocopy@0.8.25
+	zerocopy-derive@0.8.25
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.1
+	zerotrie@0.2.2
+	zerovec@0.11.2
+	zerovec-derive@0.11.1
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Check for broken links in markup files"
+HOMEPAGE="https://github.com/becheran/mlc"
+SRC_URI="
+	https://github.com/becheran/mlc/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/mlc-${PV}"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export OPENSSL_NO_VENDOR=1
+	cargo_src_configure
+}
