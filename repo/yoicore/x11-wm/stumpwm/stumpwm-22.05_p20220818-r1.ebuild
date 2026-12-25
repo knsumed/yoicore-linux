@@ -20,9 +20,10 @@ IUSE="doc emacs"
 # Test restriction because of missing "fiasco" tool which is not yet packaged
 RESTRICT="strip test"
 
+# clx before 0.7.6 loses its place in long answers: stumpwm stops at its start.
 RDEPEND="dev-lisp/alexandria
 		dev-lisp/cl-ppcre
-		dev-lisp/clx
+		>=dev-lisp/clx-0.7.8
 		>=dev-lisp/sbcl-1.3.0
 		x11-misc/wm-session
 		emacs? ( >=app-editors/emacs-23.1:* )"
