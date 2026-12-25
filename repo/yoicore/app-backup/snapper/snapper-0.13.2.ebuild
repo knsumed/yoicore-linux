@@ -24,6 +24,7 @@ RDEPEND="dev-libs/boost:=
 	dev-libs/json-c:=
 	dev-libs/libxml2:=
 	dev-libs/icu:=
+	dev-libs/openssl:=
 	sys-apps/acl
 	sys-apps/dbus
 	sys-apps/util-linux

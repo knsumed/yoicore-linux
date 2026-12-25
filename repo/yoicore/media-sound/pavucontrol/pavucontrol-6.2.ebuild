@@ -38,7 +38,7 @@ src_prepare() {
 
 src_configure() {
 	local emesonargs=(
-		-Dlynx=false
+		-Dlynx=disabled
 		$(meson_feature sound audio-feedback)
 	)
 

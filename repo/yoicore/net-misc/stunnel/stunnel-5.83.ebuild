@@ -48,7 +48,6 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-5.71-dont-clobber-fortify-source.patch
-	"${FILESDIR}"/${PN}-5.81-respect-EPYTHON-for-tests.patch
 )
 
 python_check_deps() {
