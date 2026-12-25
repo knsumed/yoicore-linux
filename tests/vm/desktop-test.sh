@@ -15,17 +15,22 @@
 # session of seat0, still the same process after SETTLE seconds, and no
 # screenshot is empty.
 #
-# Usage: tests/vm/desktop-test.sh [--login] DESKTOP ISO
+# With --login --checkout the ISO installs only the base system, and the desktop
+# steps of this checkout's installer run on it: for a desktop that the ISO's
+# installer does not offer yet.
+#
+# Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
 # DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
-# not a choice of the installer).
+# not a choice of the installer; those after openbox: only with --login).
 # Output: work/vm/desktop-<name>/{verdict.txt,*.png,*.log}
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SETTLE=${SETTLE:-40}
-login=''
+login='' checkout=''
 [[ ${1:-} != --login ]] || { login=1; shift; }
-desktop=${1:?usage: $0 [--login] DESKTOP ISO} iso=${2:?usage: $0 [--login] DESKTOP ISO}
+[[ ${1:-} != --checkout ]] || { checkout=1; shift; }
+desktop=${1:?usage: $0 [--login [--checkout]] DESKTOP ISO} iso=${2:?usage: $0 [--login [--checkout]] DESKTOP ISO}
 x11='' bare=''
 # bare: nothing on the screen until a program opens.
 # process: its name as in /proc/PID/comm (15 characters)
@@ -45,16 +50,50 @@ case ${desktop} in
 	lxqt-wayland) atoms="lxqt-base/lxqt-meta" process=kwin_wayland session=lxqt-wayland ;;
 	i3) x11=1 atoms="x11-wm/i3 x11-misc/i3status" process=i3 session=i3 ;;
 	openbox) x11=1 bare=1 atoms="x11-wm/openbox" process=openbox session=openbox ;;
+	budgie) atoms='' process=labwc session='' ;;
+	pantheon) atoms='' process=gala session='' ;;
+	enlightenment) atoms='' process=enlightenment session='' ;;
+	gnome-flashback) atoms='' process=gnome-flashback session='' ;;
+	lxde) atoms='' process=lxsession session='' ;;
+	dms) atoms='' process=dms session='' ;;
+	swayfx) atoms='' process=sway session='' ;;
+	river) bare=1 atoms='' process=river session='' ;;
+	mango) bare=1 atoms='' process=mango session='' ;;
+	miracle) bare=1 atoms='' process=miracle-wm session='' ;;
+	dwl) bare=1 atoms='' process=dwl session='' ;;
+	wayfire) atoms='' process=wayfire session='' ;;
+	awesome) atoms='' process=awesome session='' ;;
+	bspwm) bare=1 atoms='' process=bspwm session='' ;;
+	dwm) bare=1 atoms='' process=dwm session='' ;;
+	herbstluftwm) bare=1 atoms='' process=herbstluftwm session='' ;;
+	notion) bare=1 atoms='' process=notion session='' ;;
+	qtile) bare=1 atoms='' process=qtile session='' ;;
+	spectrwm) bare=1 atoms='' process=spectrwm session='' ;;
+	stumpwm) bare=1 atoms='' process=stumpwm session='' ;;
+	xmonad) bare=1 atoms='' process=xmonad session='' ;;
+	berry) bare=1 atoms='' process=berry session='' ;;
+	blackbox) bare=1 atoms='' process=blackbox session='' ;;
+	ctwm) bare=1 atoms='' process=ctwm session='' ;;
+	cwm) bare=1 atoms='' process=cwm session='' ;;
+	e16) atoms='' process=e16 session='' ;;
+	fluxbox) bare=1 atoms='' process=fluxbox session='' ;;
+	fvwm3) bare=1 atoms='' process=fvwm3 session='' ;;
+	icewm) bare=1 atoms='' process=icewm session='' ;;
+	jwm) bare=1 atoms='' process=jwm session='' ;;
+	pekwm) bare=1 atoms='' process=pekwm session='' ;;
+	windowmaker) bare=1 atoms='' process=wmaker session='' ;;
 	*) vm_die "unknown desktop ${desktop}" ;;
 esac
-# The login screen that installer/yoi_installer/plan.py gives it: its process.
-case ${desktop} in
-	advina) greeter=advina-composit ;;
-	gnome) greeter=gnome-shell ;;
-	kde | lxqt) greeter=sddm-greeter-qt ;;
-	xfce | cinnamon | mate | i3 | openbox) greeter=lightdm-gtk-gre ;;
+[[ ${login}${atoms} ]] || vm_die "${desktop} is tested with --login only"
+# The process of the login screen that the installer gives it.
+case $(PYTHONPATH=${VM_TOP}/installer python3 -c '
+import sys; from yoi_installer.plan import DESKTOPS; print(DESKTOPS.get(sys.argv[1], (0, 0))[1])' "${desktop}") in
+	gdm) greeter=gnome-shell ;;
+	sddm) greeter=sddm-greeter-qt ;;
+	lightdm) greeter=lightdm-gtk-gre ;;
 	*) greeter=tuigreet ;;
 esac
+[[ ${desktop} != advina ]] || greeter=advina-composit
 [[ ${login}${desktop} != 1lxqt-wayland ]] || vm_die "the installer does not offer ${desktop}"
 # What the login screen, the terminal of the second screenshot and X need.
 atoms+=" gui-libs/greetd-openrc media-fonts/dejavu app-misc/fastfetch"
@@ -73,7 +112,7 @@ verdict() { # PASS|FAIL reason
 }
 
 "${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios \
-	--desktop "$([[ ${login} ]] && echo "${desktop}" || echo none)" \
+	--desktop "$([[ ${login} && ! ${checkout} ]] && echo "${desktop}" || echo none)" \
 	--install-only --keep "${iso}" || verdict FAIL "the installation failed"
 
 disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
@@ -198,6 +237,40 @@ login_test() {
 vm_wait_serial "${out}/boot.log" "login:" "$(vm_timeout 180)" "${qpid}" || verdict FAIL "no login prompt"
 vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || verdict FAIL "no SSH"
 guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/test'"
+if [[ ${checkout} ]]; then
+	vm_msg "installing ${desktop} with this checkout's installer"
+	tar -C "${VM_TOP}/installer" -cz yoi_installer | guest "sudo tar -xzC /root --no-same-owner"
+	# Its own mount namespace: nothing is left mounted at the reboot.
+	guest sudo unshare --mount bash -s "${desktop}" >"${out}/install.log" 2>&1 <<'SH' || { logs; verdict FAIL "the desktop does not install (install.log)"; }
+set -ex
+mkdir -p /mnt/yoicore
+mount --bind / /mnt/yoicore
+for d in dev proc sys run; do mount --rbind /$d /mnt/yoicore/$d; done
+cd /root
+python3 - "$1" <<'PY' || { cat /root/steps.log; exit 1; }
+import sys
+from pathlib import Path
+from yoi_installer.executor import Executor
+from yoi_installer.plan import InstallPlan, User
+from yoi_installer.steps import _desktop_steps
+plan = InstallPlan(disk="/dev/vda", desktop=sys.argv[1], user=User("tester", password="unused"))
+steps = [s for s in _desktop_steps(plan, plan.target) if "/etc/resolv.conf" not in s.argv]
+Executor(Path("/root/steps.log")).execute(steps)
+PY
+rc-update del dhcpcd default
+sync
+SH
+	boot=$(guest cat /proc/sys/kernel/random/boot_id)
+	guest "sudo reboot" || true
+	for ((i = 0; i < 40; i++)); do
+		sleep 5
+		now=$(timeout 20 ssh -p "${port}" -i "${key}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+			-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes tester@127.0.0.1 cat /proc/sys/kernel/random/boot_id) || now=
+		[[ -z ${now} || ${now} == "${boot}" ]] || break
+	done
+	((i < 40)) || verdict FAIL "no SSH after the installation"
+	VM_SSH_CONTROL=$(mktemp -u) # the old connection is gone
+fi
 if [[ ${login} ]]; then
 	login_test
 	exit

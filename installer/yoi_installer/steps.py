@@ -249,13 +249,24 @@ user = "greetd"
 
 # SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
 CHROOT_CHECK = "etc/kernel/preinst.d/05-check-chroot.install"
+# Session files that do not have the name of the desktop.
+SESSIONS = {"budgie": "budgie-desktop", "dms": "niri-dms", "e16": "e16-session",
+            "gnome-flashback": "gnome-flashback-metacity", "icewm": "icewm-session",
+            "lxde": "LXDE", "pantheon": "pantheon-wayland", "windowmaker": "wmaker"}
 SDDM_SESSIONS = {"kde": "wayland-sessions/plasma", "lxqt": "xsessions/lxqt"}
 
 
 def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
     if login == "greetd":
         advina = plan.desktop == "advina"
-        return [
+        last = "var/cache/tuigreet/lastsession-path"
+        # The set of dms has niri's own session too.
+        remember = [] if plan.desktop not in SESSIONS else [
+            write("Set the default session", t / last,
+                  f"/usr/share/wayland-sessions/{SESSIONS[plan.desktop]}.desktop"),
+            chroot(plan, "Let tuigreet remember the session", "chown", "greetd:greetd", f"/{last}"),
+        ]
+        return remember + [
             write("Set the login screen (greetd)", t / "etc/greetd/config.toml",
                   GREETD_CONFIG if advina else TUIGREET_CONFIG),
             chroot(plan, "Let the login screen use the display", "usermod", "--append",
@@ -265,7 +276,7 @@ def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
                    f'# Written by yoi-installer.\nCHECKVT=7\nDISPLAYMANAGER="{login}"\n')]
     if login == "lightdm":
         steps.append(write("Set the default session", t / "etc/lightdm/lightdm.conf.d/50-yoicore.conf",
-                           f"[Seat:*]\nuser-session={plan.desktop}\n"))
+                           f"[Seat:*]\nuser-session={SESSIONS.get(plan.desktop, plan.desktop)}\n"))
     elif login == "sddm":
         steps += [
             write("Set the default session", t / "var/lib/sddm/state.conf",

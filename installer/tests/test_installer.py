@@ -519,6 +519,14 @@ def test_desktop_sets_and_login_screens(name):
         assert f'DISPLAYMANAGER="{login}"' in conf["etc/conf.d/display-manager"]
 
 
+def test_session_files_with_another_name():
+    def conf(name):
+        return {s.path: s.content for s in steps.build_steps(make_plan(desktop=name)) if s.kind == "write"}
+    assert "user-session=LXDE\n" in conf("lxde")["/mnt/yoicore/etc/lightdm/lightdm.conf.d/50-yoicore.conf"]
+    assert conf("dms")["/mnt/yoicore/var/cache/tuigreet/lastsession-path"].endswith("/niri-dms.desktop")
+    assert set(steps.SESSIONS) <= set(DESKTOPS)
+
+
 def test_desktop_none_by_default_in_answers():
     plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
     assert plan.desktop == "none"
