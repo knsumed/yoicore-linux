@@ -41,6 +41,8 @@ src_prepare() {
 src_configure() {
 	# LTO type mismatches (bug #858701)
 	append-flags -fno-strict-aliasing
+	# functions without a prototype
+	append-cflags -std=gnu89
 	filter-lto
 
 	local econfargs=(

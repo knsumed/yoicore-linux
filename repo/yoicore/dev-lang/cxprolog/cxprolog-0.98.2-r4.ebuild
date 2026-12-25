@@ -6,7 +6,7 @@ EAPI=8
 WX_GTK_VER="3.2-gtk3"
 VIRTUALX_REQUIRED="manual"
 
-inherit java-pkg-opt-2 java-pkg-simple toolchain-funcs virtualx wxwidgets
+inherit flag-o-matic java-pkg-opt-2 java-pkg-simple toolchain-funcs virtualx wxwidgets
 
 DESCRIPTION="A WAM based Prolog system"
 HOMEPAGE="http://ctp.di.fct.unl.pt/~amd/cxprolog/"
@@ -53,6 +53,9 @@ src_prepare() {
 }
 
 src_compile() {
+	# "register" in the headers
+	append-flags -Wno-register
+
 	local CX_EXT_DEFINES
 	local CX_EXT_CFLAGS
 	local CX_EXT_LDFLAGS

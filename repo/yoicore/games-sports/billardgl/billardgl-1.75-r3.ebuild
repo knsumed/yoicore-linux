@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit desktop
+inherit desktop flag-o-matic
 
 DESCRIPTION="An OpenGL billards game"
 HOMEPAGE="https://sourceforge.net/projects/billardgl/"
@@ -24,6 +24,8 @@ DEPEND="
 RDEPEND="${DEPEND}"
 
 src_prepare() {
+	# clang refuses double to float in a list
+	append-cxxflags -Wno-c++11-narrowing
 	default
 
 	sed -i \

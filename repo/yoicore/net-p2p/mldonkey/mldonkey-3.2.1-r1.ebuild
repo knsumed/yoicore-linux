@@ -71,6 +71,8 @@ src_configure() {
 	# Ancient vendored md4 library requires passing a define "if and only if
 	# the compiler supports function argument prototyping".
 	append-cflags -DPROTOTYPES
+	# access declarations in CryptoPP.h
+	append-cxxflags -std=gnu++98
 
 	local myconf=()
 

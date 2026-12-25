@@ -2,7 +2,7 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
-inherit desktop toolchain-funcs
+inherit desktop flag-o-matic toolchain-funcs
 
 DESCRIPTION="2D platform game"
 HOMEPAGE="https://wiki.gentoo.org/wiki/No_homepage"
@@ -33,6 +33,8 @@ PATCHES=(
 )
 
 src_compile() {
+	# "text"MACRO without a space
+	append-cxxflags -Wno-reserved-user-defined-literal
 	tc-export AR CXX
 	emake -C JLib
 	emake -C src HC_BASE=/usr/share/${PN}/

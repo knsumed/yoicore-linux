@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit savedconfig toolchain-funcs
+inherit flag-o-matic savedconfig toolchain-funcs
 
 if [[ ${PV} == 9999 ]]; then
 	EGIT_REPO_URI="https://codeberg.org/dwl/dwl.git"
@@ -63,6 +63,8 @@ src_prepare() {
 }
 
 src_compile() {
+	# "()" in ime.h, with -Werror
+	append-cflags -Wno-error=strict-prototypes
 	emake PKG_CONFIG="$(tc-getPKG_CONFIG)" CC="$(tc-getCC)" \
 		XWAYLAND="$(usev X -DXWAYLAND)" XLIBS="$(usev X "xcb xcb-icccm")" dwl
 }

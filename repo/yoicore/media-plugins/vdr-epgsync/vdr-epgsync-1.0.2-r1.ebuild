@@ -15,3 +15,4 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND=">=media-video/vdr-2.4"
+RDEPEND="${DEPEND}"

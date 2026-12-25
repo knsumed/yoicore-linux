@@ -38,6 +38,8 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# not used, and belongs to S-Lang
+	sed -i -e "/slcurses.h/d" todo_gui.c || die
 	sed -i -e 's|_UNQUOTED(ABILIB, "lib"|_UNQUOTED(ABILIB, "'$(get_libdir)'"|' configure.in || die
 	eautoreconf
 }

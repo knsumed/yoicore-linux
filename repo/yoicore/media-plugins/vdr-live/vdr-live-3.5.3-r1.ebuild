@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit optfeature ssl-cert vdr-plugin-2
+inherit flag-o-matic optfeature ssl-cert vdr-plugin-2
 
 DESCRIPTION="VDR Plugin: Web Access To Settings"
 HOMEPAGE="https://github.com/MarkusEh/vdr-plugin-live"
@@ -42,6 +42,12 @@ make_live_cert() {
 	mv "${ROOT}${LIVE_SSL_KEY_DIR}/live.crt" "${ROOT}${LIVE_SSL_KEY_DIR}/live.pem" || die
 	chown vdr:vdr "${ROOT}${LIVE_SSL_KEY_DIR}/live.pem" || die
 	chown vdr:vdr "${ROOT}${LIVE_SSL_KEY_DIR}/live-key.pem" || die
+}
+
+src_compile() {
+	# constexpr with a class that clang does not accept there
+	append-cxxflags -Wno-invalid-constexpr
+	vdr-plugin-2_src_compile
 }
 
 src_install() {

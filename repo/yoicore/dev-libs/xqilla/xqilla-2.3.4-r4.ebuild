@@ -28,6 +28,9 @@ PATCHES=( "${FILESDIR}"/lib_to_lib64.patch )
 src_prepare() {
 	append-cxxflags -std=c++14
 	default
+	# a std::set needs a const comparison
+	sed -i -e "/bool operator()(const Node::Ptr &first, const Node::Ptr &second)/s/)\$/) const/" \
+		include/xqilla/ast/XQDocumentOrder.hpp || die
 	sed  -i 's/buffio.h/tidybuffio.h/g' src/functions/FunctionParseHTML.cpp || die
 }
 src_configure() {

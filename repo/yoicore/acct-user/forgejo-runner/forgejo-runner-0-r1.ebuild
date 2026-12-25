@@ -21,6 +21,12 @@ BDEPEND+="
 	lxc? ( acct-group/lxc )
 "
 
+RDEPEND+="
+	docker? ( acct-group/docker )
+	podman? ( acct-group/docker )
+	lxc? ( acct-group/lxc )
+"
+
 pkg_setup() {
 	if use docker || use podman; then
 		ACCT_USER_GROUPS+=( docker )

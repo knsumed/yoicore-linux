@@ -72,6 +72,7 @@ RDEPEND="${DEPEND}
 	)
 "
 BDEPEND="
+	wayland? ( dev-libs/wayland-protocols )
 	$(vala_depend)
 	dev-libs/glib:2
 	dev-util/glib-utils

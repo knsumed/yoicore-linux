@@ -4,7 +4,7 @@
 EAPI=8
 
 GUILE_COMPAT=( 2-2 3-0 )
-inherit autotools guile
+inherit autotools flag-o-matic guile
 
 DESCRIPTION="Guile FFI to ncurses library for text-based console UI"
 HOMEPAGE="https://www.gnu.org/software/guile-ncurses/"
@@ -59,6 +59,12 @@ src_prepare() {
 	done
 
 	eautoreconf  # 843560
+}
+
+src_configure() {
+	# menu_type.c reads the fields of ITEM
+	append-cppflags -DNCURSES_OPAQUE_MENU=0
+	guile_src_configure
 }
 
 src_test() {
