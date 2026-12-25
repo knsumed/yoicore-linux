@@ -18,6 +18,8 @@ EMAINT = "emaint"
 # What only building needs is not kept: `yoi update` does not update it either.
 DEPCLEAN = (EMERGE, "--depclean", "--with-bdeps=n")
 TOOLCHAIN = ("llvm-core/clang", "llvm-core/lld")
+# Their source has no public address: only `yoi update` brings new ones.
+OURS = ("app-admin/yoi", "app-admin/yoi-installer", "app-admin/yoi-source", "app-misc/yoicore-branding")
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,10 @@ def _binpkg(opts: Options) -> list[str]:
     # Not --usepkgonly=n: Portage 3.0.83 then ignores the ebuilds all the same.
     only = [] if opts.source else ["--usepkgonly"]
     return ["--getbinpkg", *only, "--binpkg-respect-use=y"]
+
+
+def _not_ours(opts: Options) -> list[str]:
+    return [f"--exclude={cp}" for cp in OURS] if opts.source else []
 
 
 def install(atoms: list[str], opts: Options) -> list[str]:
@@ -89,11 +95,11 @@ def update_world(opts: Options) -> list[str]:
     keep_going = [] if opts.source else ["--keep-going"]
     return [EMERGE, "--update", "--deep", "--newuse",
             "--rebuilt-binaries", "--rebuilt-binaries-timestamp=0", *keep_going,
-            *_common(opts), *_binpkg(opts), "@world"]
+            *_common(opts), *_binpkg(opts), *_not_ours(opts), "@world"]
 
 
 def preserved_rebuild(opts: Options) -> list[str]:
-    return [EMERGE, *_common(opts), *_binpkg(opts), "@preserved-rebuild"]
+    return [EMERGE, *_common(opts), *_binpkg(opts), *_not_ours(opts), "@preserved-rebuild"]
 
 
 def depclean(opts: Options, kernel: str = "") -> list[str]:

@@ -68,6 +68,15 @@ def test_update_steps_in_order():
     assert dict(steps)["depclean"] == ["emerge", "--depclean", "--with-bdeps=n", "--verbose", "--ask"]
 
 
+def test_update_source_leaves_our_own_packages_alone():
+    # Their source cannot be downloaded; it stopped the whole update.
+    for source in (True, False):
+        steps = dict(commands.update(Options(source=source)))
+        for step in ("world", "preserved-rebuild"):
+            assert ("--exclude=app-admin/yoi" in steps[step]) == source
+    assert "--exclude=app-admin/yoi" not in commands.install(["app-admin/yoi"], Options(source=True))
+
+
 def test_update_source_stops_at_a_failed_build():
     world = dict(commands.update(Options(source=True)))["world"]
     assert "--usepkgonly" not in world and "--keep-going" not in world
