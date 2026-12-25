@@ -36,7 +36,7 @@ DEPEND="
 	media-libs/libcanberra
 	media-libs/libcanberra-gtk3
 	media-libs/libpulse
-	ukui-base/libkysdk-applications
+	>=ukui-base/libkysdk-applications-3.0.1.2-r1
 	ukui-base/libkysdk-system
 	ukui-base/ukui-interface
 	x11-libs/gtk+:3
