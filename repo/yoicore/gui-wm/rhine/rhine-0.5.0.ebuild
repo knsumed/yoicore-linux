@@ -34,6 +34,7 @@ DEPEND="
 BDEPEND="
 	>=gui-wm/river-0.4.0
 	dev-libs/wayland-protocols
+	dev-util/wayland-scanner
 	x11-libs/libxkbcommon
 "
 

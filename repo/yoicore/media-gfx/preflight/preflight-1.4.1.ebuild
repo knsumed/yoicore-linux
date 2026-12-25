@@ -90,6 +90,14 @@ pkg_setup() {
 	fi
 }
 
+src_prepare() {
+	# Clang rejects std::optional<SvgFile>::emplace() when the nested struct has member initializers
+	sed -i '/struct SvgFile/,/^    };/s/\(image\|file_data\) = nullptr;/\1;/' \
+		src/luminary/model/schema/emboss/EmbossShape.hpp || die
+
+	cmake_src_prepare
+}
+
 src_configure() {
 	CMAKE_BUILD_TYPE="Release"
 

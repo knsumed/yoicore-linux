@@ -24,4 +24,9 @@ src_prepare() {
 
 	fix_vdr_libsi_include "${S}/scanfilter.h"
 	fix_vdr_libsi_include "${S}/scanfilter.c"
+
+	# VDR 2.8 splits cSectionSyncer::Sync() into Check() and Processed()
+	sed -e 's/!Sync\.Sync(\(.*\), \(.*\), .*/!Sync.Check(\1, \2))/' \
+		-e '/Sync\.Check(/{n;s/$/\n  Sync.Processed(tsPAT.getSectionNumber(), tsPAT.getLastSectionNumber());/}' \
+		-i scanfilter.c || die
 }

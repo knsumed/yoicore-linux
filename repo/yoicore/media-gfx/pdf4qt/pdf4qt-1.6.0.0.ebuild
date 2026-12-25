@@ -42,6 +42,13 @@ DEPEND="$RDEPEND
 
 DOCS=( NOTES.txt README.md RELEASES.txt )
 
+src_prepare() {
+	sed -i 's/^#include <QFileIconProvider>/&\n#include <QFileInfo>/' \
+		Pdf4QtLibWidgets/sources/pdfitemmodels.cpp || die
+
+	cmake_src_prepare
+}
+
 src_configure() {
 	# without NDEBUG it shows annoying warning about keyboard accelerators reuse
 	use debug || append-cxxflags -DNDEBUG

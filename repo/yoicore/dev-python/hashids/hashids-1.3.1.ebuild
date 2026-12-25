@@ -19,4 +19,16 @@ LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64"
 
+src_prepare() {
+	# flit_core 4 reads the metadata from [project] only
+	sed -e 's/^\[tool\.flit\.metadata\]$/[project]\nname = "hashids"\ndynamic = ["version", "description"]/' \
+		-e '/^module\|^author/d' \
+		-e 's/^home-page = \(.*\)/urls = { Homepage = \1 }/' \
+		-e 's/^description-file *=/readme =/' \
+		-e 's/^\[tool\.flit\.metadata\.requires-extra\]/[project.optional-dependencies]/' \
+		-i pyproject.toml || die
+
+	distutils-r1_src_prepare
+}
+
 distutils_enable_tests pytest

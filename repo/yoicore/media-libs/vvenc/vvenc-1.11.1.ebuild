@@ -13,6 +13,11 @@ LICENSE="Clear-BSD"
 SLOT="0"
 KEYWORDS="amd64"
 
+src_prepare() {
+	find source test -name CMakeLists.txt -exec sed -i 's/-Werror\([;>  ]\)/\1/' {} + || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DVVENC_INSTALL_FULLFEATURE_APP="ON"

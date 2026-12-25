@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit desktop perl-module toolchain-funcs xdg
+inherit desktop perl-module xdg
 
 MY_P="${P/_/-}"
 
@@ -46,14 +46,6 @@ PATCHES=(
 	"${FILESDIR}"/${P}-fix-buffer-size.patch
 	"${FILESDIR}"/${P}-perl-5.40.patch
 )
-
-src_configure() {
-	LD="$(tc-getCC)" perl-module_src_configure
-}
-
-src_compile() {
-	LD="$(tc-getCC)" perl-module_src_compile
-}
 
 src_install() {
 	mydoc="AUTHORS Changes HISTORY README" perl-module_src_install

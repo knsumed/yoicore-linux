@@ -83,6 +83,9 @@ src_prepare() {
 	sed -e "s:X11  opengl:X11  OpenGl:" -i configure || die
 
 	eapply "${DISTDIR}/${P}_clang.patch"
+
+	# the dependencies are made without the include path of D-Bus
+	sed -i '/^MAKEDEP = /s/ -MG$/& $(CFLAGS_X11)/' Makefile || die
 }
 
 src_configure() {

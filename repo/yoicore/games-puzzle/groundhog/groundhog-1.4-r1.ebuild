@@ -32,9 +32,6 @@ src_prepare() {
 	eapply groundhog_${PV}-${DEB_VER}.diff
 
 	cd "${S}" || die
-	sed -e "s:groundhog-1.4/::" -i \
-		"${WORKDIR}"/debian/patches/sv.po.patch || die
-
 	eapply \
 		$(sed -e "s:^:${WORKDIR}/debian/patches/:" "${WORKDIR}"/debian/patches/series) \
 		"${FILESDIR}"/${P}-flags.patch
