@@ -1,0 +1,268 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.100
+	autocfg@1.5.0
+	base64@0.22.1
+	bincode@1.3.3
+	bitflags@2.10.0
+	bumpalo@3.19.1
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.50
+	cfg-if@1.0.4
+	chrono@0.4.42
+	clap@4.5.53
+	clap_builder@4.5.53
+	clap_derive@4.5.49
+	clap_lex@0.7.6
+	colorchoice@1.0.4
+	compact_str@0.8.1
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	deranged@0.5.8
+	dirs@5.0.1
+	dirs-sys@0.4.1
+	displaydoc@0.2.5
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.3.0
+	find-msvc-tools@0.1.5
+	flate2@1.1.9
+	fnv@1.0.7
+	foldhash@0.1.5
+	form_urlencoded@1.2.2
+	fuzzy-matcher@0.3.7
+	getrandom@0.2.17
+	getrandom@0.3.4
+	git2@0.19.0
+	hashbrown@0.15.5
+	hashbrown@0.16.1
+	heck@0.5.0
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.2
+	icu_properties_data@2.1.2
+	icu_provider@2.1.1
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indexmap@2.13.0
+	indoc@2.0.7
+	instability@0.3.10
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itoa@1.0.15
+	jobserver@0.1.34
+	js-sys@0.3.83
+	lazy_static@1.5.0
+	libc@0.2.178
+	libgit2-sys@0.17.0+1.8.1
+	libredox@0.1.12
+	libssh2-sys@0.3.1
+	libz-sys@1.1.23
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.11.0
+	linux-raw-sys@0.4.15
+	litemap@0.8.1
+	lock_api@0.4.14
+	log@0.4.29
+	lru@0.12.5
+	matchers@0.2.0
+	memchr@2.7.6
+	miniz_oxide@0.8.9
+	mio@1.1.1
+	nu-ansi-term@0.50.3
+	num-conv@0.2.0
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	onig@6.5.3
+	onig_sys@69.9.3
+	openssl-probe@0.1.6
+	openssl-src@300.5.4+3.5.4
+	openssl-sys@0.9.111
+	option-ext@0.2.0
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	pkg-config@0.3.32
+	plist@1.10.0
+	potential_utf@0.1.4
+	powerfmt@0.2.0
+	proc-macro2@1.0.103
+	quick-xml@0.41.0
+	quote@1.0.42
+	r-efi@5.3.0
+	ratatui@0.29.0
+	redox_syscall@0.5.18
+	redox_users@0.4.6
+	regex-automata@0.4.14
+	regex-syntax@0.8.10
+	rustix@0.38.44
+	rustix@1.1.3
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.149
+	serde_spanned@0.6.9
+	sharded-slab@0.1.7
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.7
+	simd-adler32@0.3.8
+	similar@2.7.0
+	smallvec@1.15.1
+	stable_deref_trait@1.2.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.111
+	synstructure@0.13.2
+	syntect@5.3.0
+	tempfile@3.25.0
+	thiserror@1.0.69
+	thiserror@2.0.17
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.17
+	thread_local@1.1.9
+	time@0.3.47
+	time-core@0.1.8
+	time-macros@0.2.27
+	tinystr@0.8.2
+	toml@0.8.23
+	toml_datetime@0.6.11
+	toml_edit@0.22.27
+	toml_write@0.1.2
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.23
+	unicode-ident@1.0.22
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	url@2.5.7
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	valuable@0.1.1
+	vcpkg@0.2.15
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.1+wasi-0.2.4
+	wasm-bindgen@0.2.106
+	wasm-bindgen-macro@0.2.106
+	wasm-bindgen-macro-support@0.2.106
+	wasm-bindgen-shared@0.2.106
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.48.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.14
+	wit-bindgen@0.46.0
+	writeable@0.6.2
+	yaml-rust@0.4.5
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+	zmij@1.0.21
+"
+
+inherit cargo
+
+DESCRIPTION="Browse Git commit graphs in the terminal"
+HOMEPAGE="https://github.com/trasta298/keifu"
+SRC_URI="
+	https://github.com/trasta298/keifu/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/oniguruma:=
+	dev-libs/openssl:=
+	net-libs/libssh2:=
+	virtual/zlib:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export OPENSSL_NO_VENDOR=1
+	export LIBSSH2_SYS_USE_PKG_CONFIG=1
+	export RUSTONIG_SYSTEM_LIBONIG=1
+	cargo_src_configure
+}

@@ -1,0 +1,346 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	addr2line@0.25.1
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	aligned@0.4.3
+	aligned-vec@0.6.4
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.103
+	approx@0.5.1
+	arbitrary@1.4.2
+	arg_enum_proc_macro@0.3.4
+	argfile@1.0.0
+	arrayvec@0.7.8
+	as-slice@0.2.1
+	assert_cmd@2.2.2
+	autocfg@1.5.1
+	av-scenechange@0.14.1
+	av1-grain@0.2.5
+	avif-serialize@0.8.9
+	backtrace@0.3.76
+	backtrace-ext@0.2.1
+	base64@0.22.1
+	bit-set@0.8.0
+	bit-vec@0.8.0
+	bit_field@0.10.3
+	bitflags@2.13.0
+	bitstream-io@4.10.0
+	bstr@1.12.3
+	built@0.8.1
+	bumpalo@3.20.3
+	bytemuck@1.25.1
+	byteorder-lite@0.1.0
+	cc@1.2.67
+	cfg-if@1.0.4
+	cfg_aliases@0.2.1
+	clap@4.6.1
+	clap_builder@4.6.0
+	clap_derive@4.6.1
+	clap_lex@1.1.0
+	codspeed@4.7.0
+	codspeed-divan-compat@4.7.0
+	codspeed-divan-compat-macros@4.7.0
+	codspeed-divan-compat-walltime@4.7.0
+	color_quant@1.1.0
+	colorchoice@1.0.5
+	colored@2.2.0
+	condtype@1.3.0
+	console@0.16.4
+	content_inspector@0.2.4
+	crc32fast@1.5.0
+	crossbeam-channel@0.5.16
+	crossbeam-deque@0.8.7
+	crossbeam-epoch@0.9.20
+	crossbeam-utils@0.8.22
+	crunchy@0.2.4
+	deranged@0.5.8
+	diff@0.1.13
+	difflib@0.4.0
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	displaydoc@0.2.6
+	divan-macros@0.1.17
+	either@1.16.0
+	encode_unicode@1.0.0
+	equator@0.4.2
+	equator-macro@0.4.2
+	equivalent@1.0.2
+	errno@0.3.14
+	exr@1.74.2
+	fallible-iterator@0.3.0
+	fallible-streaming-iterator@0.1.9
+	fastrand@2.4.1
+	fax@0.2.7
+	fdeflate@0.3.7
+	find-msvc-tools@0.1.9
+	flate2@1.1.9
+	float-cmp@0.10.0
+	fnv@1.0.7
+	foldhash@0.2.0
+	form_urlencoded@1.2.2
+	fs-err@3.3.1
+	getrandom@0.2.17
+	getrandom@0.3.4
+	getrandom@0.4.3
+	gif@0.14.2
+	gimli@0.32.3
+	glob@0.3.3
+	half@2.7.1
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	hashlink@0.11.1
+	heck@0.5.0
+	humantime@2.4.0
+	icu_collections@2.2.0
+	icu_locale_core@2.2.0
+	icu_normalizer@2.2.0
+	icu_normalizer_data@2.2.0
+	icu_properties@2.2.0
+	icu_properties_data@2.2.0
+	icu_provider@2.2.0
+	idna@1.1.0
+	idna_adapter@1.2.2
+	image@0.25.10
+	image-webp@0.2.4
+	imgref@1.12.2
+	include_dir@0.7.4
+	include_dir_macros@0.7.4
+	indexmap@2.14.0
+	insta@1.48.0
+	interpolate_name@0.2.4
+	is_ci@1.2.0
+	is_terminal_polyfill@1.70.2
+	itertools@0.14.0
+	itoa@1.0.18
+	jobserver@0.1.35
+	js-sys@0.3.103
+	lazy_static@1.5.0
+	lebe@0.5.3
+	libc@0.2.186
+	libfuzzer-sys@0.4.13
+	libm@0.2.16
+	libredox@0.1.18
+	libsqlite3-sys@0.36.0
+	linux-raw-sys@0.12.1
+	litemap@0.8.2
+	log@0.4.33
+	loop9@0.1.5
+	matchers@0.2.0
+	maybe-rayon@0.1.1
+	memchr@2.8.3
+	miette@7.6.0
+	miette-derive@7.6.0
+	mime@0.3.17
+	mime-sniffer@0.1.3
+	miniz_oxide@0.8.9
+	moxcms@0.8.1
+	new_debug_unreachable@1.0.6
+	nix@0.31.3
+	no_std_io2@0.9.4
+	nom@8.0.0
+	noop_proc_macro@0.3.0
+	normalize-line-endings@0.3.0
+	nu-ansi-term@0.50.3
+	num-bigint@0.4.8
+	num-complex@0.4.6
+	num-conv@0.2.2
+	num-derive@0.4.2
+	num-integer@0.1.46
+	num-rational@0.4.2
+	num-traits@0.2.19
+	object@0.37.3
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	option-ext@0.2.0
+	os_str_bytes@7.2.0
+	owo-colors@4.3.0
+	paste@1.0.15
+	pastey@0.1.1
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	pkg-config@0.3.33
+	png@0.18.1
+	potential_utf@0.1.5
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	predicates@3.1.4
+	predicates-core@1.0.10
+	predicates-tree@1.0.13
+	pretty_assertions@1.4.1
+	proc-macro-crate@3.5.0
+	proc-macro2@1.0.106
+	profiling@1.0.18
+	profiling-procmacros@1.0.18
+	proptest@1.11.0
+	pulp@0.22.3
+	pulp-wasm-simd-flag@0.1.1
+	pxfm@0.1.30
+	qoi@0.4.1
+	quick-error@1.2.3
+	quick-error@2.0.1
+	quick-xml@0.37.5
+	quote@1.0.46
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.9.5
+	rand_chacha@0.9.0
+	rand_core@0.9.5
+	rand_xorshift@0.4.0
+	rav1e@0.8.1
+	ravif@0.13.0
+	raw-cpuid@11.6.0
+	rayon@1.12.0
+	rayon-core@1.13.0
+	reborrow@0.5.5
+	redox_users@0.5.2
+	regex@1.13.0
+	regex-automata@0.4.15
+	regex-lite@0.1.9
+	regex-syntax@0.8.11
+	rgb@0.8.53
+	rsqlite-vfs@0.1.1
+	rusqlite@0.38.0
+	rusqlite_migration@2.4.1
+	rustc-demangle@0.1.28
+	rustix@1.1.4
+	rustversion@1.0.23
+	rusty-fork@0.3.1
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.150
+	sharded-slab@0.1.7
+	shlex@2.0.1
+	simd-adler32@0.3.9
+	simd_helpers@0.1.0
+	similar@2.7.0
+	smallvec@1.15.2
+	sqlite-wasm-rs@0.5.5
+	stable_deref_trait@1.2.1
+	statrs@0.18.0
+	strsim@0.11.1
+	supports-color@3.0.2
+	supports-hyperlinks@3.2.0
+	supports-unicode@3.0.0
+	symlink@0.1.0
+	syn@2.0.118
+	synstructure@0.13.2
+	tempfile@3.27.0
+	terminal_size@0.4.4
+	termtree@0.5.1
+	textwrap@0.16.2
+	thiserror@2.0.18
+	thiserror-impl@2.0.18
+	thread_local@1.1.10
+	tiff@0.11.3
+	time@0.3.53
+	time-core@0.1.9
+	time-macros@0.2.31
+	tinystr@0.8.3
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.25.12+spec-1.1.0
+	toml_parser@1.1.2+spec-1.1.0
+	tracing@0.1.44
+	tracing-appender@0.2.5
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.23
+	unarray@0.1.4
+	unicode-ident@1.0.24
+	unicode-linebreak@0.1.5
+	unicode-segmentation@1.13.3
+	unicode-width@0.1.14
+	unicode-width@0.2.2
+	url@2.5.8
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	v_frame@0.3.9
+	valuable@0.1.1
+	vcpkg@0.2.15
+	version_check@0.9.5
+	wait-timeout@0.2.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen@0.2.126
+	wasm-bindgen-macro@0.2.126
+	wasm-bindgen-macro-support@0.2.126
+	wasm-bindgen-shared@0.2.126
+	wayrs-client@1.3.1
+	wayrs-core@1.0.5
+	wayrs-proto-parser@3.0.1
+	wayrs-protocols@0.14.11+1.45
+	wayrs-scanner@0.15.4
+	weezl@0.1.12
+	windows-link@0.2.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@1.0.3
+	wit-bindgen@0.57.1
+	writeable@0.6.3
+	y4m@0.8.0
+	yansi@1.0.1
+	yoke@0.8.3
+	yoke-derive@0.8.2
+	zerocopy@0.8.54
+	zerocopy-derive@0.8.54
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.7
+	zerotrie@0.2.4
+	zerovec@0.11.6
+	zerovec-derive@0.11.3
+	zmij@1.0.21
+	zune-core@0.5.1
+	zune-inflate@0.2.54
+	zune-jpeg@0.5.15
+"
+
+inherit cargo
+
+DESCRIPTION="Clipboard history manager for Wayland, inspired by cliphist"
+HOMEPAGE="https://github.com/rolv-apneseth/clipvault"
+SRC_URI="
+	https://github.com/rolv-apneseth/clipvault/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="AGPL-3"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD BSD-2 ISC MIT MPL-2.0 Unicode-3.0 UoI-NCSA ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-db/sqlite:3
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+	cargo_src_configure
+}

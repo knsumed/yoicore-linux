@@ -1,0 +1,193 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	aead@0.5.2
+	aes@0.8.4
+	aes-gcm-siv@0.11.1
+	aho-corasick@1.1.4
+	android_system_properties@0.1.5
+	argh@0.1.19
+	argh_derive@0.1.19
+	argh_shared@0.1.19
+	arrayref@0.3.9
+	arrayvec@0.7.6
+	autocfg@1.5.0
+	base64@0.22.1
+	bitflags@1.3.2
+	bitflags@2.10.0
+	blake2b_simd@1.0.3
+	block2@0.5.1
+	bumpalo@3.19.0
+	byteorder@1.5.0
+	cc@1.2.48
+	cfg-if@1.0.4
+	chacha20@0.10.1
+	char_reader@0.1.1
+	chrono@0.4.42
+	cipher@0.4.4
+	cli-log@2.1.0
+	clipboard-win@4.5.0
+	clipboard_macos@0.1.1
+	constant_time_eq@0.3.1
+	constant_time_eq@0.4.2
+	convert_case@0.10.0
+	coolor@1.1.0
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	cpufeatures@0.3.0
+	crokey@1.5.0
+	crokey-proc_macros@1.5.0
+	crossbeam@0.8.4
+	crossbeam-channel@0.5.15
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-queue@0.3.12
+	crossbeam-utils@0.8.21
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.7
+	ctr@0.9.2
+	derive_more@2.1.0
+	derive_more-impl@2.1.0
+	document-features@0.2.12
+	errno@0.3.14
+	error-code@2.3.1
+	file-size@1.0.3
+	find-msvc-tools@0.1.5
+	generic-array@0.14.7
+	gethostname@0.3.0
+	getrandom@0.2.16
+	getrandom@0.4.3
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	inout@0.1.4
+	js-sys@0.3.83
+	lazy-regex@3.4.2
+	lazy-regex-proc_macros@3.4.2
+	libc@0.2.178
+	linux-raw-sys@0.11.0
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.29
+	memchr@2.7.6
+	memoffset@0.7.1
+	minimad@0.16.0
+	mio@1.1.1
+	nix@0.26.4
+	num-traits@0.2.19
+	objc-sys@0.3.5
+	objc2@0.5.2
+	objc2-app-kit@0.2.2
+	objc2-core-data@0.2.2
+	objc2-core-image@0.2.2
+	objc2-encode@4.1.0
+	objc2-foundation@0.2.2
+	objc2-metal@0.2.2
+	objc2-quartz-core@0.2.2
+	once_cell@1.21.3
+	opaque-debug@0.3.1
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	polyval@0.6.2
+	ppv-lite86@0.2.21
+	proc-macro2@1.0.103
+	proc-status@0.1.1
+	quote@1.0.42
+	r-efi@6.0.0
+	rand@0.10.2
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.10.1
+	rand_core@0.6.4
+	redox_syscall@0.2.16
+	redox_syscall@0.5.18
+	regex@1.12.2
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	remove_dir_all@0.5.3
+	rmp@0.8.14
+	rmp-serde@1.3.1
+	rust-argon2@3.0.0
+	rustc_version@0.4.1
+	rustix@1.1.2
+	rustversion@1.0.22
+	scopeguard@1.2.0
+	secular@1.0.1
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.7
+	smallvec@1.15.1
+	str-buf@1.0.6
+	strict@0.2.0
+	subtle@2.6.1
+	syn@2.0.111
+	syn@3.0.3
+	tempfile@3.2.0
+	termimad@0.35.2
+	terminal-clipboard@0.4.1
+	termux-clipboard@0.1.0
+	thiserror@1.0.69
+	thiserror@2.0.20
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.20
+	tinyvec@1.10.0
+	tinyvec_macros@0.1.1
+	typenum@1.20.1
+	unicode-ident@1.0.22
+	unicode-normalization@0.1.25
+	unicode-segmentation@1.12.0
+	unicode-width@0.1.14
+	unicode-width@0.2.2
+	universal-hash@0.5.1
+	version_check@0.9.5
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.106
+	wasm-bindgen-macro@0.2.106
+	wasm-bindgen-macro-support@0.2.106
+	wasm-bindgen-shared@0.2.106
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-wsapoll@0.1.2
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.61.2
+	x11-clipboard@0.8.1
+	x11rb@0.12.0
+	x11rb-protocol@0.12.0
+	zerocopy@0.8.31
+	zerocopy-derive@0.8.31
+	zeroize@1.9.0
+"
+
+inherit cargo
+
+DESCRIPTION="Secure closet for secrets, in the terminal"
+HOMEPAGE="https://github.com/Canop/safecloset"
+SRC_URI="
+	https://github.com/Canop/safecloset/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="AGPL-3"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD BSD-2 Boost-1.0 MIT Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
