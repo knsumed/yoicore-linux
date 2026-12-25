@@ -180,6 +180,8 @@ printf 'hostname="yoicore-live"\n' > "${overlay}/etc/conf.d/hostname"
 # the installer locks root, architecture §12).
 cp -p "${target}/etc/shadow" "${overlay}/etc/shadow"
 sed -i 's|^root:[^:]*:|root::|' "${overlay}/etc/shadow"
+# OpenRC reports an error at boot when fstab has no line at all.
+echo 'proc /proc proc noauto 0 0' > "${overlay}/etc/fstab"
 # Autologin on tty1, then start the installer; serial login prompt (tests).
 cp -p "${target}/etc/inittab" "${overlay}/etc/inittab"
 sed -i 's|^c1:.*|c1:12345:respawn:/sbin/agetty --autologin root --noclear 38400 tty1 linux|' \

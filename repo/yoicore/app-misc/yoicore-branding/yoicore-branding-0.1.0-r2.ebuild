@@ -27,5 +27,9 @@ src_install() {
 	insinto /etc/xdg/fastfetch
 	doins fastfetch/config.jsonc
 
+	# procfs loads this module itself, with a warning at each boot.
+	insinto /usr/lib/modules-load.d
+	newins - yoicore.conf <<<binfmt_misc
+
 	dodoc README.md
 }
