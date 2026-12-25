@@ -21,7 +21,7 @@ use yoi2::resolve::{Plan, Resolver};
 use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
-use yoi2::{resolve, say, world};
+use yoi2::{bar, resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
 
@@ -158,6 +158,7 @@ fn main() -> ExitCode {
     match r {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {
+            bar::clear();
             eprintln!("error: {msg}");
             ExitCode::FAILURE
         }
@@ -681,7 +682,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                     s.removes.iter().filter(|r| r.1 == first).try_for_each(|r| remove_one(o, &inst[r.0], owners, &scripts))
                 };
                 uninstall(true, &mut owners)?;
-                say!("({}/{n}) installing {}", k + 1, cpv(k));
+                if !bar::step("installing", k + 1, n, cpv(k)) {
+                    say!("({}/{n}) installing {}", k + 1, cpv(k));
+                }
                 let old = s.replaces.map(|j| &inst[j]);
                 let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, Some(files))
                     .map_err(|e| trouble(cpv(k), e))?;
@@ -711,11 +714,16 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         say!("note: {note}");
     }
     finish(&o.root, &owners, &scripts);
+    if result.is_ok() {
+        say!(":: {n} package{} installed", if n == 1 { "" } else { "s" });
+    }
     result.and(cleaned.map(|_| true))
 }
 
 fn remove_one(o: &Opts, p: &Installed, owners: &mut Owners, scripts: &Scripts) -> Result<(), String> {
-    say!("removing {}", p.pkg.cpv);
+    if !bar::shown() {
+        say!("removing {}", p.pkg.cpv);
+    }
     for note in merge::remove(&o.root, p, owners, scripts).map_err(|e| trouble(&p.pkg.cpv, e))? {
         say!("  note: {note}");
     }
@@ -903,6 +911,7 @@ fn remove(o: &Opts) -> Result<(), String> {
         if stop::asked() {
             return Err(format!("stopped: {} of {} packages removed", gone.len(), doomed.len()));
         }
+        bar::step("removing", gone.len() + 1, doomed.len(), &inst[i].pkg.cpv);
         remove_one(o, &inst[i], &mut owners, &scripts)?;
         gone.insert(i);
         Ok(())

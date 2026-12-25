@@ -8,6 +8,7 @@ with --dry-run (test plan U-INS-6).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -180,6 +181,12 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     # --- 6b. desktop (architecture C51) ------------------------------------------------------------
     if plan.desktop != "none":
         steps += _desktop_steps(plan, t)
+    else:   # it makes XDG_RUNTIME_DIR, without which each login says "user.NAME failed to start"
+        steps += [chroot(plan, "Enable service dbus", "rc-update", "add", "dbus", "default"),
+                  chroot(plan, "Enable service elogind", "rc-update", "add", "elogind", "boot")]
+
+    if plan.wifi:
+        steps += _wifi_steps(plan, t)
 
     # --- 7. bootloader -------------------------------------------------------------------------------------
     if plan.firmware == "uefi":
@@ -317,6 +324,24 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
         steps.append(chroot(plan, "Enable service elogind", "rc-update", "add", "elogind", "boot"))
     return steps + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
                     for svc in services]
+
+
+def _wifi_steps(plan: InstallPlan, t: Path) -> list[Step]:
+    """The installed system knows the network of the installation."""
+    if plan.desktop == "none":           # iwd, as on the live medium
+        return [run("Keep the Wi-Fi network", "cp", "--archive", "/var/lib/iwd", t / "var/lib/"),
+                chroot(plan, "Enable service iwd", "rc-update", "add", "iwd", "default")]
+    ssid, password = plan.wifi
+    text = ("[connection]\nid=yoicore-wifi\ntype=wifi\n\n"
+            # as bytes: a name may hold any character
+            f"[wifi]\nssid={''.join(f'{b};' for b in ssid.encode())}\n")
+    if password:
+        psk = password.replace("\\", "\\\\")
+        psk = re.sub("^ +", lambda m: "\\s" * len(m[0]), psk)
+        text += f"\n[wifi-security]\nkey-mgmt=wpa-psk\npsk={psk}\n"
+    return [write("Keep the Wi-Fi network",
+                  t / "etc/NetworkManager/system-connections/yoicore-wifi.nmconnection",
+                  text, mode=0o600)]
 
 
 def _charset(locale: str) -> str:

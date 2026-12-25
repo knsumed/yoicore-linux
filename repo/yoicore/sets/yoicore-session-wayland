@@ -5,4 +5,5 @@ gui-apps/tuigreet
 gui-apps/wl-clipboard
 gui-libs/greetd
 gui-libs/greetd-openrc
+sys-auth/seatd
 x11-base/xwayland

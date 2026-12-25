@@ -45,23 +45,16 @@ keeps the details in `/var/log/yoi-installer.log` of the live system.
 
 ### Wi-Fi during the installation
 
-With ISOs made after 2026-12-23 **(not tested on a real Wi-Fi card)**: press
-Ctrl+Alt+F2, log in as `root` (no password) and type:
+Open **Internet connection** in the menu, press Enter, choose your network and
+type its password. Set the keyboard layout first: the password is typed with it.
+Then choose the desktop. The installed system keeps this network. **Tested with a
+simulated Wi-Fi card only**; networks that ask for a user name are not supported.
 
-```sh
-iwctl station list                       # the name of your card, usually wlan0
-iwctl station wlan0 get-networks
-iwctl station wlan0 connect "NAME"       # asks for the password
-```
-
-The keys act as on a US keyboard. If yours is different, type `loadkeys fr` (your
-layout) before `iwctl`, so that the Wi-Fi password is right. This changes the
-installer's keyboard too. Before you install advina, type `loadkeys us`: its login
-screen starts with the US layout, and your password must be typed the same way.
-
-Go back with Ctrl+Alt+F1 and choose the desktop in the menu: it is set to "none"
-when the installer starts without a network. The installed system does not
-keep the Wi-Fi password; see [Network](#network).
+Your card is not found? Connect a phone by USB and turn on its USB tethering: it
+works like a cable. On ISOs of 2026-12-25 and before, there is no Wi-Fi in the
+menu: use the phone, or press Ctrl+Alt+F2, log in as `root` (no password), type
+`iwctl station wlan0 connect "NAME"`, and go back with Ctrl+Alt+F1. The desktop is
+"none" when the installer starts without a network: choose it again.
 
 ## Packages
 
@@ -287,12 +280,10 @@ A wired connection needs nothing. Only one program may manage the network:
 
 - **With a desktop**, the installer enables NetworkManager. Choose your Wi-Fi in
   the desktop's settings or panel, or with `nmtui` in a terminal.
-- **Without a desktop**, it enables `dhcpcd`. For Wi-Fi, add `iwd`, which is
-  installed but not enabled, then use `sudo iwctl` as
-  [during the installation](#wi-fi-during-the-installation):
+- **Without a desktop**, it enables `dhcpcd`, and `iwd` if you installed over
+  Wi-Fi. Otherwise enable `iwd`, then `sudo iwctl station wlan0 connect "NAME"`:
 
   ```sh
-  sudo rc-update add dbus default
   sudo rc-update add iwd default
   sudo reboot
   ```

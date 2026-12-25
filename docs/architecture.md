@@ -706,7 +706,8 @@ starts the ladder. These files are not a stable API. Mitigation:
   can be unit-tested without touching any disk.
 - **Offline:** the base system comes from the ISO and does not need the
   network. The desktop does (C54): offline, only the text console is offered.
-  Without a cable, the network entry explains how to use Wi-Fi (`iwctl`, C69).
+  Without a cable, the network entry connects to Wi-Fi (`iwctl`, C69), and the installed
+  system keeps that network.
 - **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
   On failure, the installer unmounts everything and shows the log. No
   automatic rollback.

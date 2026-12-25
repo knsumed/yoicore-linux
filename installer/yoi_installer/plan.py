@@ -123,6 +123,8 @@ class InstallPlan:
     ssh_authorized_keys: tuple[str, ...] = ()
     # A key of DESKTOPS: installed from the yoiCore binhost (needs Internet).
     desktop: str = "none"
+    # (name, password or None) of the network used during the installation.
+    wifi: tuple[str, str | None] | None = None
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):

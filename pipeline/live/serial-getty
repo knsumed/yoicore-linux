@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+# Serial login of the live medium (pipeline/make-iso.sh, live overlay).  Without
+# a serial port, agetty ends at once and init writes "respawning too fast" over
+# the installer, whose screen is then one line off.
+stty -F /dev/ttyS0 >/dev/null 2>&1 || exec sleep infinity
+exec /sbin/agetty -L 115200 ttyS0 vt100

@@ -162,6 +162,9 @@ impl Server {
     }
 
     fn run(&mut self, job: &Job) -> io::Result<ExitStatus> {
+        if !job.quiet {
+            crate::bar::clear(); // the script may write on the terminal
+        }
         self.start(&job.program, &job.root);
         if matches!(self, Server::On { ready: false, .. }) {
             if self.answer().is_err() {

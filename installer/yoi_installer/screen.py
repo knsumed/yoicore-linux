@@ -114,6 +114,10 @@ def _loop(win, hub: Hub) -> None:
             code = win.get_wch()
         except curses.error:
             continue
+        # Something else may have written on this console: draw everything again
+        # for a new size, Ctrl+L and each new screen.
+        if code in (curses.KEY_RESIZE, "\x0c", "\n", "\r", "\x1b"):
+            win.clearok(True)
         if code == curses.KEY_RESIZE:
             continue
         name = key_name(code)

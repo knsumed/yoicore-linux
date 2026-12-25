@@ -3,6 +3,7 @@
 //! yoi 2: a binary package manager for yoiCore-linux (architecture C50).
 
 pub mod atom;
+pub mod bar;
 pub mod fetch;
 pub mod gpkg;
 pub mod index;
@@ -24,6 +25,7 @@ pub mod world;
 macro_rules! say {
     ($($a:tt)*) => {{
         use std::io::Write;
+        $crate::bar::clear();
         let _ = writeln!(std::io::stdout(), $($a)*);
     }};
 }

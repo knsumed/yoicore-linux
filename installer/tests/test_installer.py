@@ -532,6 +532,7 @@ def test_desktop_none_by_default_in_answers():
     assert plan.desktop == "none"
     assert not any("@yoicore-desktop" in s.argv for s in steps.build_steps(plan))
     titles = _titles(plan)
+    assert "Enable service elogind" in titles
     assert "Enable service dhcpcd" in titles and "Enable service NetworkManager" not in titles
 
 
@@ -566,12 +567,56 @@ def test_hub_desktop_needs_network():
 def test_hub_network_texts():
     h = hub.Hub(DISKS, network_status=lambda: "offline")
     goto(h, "network")
-    assert 'iwctl station wlan0 connect "NAME"' in screen(h, 80)
+    assert "Wi-Fi: press Enter" in screen(h, 80)
     goto(h, "desktop")
     assert "Downloaded during the installation" in screen(h)
     h = hub.Hub(DISKS, network_status=lambda: "connected (eth0)")
     goto(h, "network")
-    assert "iwctl" not in screen(h)
+    assert "Wi-Fi" not in screen(h)
+
+
+NETWORKS = """\
+                               Available networks
+--------------------------------------------------------------------------------
+      Network name                      Security            Signal
+--------------------------------------------------------------------------------
+  \x1b[1;90m> \x1b[0m  Home 5G                           psk                 ****
+      Caf\u00e9                              open                **\x1b[1;90m**\x1b[0m
+      Office                            8021x               *\x1b[1;90m***\x1b[0m
+"""
+
+
+def test_wifi_from_the_menu(monkeypatch, tmp_path):
+    from yoi_installer import wifi
+    found = wifi.parse_networks(NETWORKS)
+    assert found == [("Home 5G", "psk"), ("Caf\u00e9", "open"), ("Office", "8021x")]
+    assert wifi.adapter(tmp_path) is None
+    (tmp_path / "sys/class/net/wlp2s0/phy80211").mkdir(parents=True)
+    assert wifi.adapter(tmp_path) == "wlp2s0"
+
+    monkeypatch.setattr(wifi, "scan", lambda iface: found)
+    monkeypatch.setattr(wifi, "connect", lambda iface, ssid, pw: (ssid, pw) == ("Home 5G", "good password"))
+    h = hub.Hub(DISKS, network_status=lambda: "offline", wifi_adapter=lambda: None)
+    goto(h, "network"); keys(h, "enter")
+    assert "No Wi-Fi card" in h.message and h.prompt is None
+    h.wifi_adapter = lambda: "wlan0"
+    keys(h, "enter", "enter", *"wrong password", "enter")
+    assert "Cannot connect" in screen(h) and h.settings.wifi is None
+    keys(h, *"good password", "enter")
+    assert h.prompt is None and h.message == "Connected to Home 5G."
+    assert h.settings.wifi == ("Home 5G", "good password") and h.settings.desktop == "advina"
+    assert "good password" not in screen(h)
+
+
+def test_wifi_kept_on_the_installed_system():
+    def conf(**kw):
+        st = steps.build_steps(make_plan(**kw))
+        return st, [s for s in st if s.title == "Keep the Wi-Fi network"]
+    st, [nm] = conf(desktop="kde", wifi=("a;b", " p\\w12345"))
+    assert "ssid=97;59;98;\n" in nm.content and "psk=\\sp\\\\w12345\n" in nm.content and nm.mode == 0o600
+    st, [iwd] = conf(desktop="none", wifi=("a", None))
+    assert "/var/lib/iwd" in iwd.argv and "Enable service iwd" in [s.title for s in st]
+    assert conf(desktop="kde")[1] == []
 
 
 def test_screen_repaints_without_a_key(monkeypatch):

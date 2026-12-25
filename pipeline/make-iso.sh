@@ -159,6 +159,8 @@ chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
 # shellcheck disable=SC2016 # expanded in the chroot
 chroot "${target}" sh -c 'f=/usr/libexec/dbus-daemon-launch-helper; [ ! -e "$f" ] ||
 	{ chown root:messagebus "$f" && chmod 4110 "$f"; }'
+# The installer's frames and arrows need a UTF-8 locale; the stage3 has none.
+chroot "${target}" localedef --inputfile=C --charmap=UTF-8 C.UTF-8
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"
@@ -182,7 +184,8 @@ sed -i 's|^root:[^:]*:|root::|' "${overlay}/etc/shadow"
 cp -p "${target}/etc/inittab" "${overlay}/etc/inittab"
 sed -i 's|^c1:.*|c1:12345:respawn:/sbin/agetty --autologin root --noclear 38400 tty1 linux|' \
 	"${overlay}/etc/inittab"
-echo 's0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100' >> "${overlay}/etc/inittab"
+echo 's0:12345:respawn:/usr/share/yoicore/serial-getty' >> "${overlay}/etc/inittab"
+install -m 0755 "${top}/pipeline/live/serial-getty" "${overlay}/usr/share/yoicore/"
 # Terminal logo (gray), shown before the installer starts.
 install -m 0644 "${top}/branding/yoi-ascii.ans" "${overlay}/usr/share/yoicore/logo.ans"
 install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profile"

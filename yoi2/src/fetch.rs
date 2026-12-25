@@ -193,11 +193,24 @@ impl Client {
             return Err(io::Error::other(format!("{uri}: no answer")));
         };
         let mut out = fs::File::create(&part)?;
-        io::copy(&mut Named(body, uri), &mut out).inspect_err(|_| {
+        io::copy(&mut Named(body, uri), &mut Counted(&mut out)).inspect_err(|_| {
             let _ = fs::remove_file(&part);
         })?;
         drop(out);
         fs::rename(&part, dest)
+    }
+}
+
+/// What is written also moves the progress bar.
+struct Counted<'a>(&'a mut fs::File);
+
+impl io::Write for Counted<'_> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.0.write(buf).inspect(|&n| crate::bar::add(n as u64))
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
     }
 }
 
@@ -305,6 +318,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
     let next = Mutex::new(0usize);
     let done = AtomicUsize::new(0);
     let errors = Mutex::new(Vec::new());
+    crate::bar::bytes(if quiet { 0 } else { list.iter().map(|j| j.pkg.size).sum() });
     std::thread::scope(|s| {
         for _ in 0..jobs.max(1).min(list.len().max(1)) {
             s.spawn(|| loop {
@@ -316,6 +330,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                 let Some(job) = order.get(i).map(|&i| &list[i]) else { break };
                 if job.dest.exists() && verify(&job.dest, job.pkg).is_ok() {
                     done.fetch_add(1, Ordering::Relaxed);
+                    crate::bar::add(job.pkg.size);
                     then(job);
                     continue;
                 }
@@ -325,7 +340,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                 let n = done.fetch_add(1, Ordering::Relaxed) + 1;
                 match r {
                     Ok(()) => {
-                        if !quiet {
+                        if !quiet && !crate::bar::shown() {
                             crate::say!("  ({n}/{}) downloaded {}", list.len(), job.pkg.cpv);
                         }
                         then(job);

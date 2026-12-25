@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from yoi_installer import __version__
+from yoi_installer import __version__, wifi
 from yoi_installer.disks import Disk
 from yoi_installer.plan import DESKTOPS, FILESYSTEMS, InstallPlan, PlanError, User
 
@@ -93,6 +93,7 @@ class Settings:
     user_password: str | None = None
     ssh: bool = False
     desktop: str = "advina"
+    wifi: tuple[str, str | None] | None = None
 
 
 @dataclass
@@ -139,6 +140,7 @@ class Hub:
     firmware: str = "uefi"
     rootfs: Path | None = None
     network_status: Callable[[], str] = field(default=lambda: "unknown")
+    wifi_adapter: Callable[[], str | None] = field(default=wifi.adapter)
     settings: Settings = field(default_factory=Settings)
     cursor: int = 0                     # index in ENTRIES
     prompt: Choice | TextInput | None = None
@@ -239,7 +241,37 @@ class Hub:
         return lambda v: setattr(self.settings, attr, v)
 
     def _open_network(self):
-        self.message = "The base system needs no network; the desktop is downloaded."
+        self.message_style = "dim"
+        iface = self.wifi_adapter()
+        if not iface:
+            self.message = "No Wi-Fi card found: plug in a network cable."
+            return
+        networks = wifi.scan(iface)
+        if not networks:
+            self.message = "No Wi-Fi network found. Enter: search again."
+            return
+        security = dict(networks)
+
+        def connect(ssid, password):
+            if not wifi.connect(iface, ssid, password):
+                return f"Cannot connect to {ssid}. Wrong password?"
+            self.settings.wifi = (ssid, password)
+            if self.settings.desktop == "none":     # it was offline until now
+                self.settings.desktop = Settings.desktop
+            self.message, self.message_style = f"Connected to {ssid}.", "ok"
+            return None
+
+        def pick(ssid):
+            if security[ssid] == "open":
+                self.message = connect(ssid, None) or self.message
+            elif security[ssid] == "psk":
+                self.prompt = TextInput(f"Password of {ssid}", "Wi-Fi password, then wait a few seconds.",
+                                        lambda v: connect(ssid, v) if 8 <= len(v) <= 63
+                                        else "From 8 to 63 characters.", secret=True)
+            else:
+                self.message = f"{ssid}: networks with a user name are not supported here."
+        self._choose("Wi-Fi network", [(n, f"{n} (open)" if sec == "open" else n)
+                                       for n, sec in networks], None, pick)
 
     def _open_keymap(self):
         self._choose("Keyboard layout", [(k, k) for k in KEYMAPS], self.settings.keymap,
@@ -289,7 +321,8 @@ class Hub:
 
     def _open_desktop(self):
         if self._offline():
-            self.message = "No network: the desktop is downloaded, so text console only."
+            self.message = "No network: connect first (Internet connection), the desktop is downloaded."
+            self.message_style = "warn"
             return
         self._choose("Desktop", [(name, label) for name, (label, _) in DESKTOPS.items()],
                      self.settings.desktop, self._set("desktop"))
@@ -384,7 +417,7 @@ class Hub:
         kw = dict(disk=s.disk, filesystem=s.filesystem, firmware=s.firmware,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
-                  root_password=s.root_password, desktop=s.desktop)
+                  root_password=s.root_password, desktop=s.desktop, wifi=s.wifi)
         if s.ssh:
             kw["services"] = ("dhcpcd", "sysklogd", "sshd")
         if self.rootfs:
@@ -417,6 +450,9 @@ class Hub:
                 return [("Not ready. Set first:", "warn")] + [(f"  - {m}", "warn") for m in missing]
             lines = [("Ready. Summary:", "ok"), ("", "text")]
             lines += [(line, "text") for line in self.build_plan().summary().splitlines()]
+            if self._offline():
+                lines += [("", "text"), ("No Internet: NO DESKTOP will be installed, only a text console.", "warn"),
+                          ("See Internet connection, the first entry.", "warn")]
             return lines
         if key == "abort":
             return [("Leave the installer. Nothing has been written to disk.", "text")]
@@ -431,9 +467,7 @@ class Hub:
             lines.append(("Needed for the desktop only: the base system is on this medium.", "dim"))
             if self._offline():
                 lines += [("", "text"), ("Cable: plug it in and wait a few seconds.", "dim"),
-                          ("Wi-Fi: press Ctrl+Alt+F2, log in as root (no password), type", "dim"),
-                          ('  iwctl station wlan0 connect "NAME"', "dim"),
-                          ("then come back with Ctrl+Alt+F1 and choose the Desktop.", "dim")]
+                          ("Wi-Fi: press Enter, then wait a few seconds.", "dim")]
         elif key == "root":
             lines.append(("Locked by default; the user administers with sudo.", "dim"))
         elif key == "desktop":

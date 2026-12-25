@@ -1,5 +1,7 @@
 # root's ~/.bash_profile on the live medium (pipeline/make-iso.sh, live overlay).
+export LANG=C.UTF-8
 if [[ $(tty) == /dev/tty1 && -z ${YOI_NO_INSTALLER:-} ]]; then
+	dmesg --console-off # kernel messages would be written over the installer
 	cat /usr/share/yoicore/logo.ans 2>/dev/null
 	echo "yoiCore-linux live. Starting the installer (Ctrl-C for a shell)..."
 	sleep 2 && yoi-installer
