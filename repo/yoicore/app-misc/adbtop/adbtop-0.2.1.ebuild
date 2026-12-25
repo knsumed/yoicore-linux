@@ -1,0 +1,213 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.78.0"
+
+CRATES="
+	aho-corasick@1.1.4
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.100
+	autocfg@1.5.0
+	beef@0.5.2
+	bitflags@2.10.0
+	bumpalo@3.19.1
+	bytes@1.11.0
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.51
+	cfg-if@1.0.4
+	chrono@0.4.42
+	clap@4.5.53
+	clap_builder@4.5.53
+	clap_derive@4.5.49
+	clap_lex@0.7.6
+	colorchoice@1.0.4
+	compact_str@0.8.1
+	core-foundation-sys@0.8.7
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.5.0
+	find-msvc-tools@0.1.6
+	fixedbitset@0.5.7
+	fnv@1.0.7
+	foldhash@0.1.5
+	futures@0.3.31
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-executor@0.3.31
+	futures-io@0.3.31
+	futures-macro@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	getrandom@0.3.4
+	hashbrown@0.15.5
+	heck@0.5.0
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	indexmap@2.11.4
+	indoc@2.0.7
+	instability@0.3.10
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itoa@1.0.17
+	js-sys@0.3.83
+	lazy_static@1.5.0
+	libc@0.2.178
+	linux-raw-sys@0.11.0
+	linux-raw-sys@0.4.15
+	lock_api@0.4.14
+	log@0.4.29
+	logos@0.15.1
+	logos-codegen@0.15.1
+	logos-derive@0.15.1
+	lru@0.12.5
+	memchr@2.7.6
+	miette@7.6.0
+	miette-derive@7.6.0
+	mio@1.1.1
+	multimap@0.10.1
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	petgraph@0.7.1
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	prettyplease@0.2.37
+	proc-macro2@1.0.103
+	prost@0.14.1
+	prost-build@0.14.1
+	prost-derive@0.14.1
+	prost-reflect@0.16.2
+	prost-types@0.14.1
+	protox@0.9.1
+	protox-parse@0.9.0
+	quote@1.0.42
+	r-efi@5.3.0
+	ratatui@0.29.0
+	redox_syscall@0.5.18
+	regex@1.12.3
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustix@1.1.3
+	rustversion@1.0.22
+	ryu@1.0.22
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.154
+	serde_spanned@0.6.9
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	slab@0.4.11
+	smallvec@1.15.1
+	socket2@0.6.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.111
+	syn@3.0.9
+	tempfile@3.25.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	tokio@1.48.0
+	tokio-macros@2.6.0
+	toml@0.8.23
+	toml_datetime@0.6.11
+	toml_edit@0.22.27
+	toml_write@0.1.2
+	unicode-ident@1.0.22
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	utf8parse@0.2.2
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen@0.2.106
+	wasm-bindgen-macro@0.2.106
+	wasm-bindgen-macro-support@0.2.106
+	wasm-bindgen-shared@0.2.106
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-targets@0.53.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.1
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.1
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.1
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.1
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.1
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.1
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.1
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.1
+	winnow@0.7.15
+	wit-bindgen@0.57.1
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Live performance monitoring for Android apps in your terminal and CI"
+HOMEPAGE="https://github.com/aabolfazl/adbtop"
+SRC_URI="
+	https://github.com/aabolfazl/adbtop/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	dev-util/android-tools
+"
+BDEPEND="
+	dev-libs/protobuf
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

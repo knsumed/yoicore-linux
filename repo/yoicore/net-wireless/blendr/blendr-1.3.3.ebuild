@@ -1,0 +1,254 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.21.0
+	adler@1.0.2
+	aho-corasick@1.0.2
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	ansi-to-tui@3.1.0
+	anstream@0.3.2
+	anstyle@1.0.0
+	anstyle-parse@0.2.0
+	anstyle-query@1.0.0
+	anstyle-wincon@1.0.1
+	anyhow@1.0.71
+	async-trait@0.1.77
+	atty@0.2.14
+	autocfg@1.1.0
+	backtrace@0.3.69
+	bitflags@1.3.2
+	bitflags@2.4.1
+	block@0.1.6
+	bluez-async@0.7.2
+	bluez-generated@0.3.0
+	btleplug@0.11.5
+	bumpalo@3.13.0
+	byteorder@1.4.3
+	bytes@1.4.0
+	cassowary@0.3.0
+	cc@1.0.79
+	cesu8@1.1.0
+	cfg-if@1.0.0
+	chrono@0.4.26
+	clap@4.3.4
+	clap_builder@4.3.4
+	clap_derive@4.3.2
+	clap_lex@0.5.0
+	clap_mangen@0.2.12
+	clipboard-win@3.1.1
+	cocoa@0.25.0
+	cocoa-foundation@0.1.1
+	colorchoice@1.0.0
+	combine@4.6.6
+	const_format@0.2.31
+	const_format_proc_macros@0.2.31
+	copypasta@0.8.2
+	core-foundation@0.9.3
+	core-foundation-sys@0.8.4
+	core-graphics@0.23.1
+	core-graphics-types@0.1.1
+	crossbeam-channel@0.5.8
+	crossbeam-utils@0.8.16
+	crossterm@0.25.0
+	crossterm@0.26.1
+	crossterm_winapi@0.9.1
+	dashmap@5.5.3
+	dbus@0.9.7
+	dbus-tokio@0.7.6
+	dlib@0.5.2
+	downcast-rs@1.2.0
+	either@1.8.1
+	errno@0.3.1
+	errno-dragonfly@0.1.2
+	foreign-types@0.3.2
+	foreign-types@0.5.0
+	foreign-types-macros@0.2.3
+	foreign-types-shared@0.1.1
+	foreign-types-shared@0.3.1
+	futures@0.3.30
+	futures-channel@0.3.30
+	futures-core@0.3.30
+	futures-executor@0.3.30
+	futures-io@0.3.30
+	futures-macro@0.3.30
+	futures-sink@0.3.30
+	futures-task@0.3.30
+	futures-util@0.3.30
+	gethostname@0.2.3
+	gimli@0.28.0
+	hashbrown@0.14.3
+	heck@0.4.1
+	hermit-abi@0.1.19
+	hermit-abi@0.2.6
+	hermit-abi@0.3.1
+	hexyl@0.13.0
+	iana-time-zone@0.1.57
+	iana-time-zone-haiku@0.1.2
+	io-lifetimes@1.0.11
+	is-terminal@0.4.7
+	is_ci@1.1.1
+	itertools@0.10.5
+	itoa@1.0.6
+	jni@0.19.0
+	jni-sys@0.3.0
+	jni-utils@0.1.1
+	js-sys@0.3.64
+	lazy-bytes-cast@5.0.1
+	lazy_static@1.4.0
+	libc@0.2.152
+	libdbus-sys@0.2.5
+	libloading@0.8.0
+	linux-raw-sys@0.3.8
+	lock_api@0.4.10
+	log@0.4.20
+	malloc_buf@0.0.6
+	memchr@2.5.0
+	memmap2@0.5.10
+	memoffset@0.6.5
+	minimal-lexical@0.2.1
+	miniz_oxide@0.7.1
+	mio@0.8.9
+	nix@0.24.3
+	nom@7.1.3
+	nu-ansi-term@0.46.0
+	num-traits@0.2.15
+	num_cpus@1.15.0
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	object@0.32.0
+	once_cell@1.19.0
+	overload@0.1.1
+	owo-colors@3.5.0
+	parking_lot@0.12.1
+	parking_lot_core@0.9.8
+	pin-project-lite@0.2.12
+	pin-utils@0.1.0
+	pkg-config@0.3.27
+	proc-macro2@1.0.76
+	quote@1.0.35
+	ratatui@0.21.0
+	redox_syscall@0.3.5
+	regex@1.8.4
+	regex-syntax@0.7.2
+	roff@0.2.1
+	rustc-demangle@0.1.23
+	rustix@0.37.20
+	same-file@1.0.6
+	scoped-tls@1.0.1
+	scopeguard@1.1.0
+	serde@1.0.164
+	serde-xml-rs@0.6.0
+	serde_derive@1.0.164
+	sharded-slab@0.1.4
+	signal-hook@0.3.15
+	signal-hook-mio@0.2.3
+	signal-hook-registry@1.4.1
+	slab@0.4.8
+	smallvec@1.10.0
+	smithay-client-toolkit@0.16.0
+	smithay-clipboard@0.6.6
+	socket2@0.5.5
+	static_assertions@1.1.0
+	strsim@0.10.0
+	supports-color@1.3.1
+	syn@2.0.48
+	terminal_size@0.2.6
+	thiserror@1.0.56
+	thiserror-impl@1.0.56
+	thread_local@1.1.7
+	time@0.1.45
+	time@0.3.22
+	time-core@0.1.1
+	time-macros@0.2.9
+	tokio@1.35.1
+	tokio-macros@2.2.0
+	tokio-stream@0.1.14
+	tokio-util@0.7.8
+	tracing@0.1.37
+	tracing-appender@0.2.2
+	tracing-attributes@0.1.24
+	tracing-core@0.1.31
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.18
+	unicode-ident@1.0.9
+	unicode-segmentation@1.10.1
+	unicode-width@0.1.10
+	unicode-xid@0.2.4
+	utf8parse@0.2.1
+	uuid@1.6.1
+	valuable@0.1.0
+	walkdir@2.3.3
+	wasi@0.10.0+wasi-snapshot-preview1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.87
+	wasm-bindgen-backend@0.2.87
+	wasm-bindgen-macro@0.2.87
+	wasm-bindgen-macro-support@0.2.87
+	wasm-bindgen-shared@0.2.87
+	wayland-client@0.29.5
+	wayland-commons@0.29.5
+	wayland-cursor@0.29.5
+	wayland-protocols@0.29.5
+	wayland-scanner@0.29.5
+	wayland-sys@0.29.5
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.5
+	winapi-wsapoll@0.1.1
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.48.0
+	windows@0.52.0
+	windows-core@0.52.0
+	windows-sys@0.48.0
+	windows-targets@0.48.0
+	windows-targets@0.52.0
+	windows_aarch64_gnullvm@0.48.0
+	windows_aarch64_gnullvm@0.52.0
+	windows_aarch64_msvc@0.48.0
+	windows_aarch64_msvc@0.52.0
+	windows_i686_gnu@0.48.0
+	windows_i686_gnu@0.52.0
+	windows_i686_msvc@0.48.0
+	windows_i686_msvc@0.52.0
+	windows_x86_64_gnu@0.48.0
+	windows_x86_64_gnu@0.52.0
+	windows_x86_64_gnullvm@0.48.0
+	windows_x86_64_gnullvm@0.52.0
+	windows_x86_64_msvc@0.48.0
+	windows_x86_64_msvc@0.52.0
+	x11-clipboard@0.7.1
+	x11rb@0.10.1
+	x11rb-protocol@0.10.0
+	xcursor@0.3.4
+	xml-rs@0.8.14
+"
+
+inherit cargo
+
+DESCRIPTION="The hacker's BLE (bluetooth low energy) browser terminal app"
+HOMEPAGE="https://github.com/dmtrKovalenko/blendr"
+SRC_URI="
+	https://github.com/dmtrKovalenko/blendr/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="BSD"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Boost-1.0 ISC MIT Unicode-DFS-2016 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	sys-apps/dbus
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

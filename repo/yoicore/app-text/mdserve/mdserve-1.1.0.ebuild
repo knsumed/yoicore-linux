@@ -1,0 +1,242 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.82.0"
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.1
+	anstream@0.6.20
+	anstyle@1.0.11
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	anyhow@1.0.100
+	assert-json-diff@2.0.2
+	async-stream@0.3.6
+	async-stream-impl@0.3.6
+	async-trait@0.1.89
+	atomic-waker@1.1.2
+	auto-future@1.0.0
+	axum@0.7.9
+	axum-core@0.4.5
+	axum-test@16.4.1
+	backtrace@0.3.75
+	base64@0.22.1
+	bitflags@1.3.2
+	bitflags@2.9.4
+	block-buffer@0.10.4
+	bumpalo@3.19.0
+	byteorder@1.5.0
+	bytes@1.10.1
+	bytesize@1.3.3
+	cfg-if@1.0.3
+	clap@4.5.48
+	clap_builder@4.5.48
+	clap_derive@4.5.47
+	clap_lex@0.7.5
+	colorchoice@1.0.4
+	cookie@0.18.1
+	cpufeatures@0.2.17
+	crypto-common@0.1.6
+	data-encoding@2.9.0
+	deranged@0.5.3
+	diff@0.1.13
+	digest@0.10.7
+	displaydoc@0.2.5
+	errno@0.3.14
+	fastrand@2.3.0
+	fnv@1.0.7
+	form_urlencoded@1.2.2
+	fsevent-sys@4.1.0
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-io@0.3.31
+	futures-macro@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	generic-array@0.14.7
+	getrandom@0.2.16
+	getrandom@0.3.3
+	gimli@0.31.1
+	heck@0.5.0
+	http@0.2.12
+	http@1.3.1
+	http-body@1.0.1
+	http-body-util@0.1.3
+	http-range-header@0.4.2
+	httparse@1.10.1
+	httpdate@1.0.3
+	hyper@1.7.0
+	hyper-util@0.1.17
+	icu_collections@2.0.0
+	icu_locale_core@2.0.0
+	icu_normalizer@2.0.0
+	icu_normalizer_data@2.0.0
+	icu_properties@2.0.1
+	icu_properties_data@2.0.1
+	icu_provider@2.0.0
+	idna@1.1.0
+	idna_adapter@1.2.1
+	inotify@0.11.0
+	inotify-sys@0.1.5
+	io-uring@0.7.10
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.15
+	js-sys@0.3.80
+	kqueue@1.1.1
+	kqueue-sys@1.0.4
+	libc@0.2.175
+	linux-raw-sys@0.11.0
+	litemap@0.8.0
+	log@0.4.28
+	markdown@1.0.0
+	matchit@0.7.3
+	memchr@2.7.5
+	mime@0.3.17
+	mime_guess@2.0.5
+	minijinja@2.12.0
+	minijinja-embed@2.12.0
+	miniz_oxide@0.8.9
+	mio@1.0.4
+	notify@8.2.0
+	notify-types@2.0.0
+	num-conv@0.1.0
+	object@0.36.7
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	potential_utf@0.1.3
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.101
+	quote@1.0.40
+	r-efi@5.3.0
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	reserve-port@2.3.0
+	rust-multipart-rfc7578_2@0.6.1
+	rustc-demangle@0.1.26
+	rustix@1.1.2
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	serde@1.0.226
+	serde_core@1.0.226
+	serde_derive@1.0.226
+	serde_json@1.0.145
+	serde_path_to_error@0.1.20
+	serde_urlencoded@0.7.1
+	sha1@0.10.6
+	slab@0.4.11
+	smallvec@1.15.1
+	socket2@0.6.0
+	stable_deref_trait@1.2.0
+	strsim@0.11.1
+	syn@2.0.106
+	sync_wrapper@1.0.2
+	synstructure@0.13.2
+	tempfile@3.22.0
+	thiserror@1.0.69
+	thiserror@2.0.16
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.16
+	time@0.3.44
+	time-core@0.1.6
+	time-macros@0.2.24
+	tinystr@0.8.1
+	tokio@1.47.1
+	tokio-macros@2.5.0
+	tokio-stream@0.1.17
+	tokio-test@0.4.4
+	tokio-tungstenite@0.24.0
+	tokio-util@0.7.16
+	tower@0.5.2
+	tower-http@0.6.6
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-core@0.1.34
+	try-lock@0.2.5
+	tungstenite@0.24.0
+	typenum@1.18.0
+	unicase@2.8.1
+	unicode-id@0.3.6
+	unicode-ident@1.0.19
+	url@2.5.7
+	utf-8@0.7.6
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	uuid@1.18.1
+	version_check@0.9.5
+	walkdir@2.5.0
+	want@0.3.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasi@0.14.7+wasi-0.2.4
+	wasip2@1.0.1+wasi-0.2.4
+	wasm-bindgen@0.2.103
+	wasm-bindgen-backend@0.2.103
+	wasm-bindgen-macro@0.2.103
+	wasm-bindgen-macro-support@0.2.103
+	wasm-bindgen-shared@0.2.103
+	winapi-util@0.1.11
+	windows-link@0.1.3
+	windows-link@0.2.0
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.0
+	windows-targets@0.52.6
+	windows-targets@0.53.3
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	wit-bindgen@0.46.0
+	writeable@0.6.1
+	yansi@1.0.1
+	yoke@0.8.0
+	yoke-derive@0.8.0
+	zerocopy@0.8.27
+	zerocopy-derive@0.8.27
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.2
+	zerovec@0.11.4
+	zerovec-derive@0.11.1
+"
+
+inherit cargo
+
+DESCRIPTION="Fast markdown preview server with live reload and theme support"
+HOMEPAGE="https://github.com/jfernandez/mdserve"
+SRC_URI="
+	https://github.com/jfernandez/mdserve/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CC0-1.0 ISC Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

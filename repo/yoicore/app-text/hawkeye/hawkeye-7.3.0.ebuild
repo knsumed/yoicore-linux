@@ -1,0 +1,252 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.89.0"
+
+CRATES="
+	aho-corasick@1.1.5
+	allocator-api2@0.2.21
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.104
+	arc-swap@1.9.2
+	arrayvec@0.7.8
+	bitflags@1.3.2
+	bitflags@2.13.1
+	block-buffer@0.10.4
+	block-buffer@0.12.1
+	bstr@1.13.1
+	byteorder@1.5.0
+	bytes@1.12.1
+	cfg-if@1.0.4
+	clap@4.6.6
+	clap_builder@4.6.6
+	clap_derive@4.6.4
+	clap_lex@1.1.0
+	clru@0.6.3
+	colorchoice@1.0.5
+	colored@3.1.1
+	core_detect@1.0.0
+	cpufeatures@0.2.17
+	cpufeatures@0.3.1
+	crc32fast@1.5.1
+	crossbeam-channel@0.5.17
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crypto-common@0.1.7
+	crypto-common@0.2.2
+	dashmap@6.2.1
+	defmt@1.1.1
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	digest@0.10.7
+	digest@0.11.3
+	dunce@1.0.5
+	encoding_rs@0.8.40
+	equivalent@1.0.2
+	erased-serde@0.4.10
+	errno@0.3.14
+	exn@0.3.1
+	faster-hex@0.10.0
+	fastrand@2.5.0
+	filetime@0.2.29
+	fnv@1.0.7
+	foldhash@0.2.0
+	generic-array@0.14.7
+	getrandom@0.4.3
+	gix@0.87.1
+	gix-actor@0.42.0
+	gix-attributes@0.35.0
+	gix-bitmap@0.4.0
+	gix-chunk@0.8.0
+	gix-command@0.10.1
+	gix-commitgraph@0.39.0
+	gix-config@0.60.0
+	gix-config-value@0.19.1
+	gix-date@0.16.0
+	gix-diff@0.67.1
+	gix-dir@0.29.1
+	gix-discover@0.55.0
+	gix-error@0.3.2
+	gix-features@0.49.1
+	gix-filter@0.34.0
+	gix-fs@0.22.1
+	gix-glob@0.27.1
+	gix-hash@0.26.2
+	gix-hashtable@0.16.0
+	gix-ignore@0.22.1
+	gix-imara-diff@0.2.5
+	gix-index@0.55.0
+	gix-lock@24.0.0
+	gix-macros@0.1.6
+	gix-note@0.1.1
+	gix-object@0.64.1
+	gix-odb@0.84.0
+	gix-pack@0.74.2
+	gix-packetline@0.22.2
+	gix-path@0.12.6
+	gix-pathspec@0.20.0
+	gix-protocol@0.65.1
+	gix-quote@0.8.0
+	gix-ref@0.67.1
+	gix-refspec@0.45.1
+	gix-revision@0.49.1
+	gix-revwalk@0.35.0
+	gix-sec@0.14.2
+	gix-shallow@0.13.0
+	gix-status@0.34.1
+	gix-submodule@0.34.0
+	gix-tempfile@24.0.0
+	gix-trace@0.1.21
+	gix-transport@0.59.2
+	gix-traverse@0.61.0
+	gix-url@0.38.0
+	gix-utils@0.3.6
+	gix-validate@0.11.4
+	gix-worktree@0.56.0
+	gix-worktree-stream@0.36.1
+	gix-zlib@0.1.0
+	globset@0.4.20
+	hash32@0.3.1
+	hashbrown@0.14.5
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heapless@0.8.0
+	heck@0.5.0
+	hybrid-array@0.4.14
+	ignore@0.4.33
+	indexmap@2.14.2
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.18
+	jiff@0.2.35
+	jiff-core@0.1.0
+	jiff-static@0.2.35
+	jiff-tzdb@0.1.8
+	jiff-tzdb-platform@0.1.3
+	libc@0.2.189
+	linux-raw-sys@0.12.1
+	lock_api@0.4.14
+	log@0.4.34
+	logforth@0.30.1
+	logforth-append-file@0.4.0
+	logforth-bridge-log@0.4.1
+	logforth-core@0.4.0
+	logforth-filter-rustlog@0.4.0
+	logforth-layout-json@0.4.0
+	logforth-layout-text@0.4.0
+	markdown@1.0.0
+	memchr@2.8.3
+	memmap2@0.9.11
+	memo-map@0.3.4
+	minijinja@2.24.0
+	multiversion@0.8.0
+	multiversion-macros@0.8.0
+	multiversion_no_op@1.0.0
+	nonempty@0.12.0
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	proc-macro2@1.0.107
+	prodash@31.0.0
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_syscall@0.5.18
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustix@1.1.4
+	rustversion@1.0.23
+	ryu@1.0.23
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_fmt@1.1.0
+	serde_json@1.0.151
+	serde_spanned@1.1.1
+	sha1@0.10.7
+	sha1-checked@0.10.0
+	sha2@0.11.0
+	simdutf8@0.1.5
+	smallvec@1.16.0
+	stable_deref_trait@1.2.1
+	strsim@0.11.1
+	sval@2.22.0
+	sval_buffer@2.22.0
+	sval_dynamic@2.22.0
+	sval_fmt@2.22.0
+	sval_json@2.22.0
+	sval_nested@2.22.0
+	sval_ref@2.22.0
+	sval_serde@2.22.0
+	syn@2.0.119
+	syn@3.0.5
+	target-features@0.1.6
+	tempfile@3.27.0
+	thiserror@2.0.20
+	thiserror-impl@2.0.20
+	tinyvec@1.13.2
+	tinyvec_macros@0.1.1
+	toml@1.1.5+spec-1.1.0
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_parser@1.1.3+spec-1.1.0
+	toml_writer@1.1.2+spec-1.1.0
+	typeid@1.0.3
+	typenum@1.20.1
+	uluru@3.1.0
+	unicode-bom@2.0.3
+	unicode-id@0.3.6
+	unicode-ident@1.0.24
+	unicode-normalization@0.1.25
+	utf8parse@0.2.2
+	value-bag@1.14.1
+	value-bag-serde1@1.14.1
+	value-bag-sval2@1.14.1
+	version_check@0.9.5
+	walkdir@2.5.0
+	which@8.0.6
+	winapi-util@0.1.11
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	winnow@1.0.4
+	zerocopy@0.8.56
+	zerocopy-derive@0.8.56
+	zlib-rs@0.6.7
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Simple license header checker and formatter"
+HOMEPAGE="https://github.com/korandoru/hawkeye"
+SRC_URI="
+	https://github.com/korandoru/hawkeye/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="Apache-2.0"
+# Dependent crate licenses
+LICENSE+=" BSD MIT MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package hawkeye
+}
+
+src_install() {
+	cargo_src_install --path hawkeye
+	einstalldocs
+}
