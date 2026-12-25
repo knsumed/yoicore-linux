@@ -175,7 +175,10 @@ phase_iso() {
 	if [[ -s ${B}${KEYRUN}/fingerprints ]]; then
 		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
 		# The checkpoint has binpkgs from before the keys: a signed ISO refuses them.
-		# Then a new index: Portage trusts the old sizes and checksums.
+		# Then a new index: Portage trusts the old sizes and checksums, and had
+		# set the files aside that did not match (each is verified by sign_dir).
+		CHROOT_DIR=${B} in_chroot -c "cd /var/cache/binpkgs &&
+			find . -name '*.gpkg.tar._checksum_failure_.*' -exec sh -c 'mv -n \"\$1\" \"\${1%%._checksum_failure_.*}\"' _ {} \;"
 		sign_dir /var/cache/binpkgs
 		CHROOT_DIR=${B} in_chroot -c "rm -f /var/cache/binpkgs/Packages && emaint binhost --fix"
 	fi
