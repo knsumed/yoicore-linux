@@ -68,6 +68,7 @@ RDEPEND="${COMMON_DEPEND}
 "
 DEPEND="${COMMON_DEPEND}
 	dev-libs/plasma-wayland-protocols
+	dev-util/vulkan-headers
 "
 BDEPEND="
 	>=dev-qt/qtbase-${QTMIN}:6[wayland]
