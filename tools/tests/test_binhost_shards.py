@@ -104,3 +104,10 @@ def test_descriptions_come_from_the_recipes(tmp_path):
     # Once there it stays as it is: the index does not change again.
     again, _, _ = bs.merge(index(), out, ["packages"], texts=texts | {"a/x": "Other"})
     assert bs.blocks(again["packages"])[1] == bs.blocks(out["packages"])[1]
+
+
+def test_a_file_that_github_refuses_is_left_out(capsys):
+    old, new = entry("a/big-1", 1), entry("a/big-2", 1) + "\nSIZE: 2147483648"
+    out, up, _ = bs.merge(index(new, entry("a/ok-1", 1) + "\nSIZE: 2147483647"), {"packages": index(old)}, ["packages"])
+    assert up["packages"] == ["a__ok__ok-1-1.gpkg.tar"]
+    assert "CPV: a/big-1" in out["packages"] and "a/big-2" in capsys.readouterr().err

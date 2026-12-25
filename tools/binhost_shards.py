@@ -46,6 +46,8 @@ RECIPES = Path(__file__).resolve().parents[1] / "repo/yoicore"
 ROOM = 990
 # Binpkgs a release can hold while new files are there and the old ones still are.
 PEAK = 994
+# GitHub refuses a file of 2 GiB, and with it the whole publication.
+MAX_SIZE = 2**31
 
 
 def blocks(index: str) -> tuple[str, list[str]]:
@@ -109,6 +111,9 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
         return cpv in current, version_key(cpv.removeprefix(key(c[2])[0] + "-")), c[0], c[1]
 
     header, local_blocks = blocks(local)
+    for b in [b for b in local_blocks if int(field(b, "SIZE") or 0) >= MAX_SIZE]:
+        print(f"too big for a release, not published: {field(b, 'CPV')}", file=sys.stderr)
+        local_blocks.remove(b)
     cands: dict[tuple[str, str], list[tuple[int, int, str, str | None]]] = {}
     for s in shards:
         for b in blocks(remote.get(s, ""))[1]:

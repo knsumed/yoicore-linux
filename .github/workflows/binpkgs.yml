@@ -32,6 +32,9 @@ on:
       max_steps:
         description: stop the chain after this many steps
         default: '60'
+      publish_run:
+        description: build nothing, publish the binpkgs that this run built and could not publish
+        default: ''
 permissions:
   contents: write  # binhost releases (packages, packages-2, ...): built-in token, no secret
   actions: write   # dispatch of the next step
@@ -40,6 +43,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: inputs.publish_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     outputs:
@@ -86,7 +90,12 @@ jobs:
             printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
             keys=(YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase")
           fi
-          sudo --preserve-env=YOI_CCACHE env "${keys[@]}" tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
+          # What is built, and what it leaves of the machine: a runner that dies keeps no other log.
+          (while sleep 300; do free -m | sed -n '2,3p'; df -h /mnt | tail -1
+            sudo grep -a '^>>> \(Emerging\|Completed\|Failed\)' work/ci/logs/images.log | tail -4; done) >&2 &
+          trap 'pkill -P $!; kill $!' EXIT
+          # Limited, so that a big compilation ends and not the runner.
+          sudo --preserve-env=YOI_CCACHE systemd-run --scope --quiet -p MemoryMax=14G env "${keys[@]}" tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
           rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
       - name: Publish the binhost (GitHub releases, C54)
         id: publish
@@ -147,7 +156,7 @@ jobs:
           done
   publish-again:
     needs: build
-    if: ${{ !cancelled() && needs.build.outputs.publish == 'failure' }}
+    if: ${{ !cancelled() && (inputs.publish_run != '' || needs.build.outputs.publish == 'failure') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -155,7 +164,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the binpkgs
-        run: gh run download "$GITHUB_RUN_ID" -n "binpkgs-${{ inputs.chain || github.run_id }}-step${{ inputs.step }}" -D work/binpkgs
+        run: gh run download "${{ inputs.publish_run || github.run_id }}" -p 'binpkgs-[0-9]*' -D work/binpkgs
       - name: Publish
         env:
           KEEP_PUBLISHED: 1
@@ -163,6 +172,6 @@ jobs:
           YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
           for i in 1 2; do
-            pipeline/publish-binhost.sh work/binpkgs && exit
+            pipeline/publish-binhost.sh work/binpkgs/*/ && exit
           done
           exit 1
