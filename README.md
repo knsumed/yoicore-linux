@@ -17,22 +17,22 @@ one maintainer.
 It is not affiliated with Gentoo or with the Linux From Scratch project. Its
 lineage from both is documented in the [architecture](docs/architecture.md).
 
-## Status (2026-12-23)
+## Status (2026-12-25)
 
 | Area | State |
 |---|---|
 | Live ISO | published; boot-tested in QEMU with BIOS and UEFI |
 | Installation | tested in QEMU/KVM on ext4: BIOS and UEFI, and UEFI with advina |
-| Packages | about 9,900 binary packages published, for about 11,000 recipes |
+| Packages | about 18,900 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
 | Other desktops | none has been started in a test yet; GNOME, KDE Plasma, Cinnamon, XFCE, MATE and LXQt are still being built |
 | `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only; `--source` compiles with Portage. In the next ISO: the published ones have the older Python front-end |
 
 Know this before you try it:
 
-- **Nothing is signed yet.** The maintainer's keys do not exist, so the ISO
-  and the packages are protected only by HTTPS and SHA-256 checksums, and the
-  recipes only by HTTPS.
+- **No signed ISO yet.** All binary packages and package lists have been signed
+  since 2026-12-25, but the published ISOs are older: they, and the systems they
+  install, rely on HTTPS and SHA-256 checksums only.
 - **Systems installed from `iso-20261223` or older** cannot run `yoi update`
   until you do the one-time step given in the
   [user guide](docs/user-guide.md#systems-installed-from-iso-20261223-or-older).
