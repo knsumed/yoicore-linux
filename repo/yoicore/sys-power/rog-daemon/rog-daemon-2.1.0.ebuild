@@ -14,6 +14,11 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="systemd +profile +fan-curve +mux +panel-od"
 
+src_prepare() {
+	default
+	sed -i "s/^#include <thread>/#include <mutex>\n&/" src/main.cpp || die
+}
+
 src_configure() {
 	local emesonargs=(
 		$(usex "systemd" "-Dinit=systemd" "-Dinit=openrc")

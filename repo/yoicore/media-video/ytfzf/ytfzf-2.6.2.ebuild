@@ -21,6 +21,8 @@ RDEPEND="
 	net-misc/yt-dlp
 "
 
+src_compile() { :; }
+
 src_install() {
 	emake DESTDIR="${D}" PREFIX="${EPREFIX}"/usr DOCDIR="${EPREFIX}/usr/share/doc/${PF}" \
 		LICENSEDIR="${EPREFIX}/usr/share/doc/${PF}" install addons doc

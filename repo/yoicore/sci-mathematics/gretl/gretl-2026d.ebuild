@@ -32,7 +32,7 @@ DEPEND="
 			media-libs/gd:2=[png]
 			>=sci-visualization/gnuplot-5.0[cairo]
 			x11-libs/gtk+:3=
-			x11-libs/gtksourceview:3.0= )
+			x11-libs/gtksourceview:4= )
 	mpi? ( virtual/mpi )
 	odbc? ( dev-db/unixODBC:0= )
 	R? ( dev-lang/R:0= )
@@ -47,9 +47,6 @@ SITEFILE=50${PN}-gentoo.el
 
 REQUIRED_USE="emacs? ( gtk )"
 
-PATCHES=(
-	"${FILESDIR}"/${PN}-2001d-appdatadir.patch
-)
 
 DOCS=( README ChangeLog CompatLog )
 
@@ -69,7 +66,7 @@ src_configure() {
 		$(use_enable extras build-addons) \
 		$(use_enable gtk gui) \
 		$(use_enable gtk xdg) \
-		$(use_enable gtk xdg-utils) \
+		--disable-xdg-utils \
 		$(use_enable nls) \
 		$(use_enable openmp) \
 		$(use_enable cpu_flags_x86_sse2 sse2) \

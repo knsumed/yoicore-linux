@@ -190,4 +190,11 @@ LICENSE+=" BSD Boost-1.0 LGPL-2.1 LGPL-3 MIT Unicode-3.0 UoI-NCSA"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="
+	net-libs/libpcap
+	sys-libs/libseccomp
+"
+RDEPEND="${DEPEND}"
+BDEPEND="virtual/pkgconfig"
+
 QA_FLAGS_IGNORED="usr/bin/.*"

@@ -15,23 +15,23 @@ declare -A GIT_CRATES=(
 	[jevmalloc-sys]='https://github.com/matrix-construct/jevmalloc;0f6de6abd9d9731a29c2032f54ee5bd40628d849;jevmalloc-%commit%/jevmalloc-sys'
 	[jevmalloc]='https://github.com/matrix-construct/jevmalloc;0f6de6abd9d9731a29c2032f54ee5bd40628d849;jevmalloc-%commit%/jevmalloc'
 	[resolv-conf]='https://github.com/matrix-construct/resolv-conf;ab5c3e44016bc76b8798ec837a5a9cf9d88bf233;resolv-conf-%commit%'
-	[ruma-appservice-api]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-appservice-api'
-	[ruma-client-api]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-client-api'
-	[ruma-common]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-common'
-	[ruma-events]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-events'
-	[ruma-federation-api]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-federation-api'
-	[ruma-identifiers-validation]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-identifiers-validation'
-	[ruma-identity-service-api]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-identity-service-api'
-	[ruma-macros]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-macros'
-	[ruma-push-gateway-api]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-push-gateway-api'
-	[ruma-signatures]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma-signatures'
-	[ruma]='https://github.com/matrix-construct/ruma;bfffcf752801584db43b2b8d883d8b3ac4042454;ruma-%commit%/crates/ruma'
-	[rust-librocksdb-sys]='https://github.com/matrix-construct/rust-rocksdb;24dad4d15b47d932b9f060c1b9520c0d1e6b1fe5;rust-rocksdb-%commit%/librocksdb-sys'
-	[rust-rocksdb]='https://github.com/matrix-construct/rust-rocksdb;24dad4d15b47d932b9f060c1b9520c0d1e6b1fe5;rust-rocksdb-%commit%'
+	[ruma-appservice-api]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-appservice-api'
+	[ruma-client-api]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-client-api'
+	[ruma-common]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-common'
+	[ruma-events]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-events'
+	[ruma-federation-api]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-federation-api'
+	[ruma-identifiers-validation]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-identifiers-validation'
+	[ruma-identity-service-api]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-identity-service-api'
+	[ruma-macros]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-macros'
+	[ruma-push-gateway-api]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-push-gateway-api'
+	[ruma-signatures]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma-signatures'
+	[ruma]='https://github.com/matrix-construct/ruma;5bbeedc43014923c4815b1ea71d53a8f7cc29e43;ruma-%commit%/crates/ruma'
+	[rust-librocksdb-sys]='https://github.com/matrix-construct/rust-rocksdb;4463433c3184d9c15cccad2a70815751279f39ca;rust-rocksdb-%commit%/librocksdb-sys'
+	[rust-rocksdb]='https://github.com/matrix-construct/rust-rocksdb;4463433c3184d9c15cccad2a70815751279f39ca;rust-rocksdb-%commit%'
 	[rustls-platform-verifier-android]='https://github.com/matrix-construct/rustls-platform-verifier;c68093b6ac7d739e6b3aefb809c646a5e0210306;rustls-platform-verifier-%commit%/android-release-support'
 	[rustls-platform-verifier]='https://github.com/matrix-construct/rustls-platform-verifier;c68093b6ac7d739e6b3aefb809c646a5e0210306;rustls-platform-verifier-%commit%/rustls-platform-verifier'
 	[rustyline-async]='https://github.com/matrix-construct/rustyline-async;879968ba99c2558ae234fd67a057b7ea6f761fd3;rustyline-async-%commit%'
-	[synapse-admin-api]='https://github.com/matrix-construct/synapse-admin-api;8ea103cf3298f0d85b3fade5348f75c0bebe44a4;synapse-admin-api-%commit%'
+	[synapse-admin-api]='https://github.com/matrix-construct/synapse-admin-api;84c1165014b312ec417b16acb361ef0ab60c08eb;synapse-admin-api-%commit%'
 )
 
 LLVM_COMPAT=( 21 22 23 )
@@ -47,9 +47,9 @@ HOMEPAGE="
 "
 
 # Copy this from the GIT_CRATES[rust-rocksdb] entry.
-RUST_ROCKSB_GIT_COMMIT=24dad4d15b47d932b9f060c1b9520c0d1e6b1fe5
+RUST_ROCKSB_GIT_COMMIT=4463433c3184d9c15cccad2a70815751279f39ca
 # cat flake.lock | jq '.nodes.rocksdb.locked.rev'
-ROCKSDB_GIT_COMMIT=d8a89161c6a53e79d61694289d2b78be36e6ca12
+ROCKSDB_GIT_COMMIT=f7f884feff406a7258f061a65572153bcdb8b76d
 
 SRC_URI="
 	${CARGO_CRATE_URIS}
@@ -174,9 +174,6 @@ src_prepare() {
 
 	rmdir "${rocksdb_path}" || die
 	mv "${WORKDIR}"/rocksdb-${ROCKSDB_GIT_COMMIT} "${rocksdb_path}" || die
-
-	# See https://github.com/matrix-construct/tuwunel/issues/650
-	eapply "${FILESDIR}/0001-admin_grant_registration-Set-recursion_limit-to-256.patch"
 
 	eapply_user
 }

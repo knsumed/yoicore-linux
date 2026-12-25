@@ -24,3 +24,9 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	# Clang uses the C++ library of GCC here, not libc++
+	sed -i 's/SYSLIB "c++")/SYSLIB "stdc++")/' avs_core/CMakeLists.txt || die
+	cmake_src_prepare
+}
