@@ -1161,3 +1161,5 @@ dev-java/openjdk:11 system-bootstrap
 
 # nwg-panel: its Python code uses the bindings of playerctl
 media-sound/playerctl introspection
+# pulseeffects uses its LV2 plugins
+media-libs/lsp-plugins lv2

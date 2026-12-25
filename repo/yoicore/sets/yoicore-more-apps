@@ -262,7 +262,6 @@ media-libs/rlottie
 media-libs/tiff-compat
 media-libs/urt
 media-plugins/frei0r-plugins
-media-plugins/gimp-lqr
 media-plugins/gst-plugins-jack
 media-plugins/gst-plugins-libvisual
 media-plugins/gst-plugins-sidplay

@@ -26,6 +26,6 @@ BDEPEND=">=dev-util/lxqt-build-tools-2.5.0"
 DEPEND="
 	app-admin/sudo
 	>=dev-qt/qtbase-6.6:6[gui,widgets]
-	~lxqt-base/liblxqt-${PV}:=
+	=lxqt-base/liblxqt-$(ver_cut 1-2)*:=
 "
 RDEPEND="${DEPEND}"
