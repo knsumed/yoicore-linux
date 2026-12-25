@@ -113,7 +113,7 @@ pub enum List {
     /// No such release (yet).
     Missing,
     /// `signed`: the TIMESTAMP under the signature.
-    New { text: String, index: Index, tag: String, signed: Option<u64> },
+    New { text: String, index: Box<Index>, tag: String, signed: Option<u64> },
 }
 
 fn refuse(why: String) -> io::Error {
@@ -192,7 +192,7 @@ fn believe(
         }
     }
     let text = String::from_utf8(data).map_err(|_| refuse("it is not text".into()))?;
-    let index = Index::parse_packages(&text).map_err(refuse)?;
+    let index = Box::new(Index::parse_packages(&text).map_err(refuse)?);
     let mut signed = None;
     if good {
         let release = index.header("YOI_RELEASE").unwrap_or("no release");

@@ -176,6 +176,9 @@ login_test() {
 		! pid=$(wait_process tester "${process}") || break
 	done
 	[[ ${pid} ]] || fail "the password does not start ${process} (login.log)"
+	# OpenRC's script that starts GNOME has the same name, for a moment.
+	sleep 5
+	pid=$(guest "pgrep -o -u tester -x ${process}") || fail "${process} stopped at once (login.log)"
 	sleep "${SETTLE}"
 	screenshot session || [[ ${bare} ]] || fail "the desktop's screenshot is empty"
 	now=$(guest "pgrep -o -u tester -x ${process}" || true)
