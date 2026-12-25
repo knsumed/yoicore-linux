@@ -20,7 +20,10 @@ RDEPEND="
 	x11-wm/e16
 "
 DEPEND="${RDEPEND}"
-BDEPEND="virtual/pkgconfig"
+BDEPEND="
+	dev-util/intltool
+	virtual/pkgconfig
+"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-missing-include.patch

@@ -327,3 +327,9 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	# heim denies warnings, and new compilers have new ones
+	export RUSTFLAGS="${RUSTFLAGS} --cap-lints=warn"
+	cargo_src_configure
+}

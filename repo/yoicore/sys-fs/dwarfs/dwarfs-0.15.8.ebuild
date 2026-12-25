@@ -46,12 +46,8 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
-FEATURES="
-	stacktrace? ( nostrip )
-"
-
 DOCS=( "README.md" "CHANGES.md" "TODO" )
-RESTRICT="!test? ( test )"
+RESTRICT="!test? ( test ) stacktrace? ( strip )"
 
 CHECKREQS_DISK_BUILD="500M"
 CMAKE_WARN_UNUSED_CLI=0

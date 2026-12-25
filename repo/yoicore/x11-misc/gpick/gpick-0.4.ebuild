@@ -33,8 +33,15 @@ BDEPEND="
 
 REQUIRED_USE="${LUA_REQUIRED_USE}"
 
+src_prepare() {
+	# without git the build needs the version from this file
+	echo "${PV}" > .version || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
+		-DLUA_TYPE=C
 		-DPREFER_VERSION_FILE=ON
 	)
 	cmake_src_configure

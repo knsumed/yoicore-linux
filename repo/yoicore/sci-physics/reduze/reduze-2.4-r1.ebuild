@@ -34,6 +34,12 @@ PATCHES=(
 # no: it does not build. is it patched?
 # sed -i -e '/add_subdirectory ("yaml")/d' CMakeLists.txt || die
 
+src_prepare() {
+	# containers need const comparisons
+	sed -i -E 's/(bool operator\(\)\([^)]*\)) \{/\1 const {/' reduze/*.{h,cpp} || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_DISABLE_FIND_PACKAGE_Git=ON # no thanks

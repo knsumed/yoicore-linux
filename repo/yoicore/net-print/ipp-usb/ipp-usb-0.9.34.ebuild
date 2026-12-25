@@ -23,8 +23,13 @@ LICENSE="BSD-2"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="
+	net-dns/avahi
+	virtual/libusb:1
+"
+RDEPEND="${DEPEND}"
 BDEPEND="
-	>=dev-lang/go-1.11
+	virtual/pkgconfig
 "
 
 src_compile() {
@@ -34,5 +39,10 @@ src_compile() {
 
 src_install() {
 	dobin "${T}"/bin/*
+	doman ipp-usb.8
+	insinto /etc/ipp-usb
+	doins ipp-usb.conf
+	insinto /usr/share/ipp-usb/quirks
+	doins ipp-usb-quirks/*.conf
 	einstalldocs
 }

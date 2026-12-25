@@ -17,7 +17,7 @@ KEYWORDS="amd64"
 DEPEND="
 	app-text/gtkspell:3=[vala]
 	dev-libs/glib:2
-	dev-libs/granite
+	dev-libs/granite6
 	dev-libs/libgee:=
 	gui-libs/libhandy:1
 	net-libs/gnutls:=

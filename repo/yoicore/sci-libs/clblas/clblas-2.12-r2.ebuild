@@ -50,6 +50,8 @@ PATCHES=(
 )
 
 src_configure() {
+	# also for the tools it builds as separate projects
+	export CMAKE_POLICY_VERSION_MINIMUM=3.5
 	local mycmakeargs=(
 		-DBUILD_RUNTIME=ON
 		-DBUILD_SAMPLE=OFF

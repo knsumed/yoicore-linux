@@ -30,6 +30,8 @@ RDEPEND="acct-user/energi3"
 RESTRICT+=" test"
 
 src_compile() {
+	# memsize links to runtime.stopTheWorld, refused since go 1.23
+	sed -i 's/var ld \[\]string/ld := []string{"-checklinkname=0"}/' build/ci.go || die
 	GOPATH="${WORKDIR}/${P}/vendor/" emake geth
 }
 

@@ -16,7 +16,7 @@ LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="amd64"
 
-DEPEND="dev-libs/granite"
+DEPEND="dev-libs/granite6"
 BDEPEND="${PYTHON_DEPS}"
 RDEPEND="
 	${DEPEND}

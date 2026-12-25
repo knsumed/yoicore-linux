@@ -32,6 +32,7 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	dev-util/xxd
 	sys-devel/bison
 	sys-devel/flex
 	doc? (

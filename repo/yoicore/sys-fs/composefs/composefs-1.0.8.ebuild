@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit meson
+inherit flag-o-matic meson
 
 DESCRIPTION="A file system for mounting container images"
 HOMEPAGE="https://github.com/containers/composefs"
@@ -29,5 +29,7 @@ src_configure() {
 		-Dfuse=enabled
 		-Dman=disabled # go-md2man
 	)
+	# upstream makes this warning an error; C23 strchr() keeps const
+	append-cflags -Wno-error=incompatible-pointer-types-discards-qualifiers
 	meson_src_configure
 }

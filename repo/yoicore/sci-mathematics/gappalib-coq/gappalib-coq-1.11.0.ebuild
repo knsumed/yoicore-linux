@@ -17,12 +17,15 @@ IUSE="ocamlopt"
 
 RDEPEND="
 	dev-lang/ocaml:=[ocamlopt?]
-	>=sci-mathematics/coq-8.12:=
-	sci-mathematics/flocq:=
+	>=sci-mathematics/coq-8.16:=
+	>=sci-mathematics/flocq-4.1:=
 	sci-mathematics/gappa
 "
 DEPEND="${RDEPEND}"
-BDEPEND="dev-ml/findlib"
+BDEPEND="
+	dev-ml/findlib
+	sys-apps/which
+"
 
 # Do not complain about CFLAGS etc since ML projects do not use them.
 QA_FLAGS_IGNORED='.*'

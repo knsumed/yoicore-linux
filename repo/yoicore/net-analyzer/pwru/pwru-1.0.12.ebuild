@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit go-module
+inherit go-module toolchain-funcs
 
 DESCRIPTION="Packet, where are you? -- eBPF-based Linux kernel networking debugger"
 HOMEPAGE="https://github.com/cilium/pwru"
@@ -90,10 +90,20 @@ SLOT="0"
 KEYWORDS="amd64"
 
 BDEPEND="
+	app-alternatives/lex
+	app-alternatives/yacc
+	llvm-core/clang[llvm_targets_BPF]
 	>=dev-lang/go-1.25.0
 "
 
 src_compile() {
+	# linked statically, from the bundled copy, as upstream does
+	pushd libpcap >/dev/null || die
+	econf --disable-{protochain,rdma,shared,usb,netmap,bluetooth,dbus} --without-{libnl,dpdk}
+	emake CC="$(tc-getCC)"
+	popd >/dev/null || die
+	TARGET_GOARCH=amd64 ego generate
+
 	mkdir "${T}"/bin || die
 	ego build -o "${T}"/bin/${PN} .
 }
