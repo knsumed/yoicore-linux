@@ -22,7 +22,10 @@ RDEPEND="
 	sci-mathematics/gappa
 "
 DEPEND="${RDEPEND}"
-BDEPEND="dev-ml/findlib"
+BDEPEND="
+	dev-ml/findlib
+	sys-apps/which
+"
 
 # Do not complain about CFLAGS etc since ML projects do not use them.
 QA_FLAGS_IGNORED='.*'

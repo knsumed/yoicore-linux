@@ -203,3 +203,5 @@ sys-boot/elilo  gcc.bashrc
 sys-boot/tboot  gcc.bashrc
 sys-libs/libstdc++-v3  gcc.bashrc
 x11-misc/primus  gcc.bashrc
+net-dialup/syncterm  gcc.bashrc
+sci-mathematics/dataplot  legacy-c.bashrc
