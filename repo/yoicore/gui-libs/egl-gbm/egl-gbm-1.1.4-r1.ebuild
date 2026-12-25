@@ -40,4 +40,5 @@ DEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-1.1.0-werror.patch
+	"${FILESDIR}"/${PN}-1.1.4-no-drm-device.patch
 )
