@@ -254,6 +254,20 @@ command = "tuigreet --time --remember --remember-session"
 user = "greetd"
 """
 
+# COSMIC's own login screen (cosmic-greeter-start of cosmic-base/cosmic-greeter).
+COSMIC_CONFIG = """# Written by yoi-installer.
+# If it cannot start, greetd's text login (agreety) comes instead.
+[terminal]
+vt = 7
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "sh -c 'cosmic-greeter-start || exec agreety --cmd /bin/sh'"
+user = "cosmic-greeter"
+"""
+
 # SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
 CHROOT_CHECK = "etc/kernel/preinst.d/05-check-chroot.install"
 # Session files that do not have the name of the desktop.
@@ -264,6 +278,12 @@ SDDM_SESSIONS = {"kde": "wayland-sessions/plasma", "lxqt": "xsessions/lxqt"}
 
 
 def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
+    if login == "cosmic-greeter":
+        return [
+            write("Set the login screen (cosmic-greeter)", t / "etc/greetd/config.toml", COSMIC_CONFIG),
+            chroot(plan, "Let the login screen use the display", "usermod", "--append",
+                   "--groups", "seat,video,input", "cosmic-greeter"),
+        ]
     if login == "greetd":
         advina = plan.desktop == "advina"
         last = "var/cache/tuigreet/lastsession-path"
@@ -291,6 +311,9 @@ def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
             chroot(plan, "Let SDDM remember the session", "chown", "sddm:sddm",
                    "/var/lib/sddm/state.conf"),
         ]
+        if plan.desktop == "kde":
+            steps.append(write("Give SDDM the look of Plasma", t / "etc/sddm.conf.d/50-yoicore.conf",
+                               "[Theme]\nCurrent=breeze\n"))
     return steps
 
 
@@ -302,8 +325,10 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
             else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware", "sys-apps/flatpak"))
     # greetd's compositors reach the display through seatd, the others through elogind.
     # plugdev: NetworkManager lets its members add networks without a password.
-    groups = "seat,video,input,plugdev" if login == "greetd" else "plugdev"
-    services = ["dbus", *(("seatd", "greetd") if login == "greetd" else ("display-manager",)),
+    greetd = {"greetd": ("seatd", "greetd"),
+              "cosmic-greeter": ("seatd", "cosmic-greeter-daemon", "greetd")}.get(login)
+    groups = "seat,video,input,plugdev" if greetd else "plugdev"
+    services = ["dbus", *(greetd or ("display-manager",)),
                 "NetworkManager", "bluetooth", "power-profiles-daemon"]
     steps = [
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",

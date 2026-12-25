@@ -91,6 +91,7 @@ import sys; from yoi_installer.plan import DESKTOPS; print(DESKTOPS.get(sys.argv
 	gdm) greeter=gnome-shell ;;
 	sddm) greeter=sddm-greeter-qt ;;
 	lightdm) greeter=lightdm-gtk-gre ;;
+	cosmic-greeter) greeter=cosmic-greeter ;;
 	*) greeter=tuigreet ;;
 esac
 [[ ${desktop} != advina ]] || greeter=advina-composit

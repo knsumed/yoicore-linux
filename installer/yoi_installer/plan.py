@@ -21,7 +21,7 @@ DESKTOPS = {
     "cinnamon": ("Cinnamon", "lightdm"),
     "mate": ("MATE", "lightdm"),
     "lxqt": ("LXQt", "sddm"),
-    "cosmic": ("COSMIC", "greetd"),
+    "cosmic": ("COSMIC", "cosmic-greeter"),
     "budgie": ("Budgie", "lightdm"),
     "pantheon": ("Pantheon", "lightdm"),
     "enlightenment": ("Enlightenment", "lightdm"),

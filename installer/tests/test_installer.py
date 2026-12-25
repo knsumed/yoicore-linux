@@ -508,9 +508,13 @@ def test_desktop_sets_and_login_screens(name):
             "sys-power/power-profiles-daemon"} <= atoms
     login = DESKTOPS[name][1]
     package = {"greetd": "gui-libs/greetd-openrc", "gdm": "gnome-base/gdm",
-               "sddm": "gui-apps/sddm", "lightdm": "x11-misc/lightdm"}[login]
+               "sddm": "gui-apps/sddm", "lightdm": "x11-misc/lightdm",
+               "cosmic-greeter": "cosmic-base/cosmic-greeter"}[login]
     assert package in atoms
-    if login == "greetd":
+    if login == "cosmic-greeter":
+        assert {"seatd", "greetd", "cosmic-greeter-daemon"} <= services
+        assert "cosmic-greeter-start" in conf["etc/greetd/config.toml"]
+    elif login == "greetd":
         assert {"seatd", "greetd"} <= services and "display-manager" not in services
         assert "gui-apps/tuigreet" in atoms and "tuigreet" in conf["etc/greetd/config.toml"]
     else:

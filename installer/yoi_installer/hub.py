@@ -472,6 +472,12 @@ class Hub:
             lines.append(("Locked by default; the user administers with sudo.", "dim"))
         elif key == "desktop":
             lines.append(("Downloaded during the installation: needs Internet.", "dim"))
+            if login := DESKTOPS[self.settings.desktop][1]:
+                screen = {"gdm": "GDM", "sddm": "SDDM", "lightdm": "LightDM"}.get(login, login)
+                lines += [("", "text"), ("Installed with it:", "text"),
+                          (f"  its login screen ({screen})", "dim"),
+                          ("  its applications, Firefox, Flatpak", "dim"),
+                          ("  sound, network, Bluetooth, graphics drivers", "dim")]
         elif key == "bootloader":
             lines.append((f"Firmware detected: {self.firmware.upper()}.", "dim"))
         elif key in REQUIRED and self.value(key) == "not set":
