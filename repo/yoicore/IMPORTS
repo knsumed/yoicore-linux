@@ -20165,3 +20165,8 @@ app-forensics/yara-4.5.8	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12
 dev-python/pdm-2.30.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-kernel/udev-hid-bpf-2.3.0_p20260703	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 app-misc/sjq-0.4.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
+x11-apps/autokey-0.96.0-r1	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
+dev-util/grok-build-1.0.45	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
+sys-devel/fcode-utils-1.0.3	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
+sys-kernel/zenpower3-0.2.0-r4	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
+dev-python/proton-vpn-network-manager-0.13.5	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing

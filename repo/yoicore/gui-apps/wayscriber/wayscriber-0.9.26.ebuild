@@ -1,0 +1,257 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.98.1"
+
+CRATES="
+	adler2@2.0.1
+	anyhow@1.0.104
+	async-broadcast@0.7.2
+	async-recursion@1.1.1
+	async-trait@0.1.91
+	autocfg@1.5.1
+	bitflags@2.13.1
+	bumpalo@3.20.3
+	bytemuck@1.25.2
+	bytemuck_derive@1.11.0
+	bytes@1.12.1
+	cairo-rs@0.22.0
+	cairo-sys-rs@0.22.0
+	calloop@0.14.4
+	calloop-wayland-source@0.4.1
+	cc@1.4.0
+	cfg-expr@0.20.8
+	cfg-if@1.0.4
+	concurrent-queue@2.5.0
+	crc32fast@1.5.0
+	crossbeam-utils@0.8.22
+	cursor-icon@1.2.0
+	downcast-rs@1.2.1
+	dyn-clone@1.0.20
+	endi@1.1.1
+	enumflags2@0.7.12
+	enumflags2_derive@0.7.12
+	equivalent@1.0.2
+	errno@0.3.14
+	event-listener@5.4.2
+	event-listener-strategy@0.5.4
+	fastrand@2.5.0
+	fdeflate@0.3.7
+	field-offset@0.3.6
+	find-msvc-tools@0.1.9
+	flate2@1.1.9
+	flume@0.12.0
+	fragile@2.1.0
+	futures@0.3.33
+	futures-channel@0.3.33
+	futures-core@0.3.33
+	futures-executor@0.3.33
+	futures-io@0.3.33
+	futures-lite@2.6.1
+	futures-macro@0.3.33
+	futures-sink@0.3.33
+	futures-task@0.3.33
+	futures-util@0.3.33
+	gdk-pixbuf@0.22.0
+	gdk-pixbuf-sys@0.22.0
+	gdk4@0.11.4
+	gdk4-sys@0.11.4
+	getrandom@0.3.4
+	getrandom@0.4.3
+	gio@0.22.8
+	gio-sys@0.22.8
+	gl@0.14.0
+	gl_generator@0.14.0
+	glib@0.22.8
+	glib-macros@0.22.6
+	glib-sys@0.22.8
+	gobject-sys@0.22.6
+	graphene-rs@0.22.8
+	graphene-sys@0.22.8
+	gsk4@0.11.4
+	gsk4-sys@0.11.4
+	gtk4@0.11.4
+	gtk4-layer-shell@0.8.0
+	gtk4-layer-shell-sys@0.6.0
+	gtk4-macros@0.11.4
+	gtk4-sys@0.11.4
+	hashbrown@0.17.1
+	heck@0.5.0
+	hermit-abi@0.3.9
+	hermit-abi@0.5.2
+	hex@0.4.3
+	indexmap@2.14.0
+	input@0.10.0
+	input-sys@1.19.0
+	io-lifetimes@1.0.11
+	itoa@1.0.18
+	js-sys@0.3.103
+	khronos_api@3.1.0
+	ksni@0.3.6
+	libadwaita@0.9.2
+	libadwaita-sys@0.9.2
+	libc@0.2.189
+	libudev-sys@0.1.4
+	linux-raw-sys@0.12.1
+	lock_api@0.4.14
+	log@0.4.33
+	memchr@2.8.3
+	memmap2@0.9.11
+	memoffset@0.9.1
+	miniz_oxide@0.8.9
+	mio@1.2.2
+	once_cell@1.21.4
+	ordered-stream@0.2.0
+	pango@0.22.8
+	pango-sys@0.22.0
+	pangocairo@0.22.8
+	pangocairo-sys@0.22.0
+	parking@2.2.1
+	pastey@0.2.3
+	pin-project-lite@0.2.17
+	pkg-config@0.3.33
+	png@0.18.1
+	polling@3.11.0
+	proc-macro-crate@3.5.0
+	proc-macro2@1.0.107
+	quick-xml@0.41.0
+	quote@1.0.47
+	r-efi@5.3.0
+	r-efi@6.0.0
+	ref-cast@1.0.26
+	ref-cast-impl@1.0.26
+	relm4@0.11.0
+	relm4-css@0.11.0
+	relm4-macros@0.11.0
+	rustc_version@0.4.1
+	rustix@1.1.4
+	rustversion@1.0.23
+	schemars@1.2.2
+	schemars_derive@1.2.2
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_derive_internals@0.30.0
+	serde_ignored@0.1.14
+	serde_json@1.0.151
+	serde_repr@0.1.21
+	serde_spanned@1.1.1
+	shlex@2.0.1
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.10
+	slab@0.4.12
+	smallvec@1.15.2
+	smithay-client-toolkit@0.20.0
+	socket2@0.6.5
+	spin@0.9.9
+	syn@2.0.119
+	syn@3.0.3
+	system-deps@7.0.8
+	target-lexicon@0.13.5
+	tempfile@3.27.0
+	thiserror@2.0.19
+	thiserror-impl@2.0.19
+	tokio@1.53.1
+	tokio-macros@2.7.2
+	toml@1.1.4+spec-1.1.0
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.25.13+spec-1.1.0
+	toml_parser@1.1.3+spec-1.1.0
+	toml_writer@1.1.2+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	udev@0.9.3
+	uds_windows@1.2.1
+	unicode-ident@1.0.24
+	unicode-segmentation@1.13.3
+	uuid@1.24.0
+	version-compare@0.2.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen@0.2.126
+	wasm-bindgen-macro@0.2.126
+	wasm-bindgen-macro-support@0.2.126
+	wasm-bindgen-shared@0.2.126
+	wayland-backend@0.3.16
+	wayland-client@0.31.15
+	wayland-csd-frame@0.3.0
+	wayland-cursor@0.31.14
+	wayland-protocols@0.32.13
+	wayland-protocols-experimental@20250721.0.1
+	wayland-protocols-misc@0.3.12
+	wayland-protocols-wlr@0.3.12
+	wayland-scanner@0.31.11
+	wayland-sys@0.31.11
+	windows-link@0.2.1
+	windows-sys@0.48.0
+	windows-sys@0.61.2
+	windows-targets@0.48.5
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_msvc@0.48.5
+	windows_i686_gnu@0.48.5
+	windows_i686_msvc@0.48.5
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_msvc@0.48.5
+	winnow@1.0.4
+	wit-bindgen@0.57.1
+	xcursor@0.3.11
+	xkbcommon@0.8.0
+	xkeysym@0.2.1
+	xml-rs@0.8.28
+	zbus@5.18.0
+	zbus_macros@5.18.0
+	zbus_names@4.3.4
+	zmij@1.0.23
+	zune-core@0.5.1
+	zune-jpeg@0.5.15
+	zvariant@5.13.1
+	zvariant_derive@5.13.1
+	zvariant_utils@3.5.0
+"
+
+inherit cargo desktop
+
+DESCRIPTION="Draw and annotate on the screen on Wayland"
+HOMEPAGE="https://github.com/devmobasa/wayscriber"
+SRC_URI="
+	https://github.com/devmobasa/wayscriber/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions Unicode-3.0 Unlicense"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	dev-libs/libinput:=
+	gui-libs/gtk4-layer-shell
+	gui-libs/gtk:4
+	gui-libs/libadwaita:1
+	media-libs/graphene
+	virtual/libudev:=
+	x11-libs/cairo
+	x11-libs/gdk-pixbuf:2
+	x11-libs/libxkbcommon
+	x11-libs/pango
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install
+	domenu packaging/wayscriber.desktop
+	einstalldocs
+}

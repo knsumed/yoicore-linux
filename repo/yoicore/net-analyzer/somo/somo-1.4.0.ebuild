@@ -1,0 +1,238 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.87.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.3
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.3
+	anstyle-wincon@3.0.9
+	anyhow@1.0.98
+	assert_cmd@2.2.2
+	autocfg@1.5.0
+	bindgen@0.70.1
+	bindgen@0.72.0
+	bitflags@1.3.2
+	bitflags@2.9.1
+	block-buffer@0.10.4
+	bstr@1.12.0
+	bumpalo@3.19.0
+	byteorder@1.5.0
+	bytes@1.10.1
+	cc@1.2.29
+	cexpr@0.6.0
+	cfg-if@1.0.1
+	cfg_aliases@0.2.1
+	chrono@0.4.41
+	clang-sys@1.8.1
+	clap@4.6.6
+	clap_builder@4.6.6
+	clap_complete@4.6.9
+	clap_derive@4.6.4
+	clap_lex@1.0.0
+	colorchoice@1.0.4
+	convert_case@0.7.1
+	coolor@1.1.0
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crc32fast@1.5.0
+	crokey@1.3.0
+	crokey-proc_macros@1.3.0
+	crossbeam@0.8.4
+	crossbeam-channel@0.5.15
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-queue@0.3.12
+	crossbeam-utils@0.8.21
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.6
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	derive_builder@0.20.2
+	derive_builder_core@0.20.2
+	derive_builder_macro@0.20.2
+	derive_more@2.0.1
+	derive_more-impl@2.0.1
+	difflib@0.4.0
+	digest@0.10.7
+	document-features@0.2.11
+	dyn-clone@1.0.19
+	either@1.15.0
+	errno@0.3.13
+	etcetera@0.11.0
+	fastrand@2.3.0
+	flate2@1.1.2
+	float-cmp@0.10.0
+	fnv@1.0.7
+	fuzzy-matcher@0.3.7
+	generic-array@0.14.7
+	getrandom@0.3.3
+	glob@0.3.2
+	handlebars@6.4.4
+	heck@0.5.0
+	hex@0.4.3
+	iana-time-zone@0.1.63
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	inquire@0.9.4
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itoa@1.0.15
+	js-sys@0.3.77
+	lazy-regex@3.4.1
+	lazy-regex-proc_macros@3.4.1
+	libc@0.2.189
+	libloading@0.8.8
+	libproc@0.14.10
+	linux-raw-sys@0.12.1
+	litrs@0.4.1
+	lock_api@0.4.13
+	log@0.4.27
+	memchr@2.7.5
+	minimad@0.16.0
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.0.4
+	netlink-packet-core@0.7.0
+	netlink-packet-sock-diag@0.4.2
+	netlink-packet-utils@0.5.2
+	netlink-sys@0.8.7
+	netstat2@0.11.2
+	nix@0.31.3
+	nom@7.1.3
+	normalize-line-endings@0.3.0
+	num-derive@0.3.3
+	num-modular@0.6.1
+	num-order@1.2.0
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	paste@1.0.15
+	pest@2.8.1
+	pest_derive@2.8.1
+	pest_generator@2.8.1
+	pest_meta@2.8.1
+	predicates@3.1.4
+	predicates-core@1.0.9
+	predicates-tree@1.0.12
+	prettyplease@0.2.35
+	proc-macro2@1.0.106
+	procfs@0.18.0
+	procfs-core@0.18.0
+	quote@1.0.45
+	r-efi@5.3.0
+	redox_syscall@0.5.13
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc-hash@1.1.0
+	rustc-hash@2.1.1
+	rustix@1.1.4
+	rustversion@1.0.21
+	scopeguard@1.2.0
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	sha2@0.10.9
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.5
+	smallvec@1.15.1
+	strict@0.2.0
+	strsim@0.11.1
+	syn@1.0.109
+	syn@2.0.117
+	syn@3.0.3
+	tempfile@3.27.0
+	termimad@0.35.3
+	termtree@0.5.1
+	thiserror@1.0.69
+	thiserror@2.0.12
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.12
+	thread_local@1.1.9
+	typenum@1.18.0
+	ucd-trie@0.1.7
+	unicode-ident@1.0.18
+	unicode-segmentation@1.12.0
+	unicode-width@0.1.14
+	unicode-width@0.2.1
+	utf8parse@0.2.2
+	version_check@0.9.5
+	wait-timeout@0.2.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.61.2
+	windows-implement@0.60.0
+	windows-interface@0.59.1
+	windows-link@0.1.3
+	windows-link@0.2.1
+	windows-result@0.3.4
+	windows-strings@0.4.2
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-targets@0.53.2
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	wit-bindgen-rt@0.39.0
+	zmij@1.0.2
+"
+
+inherit cargo
+
+DESCRIPTION="Readable replacement for netstat with a process view"
+HOMEPAGE="https://github.com/theopfr/somo"
+SRC_URI="
+	https://github.com/theopfr/somo/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+BDEPEND="
+	llvm-core/clang
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
