@@ -13,7 +13,7 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
-CONFIG_CHECK="LIBCRC32C"
+CONFIG_CHECK="CRC32"
 
 pkg_setup() {
 	linux-mod-r1_pkg_setup

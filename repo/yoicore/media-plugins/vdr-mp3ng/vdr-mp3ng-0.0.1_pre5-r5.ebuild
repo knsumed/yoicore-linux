@@ -60,6 +60,12 @@ src_prepare() {
 	#wrt bug 740247, 786240
 	sed -e "s:while(fgets(buffer,sizeof(buffer),f)>0:while(fgets(buffer,sizeof(buffer),f)> (char *)0:" \
 		-i data-mp3.c || die
+
+	# these functions return a pointer
+	sed -i "s:return false;:return NULL;:" bitmap.c || die
+
+	# vdr 2.8 wants the caller to hold a lock
+	sed -i "s/cControl \*control=cControl::Control();/cMutexLock lock; cControl *control=cControl::Control(lock);/" mp3ng.c || die
 }
 
 src_install() {

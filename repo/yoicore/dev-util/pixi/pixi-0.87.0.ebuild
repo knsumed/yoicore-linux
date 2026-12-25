@@ -65,9 +65,10 @@ src_prepare() {
 
 src_configure() {
 	# std::fs::set_times is stable since Rust 1.99
-	export RUSTC_BOOTSTRAP=rattler_package_streaming
+	export RUSTC_BOOTSTRAP=rattler,rattler_package_streaming,pixi_utils
 	sed -i '1i #![feature(fs_set_times)]' \
-		"${ECARGO_VENDOR}"/rattler_package_streaming-*/src/lib.rs || die
+		"${ECARGO_VENDOR}"/rattler{,_package_streaming}-[0-9]*/src/lib.rs \
+		crates/pixi_utils/src/lib.rs || die
 
 	local myfeatures=(
 		$(usex rustls rustls native-tls)

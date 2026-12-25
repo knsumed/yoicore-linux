@@ -16,7 +16,8 @@ LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64"
 
-IUSE="+winebridge"
+# off: our wine has no import libraries for winegcc -shared
+IUSE="winebridge"
 
 RDEPEND="
 	dev-qt/qtbase:6
@@ -46,10 +47,12 @@ src_configure() {
 src_install() {
 	cmake_src_install
 
-	# Fix rpaths - These three have DT_RUNPATH='-Wl:/usr/lib' otherwise.
-	patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/NPClient64.dll.so" || die 'Could not fix rpath'
-	patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/NPClient64UDP.dll.so" || die 'Could not fix rpath'
-	patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/Tester64.exe.so" || die 'Could not fix rpath'
+	if use winebridge; then
+		# Fix rpaths - These three have DT_RUNPATH='-Wl:/usr/lib' otherwise.
+		patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/NPClient64.dll.so" || die 'Could not fix rpath'
+		patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/NPClient64UDP.dll.so" || die 'Could not fix rpath'
+		patchelf --set-rpath '$ORIGIN' "${ED}/usr/lib/linuxtrack/Tester64.exe.so" || die 'Could not fix rpath'
+	fi
 
 	# Move docs to corret location (CMakeLists.txt hard-codes /usr/share/doc/linuxtrack)
 	mv "${ED}/usr/share/doc/linuxtrack" "${ED}/usr/share/doc/${PN}-${PV}"

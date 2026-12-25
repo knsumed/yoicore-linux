@@ -224,3 +224,4 @@ x11-misc/primus  gcc.bashrc
 net-dialup/syncterm  gcc.bashrc
 sci-mathematics/dataplot  legacy-c.bashrc
 games-rpg/openglad  legacy-cxx.bashrc
+sci-mathematics/polymake  gcc.bashrc

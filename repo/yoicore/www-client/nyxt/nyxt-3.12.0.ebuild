@@ -48,6 +48,16 @@ if [[ "${PV}" != 9999 ]]; then
 	}
 fi
 
+src_prepare() {
+	default
+	# newer sbcl has 0 instead of NIL for no reader function (fixed in named-readtables)
+	sed -i '/#+sbcl/,/^$/s/(if reader-fn$/(if (and reader-fn (not (eql reader-fn 0)))/' \
+		_build/named-readtables/src/cruft.lisp || die
+	# warnings of newer compilers are no errors, a changed literal list is one
+	sed -i '/FAIL-ON-WARNINGS/d' nyxt.asd || die
+	sed -i "s/'(extra-modes)/(list 'extra-modes)/" source/prompt-buffer.lisp || die
+}
+
 src_compile() {
 	emake all
 	use doc && emake doc

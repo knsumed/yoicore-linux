@@ -53,6 +53,12 @@ RDEPEND="${DEPEND}
 	dev-perl/XML-SAX
 	dev-perl/XML-Writer"
 
+src_prepare() {
+	default
+	# the release before perl 5.44 refuses it
+	sed -i 's/\$\] >= 5.044/$] >= 5.046/' support/configure.pl || die
+}
+
 src_configure() {
 	# Without this, the build system tries to use "the highest possible"
 	# optimization level and will override what's in your CXXFLAGS.

@@ -47,6 +47,7 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	dev-libs/protobuf[protoc(+)]
 	dev-libs/glib:2
 	dev-util/blueprint-compiler
 	sys-devel/gettext

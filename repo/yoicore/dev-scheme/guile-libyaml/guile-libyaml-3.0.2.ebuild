@@ -29,8 +29,8 @@ src_compile() {
 		guild() {
 			GUILE_LOAD_COMPILED_PATH="${BUILD_DIR}" GUILE_LOAD_PATH="${S}" edo "${GUILD}" "${@}" || die
 		}
-		# Generate bindings using NYACC
-		guild compile-ffi --no-exec "${S}"/yaml/libyaml.ffi
+		# Generate bindings using NYACC, whose preprocessor cannot read the builtin macros of clang
+		CC=gcc guild compile-ffi --no-exec "${S}"/yaml/libyaml.ffi
 
 		# Compile modules
 		mkdir -p "${BUILD_DIR}"/ccache || die

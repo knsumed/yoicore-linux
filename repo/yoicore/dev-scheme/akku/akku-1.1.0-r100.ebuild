@@ -37,12 +37,29 @@ DEPEND="${RDEPEND}"
 QA_PREBUILT="usr/*/${PN}/guile/*/site-ccache/*"
 
 src_prepare() {
-	# Guile 3.0 loses the temporaries of this portable macro; its own define-values works
-	cat <<-EOF > .akku/lib/spells/define-values.sls || die
-		(library (spells define-values)
-		  (export define-values)
-		  (import (only (guile) define-values)))
+	# Guile 3.0 loses the temporaries of define-values here: the same library with plain definitions
+	cat <<-EOF > .akku/lib/spells/procedure-annotations.sls || die
+		#!r6rs
+		(library (spells procedure-annotations)
+		  (export annotate-procedure procedure-annotation)
+		  (import (rnrs base))
+		  (define tag (list 'procedure-annotation))
+		  (define (annotate-procedure proc value)
+		    (lambda args
+		      (if (and (pair? args) (null? (cdr args)) (eq? (car args) tag))
+		          value
+		          (apply proc args))))
+		  (define (procedure-annotation proc)
+		    (proc tag)))
 	EOF
+
+	perl -0pi -e 's/\(define-values \(maximum-tier.*?\(least-fixnum\)\)\)\)\)\)\n/
+(define maximum-tier (make-tier (greatest-fixnum)))
+(define conflict-tier (make-tier (greatest-fixnum)))
+(define already-generated-tier (make-tier (- (greatest-fixnum) 1)))
+(define defer-tier (make-tier (- (greatest-fixnum) 2)))
+(define minimum-tier (make-tier (least-fixnum)))
+/s or die' lib/solver/internals.sls || die
 
 	guile_src_prepare
 
