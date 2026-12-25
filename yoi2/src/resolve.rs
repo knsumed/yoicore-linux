@@ -137,7 +137,7 @@ impl<'a> Resolver<'a> {
             index,
             installed,
             installed_by_cp,
-            new_deps: index.pkgs.iter().map(|_| OnceCell::new()).collect(),
+            new_deps: (0..index.pkgs.len()).map(|_| OnceCell::new()).collect(),
             old_deps: installed.iter().map(|_| OnceCell::new()).collect(),
             users: OnceCell::new(),
             targets: Vec::new(),
@@ -178,7 +178,7 @@ impl<'a> Resolver<'a> {
         let mut errors = Vec::new();
         let mut current = Vec::new();
         for t in targets {
-            let best = self.index.version_ids(&t.cp()).iter().copied().find(|&i| self.fits(t, &HashSet::new(), &self.index.pkgs[i]));
+            let best = self.index.version_ids(&t.cp()).find(|&i| self.fits(t, &HashSet::new(), &self.index.pkgs[i]));
             let Some(i) = best else {
                 errors.push(format!("{t}: no package in the repository matches"));
                 continue;
@@ -240,7 +240,7 @@ impl<'a> Resolver<'a> {
             let cp = a.cp();
             let have = self.old_ones(&cp).filter(|&j| a.matches(&self.installed[j].pkg.candidate()));
             let Some(have) = have.map(|j| &self.installed[j].pkg.cpv().version).max() else { continue };
-            let best = self.index.version_ids(&cp).iter().copied().filter(usable);
+            let best = self.index.version_ids(&cp).filter(usable);
             let Some(i) = best.into_iter().find(|&i| a.matches(&self.index.pkgs[i].candidate())) else { continue };
             // shortcut: an atom like `<foo-3` does not limit the update within
             // the slot; `yoi hold` does.
@@ -375,7 +375,7 @@ impl<'a> Resolver<'a> {
 
     /// Versions of the index in the slot of `p`, best first.
     fn in_slot(&self, p: &Pkg) -> impl Iterator<Item = usize> {
-        let ids = self.index.version_ids(cp_of(&p.cpv)).iter().copied();
+        let ids = self.index.version_ids(cp_of(&p.cpv));
         ids.filter(|&i| self.index.pkgs[i].slot_name() == p.slot_name())
     }
 
@@ -433,7 +433,7 @@ impl<'a> Resolver<'a> {
 
     /// A version of the index for `a` that nothing speaks against.
     fn candidate(&self, s: &State, a: &Atom, flags: &HashSet<String>) -> Option<usize> {
-        self.index.version_ids(&a.cp()).iter().copied().find(|&i| {
+        self.index.version_ids(&a.cp()).find(|&i| {
             self.fits(a, flags, &self.index.pkgs[i])
                 && !s.ruled.contains_key(&i)
                 && self.over_held(i).is_none()
@@ -523,7 +523,7 @@ impl<'a> Resolver<'a> {
         for a in atoms.iter().filter(|a| a.blocker == Blocker::None) {
             let fits = |p: &Pkg| self.fits(a, self.pkg(at).use_set(), p);
             known |= self.index.contains_cp(&a.cp());
-            for &i in self.index.version_ids(&a.cp()).iter().filter(|&&i| fits(&self.index.pkgs[i])) {
+            for i in self.index.version_ids(&a.cp()).filter(|&i| fits(&self.index.pkgs[i])) {
                 if let Some(r) = s.ruled.get(&i) {
                     why.get_or_insert_with(|| r.clone());
                 } else if let Some(j) = self.over_held(i) {

@@ -1,11 +1,14 @@
 // Copyright 2026 yoiCore-linux contributors
 // SPDX-License-Identifier: GPL-2.0-only
 //! The binhost index: Portage's `Packages` file (architecture C50, C54)
-//! and yoi's compact binary copy of it, read on every command.
+//! and yoi's own copy of it, of which a command reads only what it needs.
 
 use crate::version::Cpv;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+use std::fs::File;
 use std::io::{self, Read, Write};
+use std::ops::Range;
+use std::os::unix::fs::FileExt;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -33,14 +36,9 @@ pub struct Pkg {
     pub defined_phases: String,
     /// Binhost URI the package comes from (set by `yoi refresh`, not in Packages).
     pub base: String,
-    parsed: OnceLock<Parsed>,
-}
-
-#[derive(Clone, Debug)]
-struct Parsed {
-    cpv: Cpv,
-    use_set: HashSet<String>,
-    iuse_set: HashSet<String>,
+    parsed: OnceLock<Cpv>,
+    /// The words of `use_flags`, and of `iuse` without their signs.
+    flags: OnceLock<(HashSet<String>, HashSet<String>)>,
 }
 
 const FIELDS: [&str; 20] = [
@@ -73,7 +71,7 @@ impl Pkg {
         })
     }
 
-    fn field(&self, key: &str) -> std::borrow::Cow<'_, str> {
+    pub(crate) fn field(&self, key: &str) -> std::borrow::Cow<'_, str> {
         let v: &str = match key {
             "SIZE" => return self.size.to_string().into(),
             "BUILD_TIME" => return self.build_time.to_string().into(),
@@ -108,36 +106,34 @@ impl Pkg {
         } else if let Some(f) = self.field_mut(key) {
             // The list may be unsigned: no control character of it may reach
             // the terminal (`search`, `info`, error messages).
-            *f = value.replace(char::is_control, " ");
+            let plain = !value.bytes().any(|b| b < b' ' || b == 0x7f || b == 0xc2); // 0xc2: may start one
+            *f = if plain { value.to_string() } else { value.replace(char::is_control, " ") };
         }
     }
 
-    fn parsed(&self) -> &Parsed {
-        self.parsed.get_or_init(|| Parsed {
-            cpv: Cpv::parse(&self.cpv).unwrap_or_else(|| Cpv {
+    pub fn cpv(&self) -> &Cpv {
+        self.parsed.get_or_init(|| {
+            Cpv::parse(&self.cpv).unwrap_or_else(|| Cpv {
                 category: "invalid".into(),
                 name: self.cpv.clone(),
                 version: crate::version::Version::parse("0").unwrap(),
-            }),
-            use_set: self.use_flags.split_whitespace().map(str::to_string).collect(),
-            iuse_set: self
-                .iuse
-                .split_whitespace()
-                .map(|f| f.trim_start_matches(['+', '-']).to_string())
-                .collect(),
+            })
         })
     }
 
-    pub fn cpv(&self) -> &Cpv {
-        &self.parsed().cpv
+    fn flags(&self) -> &(HashSet<String>, HashSet<String>) {
+        self.flags.get_or_init(|| {
+            let iuse = self.iuse.split_whitespace().map(|f| f.trim_start_matches(['+', '-']).to_string());
+            (self.use_flags.split_whitespace().map(str::to_string).collect(), iuse.collect())
+        })
     }
 
     pub fn use_set(&self) -> &HashSet<String> {
-        &self.parsed().use_set
+        &self.flags().0
     }
 
     pub fn iuse_set(&self) -> &HashSet<String> {
-        &self.parsed().iuse_set
+        &self.flags().1
     }
 
     /// The slot without its sub-slot, "0" when unset.
@@ -183,20 +179,66 @@ impl Pkg {
     }
 }
 
-/// All packages of one binhost, indexed by `category/name`.
+/// The packages of an index, by position.
+#[derive(Debug, Default)]
+pub struct Pkgs {
+    cells: Vec<OnceLock<Box<Pkg>>>,
+    /// The cache they are read from when they are asked for, and where each
+    /// one starts in it; the last number is the end of the file.
+    file: Option<(File, Vec<u32>)>,
+}
+
+impl Pkgs {
+    pub fn len(&self) -> usize {
+        self.cells.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.cells.is_empty()
+    }
+
+    fn load(&self, i: usize) -> Option<Pkg> {
+        let (file, at) = self.file.as_ref()?;
+        let mut data = vec![0; at[i + 1].checked_sub(at[i])? as usize];
+        file.read_exact_at(&mut data, at[i].into()).ok()?;
+        let mut r = Reader { data: &data, pos: 0 };
+        let mut p = Pkg::default();
+        for f in FIELDS {
+            p.set(f, r.str()?);
+        }
+        Some(p)
+    }
+}
+
+impl std::ops::Index<usize> for Pkgs {
+    type Output = Pkg;
+
+    fn index(&self, i: usize) -> &Pkg {
+        self.cells[i].get_or_init(|| Box::new(self.load(i).expect("the package list is damaged: run `sudo yoi refresh`")))
+    }
+}
+
+/// All packages of the binhosts, sorted by `category/name`, the best version
+/// of each first.
 #[derive(Debug, Default)]
 pub struct Index {
     pub header: Vec<(String, String)>,
-    pub pkgs: Vec<Pkg>,
-    by_cp: HashMap<String, Vec<usize>>,
+    pub pkgs: Pkgs,
+    /// Every `category/name`, one on a line, and where each line starts.
+    names: String,
+    name_at: Vec<u32>,
+    /// Position in `pkgs` of the first version of each name; then their number.
+    first: Vec<u32>,
+    /// Description of the best version of each name, in lower case, for `search`.
+    descs: OnceLock<String>,
 }
 
 impl Index {
     /// Parses Portage's `Packages` text.
     pub fn parse_packages(text: &str) -> Result<Index, String> {
-        let mut blocks = text.split("\n\n");
+        let mut lines = text.lines();
         let mut header = Vec::new();
-        for line in blocks.next().unwrap_or("").lines() {
+        for line in lines.by_ref().take_while(|l| !l.is_empty()) {
             if let Some((k, v)) = line.split_once(':') {
                 header.push((k.to_string(), v.trim_start().to_string()));
             }
@@ -207,22 +249,18 @@ impl Index {
             .map(|(_, v)| v.clone())
             .unwrap_or_default();
         let mut pkgs = Vec::new();
-        for block in blocks {
-            if block.trim().is_empty() {
-                continue;
-            }
+        while let Some(start) = lines.find(|l| !l.trim().is_empty()) {
             let mut p = Pkg { repo: inherited_repo.clone(), ..Pkg::default() };
-            for line in block.lines() {
+            for line in std::iter::once(start).chain(lines.by_ref().take_while(|l| !l.is_empty())) {
                 if let Some((k, v)) = line.split_once(':') {
                     p.set(k, v.trim_start());
                 }
             }
             if p.cpv.is_empty() {
-                return Err(format!("index entry without CPV: {}", block.escape_debug()));
+                return Err(format!("index entry without CPV: {}", start.escape_debug()));
             }
-            if Cpv::parse(&p.cpv).is_none() {
-                return Err(format!("invalid CPV '{}' in the index", p.cpv));
-            }
+            let cpv = Cpv::parse(&p.cpv).ok_or_else(|| format!("invalid CPV '{}' in the index", p.cpv))?;
+            p.parsed = OnceLock::from(cpv);
             // It becomes a file name of the cache.
             if p.path.starts_with('/') || p.path.split('/').any(|c| c == "..") {
                 return Err(format!("{}: unsafe path '{}' in the index", p.cpv, p.path));
@@ -232,22 +270,30 @@ impl Index {
         Ok(Index::from_parts(header, pkgs))
     }
 
-    pub fn from_parts(header: Vec<(String, String)>, pkgs: Vec<Pkg>) -> Index {
-        let mut by_cp: HashMap<String, Vec<usize>> = HashMap::new();
+    pub fn from_parts(header: Vec<(String, String)>, mut pkgs: Vec<Pkg>) -> Index {
+        // Best first: highest version, then last build.
+        pkgs.sort_by(|a, b| {
+            let (ca, cb) = (a.cpv(), b.cpv());
+            (&ca.category, &ca.name).cmp(&(&cb.category, &cb.name)).then_with(|| cb.version.cmp(&ca.version)).then_with(|| b.cmp_build(a))
+        });
+        let (mut names, mut first) = (String::new(), Vec::new());
+        let mut last = "";
         for (i, p) in pkgs.iter().enumerate() {
-            by_cp.entry(cp_of(&p.cpv).to_string()).or_default().push(i);
+            let cp = &p.cpv[..p.cpv().category.len() + 1 + p.cpv().name.len()];
+            if cp != last {
+                names.extend([cp, "\n"]);
+                first.push(i as u32);
+                last = cp;
+            }
         }
-        for list in by_cp.values_mut() {
-            // Best first: highest version, then last build.
-            list.sort_by(|&a, &b| {
-                let (pa, pb) = (&pkgs[a], &pkgs[b]);
-                pb.cpv()
-                    .version
-                    .cmp(&pa.cpv().version)
-                    .then_with(|| pb.cmp_build(pa))
-            });
-        }
-        Index { header, pkgs, by_cp }
+        first.push(pkgs.len() as u32);
+        let pkgs = Pkgs { cells: pkgs.into_iter().map(|p| OnceLock::from(Box::new(p))).collect(), file: None };
+        Index { header, pkgs, name_at: starts(&names), names, first, descs: OnceLock::new() }
+    }
+
+    /// The packages, each with the binhost it comes from.
+    pub fn into_pkgs(self, base: &str) -> impl Iterator<Item = Pkg> {
+        self.pkgs.cells.into_iter().filter_map(OnceLock::into_inner).map(move |p| Pkg { base: base.to_string(), ..*p })
     }
 
     pub fn header(&self, key: &str) -> Option<&str> {
@@ -256,33 +302,34 @@ impl Index {
 
     /// Versions of `category/name`, best first.
     pub fn versions(&self, cp: &str) -> impl Iterator<Item = &Pkg> {
-        self.by_cp.get(cp).into_iter().flatten().map(|&i| &self.pkgs[i])
+        self.version_ids(cp).map(|i| &self.pkgs[i])
     }
 
     /// Positions in `pkgs` of the versions of `category/name`, best first.
-    pub fn version_ids(&self, cp: &str) -> &[usize] {
-        self.by_cp.get(cp).map(Vec::as_slice).unwrap_or(&[])
+    pub fn version_ids(&self, cp: &str) -> Range<usize> {
+        self.find(cp).map_or(0..0, |k| self.first[k] as usize..self.first[k + 1] as usize)
     }
 
     pub fn contains_cp(&self, cp: &str) -> bool {
-        self.by_cp.contains_key(cp)
+        self.find(cp).is_some()
+    }
+
+    fn find(&self, cp: &str) -> Option<usize> {
+        let name = |at: u32| self.names[at as usize..].split('\n').next().unwrap_or("");
+        self.name_at.binary_search_by(|&at| order(name(at)).cmp(&order(cp))).ok()
     }
 
     /// Names whose `name` part (without category) is `name`.
     pub fn cps_named(&self, name: &str) -> Vec<&str> {
-        let mut out: Vec<&str> = self
-            .by_cp
-            .keys()
-            .filter(|cp| cp.rsplit('/').next() == Some(name))
-            .map(String::as_str)
-            .collect();
-        out.sort();
-        out
+        // One search in the whole text is quicker than one for each line.
+        let ends = self.names.match_indices(&format!("/{name}\n")).map(|(i, m)| i + m.len() - 1).collect::<Vec<_>>();
+        let line = |end: usize| &self.names[self.names[..end].rfind('\n').map_or(0, |i| i + 1)..end];
+        ends.into_iter().map(line).filter(|_| !name.contains(['/', '\n'])).collect()
     }
 
     /// Names close to `name`, for a mistyped word; closest first, three at most.
     pub fn near(&self, name: &str) -> Vec<String> {
-        nearest(name, self.by_cp.keys().filter_map(|cp| cp.rsplit('/').next()))
+        nearest(name, self.names.lines().filter_map(|cp| cp.rsplit('/').next()))
     }
 
     /// Packages whose name or description contains every term (any case),
@@ -291,17 +338,15 @@ impl Index {
     pub fn search(&self, terms: &[String]) -> Vec<&Pkg> {
         let terms: Vec<String> = terms.iter().map(|t| t.to_lowercase()).collect();
         let mut out: Vec<&Pkg> = self
-            .by_cp
-            .iter()
-            .filter_map(|(cp, list)| {
-                let best = &self.pkgs[list[0]];
-                let hay_desc = best.desc.to_lowercase();
-                let hay_cp = cp.to_lowercase();
-                terms
-                    .iter()
-                    .all(|t| hay_cp.contains(t.as_str()) || hay_desc.contains(t.as_str()))
-                    .then_some(best)
+            .names
+            .lines()
+            .zip(self.descs().lines())
+            .enumerate()
+            .filter(|(_, (cp, desc))| {
+                let cp = cp.to_lowercase();
+                terms.iter().all(|t| cp.contains(t.as_str()) || desc.contains(t.as_str()))
             })
+            .map(|(k, _)| &self.pkgs[self.first[k] as usize])
             .collect();
         out.sort_by_cached_key(|p| {
             let name = p.cpv().name.to_lowercase();
@@ -315,28 +360,49 @@ impl Index {
         out
     }
 
-    // Compact binary copy: magic, header, then each package's fields as
-    // length-prefixed strings, in the order of FIELDS.
-    const MAGIC: &'static [u8; 8] = b"YOI2IX03";
+    fn descs(&self) -> &str {
+        self.descs.get_or_init(|| {
+            let best = self.first.iter().take(self.name_at.len());
+            best.flat_map(|&i| [self.pkgs[i as usize].desc.to_lowercase(), "\n".into()]).collect()
+        })
+    }
+
+    // The cache: magic, length of the two parts that follow; what every
+    // command needs (header, names, `first`, where each package starts); the
+    // descriptions; then each package's fields as length-prefixed strings, in
+    // the order of FIELDS.
+    const MAGIC: &'static [u8; 8] = b"YOI2IX04";
 
     pub fn write_cache(&self, path: &Path) -> io::Result<()> {
-        let mut buf = Vec::with_capacity(self.pkgs.len() * 512);
-        buf.extend_from_slice(Self::MAGIC);
-        put_u32(&mut buf, self.header.len() as u32);
-        for (k, v) in &self.header {
-            put_str(&mut buf, k);
-            put_str(&mut buf, v);
-        }
-        put_u32(&mut buf, self.pkgs.len() as u32);
-        for p in &self.pkgs {
+        let mut bodies = Vec::with_capacity(self.pkgs.len() * 700);
+        let mut at = Vec::with_capacity(self.pkgs.len() + 1);
+        for i in 0..self.pkgs.len() {
+            at.push(bodies.len() as u32);
             for f in FIELDS {
-                put_str(&mut buf, &p.field(f));
+                put_str(&mut bodies, &self.pkgs[i].field(f));
             }
         }
+        at.push(bodies.len() as u32);
+        let mut front = Vec::new();
+        put_u32(&mut front, self.header.len() as u32);
+        for (k, v) in &self.header {
+            put_str(&mut front, k);
+            put_str(&mut front, v);
+        }
+        put_str(&mut front, &self.names);
+        for list in [&self.first, &at] {
+            put_u32(&mut front, list.len() as u32);
+            list.iter().for_each(|&n| put_u32(&mut front, n));
+        }
+        let mut head = Self::MAGIC.to_vec();
+        put_u32(&mut head, front.len() as u32);
+        put_u32(&mut head, self.descs().len() as u32);
         let tmp = path.with_extension("tmp");
         let write = || {
-            let mut f = std::fs::File::create(&tmp)?;
-            f.write_all(&buf)?;
+            let mut f = File::create(&tmp)?;
+            for part in [&head, &front, self.descs().as_bytes(), &bodies] {
+                f.write_all(part)?;
+            }
             f.sync_all()?;
             std::fs::rename(&tmp, path)
         };
@@ -345,31 +411,52 @@ impl Index {
         })
     }
 
-    pub fn read_cache(path: &Path) -> io::Result<Index> {
-        let mut data = Vec::new();
-        std::fs::File::open(path)?.read_to_end(&mut data)?;
-        let bad = || io::Error::new(io::ErrorKind::InvalidData, "damaged index cache");
-        if !data.starts_with(Self::MAGIC) {
-            return Err(bad());
-        }
-        let mut r = Reader { data: &data, pos: 8 };
-        let n = r.u32().ok_or_else(bad)?;
-        let mut header = Vec::new();
-        for _ in 0..n {
-            header.push((r.string().ok_or_else(bad)?, r.string().ok_or_else(bad)?));
-        }
-        let n = r.u32().ok_or_else(bad)? as usize;
-        let mut pkgs = Vec::with_capacity(n);
-        for _ in 0..n {
-            let mut p = Pkg::default();
-            for f in FIELDS {
-                let v = r.str().ok_or_else(bad)?;
-                p.set(f, v);
+    /// `descs`: whether `search` will be used.
+    pub fn read_cache(path: &Path, descs: bool) -> io::Result<Index> {
+        let mut file = File::open(path)?;
+        let size = file.metadata()?.len();
+        let mut read = || -> Option<Index> {
+            let mut head = [0; 16];
+            file.read_exact(&mut head).ok()?;
+            let mut r = Reader { data: head.strip_prefix(Self::MAGIC)?, pos: 0 };
+            let (front, words) = (r.u32()? as usize, r.u32()? as usize);
+            let start = (head.len() + front + words) as u64;
+            if start > size {
+                return None;
             }
-            pkgs.push(p);
-        }
-        Ok(Index::from_parts(header, pkgs))
+            let mut data = vec![0; front + if descs { words } else { 0 }];
+            file.read_exact(&mut data).ok()?;
+            let mut r = Reader { data: &data, pos: 0 };
+            let header = (0..r.u32()?).map(|_| Some((r.string()?, r.string()?))).collect::<Option<_>>()?;
+            let names = r.string()?;
+            let first = r.numbers()?;
+            let mut at = r.numbers()?;
+            at.iter_mut().for_each(|n| *n = n.saturating_add(start as u32));
+            let name_at = starts(&names);
+            let good = first.len() == name_at.len() + 1 && first.is_sorted() && first.last().map(|&n| n as usize + 1) == Some(at.len())
+                && at.last().map(|&n| n.into()) == Some(size);
+            let known = OnceLock::new();
+            if descs {
+                let _ = known.set(String::from_utf8(data.split_off(front)).ok()?);
+            }
+            let pkgs = Pkgs { cells: (1..at.len()).map(|_| OnceLock::new()).collect(), file: Some((file.try_clone().ok()?, at)) };
+            good.then_some(Index { header, pkgs, names, name_at, first, descs: known })
+        };
+        read().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "damaged index cache"))
     }
+}
+
+/// Where each line of `text` starts.
+fn starts(text: &str) -> Vec<u32> {
+    let ends = text.bytes().enumerate().filter(|(_, b)| *b == b'\n').map(|(i, _)| i as u32 + 1);
+    let mut at: Vec<u32> = std::iter::once(0).chain(ends).collect();
+    at.pop();
+    at
+}
+
+/// The order of names in the index: by category, then by name.
+fn order(cp: &str) -> (&str, &str) {
+    cp.split_once('/').unwrap_or((cp, ""))
 }
 
 /// Libraries, modules, accounts and documentation, not programs.
@@ -442,14 +529,14 @@ fn put_u32(buf: &mut Vec<u8>, n: u32) {
     buf.extend_from_slice(&n.to_le_bytes());
 }
 
-fn put_str(buf: &mut Vec<u8>, s: &str) {
+pub(crate) fn put_str(buf: &mut Vec<u8>, s: &str) {
     put_u32(buf, s.len() as u32);
     buf.extend_from_slice(s.as_bytes());
 }
 
-struct Reader<'a> {
-    data: &'a [u8],
-    pos: usize,
+pub(crate) struct Reader<'a> {
+    pub data: &'a [u8],
+    pub pos: usize,
 }
 
 impl<'a> Reader<'a> {
@@ -459,7 +546,7 @@ impl<'a> Reader<'a> {
         Some(u32::from_le_bytes(b.try_into().ok()?))
     }
 
-    fn str(&mut self) -> Option<&'a str> {
+    pub fn str(&mut self) -> Option<&'a str> {
         let n = self.u32()? as usize;
         let b = self.data.get(self.pos..self.pos + n)?;
         self.pos += n;
@@ -468,6 +555,13 @@ impl<'a> Reader<'a> {
 
     fn string(&mut self) -> Option<String> {
         self.str().map(str::to_string)
+    }
+
+    fn numbers(&mut self) -> Option<Vec<u32>> {
+        let n = self.u32()? as usize;
+        let b = self.data.get(self.pos..self.pos.checked_add(n.checked_mul(4)?)?)?;
+        self.pos += 4 * n;
+        Some(b.chunks_exact(4).map(|b| u32::from_le_bytes(b.try_into().unwrap())).collect())
     }
 }
 
@@ -554,13 +648,22 @@ SIZE: 5
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("index.bin");
         idx.write_cache(&path).unwrap();
-        let back = Index::read_cache(&path).unwrap();
+        let back = Index::read_cache(&path, false).unwrap();
         assert_eq!(back.pkgs.len(), 3);
         assert_eq!(back.header("REPO"), Some("yoicore"));
         let foo = back.versions("dev-libs/foo").next().unwrap();
         assert_eq!((foo.path.as_str(), foo.size), ("dev-libs__foo__foo-1.1-2.gpkg.tar", 21));
-        std::fs::write(&path, b"garbage").unwrap();
-        assert!(Index::read_cache(&path).is_err());
+        assert_eq!(back.cps_named("bar"), ["dev-libs/bar"]);
+        assert!(back.contains_cp("dev-libs/bar") && !back.contains_cp("dev-libs/ba") && back.versions("dev-libs/baz").next().is_none());
+        for descs in [true, false] {
+            let hits = Index::read_cache(&path, descs).unwrap();
+            assert_eq!(hits.search(&["TOOLS".into()])[0].cpv, "dev-libs/bar-2");
+        }
+        let whole = std::fs::read(&path).unwrap();
+        for bad in [&b"garbage"[..], b"", &whole[..12], &whole[..60], &whole[..whole.len() - 1]] {
+            std::fs::write(&path, bad).unwrap();
+            assert!(Index::read_cache(&path, true).is_err() && Index::read_cache(&path, false).is_err());
+        }
         std::fs::remove_dir_all(dir).unwrap();
     }
 
