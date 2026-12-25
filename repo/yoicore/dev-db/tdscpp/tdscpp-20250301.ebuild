@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake
+inherit cmake flag-o-matic
 
 DESCRIPTION="C++ library to communicate with Microsoft SQL server"
 HOMEPAGE="https://github.com/maharmstone/tdscpp"
@@ -25,6 +25,7 @@ src_prepare() {
 }
 
 src_configure() {
+	append-cxxflags -include unistd.h # close()
 	local mycmakeargs=(
 		-DENABLE_KRB5="$(usex kerberos)"
 		-DWITH_OPENSSL="$(usex ssl)"

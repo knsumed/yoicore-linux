@@ -62,10 +62,5 @@ src_configure() {
 src_install() {
 	cmake_src_install
 
-	if use elibc_glibc ; then
-		dolib.so "${ED}/usr/lib/libopensmt.so"*
-		rm "${ED}/usr/lib/libopensmt.so"* || die
-	fi
-
 	rm "${ED}/usr/lib/libopensmt.a" || die
 }

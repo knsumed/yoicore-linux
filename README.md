@@ -25,7 +25,7 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 | Installation | tested in QEMU/KVM on ext4: BIOS and UEFI, and UEFI with advina |
 | Packages | about 19,600 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
-| Other desktops | 15 start in a virtual machine installed from `iso-20261225`: advina, COSMIC, GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt (X11 and Wayland), Hyprland, niri, Sway, labwc, i3 and Openbox. The installer's 14 choices were each logged into at their login screen (virtual machine only) |
+| Other desktops | The installer offers 46 desktops and window managers and installs each with its login screen. Each was logged into in a virtual machine, except the newest changes (see the [roadmap](docs/roadmap.md)); on real hardware, only the text console has been tried |
 | `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only; `--source` compiles with Portage. On the ISO since `iso-20261225` |
 
 Know this before you try it:
@@ -43,9 +43,9 @@ Know this before you try it:
 ## Try it
 
 Requirements: a 64-bit x86 processor with x86-64-v2 (most since 2009), 2 GB
-of RAM (4 GB for a desktop), a 16 GiB disk or larger, a **wired** connection
-(ISOs made after 2026-12-23 also
-[support Wi-Fi](docs/user-guide.md#wi-fi-during-the-installation)).
+of RAM (4 GB for a desktop), a 16 GiB disk or larger, and an Internet
+connection for the desktop: a cable, or
+[Wi-Fi from the installer's menu](docs/user-guide.md#wi-fi-during-the-installation).
 
 1. Download `yoicore-<date>-x86_64.iso` and `SHA256SUMS` from the
    [latest release](https://github.com/knsumed/yoicore-linux/releases/latest)

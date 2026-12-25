@@ -225,3 +225,4 @@ net-dialup/syncterm  gcc.bashrc
 sci-mathematics/dataplot  legacy-c.bashrc
 games-rpg/openglad  legacy-cxx.bashrc
 sci-mathematics/polymake  gcc.bashrc
+app-misc/irtrans-irserver  legacy-c.bashrc

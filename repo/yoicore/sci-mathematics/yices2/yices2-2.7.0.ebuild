@@ -26,7 +26,7 @@ IUSE="+mcsat"
 RDEPEND="
 	dev-libs/gmp:=
 	mcsat? (
-		sci-mathematics/libpoly:=
+		>=sci-mathematics/libpoly-0.2.0:=
 		sci-mathematics/cudd:=
 	)
 "

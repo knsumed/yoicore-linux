@@ -28,6 +28,8 @@ PATCHES=(
 src_prepare() {
 	cp "${FILESDIR}"/systemtls.mak Makefile || die
 	default
+	# our sqlite refuses "text" in double quotes
+	sed -i "s/sqlite3 \\(.*example.sql\\)/sqlite3 -cmd '.dbconfig dqs_dml on' \\1/" Makefile || die
 }
 
 src_configure() {

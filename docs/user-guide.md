@@ -17,8 +17,8 @@ running system is marked **(not tested)**.
 ## Installing
 
 Download, check and boot the ISO as shown in the [README](../README.md#try-it).
-A wired connection works by itself; for Wi-Fi, see
-[below](#wi-fi-during-the-installation). The boot menu has two
+A cable works by itself; [Wi-Fi](#wi-fi-during-the-installation) is the first
+entry of the menu. The boot menu has two
 entries, the installer and a shell without it. The live system logs in as root
 without a password; the installed one does not.
 
@@ -35,7 +35,7 @@ search a list with `/`. Entries marked `*` are required.
 | Root password | locked | you administer with `sudo` |
 | User account `*` | | member of `wheel`, which may use `sudo` |
 | SSH server | disabled | |
-| Desktop | advina when connected, else none | [13 desktops](#choosing-a-desktop), downloaded during the installation (advina: about 650 MiB) |
+| Desktop | advina when connected, else none | [46 desktops](#choosing-a-desktop), downloaded during the installation (advina: about 650 MiB) |
 
 Nothing is written before you choose Install and type `YES`. Then remove the
 medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
@@ -191,24 +191,25 @@ from starting on these ISOs.
 
 ## Choosing a desktop
 
-The installer offers these desktops, downloads the one you choose, and enables
-its login screen and services. Each of them has started in a virtual machine;
-installing them **from the installer** is new and, except for advina, **(not
-tested)**.
+The installer offers 46 desktops and window managers. It downloads the one you
+choose with its login screen, sound, network, Bluetooth, graphics drivers, fonts
+and Firefox, and enables what it needs. Each has been logged into in a virtual
+machine, not on real hardware.
 
 | Desktop | Set | Login screen |
 |---|---|---|
 | advina (default) | `@yoicore-desktop` | its own (greetd) |
 | GNOME | `@yoicore-desktop-gnome` | GDM |
-| KDE Plasma | `@yoicore-desktop-kde` | SDDM |
-| XFCE, Cinnamon, MATE | `@yoicore-desktop-xfce`, `-cinnamon`, `-mate` | LightDM |
-| LXQt (X11 session) | `@yoicore-desktop-lxqt` | SDDM |
-| COSMIC, Hyprland, niri, sway, labwc | `@yoicore-desktop-cosmic`, `-hyprland`, `-niri`, `-sway`, `-labwc` | tuigreet, in text mode (greetd) |
-| i3, Openbox | `@yoicore-desktop-i3`, `-openbox` | LightDM |
+| KDE Plasma | `@yoicore-desktop-kde` | SDDM with Plasma's theme (Plasma's new login manager needs systemd) |
+| LXQt | `@yoicore-desktop-lxqt` | SDDM |
+| COSMIC | `@yoicore-desktop-cosmic` | COSMIC's own (greetd) |
+| Pantheon | `@yoicore-desktop-pantheon` | its own (LightDM) |
+| XFCE, Cinnamon, MATE, Budgie, LXDE, Enlightenment, GNOME Flashback | `@yoicore-desktop-xfce`… | LightDM |
+| Wayland window managers: Hyprland, niri, sway, river, Wayfire, labwc… | `@yoicore-desktop-hyprland`… | tuigreet, in text mode (greetd) |
+| X11 window managers: i3, awesome, bspwm, dwm, Qtile, xmonad, Openbox, Fluxbox, IceWM… | `@yoicore-desktop-i3`… | LightDM |
 
-Every set brings sound, network, Bluetooth, fonts and Firefox. About 30 more
-desktops have a set, for example Budgie, Pantheon, LXDE or Enlightenment: see
-`ls /var/db/repos/yoicore/sets`. Most of those were never started.
+A few more have a set that the installer does not offer, because they do not
+build or were never started: see `ls /var/db/repos/yoicore/sets`.
 
 ### Adding a desktop later
 
