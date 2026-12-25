@@ -81,6 +81,9 @@ EOF
 
 	sed -Ei 's/^(X265_LIBS:=.+\.a)$/\1 -lnuma/' Makefile || die
 
+	sed -i '/cmake_policy(SET CMP/s/OLD/NEW/' x265/source/CMakeLists.txt || die
+	sed -i 's/register uint32_t/uint32_t/' x265/source/common/md5.cpp || die
+
 	# CMake 4.3 wants one more module for each assembler; x265 brings its own for yasm
 	mkdir -p x265/source/cmake/Internal || die
 	cat <<-EOF > x265/source/cmake/Internal/CMakeInspectASM_YASMLinker.cmake || die

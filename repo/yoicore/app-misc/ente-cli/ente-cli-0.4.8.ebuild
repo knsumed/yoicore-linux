@@ -39,7 +39,7 @@ src_prepare() {
 	default
 
 	# cargo refuses to switch off default features that the workspace leaves on
-	sed -i '/^ente-core = /s/, default-features = false//' rust/crates/auth/Cargo.toml || die
+	sed -i '/workspace = true/s/, default-features = false//' rust/{crates,apps}/*/Cargo.toml || die
 }
 
 src_compile() {

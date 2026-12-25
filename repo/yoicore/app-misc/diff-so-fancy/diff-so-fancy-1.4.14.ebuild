@@ -28,7 +28,7 @@ BDEPEND="
 	)
 "
 
-DOCS=( README.md history.md pro-tips.md )
+DOCS=( README.md docs/history.md docs/pro-tips.md )
 
 src_prepare() {
 	default
@@ -41,6 +41,9 @@ src_prepare() {
 	# en_US locale is not always available, C is.
 	sed -i "s/LC_CTYPE=.*/LC_CTYPE=C.UTF-8/" test/test_helper/util.bash || die
 }
+
+# make only packs the script and its module into one file for a manual install
+src_compile() { :; }
 
 src_install() {
 	dobin "${PN}"

@@ -26,7 +26,7 @@ src_prepare() {
 	default
 
 	# the declaration has no default argument
-	sed -i 's/str = 0)/str)/' gtkguitune/lcdview.cc || die
+	sed -i 's/str = 0)/str)/' lcdview.cc || die
 }
 
 src_configure() {

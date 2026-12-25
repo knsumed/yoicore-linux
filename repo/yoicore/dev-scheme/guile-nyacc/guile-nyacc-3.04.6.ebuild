@@ -18,6 +18,11 @@ KEYWORDS="amd64"
 RDEPEND="${GUILE_DEPS}"
 DEPEND="${RDEPEND}"
 
+src_compile() {
+	# the rules miss that ffi-help needs the generated parser tables
+	MAKEOPTS+=" -j1" guile_src_compile
+}
+
 src_install() {
 	guile_src_install
 
