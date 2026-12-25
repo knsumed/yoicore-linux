@@ -133,6 +133,11 @@ touch "${target}/${chroot_ok}"
 keys=()
 if compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null; then
 	keys=(sec-keys/openpgp-keys-yoicore)
+	# That package makes the verify keyring, but Portage needs it to install
+	# the first signed binpkg.
+	"${top}/pipeline/keys/init-verify-keyring.sh" \
+		"$(find "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files" -name '*.asc' | sort | tail -1)" \
+		"${target}/etc/portage/gnupg"
 else
 	# No key yet: take it out of @system (as the builder does), or the
 	# @system update below and later ones on installed systems fail.

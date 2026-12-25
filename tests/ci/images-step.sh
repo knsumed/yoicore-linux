@@ -169,8 +169,11 @@ phase_iso() {
 	# this checkout) change: rebuild them, or --usepkg reuses a stale binpkg.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --usepkg-exclude='${own}' ${own}"
 	local iso_key=""
-	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
+	if [[ -s ${B}${KEYRUN}/fingerprints ]]; then
 		iso_key="GNUPGHOME=${KEYRUN}/gnupg YOI_ISO_KEY=$(sed -n 's/^S-iso //p' "${B}${KEYRUN}/fingerprints")"
+		# The checkpoint has binpkgs from before the keys: a signed ISO refuses them.
+		sign_dir /var/cache/binpkgs
+	fi
 	CHROOT_DIR=${B} in_chroot -c "cd /yoicore-src && ${iso_key} STAGE3=/var/lib/yoicore-ci/stage3.tar.zst \
 		PKGDIR=/var/cache/binpkgs OUT=/yoicore-src/work/iso-out WORK=/var/tmp/iso \
 		pipeline/make-iso.sh && rm -rf /var/tmp/iso"
@@ -386,15 +389,19 @@ sign_binpkgs() {
 	[[ -s ${B}${KEYRUN}/fingerprints ]] || die "no signing key (docs/signing.md)"
 	mkdir -p "${B}${dir}"
 	mount --bind "$1" "${B}${dir}"
+	sign_dir "${dir}"
+	unmount_builder
+}
+
+sign_dir() { # directory inside the builder; needs unlock_keys
 	CHROOT_DIR=${B} in_chroot -c "set -e
 		tool=\$(find /usr/lib/portage /usr/lib/python-exec /usr/bin -name gpkg-sign | head -1)
 		[[ -n \${tool} ]]
-		cd ${dir}
+		cd $1
 		all() { find . -name '*.gpkg.tar' -print0 | xargs -0 -r -n 1 -P ${YOI_JOBS} \"\$@\" > /dev/null; }
 		all \${tool} --allow-unsigned --skip-signed
 		export FEATURES='binpkg-request-signature'
 		all \${tool} --skip-signed"
-	unmount_builder
 }
 
 case ${1:-} in
