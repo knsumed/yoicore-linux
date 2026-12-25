@@ -87,9 +87,8 @@ against the public key in `sec-keys/openpgp-keys-yoicore` before it uploads
 anything. The first run with the secrets replaces and signs the lists of all
 releases. Without the secrets nothing is signed, and a list that changes loses
 its signature: systems with yoi 0.2 that saw a signed one then refuse it, so never
-publish to the public binhost without them again. Once every release has a
-signature, set `REQUIRE_SIGNATURE` in `yoi2/src/lists.rs` to `true`: yoi 2 then
-refuses a release without one instead of printing a note.
+publish to the public binhost without them again. Since 0.2.0-r3 yoi refuses
+every release without a signature.
 
 `Packages.sums` in the release `packages` lists the SHA256 of every list, for
 yoi 2 only. It says `being replaced` while a publisher works, and after one

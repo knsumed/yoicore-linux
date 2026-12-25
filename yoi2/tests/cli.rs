@@ -189,6 +189,12 @@ fn signed_binhost() {
     let key = testkey::generate("yoiCore test <test@yoicore.invalid>");
     let keyring = w.dir.join("keyring.asc");
     fs::write(&keyring, testkey::armored_public(&key)).unwrap();
+    let index = w.dir.join("binhost/Packages");
+    let sign_list = || {
+        let text = fs::read_to_string(&index).unwrap().replace("VERSION: 0", "TIMESTAMP: 1\nVERSION: 0\nYOI_RELEASE: binhost");
+        fs::write(&index, &text).unwrap();
+        fs::write(index.with_extension("asc"), testkey::detached(&key, text.as_bytes())).unwrap();
+    };
     let run = |args: &[&str], with_key: bool| {
         let mut c = Command::new(env!("CARGO_BIN_EXE_yoi"));
         c.arg("--root").arg(&root).arg("--yes").args(args).env_remove("YOI_BINHOST");
@@ -203,6 +209,7 @@ fn signed_binhost() {
 
     // Unsigned package: refused, nothing installed; accepted with --unverified.
     w.publish("app-misc/plain-1", "", "Unsigned", &[("usr", D, 0), ("usr/plain", Some("p"), 0o644)]);
+    sign_list();
     assert!(run(&["refresh"], true).0);
     let (ok, err) = run(&["install", "plain"], false);
     assert!(!ok && err.contains("openpgp-keys-yoicore"), "{err}");
@@ -221,6 +228,7 @@ fn signed_binhost() {
     // Signed package: installed.
     w.publish_signed("app-misc/signed-1", "", "Signed", &[("usr", D, 0), ("usr/signed", Some("s"), 0o644)],
         &|m| testkey::clearsign(&key, m));
+    sign_list();
     assert!(run(&["refresh"], true).0);
     let (ok, err) = run(&["install", "signed"], true);
     assert!(ok, "{err}");
@@ -228,7 +236,6 @@ fn signed_binhost() {
 
     // Signed after its publication (C73): a new name, in the same list. One
     // bad package stops the good ones that come with it.
-    let index = w.dir.join("binhost/Packages");
     let bin = w.dir.join("binhost");
     w.publish_signed("app-misc/late-1", "", "", &[("late", Some("l"), 0o644)], &|m| testkey::clearsign(&key, m));
     let other = testkey::generate("Someone else");
@@ -236,6 +243,7 @@ fn signed_binhost() {
     fs::rename(bin.join("app-misc__late-1-1.gpkg.tar"), bin.join("app-misc__late-1-1.signed.gpkg.tar")).unwrap();
     let text = fs::read_to_string(&index).unwrap().replace("late-1-1.gpkg", "late-1-1.signed.gpkg");
     fs::write(&index, text).unwrap();
+    sign_list();
     assert!(run(&["refresh"], true).0);
     let (ok, err) = run(&["install", "late", "foreign"], true);
     assert!(!ok && w.file("late").is_none() && w.file("foreign").is_none());
@@ -254,7 +262,7 @@ fn missing_shards_are_empty() {
     w.publish("app-misc/hello-1", "", "", &[("hello", Some("1"), 0o644)]);
     let run = |uris: String| {
         let out = Command::new(env!("CARGO_BIN_EXE_yoi"))
-            .arg("--root").arg(w.root()).arg("refresh").env("YOI_BINHOST", uris).output().unwrap();
+            .arg("--root").arg(w.root()).args(["--unverified", "refresh"]).env("YOI_BINHOST", uris).output().unwrap();
         (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned()
             + &String::from_utf8_lossy(&out.stderr))
     };
@@ -663,7 +671,7 @@ fn signed_package_lists() {
         (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
     };
     let (ok, text) = run(&["refresh"]);
-    assert!(ok && text.matches("not signed yet").count() == 1, "{text}");
+    assert!(!ok && text.contains("it is not signed"), "{text}");
     put(&two, sign(&two));
     let (ok, text) = run(&["refresh"]);
     assert!(ok && !text.contains("not signed"), "{text}");

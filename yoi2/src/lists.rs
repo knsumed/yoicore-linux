@@ -15,10 +15,6 @@ use std::io;
 use std::path::Path;
 use std::time::Duration;
 
-/// Whether a release that never had a signature is refused. False only until
-/// every release of the binhost has one.
-pub const REQUIRE_SIGNATURE: bool = false;
-
 /// `TIMESTAMP` of the last signed list accepted from each release, by URI.
 pub type Accepted = HashMap<String, u64>;
 
@@ -68,7 +64,6 @@ pub struct Check<'a> {
     /// The error says why there is no key; it counts once a signature needs it.
     pub keys: &'a Result<Keyring, String>,
     pub accepted: &'a Accepted,
-    pub require: bool,
 }
 
 pub enum List {
@@ -142,8 +137,7 @@ fn attempt(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>)
             _ if good => {}
             Some(e) => return Err(refuse(format!("it {e}"))),
             None if before.is_some() => return Err(refuse("it is not signed, but an earlier one was".into())),
-            None if c.require => return Err(refuse("it is not signed".into())),
-            None => {}
+            None => return Err(refuse("it is not signed".into())),
         }
     }
     let text = String::from_utf8(data).map_err(|_| refuse("it is not text".into()))?;
@@ -226,7 +220,7 @@ mod tests {
         for stage in stages {
             let (uri, served) = server(stage);
             let accepted = Accepted::from([(uri.clone(), 1)]);
-            let check = Check { keys: &keys, accepted: &accepted, require: true };
+            let check = Check { keys: &keys, accepted: &accepted };
             let List::New { signed, text, .. } = fetch(&Client::direct(), &uri, None, Some(&check)).unwrap() else { panic!() };
             assert_eq!((signed, text.as_bytes()), (Some(2), &new[..]));
             served.join().unwrap();
@@ -240,7 +234,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("yoi2-lists-{}/packages-2", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let uri = format!("file://{}", dir.display());
-        let try_it = |text: Option<&str>, sig: Option<Vec<u8>>, before: Option<u64>, require: bool| {
+        let try_it = |text: Option<&str>, sig: Option<Vec<u8>>, before: Option<u64>| {
             for (name, data) in [("Packages", text.map(|t| t.as_bytes().to_vec())), ("Packages.asc", sig)] {
                 let _ = std::fs::remove_file(dir.join(name));
                 if let Some(d) = data {
@@ -248,7 +242,7 @@ mod tests {
                 }
             }
             let accepted: Accepted = read_accepted(&write_accepted(&before.map(|b| (uri.clone(), b)).into_iter().collect()));
-            match fetch(&Client::new(), &uri, None, Some(&Check { keys: &keys, accepted: &accepted, require })) {
+            match fetch(&Client::new(), &uri, None, Some(&Check { keys: &keys, accepted: &accepted })) {
                 Ok(List::New { signed, .. }) => format!("{signed:?}"),
                 Ok(_) => "missing".into(),
                 Err(e) => e.to_string(),
@@ -257,27 +251,26 @@ mod tests {
         let text = "TIMESTAMP: 5\nYOI_RELEASE: packages-2\n\nCPV: a/b-1\n";
         let sig = |t: &str| Some(testkey::detached(&key, t.as_bytes()));
         for before in [None, Some(4), Some(5)] {
-            assert_eq!(try_it(Some(text), sig(text), before, true), "Some(5)");
+            assert_eq!(try_it(Some(text), sig(text), before), "Some(5)");
         }
-        assert_eq!(try_it(Some(text), None, None, false), "None");
-        assert_eq!(try_it(None, None, None, false), "missing");
-        for (text, sig, before, require, why) in [
-            (Some(text), sig(text), Some(6), false, "older than the one accepted"),
-            (Some(text), None, None, true, "it is not signed"),
-            (Some(text), None, Some(5), false, "an earlier one was"),
-            (None, None, Some(5), false, "there is none any more"),
-            (Some(text), sig("other"), None, false, "the signed text was altered"),
-            (Some(text), Some(testkey::detached(&testkey::generate("x"), text.as_bytes())), None, false, "a key that is not ours"),
-            (Some(text), Some(b"rubbish".to_vec()), None, false, "bad signature"),
-            (Some(text), Some(Vec::new()), None, false, "bad signature"),
+        assert_eq!(try_it(None, None, None), "missing");
+        for (text, sig, before, why) in [
+            (Some(text), sig(text), Some(6), "older than the one accepted"),
+            (Some(text), None, None, "it is not signed"),
+            (Some(text), None, Some(5), "an earlier one was"),
+            (None, None, Some(5), "there is none any more"),
+            (Some(text), sig("other"), None, "the signed text was altered"),
+            (Some(text), Some(testkey::detached(&testkey::generate("x"), text.as_bytes())), None, "a key that is not ours"),
+            (Some(text), Some(b"rubbish".to_vec()), None, "bad signature"),
+            (Some(text), Some(Vec::new()), None, "bad signature"),
         ] {
-            let got = try_it(text, sig, before, require);
+            let got = try_it(text, sig, before);
             assert!(got.contains(why), "{got} instead of {why}");
         }
         // The signed list of another release would hide this one's packages.
         for (header, why) in [("TIMESTAMP: 5\nYOI_RELEASE: packages-3", "it is the list of packages-3"),
             ("TIMESTAMP: 5", "the list of no release"), ("YOI_RELEASE: packages-2", "it has no date")] {
-            let got = try_it(Some(header), sig(header), None, false);
+            let got = try_it(Some(header), sig(header), None);
             assert!(got.contains(why), "{got} instead of {why}");
         }
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();

@@ -249,13 +249,13 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     let signed_file = dir.join("signed");
     let mut accepted = lists::read_accepted(&fs::read_to_string(&signed_file).unwrap_or_default());
     let keys = keyring(o);
-    let check = lists::Check { keys: &keys, accepted: &accepted, require: lists::REQUIRE_SIGNATURE };
+    let check = lists::Check { keys: &keys, accepted: &accepted };
     let sums = Sums::fetch(&client, &repos[0].uri, &dir.join("sums"));
     let fetch_one = |i: usize, r: &fetch::Repo| {
         let known = fs::read_to_string(tag_file(i)).ok().filter(|_| raw(i).exists());
         let tag = known.as_deref().and_then(|t| t.split_once('\n')).filter(|(from, _)| *from == origin(r)).map(|(_, t)| t);
         // Fetched before signatures were required: look again.
-        let tag = tag.filter(|_| !(checked(o, r) && check.require && !accepted.contains_key(&r.uri)));
+        let tag = tag.filter(|_| !(checked(o, r) && !accepted.contains_key(&r.uri)));
         // With the right origin only: an unchecked list must be fetched again.
         let tag = match tag.and_then(|_| sums.same(&r.uri, &raw(i))) {
             Some(true) => return Ok(List::Same),
@@ -293,11 +293,6 @@ fn refresh(o: &Opts) -> Result<Index, String> {
     if !changed && let Ok(idx) = Index::read_cache(&cache) {
         say!("   {} packages, no change", idx.pkgs.len());
         return Ok(idx);
-    }
-    let unsigned = repos.iter().zip(&states);
-    let unsigned = unsigned.filter(|(r, s)| checked(o, r) && matches!(s, List::New { signed: None, .. })).count();
-    if unsigned > 0 {
-        say!("note: {unsigned} new package list(s) not signed yet: only HTTPS protects them");
     }
     // A stop between the lists and the cache must not look like "no change".
     let _ = fs::remove_file(&cache);

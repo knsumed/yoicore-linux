@@ -156,19 +156,17 @@ phase_ref() {
 }
 
 phase_iso() {
-	# make-iso installs from binpkgs only: these must have the options of this
-	# checkout's profile, and a resumed chain does not run the phases above again.
+	local own="app-admin/yoi app-admin/yoi-source app-admin/yoi-installer app-misc/yoicore-branding"
+	# make-iso installs from binpkgs only: these and all they need must have the
+	# options of this checkout's profile (USE changes since the stage3), and a
+	# resumed chain does not run the phases above again.
 	# lvm2 (dmsetup for dracut's dmsquash-live) and iwd are in none of their sets.
-	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --newuse \
+	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --deep --newuse @system ${own} \
 		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh \
 		sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel sys-kernel/linux-firmware \
 		sys-firmware/intel-microcode"
-	# @system with this checkout's profile (USE changes since the stage3),
-	# as binpkgs that make-iso then installs over the stage3's packages.
-	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --update --deep --newuse @system"
 	# Our own packages keep version 0.1.0 while their sources (make dist of
 	# this checkout) change: rebuild them, or --usepkg reuses a stale binpkg.
-	local own="app-admin/yoi app-admin/yoi-source app-admin/yoi-installer app-misc/yoicore-branding"
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --usepkg-exclude='${own}' ${own}"
 	local iso_key=""
 	[[ -s ${B}${KEYRUN}/fingerprints ]] &&
