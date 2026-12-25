@@ -117,6 +117,10 @@ src_prepare() {
 	mv CWPack-${CWPACK_COMMIT}/ third_party/cwpack || die
 	cmake_src_prepare
 
+	# glslang has no spirv-remap any more: it only removed debug names
+	sed -i -e '/gpurtSpirvRemap/d' -e 's/^ *--strict$/& --disableDebugStripping/' \
+		gpurt/cmake/GpuRtGenerateShaders.cmake || die
+
 	# disable forced optimization
 	sed -i '/-O3/d' xgl/cmake/XglCompilerOptions.cmake || die
 }

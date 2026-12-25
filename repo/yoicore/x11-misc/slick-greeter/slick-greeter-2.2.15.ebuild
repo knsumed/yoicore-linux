@@ -24,7 +24,7 @@ DEPEND="
 	x11-libs/libX11
 	x11-libs/libXext
 	x11-libs/pixman
-	>=x11-misc/lightdm-1.12.0[introspection]
+	>=x11-misc/lightdm-1.12.0[vala]
 "
 RDEPEND="
 	${DEPEND}
@@ -40,11 +40,6 @@ BDEPEND="
 src_prepare() {
 	default
 	vala_setup
-	# yoiCore: our lightdm has no Vala binding, make it from its introspection data
-	mkdir -p "${T}"/vapi || die
-	"${VAPIGEN}" --directory="${T}"/vapi --library=liblightdm-gobject-1 --pkg=gio-2.0 \
-		"${ESYSROOT}"/usr/share/gir-1.0/LightDM-1.gir || die
-	sed -i -e "/^vala_args = \[/a\    '--vapidir', '${T}/vapi'," src/meson.build || die
 	sed -i -e '/postinstall/d' meson.build || die
 }
 

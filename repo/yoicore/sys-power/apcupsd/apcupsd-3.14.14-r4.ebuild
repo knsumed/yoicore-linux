@@ -95,7 +95,8 @@ src_compile() {
 }
 
 src_install() {
-	emake DESTDIR="${D}" VERBOSE="2" install
+	# STRIP is an option of install(1) here, not a program
+	emake DESTDIR="${D}" VERBOSE="2" STRIP= install
 
 	rm "${ED}"/etc/init.d/apcupsd || die
 	rm "${ED}"/etc/init.d/halt || die

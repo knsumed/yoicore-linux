@@ -1,0 +1,20 @@
+premake 5 has removed configuration() and the flags Symbols and Optimize.
+--- a/premake4.lua
++++ b/premake4.lua
+@@ -50,10 +50,10 @@
+ 	  includedirs { "src/external/**" }
+  
+-      configuration "Debug"
++      filter "configurations:Debug"
+          defines { "DEBUG" }
+-         flags { "Symbols" }
++         symbols "On"
+  
+-      configuration "Release"
++      filter "configurations:Release"
+ 		 kind "WindowedApp"
+          defines { "NDEBUG" }
+-         flags { "Optimize" }
+\ No newline at end of file
++         optimize "On"
+\ No newline at end of file

@@ -17,3 +17,9 @@ DEPEND="gnustep-libs/renaissance
 	>=sci-libs/gsl-1.10
 	>=virtual/gnustep-back-0.31.0"
 RDEPEND="${DEPEND}"
+
+src_configure() {
+	# the test programs are Objective-C, but nothing links them with the runtime
+	export LIBS="-lobjc"
+	gnustep-base_src_configure
+}

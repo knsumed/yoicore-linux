@@ -24,6 +24,7 @@ DEPEND="
 	app-crypt/libsecret
 	dev-libs/glib:2
 	dev-libs/protobuf-c:=
+	dev-libs/zxcvbn-c
 	gui-libs/gtk:4
 	gui-libs/libadwaita:1
 	media-libs/gst-plugins-base:1.0

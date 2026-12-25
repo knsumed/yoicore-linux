@@ -1,0 +1,42 @@
+Clang refuses std::optional::emplace() on a nested aggregate whose default
+member values are parsed only at the end of the enclosing class.
+--- a/core/src/dird/authenticate.h
++++ b/core/src/dird/authenticate.h
+@@ -55,6 +55,7 @@
+   };
+ 
+   struct console_data {
++    console_data() {}
+     ConsoleResource* res{};
+     ConsoleConnectionLease lease;
+ 
+--- a/core/src/filed/authenticate.h
++++ b/core/src/filed/authenticate.h
+@@ -45,10 +45,12 @@
+   };
+ 
+   struct director_data {
++    director_data() {}
+     DirectorResource* res{};
+   };
+ 
+   struct storage_data {
++    storage_data() {}
+     JobControlRecord* jcr{};
+     TlsResource job{};
+ 
+--- a/core/src/stored/authenticate.h
++++ b/core/src/stored/authenticate.h
+@@ -43,10 +43,12 @@
+   };
+ 
+   struct director_data {
++    director_data() {}
+     DirectorResource* res{};
+   };
+ 
+   struct job_data {
++    job_data() {}
+     JobControlRecord* jcr{};
+     TlsResource job{};
+ 

@@ -56,6 +56,10 @@ src_prepare() {
 	sed -i -e 's/widget->setProperty("ukui_surface_no_titlebar", true)/(new UkuiWindowHelper(widget))->removeTitleBar()/' \
 		-e '/#include "ukuistylehelper.h"/a #include "kysdk-ukuiwindowhelper/ukuiwindowhelper.h"' \
 		kysdk-waylandhelper/src/ukuistylehelper/ukuistylehelper.cpp || die
+	# that class is in a library of its own, which must come first
+	sed -i -e '/kysdk-waylandhelper \\$/d' -e '/kysdk-ukuiwindowhelper \\$/a\    kysdk-waylandhelper \\' kysdk-application.pro || die
+	echo 'LIBS += -Lsrc/kysdk-ukuiwindowhelper -lkysdk-ukuiwindowhelper' \
+		>> kysdk-waylandhelper/kysdk-waylandhelper.pro || die
 	sed -i 's/^    d->m_ukuiWindowHelper = new UkuiWindowHelper(this);/&\n    d->m_ukuiWindowHelper->removeTitleBar();/' \
 		kysdk-qtwidgets/src/kwidget.cpp || die
 	sed -i -e 's/^    setObjectName("Kdialog");/&\n    (new UkuiWindowHelper(this))->removeTitleBar();/' \

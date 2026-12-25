@@ -87,6 +87,9 @@ DEPEND="
 	websockets? ( net-libs/libwebsockets[client] )
 "
 RDEPEND="${DEPEND}"
+DEPEND+="
+	vulkan? ( dev-util/vulkan-headers )
+"
 BDEPEND="${BDEPEND}
 	>=dev-lang/python-3.9
 	dev-util/glslang

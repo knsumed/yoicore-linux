@@ -184,6 +184,9 @@ dev-lang/qu-prolog  legacy-cxx.bashrc
 dev-lang/fbc-bootstrap  gcc.bashrc
 games-simulation/pmars-sdl  legacy-c.bashrc
 gnustep-libs/renaissance  legacy-c.bashrc
+games-action/ddnet  legacy-cxx.bashrc
+games-arcade/ceferino  legacy-cxx.bashrc
+media-video/dvdstyler  legacy-cxx.bashrc
 media-sound/muse  legacy-cxx.bashrc
 games-engines/ponscripter-fork  legacy-cxx.bashrc
 games-arcade/savagewheels  legacy-cxx.bashrc
@@ -220,3 +223,4 @@ sys-libs/libstdc++-v3  gcc.bashrc
 x11-misc/primus  gcc.bashrc
 net-dialup/syncterm  gcc.bashrc
 sci-mathematics/dataplot  legacy-c.bashrc
+games-rpg/openglad  legacy-cxx.bashrc

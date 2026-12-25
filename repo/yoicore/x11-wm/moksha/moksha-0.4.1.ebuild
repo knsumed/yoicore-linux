@@ -47,6 +47,8 @@ src_prepare() {
 		-e 's|@SUSPEND@|/usr/bin/loginctl suspend|' \
 		-e 's|@HIBERNATE@|/usr/bin/loginctl hibernate|' \
 		data/etc/sysactions.conf.in || die
+	# autopoint takes the test for the macro as a declaration without a version
+	sed -i '/^m4_ifdef(\[AM_GNU_GETTEXT_VERSION\]/,/^\])/{/^AM_GNU/!d}' configure.ac || die
 	eautoreconf
 }
 
