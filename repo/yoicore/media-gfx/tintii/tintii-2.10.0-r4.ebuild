@@ -16,6 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	llvm-runtimes/openmp
 	x11-libs/wxGTK:${WX_GTK_VER}=[X]
 "
 DEPEND="${RDEPEND}

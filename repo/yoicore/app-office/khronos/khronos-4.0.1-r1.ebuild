@@ -13,7 +13,7 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
-IDEPEND="
+DEPEND="
 		>=gui-libs/gtk-4.6
 		>=gui-libs/libadwaita-1
 		>=dev-libs/libgee-0.20.6
