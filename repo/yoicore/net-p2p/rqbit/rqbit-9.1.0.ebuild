@@ -742,7 +742,9 @@ QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_configure() {
 	export OPENSSL_NO_VENDOR=1
-	cargo_src_configure
+	# without webui, which needs npm and the network
+	local myfeatures=( default-tls postgres prometheus )
+	cargo_src_configure --no-default-features
 }
 
 src_compile() {

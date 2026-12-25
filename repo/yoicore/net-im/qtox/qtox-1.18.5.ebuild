@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake xdg
+inherit cmake flag-o-matic xdg
 
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
@@ -68,6 +68,9 @@ CMAKE_SKIP_TESTS=(
 )
 
 src_configure() {
+	# Q_ENUMS is deprecated since Qt 6.12 and the build uses -Werror
+	append-cxxflags $(test-flags-CXX -Wno-error=deprecated-pragma)
+
 	local mycmakeargs=(
 		-DASAN=OFF
 		-DPLATFORM_EXTENSIONS=$(usex X)

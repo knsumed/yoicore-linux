@@ -16,6 +16,12 @@ LICENSE="GPL-2"
 SLOT=0
 KEYWORDS="amd64"
 
+src_prepare() {
+	default
+	# options that only GCC knows; the kernel is built with clang
+	sed -i '/-Wno-enum-int-mismatch/d;/-Wno-stringop-overread/d' Makefile || die
+}
+
 src_compile() {
 	linux-mod-r1_pkg_setup
 

@@ -52,6 +52,14 @@ pkg_setup() {
 	linux-mod-r1_pkg_setup
 }
 
+src_prepare() {
+	default
+	# clang runs out of registers for the asm of the optimized variants; use
+	# the ones upstream has for -O1, which go through the stack
+	sed -i 's/^#if defined(OPTIM_LVL) && (OPTIM_LVL == 0/#if defined(__clang__) || &/;s/|| #if /|| /' \
+		x86_64/corefreqk.h || die
+}
+
 src_compile() {
 	local modlist=( corefreqk=misc::build )
 	local modargs=( KERNELDIR="${KV_OUT_DIR}" )
