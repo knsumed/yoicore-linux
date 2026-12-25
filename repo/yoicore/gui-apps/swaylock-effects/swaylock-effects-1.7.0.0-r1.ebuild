@@ -37,6 +37,7 @@ DEPEND="
 RDEPEND="${DEPEND}"
 BDEPEND="
 	>=dev-libs/wayland-protocols-1.14
+	dev-util/wayland-scanner
 	virtual/pkgconfig
 	man? ( app-text/scdoc )
 "

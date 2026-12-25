@@ -42,10 +42,11 @@ RDEPEND="
 		media-libs/gst-plugins-base:1.0
 	)
 "
+# Without qemu[smartcard]: meson.build asks for libcacard only, and qemu needs
+# spice to build, so that neither could be first.
 DEPEND+="
 	${RDEPEND}
 	>=app-emulation/spice-protocol-0.14.5
-	smartcard? ( app-emulation/qemu[smartcard] )
 	test? ( net-libs/glib-networking )
 "
 BDEPEND="
