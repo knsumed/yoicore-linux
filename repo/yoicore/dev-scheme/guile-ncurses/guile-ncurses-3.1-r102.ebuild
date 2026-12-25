@@ -4,7 +4,7 @@
 EAPI=8
 
 GUILE_COMPAT=( 2-2 3-0 )
-inherit autotools flag-o-matic guile
+inherit autotools guile
 
 DESCRIPTION="Guile FFI to ncurses library for text-based console UI"
 HOMEPAGE="https://www.gnu.org/software/guile-ncurses/"
@@ -31,6 +31,9 @@ PATCHES=(
 )
 
 src_prepare() {
+	# free_menu() of ncurses does this itself, and hides the fields
+	sed -i -E -e '/pitem_store\[i\]->(left|right|up|down) = NULL;/d' src/ncurses/menu_type.c || die
+
 	guile_src_prepare
 
 	# Remove bad tests
@@ -59,12 +62,6 @@ src_prepare() {
 	done
 
 	eautoreconf  # 843560
-}
-
-src_configure() {
-	# menu_type.c reads the fields of ITEM
-	append-cppflags -DNCURSES_OPAQUE_MENU=0
-	guile_src_configure
 }
 
 src_test() {
