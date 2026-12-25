@@ -13,7 +13,7 @@ LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="dev-libs/nettle:="
+RDEPEND="dev-libs/nettle:= dev-libs/xxhash"
 DEPEND="${RDEPEND}"
 BDEPEND="dev-build/autoconf-archive"
 
