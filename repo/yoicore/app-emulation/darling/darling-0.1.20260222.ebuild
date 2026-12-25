@@ -137,6 +137,10 @@ src_prepare() {
 
 	cd "${S}"
 
+	# "true" is also a macOS program of this build, which cannot run here.
+	sed -i 's|^\t\ttrue$|\t\t${CMAKE_COMMAND} -E true|' \
+		src/external/security/OSX/libsecurityd/CMakeLists.txt || die
+
 	# We need clang as we're building a Darwin system
 	export CC=clang
 	export CXX=clang++

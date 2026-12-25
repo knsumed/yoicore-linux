@@ -25,7 +25,8 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
 cd "${work}"
-wget --no-verbose "https://ftp.gnu.org/gnu/bash/bash-${version}.tar.gz" >&2
+wget --no-verbose --timeout=30 --tries=2 "https://ftp.gnu.org/gnu/bash/bash-${version}.tar.gz" >&2 ||
+	wget --no-verbose --timeout=30 "https://distfiles.gentoo.org/distfiles/$(printf %s "bash-${version}.tar.gz" | b2sum | cut -c1-2)/bash-${version}.tar.gz" >&2
 echo "${sha256}  bash-${version}.tar.gz" | sha256sum --check --quiet >&2
 tar -xf "bash-${version}.tar.gz"
 cd "bash-${version}"

@@ -35,7 +35,8 @@ jobs:
         run: |
           sudo tests/ci/bootstrap-step.sh portage
           echo "PORTAGE_SRC=/opt/portage-src" >> "$GITHUB_ENV"
-          echo "YOI_BASH=$(pipeline/host-bash.sh)" >> "$GITHUB_ENV"
+          bash=$(pipeline/host-bash.sh) # on its own line: a failure stops the job
+          echo "YOI_BASH=$bash" >> "$GITHUB_ENV"
           sudo chown "$USER" /mnt
           fetch() {
             git init -q "$1"
