@@ -130,6 +130,8 @@
 | Script | `tests/vm/desktop-test.sh DESKTOP ISO` (`desktop-test.yml`), **run**: 14 desktops, KDE Plasma included, open a session and a terminal |
 | Steps | install the ISO → install the desktop from the public binhost → start its session through greetd → open a terminal → screenshots |
 | Pass | the same compositor or X session still runs, the terminal is open, no screenshot is empty |
+| Login screens | `desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, input `login`) [script]: the installer installs the desktop → reboot → type the password at GDM, SDDM, LightDM, tuigreet or advina's login screen |
+| Pass | the desktop runs as the user in the active session of seat0, still the same process after 40 s, no screenshot is empty |
 
 ### E2E-5: Use of an installed system
 
