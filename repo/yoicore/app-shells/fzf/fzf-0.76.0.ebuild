@@ -1,14 +1,14 @@
 # Copyright 2019-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit go-module readme.gentoo-r1 shell-completion
 
 DESCRIPTION="General-purpose command-line fuzzy finder, written in Golang"
 HOMEPAGE="https://github.com/junegunn/fzf"
 
-MY_GIT_REV=a140afeb4d733cad3c96a56bf6db7e26853b6757
+MY_GIT_REV=96b2a98076a60bfd837fff21ffa57ca4c671c3ef
 
 SRC_URI="https://github.com/junegunn/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 SRC_URI+=" https://github.com/gentoo-golang-dist/${PN}/releases/download/v${PV}/${P}-vendor.tar.xz"

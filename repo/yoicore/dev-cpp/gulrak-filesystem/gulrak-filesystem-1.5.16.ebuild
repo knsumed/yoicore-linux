@@ -1,4 +1,4 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -8,14 +8,13 @@ inherit cmake
 DESCRIPTION="Header-only single-file std::filesystem compatible helper library"
 HOMEPAGE="https://github.com/gulrak/filesystem"
 SRC_URI="https://github.com/gulrak/filesystem/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/${P#*-}"
 
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64"
 IUSE="examples test"
 RESTRICT="!test? ( test )"
-
-S="${WORKDIR}/${P#*-}"
 
 src_prepare() {
 	cmake_src_prepare

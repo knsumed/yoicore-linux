@@ -15,8 +15,8 @@ SRC_URI+=" https://github.com/gentoo-crate-dist/${PN}/releases/download/v${PV}/$
 LICENSE="ISC"
 # Dependent crate licenses
 LICENSE+="
-	Apache-2.0 BSD CC0-1.0 ISC MIT MPL-2.0 Unicode-3.0 Unlicense WTFPL-2
-	ZLIB
+	Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD CC0-1.0 ISC MIT
+	MPL-2.0 Unicode-3.0 Unlicense WTFPL-2 ZLIB
 "
 SLOT="0"
 KEYWORDS="amd64"
@@ -55,9 +55,9 @@ src_install() {
 	dobin "$(cargo_target_dir)/${PN}"
 	dodoc README.md
 
-	[[ -s "${T}/completions/bash" ]] && newbashcomp "${T}/completions/bash" "${PN}"
-	[[ -s "${T}/completions/zsh" ]] && newzshcomp "${T}/completions/zsh" "${PN}"
-	[[ -s "${T}/completions/fish" ]] && newfishcomp "${T}/completions/fish" "${PN}.fish"
+	[[ -s "${T}/completions/bash" ]] && newbashcomp "${T}/completions/bash" ${PN}
+	[[ -s "${T}/completions/zsh" ]] && newzshcomp "${T}/completions/zsh" _${PN}
+	[[ -s "${T}/completions/fish" ]] && newfishcomp "${T}/completions/fish" ${PN}.fish
 }
 
 pkg_postinst() {

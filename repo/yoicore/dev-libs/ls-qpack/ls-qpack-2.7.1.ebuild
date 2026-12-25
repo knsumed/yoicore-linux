@@ -25,11 +25,6 @@ RDEPEND="
 	${DEPEND}
 "
 
-PATCHES=(
-	# https://github.com/litespeedtech/ls-qpack/pull/92
-	"${FILESDIR}/${P}-fortify.patch"
-)
-
 src_configure() {
 	local mycmakeargs=(
 		# no support for shared + static both

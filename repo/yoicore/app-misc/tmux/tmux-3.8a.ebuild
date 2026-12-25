@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools eapi9-ver flag-o-matic systemd
+inherit autotools eapi9-ver systemd
 
 DESCRIPTION="Terminal multiplexer"
 HOMEPAGE="https://tmux.github.io/"

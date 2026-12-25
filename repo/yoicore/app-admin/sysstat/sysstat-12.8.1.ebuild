@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,13 +6,13 @@ EAPI=8
 inherit systemd toolchain-funcs
 
 DESCRIPTION="System performance tools for Linux"
-HOMEPAGE="https://sysstat.github.io/"
-SRC_URI="https://github.com/${PN}/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+HOMEPAGE="https://sysstat.github.io/ https://github.com/sysstat/sysstat"
+SRC_URI="https://github.com/sysstat/sysstat/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 
 LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="dcron debug nls lm-sensors selinux systemd"
+IUSE="dcron debug lm-sensors nls selinux systemd"
 REQUIRED_USE="dcron? ( !systemd )"
 
 DEPEND="
@@ -30,8 +30,7 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-12.6.2-check_overflow.patch
-	"${FILESDIR}"/${PN}-12.6.2-defs_and_flags.patch
+	"${FILESDIR}"/${PN}-12.7.9-defs_and_flags.patch
 )
 
 src_prepare() {
@@ -57,7 +56,8 @@ src_configure() {
 			--disable-pcp \
 			--enable-copy-only \
 			--enable-documentation \
-			--enable-install-cron \
+			--enable-automated-sar-reporting \
+			--enable-year2038 \
 			--with-systemdsystemunitdir=$(systemd_get_systemunitdir)
 }
 

@@ -58,7 +58,6 @@ src_configure() {
 	local myfeatures=(
 		$(usev client)
 		$(usev sync)
-		"clipboard"
 		$(usev daemon)
 		$(usev ai)
 		"pty-proxy"
@@ -99,8 +98,15 @@ src_test() {
 	local CARGO_SKIP_TESTS=(
 		# detects the system-installed atuin in /usr/bin
 		on_path_2_OnPath__Nothing
-		# proxy hangs on piped input, reworked upstream in 18.25
-		piped_input_runs_through_the_shell_and_then_ends_it
+		proxy_starts_only_when_atuin_runs_by_name::case_2_standalone_without_atuin
+		proxy_starts_only_when_atuin_runs_by_name::case_7_after_init_without_atuin
+		# relies on a debug_assert!, but tests are built in release mode
+		command::client::wrapped::player::compose::tests::choice_without_options_panics
+		# races with other tests on the global ERASER state
+		command::client::wrapped::player::terminal::guard::tests::guard_restores_on_drop
+		# hangs with RUST_TEST_THREADS=1: libtest prints the test name without a
+		# newline first, so the parent never sees a line starting with "sleeper="
+		command::client::wrapped::player::terminal::signals::tests::stopping_the_process_stops_its_group
 	)
 
 	local postgres_dir="${T}"/postgres
@@ -133,6 +139,10 @@ src_test() {
 		}
 		trap cleanup EXIT
 
+		# Each e2e_ai_sessions test starts a daemon with several inotify
+		# watchers, running them in parallel exhausts
+		# fs.inotify.max_user_instances (EMFILE) and the tests time out.
+		RUST_TEST_THREADS=1 \
 		ATUIN_DB_URI="postgres://atuin:pass@localhost:${port}/atuin" cargo_src_test
 	)
 }

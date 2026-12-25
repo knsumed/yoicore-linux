@@ -25,7 +25,7 @@ KEYWORDS="amd64"
 # yoiCore: without pillow[truetype], which the base system does not enable.
 RDEPEND="
 	dev-python/charset-normalizer[${PYTHON_USEDEP}]
-	dev-python/pillow[tiff,jpeg(+),${PYTHON_USEDEP}]
+	>=dev-python/pillow-13.0.0[tiff,jpeg(+),${PYTHON_USEDEP}]
 "
 BDEPEND="
 	app-arch/unzip
@@ -48,7 +48,7 @@ src_configure() {
 
 python_test() {
 	pushd tests >/dev/null || die
-	"${EPYTHON}" runAll.py --post-install --verbosity=2 ||
+	"${EPYTHON}" runAll.py --verbosity=2 ||
 		die "Testing failed with ${EPYTHON}"
 	popd >/dev/null || die
 }

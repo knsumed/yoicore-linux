@@ -15,10 +15,11 @@ else
 	SRC_URI="https://github.com/Thalhammer/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
 	KEYWORDS="amd64"
 fi
+DOXYGEN_AWESOME_CSS_VERSION=v2.4.1
 SRC_URI="
 	${SRC_URI}
-	https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/v2.2.1/doxygen-awesome.css
-	https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/v2.2.1/doxygen-awesome-sidebar-only.css
+	https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/${DOXYGEN_AWESOME_CSS_VERSION}/doxygen-awesome.css -> ${DOXYGEN_AWESOME_CSS_VERSION}_doxygen-awesome.css
+	https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/${DOXYGEN_AWESOME_CSS_VERSION}/doxygen-awesome-sidebar-only.css -> ${DOXYGEN_AWESOME_CSS_VERSION}_doxygen-awesome-sidebar-only.css
 "
 
 LICENSE="MIT"
@@ -57,7 +58,10 @@ src_prepare() {
 	find -name '*.h' -type f -print0 | xargs -0 sed -r -e "s:picojson/picojson\.h:picojson.h:g" -i || die
 	# Prevent installation of bundled dev-cpp/picojson.
 	sed -i -e 's:^\s*install.*picojson/picojson\.h.*$::' CMakeLists.txt || die
-	cp "${DISTDIR}"/doxygen-awesome{,-sidebar-only}.css docs/ || die
+	cp "${DISTDIR}"/"${DOXYGEN_AWESOME_CSS_VERSION}"_doxygen-awesome.css \
+		docs/doxygen-awesome.css || die
+	cp "${DISTDIR}"/"${DOXYGEN_AWESOME_CSS_VERSION}"_doxygen-awesome-sidebar-only.css \
+		docs/doxygen-awesome-sidebar-only.css || die
 	# Restore compat with dev-cpp/jsoncons >=1.5.0
 	# see https://github.com/Thalhammer/jwt-cpp/issues/427
 	use jsoncons && (sed -i 's#.*JSONCONS_NO_DEPRECATED##' \
@@ -86,7 +90,25 @@ src_compile() {
 }
 
 src_test() {
-	"${BUILD_DIR}"/tests/jwt-cpp-test || die
+	local gtest_filter=()
+
+	# some tests not yet compatible with openssl-4, already fixed upstream
+	if has_version ">=dev-libs/openssl-4"; then
+		gtest_filter+=(
+			"OpenSSLErrorTest.ExtractPubkeyFromCert"
+			"OpenSSLErrorTest.ExtractPubkeyFromCertErrorCode"
+			"OpenSSLErrorTest.ECDSACertificate"
+			"OpenSSLErrorTest.EdDSACertificate"
+		)
+	fi
+
+	local test_args=()
+	if [[ ${#gtest_filter[@]} -gt 0 ]]; then
+		local IFS=":"
+		test_args+=( "--gtest_filter=-${gtest_filter[*]}" )
+	fi
+
+	"${BUILD_DIR}"/tests/jwt-cpp-test "${test_args[@]}" || die
 }
 
 src_install() {
