@@ -30,6 +30,11 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.53-gzfile.patch
 )
 
+src_prepare() {
+	default
+	sed -i -e "s/-lgomp/-lomp/" Makefile || die # the OpenMP runtime of clang
+}
+
 src_configure() {
 	tc-export AR CC RANLIB
 	lto-guarantee-fat

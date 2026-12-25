@@ -15044,7 +15044,7 @@ games-board/cli-chess-1.8.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-1
 games-board/fairy-stockfish-14.0.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-python/chess-1.11.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-board/domination-1.1.1.6-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-games-board/eboard-1.1.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+games-board/eboard-1.1.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/freedoko-0.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/fruit-2.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-board/gambit-1.0.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15547,7 +15547,7 @@ net-misc/wormhole-william-1.0.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 net-misc/wstunnel-11.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/xkcd-handler-1.1.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sci-mathematics/metamath-databases-20220303	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-sci-mathematics/msieve-1.53-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+sci-mathematics/msieve-1.53-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/nanoda-0.4.17_p20260909	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/nestedsums-1.5.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/octave-epstk-2.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16651,7 +16651,7 @@ app-misc/opentmux-0.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-misc/opentrack-2026.1.0_p20260208	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/pastel-0.12.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-misc/pfetch-1.11.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-dev-games/openscenegraph-openmw-3.6_p20260130	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-games/openscenegraph-openmw-3.6_p20260130-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-games/recastnavigation-1.6.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-games/surgescript-0.6.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-gap/aclib-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -16675,7 +16675,7 @@ dev-libs/libtypec-0.5.2-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12
 dev-libs/libucl-0.9.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/libuev-2.4.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/libusbhp-1.0.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-libs/libvarlink-24	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-libs/libvarlink-24-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/linux-syscall-support-2024.02.01	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-libs/ls-hpack-2.3.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-libs/lsbcrypt-1.0.0-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

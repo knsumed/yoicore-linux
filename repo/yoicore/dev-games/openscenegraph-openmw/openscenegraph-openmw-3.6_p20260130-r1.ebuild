@@ -94,6 +94,8 @@ pkg_setup() {
 }
 
 src_configure() {
+	append-cxxflags -Wno-register
+
 	if use examples && use wxwidgets; then
 		setup-wxwidgets unicode
 	fi

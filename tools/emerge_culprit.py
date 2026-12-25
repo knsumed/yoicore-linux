@@ -16,12 +16,25 @@ PRETEND = re.compile(r"ERROR: (\S+?)::\S+ failed \(pretend phase\)")
 BLOCK = re.compile(r'^\[blocks B\s*\]\s+\S+ \("(\S+)" is (?:soft|hard) blocking (.+)\)')
 
 CYCLE = re.compile(r"^\s*\((\S+?)(?::\S*)?, ebuild scheduled for merge\)")
+PULLED = re.compile(r"^  \(\S+, .*\) pulled in by$")
+REQUIRER = re.compile(r"^    .* required by \((\S+?):\S*, ")
 NEEDED = re.compile(r'^\(dependency required by "([^"@]+)" \[(?:ebuild|binary)\]\)')
 
 
 def package(atom):
     atom = re.sub(r"[:\[].*", "", atom.strip().lstrip("!<>=~"))
     return re.sub(r"-\d[^/]*$", "", atom)
+
+
+def requirers(lines):
+    """The packages that need each side of a conflict, the side needed least first."""
+    sides = []
+    for line in lines:
+        if PULLED.match(line):
+            sides.append([])
+        elif sides and (m := REQUIRER.match(line)):
+            sides[-1].append(package(m[1]))
+    return sorted(sides, key=len)
 
 
 def culprits(output, members):
@@ -34,6 +47,12 @@ def culprits(output, members):
         for side in [*m[2].split(", "), m[1]]:
             if package(side) in members:
                 return [package(side)]
+    # Neither side is a member: the member that asked for the less needed one.
+    if any(map(BLOCK.match, lines)):
+        for side in requirers(lines):
+            for p in side:
+                if p in members:
+                    return [p]
     # In both cases the last member named is the one that asked for the rest.
     text = "\n".join(lines)
     if "circular dependencies:" in text:

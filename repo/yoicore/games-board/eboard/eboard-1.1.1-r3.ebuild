@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit desktop toolchain-funcs
+inherit desktop flag-o-matic toolchain-funcs
 
 DEB_V=${PV}-4.1
 EXTRAS1="eboard-extras-1pl2"
@@ -56,6 +56,7 @@ src_prepare() {
 }
 
 src_configure() {
+	append-cxxflags -std=gnu++14 # register
 	./configure \
 		--compiler="$(tc-getCXX)" \
 		--prefix="/usr" \

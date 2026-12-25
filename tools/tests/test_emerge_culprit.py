@@ -44,3 +44,14 @@ def test_a_member_that_needs_an_excluded_package():
            '(dependency required by "net-mail/qmhandle-1.3.2-r1::yoicore" [ebuild])\n'
            '(dependency required by "@ci-list" [argument])\n')
     assert ec.culprits(out, {"net-mail/qmhandle", "a/b"}) == ["net-mail/qmhandle"]
+
+
+def test_the_member_that_asked_for_one_side_of_a_blocker():
+    out = ('[blocks B      ] m/pulse ("m/pulse" is soft blocking m/pipewire-1.6)\n'
+           "  (m/pipewire-1.6-3:0/0.4::yoicore, installed) pulled in by\n"
+           '    m/pipewire required by (m/songrec-0.8:0/0::yoicore, ebuild scheduled for merge) USE=""\n'
+           '    m/pipewire:= required by (x/mutter-50-1:0/18::yoicore, installed) USE=""\n\n'
+           "  (m/pulse-17.0-r2-2:0/0::yoicore, binary scheduled for merge) pulled in by\n"
+           '    m/pulse required by (m/pulse-ctl-1.70-r1:0/0::yoicore, ebuild scheduled for merge) USE=""\n')
+    assert ec.culprits(out, {"m/songrec", "m/pulse-ctl"}) == ["m/pulse-ctl"]
+    assert ec.culprits(out, {"m/other"}) == []

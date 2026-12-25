@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit meson
+inherit flag-o-matic meson
 
 DESCRIPTION="C implementation of the Varlink protocol and command line tool"
 HOMEPAGE="https://github.com/varlink/libvarlink"
@@ -15,3 +15,9 @@ KEYWORDS="amd64"
 RESTRICT+=" test"
 
 BDEPEND="virtual/pkgconfig"
+
+src_configure() {
+	# meson.build has -Werror; strchr() of a const string is const since glibc 2.43
+	append-cflags -Wno-error=incompatible-pointer-types-discards-qualifiers
+	meson_src_configure
+}
