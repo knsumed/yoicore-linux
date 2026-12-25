@@ -16,7 +16,9 @@ KEYWORDS="amd64"
 RDEPEND="
 	dev-lang/perl
 	dev-perl/File-Find-Rule
+	dev-util/diffstat
 	dev-vcs/git[perl]
+	media-sound/opus-tools
 	>=sys-apps/pciutils-3
 	>=sys-apps/util-linux-2.19
 	sys-libs/libcap:=

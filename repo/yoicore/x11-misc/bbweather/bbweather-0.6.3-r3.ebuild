@@ -34,6 +34,8 @@ src_prepare() {
 	sed -i \
 		-e 's|register ||' \
 		Image.cpp || die
+	# not used, and gone from perl
+	sed -i '/^require "ctime.pl"/d' GrabWeather || die
 	eautoreconf
 }
 
