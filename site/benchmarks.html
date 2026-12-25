@@ -18,66 +18,65 @@
 </nav>
 <main>
 <h1>yoi against pacman</h1>
-<p>yoi is faster in nine of ten tests. pacman is faster at the first download of the full package list. Shorter bars are better.</p>
-<h2>yoi is faster</h2>
+<p>yoi is faster in all ten tests. Removing a small package is close enough to call a draw. Shorter bars are better.</p>
 <div class="bench">
   <h3>Install VLC, GIMP and OBS Studio</h3>
-  <div class="bar yoi">yoi<span style="width:35%"></span><em>5.1 s</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>14.4 s</em></div>
+  <div class="bar yoi">yoi<span style="width:49%"></span><em>7.0 s</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>14.5 s</em></div>
 </div>
 <div class="bench">
   <h3>Install a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:24%"></span><em>97 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>400 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:13%"></span><em>51 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>383 ms</em></div>
 </div>
 <div class="bench">
   <h3>Remove VLC, GIMP, OBS and what only they needed</h3>
-  <div class="bar yoi">yoi<span style="width:78%"></span><em>1.9 s</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>2.4 s</em></div>
+  <div class="bar yoi">yoi<span style="width:90%"></span><em>5.5 s</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>6.1 s</em></div>
 </div>
 <div class="bench">
   <h3>Remove a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:71%"></span><em>32 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>45 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:92%"></span><em>47 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>51 ms</em></div>
 </div>
 <div class="bench">
   <h3>Search for a package</h3>
-  <div class="bar yoi">yoi<span style="width:25%"></span><em>73 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>290 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:3%"></span><em>10 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>287 ms</em></div>
 </div>
 <div class="bench">
   <h3>Show a package</h3>
-  <div class="bar yoi">yoi<span style="width:25%"></span><em>65 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>260 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:2%"></span><em>6 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>248 ms</em></div>
+</div>
+<div class="bench">
+  <h3>Download the full package list</h3>
+  <div class="bar yoi">yoi<span style="width:60%"></span><em>631 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>1.0 s</em></div>
 </div>
 <div class="bench">
   <h3>Check for new packages, none there</h3>
-  <div class="bar yoi">yoi<span style="width:60%"></span><em>350 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>580 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:79%"></span><em>263 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>332 ms</em></div>
 </div>
 <div class="bench">
   <h3>List installed packages</h3>
-  <div class="bar yoi">yoi<span style="width:20%"></span><em>2 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>10 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:25%"></span><em>2 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>8 ms</em></div>
 </div>
 <div class="bench">
   <h3>Find the owner of a file</h3>
   <div class="bar yoi">yoi<span style="width:70%"></span><em>7 ms</em></div>
   <div class="bar arch">pacman<span style="width:100%"></span><em>10 ms</em></div>
 </div>
-<h2>pacman is faster</h2>
-<div class="bench">
-  <h3>Download the full package list</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>1.4 s</em></div>
-  <div class="bar arch">pacman<span style="width:84%"></span><em>1.2 s</em></div>
-</div>
 <h2>How it was measured</h2>
 <ul>
-  <li>25 December 2026, one virtual machine with 4 processors, both systems in memory, one after the other. Median of four rounds, six for the full package list.</li>
-  <li>yoi 0.2.0-r3 against pacman from the Arch Linux bootstrap image 2026.12.01.</li>
-  <li>Packages were downloaded beforehand. For the three programs pacman installs 305 packages and yoi 187, because the two distributions split and build them differently.</li>
-  <li>yoi checks signatures in every test. pacman checks them in the large installation only; with its checks off, that takes 9.3 s.</li>
+  <li>25 December 2026, one virtual machine with 4 processors, both systems on the same disk, one after the other. Median of four rounds, six for the two package list tests.</li>
+  <li>yoi 0.2.0-r7 against pacman from the Arch Linux bootstrap image 2026.12.01.</li>
+  <li>Packages were downloaded beforehand. For the three programs pacman installs 305 packages and yoi 188, because the two distributions split and build them differently.</li>
+  <li>yoi checks signatures in every test. pacman checks them in the large installation only; with its checks off, that takes 9.4 s.</li>
   <li>The two package lists come from different servers, so those two tests also measure the network.</li>
+  <li>While yoiCore publishes new packages, for some minutes each time, yoi asks every release for its list: about 0.8 s for a check and 1.5 s for the full list. pacman is faster then.</li>
 </ul>
 </main>
 <footer>

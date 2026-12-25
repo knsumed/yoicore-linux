@@ -15,6 +15,7 @@ use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{lchown, DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 fn err(msg: String) -> io::Error {
@@ -958,6 +959,7 @@ fn unmerge(root: &Path, cpv: &str, entries: &[(String, Entry)], owners: &Owners,
     let mut sorted: Vec<&(String, Entry)> = entries.iter().collect();
     // Deepest paths first, so directories are empty when we reach them.
     sorted.sort_by(|a, b| b.1.path().cmp(a.1.path()));
+    let (mut files, mut dirs) = (Vec::new(), Vec::new());
     for (path, e) in sorted {
         // A directory on the way has become a link: another file by now.
         if real.file(path) != *path {
@@ -966,8 +968,7 @@ fn unmerge(root: &Path, cpv: &str, entries: &[(String, Entry)], owners: &Owners,
         let target = under(root, path);
         if let Entry::Dir(d) = e {
             if owners.dirs.get(&real.dir(d, 0)).copied().unwrap_or(0) <= 1 {
-                // Fails when not empty: other files live there.
-                let _ = fs::remove_dir(&target);
+                dirs.push(target);
             }
             continue;
         }
@@ -983,9 +984,33 @@ fn unmerge(root: &Path, cpv: &str, entries: &[(String, Entry)], owners: &Owners,
             notes.push(format!("{}: changed since install, kept", e.path()));
             continue;
         }
-        remove_if_present(&target)?;
+        files.push(target);
+    }
+    remove_files(&files)?;
+    for dir in dirs {
+        // Fails when not empty: other files live there.
+        let _ = fs::remove_dir(dir);
     }
     Ok(())
+}
+
+/// Several at once: a big package has thousands of files. One thread per
+/// directory at a time, as the kernel locks the directory.
+fn remove_files(files: &[PathBuf]) -> io::Result<()> {
+    let dirs: Vec<&[PathBuf]> = files.chunk_by(|a, b| a.parent() == b.parent()).collect();
+    let next = AtomicUsize::new(0);
+    let work = || {
+        while let Some(dir) = dirs.get(next.fetch_add(1, Ordering::Relaxed)) {
+            dir.iter().try_for_each(|f| remove_if_present(f))?;
+        }
+        Ok(())
+    };
+    let threads = if files.len() < 100 { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()).min(dirs.len()) };
+    std::thread::scope(|s| {
+        let others: Vec<_> = (1..threads).map(|_| s.spawn(work)).collect();
+        let mine = work();
+        others.into_iter().map(|h| h.join().expect("removing files")).fold(mine, io::Result::and)
+    })
 }
 
 fn remove_if_present(p: &Path) -> io::Result<()> {
@@ -1118,6 +1143,21 @@ mod tests {
         assert!(!r.join("usr/bin/foo").exists() && !r.join("usr/bin").exists());
         assert!(r.join("etc/foo.conf").exists(), "changed config kept: {notes:?}");
         assert!(env.installed().is_empty());
+    }
+
+    #[test]
+    fn many_files_go_at_once() {
+        let env = Env::new("many");
+        let names: Vec<String> = (0..300).map(|i| format!("usr/share/m/{}/{i}", i % 7)).collect();
+        let files: Vec<_> = names.iter().map(|n| (n.as_str(), Some("x"))).collect();
+        env.install(&env.pkg("a/many-1", &tree(&files)), "a/many-1", None).unwrap();
+        assert!(names.iter().all(|n| env.root.join(n).exists()));
+        fs::write(env.root.join("usr/share/m/3/mine"), "").unwrap();
+        let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
+        remove(&env.root, &env.find("a/many-1"), &mut owners, &Scripts::none()).unwrap();
+        let left: Vec<_> = fs::read_dir(env.root.join("usr/share/m")).unwrap().map(|d| d.unwrap().file_name()).collect();
+        assert_eq!(left, ["3"]);
+        assert_eq!(fs::read_dir(env.root.join("usr/share/m/3")).unwrap().count(), 1);
     }
 
     #[test]
