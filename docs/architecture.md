@@ -535,7 +535,7 @@ The roadmap's pilot table is generated from these files.
     back to a local source build when `emerge` is called directly; `yoi`
     adds `--usepkgonly` and compiles only with `--source` (C70);
   - a package without a valid signature is rejected, except on systems
-    installed from an unsigned ISO, which is every ISO so far (C54).
+    installed from an unsigned ISO, which is every ISO before `iso-20261225` (C54).
 - **Local cache:** packages built locally go into the local `PKGDIR`, so
   test VMs reuse them (`--usepkg`). A rebuild from the cache MUST NOT
   recompile anything whose ebuild, USE flags and CFLAGS are unchanged.

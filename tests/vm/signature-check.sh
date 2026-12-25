@@ -63,8 +63,9 @@ emerge --color=n --getbinpkgonly --fetchonly --nodeps "${atom}" >"${work}/fetch.
 file=$(find /var/cache/binhost -name "*${atom#*/}-[0-9]*.gpkg.tar" | sort -V | tail -n 1)
 [[ -n ${file} ]] || die "the download of ${atom} is not in /var/cache/binhost"
 mkdir -p "${work}/signed/${atom}"
-name=${file##*/}
-cp "${file}" "${work}/signed/${atom}/${name##*__}"
+name=${file##*/} name=${name##*__}
+# Files signed after their build are X.signed.gpkg.tar (C73); a local index needs X.gpkg.tar.
+cp "${file}" "${work}/signed/${atom}/${name/%.signed.gpkg.tar/.gpkg.tar}"
 python3 - "${work}" <<'PY' || die "the test packages cannot be made"
 import io, sys, tarfile
 from pathlib import Path

@@ -132,4 +132,9 @@ src_install() {
 
 pkg_postinst() {
 	tmpfiles_process flatpak.conf
+	# yoiCore: Flatpak reads remotes.d only when root runs it: without this, a
+	# user sees no Flathub.
+	if [[ -z ${ROOT} ]]; then
+		flatpak remotes >/dev/null || ewarn "Flathub is not set up yet: run \"flatpak remotes\" as root"
+	fi
 }
