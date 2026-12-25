@@ -7,30 +7,31 @@ message-color: "#bcbcbc"
 message-bg-color: "#1e2024"
 terminal-font: "DejaVu Sans Mono Regular 14"
 
-# Logo (branding/yoi-logo-transparent.png, resized: the logo without its white background)
+# Logo: the penguin of Linux From Scratch, as in fastfetch and on the site
 + image {
-	left = 50%-150
+	left = 50%-129
 	top = 4%
-	width = 300
-	height = 208
-	file = "yoi-logo-grub.png"
+	width = 259
+	height = 234
+	file = "lfs-logo-grub.png"
 }
 
 + label {
 	left = 0
-	top = 4%+228
+	top = 4%+242
 	width = 100%
 	align = "center"
-	text = "yoiCore-linux"
+	text = "yoiCore Linux"
 	font = "DejaVu Sans Bold 22"
 	color = "#e6e6e6"
 }
 
+# five entries without scrolling: ours, advanced, firmware, two other systems
 + boot_menu {
 	left = 50%-280
-	top = 4%+285
+	top = 4%+290
 	width = 560
-	height = 150
+	height = 250
 	item_font = "DejaVu Sans Regular 16"
 	item_color = "#bcbcbc"
 	selected_item_font = "DejaVu Sans Regular 16"

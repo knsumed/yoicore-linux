@@ -13,7 +13,7 @@ selection bar `#3a3d42`, text `#bcbcbc`, dim `#8a8d92`, selected text
 | `grub-live.cfg` | live ISO `grub.cfg`, used as is by `pipeline/make-iso.sh` (`@LABEL@` replaced by the volume label) |
 | `dejavu-*.pf2` | DejaVu Sans 16, Sans Bold 22, Sans Mono 14, made with `grub-mkfont` |
 | `menu_*.png`, `select_c.png` | generated 1-pixel grey box and selection-bar pixmaps |
-| `yoi-logo-grub.png` | 300 x 208 resized copy of `../yoi-logo-transparent.png` |
+| `lfs-logo-grub.png` | 259 x 234: the penguin of Linux From Scratch (the text logo of fastfetch and of the site) in grey, at the maintainer's request (2026-12-25) |
 
 `yoi-logo-transparent.png` is `yoi-logo.png` with its white background made
 transparent, at the maintainer's request (2026-12-18), by `tools/logo_cutout.py`: a flood fill from the

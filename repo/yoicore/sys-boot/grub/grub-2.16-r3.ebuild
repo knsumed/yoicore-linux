@@ -176,6 +176,9 @@ src_unpack() {
 src_prepare() {
 	default
 
+	# yoiCore: the menu says "yoiCore Linux"
+	sed -i 's|DISTRIBUTOR} GNU/Linux"|DISTRIBUTOR} Linux"|' util/grub.d/10_linux.in || die
+
 	python_setup
 
 	if [[ -n ${GRUB_BOOTSTRAP} ]]; then
