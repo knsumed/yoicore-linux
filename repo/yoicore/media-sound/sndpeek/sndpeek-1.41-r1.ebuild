@@ -40,7 +40,7 @@ compile_backend() {
 	cd "${S}/src/sndpeek"
 	einfo "Compiling against ${backend}"
 	emake -f "makefile.${backend}" CC="$(tc-getCC)" \
-		CXX="$(tc-getCXX)"
+		CXX="$(tc-getCXX) -Wno-register"
 	mv sndpeek{,-${backend}}
 	emake -f "makefile.${backend}" clean
 	cd -

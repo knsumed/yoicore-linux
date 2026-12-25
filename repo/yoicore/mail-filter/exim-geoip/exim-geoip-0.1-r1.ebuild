@@ -20,6 +20,13 @@ RDEPEND="${DEPEND}"
 
 S="${WORKDIR}/exim-geoipv6-dlfunc-${PV}"
 
+src_prepare() {
+	default
+
+	# since exim 4.100 log_write() has no selector argument in the dlfunc API
+	sed -i 's/log_write(0, LOG_MAIN, US"/log_write(LOG_MAIN, "/' exim-geoipv6-dlfunc.c || die
+}
+
 src_configure() {
 	append-cppflags "-I/usr/include/exim -DDLFUNC_IMPL"
 	econf

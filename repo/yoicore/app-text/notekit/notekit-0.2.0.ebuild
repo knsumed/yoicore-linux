@@ -27,6 +27,13 @@ BDEPEND="
 	dev-build/ninja
 "
 
+src_prepare() {
+	default
+
+	# a global variable cannot be captured
+	sed -i 's/\[app,&mainwindow\]/[app]/' main.cpp || die
+}
+
 src_configure() {
 	local emesonargs=(
 		"-Dclatexmath=false"
