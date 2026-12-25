@@ -94,7 +94,7 @@ SRC_URI="
 	https://github.com/kubernetes-sigs/kustomize/archive/refs/tags/kustomize/v${PV}.tar.gz -> ${P}.gh.tar.gz
 	${EGO_SUM_SRC_URI}
 "
-S="${WORKDIR}/kustomize-kustomize-v${PV}"
+S="${WORKDIR}/kustomize-kustomize-v${PV}/kustomize"
 
 LICENSE="Apache-2.0"
 # Dependent module licenses
@@ -107,7 +107,8 @@ BDEPEND="
 "
 
 src_compile() {
-	cd kustomize || die
+	# the released modules of go.mod, not the whole workspace of the repository
+	export GOWORK=off
 	mkdir "${T}"/bin || die
 	ego build -o "${T}"/bin/${PN} .
 }

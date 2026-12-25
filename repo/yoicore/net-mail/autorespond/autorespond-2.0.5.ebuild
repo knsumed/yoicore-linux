@@ -3,6 +3,8 @@
 
 EAPI=7
 
+inherit toolchain-funcs
+
 DESCRIPTION="Autoresponder add on package for qmailadmin"
 HOMEPAGE="https://www.inter7.com/software/"
 SRC_URI="http://qmail.ixip.net/download/${P}.tar.gz"
@@ -17,8 +19,14 @@ PATCHES=(
 )
 DOCS=( README help_message qmail-auto )
 
+src_prepare() {
+	default
+	# its own strcasestr clashes with the one of the C library
+	sed -i "/^char \*strcasestr(/,/^}/d" autorespond.c || die
+}
+
 src_compile() {
-	emake CFLAGS="${CFLAGS}"
+	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS}"
 }
 
 src_install() {

@@ -65,8 +65,16 @@ src_unpack() {
 	done
 }
 
+src_prepare() {
+	# newer boost only declares indexed_by, it cannot be a base class
+	sed -i -e 's/^struct _run_index : /using _run_index = /' -e 's/^{};$/;/' src/run.h || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
+		# "ld -r -b binary": lld wants to be told the architecture
+		-DCMAKE_LINKER="$(type -P ${CHOST}-ld.bfd)"
 		-DLAMINAR_VERSION=${PV}
 		-DBUILD_TESTS=$(usex test)
 	)

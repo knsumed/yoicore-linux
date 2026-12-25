@@ -50,7 +50,8 @@ src_configure() {
 }
 
 src_install() {
-	DOCS=() cmake_src_install
+	local DOCS=()
+	cmake_src_install
 	# manual pages and the menu entry of its interface designer
-	rm -r "${ED}"/usr/lib/fltk13/share/{applications,icons,man,mime} || die
+	rm -r "${ED}"/usr/lib/fltk13/share/{applications,icons,mime} "${ED}"/usr/share/man || die
 }
