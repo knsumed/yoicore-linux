@@ -174,6 +174,11 @@ const COMMANDS: [&str; 15] = [
 ];
 
 fn run(o: &Opts) -> Result<(), String> {
+    // Doing something to everything instead would be a surprise.
+    if !o.args.is_empty() && ["update", "list", "unneeded", "clean", "refresh", "setup"].contains(&o.command.as_str()) {
+        let hint = if o.command == "update" { "; for one package: yoi install NAME" } else { "" };
+        return Err(format!("yoi {} takes no names{hint}", o.command));
+    }
     // Held from before the installed packages are read until the end, the
     // question included: what was read stays true.
     let _lock = match o.command.as_str() {
@@ -265,6 +270,7 @@ fn refresh(o: &Opts) -> Result<Index, String> {
         let bundle = (!raw(0).exists()).then(|| s.spawn(|| Bundle::fetch(&client, first)));
         (Sums::fetch(&client, first, &dir.join("sums")), bundle.and_then(|b| b.join().ok()))
     });
+    let sums = sums.map_err(|e| e.to_string())?;
     // `None`: the list we have is current; else its tag, if that can tell.
     let wanted = each(&repos, |i, r| {
         let known = fs::read_to_string(tag_file(i)).ok().filter(|_| raw(i).exists());
@@ -355,7 +361,7 @@ fn refresh(o: &Opts) -> Result<Index, String> {
         }));
     }
     let idx = Index::from_parts(header, pkgs);
-    idx.write_cache(&cache).map_err(|e| e.to_string())?;
+    idx.write_cache(&cache).map_err(|e| text(&cache, e))?;
     say!("   {} packages", idx.pkgs.len());
     Ok(idx)
 }
@@ -583,7 +589,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     say!(":: downloading");
     let errors = fetch::fetch_all(&Client::new(), &jobs, o.jobs, false);
     if !errors.is_empty() {
-        let hint = if errors.iter().any(|e| e.contains("not found")) {
+        let hint = if errors.iter().any(|e| e.contains(": not found")) {
             "\n       The packages were published again: sudo yoi refresh, then the same command."
         } else {
             ""
@@ -1032,6 +1038,9 @@ fn owner(o: &Opts) -> Result<(), String> {
     if unknown.is_empty() { Ok(()) } else { Err(format!("no installed package has {}", unknown.join(", "))) }
 }
 
+/// Made again on every system by install scripts, though a package has them.
+const CACHES: [&str; 3] = ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache"];
+
 fn check(o: &Opts) -> Result<(), String> {
     let inst = installed(o)?;
     let mut list: Vec<usize> = Vec::new();
@@ -1061,6 +1070,7 @@ fn check(o: &Opts) -> Result<(), String> {
                             Ok(true) => continue,
                             Ok(false) if rules.protected(e.path()) => continue,
                             Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
+                            Ok(false) if CACHES.iter().any(|c| e.path().ends_with(c)) => continue,
                             Ok(false) => "changed".to_string(),
                             Err(e) => e.to_string(),
                         };
@@ -1086,7 +1096,11 @@ fn search(o: &Opts) -> Result<(), String> {
     let idx = load_index(o)?;
     let inst = installed(o)?;
     let mut out = io::BufWriter::new(io::stdout().lock());
-    for p in idx.search(&o.args) {
+    let found = idx.search(&o.args);
+    if found.is_empty() {
+        return Err(format!("no package has {} in its name or description", o.args.join(" and ")));
+    }
+    for p in found {
         let cp = cp_of(&p.cpv);
         let mark = if inst.iter().any(|i| cp_of(&i.pkg.cpv) == cp) { " [installed]" } else { "" };
         let _ = writeln!(out, "{cp} {}{mark}", p.cpv().version);

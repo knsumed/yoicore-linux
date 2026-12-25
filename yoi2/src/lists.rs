@@ -36,8 +36,8 @@ pub struct Sums<'a> {
 }
 
 impl Sums<'_> {
-    /// `file` keeps the last one, below its tag.
-    pub fn fetch<'a>(client: &Client, first: &'a str, file: &Path) -> Sums<'a> {
+    /// `file` keeps the last one, below its tag. An error: there is no network.
+    pub fn fetch<'a>(client: &Client, first: &'a str, file: &Path) -> io::Result<Sums<'a>> {
         let known = fs::read_to_string(file).unwrap_or_default();
         let (tag, text) = known.split_once('\n').unwrap_or_default();
         let text = match client.get(&format!("{first}/Packages.sums"), Some(tag)) {
@@ -47,9 +47,10 @@ impl Sums<'_> {
                 let _ = fs::write(file, format!("{tag}\n{text}")); // without it, asked again
                 text
             }
+            Err(e) if e.kind() == io::ErrorKind::NotConnected => return Err(e),
             Err(_) => String::new(), // no hint: every release is asked
         };
-        Sums { parent: first.rsplit_once('/').map_or("", |(p, _)| p), text }
+        Ok(Sums { parent: first.rsplit_once('/').map_or("", |(p, _)| p), text })
     }
 
     /// SHA256 and name of the release at `uri`.
@@ -240,13 +241,13 @@ mod tests {
         let first = format!("file://{}/packages", dir.display());
         let sum = hex(&sha2::Sha256::digest("text"));
         fs::write(dir.join("packages/Packages.sums"), format!("{sum}  packages\n00  packages-2\n")).unwrap();
-        let sums = Sums::fetch(&Client::new(), &first, &kept);
+        let sums = Sums::fetch(&Client::new(), &first, &kept).unwrap();
         assert_eq!(sums.same(&first, &list), Some(true));
         assert_eq!(sums.same(&format!("{first}-2"), &list), Some(false));
         assert_eq!(sums.same(&format!("{first}-3"), &list), None);
         assert_eq!(sums.same("https://example.org/packages", &list), None);
         fs::write(dir.join("packages/Packages.sums"), "being replaced\n").unwrap();
-        assert_eq!(Sums::fetch(&Client::new(), &first, &kept).same(&first, &list), None);
+        assert_eq!(Sums::fetch(&Client::new(), &first, &kept).unwrap().same(&first, &list), None);
         fs::remove_dir_all(dir).unwrap();
     }
 

@@ -148,6 +148,10 @@ impl Client {
             }
             req.call().map_err(|e| match e {
                 ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}: not found")),
+                e if no_line(&e) => {
+                    let host = uri.split('/').nth(2).unwrap_or(uri);
+                    io::Error::new(io::ErrorKind::NotConnected, format!("no connection to {host} ({e})"))
+                }
                 e => io::Error::other(format!("{uri}: {e}")),
             })
         };
@@ -215,11 +219,25 @@ impl Read for Named<'_> {
     }
 }
 
-/// A cut line or a busy server: twice more. The rest will not change.
+/// No network, as far as this machine can tell.
+fn no_line(e: &ureq::Error) -> bool {
+    use io::ErrorKind::{ConnectionRefused, HostUnreachable, NetworkDown, NetworkUnreachable};
+    match e {
+        ureq::Error::HostNotFound => true,
+        // The resolver's errors have no kind of their own.
+        ureq::Error::Io(e) => matches!(e.kind(), ConnectionRefused | HostUnreachable | NetworkDown | NetworkUnreachable)
+            || e.to_string().contains("lookup address"),
+        _ => false,
+    }
+}
+
+/// A cut line or a busy server: twice more; no network: once more, soon. The
+/// rest will not change.
 fn retry<T>(uri: &str, get: impl Fn() -> io::Result<T>) -> io::Result<T> {
     let mut r = get();
     for wait in [1, 4] {
-        if uri.starts_with("file:") || !r.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::Other) {
+        let again = |e: &io::Error| e.kind() == io::ErrorKind::Other || e.kind() == io::ErrorKind::NotConnected && wait == 1;
+        if uri.starts_with("file:") || !r.as_ref().is_err_and(again) {
             break;
         }
         std::thread::sleep(Duration::from_secs(wait));
@@ -305,7 +323,15 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool) -> Vec
                     Ok(()) => {}
                     Err(e) => {
                         let _ = fs::remove_file(&job.dest);
-                        errors.lock().unwrap().push(e.to_string());
+                        let full = e.kind() == io::ErrorKind::StorageFull;
+                        if full || e.kind() == io::ErrorKind::NotConnected {
+                            *next.lock().unwrap() = list.len(); // the others would fail too
+                        }
+                        let why = if full { "the disk is full (`yoi clean` frees the downloads)".into() } else { e.to_string() };
+                        let mut errors = errors.lock().unwrap();
+                        if !errors.contains(&why) {
+                            errors.push(why);
+                        }
                     }
                 }
             });
@@ -435,6 +461,16 @@ mod tests {
         let jobs = [Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join("cache/a") }];
         assert!(fetch_all(&Client::new(), &jobs, 4, true).is_empty());
         assert_eq!(fs::read(dir.join("cache/a")).unwrap(), b"payload");
+        // What stops one download stops them all, and is said once.
+        let offline = |n| Job { pkg: &p, url: "http://127.0.0.1:1/x".into(), dest: dir.join(format!("cache/{n}")) };
+        let errs = fetch_all(&Client::direct(), &[offline(1), offline(2), offline(3)], 2, true);
+        assert!(errs.len() == 1 && errs[0].starts_with("no connection to 127.0.0.1:1 ("), "{errs:?}");
+        let full = |n| Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join(format!("cache/{n}")) };
+        for n in 1..4 {
+            std::os::unix::fs::symlink("/dev/full", dir.join(format!("cache/{n}.part"))).unwrap();
+        }
+        let errs = fetch_all(&Client::new(), &[full(1), full(2), full(3)], 2, true);
+        assert!(errs.len() == 1 && errs[0].starts_with("the disk is full"), "{errs:?}");
         p.set("SHA1", "00");
         let jobs = [Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join("cache/b") }];
         let errs = fetch_all(&Client::new(), &jobs, 4, true);

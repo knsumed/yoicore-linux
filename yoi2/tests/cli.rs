@@ -499,11 +499,38 @@ fn questions_about_installed_packages() {
         && text.contains("app-misc/friend-1: /usr/friend: missing"), "{text}");
     w.ok(&["--reinstall", "install", "hello", "friend"]);
     w.ok(&["check", "hello", "friend"]);
+    // A cache that every system makes for itself is not damaged.
+    w.publish("dev-libs/glib-2", "", "", &[("giomodule.cache", Some(""), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "glib"]);
+    fs::write(w.root().join("giomodule.cache"), "made here").unwrap();
+    w.ok(&["check"]);
+    fs::remove_file(w.root().join("giomodule.cache")).unwrap();
+    assert!(!w.yoi(&["check"]).0);
 
     // Mistyped words.
     assert!(w.yoi(&["install", "helo"]).1.contains("Did you mean hello?"));
     assert!(w.yoi(&["remove", "frend"]).1.contains("Did you mean friend?"));
     assert!(w.yoi(&["instal", "hello"]).1.contains("Did you mean install?"));
+    let (ok, text) = w.yoi(&["search", "hello", "nobody"]);
+    assert!(!ok && text.contains("no package has hello and nobody"), "{text}");
+    // Not a full update instead.
+    let (ok, text) = w.yoi(&["update", "hello"]);
+    assert!(!ok && text.contains("yoi update takes no names; for one package: yoi install NAME"), "{text}");
+}
+
+#[test]
+fn no_network() {
+    let w = World::new("offline");
+    let start = std::time::Instant::now();
+    let mut yoi = Command::new(env!("CARGO_BIN_EXE_yoi"));
+    for proxy in ["ALL_PROXY", "HTTPS_PROXY", "HTTP_PROXY"] {
+        yoi.env_remove(proxy).env_remove(proxy.to_lowercase());
+    }
+    let out = yoi.arg("--root").arg(w.root()).arg("refresh").env("YOI_BINHOST", "http://127.0.0.1:1/packages").output().unwrap();
+    let text = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && text.starts_with("error: no connection to 127.0.0.1:1 ("), "{text}");
+    assert!(start.elapsed().as_secs() < 4, "it waits too long");
 }
 
 #[test]

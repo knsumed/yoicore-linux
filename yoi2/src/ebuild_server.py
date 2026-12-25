@@ -118,6 +118,10 @@ gc.freeze()  # shared with the forks as it is
 requests = os.fdopen(os.dup(0), "rb")
 answers = os.dup(0)
 os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+# yoi may be gone before it needs a script (Ctrl-C while it downloads).
+sys.excepthook = lambda kind, e, trace: (
+    None if issubclass(kind, (ConnectionResetError, BrokenPipeError)) else sys.__excepthook__(kind, e, trace)
+)
 os.write(answers, b"0\n")
 for line in requests:
     args, _, env = line[:-1].partition(b"\0\0")
