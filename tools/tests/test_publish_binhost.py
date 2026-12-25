@@ -150,6 +150,8 @@ class Host:
         # The lock goes over git: a local repository in place of github.com.
         for args in (["init", "-q", "--bare", tmp / "git"], ["init", "-q", self.tree]):
             subprocess.run(["git", *args], check=True)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid", "-C", self.tree, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+        subprocess.run(["git", "-C", self.tree, "push", "-q", tmp / "git", "HEAD:refs/heads/main"], check=True)
         self.env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_VALUE_0": "https://github.com/a/b",
                     "GIT_CONFIG_KEY_0": f"url.{tmp}/git.insteadOf", "RELEASES_REPO": "a/b"}
 

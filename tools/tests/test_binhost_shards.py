@@ -81,3 +81,12 @@ def test_replacement_moves_when_the_release_cannot_hold_both_files(monkeypatch):
     assert up == {"packages": ["a__x__x-2-1.gpkg.tar"], "packages-2": ["a__y__y-2-1.gpkg.tar"]}
     assert "CPV: a/y" not in out["packages"] and "CPV: a/y-2" in out["packages-2"]
     assert dele["packages"] == ["a__x__x-1-1.gpkg.tar", "a__y__y-1-1.gpkg.tar"]
+
+
+def test_a_late_build_of_an_old_version_does_not_come_back():
+    remote = {"packages": index(entry("a/y-1.9-r4", 1, time=10))}
+    late = index(entry("a/y-1.9-r3", 1, time=20))
+    assert "CPV: a/y-1.9-r4" in bs.merge(late, remote, ["packages"])[0]["packages"]
+    # Main went back to r3 on purpose.
+    out, _, dele = bs.merge(late, remote, ["packages"], current=frozenset({"a/y-1.9-r3"}))
+    assert "CPV: a/y-1.9-r3" in out["packages"] and dele["packages"] == ["a__y-1.9__y-1.9-r4-1.gpkg.tar"]

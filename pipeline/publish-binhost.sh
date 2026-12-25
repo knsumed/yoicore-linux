@@ -162,7 +162,11 @@ for s in "${shards[@]}"; do
 		"https://github.com/${repo}/releases/download/${s}/Packages.asc" 2>/dev/null ||
 		rm -f "${work}/remote/${s}/Packages.asc"
 done
-python3 "${top}/tools/binhost_shards.py" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
+# The recipes of now, not those this job was started with.
+git -C "${top}" fetch -q --depth=1 "${remote}" main || die "cannot read the main branch"
+git -C "${top}" ls-tree -r --name-only FETCH_HEAD repo/yoicore/ |
+	sed -n 's|^repo/yoicore/\([^/]*\)/[^/]*/\([^/]*\)\.ebuild$|\1/\2|p' > "${work}/current"
+python3 "${top}/tools/binhost_shards.py" --current="${work}/current" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
 signed=()
 if [[ -n ${YOI_SUBKEYS:-} ]]; then
 	sign_indexes

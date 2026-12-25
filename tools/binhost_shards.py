@@ -14,10 +14,13 @@ than the one it replaces: yoi 2 checks both under the signature, C75):
   - a new package goes to the first shard with room;
   - remote packages the PKGDIR does not have are kept (other builds made them).
 
-Usage: binhost_shards.py [--keep-published] PKGDIR REMOTEDIR OUTDIR SHARD...
+Usage: binhost_shards.py [--keep-published] [--current=FILE] PKGDIR REMOTEDIR OUTDIR SHARD...
   --keep-published: a local build equivalent to the published one does not
   replace it (parallel chains build the same package; the others still have the
   published file in their index).
+  --current=FILE: the ebuilds of the main branch, one CPV per line.  A build job
+  works on the recipes it started with and may publish days later: what main
+  has wins, then the higher version, then the newer build.
   REMOTEDIR/<shard>/Packages: current index of each shard (missing = empty).
   OUTDIR/<shard>/: the new Packages plus a symlink per local binpkg it lists;
   OUTDIR/<shard>.delete: asset names to delete from that shard.
@@ -32,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binhost_flat import flatten  # noqa: E402
+from import_gentoo import _cmp_key as version_key  # noqa: E402
 
 # 1000 assets per release, up to five of them Packages, Packages.asc, their
 # successors (.new) and Packages.sums; keep a margin.
@@ -72,12 +76,17 @@ def same_build(a: str, b: str) -> bool:
                for k in ("CPV", "USE", "SLOT", "DEPEND", "RDEPEND", "PDEPEND", "PROVIDES", "REQUIRES"))
 
 
-def merge(local: str, remote: dict[str, str], shards: list[str], keep_published: bool = False):
+def merge(local: str, remote: dict[str, str], shards: list[str], keep_published: bool = False,
+          current: frozenset[str] = frozenset()):
     """Return ({shard: index text}, {shard: [assets to upload]}, {shard: [assets to delete]}).
 
-    Per CP and SLOT the newest build (BUILD_TIME, local first on a tie) is
-    kept; every other remote build of it is deleted (binpkg-multi-instance
+    Per CP and SLOT one build is kept: of a version in `current`, else of the
+    highest, and of that the newest (BUILD_TIME, local first on a tie); every other remote build of it is deleted (binpkg-multi-instance
     leaves several builds of one version in a PKGDIR)."""
+    def rank(c):
+        cpv = field(c[2], "CPV")
+        return cpv in current, version_key(cpv.removeprefix(key(c[2])[0] + "-")), c[0], c[1]
+
     header, local_blocks = blocks(local)
     cands: dict[tuple[str, str], list[tuple[int, int, str, str | None]]] = {}
     for s in shards:
@@ -102,7 +111,7 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
     # Keys already on the binhost first, so new ones only take the room left.
     homeless = []
     for k in sorted(cands):
-        best = max(cands[k], key=lambda c: (c[0], c[1]))
+        best = max(cands[k], key=rank)
         if keep_published and best[3] is None:
             best = next((c for c in cands[k] if c[3] is not None and same_build(c[2], best[2])), best)
         home = best[3] or next((c[3] for c in cands[k] if c[3] is not None), None)
@@ -127,16 +136,18 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
 
 def main(argv: list[str]) -> int:
     keep = "--keep-published" in argv
-    argv = [a for a in argv if a != "--keep-published"]
+    lists = [a.split("=", 1)[1] for a in argv if a.startswith("--current=")]
+    argv = [a for a in argv if not a.startswith("--")]
     if len(argv) < 5:
         print(__doc__.split("\n\n")[3], file=sys.stderr)
         return 2
     pkgdir, remotedir, outdir, shards = Path(argv[1]), Path(argv[2]), Path(argv[3]), argv[4:]
     try:
+        current = frozenset(cpv for f in lists for cpv in Path(f).read_text().split())
         local, assets = flatten((pkgdir / "Packages").read_text())
         remote = {s: (remotedir / s / "Packages").read_text()
                   for s in shards if (remotedir / s / "Packages").is_file()}
-        index, uploads, deletes = merge(local, remote, shards, keep)
+        index, uploads, deletes = merge(local, remote, shards, keep, current)
     except (OSError, ValueError) as exc:
         print(f"binhost_shards: {exc}", file=sys.stderr)
         return 1
