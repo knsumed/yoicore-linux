@@ -830,7 +830,7 @@ declare -A GIT_CRATES=(
 	[isakmp]='https://github.com/ancwrd1/isakmp;a2a52a1eababb8bd1a85ee45c27188bfae52138f;isakmp-%commit%'
 )
 
-inherit cargo
+inherit cargo desktop xdg
 
 DESCRIPTION="Client for Check Point VPN tunnels"
 HOMEPAGE="https://github.com/ancwrd1/snx-rs"
@@ -873,4 +873,14 @@ src_configure() {
 	export OPENSSL_NO_VENDOR=1
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	cargo_src_configure
+}
+
+src_install() {
+	local app
+	for app in snx-rs snx-rs-gui snxctl; do
+		cargo_src_install --path apps/${app}
+	done
+	domenu package/snx-rs-gui.desktop
+	doicon -s symbolic -c apps package/icons/*.svg
+	einstalldocs
 }
