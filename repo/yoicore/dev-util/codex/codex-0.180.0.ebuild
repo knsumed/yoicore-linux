@@ -121,6 +121,10 @@ src_prepare() {
 	sed -i 's/self\.buf\.retain_back(self\.max - data\.len());/self.buf.drain(..(self.buf.len() + data.len()).saturating_sub(self.max));/' \
 		feedback/src/lib.rs || die
 
+	# Rust 1.98 refuses a constant with an elided lifetime here
+	sed -i "s/const KIND: &str = \"tools/const KIND: \&'static str = \"tools/" \
+		core/src/context/world_state/top_level_tools.rs || die
+
 	# Fix tokio-tungstenite's git dependency on tungstenite
 	sed -i '/^\[dependencies\.tungstenite\]/,/^$/{
 		s|git = "https://github.com/openai-oss-forks/tungstenite-rs"|path = "'"$(gen_git_crate_dir tungstenite)"'"|

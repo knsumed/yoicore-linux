@@ -1275,3 +1275,4 @@ x11-wm/evilwm licence 9wm
 x11-wm/larswm licence 9wm
 x11-wm/sithwm licence 9wm
 xfce-base/xfwl4 no ebuilds to satisfy ">=xfce-base/libxfce4ui-4.21.4:=" (for xfce-base/xfwl4-4.21.2)
+sys-power/libacpica is for GNU/Hurd: its headers are the kernel's own on Linux; nothing uses it

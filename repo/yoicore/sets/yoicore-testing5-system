@@ -255,7 +255,6 @@ sys-power/amdfan
 sys-power/fan2go
 sys-power/fan2go-tui
 sys-power/gtherm
-sys-power/libacpica
 sys-power/linux-tools-power-x86
 sys-power/nct6687d
 sys-power/nvidia-exec
