@@ -3,9 +3,11 @@
 
 EAPI=8
 
+inherit autotools
+
 DESCRIPTION="A FUSE based filesystem that can mount one or multiple RAR archive(s)"
 HOMEPAGE="https://hasse69.github.io/rar2fs/ https://github.com/hasse69/rar2fs"
-SRC_URI="https://github.com/hasse69/${PN}/releases/download/v${PV}/${P}.tar.gz"
+SRC_URI="https://github.com/hasse69/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz"
 
 LICENSE="GPL-3"
 SLOT="0"
@@ -18,6 +20,11 @@ IUSE="debug"
 RDEPEND=">=app-arch/unrar-5:=
 	sys-fs/fuse:0"
 DEPEND="${RDEPEND}"
+
+src_prepare() {
+	default
+	eautoreconf
+}
 
 src_configure() {
 	export USER_CFLAGS="${CFLAGS}"

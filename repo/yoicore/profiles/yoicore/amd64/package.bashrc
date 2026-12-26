@@ -71,6 +71,7 @@ sci-geosciences/foxtrotgps  legacy-c.bashrc
 x11-plugins/wmbinclock  legacy-c.bashrc
 app-misc/oneko  legacy-c.bashrc
 x11-plugins/wmmaiload  legacy-c.bashrc
+sci-electronics/magic  legacy-c.bashrc
 sci-electronics/xcircuit  legacy-c.bashrc
 dev-tcltk/tcl3d  legacy-c.bashrc
 app-i18n/skkfep  legacy-c.bashrc
@@ -180,6 +181,7 @@ gnustep-apps/gshisen  legacy-c.bashrc
 gnustep-apps/lapispuzzle  legacy-c.bashrc
 gnustep-apps/mpdcon  legacy-c.bashrc
 gnustep-libs/netclasses  legacy-c.bashrc
+gnustep-apps/sogo  legacy-c.bashrc
 gnustep-libs/sope  legacy-c.bashrc
 media-video/streamdvd  legacy-cxx.bashrc
 dev-lang/qu-prolog  legacy-cxx.bashrc

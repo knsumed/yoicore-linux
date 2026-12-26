@@ -1165,3 +1165,7 @@ media-sound/playerctl introspection
 media-libs/lsp-plugins lv2
 # init is sysvinit's: no halt, reboot, shutdown and telinit of its own (needed by sys-apps/s6-frontend)
 sys-apps/s6-linux-init -sysv-utils
+# for media-gfx/elastic
+dev-libs/template-glib vala
+# roccat-tools works with Lua 5.1 only; support for every device
+sys-apps/roccat-tools lua_single_target_lua5-1 input_devices_roccat_arvo input_devices_roccat_isku input_devices_roccat_iskufx input_devices_roccat_kiro input_devices_roccat_kone input_devices_roccat_koneplus input_devices_roccat_konepure input_devices_roccat_konepuremilitary input_devices_roccat_konepureoptical input_devices_roccat_konextd input_devices_roccat_konextdoptical input_devices_roccat_kovaplus input_devices_roccat_kova2016 input_devices_roccat_lua input_devices_roccat_nyth input_devices_roccat_pyra input_devices_roccat_ryosmk input_devices_roccat_ryosmkfx input_devices_roccat_ryostkl input_devices_roccat_savu input_devices_roccat_skeltr input_devices_roccat_sova input_devices_roccat_suora input_devices_roccat_tyon

@@ -124,6 +124,10 @@ src_prepare() {
 	sed -e '/find_package(Opus /d' -i cmake/external/opus/CMakeLists.txt || die
 	sed -e '/find_package(xxHash /d' -i cmake/external/xxhash/CMakeLists.txt || die
 
+	# zlib 1.4: minizip.pc no longer gives the directory of its headers
+	sed -E -e 's/^#include <((un)?zip\.h)>/#include <minizip\/\1>/' \
+		-i Telegram/lib_base/base/zlib_help.h || die
+
 	# Greedily remove ThirdParty directories, keep only ones that interest us
 	local keep=(
 		rlottie  # Patched, not recommended to unbundle by upstream

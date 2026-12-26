@@ -27,6 +27,12 @@ PATCHES=(
 	"${FILESDIR}"/${P}-Use-standard-int-types.patch
 )
 
+src_prepare() {
+	default
+	# ccache refuses this home directory
+	sed -i "/^HOME/d" Makefile || die
+}
+
 src_configure() {
 	tc-export CC PKG_CONFIG
 

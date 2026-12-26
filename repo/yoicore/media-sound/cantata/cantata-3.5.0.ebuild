@@ -17,7 +17,17 @@ DEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,sql,sqlite,widgets]
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
+	kde-frameworks/karchive:6
+	kde-frameworks/kitemviews:6
+	dev-libs/libcdio:=
+	dev-libs/libcdio-paranoia:=
+	media-libs/libebur128:=
+	media-libs/libmtp:=
+	media-libs/musicbrainz:5=
 	media-libs/taglib:=
+	media-sound/mpg123-base
+	media-video/ffmpeg:=
+	net-dns/avahi
 	virtual/libudev:=
 	virtual/zlib:=
 "
@@ -28,3 +38,11 @@ BDEPEND="
 	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig
 "
+
+src_configure() {
+	local mycmakeargs=(
+		# CD titles come from MusicBrainz
+		-DENABLE_CDDB=OFF
+	)
+	cmake_src_configure
+}

@@ -51,7 +51,11 @@ src_prepare() {
 
 	# glibc 2.45 removed termio.h
 	sed -i -e "s/<termio.h>/<termios.h>/" utils/magsgtty.h || die
-	sed -i -e "s/struct termio /struct termios /; s/TCGETA/TCGETS/; s/TCSETAF/TCSETSF/" textio/txInput.c || die
+	sed -i -e "s/struct termio /struct termios /; s/TCGETA/TCGETS/; s/TCSETAF/TCSETSF/" \
+		-e "s,^#include <stdio.h>,&\n#include <sys/ioctl.h>," textio/txInput.c || die
+
+	# the backup file is read with the zlib functions as well: open it with them
+	sed -i -e '/^DBReadBackup(/,/^}/ { s/^    FILE \*f;/    FILETYPE f;/; s/PaOpen(/PaZOpen(/ }' database/DBio.c || die
 
 	# Don't embed MAGIC_COMMIT
 	sed -i 's/git rev-parse HEAD//' scripts/defs.mak.in || die

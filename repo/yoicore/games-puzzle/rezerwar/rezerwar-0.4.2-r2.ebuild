@@ -28,6 +28,7 @@ src_prepare() {
 	sed -i \
 		-e '/check_sdl$/d' \
 		-e 's/-O2 //' \
+		-e 's/^main() {/int main(void) {/' \
 		configure \
 		|| die 'sed failed'
 	sed -i \
