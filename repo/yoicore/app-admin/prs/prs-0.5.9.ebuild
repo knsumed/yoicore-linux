@@ -732,3 +732,9 @@ src_configure() {
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	cargo_src_configure
 }
+
+src_install() {
+	cargo_src_install --path cli
+	cargo_src_install --path gtk3
+	einstalldocs
+}

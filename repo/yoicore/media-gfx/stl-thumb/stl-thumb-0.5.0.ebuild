@@ -249,6 +249,13 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# a [patch] of a [patch] is ignored: point upstream's own at the unpacked sources
+	sed -i "s|^glutin = { git = .*|glutin = { path = \"${WORKDIR}/glutin-07c461ee4642ba07b1bc01931f3996643d7f1835/glutin\" }|" \
+		Cargo.toml || die
+}
+
 src_install() {
 	cargo_src_install
 	insinto /usr/share/thumbnailers

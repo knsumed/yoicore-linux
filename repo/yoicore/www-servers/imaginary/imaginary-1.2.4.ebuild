@@ -45,6 +45,15 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# vips is built without its old interfaces; bimg's master has the same fix
+	cd "${WORKDIR}"/go-mod/github.com/h2non/bimg@v1.1.4 || die
+	chmod u+w . vips.h vips.go || die
+	sed -i 's|vips/vips7compat.h|vips/vector.h|' vips.h || die
+	sed -i 's/C.im__print_all/C.vips_object_print_all/' vips.go || die
+}
+
 src_compile() {
 	mkdir -p "${S}"/bin || die
 	ego build -o "${S}"/bin/${PN} .

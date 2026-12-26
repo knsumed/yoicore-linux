@@ -252,3 +252,10 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# ambiguous since Rust 1.80; time 0.3.35 has the same fix
+	sed -i '/\.map(|res| res.map(Into::into))/d' \
+		"${ECARGO_VENDOR}"/time-0.3.22/src/format_description/parse/mod.rs || die
+}
