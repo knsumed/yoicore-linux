@@ -322,6 +322,7 @@ DEPEND="
 	dev-libs/glib:2
 	sys-apps/dbus
 	x11-libs/cairo
+	x11-libs/libXScrnSaver
 	x11-libs/libxkbcommon
 	x11-libs/pango
 "

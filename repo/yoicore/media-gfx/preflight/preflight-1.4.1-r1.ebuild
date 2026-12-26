@@ -46,6 +46,8 @@ BDEPEND="
 
 CDEPEND="
 	>=dev-libs/boost-1.83.0:=[nls]
+	media-libs/nanosvg
+	dev-libs/heatshrink
 	media-libs/qhull:=
 	dev-cpp/tbb:=
 	net-misc/curl
@@ -71,10 +73,8 @@ RDEPEND="${CDEPEND}
 
 DEPEND="${CDEPEND}
 	>=dev-cpp/eigen-3.3.7
-	media-libs/nanosvg
 	dev-cpp/nlohmann_json
 	dev-libs/cereal
-	dev-libs/heatshrink
 	sci-mathematics/cgal
 	media-libs/qhull[static-libs]
 	python? (

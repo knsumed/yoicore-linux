@@ -406,6 +406,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	dev-libs/openssl:=
+	media-libs/libsixel
 "
 RDEPEND="${DEPEND}
 	media-video/mpv

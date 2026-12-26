@@ -168,6 +168,14 @@ LICENSE+=" Apache-2.0 MIT Unicode-3.0 ZLIB"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="
+	dev-libs/libgit2:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
 QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_compile() {

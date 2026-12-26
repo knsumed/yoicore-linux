@@ -436,6 +436,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
+	dev-libs/libgit2:=
 	dev-libs/oniguruma:=
 	dev-libs/openssl:=
 "

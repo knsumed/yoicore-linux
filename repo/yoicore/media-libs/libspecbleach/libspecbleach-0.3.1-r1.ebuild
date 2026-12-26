@@ -16,6 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
+	llvm-runtimes/openmp
 	sci-libs/fftw:3.0=
 "
 RDEPEND="${DEPEND}"

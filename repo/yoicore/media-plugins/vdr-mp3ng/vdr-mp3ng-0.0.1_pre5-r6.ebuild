@@ -26,6 +26,7 @@ DEPEND="media-libs/imlib2
 	media-video/vdr
 	virtual/zlib:=
 	vorbis? ( media-libs/libvorbis )"
+RDEPEND="${DEPEND}"
 
 DOCS=(HISTORY MANUAL README README-MORONIMO examples/network.sh.example)
 
