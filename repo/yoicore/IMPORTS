@@ -17762,7 +17762,7 @@ games-util/leshade-2.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-2
 games-util/lgogdownloader-3.21	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/libtess2-1.0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/linux-wbfs-manager-0.1.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-games-util/linuxtrack-qt6-wayland-1.4.10	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+games-util/linuxtrack-qt6-wayland-1.4.10-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-util/xdelta-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 games-util/mcrcon-0.7.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/minigalaxy-1.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

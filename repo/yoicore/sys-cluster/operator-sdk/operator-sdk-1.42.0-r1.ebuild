@@ -907,8 +907,11 @@ LICENSE+=" BSD BSD-2 ISC MIT MPL-2.0 Unlicense"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="app-crypt/gpgme:="
+RDEPEND="${DEPEND}"
 BDEPEND="
 	>=dev-lang/go-1.24.6
+	virtual/pkgconfig
 "
 
 src_compile() {

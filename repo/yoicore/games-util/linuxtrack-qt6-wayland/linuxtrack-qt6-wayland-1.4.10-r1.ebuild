@@ -21,6 +21,7 @@ IUSE="winebridge"
 
 RDEPEND="
 	dev-qt/qtbase:6
+	dev-qt/qttools:6[assistant]
 	dev-libs/libusb
 	dev-libs/mxml:0
 	media-libs/liblo

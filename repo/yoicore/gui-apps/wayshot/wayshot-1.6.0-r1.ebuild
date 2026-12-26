@@ -369,6 +369,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	dev-libs/glib:2
+	dev-libs/wayland
 	x11-libs/cairo
 	x11-libs/pango
 "
