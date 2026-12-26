@@ -41,8 +41,10 @@ jobs:
       - name: QEMU and KVM
         timeout-minutes: 10
         run: |
+          # A line to the mirror that goes silent once took all of the ten minutes: give up early, try again.
+          printf 'Acquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99timeout
           # A broken third-party source (403) must not skip the install.
-          { sudo apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-system-gui \
+          { sudo timeout -k 5 150 apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-system-gui \
             qemu-system-modules-opengl qemu-utils imagemagick xvfb >/dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
