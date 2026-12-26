@@ -13,7 +13,8 @@
 #               installed and runs in its sandbox as a plain user;
 #   signatures  tests/vm/signature-check.sh; SKIP on an unsigned system;
 #   update      yoi update: the recipes are those of the branch "recipes",
-#               the system boots again.
+#               the kernel and the firmware are installed once more and
+#               make one new initramfs (C86), the system boots again.
 #
 # Usage: tests/vm/system-test.sh ISO      (needs Internet)
 # Output: work/vm/system/{results.txt,*.log,tty1.ppm}; exit 0 without a FAIL.
@@ -107,7 +108,7 @@ flatpak() {
 
 # shellcheck disable=SC2317 # called by run_case
 update() {
-	local head branch merged
+	local head branch merged made
 	# The branch can be published again during the update: its commit before or after.
 	branch=$(git ls-remote "${recipes}" refs/heads/recipes | cut -f 1)
 	guest "sudo yoi update --yes" | tee "${out}/update.txt" || { why="yoi update fails"; return 1; }
@@ -116,10 +117,15 @@ update() {
 	echo "recipes: ${head}; branch: ${branch}"
 	[[ -n ${head} && " ${branch} " == *" ${head} "* ]] || { why="the recipes are not those of the branch"; return 1; }
 	merged=$(grep -c '^([0-9/]*) installing ' "${out}/update.txt") || true
+	guest "touch before; sudo yoi install --yes --reinstall sys-kernel/vanilla-kernel sys-kernel/linux-firmware" |
+		tee "${out}/kernel.txt" || { why="the kernel cannot be installed again"; return 1; }
+	made=$(grep -c 'Creating image file' "${out}/kernel.txt") || true
+	guest "sudo find /boot -maxdepth 1 -newer before -name '*init*' | grep ." && [[ ${made} == 1 ]] ||
+		{ why="${made} initramfs made for the kernel and the firmware, or not in /boot"; return 1; }
 	guest "sudo poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || { why="no power-off after the update"; return 1; }
 	boot reboot || { why="the updated system does not boot (reboot.log)"; return 1; }
-	why="recipes ${head:0:12}, ${merged} packages; boots again, Linux $(guest uname -r)"
+	why="recipes ${head:0:12}, ${merged} packages; one initramfs; boots again, Linux $(guest uname -r)"
 }
 
 run_case() { # function (not in a subshell: update starts another QEMU)
