@@ -20,6 +20,9 @@ on:
       slow_gpu:
         description: "With login: seconds that the graphics driver takes to load"
         required: false
+      late_getty:
+        description: "With login: seconds by which the text login of tty2 is late"
+        required: false
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -54,6 +57,7 @@ jobs:
       - name: Start ${{ matrix.desktop }}
         env:
           DESKTOP: ${{ matrix.desktop }}
+          LATE_GETTY: ${{ inputs.late_getty }}
           SLOW_GPU: ${{ inputs.slow_gpu }}
           LOGIN: ${{ inputs.login && (inputs.checkout && '--login --checkout' || '--login') || '' }}
         run: tests/vm/desktop-test.sh $LOGIN "$DESKTOP" work/iso/yoicore-*.iso

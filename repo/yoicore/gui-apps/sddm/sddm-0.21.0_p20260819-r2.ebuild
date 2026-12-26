@@ -78,6 +78,13 @@ src_unpack() {
 src_prepare() {
 	cmake_src_prepare
 
+	# yoiCore (C89): with X11, SDDM took the first free console and ignored
+	# SDDM_INITIAL_VT.  That is tty2 when it starts before the text logins; the
+	# one of tty2 then came up in the same place: its text, and no keyboard.
+	sed -i '/case X11DisplayServerType:/,/break;/s/VirtualTerminal::setUpNewVt()/fetchAvailableVt()/' \
+		src/daemon/Display.cpp || die
+	[[ $(grep -c 'm_terminalId = fetchAvailableVt()' src/daemon/Display.cpp) == 3 ]] || die
+
 	if ! use test; then
 		sed -e "/^find_package/s/ Test//" -i CMakeLists.txt || die
 		cmake_comment_add_subdirectory test

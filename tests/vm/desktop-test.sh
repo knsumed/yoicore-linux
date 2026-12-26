@@ -20,7 +20,8 @@
 # installer does not offer yet.
 #
 # SLOW_GPU=SECONDS (with --login): the graphics driver takes that long to load,
-# as on real computers.
+# as on real computers.  LATE_GETTY=SECONDS: the text login of tty2 comes that
+# long after the login screen, which must not have taken that console (C89).
 #
 # Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
 # DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
@@ -285,6 +286,11 @@ if [[ ${login} ]]; then
 	if [[ ${SLOW_GPU:-} ]]; then
 		vm_msg "again with a graphics driver that takes ${SLOW_GPU} s"
 		guest "echo 'install virtio_gpu sleep ${SLOW_GPU}; modprobe --ignore-install virtio_gpu' | sudo tee /etc/modprobe.d/slow.conf && sync"
+		restart
+	fi
+	if [[ ${LATE_GETTY:-} ]]; then
+		vm_msg "again with a text login on tty2 that starts ${LATE_GETTY} s late"
+		guest "sudo sed -i \"s|^c2:.*|c2:2345:respawn:/bin/sh -c 'sleep ${LATE_GETTY}; exec /sbin/agetty 38400 tty2 linux'|\" /etc/inittab && grep ^c2 /etc/inittab && sync"
 		restart
 	fi
 	login_test
