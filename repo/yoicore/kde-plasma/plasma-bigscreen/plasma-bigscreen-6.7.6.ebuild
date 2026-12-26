@@ -64,3 +64,9 @@ BDEPEND="
 	>=dev-qt/qtbase-${QTMIN}:6[wayland]
 	dev-util/wayland-scanner
 "
+
+src_prepare() {
+	# KLocalizedQmlContext is in a library of its own since ki18n 6.32
+	sed -i "s/KF6::I18n$/& KF6::I18nQml/" webapp-viewer/CMakeLists.txt || die
+	ecm_src_prepare
+}

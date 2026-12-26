@@ -48,6 +48,8 @@ src_prepare() {
 	ln -sf README.md README || die
 	# remove xdt-autogen specific macro (just like upstream do) as we need to autoreconf
 	sed -e "/XDT_I18N/d" configure.ac.in > configure.ac || die
+	# clang wants the linker's option as such
+	sed -i "s/ -export-dynamic/ -Wl,--export-dynamic/" src/Makefile.am || die
 	eautoreconf
 }
 

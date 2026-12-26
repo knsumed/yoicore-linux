@@ -17,7 +17,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	dev-libs/glib:2
-	dev-libs/template-glib
+	dev-libs/template-glib:=[vala]
 	gui-libs/gtk:4
 	gui-libs/gtksourceview:5
 	gui-libs/libadwaita:1

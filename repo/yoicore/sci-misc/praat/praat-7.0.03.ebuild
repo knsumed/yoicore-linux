@@ -61,9 +61,10 @@ src_compile() {
 		audio_ldflags+=" $("$(tc-getPKG_CONFIG)" --libs libpulse)" || die
 	fi
 
+	# "clang" stands for libc++, which we do not use; the compiler is given below
 	emake \
 		PREFIX="${EPREFIX}/usr" \
-		PRAAT_COMPILER="$(tc-get-compiler-type)" \
+		PRAAT_COMPILER=gcc \
 		CC="$(tc-getCC)" \
 		CXX="$(tc-getCXX)" \
 		LINKER_COMMAND="$(tc-getCXX)" \

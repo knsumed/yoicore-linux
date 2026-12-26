@@ -178,6 +178,7 @@ gnustep-apps/gshisen  legacy-c.bashrc
 gnustep-apps/lapispuzzle  legacy-c.bashrc
 gnustep-apps/mpdcon  legacy-c.bashrc
 gnustep-libs/netclasses  legacy-c.bashrc
+gnustep-apps/sogo  legacy-c.bashrc
 gnustep-libs/sope  legacy-c.bashrc
 media-video/streamdvd  legacy-cxx.bashrc
 dev-lang/qu-prolog  legacy-cxx.bashrc

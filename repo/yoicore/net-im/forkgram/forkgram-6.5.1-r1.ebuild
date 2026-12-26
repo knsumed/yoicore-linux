@@ -86,7 +86,6 @@ PATCHES=(
 	"${FILESDIR}"/tdesktop-5.14.3-system-cppgir.patch
 	"${FILESDIR}"/tdesktop-4.11.3-system-libyuv.patch
 	"${FILESDIR}"/tdesktop-4.11.3-zlib-ng.patch
-	"${FILESDIR}"/tdesktop-3.3.2-system-minizip.patch
 	"${FILESDIR}"/tdesktop-6.3.2-loosen-minizip.patch
 	# Forkgram-specific patches
 	"${FILESDIR}"/option-to-disable-stories.patch

@@ -16,10 +16,16 @@ CDEPEND="
 	media-libs/gst-plugins-base:1.0
 	media-libs/gstreamer:1.0
 	sys-libs/ncurses:0=
-	x11-libs/gtk+:2
+	x11-libs/gtk+:3[X]
 	x11-libs/libX11
 "
 RDEPEND="${CDEPEND}
 	media-plugins/gst-plugins-meta:1.0"
 DEPEND="${CDEPEND}"
 BDEPEND="virtual/pkgconfig"
+
+src_prepare() {
+	default
+	# ncurses' term.h no longer brings it
+	sed -i "s/^#include <term.h>/#include <termios.h>\n&/" src/terminal.h || die
+}

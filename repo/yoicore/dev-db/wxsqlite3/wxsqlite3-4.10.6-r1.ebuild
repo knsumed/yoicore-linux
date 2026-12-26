@@ -21,6 +21,8 @@ DEPEND="${RDEPEND}"
 
 src_prepare() {
 	default
+	# clang 22 no longer knows evex512 and drops the whole target attribute with it
+	sed -i 's/,evex512//' src/sqlite3mc_amalgamation.c || die
 	eautoreconf
 }
 

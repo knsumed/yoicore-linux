@@ -19,7 +19,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	dev-qt/qt5compat:6
-	dev-qt/qtbase:6[dbus]
+	dev-qt/qtbase:6=[dbus,gui,widgets,X]
 	kde-frameworks/kcmutils:6
 	kde-frameworks/kconfig:6
 	kde-frameworks/kconfigwidgets:6
@@ -27,8 +27,15 @@ DEPEND="
 	kde-frameworks/kguiaddons:6
 	kde-frameworks/ki18n:6
 	kde-frameworks/kiconthemes:6
+	kde-frameworks/kwidgetsaddons:6
 	kde-frameworks/kwindowsystem:6
 	kde-plasma/kdecoration:6
 	x11-libs/libxcb:=
 "
 RDEPEND="${DEPEND}"
+
+src_prepare() {
+	# Qt 6.10 and later: private modules are looked up by name
+	sed -i "s/^             COMPONENTS Widgets DBus)/             COMPONENTS Widgets DBus GuiPrivate)/" CMakeLists.txt || die
+	ecm_src_prepare
+}
