@@ -68,3 +68,20 @@ REQUIRES: x86_64: libx.so.6
 """
     assert undeclared(index, set()) == []
     assert brought("|| ( dev-libs/lib:0/6 dev-libs/lib:0/5 )", {"dev-libs/lib"}) == {"dev-libs/lib"}
+
+
+def test_the_development_link_comes_with_the_library():
+    index = """CPV: media-libs/lib-1.0
+PROVIDES: x86_64: libx.so.6
+
+CPV: dev-java/bundler-1.0
+PROVIDES: x86_64: libx.so
+
+CPV: dev-java/declared-1.0
+RDEPEND: media-libs/lib
+REQUIRES: x86_64: libx.so
+
+CPV: dev-java/undeclared-1.0
+REQUIRES: x86_64: libx.so
+"""
+    assert undeclared(index, set()) == [("dev-java/undeclared", "libx.so", "dev-java/bundler")]

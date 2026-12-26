@@ -24,7 +24,7 @@ DEPEND="
 	gnome-base/dconf
 	gnome-base/gsettings-desktop-schemas
 	gui-libs/libgedit-amtk:5
-	gui-libs/libgedit-gtksourceview:300
+	gui-libs/libgedit-gtksourceview:300=
 	>=gui-libs/libgedit-tepl-6.15.0:6=
 	>=gui-libs/libhandy-1.2:1
 	>=x11-libs/gtk+-3.22:3[introspection]

@@ -73,9 +73,11 @@ def undeclared(text: str, system: set[str]) -> list[tuple[str, str, str]]:
     packages = parse(text).values()
     published = {entry["CP"] for entry in packages}
     provides, needs = collections.defaultdict(set), collections.defaultdict(set)
+    owned = collections.defaultdict(set)
     for entry in packages:
         for soname in sonames(entry.get("PROVIDES", "")):
             provides[soname].add(entry["CP"])
+            owned[entry["CP"]].add(soname)
         needs[entry["CP"]] |= brought(entry.get("RDEPEND", "") + " " + entry.get("PDEPEND", ""), published)
 
     def closure(start: set[str]) -> set[str]:
@@ -95,7 +97,9 @@ def undeclared(text: str, system: set[str]) -> list[tuple[str, str, str]]:
         # The package's own any-of groups name what it was built with.
         own = ATOM.findall(entry.get("RDEPEND", "") + " " + entry.get("PDEPEND", ""))
         have = closure({entry["CP"]}).union(own) if wanted else set()
-        found += [(entry["CP"], s, min(provides[s])) for s in wanted if not provides[s] & have]
+        # libx.so (the development link) comes with libx.so.1; JDKs want libfreetype.so.
+        brings = {s.rpartition(".so.")[0] + ".so" for p in have for s in owned[p]}
+        found += [(entry["CP"], s, min(provides[s])) for s in wanted if not provides[s] & have and s not in brings]
     return sorted(found)
 
 
