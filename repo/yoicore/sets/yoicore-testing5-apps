@@ -431,7 +431,6 @@ app-emulation/virtualbox-additions
 app-emulation/virtualbox-guest-additions
 app-emulation/virtui-manager
 app-emulation/wine-proton
-app-emulation/wslu
 app-emulation/x48ng
 app-emulation/xe-guest-utilities
 app-emulation/xen
