@@ -59,7 +59,8 @@ src_configure() {
 }
 
 src_compile() {
-	cargo_src_compile
+	# asks for 1.99.1 but builds and runs with 1.98.1
+	cargo_src_compile --ignore-rust-version
 	scdoc < extra/man/rio.1.scd > extra/man/rio.1
 	scdoc < extra/man/rio.5.scd > extra/man/rio.5
 	scdoc < extra/man/rio-bindings.5.scd > extra/man/rio-bindings.5
