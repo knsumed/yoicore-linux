@@ -5,7 +5,7 @@ EAPI=8
 
 DESCRIPTION="GNU interpreter for the APL programming language"
 HOMEPAGE="https://www.gnu.org/software/apl/"
-SRC_URI="mirror://gnu/apl/apl-${PV}.tar.gz"
+SRC_URI="mirror://gnu/apl/apl-${PV}/apl-${PV}.tar.gz"
 
 S="${WORKDIR}/apl-${PV}"
 

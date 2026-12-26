@@ -7,7 +7,7 @@ inherit webapp qmail
 
 DESCRIPTION="A web based control pannel to manage Virtual Qmail Domains"
 HOMEPAGE="http://www.inter7.com/index.php?page=vqadmin"
-SRC_URI="http://www.inter7.com/vqadmin/${P}.tar.gz"
+SRC_URI="https://distfiles.gentoo.org/distfiles/39/${P}.tar.gz"
 
 LICENSE="GPL-2"
 SLOT="0"

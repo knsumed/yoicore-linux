@@ -441,7 +441,9 @@ inherit cargo gnome2-utils meson xdg
 
 DESCRIPTION="Stream movies and TV shows from Jellyfin"
 HOMEPAGE="https://codeberg.org/avery42/delfin"
+# Codeberg does not answer the build machines: Alpine's copy first
 SRC_URI="
+	https://distfiles.alpinelinux.org/distfiles/v3.24/${P}.tar.gz
 	https://codeberg.org/avery42/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
 "
@@ -463,21 +465,27 @@ RDEPEND="
 	>=gui-libs/libadwaita-1.4.0:1
 	media-libs/graphene
 	media-libs/libepoxy
-	media-video/mpv
+	media-video/mpv[libmpv]
 	x11-libs/cairo
 	x11-libs/gdk-pixbuf
 	x11-libs/pango
 "
-DEPEND="
-	>=gui-libs/gtk-4.0.0:4
-	>=gui-libs/libadwaita-1.4.0:1
-"
+DEPEND="${RDEPEND}"
 # Rust
 QA_FLAGS_IGNORED="usr/bin/${PN}"
 
 BUILD_DIR="${S}/build"
 
+src_configure() {
+	local emesonargs=(
+		-Dprofile=$(usex debug dev release)
+	)
+	meson_src_configure
+}
+
 src_compile() {
+	# cargo links with it, but meson.build does not say so
+	meson_src_compile video_player_mpv/sys/libvideo-player-mpv.a
 	meson_src_compile
 }
 

@@ -5,15 +5,9 @@ EAPI=8
 
 DESCRIPTION="NVIDIA GPU loadable plugin for Zabbix Agent 2"
 HOMEPAGE="https://git.zabbix.com/projects/AP/repos/nvidia-gpu/browse"
-SRC_URI="
-	https://git.zabbix.com/rest/api/latest/projects/AP/repos/nvidia-gpu/archive?at=refs%2Ftags%2F${PV}&format=tgz
-		-> ${P}.tar.gz
-	https://github.com/gentoo-golang-dist/${PN}/releases/download/${PV}/${P}-vendor.tar.xz
-"
+SRC_URI="https://cdn.zabbix.com/zabbix-agent2-plugins/sources/nvidia-gpu/${P}.tar.gz"
 
 inherit go-module
-
-S="${WORKDIR}"
 
 LICENSE="AGPL-3"
 SLOT="0"
@@ -32,12 +26,6 @@ BDEPEND="
 "
 
 DOCS=( "README.md" )
-
-src_unpack() {
-	mkdir "${P}" || die
-	ln --symbolic "${P}/vendor" "${S}/vendor" || die
-	go-module_src_unpack
-}
 
 src_prepare() {
 	default

@@ -13803,7 +13803,7 @@ app-misc/zellij-bin-0.46.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12
 app-mobilephone/flashlight-0.1.1-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-mobilephone/mobile-config-firefox-2.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-office/invoice-0.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-office/jameica-bin-2.12.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-office/jameica-bin-2.14.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-hare/hare-gi-0.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-hare/hare-gtk4-layer-shell-0.1.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-hare/hare-json-0.26.3.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -16370,7 +16370,7 @@ gnustep-libs/gsldap-0.0.1_pre20070219-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed2
 gui-apps/ReGreet-0.3.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/corearchiver-5.0.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-plugins/whysynth-20170701_p20180323-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-media-radio/fllog-1.2.8	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+media-radio/fllog-1.2.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-radio/fsync-mdc1200-decode-1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-sound/aucatctl-0.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-sound/audiocompress-2.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing

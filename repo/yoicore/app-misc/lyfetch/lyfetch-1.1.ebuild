@@ -5,8 +5,8 @@ EAPI=8
 
 DESCRIPTION="Small system information script for Linux systems"
 
-HOMEPAGE="https://github.com/its-Lyn/lyfetch"
-SRC_URI="https://github.com/its-Lyn/lyfetch/archive/${PV}.tar.gz -> ${P}.tar.gz"
+HOMEPAGE="https://github.com/hexedrevii/lyfetch"
+SRC_URI="https://github.com/hexedrevii/lyfetch/archive/${PV}.tar.gz -> ${P}.tar.gz"
 
 LICENSE="MIT"
 SLOT=0

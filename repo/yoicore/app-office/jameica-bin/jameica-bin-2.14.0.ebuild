@@ -27,7 +27,8 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	virtual/jre
+	>=virtual/jre-17:*
+	x11-libs/gtk+:3
 "
 BDEPEND="
 	app-arch/unzip

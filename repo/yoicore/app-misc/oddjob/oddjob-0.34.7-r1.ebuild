@@ -7,7 +7,9 @@ inherit autotools systemd
 DESCRIPTION="A D-Bus service which runs odd jobs on behalf of client applications"
 
 HOMEPAGE="https://pagure.io/oddjob"
-SRC_URI="https://releases.pagure.org/oddjob/${P}.tar.gz"
+# upstream's download directory is gone: Fedora's archive
+MY_SHA512="df98f3d2ce18de5d2db6d638995c01c80aec51f7ad979b879b2e8d8f7d6c2e464cbff3c70ed9b528399337f8fba31744f955ca17fdad1d4e9193fb0f10ea391a"
+SRC_URI="https://src.fedoraproject.org/repo/pkgs/rpms/oddjob/${P}.tar.gz/sha512/${MY_SHA512}/${P}.tar.gz"
 LICENSE="BSD"
 
 SLOT="0"

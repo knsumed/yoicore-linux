@@ -5,15 +5,9 @@ EAPI=8
 
 DESCRIPTION="MongoDB loadable plugin for Zabbix Agent 2"
 HOMEPAGE="https://git.zabbix.com/projects/AP/repos/mongodb/browse"
-SRC_URI="
-	https://git.zabbix.com/rest/api/latest/projects/AP/repos/mongodb/archive?at=refs%2Ftags%2F${PV}&format=tgz
-		-> ${P}.tar.gz
-	https://github.com/gentoo-golang-dist/${PN}/releases/download/${PV}/${P}-vendor.tar.xz
-"
+SRC_URI="https://cdn.zabbix.com/zabbix-agent2-plugins/sources/mongodb/${P}.tar.gz"
 
 inherit go-module
-
-S="${WORKDIR}"
 
 LICENSE="AGPL-3"
 SLOT="0"
@@ -24,12 +18,6 @@ BDEPEND=">=dev-lang/go-1.25.12"
 RDEPEND="${DEPEND}"
 
 DOCS=( "README.md" )
-
-src_unpack() {
-	mkdir "${P}" || die
-	ln --symbolic "${P}/vendor" "${S}/vendor" || die
-	go-module_src_unpack
-}
 
 src_install() {
 	exeinto "/usr/libexec/zabbix-agent2-plugin"

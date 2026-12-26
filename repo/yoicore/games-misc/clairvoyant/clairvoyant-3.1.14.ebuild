@@ -29,6 +29,8 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# compiles the schemas of the running system; pkg_postinst does it
+	sed -i '/post_install.py/d' meson.build || die
 	vala_setup
 }
 
