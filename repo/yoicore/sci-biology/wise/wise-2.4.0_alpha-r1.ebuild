@@ -20,12 +20,16 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="doc"
 
-RDEPEND="~sci-biology/hmmer-2.3.2"
+RDEPEND="
+	dev-libs/glib:2
+	~sci-biology/hmmer-2.3.2
+"
 DEPEND="${RDEPEND}"
 BDEPEND="
 	app-shells/tcsh
 	dev-lang/perl
 	virtual/latex-base
+	virtual/pkgconfig
 "
 
 PATCHES=(

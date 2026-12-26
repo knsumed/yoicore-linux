@@ -50,13 +50,13 @@ PATCHES=(
 src_prepare() {
 	default
 
+	append-cxxflags -std=gnu++14 # register
 	sed -i \
 		-e "s:(\"-O6\"):split(' ', \"${CXXFLAGS}\"):" \
 		configure || die
 }
 
 src_configure() {
-	append-cxxflags -std=gnu++14 # register
 	./configure \
 		--compiler="$(tc-getCXX)" \
 		--prefix="/usr" \

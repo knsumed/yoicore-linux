@@ -20,6 +20,7 @@ RDEPEND="
 	app-arch/bzip2:=
 	dev-libs/icu:=
 	gnustep-base/gnustep-base:=
+	gnustep-base/libobjc2
 	media-sound/wavpack
 	virtual/zlib:="
 DEPEND="
@@ -52,6 +53,12 @@ src_prepare() {
 	# avoid jobserver warning "make[1]: warning: jobserver unavailable: using -j1"
 	sed -i -e 's:make:$(MAKE):g' Makefile.linux || die
 	mv "${WORKDIR}/universal-detector-1.1" "${WORKDIR}/UniversalDetector" || die
+	if tc-is-clang; then
+		# the runtime and ABI of our gnustep-base, see gnustep-config --objc-flags
+		sed -i -e 's:-fgnu-runtime:-fobjc-runtime=gnustep-2.2:' \
+			-e 's:-DGNU_RUNTIME=1:-DGNUSTEP_RUNTIME=1 -D_NONFRAGILE_ABI=1:' \
+			Makefile.linux ../UniversalDetector/Makefile.linux || die
+	fi
 }
 
 src_compile() {
@@ -64,7 +71,7 @@ src_compile() {
 		CXXFLAGS="${CXXFLAGS}" \
 		OBJCFLAGS="${CFLAGS}" \
 		LD="$(tc-getCXX)" \
-		LDFLAGS="-Wl,--whole-archive -fexceptions -fgnu-runtime ${LDFLAGS}"
+		LDFLAGS="-Wl,--whole-archive -fexceptions ${LDFLAGS}"
 }
 
 src_install() {

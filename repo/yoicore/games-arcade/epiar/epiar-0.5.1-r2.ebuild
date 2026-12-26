@@ -39,6 +39,9 @@ src_prepare() {
 	# Remove bundled Lua 5.1
 	rm -r source/lua || die
 
+	# our ftgl is 2.1.3~rc5, which pkg-config sorts before 2.1.3
+	sed -i "s/ftgl >= 2.1.3/ftgl/" configure.ac || die
+
 	eautoreconf
 }
 

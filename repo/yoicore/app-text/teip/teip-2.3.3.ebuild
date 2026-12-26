@@ -157,6 +157,12 @@ KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# cargo.eclass points onig to the unpacked checkout, which brings its own onig_sys
+	sed -i -e '/^\[patch.crates-io\]/d' -e '/^onig_sys = /d' Cargo.toml || die
+}
+
 src_install() {
 	cargo_src_install
 	doman man/teip.1

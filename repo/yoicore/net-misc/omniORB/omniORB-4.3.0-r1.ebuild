@@ -20,6 +20,8 @@ IUSE="doc ipv6 ssl"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 RDEPEND="${PYTHON_DEPS}
+	app-arch/zstd:=
+	virtual/zlib:=
 	ssl? ( dev-libs/openssl:= )"
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
@@ -34,6 +36,9 @@ src_prepare() {
 		-e 's/^CDEBUGFLAGS.*/CDEBUGFLAGS = $(OPTCFLAGS)/' \
 		-i mk/beforeauto.mk.in mk/unix.mk || \
 		die "failed to switch CFLAGS variables in the makefile includes"
+
+	# omkdepend redefines const, which the fortified <string.h> refuses: include it first
+	sed -i "s/^#define const /#include <string.h>\n&/" src/tool/omkdepend/ifparser.h || die
 
 	# The out-of-source build is suggested by upstream.
 	mkdir build || die "failed to create build directory"
@@ -53,8 +58,7 @@ src_configure() {
 
 src_compile() {
 	cd build || die "failed to change into the build directory"
-	# omkdepend redefines const, which the fortified headers refuse
-	emake OPTCFLAGS="${CFLAGS} -U_FORTIFY_SOURCE" OPTCXXFLAGS="${CXXFLAGS}"
+	emake OPTCFLAGS="${CFLAGS}" OPTCXXFLAGS="${CXXFLAGS}"
 }
 
 src_install() {
