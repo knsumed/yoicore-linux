@@ -3,6 +3,6 @@
 # window managers that do not start them. startx, LightDM and SDDM source this file,
 # then run ${command}. Before xinit's 80-dbus-session, which puts it under a session bus.
 case ${DESKTOP_SESSION##*/} in
-	blackbox|cde|cwm|dwm|e16|enlightenment|fvwm3|herbstluftwm|jwm|moksha|nscde|pekwm|qtile|spectrwm|wmaker|xmonad)
+	blackbox|cde|cwm|dwm|e16|e16-session|enlightenment|fvwm3|herbstluftwm|jwm|moksha|nscde|pekwm|qtile|spectrwm|wmaker|xmonad)
 		[ -z "${command}" ] || command="/usr/libexec/session-autostart ${command}" ;;
 esac
