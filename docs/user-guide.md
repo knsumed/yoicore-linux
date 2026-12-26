@@ -51,7 +51,7 @@ Then choose the desktop. The installed system keeps this network. **Tested with 
 simulated Wi-Fi card only**; networks that ask for a user name are not supported.
 
 Your card is not found? Connect a phone by USB and turn on its USB tethering: it
-works like a cable. On ISOs of 2026-12-25 and before, there is no Wi-Fi in the
+works like a cable. An ISO downloaded before 2026-12-25 23:45 UTC has no Wi-Fi in the
 menu: use the phone, or press Ctrl+Alt+F2, log in as `root` (no password), type
 `iwctl station wlan0 connect "NAME"`, and go back with Ctrl+Alt+F1. The desktop is
 "none" when the installer starts without a network: choose it again.
