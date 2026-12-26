@@ -96,6 +96,7 @@ packages() {
 # shellcheck disable=SC2317 # called by run_case
 source_build() {
 	guest "sudo yoi install --yes --source app-misc/figlet && figlet yoi" || { why="--source fails"; return 1; }
+	guest "sudo yoi remove --yes app-misc/figlet" || { why="yoi remove fails"; return 1; } # signatures installs it
 	why="app-misc/figlet compiled, installed, run"
 }
 
