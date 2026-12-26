@@ -21,8 +21,15 @@ RDEPEND="
 	>=media-libs/mutagen-1.37
 	dev-python/janus[${PYTHON_USEDEP}]
 	dev-python/packaging[${PYTHON_USEDEP}]
+	dev-python/pyqt6[gui,opengl,svg,widgets,${PYTHON_USEDEP}]
 	dev-python/qasync[${PYTHON_USEDEP}]
 	dev-python/requests[${PYTHON_USEDEP}]
 	dev-python/tomlkit[${PYTHON_USEDEP}]
 	media-video/mpv[libmpv]
 "
+
+src_prepare() {
+	distutils-r1_src_prepare
+	# no examples and tests at the top of site-packages
+	sed -i "s/^exclude = \['tests\*'\]/include = ['feeluown*']/" pyproject.toml || die
+}

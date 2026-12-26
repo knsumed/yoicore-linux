@@ -41,8 +41,8 @@ REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 src_install() {
 	meson_src_install
-	python_fix_shebang "${ED}"/usr/bin
-	python_optimize
+	python_fix_shebang "${ED}"/usr/lib/sticky
+	python_optimize "${ED}"/usr/lib/sticky
 }
 
 pkg_postinst() {
