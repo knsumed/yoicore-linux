@@ -465,21 +465,27 @@ RDEPEND="
 	>=gui-libs/libadwaita-1.4.0:1
 	media-libs/graphene
 	media-libs/libepoxy
-	media-video/mpv
+	media-video/mpv[libmpv]
 	x11-libs/cairo
 	x11-libs/gdk-pixbuf
 	x11-libs/pango
 "
-DEPEND="
-	>=gui-libs/gtk-4.0.0:4
-	>=gui-libs/libadwaita-1.4.0:1
-"
+DEPEND="${RDEPEND}"
 # Rust
 QA_FLAGS_IGNORED="usr/bin/${PN}"
 
 BUILD_DIR="${S}/build"
 
+src_configure() {
+	local emesonargs=(
+		-Dprofile=$(usex debug dev release)
+	)
+	meson_src_configure
+}
+
 src_compile() {
+	# cargo links with it, but meson.build does not say so
+	meson_src_compile video_player_mpv/sys/libvideo-player-mpv.a
 	meson_src_compile
 }
 
