@@ -291,7 +291,7 @@ fn refresh(o: &Opts) -> Result<&'static Index, String> {
     let states = each(&repos, |i, r| {
         let Some(tag) = &wanted[i] else { return Ok(List::Same) };
         let check = checked(o, r).then_some(&check);
-        bundle.list(&r.uri, &sums, check).map_or_else(|| lists::fetch(&client, &r.uri, tag.as_deref(), check), Ok)
+        bundle.list(&r.uri, &sums, check).map_or_else(|| lists::fetch(&client, &r.uri, tag.as_deref(), check, sums.complete()), Ok)
     });
     // Nothing below is written unless every list is good: the ones we have
     // stay in use, and the next run sees the same changes.

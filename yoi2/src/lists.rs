@@ -59,6 +59,11 @@ impl Sums<'_> {
         self.text.lines().filter_map(|l| l.split_once("  ")).find(|(_, n)| *n == name)
     }
 
+    /// Whether it names every release there is: not while they are replaced.
+    pub fn complete(&self) -> bool {
+        self.text.contains("  ")
+    }
+
     pub fn knows(&self, uri: &str) -> bool {
         self.find(uri).is_some()
     }
@@ -122,12 +127,19 @@ fn refuse(why: String) -> io::Error {
 
 /// The list of the release at `uri`; `tag`: which one we have. `check`: `None`
 /// believes everything. A publisher replaces the list and its signature one
-/// after the other: what does not fit is asked for again before it is refused.
-pub fn fetch(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>) -> io::Result<List> {
-    let waits: &[u64] = if uri.starts_with("file:") { &[] } else { &[2, 5] };
+/// after the other, and GitHub shows it with a delay: what does not fit is asked
+/// for again before it is refused. So is a missing list, unless `sure` that
+/// there is none: without it, its packages would silently not exist.
+pub fn fetch(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>, sure: bool) -> io::Result<List> {
+    let waits: &[u64] = if uri.starts_with("file:") { &[] } else { &[2, 5, 10, 20] };
     let mut r = attempt(client, uri, tag, check);
     for wait in waits {
-        if !r.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::InvalidData) {
+        let again = match &r {
+            Ok(List::Missing) => !sure,
+            Ok(_) => false,
+            Err(e) => e.kind() == io::ErrorKind::InvalidData,
+        };
+        if !again {
             break;
         }
         std::thread::sleep(Duration::from_secs(*wait));
@@ -267,12 +279,17 @@ mod tests {
             // Everything was replaced between the two requests: again.
             vec![(index, Some(old.clone())), (sig, Some(new_sig.clone())), (sig_new, None),
                 (index, Some(new.clone())), (sig, Some(new_sig.clone()))],
+            // Neither name is there yet.
+            vec![(index, None), (index_new, None), (sig, None), (index, Some(new.clone())), (sig, Some(new_sig.clone()))],
         ];
-        for stage in stages {
+        let last = stages.len() - 1;
+        for (i, stage) in stages.into_iter().enumerate() {
+            let first = i == last;
             let (uri, served) = server(stage);
-            let accepted = Accepted::from([(uri.clone(), 1)]);
+            // The last one: a new system, which has accepted nothing yet.
+            let accepted = if first { Accepted::new() } else { Accepted::from([(uri.clone(), 1)]) };
             let check = Check { keys: &keys, accepted: &accepted };
-            let List::New { signed, text, .. } = fetch(&Client::direct(), &uri, None, Some(&check)).unwrap() else { panic!() };
+            let List::New { signed, text, .. } = fetch(&Client::direct(), &uri, None, Some(&check), false).unwrap() else { panic!() };
             assert_eq!((signed, text.as_bytes()), (Some(2), &new[..]));
             served.join().unwrap();
         }
@@ -293,7 +310,7 @@ mod tests {
                 }
             }
             let accepted: Accepted = read_accepted(&write_accepted(&before.map(|b| (uri.clone(), b)).into_iter().collect()));
-            match fetch(&Client::new(), &uri, None, Some(&Check { keys: &keys, accepted: &accepted })) {
+            match fetch(&Client::new(), &uri, None, Some(&Check { keys: &keys, accepted: &accepted }), false) {
                 Ok(List::New { signed, .. }) => format!("{signed:?}"),
                 Ok(_) => "missing".into(),
                 Err(e) => e.to_string(),
