@@ -106,7 +106,7 @@ CRATES="
 	winnow@0.6.20
 "
 
-inherit cargo gnome2-utils meson xdg
+inherit cargo desktop gnome2-utils xdg
 
 DESCRIPTION="Graphical user interface for Distrobox"
 HOMEPAGE="https://github.com/Dvlv/BoxBuddyRS"
@@ -136,18 +136,22 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
-src_configure() {
-	meson_src_configure
-	# upstream sets CARGO_HOME to this directory: point it to the vendored crates
-	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo-home" || die
-}
-
-src_compile() {
-	meson_src_compile
-}
-
 src_install() {
-	meson_src_install
+	cargo_src_install
+	domenu io.github.dvlv.boxbuddyrs.desktop
+	doicon -s scalable icons/io.github.dvlv.boxbuddyrs.svg
+	insinto /usr/share/boxbuddy/icons
+	doins icons/*.svg
+	insinto /usr/share/glib-2.0/schemas
+	doins io.github.dvlv.boxbuddyrs.gschema.xml
+	insinto /usr/share/metainfo
+	doins io.github.dvlv.boxbuddyrs.metainfo.xml
+	local mo
+	for mo in po/*/LC_MESSAGES/boxbuddyrs.mo; do
+		insinto /usr/share/locale/${mo:3:-14}
+		doins ${mo}
+	done
+	einstalldocs
 }
 
 pkg_postinst() {

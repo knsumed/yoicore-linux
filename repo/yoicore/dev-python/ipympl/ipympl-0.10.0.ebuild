@@ -24,6 +24,19 @@ RDEPEND="
 	dev-python/traitlets[${PYTHON_USEDEP}]
 "
 BDEPEND="
+	dev-python/hatch-jupyter-builder[${PYTHON_USEDEP}]
 	>=dev-python/hatch-nodejs-version-0.3.2[${PYTHON_USEDEP}]
 	dev-python/jupyterlab[${PYTHON_USEDEP}]
 "
+
+src_compile() {
+	# the sdist holds the built JavaScript
+	local -x SKIP_JUPYTER_BUILDER=1
+	distutils-r1_src_compile
+}
+
+src_install() {
+	distutils-r1_src_install
+
+	mv "${ED}/usr/etc" "${ED}/etc" || die
+}

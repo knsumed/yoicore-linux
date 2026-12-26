@@ -297,7 +297,7 @@ QA_FLAGS_IGNORED="usr/bin/.*"
 src_configure() {
 	meson_src_configure
 	# upstream sets CARGO_HOME to this directory: point it to the vendored crates
-	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo-home" || die
+	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo" || die
 }
 
 src_compile() {

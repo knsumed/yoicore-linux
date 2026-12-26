@@ -29,3 +29,8 @@ RDEPEND="
 	')
 	|| ( media-video/mpv media-video/mplayer media-video/vlc )
 "
+
+src_prepare() {
+	distutils-r1_src_prepare
+	sed -i '/^requires = \["setuptools"/a build-backend = "setuptools.build_meta"' pyproject.toml || die
+}

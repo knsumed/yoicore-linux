@@ -13,7 +13,7 @@ KEYWORDS="amd64"
 IUSE="+man"
 
 RDEPEND="
-	|| ( gui-libs/wlroots:0.19 gui-libs/wlroots:0.20 )
+	gui-libs/wlroots:0.19
 	>=x11-base/xwayland-24.1.8
 "
 

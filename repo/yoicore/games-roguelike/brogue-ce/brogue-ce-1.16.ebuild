@@ -20,9 +20,12 @@ DEPEND="
 	sys-libs/ncurses:=
 "
 RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
 
 src_compile() {
-	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}" DATADIR=/usr/share/brogue-ce TERMINAL=YES GRAPHICS=YES RELEASE=YES bin/brogue
+	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}" LDLIBS="$($(tc-getPKG_CONFIG) --libs ncurses)" DATADIR=/usr/share/brogue-ce TERMINAL=YES GRAPHICS=YES RELEASE=YES bin/brogue
 }
 
 src_install() {

@@ -80,6 +80,8 @@ src_unpack()
 }
 
 src_configure() {
+	# it looks in /usr/lib64 otherwise
+	export SHADERC_LIB_DIR="${EPREFIX}/usr/$(get_libdir)"
 	local myfeatures=(
 		$(usev openvr)
 		$(usev openxr)

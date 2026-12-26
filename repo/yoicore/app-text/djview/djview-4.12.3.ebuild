@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit xdg
+inherit autotools qmake-utils xdg
 
 DESCRIPTION="Viewer for DjVu documents"
 HOMEPAGE="http://djvu.sourceforge.net/djview4.html"
@@ -18,7 +18,8 @@ KEYWORDS="amd64"
 DEPEND="
 	app-text/djvu
 	dev-qt/qt5compat:6
-	dev-qt/qtbase:6[gui,widgets]
+	dev-qt/qtbase:6[gui,network,widgets]
+	media-libs/tiff:=
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
@@ -26,6 +27,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# the generated files are older than their sources
+	eautoreconf
+}
+
 src_configure() {
-	econf --disable-nsdejavu
+	QMAKE="$(qt6_get_bindir)"/qmake econf --disable-nsdejavu
 }

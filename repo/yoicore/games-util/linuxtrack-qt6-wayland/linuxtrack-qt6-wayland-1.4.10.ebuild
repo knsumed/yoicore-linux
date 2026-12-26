@@ -22,13 +22,16 @@ IUSE="winebridge"
 RDEPEND="
 	dev-qt/qtbase:6
 	dev-libs/libusb
-	dev-libs/mxml
+	dev-libs/mxml:0
 	media-libs/liblo
 	media-libs/opencv
 	virtual/opengl
 	winebridge? ( virtual/wine )
 "
-DEPEND="${RDEPEND}"
+DEPEND="
+	${RDEPEND}
+	dev-cpp/nlohmann_json
+"
 
 src_prepare() {
 	# there is no 32-bit libc

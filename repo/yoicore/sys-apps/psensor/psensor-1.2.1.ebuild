@@ -38,6 +38,11 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# libmicrohttpd 0.9.71 and later: the answers are an enum
+	sed -i -e 's/^static int cbk_http_request/static enum MHD_Result cbk_http_request/' \
+		src/server/server.c || die
+	# clang wants the linker's option as such
+	sed -i 's/ -export-dynamic/ -Wl,--export-dynamic/' src/Makefile.am || die
 	eautoreconf
 }
 

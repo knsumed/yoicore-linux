@@ -21,6 +21,13 @@ BDEPEND="
 	sys-apps/which
 "
 
+src_prepare() {
+	default
+	# no animation (it needs a terminal), no program in the home directory
+	sed -i 's/^silent_mode="false"/silent_mode="true"/' libs/lib-core.sh || die
+	sed -i '/^  install_app$/d' install.sh || die
+}
+
 src_install() {
 	dodir /usr/share/themes
 	# The script looks up the home directory of this user.

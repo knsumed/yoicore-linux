@@ -147,6 +147,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	media-libs/libpulse
+	x11-libs/libxcb:=
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
@@ -154,3 +155,8 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install --path xidlehook-daemon
+	einstalldocs
+}
