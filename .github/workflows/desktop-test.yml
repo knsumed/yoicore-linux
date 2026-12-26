@@ -17,6 +17,9 @@ on:
         description: "With login: the desktop steps of this commit's installer, on the ISO's base system"
         type: boolean
         default: false
+      slow_gpu:
+        description: "With login: seconds that the graphics driver takes to load"
+        required: false
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -51,6 +54,7 @@ jobs:
       - name: Start ${{ matrix.desktop }}
         env:
           DESKTOP: ${{ matrix.desktop }}
+          SLOW_GPU: ${{ inputs.slow_gpu }}
           LOGIN: ${{ inputs.login && (inputs.checkout && '--login --checkout' || '--login') || '' }}
         run: tests/vm/desktop-test.sh $LOGIN "$DESKTOP" work/iso/yoicore-*.iso
       - name: Screenshots and logs

@@ -19,6 +19,9 @@
 # steps of this checkout's installer run on it: for a desktop that the ISO's
 # installer does not offer yet.
 #
+# SLOW_GPU=SECONDS (with --login): the graphics driver takes that long to load,
+# as on real computers.
+#
 # Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
 # DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
 # not a choice of the installer; those after openbox: only with --login).
@@ -186,7 +189,7 @@ login_test() {
 	local pid="" now session attempt i
 	fail() {
 		logs
-		guest "sudo sh -c 'tail -n 200 /var/log/lightdm/*.log /var/log/sddm.log /var/log/gdm/* /home/tester/.xsession-errors /home/tester/.local/share/sddm/*.log; cat /etc/greetd/config.toml /etc/conf.d/display-manager; rc-status -a'" >"${out}/login.log" 2>&1 || true
+		guest "sudo sh -c 'tail -n 200 /var/log/lightdm/*.log /var/log/sddm.log /var/log/gdm/* /home/tester/.xsession-errors /home/tester/.local/share/sddm/*.log; cat /etc/greetd/config.toml /etc/conf.d/display-manager; rc-status -a; fgconsole; cat /dev/vcs1 /dev/vcs7; dmesg | grep -iE \"drm|fb\"'" >"${out}/login.log" 2>&1 || true
 		verdict FAIL "$1"
 	}
 	wait_process "" "${greeter}" >/dev/null ||
@@ -236,6 +239,20 @@ login_test() {
 	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
 }
 
+restart() {
+	local boot now i
+	boot=$(guest cat /proc/sys/kernel/random/boot_id)
+	guest "sudo reboot" || true
+	for ((i = 0; i < 40; i++)); do
+		sleep 5
+		now=$(timeout 20 ssh -p "${port}" -i "${key}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+			-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes tester@127.0.0.1 cat /proc/sys/kernel/random/boot_id) || now=
+		[[ -z ${now} || ${now} == "${boot}" ]] || break
+	done
+	((i < 40)) || verdict FAIL "no SSH after a restart"
+	VM_SSH_CONTROL=$(mktemp -u) # the old connection is gone
+}
+
 vm_wait_serial "${out}/boot.log" "login:" "$(vm_timeout 180)" "${qpid}" || verdict FAIL "no login prompt"
 vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || verdict FAIL "no SSH"
 guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/test'"
@@ -262,18 +279,14 @@ PY
 rc-update del dhcpcd default
 sync
 SH
-	boot=$(guest cat /proc/sys/kernel/random/boot_id)
-	guest "sudo reboot" || true
-	for ((i = 0; i < 40; i++)); do
-		sleep 5
-		now=$(timeout 20 ssh -p "${port}" -i "${key}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-			-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes tester@127.0.0.1 cat /proc/sys/kernel/random/boot_id) || now=
-		[[ -z ${now} || ${now} == "${boot}" ]] || break
-	done
-	((i < 40)) || verdict FAIL "no SSH after the installation"
-	VM_SSH_CONTROL=$(mktemp -u) # the old connection is gone
+	restart
 fi
 if [[ ${login} ]]; then
+	if [[ ${SLOW_GPU:-} ]]; then
+		vm_msg "again with a graphics driver that takes ${SLOW_GPU} s"
+		guest "echo 'install virtio_gpu sleep ${SLOW_GPU}; modprobe --ignore-install virtio_gpu' | sudo tee /etc/modprobe.d/slow.conf && sync"
+		restart
+	fi
 	login_test
 	exit
 fi
