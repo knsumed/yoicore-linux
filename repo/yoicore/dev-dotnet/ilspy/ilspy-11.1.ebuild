@@ -222,7 +222,7 @@ RDEPEND="
 	)
 "
 BDEPEND="
-	>=virtual/pwsh-7.6
+	gui? ( >=virtual/pwsh-7.6 )
 "
 
 CHECKREQS_DISK_BUILD="2G"
@@ -250,6 +250,20 @@ src_prepare() {
 
 	rm -f *.sln* || die
 	dotnet-pkg_src_prepare
+
+	# What its PowerShell script writes without a git checkout; that script
+	# failed on the build machine ("Get-Location is not recognized").
+	local info=ICSharpCode.Decompiler/Properties/DecompilerVersionInfo
+	sed -e 's/$INSERTREVISION\$/0/g' \
+		-e 's/$INSERTBRANCHPOSTFIX\$/-no-branch/' \
+		-e 's/$INSERTVERSIONNAMEPOSTFIX\$//' \
+		-e 's/$INSERTSHORTCOMMITHASH\$/00000000/' \
+		-e "s/\$INSERTCOMMITHASH\\$/$(printf '%040d' 0)/" \
+		${info}.template.cs > ${info}.cs || die
+	printf '%s' "$(ver_cut 1-2).0.0" > VERSION || die
+	sed -i 's/<UpdateAssemblyInfo>pwsh .*</<UpdateAssemblyInfo>true</' \
+		ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj || die
+
 	edotnet new sln --format sln --name ILSpy
 	edotnet sln ./ILSpy.sln add ${DOTNET_PKG_PROJECTS[*]}
 }
