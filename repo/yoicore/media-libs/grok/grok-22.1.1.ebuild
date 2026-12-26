@@ -16,6 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
+	dev-libs/libfmt:=
 	media-libs/lcms:2
 	media-libs/libjpeg-turbo:=
 	media-libs/libpng:=
@@ -30,7 +31,7 @@ BDEPEND="
 "
 
 src_configure() {
-	# the system's image libraries, not those of thirdparty/ or fetched by CMake
+	# the system's fmt and image libraries, not those of thirdparty/ or fetched by CMake
 	local mycmakeargs=(
 		-DBUILD_TESTING=OFF
 		-DBUILD_SHARED_LIBS=ON
@@ -41,6 +42,7 @@ src_configure() {
 		-DGRK_BUILD_LIBPNG=OFF
 		-DGRK_BUILD_LIBTIFF=OFF
 		-DGRK_BUILD_MERCURY=OFF
+		-DSPDLOG_FMT_EXTERNAL=ON
 	)
 	cmake_src_configure
 }

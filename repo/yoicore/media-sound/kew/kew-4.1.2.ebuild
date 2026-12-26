@@ -6,7 +6,7 @@
 
 EAPI=8
 
-inherit toolchain-funcs
+inherit toolchain-funcs xdg
 
 DESCRIPTION="kew (/kju:/) is a command-line music player for Linux"
 HOMEPAGE="https://github.com/ravachol/kew"
@@ -20,11 +20,14 @@ IUSE="+dbus"
 
 DEPEND="dev-libs/glib:2
 media-gfx/chafa
-media-libs/freeimage
+media-libs/faad2
+media-libs/libogg
 media-libs/libvorbis
-media-libs/opus media-libs/opusfile
-media-video/ffmpeg:=
-sci-libs/fftw:3.0="
+media-libs/opus
+media-libs/opusfile
+media-libs/taglib:=
+sci-libs/fftw:3.0=
+virtual/zlib:="
 RDEPEND="${DEPEND}"
 BDEPEND="virtual/pkgconfig"
 
@@ -37,9 +40,9 @@ src_prepare() {
 }
 
 src_compile() {
-	emake CC="$(tc-getCC)" PKG_CONFIG="$(tc-getPKG_CONFIG)" \
+	emake CC="$(tc-getCC)" CXX="$(tc-getCXX)" PKG_CONFIG="$(tc-getPKG_CONFIG)" \
 		PREFIX="${EPREFIX}"/usr \
-		USE_DBUS="$(usex dbus 1 0)"
+		USE_DBUS="$(usex dbus 1 0)" USE_FAAD=1
 }
 
 src_install()

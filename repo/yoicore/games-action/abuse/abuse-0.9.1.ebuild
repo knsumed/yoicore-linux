@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake desktop xdg
+inherit cmake desktop flag-o-matic xdg
 
 DATA_PV="0.8"
 
@@ -20,6 +20,18 @@ DEPEND=">=media-libs/libsdl2-2.0.3[sound,video]
 	media-libs/sdl2-mixer[midi,wav]
 "
 RDEPEND="${DEPEND}"
+
+src_prepare() {
+	# "this" is a temporary: the garbage collector would follow a dead stack slot
+	sed -i -e 's/^    PtrRef ref1(this);/    LObject *self = this;\n    PtrRef ref1(self);/' src/lisp/lisp.cpp || die
+	cmake_src_prepare
+}
+
+src_configure() {
+	# the Lisp interpreter calls methods on nil, a null pointer
+	append-cxxflags -fno-delete-null-pointer-checks
+	cmake_src_configure
+}
 
 src_install() {
 	cmake_src_install

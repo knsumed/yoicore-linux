@@ -245,7 +245,6 @@ sys-libs/libixp
 sys-libs/libstdc++-v3
 sys-libs/libudev-compat
 sys-libs/libudev-zero
-sys-libs/musl
 sys-libs/musl-nscd
 sys-libs/ncurses-compat
 sys-libs/obstack-standalone
