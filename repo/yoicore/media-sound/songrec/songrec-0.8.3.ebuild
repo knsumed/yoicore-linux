@@ -31,13 +31,14 @@ LICENSE+="
 SLOT="0"
 KEYWORDS="amd64"
 DEPEND="
-	gui-libs/gtk
-	gui-libs/libadwaita
+	dev-libs/glib:2
+	gui-libs/gtk:4
+	gui-libs/libadwaita:1
 	media-libs/alsa-lib
 	media-video/ffmpeg
 	dev-libs/openssl
 	media-libs/libpulse
-	net-libs/libsoup
+	net-libs/libsoup:3.0
 	media-video/pipewire
 	sys-apps/dbus
 "

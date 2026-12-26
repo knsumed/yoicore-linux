@@ -39,6 +39,9 @@ src_prepare() {
 	# Remove bundled Lua 5.1
 	rm -r source/lua || die
 
+	# Mesa has no accumulation buffers any more, and the game does not use them
+	sed -i "/SDL_GL_ACCUM_/d" source/Graphics/video.cpp || die
+
 	# our ftgl is 2.1.3~rc5, which pkg-config sorts before 2.1.3
 	sed -i "s/ftgl >= 2.1.3/ftgl/" configure.ac || die
 
@@ -59,4 +62,12 @@ src_install() {
 	# Game fails to start without this otherwise missing font.
 	insinto /usr/share/epiar/resources/Fonts
 	doins resources/Fonts/FreeSansBold.ttf
+
+	# Files the game loads, but upstream's makefiles do not install
+	local f
+	for f in Art/menu6.png Graphics/icon.bmp audio/Music/holst_mars.ogg \
+		audio/Effects/55853__sergenious__teleport.wav; do
+		insinto /usr/share/epiar/resources/${f%/*}
+		doins resources/${f}
+	done
 }
