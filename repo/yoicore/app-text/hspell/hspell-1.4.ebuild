@@ -27,3 +27,9 @@ BDEPEND="
 src_configure() {
 	econf --enable-linginfo --enable-fatverb --enable-shared
 }
+
+src_compile() {
+	# -j1: no rule for the generated dmask.c in linginfo.lo
+	# the generator scripts load PrefixBits.pl from the current directory
+	PERL_USE_UNSAFE_INC=1 emake -j1
+}

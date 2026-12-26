@@ -236,3 +236,8 @@ src_configure() {
 	export ZSTD_SYS_USE_PKG_CONFIG=1
 	cargo_src_configure
 }
+
+src_install() {
+	cargo_src_install --path tidy-viewer-cli
+	einstalldocs
+}

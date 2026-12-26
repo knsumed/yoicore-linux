@@ -94,14 +94,30 @@ DEPEND="
 	x11-libs/libxkbcommon[X]
 "
 RDEPEND="${DEPEND}"
+DEPEND+="
+	dev-util/vulkan-headers
+"
 BDEPEND="
 	>=dev-lang/go-1.21
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# Go 1.24 refuses methods on C types: functions in vk, as in gio 0.8;
+	# the CPU renderer (only for GPUs without compute shaders) stays out
+	chmod -R u+w "${WORKDIR}"/go-mod/gioui.org* || die
+	cd "${WORKDIR}"/go-mod/gioui.org@v0.4.1 || die
+	eapply "${FILESDIR}"/gio-0.4.1-go-1.24.patch
+	cd ../gioui.org || die
+	find cpu@* shader@* -name '*_linux_amd64.syso' -delete || die
+	grep -rl 'arm64 || arm || amd64' cpu@* shader@* | xargs sed -i 's/arm64 || arm || amd64/arm64 || arm/' || die
+}
+
 src_compile() {
 	mkdir -p "${S}"/bin || die
-	ego build -o "${S}"/bin/${PN} ./cmd/gotraceui
+	# goindex=0: without it go keeps the build tags read before src_prepare
+	GODEBUG=goindex=0 ego build -o "${S}"/bin/${PN} ./cmd/gotraceui
 }
 
 src_install() {

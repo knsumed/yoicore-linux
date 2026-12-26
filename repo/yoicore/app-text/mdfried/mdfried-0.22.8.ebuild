@@ -717,6 +717,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
+	media-gfx/chafa
 	media-libs/fontconfig
 "
 RDEPEND="${DEPEND}"

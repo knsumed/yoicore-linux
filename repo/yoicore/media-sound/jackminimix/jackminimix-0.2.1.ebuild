@@ -15,6 +15,11 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="
+	media-libs/liblo
+	virtual/jack
+"
+RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
