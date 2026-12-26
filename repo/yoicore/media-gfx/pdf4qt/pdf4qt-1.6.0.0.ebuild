@@ -39,10 +39,14 @@ RDEPEND="
 DEPEND="$RDEPEND
 	test? ( dev-qt/qtbase:6[test] )
 "
+BDEPEND="dev-qt/qttools:6[linguist]"
 
 DOCS=( NOTES.txt README.md RELEASES.txt )
 
 src_prepare() {
+	# TBB is wanted for the parallel algorithms of libstdc++, whatever the compiler
+	sed -i "s,NOT APPLE AND CMAKE_COMPILER_IS_GNUCXX,NOT APPLE," CMakeLists.txt || die
+
 	sed -i 's/^#include <QFileIconProvider>/&\n#include <QFileInfo>/' \
 		Pdf4QtLibWidgets/sources/pdfitemmodels.cpp || die
 
