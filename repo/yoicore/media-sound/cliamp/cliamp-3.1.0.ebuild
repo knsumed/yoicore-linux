@@ -151,6 +151,8 @@ KEYWORDS="amd64"
 
 DEPEND="
 	media-libs/alsa-lib
+	media-libs/flac:=
+	media-sound/mpg123
 "
 RDEPEND="${DEPEND}"
 BDEPEND="

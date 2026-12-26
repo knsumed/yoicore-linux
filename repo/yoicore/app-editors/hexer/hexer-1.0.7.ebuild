@@ -23,6 +23,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# the header turns a warning into an error
+	sed -i '/pragma GCC diagnostic error/d' set.h || die
+}
+
 src_compile() {
 	tc-export CC CXX PKG_CONFIG
 	emake CC="${CC}" LTERMCAP="$(${PKG_CONFIG} --libs ncurses)"

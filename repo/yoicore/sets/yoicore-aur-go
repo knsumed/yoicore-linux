@@ -68,7 +68,6 @@ net-dns/dnsx
 net-dns/nextdns
 net-dns/q
 net-dns/tldx
-net-im/slack-term
 net-misc/grpcui
 net-misc/nmtui-go
 net-misc/tut

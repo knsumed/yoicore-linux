@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake
+inherit cmake flag-o-matic
 
 DESCRIPTION="A library to access Binary Log File (BLF) files from Vector Informatik"
 HOMEPAGE="https://github.com/Technica-Engineering/vector_blf"
@@ -23,3 +23,12 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_configure() {
+	# upstream does not include it
+	append-cxxflags -include cstdint
+	local mycmakeargs=(
+		-DOPTION_RUN_DOXYGEN=OFF
+	)
+	cmake_src_configure
+}

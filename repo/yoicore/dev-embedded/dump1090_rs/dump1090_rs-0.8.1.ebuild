@@ -151,3 +151,8 @@ DEPEND="
 RDEPEND="${DEPEND}"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install --path dump1090_rs
+	einstalldocs
+}

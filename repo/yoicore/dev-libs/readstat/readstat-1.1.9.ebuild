@@ -26,5 +26,6 @@ BDEPEND="
 
 src_prepare() {
 	default
+	sed -i -e "s/ -Werror//; s/-pedantic-errors/-pedantic/" Makefile.am || die
 	eautoreconf
 }

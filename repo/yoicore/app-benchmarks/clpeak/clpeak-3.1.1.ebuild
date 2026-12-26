@@ -22,6 +22,7 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	dev-cpp/clhpp
 	dev-util/opencl-headers
 	dev-util/vulkan-headers
 	virtual/pkgconfig
@@ -30,6 +31,7 @@ BDEPEND="
 src_configure() {
 	local mycmakeargs=(
 		-DCLPEAK_ENABLE_CUDA=OFF
+		-DCLPEAK_VERSION_OVERRIDE="${PV}"
 	)
 	cmake_src_configure
 }

@@ -236,3 +236,8 @@ src_configure() {
 	export OPENSSL_NO_VENDOR=1
 	cargo_src_configure
 }
+
+src_install() {
+	cargo_src_install --path cli
+	einstalldocs
+}

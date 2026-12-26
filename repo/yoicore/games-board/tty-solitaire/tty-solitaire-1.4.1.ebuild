@@ -19,10 +19,13 @@ DEPEND="
 	sys-libs/ncurses:=
 "
 RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
 
 src_compile() {
 	tc-export CC CXX PKG_CONFIG
-	emake CC="${CC}" CXX="${CXX}"
+	emake CC="${CC}" CXX="${CXX}" NCURSES_LDFLAGS="$(${PKG_CONFIG} --libs ncursesw)"
 }
 
 src_install() {

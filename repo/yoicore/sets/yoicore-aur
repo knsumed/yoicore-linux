@@ -336,7 +336,6 @@ net-dns/q
 net-dns/tldx
 net-firewall/wondershaper
 net-im/betterdiscordctl
-net-im/slack-term
 net-irc/wee-slack
 net-misc/dumbpipe
 net-misc/grpcui

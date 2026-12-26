@@ -156,10 +156,10 @@ BDEPEND="
 "
 
 src_compile() {
-	ego build -o logdy
+	ego build -o bin/logdy
 }
 
 src_install() {
-	dobin logdy
+	dobin bin/logdy
 	einstalldocs
 }

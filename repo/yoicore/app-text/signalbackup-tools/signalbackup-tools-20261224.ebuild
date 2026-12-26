@@ -23,3 +23,8 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_install() {
+	dobin "${BUILD_DIR}"/signalbackup-tools
+	einstalldocs
+}

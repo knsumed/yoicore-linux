@@ -21,9 +21,14 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+BDEPEND="
+	sys-apps/which
+"
+
 src_compile() {
 	tc-export CC CXX PKG_CONFIG
-	emake CC="${CC}" CXX="${CXX}"
+	# the output of "cowsay -l" is misread for the directory of the cows
+	emake CC="${CC}" CXX="${CXX}" DEFCOWPATH="${EPREFIX}/usr/share/cowsay/cows"
 }
 
 src_install() {

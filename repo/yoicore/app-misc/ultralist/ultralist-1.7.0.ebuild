@@ -20,10 +20,10 @@ BDEPEND="
 "
 
 src_compile() {
-	ego build -o ultralist
+	ego build -o bin/ultralist
 }
 
 src_install() {
-	dobin ultralist
+	dobin bin/ultralist
 	einstalldocs
 }

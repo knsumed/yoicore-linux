@@ -16,3 +16,10 @@ KEYWORDS="amd64"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_install() {
+	# no DESTDIR
+	emake prefix="${ED}/usr" exec_prefix="${ED}/usr" bindir="${ED}/usr/bin" \
+		libdir="${ED}/usr/lib" includedir="${ED}/usr/include" install
+	einstalldocs
+}

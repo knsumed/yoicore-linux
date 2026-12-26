@@ -913,7 +913,10 @@ BDEPEND="
 
 src_compile() {
 	mkdir -p "${S}"/bin || die
-	ego build -o "${S}"/bin/${PN} ./cmd/operator-sdk
+	local v=github.com/operator-framework/operator-sdk/internal/version
+	ego build -tags containers_image_openpgp \
+		-ldflags "-X ${v}.Version=v${PV} -X ${v}.GitVersion=v${PV} -X ${v}.ImageVersion=v${PV}" \
+		-o "${S}"/bin/${PN} ./cmd/operator-sdk
 }
 
 src_install() {

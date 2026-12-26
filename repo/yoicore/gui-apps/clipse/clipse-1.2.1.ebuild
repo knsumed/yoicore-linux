@@ -153,12 +153,16 @@ LICENSE+=" Apache-2.0 BSD BSD-2 ISC WTFPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
+RDEPEND="
+	gui-apps/wl-clipboard
+"
 BDEPEND="
 	>=dev-lang/go-1.24.0
 "
 
 src_compile() {
-	ego build -o clipse
+	# Wayland or X11 is chosen here; the X11 one needs CGO and libX11
+	CGO_ENABLED=0 ego build -tags wayland -o clipse
 }
 
 src_install() {

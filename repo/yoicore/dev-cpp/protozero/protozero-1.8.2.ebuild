@@ -18,3 +18,11 @@ KEYWORDS="amd64"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_configure() {
+	local mycmakeargs=(
+		-DBUILD_TESTING=OFF
+		-DWERROR=OFF
+	)
+	cmake_src_configure
+}
