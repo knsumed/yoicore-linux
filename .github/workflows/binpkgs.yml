@@ -93,7 +93,7 @@ jobs:
           # What is built, and what it leaves of the machine: a runner that dies keeps no other log.
           (while sleep 300; do free -m | sed -n '2,3p'; df -h /mnt | tail -1
             sudo grep -a '^>>> \(Emerging\|Completed\|Failed\)' work/ci/logs/sets.log | tail -4; done) >&2 &
-          trap 'pkill -P $!; kill $!' EXIT
+          trap 'pkill -P $! || true; kill $! 2>/dev/null || true' EXIT
           # Limited, so that a big compilation ends and not the runner.
           sudo --preserve-env=YOI_CCACHE systemd-run --scope --quiet -p MemoryMax=14G env "${keys[@]}" tests/ci/images-step.sh sets "${{ inputs.from }}" "${{ inputs.budget }}" "${{ inputs.to }}" | tee -a "$GITHUB_OUTPUT"
           rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"

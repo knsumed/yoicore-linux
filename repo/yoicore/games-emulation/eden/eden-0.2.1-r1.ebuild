@@ -15,26 +15,21 @@ if [[ "${PV}" == 9999 ]]; then
 	EGIT_CHECKOUT_DIR="${WORKDIR}/${PN}"
 else
 	KEYWORDS="amd64"
+	# upstream's own server refuses the build machines: its mirror, the rest is in files/
 	SRC_URI="
-		https://git.eden-emu.dev/eden-emu/eden/archive/v${PV/_/-}.tar.gz -> ${P}.tar.gz
-		https://git.eden-emu.dev/eden-emu/eden/pulls/4278.patch -> ${PN}-0.2.1-fix-newer-httplib-compilation.patch
-		https://git.eden-emu.dev/eden-emu/eden/pulls/4279.patch -> ${PN}-0.2.1-fix-wifi-scanner-compilation.patch
+		https://github.com/eden-emulator/mirror/archive/refs/tags/v${PV/_/-}.tar.gz -> ${P}.gh.tar.gz
 	"
 
 	PATCHES=(
-		"${DISTDIR}/${PN}-0.2.1-fix-newer-httplib-compilation.patch"
-		"${DISTDIR}/${PN}-0.2.1-fix-wifi-scanner-compilation.patch"
+		"${FILESDIR}/${PN}-0.2.1-fix-newer-httplib-compilation.patch"
+		"${FILESDIR}/${PN}-0.2.1-fix-wifi-scanner-compilation.patch"
 		"${FILESDIR}/${PN}-0.2.1-fix-compilation-with-fmt-12.2.patch"
 	)
 fi
 
 _TZDB_VER=121125
-SRC_URI+="
-	https://git.eden-emu.dev/eden-emu/tzdb_to_nx/releases/download/${_TZDB_VER}/${_TZDB_VER}.tar.gz ->
-		nx-tzdb-${_TZDB_VER}.tar.gz
-"
 
-S="${WORKDIR}/${PN}"
+S="${WORKDIR}/mirror-${PV}"
 
 LICENSE="GPL-3+"
 SLOT="0"
@@ -133,6 +128,11 @@ add_bundled_licenses() {
 	done
 }
 add_bundled_licenses
+
+src_unpack() {
+	default
+	tar -xf "${FILESDIR}/nx-tzdb-${_TZDB_VER}.tar.gz" || die
+}
 
 src_prepare() {
 	local s remove=()
