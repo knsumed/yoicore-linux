@@ -33,6 +33,8 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# the resources hold the metainfo file: it must exist before them
+	sed -i "s/^        blueprints$/        blueprints, metainfo_file/" data/meson.build || die
 	vala_setup
 }
 
