@@ -424,7 +424,8 @@ src_configure() {
 src_compile() {
 	#MOZ_MAKE_FLAGS="${MAKEOPTS}" SHELL="${SHELL}" \
 	#emake V=1 -f client.mk
-	./mach build --verbose || die
+	# mach looks up the terminal in terminfo, also without one
+	TERM=dumb ./mach build --verbose || die
 
 	mozlinguas_src_compile
 }

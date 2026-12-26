@@ -37,15 +37,21 @@ DEPEND="
 	>=kde-frameworks/kitemmodels-${KFMIN}:6
 	>=kde-frameworks/kmime-${KFMIN}:6
 	>=kde-frameworks/knotifications-${KFMIN}:6
+	>=kde-frameworks/kwindowsystem-${KFMIN}:6
 	>=kde-frameworks/syntax-highlighting-${KFMIN}:6
-	plasma? (
-		>=dev-qt/qtbase-${QTMIN}:6[dbus]
-		>=kde-frameworks/kwindowsystem-${KFMIN}:6
-	)
+	plasma? ( >=dev-qt/qtbase-${QTMIN}:6[dbus] )
 "
 RDEPEND="${DEPEND}
 	>=kde-frameworks/qqc2-desktop-style-${KFMIN}:6
 "
+
+src_prepare() {
+	ecm_src_prepare
+
+	# main.cpp uses KWindowEffects in every configuration
+	sed -i "/find_package(KF6 /s/ItemModels/& WindowSystem/" CMakeLists.txt || die
+	sed -i "s/^        KF6::ItemModels$/&\n        KF6::WindowSystem/" src/CMakeLists.txt || die
+}
 
 src_configure() {
 	local mycmakeargs=(

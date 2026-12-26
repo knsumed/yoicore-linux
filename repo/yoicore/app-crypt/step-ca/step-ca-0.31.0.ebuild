@@ -521,8 +521,13 @@ LICENSE+=" BSD BSD-2 ISC MIT MPL-2.0"
 SLOT="0"
 KEYWORDS="amd64"
 
+DEPEND="
+	sys-apps/pcsc-lite
+"
+RDEPEND="${DEPEND}"
 BDEPEND="
 	>=dev-lang/go-1.26.0
+	virtual/pkgconfig
 "
 
 src_compile() {
