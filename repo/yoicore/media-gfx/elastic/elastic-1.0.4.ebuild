@@ -15,14 +15,17 @@ LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="amd64"
 
-DEPEND="
+RDEPEND="
 	dev-libs/glib:2
-	dev-libs/template-glib:=[vala]
+	dev-libs/template-glib:=
 	gui-libs/gtk:4
 	gui-libs/gtksourceview:5
 	gui-libs/libadwaita:1
 "
-RDEPEND="${DEPEND}"
+DEPEND="
+	${RDEPEND}
+	dev-libs/template-glib[vala]
+"
 BDEPEND="
 	$(vala_depend)
 	dev-libs/appstream
