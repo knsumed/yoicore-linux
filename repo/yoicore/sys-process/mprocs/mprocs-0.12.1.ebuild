@@ -356,3 +356,10 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install --path src
+	# the program is now called dekit; started by this name it is mprocs
+	dosym dekit /usr/bin/mprocs
+	einstalldocs
+}

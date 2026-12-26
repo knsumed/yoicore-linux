@@ -26,9 +26,11 @@ BDEPEND="
 
 src_prepare() {
 	default
-	eautoreconf
+	# not eautoreconf: configure needs the install-sh that --install adds
+	autoreconf --force --install || die
 }
 
 src_configure() {
-	econf --with-init-system=openrc
+	# the Makefile does not define the exec_prefix of the default bindir
+	econf --bindir="${EPREFIX}"/usr/bin --with-init-system=openrc
 }

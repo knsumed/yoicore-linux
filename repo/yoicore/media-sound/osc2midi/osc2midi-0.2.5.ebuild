@@ -25,6 +25,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# the type of the callback argument in current liblo
+	sed -i 's/void \*data, void \*user_data/lo_message data, void *user_data/' src/oscserver.c || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_POLICY_VERSION_MINIMUM=3.5

@@ -32,7 +32,8 @@ BDEPEND="
 "
 
 src_compile() {
-	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS} -std=gnu17" LDFLAGS="${LDFLAGS} -lrt" activate-linux
+	# from the environment: the Makefile adds the backend flags to them
+	CFLAGS="${CFLAGS} -std=gnu17" emake CC="$(tc-getCC)" activate-linux
 }
 
 src_install() {

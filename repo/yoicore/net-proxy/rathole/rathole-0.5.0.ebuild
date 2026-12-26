@@ -286,6 +286,13 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# ambiguous since Rust 1.80; time 0.3.35 has the same fix
+	sed -i '/\.map(|res| res.map(Into::into))/d' \
+		"${ECARGO_VENDOR}"/time-0.3.29/src/format_description/parse/mod.rs || die
+}
+
 src_configure() {
 	export OPENSSL_NO_VENDOR=1
 	cargo_src_configure

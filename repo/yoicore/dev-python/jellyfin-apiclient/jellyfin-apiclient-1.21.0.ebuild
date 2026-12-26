@@ -24,7 +24,7 @@ RDEPEND="
 "
 
 src_prepare() {
-	# upstream forgot the [build-system] table
-	printf '\n[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n' >> pyproject.toml || die
+	# upstream names no build-backend
+	sed -i '/^\[build-system\]/a build-backend = "setuptools.build_meta"' pyproject.toml || die
 	distutils-r1_src_prepare
 }
