@@ -232,3 +232,5 @@ games-rpg/openglad  legacy-cxx.bashrc
 sci-mathematics/polymake  gcc.bashrc
 app-misc/irtrans-irserver  legacy-c.bashrc
 net-analyzer/ncrack  legacy-cxx.bashrc legacy-c.bashrc
+sys-auth/libnss-pgsql  legacy-c.bashrc
+sci-biology/wise  legacy-c.bashrc

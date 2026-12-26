@@ -32,6 +32,8 @@ PATCHES=(
 
 src_prepare() {
 	cmake_src_prepare
+	# gtest needs C++17
+	sed -i "s/-std=c++11/-std=c++17/" test/CMakeLists.txt || die
 	mkdir docs/cn || die
 	mv docs/*.md docs/cn || die
 }

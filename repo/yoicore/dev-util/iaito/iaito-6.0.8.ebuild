@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools xdg
+inherit xdg
 
 DESCRIPTION="Qt and C++ GUI for radare2 reverse engineering framework"
 HOMEPAGE="https://github.com/radareorg/iaito"
@@ -16,7 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
-	dev-qt/qtbase:6[gui,widgets]
+	dev-qt/qtbase:6[gui,network,widgets]
 	dev-qt/qtsvg:6
 	dev-util/radare2
 "
@@ -25,11 +25,6 @@ BDEPEND="
 	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig
 "
-
-src_prepare() {
-	default
-	eautoreconf
-}
 
 src_configure() {
 	econf --with-qmake6

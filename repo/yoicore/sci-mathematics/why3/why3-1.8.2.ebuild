@@ -25,7 +25,10 @@ RDEPEND="
 		>=sci-mathematics/flocq-4.2.1
 	)
 	emacs? ( app-editors/emacs:* )
-	gtk? ( dev-ml/lablgtk:=[sourceview,ocamlopt?] )
+	gtk? (
+		dev-ml/lablgtk:=[sourceview,ocamlopt?]
+		dev-ml/lablgtk-sourceview:=[ocamlopt?]
+	)
 	re? ( dev-ml/re:= )
 	sexp? (
 		dev-ml/ppx_deriving:=[ocamlopt?]

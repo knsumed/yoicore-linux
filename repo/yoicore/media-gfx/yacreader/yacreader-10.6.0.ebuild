@@ -26,5 +26,11 @@ DEPEND="
 RDEPEND="${DEPEND}"
 BDEPEND="
 	dev-qt/qttools:6[linguist]
+	dev-qt/qtshadertools:6
 	virtual/pkgconfig
 "
+
+src_configure() {
+	local mycmakeargs=( -DBUILD_TESTS=OFF )
+	cmake_src_configure
+}
