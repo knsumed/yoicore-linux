@@ -7,7 +7,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit python-single-r1 desktop wrapper
 
-MY_PV="Patch12-Monkeyborea"
+MY_PV="Patch14-MunichAgreement"
 
 DESCRIPTION="Visual novel parody of Goodbye Volcano High"
 HOMEPAGE="https://snootgame.xyz/en"

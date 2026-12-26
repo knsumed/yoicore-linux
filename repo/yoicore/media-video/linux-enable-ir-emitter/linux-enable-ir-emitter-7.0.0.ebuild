@@ -1,0 +1,394 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+# Rust edition 2024 -> needs >=rust 1.85
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.5
+	aligned@0.4.3
+	aligned-vec@0.6.4
+	allocator-api2@0.2.21
+	ansi-to-tui@8.0.1
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.104
+	approx@0.5.1
+	ar_archive_writer@0.5.3
+	arbitrary@1.5.0
+	arg_enum_proc_macro@0.3.4
+	arrayvec@0.7.8
+	as-slice@0.2.1
+	atomic@0.6.1
+	autocfg@1.5.1
+	av-scenechange@0.14.1
+	av1-grain@0.2.5
+	avif-serialize@0.8.9
+	base64@0.22.1
+	bindgen@0.65.1
+	bit-set@0.5.3
+	bit-vec@0.6.3
+	bit_field@0.10.3
+	bitflags@1.3.2
+	bitflags@2.13.2
+	bitstream-io@4.10.0
+	block-buffer@0.10.4
+	built@0.8.1
+	bumpalo@3.20.3
+	by_address@1.2.1
+	bytemuck@1.25.2
+	byteorder-lite@0.1.0
+	castaway@0.2.4
+	cc@1.11.1
+	cexpr@0.6.0
+	cfg-if@1.0.5
+	cfg_aliases@0.2.2
+	clang-sys@1.9.1
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_derive@4.6.7
+	clap_lex@1.1.1
+	color_quant@1.1.0
+	colorchoice@1.0.5
+	compact_str@0.9.1
+	console@0.16.6
+	convert_case@0.10.0
+	cpufeatures@0.2.17
+	crc32fast@1.5.4
+	critical-section@1.2.0
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crunchy@0.2.4
+	crypto-common@0.1.7
+	csscolorparser@0.6.2
+	darling@0.24.1
+	darling_core@0.24.1
+	darling_macro@0.24.1
+	deltae@0.3.2
+	deranged@0.5.9
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	digest@0.10.7
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	document-features@0.2.12
+	either@1.19.0
+	encode_unicode@1.0.0
+	equator@0.4.2
+	equator-macro@0.4.2
+	equivalent@1.0.3
+	errno@0.3.14
+	euclid@0.22.14
+	exr@1.74.2
+	fancy-regex@0.11.0
+	fastrand@2.5.0
+	fax@0.2.7
+	fdeflate@0.3.7
+	filedescriptor@0.8.3
+	find-msvc-tools@0.1.15
+	finl_unicode@1.5.1
+	fixedbitset@0.4.2
+	flate2@1.1.11
+	fnv@1.0.7
+	foldhash@0.2.0
+	futures@0.3.34
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-executor@0.3.34
+	futures-io@0.3.34
+	futures-macro@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	generic-array@0.14.7
+	getrandom@0.3.4
+	getrandom@0.4.3
+	gif@0.14.2
+	glob@0.3.4
+	half@2.7.1
+	hashbrown@0.17.1
+	heck@0.5.0
+	hex@0.4.3
+	home@0.5.12
+	ident_case@1.0.1
+	image@0.25.10
+	image-webp@0.2.4
+	imgref@1.12.3
+	indexmap@2.14.2
+	indoc@2.0.8
+	insta@1.49.0
+	instability@0.3.14
+	interpolate_name@0.2.4
+	is_terminal_polyfill@1.70.2
+	itertools@0.14.0
+	itoa@1.0.18
+	jobserver@0.1.35
+	js-sys@0.3.107
+	kasuari@0.4.13
+	lab@0.11.0
+	lazy_static@1.5.1
+	lazycell@1.3.0
+	lebe@0.5.3
+	libc@0.2.191
+	libfuzzer-sys@0.4.13
+	libloading@0.8.9
+	libm@0.2.16
+	libredox@0.1.25
+	line-clipping@0.3.8
+	linux-raw-sys@0.12.1
+	linux-raw-sys@0.4.15
+	litrs@1.0.1
+	lock_api@0.4.14
+	log@0.4.35
+	loop9@0.1.5
+	lru@0.18.5
+	mac_address@1.2.1
+	maybe-rayon@0.1.1
+	memchr@2.8.3
+	memmem@0.1.1
+	memoffset@0.9.1
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	miniz_oxide@0.9.1
+	mio@1.2.4
+	moxcms@0.8.1
+	new_debug_unreachable@1.0.6
+	nix@0.29.0
+	nix@0.31.3
+	no_std_io2@0.9.4
+	nom@7.1.3
+	nom@8.0.0
+	noop_proc_macro@0.3.0
+	num-bigint@0.4.8
+	num-complex@0.4.6
+	num-conv@0.2.2
+	num-derive@0.4.2
+	num-integer@0.1.47
+	num-rational@0.4.2
+	num-traits@0.2.19
+	num_threads@0.1.8
+	object@0.39.1
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	option-ext@0.2.0
+	ordered-float@4.6.0
+	palette@0.7.7
+	palette_derive@0.7.7
+	palette_math@0.7.7
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	pastey@0.1.1
+	peeking_take_while@0.1.2
+	pest@2.9.5
+	pest_derive@2.9.5
+	pest_generator@2.9.5
+	pest_meta@2.9.5
+	pest_stack_guard@1.0.1
+	phf@0.11.3
+	phf_codegen@0.11.3
+	phf_generator@0.11.3
+	phf_macros@0.11.3
+	phf_shared@0.11.3
+	pin-project-lite@0.2.17
+	png@0.18.1
+	portable-atomic@1.15.0
+	powerfmt@0.2.1
+	ppv-lite86@0.2.21
+	prettyplease@0.2.37
+	proc-macro2@1.0.107
+	profiling@1.0.18
+	profiling-procmacros@1.0.18
+	psm@0.1.32
+	pulp@0.22.3
+	pulp-wasm-simd-flag@0.1.1
+	pxfm@0.1.30
+	qoi@0.4.1
+	quick-error@2.0.1
+	quote@1.0.47
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.8.8
+	rand@0.9.5
+	rand_chacha@0.9.0
+	rand_core@0.6.4
+	rand_core@0.9.5
+	ratatui@0.30.2
+	ratatui-core@0.1.2
+	ratatui-crossterm@0.1.2
+	ratatui-macros@0.7.2
+	ratatui-termina@0.1.0
+	ratatui-termwiz@0.1.2
+	ratatui-widgets@0.3.2
+	rav1e@0.8.1
+	ravif@0.13.0
+	raw-cpuid@11.6.0
+	rayon@1.12.0
+	rayon-core@1.13.0
+	reborrow@0.5.5
+	redox_syscall@0.5.18
+	redox_users@0.5.3
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rgb@0.8.53
+	rustc-hash@1.1.0
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustix@1.1.6
+	rustversion@1.0.23
+	ryu@1.0.23
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_spanned@1.1.3
+	serial_test@3.5.0
+	serial_test_derive@3.5.0
+	sha2@0.10.9
+	shellexpand@3.1.2
+	shlex@1.3.0
+	shlex@2.0.1
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.10
+	simd_helpers@0.1.0
+	simdutf8@0.1.5
+	similar@2.7.0
+	simplelog@0.12.2
+	siphasher@1.0.4
+	slab@0.4.12
+	smallvec@1.16.5
+	stable_deref_trait@1.2.1
+	stacker@0.1.25
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.28.0
+	strum_macros@0.28.0
+	syn@1.0.109
+	syn@2.0.119
+	syn@3.0.9
+	tempfile@3.27.0
+	termcolor@1.4.1
+	termina@0.3.3
+	terminfo@0.9.0
+	termios@0.3.3
+	termwiz@0.23.3
+	thiserror@1.0.69
+	thiserror@2.0.21
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.21
+	tiff@0.11.3
+	time@0.3.55
+	time-core@0.1.9
+	time-macros@0.2.32
+	tokio@1.54.1
+	tokio-macros@2.7.2
+	toml@0.9.12+spec-1.1.0
+	toml_datetime@0.7.5+spec-1.1.0
+	toml_parser@1.1.5+spec-1.1.0
+	toml_writer@1.2.0+spec-1.1.0
+	typenum@1.20.1
+	ucd-trie@0.1.7
+	unicode-ident@1.0.27
+	unicode-segmentation@1.13.3
+	unicode-truncate@2.0.1
+	unicode-width@0.2.3
+	utf8parse@0.2.2
+	uuid@1.29.1
+	v4l@0.14.0
+	v4l2-sys-mit@0.3.0
+	v_frame@0.3.9
+	version_check@0.9.5
+	vtparse@0.6.2
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen@0.2.130
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	weezl@0.1.12
+	wezterm-bidi@0.2.3
+	wezterm-blob-leases@0.1.1
+	wezterm-color-types@0.3.0
+	wezterm-dynamic@0.2.1
+	wezterm-dynamic-derive@0.1.1
+	wezterm-input-types@0.1.0
+	which@4.4.2
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.15
+	winnow@1.0.5
+	wit-bindgen@0.57.1
+	y4m@0.8.0
+	zerocopy@0.8.63
+	zerocopy-derive@0.8.63
+	zlib-rs@0.6.8
+	zune-core@0.5.3
+	zune-inflate@0.2.54
+	zune-jpeg@0.5.15
+"
+
+declare -A GIT_CRATES=(
+	[ansipix]='https://github.com/EmixamPP/ansipix;4e29437ea3fc23ea451a50b90cafdf7c519ffacb;ansipix-%commit%'
+)
+
+inherit cargo
+
+DESCRIPTION="Enables the infrared camera emitter, supports any v4l2 (UVC) device"
+HOMEPAGE="https://github.com/EmixamPP/linux-enable-ir-emitter"
+SRC_URI="
+	https://github.com/EmixamPP/${PN}/archive/refs/tags/${PV}.tar.gz
+		-> ${P}.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/${PN}-${PV}"
+
+# Main package: MIT. Remainder is the aggregate of the dependency crates.
+LICENSE="MIT"
+LICENSE+="
+	Apache-2.0 BSD-2 BSD GPL-3 ISC MIT MPL-2.0 UoI-NCSA Unicode-3.0 ZLIB
+"
+SLOT="0"
+KEYWORDS="amd64"
+
+# bindgen (pulled in by v4l2-sys-mit) dlopens libclang and parses
+# <linux/videodev2.h> at build time.
+BDEPEND="
+	llvm-core/clang:=
+	virtual/os-headers
+"
+
+# Tests drive a real v4l2 capture device, which is unavailable in the sandbox.
+RESTRICT="test"
+
+src_install() {
+	cargo_src_install
+	einstalldocs
+	dodoc CHANGELOG.md
+}

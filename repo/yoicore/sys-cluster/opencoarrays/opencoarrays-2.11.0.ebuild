@@ -12,7 +12,7 @@ MY_PN="OpenCoarrays"
 
 DESCRIPTION="A parallel application binary interface for Fortran 2018 compilers"
 HOMEPAGE="http://www.opencoarrays.org/"
-SRC_URI="https://github.com/sourceryinstitute/${MY_PN}/archive/refs/tags/${PV}.tar.gz -> ${MY_PN}-${PV}.tar.gz"
+SRC_URI="https://github.com/sourceryinstitute/${MY_PN}/releases/download/${PV}/${MY_PN}-${PV}.tar.gz"
 
 S="${WORKDIR}/${MY_PN}-${PV}"
 

@@ -7,8 +7,8 @@ inherit toolchain-funcs
 
 DESCRIPTION="A serialmail is a collection of tools for passing mail across serial links"
 HOMEPAGE="http://cr.yp.to/serialmail.html"
-SRC_URI="http://cr.yp.to/software/${P}.tar.gz
-	mirror://gentoo/${P}-patch.tar.bz2"
+# Gentoo's patch set (SMTP AUTH and fixes) is gone from every mirror: this is upstream's serialmail.
+SRC_URI="https://cr.yp.to/software/${P}.tar.gz"
 
 LICENSE="public-domain"
 SLOT="0"
@@ -24,9 +24,6 @@ RDEPEND="
 "
 
 PATCHES=(
-	"${WORKDIR}"/${P}-gentoo.patch
-	"${WORKDIR}"/${P}-smtpauth.patch
-	"${WORKDIR}"/${P}-smtpauth_comp.patch
 	"${FILESDIR}"/${P}-implicit.patch
 	"${FILESDIR}"/${PN}-0.75-respect-AR-RANLIB.patch
 )
@@ -36,6 +33,7 @@ src_prepare() {
 
 	use static && LDFLAGS+="${LDFLAGS} -static"
 
+	echo "${EPREFIX}/usr" > conf-home || die
 	echo "$(tc-getCC) ${CFLAGS}" > conf-cc || die
 	echo "$(tc-getCC) ${LDFLAGS}" > conf-ld || die
 }

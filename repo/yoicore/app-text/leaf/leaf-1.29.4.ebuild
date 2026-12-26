@@ -293,7 +293,7 @@ inherit cargo
 DESCRIPTION="Markdown viewer for the terminal"
 HOMEPAGE="https://github.com/RivoLink/leaf"
 SRC_URI="
-	https://github.com/RivoLink/leaf/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/RivoLink/leaf/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 

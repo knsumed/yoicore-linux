@@ -75,7 +75,7 @@ inherit cargo
 DESCRIPTION="Blazing fast multithreaded ROP Gadget finder"
 HOMEPAGE="https://github.com/Ben-Lichtman/ropr"
 SRC_URI="
-	https://github.com/Ben-Lichtman/ropr/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/Ben-Lichtman/ropr/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 
