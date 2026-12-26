@@ -848,11 +848,18 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	dev-libs/capnproto
 	dev-libs/protobuf
 	virtual/pkgconfig
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	# upstream builds with a nightly Rust
+	export RUSTC_BOOTSTRAP=1
+	cargo_src_configure
+}
 
 src_compile() {
 	cargo_src_compile --package turbo

@@ -114,3 +114,18 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+DEPEND="
+	dev-libs/gmp:=
+	dev-libs/mpfr:=
+"
+RDEPEND="${DEPEND}"
+
+src_compile() {
+	cargo_src_compile --manifest-path cli/Cargo.toml --features use-system-libs
+}
+
+src_install() {
+	cargo_src_install --path cli --features use-system-libs
+	einstalldocs
+}

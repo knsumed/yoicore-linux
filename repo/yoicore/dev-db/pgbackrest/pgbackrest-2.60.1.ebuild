@@ -5,7 +5,7 @@ EAPI=8
 
 PYTHON_COMPAT=( python3_14 )
 
-inherit meson python-single-r1
+inherit meson python-any-r1
 
 DESCRIPTION="Reliable PostgreSQL backup and restore"
 HOMEPAGE="https://github.com/pgbackrest/pgbackrest"
@@ -30,22 +30,14 @@ DEPEND="
 	sys-libs/libunwind:=
 	virtual/zlib:=
 "
-RDEPEND="
-	${DEPEND}
-	$(python_gen_cond_dep '
+RDEPEND="${DEPEND}"
+BDEPEND="
+	$(python_gen_any_dep '
 		dev-python/pyyaml[${PYTHON_USEDEP}]
 	')
-	${PYTHON_DEPS}
-"
-BDEPEND="
-	${PYTHON_DEPS}
 	virtual/pkgconfig
 "
 
-REQUIRED_USE="${PYTHON_REQUIRED_USE}"
-
-src_install() {
-	meson_src_install
-	python_fix_shebang "${ED}"/usr/bin
-	python_optimize
+python_check_deps() {
+	python_has_version "dev-python/pyyaml[${PYTHON_USEDEP}]"
 }

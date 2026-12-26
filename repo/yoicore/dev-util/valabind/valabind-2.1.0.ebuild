@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit meson
+inherit meson vala
 
 DESCRIPTION="Create bindings from vapi to nodejs, python, swig, c++"
 HOMEPAGE="https://github.com/radare/valabind"
@@ -22,5 +22,11 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	$(vala_depend)
 	virtual/pkgconfig
 "
+
+src_configure() {
+	vala_setup
+	meson_src_configure
+}

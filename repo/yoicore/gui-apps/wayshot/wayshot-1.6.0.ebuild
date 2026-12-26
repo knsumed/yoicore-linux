@@ -381,7 +381,7 @@ BDEPEND="
 QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_install() {
-	cargo_src_install
+	cargo_src_install --path wayshot
 	local i
 	for i in 1 5 7
 	do

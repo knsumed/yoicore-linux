@@ -889,3 +889,23 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# a [patch] of a [patch] is ignored: point upstream's own at the unpacked sources
+	local crate uri commit dir
+	for crate in "${!GIT_CRATES[@]}"; do
+		IFS=';' read -r uri commit dir <<< "${GIT_CRATES[${crate}]}"
+		sed -i -E "/^\[patch.crates-io\]/,/^\[[^p]/ s|^(${crate} *= \{ )git = \"[^\"]*\", [a-z]+ = \"[^\"]*\"|\1path = \"${WORKDIR}/${dir//%commit%/${commit}}\"|" \
+			Cargo.toml || die
+	done
+}
+
+src_configure() {
+	# new warnings are errors in the unpacked git crates
+	export RUSTFLAGS="${RUSTFLAGS} --cap-lints=warn"
+	# the mimalloc snapshot has no sources of mimalloc: the allocator of glibc;
+	# no program is built without a feature; polars, luau and python are left out (build time)
+	local myfeatures=( feature_capable apply fetch foreach geocode )
+	cargo_src_configure --no-default-features
+}

@@ -3,6 +3,7 @@
 
 EAPI=8
 
+WFA2_COMMIT="cf3eb92dd0aa9bf067d5488a606d8c91173e74eb"
 CRATES="
 	ahash@0.8.11
 	aho-corasick@1.1.3
@@ -216,6 +217,7 @@ DESCRIPTION="Hex diff viewer using alignment algorithms from biology"
 HOMEPAGE="https://github.com/8051Enthusiast/biodiff"
 SRC_URI="
 	https://github.com/8051Enthusiast/biodiff/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/smarco/WFA2-lib/archive/${WFA2_COMMIT}.tar.gz -> WFA2-lib-${WFA2_COMMIT}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 
@@ -226,3 +228,13 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+BDEPEND="
+	dev-build/cmake
+"
+
+src_prepare() {
+	default
+	rmdir biodiff-wfa2-sys/WFA2-lib || die
+	mv "${WORKDIR}"/WFA2-lib-${WFA2_COMMIT} biodiff-wfa2-sys/WFA2-lib || die
+}

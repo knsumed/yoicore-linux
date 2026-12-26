@@ -215,11 +215,9 @@ BDEPEND="
 "
 
 src_compile() {
-	ego build -o bin/sketch-wasm -ldflags "-X main.version=${PV}" ./cmd/sketch-wasm
+	# go.work adds modules for the tests that are not in the module list
+	local -x GOWORK=off
 	ego build -o bin/tuios -ldflags "-X main.version=${PV}" ./cmd/tuios
-	ego build -o bin/tuios-fuzz -ldflags "-X main.version=${PV}" ./cmd/tuios-fuzz
-	ego build -o bin/tuios-wasm -ldflags "-X main.version=${PV}" ./cmd/tuios-wasm
-	ego build -o bin/lessonsjson -ldflags "-X main.version=${PV}" ./cmd/tuios-wasm/lessonsjson
 	ego build -o bin/tuios-web -ldflags "-X main.version=${PV}" ./cmd/tuios-web
 }
 

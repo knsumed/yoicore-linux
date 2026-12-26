@@ -16,6 +16,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	x11-libs/libxcb:=
+	x11-libs/xcb-util
 	x11-libs/xcb-util-cursor
 "
 RDEPEND="${DEPEND}"
@@ -24,7 +25,7 @@ BDEPEND="
 "
 
 src_compile() {
-	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS} -lxcb -lxcb-cursor"
+	emake CC="$(tc-getCC)" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS} -lxcb -lxcb-util -lxcb-cursor"
 }
 
 src_install() {

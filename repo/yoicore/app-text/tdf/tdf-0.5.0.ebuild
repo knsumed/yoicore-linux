@@ -412,6 +412,7 @@ CRATES="
 	zune-jpeg@0.5.5
 "
 
+MUPDF_PV="1.26.1"
 declare -A GIT_CRATES=(
 	[mupdf]="https://github.com/messense/mupdf-rs;2e0fae910fac8048c7008211fc4d3b9f5d227a07;mupdf-rs-%commit%"
 	[mupdf-sys]="https://github.com/messense/mupdf-rs;2e0fae910fac8048c7008211fc4d3b9f5d227a07;mupdf-rs-%commit%/mupdf-sys"
@@ -430,6 +431,7 @@ DESCRIPTION="A TUI-based PDF viewer"
 HOMEPAGE="https://github.com/itsjunetime/tdf"
 SRC_URI="
 	https://github.com/itsjunetime/tdf/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://mupdf.com/downloads/archive/mupdf-${MUPDF_PV}-source.tar.gz
 	${CARGO_CRATE_URIS}
 "
 
@@ -448,3 +450,17 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# the submodule of mupdf-rs
+	local dir="${WORKDIR}"/mupdf-rs-2e0fae910fac8048c7008211fc4d3b9f5d227a07/mupdf-sys/mupdf
+	rmdir "${dir}" || die
+	mv "${WORKDIR}"/mupdf-${MUPDF_PV}-source "${dir}" || die
+}
+
+src_configure() {
+	# the fonts are made into objects with "ld -r -b binary", which ld.lld refuses
+	export LD=ld.bfd
+	cargo_src_configure
+}

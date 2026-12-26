@@ -16,3 +16,9 @@ KEYWORDS="amd64"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	default
+	# DESTDIR is applied here and again in every install rule
+	sed -i 's/^ifneq (\$(DESTDIR),)/ifneq (,)/' common.make.in || die
+}

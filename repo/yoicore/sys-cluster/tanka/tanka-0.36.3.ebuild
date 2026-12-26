@@ -186,8 +186,11 @@ BDEPEND="
 "
 
 src_compile() {
+	# go.work adds modules for the tests that are not in the module list
+	local -x GOWORK=off
 	mkdir -p "${S}"/bin || die
-	ego build -o "${S}"/bin/tk ./cmd/tk
+	ego build -ldflags "-X github.com/grafana/tanka/pkg/tanka.CurrentVersion=v${PV}" \
+		-o "${S}"/bin/tk ./cmd/tk
 }
 
 src_install() {

@@ -248,6 +248,13 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# u64 has its own div_ceil since Rust 1.73; num-bigint 0.3.3 has the same fix
+	sed -i 's/\.div_ceil(&/.div_ceil(/' \
+		"${ECARGO_VENDOR}"/num-bigint-0.3.2/src/biguint{,/convert}.rs || die
+}
+
 src_configure() {
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	cargo_src_configure

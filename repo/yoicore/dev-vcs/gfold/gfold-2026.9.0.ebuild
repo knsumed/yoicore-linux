@@ -112,3 +112,9 @@ SLOT="0"
 KEYWORDS="amd64"
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# asks for the mold linker
+	rm .cargo/config.toml || die
+}

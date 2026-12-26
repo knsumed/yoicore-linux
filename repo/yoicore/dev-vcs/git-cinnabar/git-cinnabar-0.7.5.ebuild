@@ -5,6 +5,7 @@ EAPI=8
 
 RUST_MIN_VER="1.75.0"
 
+GIT_COMMIT="33e5ecf213705eb0047434cc23f8196fa31028dd"
 CRATES="
 	addr2line@0.24.2
 	adler2@2.0.1
@@ -172,6 +173,7 @@ DESCRIPTION="Git remote helper to interact with Mercurial repositories"
 HOMEPAGE="https://github.com/glandium/git-cinnabar"
 SRC_URI="
 	https://github.com/glandium/git-cinnabar/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/glandium/git/archive/${GIT_COMMIT}.tar.gz -> ${PN}-git-${GIT_COMMIT}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 
@@ -183,10 +185,28 @@ KEYWORDS="amd64"
 
 DEPEND="
 	dev-libs/openssl:=
+	net-misc/curl
+	virtual/zlib:=
 "
-RDEPEND="${DEPEND}"
+RDEPEND="
+	${DEPEND}
+	dev-vcs/git
+"
 BDEPEND="
 	virtual/pkgconfig
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	rmdir git-core || die
+	mv "${WORKDIR}"/git-${GIT_COMMIT} git-core || die
+}
+
+src_install() {
+	cargo_src_install
+	# git calls the remote helper by this name
+	dosym git-cinnabar /usr/bin/git-remote-hg
+	einstalldocs
+}

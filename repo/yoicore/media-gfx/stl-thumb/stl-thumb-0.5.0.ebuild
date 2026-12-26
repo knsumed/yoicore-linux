@@ -242,12 +242,27 @@ KEYWORDS="amd64"
 DEPEND="
 	x11-libs/libxkbcommon
 "
-RDEPEND="${DEPEND}"
+# loaded at run time
+RDEPEND="
+	${DEPEND}
+	media-libs/libglvnd
+	x11-libs/libX11
+	x11-libs/libXcursor
+	x11-libs/libXi
+	x11-libs/libXrandr
+"
 BDEPEND="
 	virtual/pkgconfig
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# a [patch] of a [patch] is ignored: point upstream's own at the unpacked sources
+	sed -i "s|^glutin = { git = .*|glutin = { path = \"${WORKDIR}/glutin-07c461ee4642ba07b1bc01931f3996643d7f1835/glutin\" }|" \
+		Cargo.toml || die
+}
 
 src_install() {
 	cargo_src_install

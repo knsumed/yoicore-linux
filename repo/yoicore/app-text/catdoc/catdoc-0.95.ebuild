@@ -20,3 +20,10 @@ BDEPEND="
 src_configure() {
 	econf --disable-wordview
 }
+
+src_install() {
+	dodir /usr/share/man/man1
+	# -j1: the directories are created by a separate target
+	emake -j1 installroot="${D}" install
+	einstalldocs
+}
