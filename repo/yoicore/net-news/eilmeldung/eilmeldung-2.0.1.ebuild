@@ -784,7 +784,7 @@ CRATES="
 	zune-jpeg@0.5.15
 "
 
-inherit cargo
+inherit cargo flag-o-matic
 
 DESCRIPTION="News reader for the terminal with many back ends"
 HOMEPAGE="https://github.com/christo-auer/eilmeldung"
@@ -811,6 +811,8 @@ BDEPEND="
 QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_configure() {
+	# ours comes after the -O0 that jitterentropy in aws-lc-sys insists on; cargo gives the rest -O3
+	filter-flags '-O*'
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	cargo_src_configure
 }

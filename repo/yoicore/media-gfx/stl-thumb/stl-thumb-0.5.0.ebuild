@@ -242,7 +242,15 @@ KEYWORDS="amd64"
 DEPEND="
 	x11-libs/libxkbcommon
 "
-RDEPEND="${DEPEND}"
+# loaded at run time
+RDEPEND="
+	${DEPEND}
+	media-libs/libglvnd
+	x11-libs/libX11
+	x11-libs/libXcursor
+	x11-libs/libXi
+	x11-libs/libXrandr
+"
 BDEPEND="
 	virtual/pkgconfig
 "

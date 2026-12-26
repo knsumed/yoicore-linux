@@ -523,7 +523,7 @@ CRATES="
 	zopfli@0.8.3
 "
 
-inherit cargo
+inherit cargo flag-o-matic
 
 DESCRIPTION="Like IntelliSense, but for shells"
 HOMEPAGE="https://github.com/lasantosr/intelli-shell"
@@ -550,6 +550,8 @@ BDEPEND="
 QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_configure() {
+	# ours comes after the -O0 that jitterentropy in aws-lc-sys insists on; cargo gives the rest -O3
+	filter-flags '-O*'
 	export OPENSSL_NO_VENDOR=1
 	cargo_src_configure
 }
