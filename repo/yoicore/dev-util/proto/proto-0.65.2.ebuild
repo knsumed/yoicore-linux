@@ -799,6 +799,12 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# "queries overflow the depth limit" with Rust 1.98
+	sed -i '1i #![recursion_limit = "256"]' crates/cli/src/main.rs || die
+}
+
 src_compile() {
 	cargo_src_compile --package proto_cli
 }

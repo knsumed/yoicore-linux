@@ -226,3 +226,4 @@ sci-mathematics/dataplot  legacy-c.bashrc
 games-rpg/openglad  legacy-cxx.bashrc
 sci-mathematics/polymake  gcc.bashrc
 app-misc/irtrans-irserver  legacy-c.bashrc
+net-analyzer/ncrack  legacy-cxx.bashrc legacy-c.bashrc
