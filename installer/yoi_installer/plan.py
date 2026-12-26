@@ -96,8 +96,6 @@ class User:
             raise PlanError("give exactly one of password or password_hash for the user")
         if self.password_hash and not _HASH_RE.match(self.password_hash):
             raise PlanError("password_hash must be a SHA-512, yescrypt or bcrypt crypt(3) hash")
-        if self.password is not None and len(self.password) < 6:
-            raise PlanError("user password must have at least 6 characters")
 
 
 @dataclass
@@ -150,8 +148,8 @@ class InstallPlan:
         self.user.validate()
         if self.root_password_hash and not _HASH_RE.match(self.root_password_hash):
             raise PlanError("root_password_hash must be a crypt(3) hash")
-        if self.root_password is not None and len(self.root_password) < 6:
-            raise PlanError("root password must have at least 6 characters")
+        if self.root_password == "":
+            raise PlanError("the root password is empty")
         if not _CMDLINE_RE.match(self.kernel_cmdline):
             raise PlanError("kernel_cmdline may only hold letters, digits and ._,=:/+- and spaces")
         for key in self.ssh_authorized_keys:

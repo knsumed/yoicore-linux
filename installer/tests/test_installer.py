@@ -48,8 +48,8 @@ def test_example_answers_file_loads():
      "crypt"),
     ({"disk": {"device": "/dev/vda"}, "user": {"name": "root", "password": "secret1"}},
      "invalid user name"),
-    ({"disk": {"device": "/dev/vda"}, "user": {"name": "tester", "password": "123"}},
-     "at least 6"),
+    ({"disk": {"device": "/dev/vda"}, "user": {"name": "tester", "password": ""}},
+     "exactly one of"),
     ({"disk": {"device": "vda"}, "user": {"name": "tester", "password": "secret1"}},
      "/dev path"),
     ({"disk": {"device": "/dev/vda"}, "system": {"hostname": "-bad"},
@@ -236,9 +236,11 @@ def configure(h):
     goto(h, "timezone"); keys(h, "enter", "/", "paris", "enter")      # search
     goto(h, "user"); keys(h, "enter", "Root", "enter")
     assert "user name" in screen(h)
-    keys(h, "alice", "enter", "secret1", "enter", "other12", "enter")
+    keys(h, "alice", "enter", "enter")
+    assert "Type a password" in screen(h)
+    keys(h, "1", "enter", "2", "enter")
     assert "do not match" in screen(h)
-    keys(h, "secret1", "enter", "secret1", "enter")
+    keys(h, "1", "enter")                                             # as short as you like
 
 
 def test_hub_builds_plan_and_reprompts_invalid_values():

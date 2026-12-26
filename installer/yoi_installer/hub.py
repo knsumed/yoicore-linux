@@ -340,8 +340,8 @@ class Hub:
 
     def _password_pair(self, title, store):
         def first(v):
-            if len(v) < 6:
-                return "At least 6 characters."
+            if not v:
+                return "Type a password."
 
             def second(w):
                 if w != v:
@@ -350,7 +350,7 @@ class Hub:
                 return None
             self.prompt = TextInput(title, "Type the password again.", second, secret=True)
             return None
-        self.prompt = TextInput(title, "At least 6 characters.", first, secret=True)
+        self.prompt = TextInput(title, "Any length; a long one is safer.", first, secret=True)
 
     def _open_root(self):
         def pick(v):
