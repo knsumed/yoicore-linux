@@ -67,6 +67,7 @@ media-gfx/xpaint  legacy-c.bashrc
 media-sound/cvoicecontrol  legacy-c.bashrc
 net-analyzer/sniffit  legacy-c.bashrc
 net-mail/gnubiff  legacy-c.bashrc
+net-mail/serialmail  legacy-c.bashrc
 sci-geosciences/foxtrotgps  legacy-c.bashrc
 x11-plugins/wmbinclock  legacy-c.bashrc
 app-misc/oneko  legacy-c.bashrc

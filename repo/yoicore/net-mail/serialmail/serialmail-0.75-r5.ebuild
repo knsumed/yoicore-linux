@@ -8,8 +8,7 @@ inherit toolchain-funcs
 DESCRIPTION="A serialmail is a collection of tools for passing mail across serial links"
 HOMEPAGE="http://cr.yp.to/serialmail.html"
 # Gentoo's patch set (SMTP AUTH and fixes) is gone from every mirror: this is upstream's serialmail.
-SRC_URI="mirror://gentoo/${P}.tar.gz
-	https://cr.yp.to/software/${P}.tar.gz"
+SRC_URI="https://cr.yp.to/software/${P}.tar.gz"
 
 LICENSE="public-domain"
 SLOT="0"
@@ -33,9 +32,6 @@ src_prepare() {
 	default
 
 	use static && LDFLAGS+="${LDFLAGS} -static"
-
-	# errno is no plain variable since glibc 2.3
-	sed -i -e 's:^extern int errno;$:#include <errno.h>:' error.h || die
 
 	echo "${EPREFIX}/usr" > conf-home || die
 	echo "$(tc-getCC) ${CFLAGS}" > conf-cc || die
