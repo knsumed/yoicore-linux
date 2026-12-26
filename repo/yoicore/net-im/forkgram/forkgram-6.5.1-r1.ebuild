@@ -86,6 +86,7 @@ PATCHES=(
 	"${FILESDIR}"/tdesktop-5.14.3-system-cppgir.patch
 	"${FILESDIR}"/tdesktop-4.11.3-system-libyuv.patch
 	"${FILESDIR}"/tdesktop-4.11.3-zlib-ng.patch
+	"${FILESDIR}"/tdesktop-3.3.2-system-minizip.patch
 	"${FILESDIR}"/tdesktop-6.3.2-loosen-minizip.patch
 	# Forkgram-specific patches
 	"${FILESDIR}"/option-to-disable-stories.patch
@@ -122,6 +123,10 @@ src_prepare() {
 	sed -e '/find_package(lz4 /d' -i cmake/external/lz4/CMakeLists.txt || die
 	sed -e '/find_package(Opus /d' -i cmake/external/opus/CMakeLists.txt || die
 	sed -e '/find_package(xxHash /d' -i cmake/external/xxhash/CMakeLists.txt || die
+
+	# zlib 1.4: minizip.pc no longer gives the directory of its headers
+	sed -E -e 's/^#include <((un)?zip\.h)>/#include <minizip\/\1>/' \
+		-i Telegram/lib_base/base/zlib_help.h || die
 
 	# Greedily remove ThirdParty directories, keep only ones that interest us
 	local keep=(
