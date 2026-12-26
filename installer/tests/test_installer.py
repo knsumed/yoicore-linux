@@ -2,6 +2,7 @@
 """Installer tests U-INS-1..7 (no disk is touched)."""
 
 import io
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -98,6 +99,23 @@ def test_firmware_mode(tmp_path):
     assert disks.firmware_mode(tmp_path) == "bios"
     (tmp_path / "sys/firmware/efi").mkdir(parents=True)
     assert disks.firmware_mode(tmp_path) == "uefi"
+
+
+def test_uefi_boot_entry_replaces_its_old_one(tmp_path):
+    """Else a medium that is still plugged in starts again instead of the new system."""
+    assert not any("efibootmgr" in " ".join(x) for x in argvs(steps.build_steps(make_plan(firmware="bios"))))
+    a = argvs(steps.build_steps(make_plan(firmware="uefi")))
+    step = next(x for x in a if "efibootmgr" in " ".join(x))
+    log = tmp_path / "log"
+    for name, body in (("mountpoint", "exit 0"), ("efibootmgr", f"""[ $# -gt 0 ] || {{
+            printf 'BootOrder: 0001\\nBoot0001* UEFI USB\\tx\\nBoot000A* yoiCore\\tHD(2)\\nBoot0003* yoiCore2\\n'; exit; }}
+            echo "$@" >> {log}""")):
+        (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    subprocess.run(step, check=True, env={"PATH": f"{tmp_path}:/usr/bin:/bin"})
+    assert log.read_text().splitlines() == [
+        "--quiet --bootnum 000A --delete-bootnum",
+        r"--quiet --create --disk /dev/vda --part 2 --label yoiCore --loader \EFI\BOOT\BOOTX64.EFI"]
 
 
 # --- U-INS-3, U-INS-4: filesystem and bootloader ------------------------------------------------
@@ -352,6 +370,21 @@ def test_cli_interactive_install_dry_run(monkeypatch):
     rc = cli.main(["--dry-run"], runner=runner, out=out)
     assert rc == 0 and "grub-install --target=i386-pc /dev/vda" in out.getvalue()
     assert "secret1" not in out.getvalue()
+
+
+def test_restart_after_the_countdown_or_not(monkeypatch):
+    ran, slept = [], []
+    monkeypatch.setattr("subprocess.run", lambda argv, **k: ran.append(argv))
+    monkeypatch.setattr("time.sleep", slept.append)
+    cli.restart(io.StringIO(), seconds=3)
+    assert ran == [["reboot"]] and slept == [1, 1, 1]
+
+    def ctrl_c(_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr("time.sleep", ctrl_c)
+    out = io.StringIO()
+    cli.restart(out)
+    assert len(ran) == 1 and "Type reboot" in out.getvalue()
 
 
 # --- CLI --------------------------------------------------------------------------------------------------------

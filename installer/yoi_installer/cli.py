@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 from yoi_installer import __version__, answers, disks, hub
@@ -41,6 +43,21 @@ def confirm_on_terminal(summary: str, stdin=None, out=None) -> bool:
     print(summary, file=out)
     print("\nType YES to erase the disk and install: ", end="", file=out, flush=True)
     return stdin.readline().strip() == "YES"
+
+
+def restart(out, seconds: int = 15) -> None:
+    """Into the new system.  The live system runs from the medium: it stays in until the end."""
+    print("\nInstallation complete.\n"
+          "Remove the installation medium when the screen goes black.\n", file=out)
+    try:
+        for left in range(seconds, 0, -1):
+            print(f"\rRestarting in {left} s (Ctrl-C: stay here) ", end="", file=out, flush=True)
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nType reboot when you are ready.", file=out)
+        return
+    print(file=out)
+    subprocess.run(["reboot"], check=False)
 
 
 def main(argv: list[str] | None = None, runner=None, executor: Executor | None = None,
@@ -84,7 +101,10 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
         print(f"yoi-installer: installation failed: {exc}\nSee {args.log}", file=sys.stderr)
         return 3
     if not args.dry_run:
-        print("Installation complete. Remove the installation medium and reboot.", file=out)
+        if args.answers:
+            print("Installation complete. Remove the installation medium and reboot.", file=out)
+        else:
+            restart(out)
     return 0
 
 

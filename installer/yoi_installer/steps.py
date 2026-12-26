@@ -224,6 +224,10 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 
+    if plan.firmware == "uefi":
+        steps.append(run("Start yoiCore before the other boot entries", "sh", "-c", BOOT_ENTRY,
+                         "sh", plan.disk))
+
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
         run("Flush writes", "sync"),
@@ -231,6 +235,17 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     ]
     return steps
 
+
+# Without an entry of its own, the firmware can start the installation medium again when it is
+# still plugged in.  A firmware that refuses still finds BOOTX64.EFI: no failure.
+BOOT_ENTRY = r"""mountpoint -q /sys/firmware/efi/efivars ||
+	mount -t efivarfs efivarfs /sys/firmware/efi/efivars
+for n in $(efibootmgr | sed -nE 's/^Boot([0-9A-F]{4})[* ] yoiCore([[:space:]].*)?$/\1/p'); do
+	efibootmgr --quiet --bootnum "$n" --delete-bootnum
+done
+efibootmgr --quiet --create --disk "$1" --part 2 --label yoiCore \
+	--loader '\EFI\BOOT\BOOTX64.EFI' || echo 'no boot entry: the firmware refused it'
+"""
 
 # A program that a package's script left running (a dbus or gpg agent) keeps the
 # target busy.  --ismountpoint: never the live system's own programs.

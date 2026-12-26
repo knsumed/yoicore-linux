@@ -12,8 +12,11 @@
 # With --login the installer itself installs the desktop, as for a user who
 # chooses it, and the password is typed at its login screen (GDM, SDDM, LightDM,
 # tuigreet or advina's).  PASS: the desktop then runs as the user, in the active
-# session of seat0, still the same process after SETTLE seconds, and no
-# screenshot is empty.
+# session of seat0, still the same process after SETTLE seconds, no screenshot
+# is empty, and sound, Wi-Fi and Bluetooth work for the user without any setup:
+# a sound plays on the card, the user joins a WPA network, the Bluetooth
+# controller is on.  The devices are virtual (QEMU's sound card, the kernel's
+# mac80211_hwsim and hci_vhci with BlueZ' btvirt): firmware is not tested.
 #
 # With --login --checkout the ISO installs only the base system, and the desktop
 # steps of this checkout's installer run on it: for a desktop that the ISO's
@@ -134,6 +137,7 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-smp "${VM_CPUS}" -m "${VM_RAM}" $(vm_disk_args "${disk}") -boot c \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
+	-audiodev none,id=snd0 -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
 	-serial file:"${out}/boot.log" \
 	-monitor unix:"${VM_WORK}/monitor",server,nowait -daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
@@ -186,8 +190,56 @@ console() { # text: tuigreet shows it on its virtual terminal
 	done
 	return 1
 }
+hardware() { # prints what does not work
+	local btvirt
+	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
+set -ex
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+wpctl status
+wpctl inspect @DEFAULT_AUDIO_SINK@ | grep 'device.api = "alsa"'
+volume=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+[[ ${volume} != *MUTED* && ${volume} != *': 0.00'* ]]
+wpctl inspect @DEFAULT_AUDIO_SOURCE@ | grep 'device.api = "alsa"'
+pactl info
+timeout 20 pw-cat --playback /usr/share/sounds/freedesktop/stereo/complete.oga
+SH
+	guest 'bash -s' >"${out}/wifi.log" 2>&1 <<'SH' || echo Wi-Fi
+set -ex
+sudo modprobe mac80211_hwsim radios=2
+sleep 5
+nmcli device
+read -r sta ap <<<"$(nmcli -t -f DEVICE,TYPE device | sed -n 's/:wifi$//p' | paste -sd' ')"
+sudo nmcli connection add type wifi con-name ap ifname "$ap" ssid yoitest mode ap \
+	ipv4.method manual ipv4.addresses 10.9.0.1/24 ipv6.method disabled \
+	wifi.band bg wifi.channel 1 wifi-sec.key-mgmt wpa-psk wifi-sec.psk yoicore-test
+sudo nmcli --wait 30 connection up ap
+# From here as the user.
+sleep 5
+nmcli device wifi list ifname "$sta" --rescan yes
+nmcli connection add type wifi con-name home ifname "$sta" ssid yoitest \
+	ipv4.method manual ipv4.addresses 10.9.0.2/24 ipv6.method disabled \
+	wifi-sec.key-mgmt wpa-psk wifi-sec.psk yoicore-test
+nmcli --wait 60 connection up home
+nmcli -g GENERAL.STATE connection show home | grep activated
+SH
+	btvirt=$(command -v btvirt) || { echo "Bluetooth (no btvirt: bluez-test-tools)"; return; }
+	guest 'cat > btvirt && chmod +x btvirt' <"${btvirt}"
+	guest 'bash -s' >"${out}/bluetooth.log" 2>&1 <<'SH' || echo Bluetooth
+set -ex
+rc-service bluetooth status
+sudo modprobe hci_vhci
+sudo setsid -f ./btvirt -l1 >btvirt.log 2>&1 </dev/null
+sleep 8
+cat btvirt.log
+bluetoothctl list
+bluetoothctl show | tee show
+grep 'Powered: yes' show
+# Headphones: the user's WirePlumber has told BlueZ that it plays their sound.
+grep 'Audio Sink\|Audio Source' show
+SH
+}
 login_test() {
-	local pid="" now session attempt i
+	local pid="" now session missing attempt i
 	fail() {
 		logs
 		guest "sudo sh -c 'tail -n 200 /var/log/lightdm/*.log /var/log/sddm.log /var/log/gdm/* /home/tester/.xsession-errors /home/tester/.local/share/sddm/*.log; cat /etc/greetd/config.toml /etc/conf.d/display-manager; rc-status -a; fgconsole; cat /dev/vcs1 /dev/vcs7; dmesg | grep -iE \"drm|fb\"'" >"${out}/login.log" 2>&1 || true
@@ -236,7 +288,9 @@ login_test() {
 	echo "${session}" >"${out}/sessions.log"
 	session=$(grep "Active=yes Name=tester Seat=seat0" "${out}/sessions.log") ||
 		fail "the user has no active session on seat0 (sessions.log)"
+	missing=$(hardware | paste -sd,)
 	logs
+	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, bluetooth.log)"
 	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
 }
 
