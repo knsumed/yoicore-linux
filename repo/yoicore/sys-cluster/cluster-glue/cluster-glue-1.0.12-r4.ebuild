@@ -29,6 +29,7 @@ RDEPEND="
 	dev-libs/libxml2:=
 	ipmilan? ( sys-libs/openipmi )
 	libnet? ( net-libs/libnet:1.1 )
+	net-analyzer/net-snmp:=
 	net-misc/curl
 	net-misc/iputils
 	|| ( net-misc/netkit-telnetd net-misc/telnet-bsd )

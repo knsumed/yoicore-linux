@@ -20,6 +20,7 @@ IUSE="adb-generic-tools +fw-mgr inband ssl"
 REQUIRED_USE="fw-mgr? ( ssl )"
 
 DEPEND="
+	dev-cpp/muParser:=
 	dev-db/sqlite:3=
 	virtual/zlib:=
 	inband? ( sys-cluster/rdma-core )

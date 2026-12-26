@@ -17,10 +17,14 @@ IUSE="static-libs erlang libapl python gtk3 pcre2 sqlite3 postgresql"
 
 BDEPEND="dev-vcs/subversion"
 
+# configure links these when it finds them, whatever the USE flags say
 RDEPEND="gtk3? ( >=gui-libs/gtk-3.0.0 )
-		 sqlite3? ( >=dev-db/sqlite-3.0.0 )
-		 postgresql? ( dev-db/postgresql )
-		 pcre2? ( dev-libs/libpcre2 )"
+		 dev-db/postgresql:=
+		 >=dev-db/sqlite-3.0.0:3
+		 dev-libs/libpcre2:=[pcre32]
+		 net-libs/libnsl:=
+		 x11-libs/libxcb:="
+DEPEND="${RDEPEND}"
 
 src_configure () {
 	econf $(use_enable static-libs static)\
