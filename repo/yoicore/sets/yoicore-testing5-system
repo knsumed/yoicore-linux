@@ -147,7 +147,6 @@ sys-block/sdmon
 sys-block/smp_utils
 sys-block/spindown
 sys-block/ublksrv
-sys-boot/customrescuecd-x86_64-grub
 sys-boot/dvhtool
 sys-boot/etcher-bin
 sys-boot/grml-rescueboot

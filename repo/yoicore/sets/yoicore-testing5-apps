@@ -24,7 +24,6 @@ app-admin/consul-replicate
 app-admin/consul-template
 app-admin/coreboot-utils
 app-admin/cronlocker
-app-admin/customrescuecd-x86_64
 app-admin/doas-sudo-shim
 app-admin/doasedit
 app-admin/docker-bench

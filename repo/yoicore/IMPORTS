@@ -12024,7 +12024,6 @@ app-admin/antidot-0.6.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 app-admin/aws-nuke-3.69.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-admin/blahajdots-0.7.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-admin/chamber-2.13.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-admin/customrescuecd-x86_64-0.12.8	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-admin/doas-sudo-shim-0.2.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-admin/doasedit-1.0.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-admin/fatrace-0.20.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -14721,7 +14720,6 @@ sys-block/sdmon-0.9.0_p20250201	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	
 sys-block/smp_utils-0.99-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-block/spindown-0.4.0-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-block/ublksrv-1.9	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-sys-boot/customrescuecd-x86_64-grub-0.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sys-boot/dvhtool-1.0.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-boot/etcher-bin-2.1.12-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sys-boot/grml-rescueboot-0.6.7	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
