@@ -120,7 +120,7 @@ update() {
 	guest "touch before; sudo yoi install --yes --reinstall sys-kernel/vanilla-kernel sys-kernel/linux-firmware" |
 		tee "${out}/kernel.txt" || { why="the kernel cannot be installed again"; return 1; }
 	made=$(grep -c 'Creating image file' "${out}/kernel.txt") || true
-	guest "sudo find /boot -maxdepth 1 -newer before -name '*init*' | grep ." && [[ ${made} == 1 ]] ||
+	[[ ${made} == 1 && -n $(guest "sudo find /boot -maxdepth 1 -newer before -name '*init*'") ]] ||
 		{ why="${made} initramfs made for the kernel and the firmware, or not in /boot"; return 1; }
 	guest "sudo poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || { why="no power-off after the update"; return 1; }
