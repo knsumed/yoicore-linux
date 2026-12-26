@@ -174,7 +174,7 @@ chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
 # shellcheck disable=SC2016 # expanded in the chroot
 chroot "${target}" sh -c 'f=/usr/libexec/dbus-daemon-launch-helper; [ ! -e "$f" ] ||
 	{ chown root:messagebus "$f" && chmod 4110 "$f"; }'
-chroot "${target}" locale-gen
+chroot "${target}" localedef --inputfile=C --charmap=UTF-8 C.UTF-8
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"

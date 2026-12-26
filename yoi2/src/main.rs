@@ -1053,8 +1053,8 @@ fn owner(o: &Opts) -> Result<(), String> {
 
 /// Made again on every system by install scripts, though a package has them.
 /// The last one: the files that depmod writes (`/lib/modules/VERSION/modules.dep`).
-const CACHES: [&str; 5] =
-    ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache", "/immodules.cache", "/modules."];
+const CACHES: [&str; 6] =
+    ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache", "/immodules.cache", "/package.cache", "/modules."];
 
 /// Empty in their package, and gone from a healthy system: no schemas, or no
 /// unified kernel image.
