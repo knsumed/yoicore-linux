@@ -6,12 +6,7 @@ EAPI=8
 DESCRIPTION="Extract ALZ archives"
 HOMEPAGE="http://kippler.com/win/unalz/"
 
-prefix=https://git.launchpad.net/ubuntu/+source/unalz/patch/?id=
-SRC_URI="
-	http://kippler.com/win/${PN}/${P}.tgz
-	${prefix}b4ade05e7e6dec25fee7d57bac6a055137e332c0 -> ${PN}-0.65-use-system-zlib.patch
-	${prefix}00932925e108f186301c5941130fc34c9a76f345 -> ${PN}-0.65-use-system-bz2.patch
-"
+SRC_URI="mirror://debian/pool/main/u/${PN}/${PN}_${PV}.orig.tar.gz -> ${P}.tgz"
 S="${WORKDIR}"/${PN}
 
 LICENSE="ZLIB"
@@ -27,8 +22,8 @@ RDEPEND="${DEPEND}"
 
 PATCHES=(
 	"${FILESDIR}"/${P}-buildfix-wrong-data-type.patch
-	"${DISTDIR}"/${P}-use-system-zlib.patch
-	"${DISTDIR}"/${P}-use-system-bz2.patch
+	"${FILESDIR}"/${P}-use-system-zlib.patch
+	"${FILESDIR}"/${P}-use-system-bz2.patch
 	"${FILESDIR}"/${P}-respect-compiler-flags.patch
 	"${FILESDIR}"/${P}-remove-register.patch
 )

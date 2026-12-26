@@ -80,7 +80,7 @@ EGO_SUM=(
 go-module_set_globals
 
 SRC_URI="
-	https://github.com/arduino/arduino-language-server/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/arduino/arduino-language-server/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
 	${EGO_SUM_SRC_URI}
 "
 

@@ -191,11 +191,12 @@ inherit cargo
 
 DESCRIPTION="A CLI/GUI that allows switching between windows in Hyprland"
 
-HOMEPAGE="https://github.com/h3rmt/hyprswitch/"
+HOMEPAGE="https://github.com/H3rmt/hyprshell/"
 SRC_URI="
-	https://github.com/H3rmt/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
+	https://github.com/H3rmt/hyprshell/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
 	"
+S="${WORKDIR}/hyprshell-${PV}"
 
 LICENSE="0BSD Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD-2 Boost-1.0 GPL-3+ MIT ZLIB"
 SLOT="0"

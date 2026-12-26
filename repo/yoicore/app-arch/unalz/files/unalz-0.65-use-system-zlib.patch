@@ -1,16 +1,9 @@
-From b4ade05e7e6dec25fee7d57bac6a055137e332c0 Mon Sep 17 00:00:00 2001
-From: Changwoo Ryu <cwryu@debian.org>
-Date: Tue, 6 Jun 2023 14:47:48 +0900
-Subject: Use system zlib
+Description: Use system zlib
+ Use system zlib instead of the internal old version of zlib.
+Forwarded: not-needed
+Author: Changwoo Ryu <cwryu@debian.org>
+Last-Update: 2013-02-02
 
-Gbp-Pq: libz-linkage.diff.
----
- Makefile       | 6 +++---
- UnAlzBzip2.cpp | 2 +-
- 2 files changed, 4 insertions(+), 4 deletions(-)
-
-diff --git a/Makefile b/Makefile
-index 215607b..0abc6ed 100755
 --- a/Makefile
 +++ b/Makefile
 @@ -1,9 +1,9 @@
@@ -26,8 +19,6 @@ index 215607b..0abc6ed 100755
  
  all:
  	@echo ""
-diff --git a/UnAlzBzip2.cpp b/UnAlzBzip2.cpp
-index b4d764e..3e269b1 100755
 --- a/UnAlzBzip2.cpp
 +++ b/UnAlzBzip2.cpp
 @@ -10,7 +10,7 @@
@@ -39,6 +30,3 @@ index b4d764e..3e269b1 100755
  #include "bzip2/bzlib.h"
  #include "bzip2/bzlib_private.h"
  #include "UnAlz.h"
--- 
-cgit v1.2.3
-

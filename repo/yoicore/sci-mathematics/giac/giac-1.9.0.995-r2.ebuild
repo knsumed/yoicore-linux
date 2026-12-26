@@ -8,8 +8,8 @@ inherit autotools flag-o-matic xdg-utils
 FETCH_P="${PN}_"$(ver_rs  3 '-')
 MY_PV=$(ver_cut 1-3)
 DESCRIPTION="A free C++ Computer Algebra System library and its interfaces"
-HOMEPAGE="https://www-fourier.ujf-grenoble.fr/~parisse/giac.html"
-SRC_URI="https://www-fourier.ujf-grenoble.fr/~parisse/debian/dists/stable/main/source/${FETCH_P}.tar.gz"
+HOMEPAGE="https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html"
+SRC_URI="https://www-fourier.univ-grenoble-alpes.fr/~parisse/debian/dists/stable/main/source/${FETCH_P}.tar.gz"
 S="${WORKDIR}/${PN}-${MY_PV}"
 
 # The licensing is explained in README. We disable or delete several

@@ -6,8 +6,8 @@ EAPI=8
 inherit autotools linux-info
 
 DESCRIPTION="Shared-disk cluster file system"
-HOMEPAGE="https://pagure.io/gfs2-utils"
-SRC_URI="https://pagure.io/gfs2-utils/archive/${PV}/${P}.tar.gz"
+HOMEPAGE="https://gitlab.com/linux-gfs2/gfs2-utils"
+SRC_URI="https://gitlab.com/linux-gfs2/gfs2-utils/-/releases/${PV}/downloads/${P}.tar.gz"
 
 LICENSE="GPL-2 LGPL-2.1"
 SLOT="0"
@@ -36,12 +36,11 @@ DEPEND="${RDEPEND}
 "
 
 src_prepare() {
-	eapply "${FILESDIR}"/reproducible.patch
 	eapply "${FILESDIR}"/gfs2_withdraw_helper.patch
 	eapply "${FILESDIR}"/python3.patch
 
-	sed -e '/^CFLAGS=/s!\s*\$\(GDB_FLAGS\|OPT_CFLAGS\)!!g' \
-		-e '/^CPPFLAGS=/s!\s*\$OPT_CPPFLAGS!!' \
+	sed -e '/^AM_CFLAGS=/s!\s*\$\(GDB_FLAGS\|OPT_CFLAGS\)!!g' \
+		-e '/^AM_CPPFLAGS=/s!\s*\$OPT_CPPFLAGS!!' \
 		-i configure.ac || die
 
 	default

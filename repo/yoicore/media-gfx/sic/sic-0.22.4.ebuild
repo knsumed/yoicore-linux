@@ -271,9 +271,10 @@ CRATES="
 inherit cargo toolchain-funcs
 
 DESCRIPTION="Accessible image processing and conversion from the terminal tool"
-HOMEPAGE="https://github.com/foresterre/sic"
-SRC_URI="https://www.github.com/foresterre/sic/archive/v${PV}.tar.gz -> ${P}.tar.gz
+HOMEPAGE="https://github.com/foresterre/imagineer"
+SRC_URI="https://github.com/foresterre/imagineer/archive/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}"
+S="${WORKDIR}/imagineer-${PV}"
 
 LICENSE="|| ( Apache-2.0 MIT )"
 # Dependent crate licenses

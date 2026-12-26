@@ -28,15 +28,3 @@ index 707470e..09214db 100644
  #include "sgetopt.h"
  #include "scan.h"
  #include "stralloc.h"
-diff --git a/myMd5.c b/myMd5.c
-index 5f41908..869a7f9 100644
---- a/myMd5.c
-+++ b/myMd5.c
-@@ -25,6 +25,7 @@
-  */
- 
- #include "myMd5.h"
-+#include <string.h>
- 
- /* Constants for MD5Transform routine. */
- #define S11 7

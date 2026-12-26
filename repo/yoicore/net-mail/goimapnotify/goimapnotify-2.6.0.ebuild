@@ -14,7 +14,7 @@ HOMEPAGE="https://radicle.network/nodes/jardin.jorgearaya.dev/rad:z39RJHSHs166S5
 GIT_COMMIT="7bcb676de5377932520c35175cd142721b6f83d6"
 GIT_BRANCH="master"
 
-SRC_URI="https://jardin.jorgearaya.dev/raw/rad:z39RJHSHs166S5kr8Qstj6kd1LFah/${GIT_COMMIT}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://gitlab.com/shackra/goimapnotify/-/archive/${GIT_COMMIT}/goimapnotify-${GIT_COMMIT}.tar.gz -> ${P}.tar.gz"
 
 LICENSE="GPL-3 MIT MPL-2.0 BSD BSD-2 Apache-2.0"
 
