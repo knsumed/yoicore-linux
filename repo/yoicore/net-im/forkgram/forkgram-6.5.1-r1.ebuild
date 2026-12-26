@@ -257,8 +257,11 @@ src_compile() {
 
 src_install() {
 	cmake_src_install
-	newbin "${BUILD_DIR}/Telegram" forkgram
-	rm "${ED}/usr/bin/Telegram" || die
+	mv "${ED}"/usr/bin/{Telegram,forkgram} || die
+	# the menu entry and the D-Bus service start it by its name
+	sed -i -E '/^(TryExec|Exec|DBusActivatable)=/s/\bTelegram\b/forkgram/' \
+		"${ED}"/usr/share/applications/org.telegram.desktop.desktop \
+		"${ED}"/usr/share/dbus-1/services/org.telegram.desktop.service || die
 }
 
 pkg_postinst() {
