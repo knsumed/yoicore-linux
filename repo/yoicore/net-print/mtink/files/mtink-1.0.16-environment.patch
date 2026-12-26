@@ -1,0 +1,54 @@
+Crashed at start when LOGNAME or USER is not set; offsets of a structure on 64 bit.
+--- a/mainSrc/checkenv.c
++++ b/mainSrc/checkenv.c
+@@ -228,15 +228,15 @@
+    {
+       unsetenv("LOGNAME");
+    }
+-   else if ( m != NULL )
++   else if ( m == NULL )
+    {
+       m = u;
+    }
+-   if ( strlen(m) > 256 )
++   if ( m != NULL && strlen(m) > 256 )
+    {
+       return 0;
+    }
+-   while ( *m )
++   while ( m != NULL && *m )
+    {
+       if ( !isprint(*m) || isspace(*m) )
+          return 0;
+--- a/mainSrc/rdPrtDesc.c
++++ b/mainSrc/rdPrtDesc.c
+@@ -22,6 +22,7 @@
+  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+  */
+ 
++#include <stddef.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
+@@ -42,7 +43,7 @@
+ #define A_FNAME 6
+ #define D_END   7
+ 
+-#define OFFSET(a) ((int)(&((configData_t*)0)->a))
++#define OFFSET(a) offsetof(configData_t, a)
+ 
+ typedef struct attr_s
+ {
+@@ -243,8 +244,10 @@
+                {
+                   is = (void*)((char*)c + a->attrOffset);
+                   ss = (void*)((char*)c + a->attrOffset);
+-                  is->i = 0;
+-                  ss->s = NULL;
++                  if ( a->attrType == A_STR || a->attrType == A_FNAME )
++                     ss->s = NULL;
++                  else
++                     is->i = 0;
+                   switch(a->attrType)
+                   {
+                      case A_FLAG:

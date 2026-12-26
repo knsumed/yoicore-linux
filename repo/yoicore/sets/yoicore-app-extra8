@@ -1,8 +1,7 @@
-# yoiCore applications, eighth set (cheap packages: stable, free, every dependency already in yoiCore or cheap): office and text (grisbi, orage, gramps, abiword-docs, ted, nedit, yudit, ecrire, gedit-plugins, texmaker, gtranslator, namazu, enca, uim, ktoblzcheck), graphics and media (ephoto, entice, gtkimageview, evoluspencil, asymptote, snappy, gnome-video-effects, pdfpc), network and communication (fractal, imapsync, gnokii, socnetv), games and system (gnome-taquin, gnome-tetravex, openrct2, antimicrox, gamemode, gcdemu, clamtk, gtk-sunlight)
+# yoiCore applications, eighth set (cheap packages: stable, free, every dependency already in yoiCore or cheap): office and text (grisbi, orage, gramps, abiword-docs, ted, nedit, yudit, ecrire, texmaker, gtranslator, namazu, enca, uim, ktoblzcheck), graphics and media (ephoto, entice, gtkimageview, evoluspencil, asymptote, snappy, gnome-video-effects, pdfpc), network and communication (fractal, imapsync, gnokii, socnetv), games and system (gnome-taquin, gnome-tetravex, openrct2, antimicrox, gamemode, gcdemu, clamtk, gtk-sunlight)
 app-office/grisbi
 app-office/orage
 app-text/gtranslator
-app-editors/gedit-plugins
 app-editors/nedit
 app-editors/yudit
 media-gfx/ephoto

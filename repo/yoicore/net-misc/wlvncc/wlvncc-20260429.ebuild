@@ -23,10 +23,19 @@ DEPEND="
 	media-video/ffmpeg
 "
 RDEPEND="
-	dev-libs/aml:0/1
+	dev-libs/aml:=
 	x11-libs/libxkbcommon
 	x11-libs/pixman
 	dev-libs/wayland
 	video_cards_nvidia? ( gui-libs/egl-gbm )
 	!video_cards_nvidia? ( media-libs/mesa )
 "
+
+BDEPEND="
+	dev-util/wayland-scanner
+	virtual/pkgconfig
+"
+
+# Linked by the program.
+RDEPEND+=" media-video/ffmpeg:= media-libs/libjpeg-turbo:= dev-libs/lzo dev-libs/cyrus-sasl"
+DEPEND+=" dev-libs/aml:= media-libs/libjpeg-turbo:= dev-libs/cyrus-sasl"
