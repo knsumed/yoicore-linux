@@ -51,6 +51,7 @@ PATCHES=(
 	"${FILESDIR}/${P}-glibc2.34.patch"
 	"${FILESDIR}/${P}-gcc12.patch"
 	"${FILESDIR}"/${P}-makefile-duplicate-headers.patch
+	"${FILESDIR}"/${P}-signal_v3.patch
 )
 
 DOCS=(

@@ -150,6 +150,12 @@ RDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# only tracing-journald, which needs systemd, would turn this feature on
+	sed -i -e '/^tracing-subscriber/s/"env-filter"/"env-filter", "registry"/' leftwm/Cargo.toml || die
+}
+
 src_configure() {
 	local myfeatures=(
 		$(usev lefthk)

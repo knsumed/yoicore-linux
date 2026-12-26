@@ -23,6 +23,8 @@ BDEPEND="
 
 src_install() {
 	dodir /usr/share/themes
+	# root always gets the GtkSourceView styles in the running system
+	sed -i -e "s|\"/usr/share/gtksourceview-3.0|\"${ED}/usr/share/gtksourceview-3.0|" install.sh || die
 	./install.sh -d "${ED}/usr/share/themes" || die
 	einstalldocs
 }

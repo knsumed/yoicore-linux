@@ -39,7 +39,9 @@ RDEPEND="
 	>=dev-qt/qlementine-1.4.0
 	~games-engines/solarus-${PV}
 "
-DEPEND="${RDEPEND}"
+DEPEND="${RDEPEND}
+	media-libs/glm
+"
 BDEPEND="dev-qt/qttools:6[linguist]"
 
 PATCHES=(

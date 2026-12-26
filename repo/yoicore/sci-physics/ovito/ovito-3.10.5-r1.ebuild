@@ -7,8 +7,10 @@ DESCRIPTION="Open Visualization Tool"
 HOMEPAGE="https://www.ovito.org"
 
 ICON="${PN}_icon.png"
+# upstream closed its repository; the archives of these forks have the digest of the original
 SRC_URI="
-	https://gitlab.com/stuko/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2
+	https://gitlab.com/roncofaber/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2
+	https://gitlab.com/rcapps/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2
 	https://www.ovito.org/wp-content/uploads/logo_rgb-768x737.png -> ${ICON}
 "
 S="${WORKDIR}/${PN}-v${PV}"

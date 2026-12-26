@@ -7,29 +7,20 @@ _PN=zenpower
 inherit linux-mod-r1
 DESCRIPTION="Linux kernel driver for reading sensors of AMD Zen family CPUs"
 HOMEPAGE="
-	https://github.com/koweda/zenpower3
+	https://github.com/AliEmreSenel/zenpower3
 	https://github.com/ocerman/zenpower
 "
 
-if [[ ${PV} == "9999" ]]; then
-	inherit git-r3
-	# Mantain fork of zenpower3
-	EGIT_REPO_URI="https://github.com/koweda/zenpower3"
-else
-	SRC_URI="https://github.com/koweda/zenpower3/archive/v${PV}.tar.gz -> ${P}.tar.gz"
-	S="${WORKDIR}/${P}"
-	KEYWORDS="amd64"
-fi
+# koweda/zenpower3 is gone: this fork of the same driver follows the kernel
+COMMIT="a05f47c704f550f0e94808b1d23d8eb1fbc77209"
+SRC_URI="https://github.com/AliEmreSenel/zenpower3/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/${PN}-${COMMIT}"
 
 LICENSE="GPL-2"
 SLOT="0"
+KEYWORDS="amd64"
 
 CONFIG_CHECK="HWMON PCI AMD_NB"
-
-PATCHES="
-	${FILESDIR}/${P}-use-symlink-to-detect-kernel-version.patch
-	${FILESDIR}/${PN}-amd_pci_dev_to_node_id-kernel-6.14.patch
-"
 
 src_compile() {
 	MODULES_MAKEARGS+=(

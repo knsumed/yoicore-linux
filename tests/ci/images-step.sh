@@ -286,7 +286,9 @@ build_set() {
 		fi
 	fi
 	for p in "${aside[@]}"; do
-		CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --onlydeps ${p} && emerge --buildpkgonly ${p}" ||
+		# Not installed here: a runtime dependency may block the builder's own packages (qpaeq: pulseaudio-daemon, pipewire).
+		CHROOT_DIR=${B} in_chroot -c "{ emerge --oneshot --onlydeps ${p} ||
+			emerge --oneshot --onlydeps --onlydeps-with-rdeps=n ${p}; } && emerge --buildpkgonly ${p}" ||
 			{ log "failed alone: ${p}"; rc=1; }
 	done
 	return "${rc}"

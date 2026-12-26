@@ -18,7 +18,7 @@ KEYWORDS="amd64"
 DEPEND="
 	app-text/ghostscript-gpl
 	dev-libs/glib:2
-	dev-libs/granite
+	dev-libs/granite6
 	virtual/imagemagick-tools
 	x11-libs/gdk-pixbuf:2
 	x11-libs/gtk+:3
@@ -30,6 +30,8 @@ BDEPEND="
 "
 
 src_prepare() {
+	# i18n.merge_file() has no name as its first argument any more
+	sed -i -e "/^    'desktop',\$/d" -e "/^    'appdata',\$/d" data/meson.build || die
 	default
 	vala_setup
 }

@@ -25,3 +25,9 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	# Qt 6.10 and later have the private modules in packages of their own
+	sed -i -e '/^find_package(Qt6/s/ Widgets)/ GuiPrivate Widgets WidgetsPrivate)/' CMakeLists.txt || die
+	cmake_src_prepare
+}

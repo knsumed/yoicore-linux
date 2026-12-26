@@ -25,7 +25,10 @@ RDEPEND="dev-libs/json-c:0=
 	sys-libs/ncurses:0="
 DEPEND="${RDEPEND}"
 
-PATCHES=( "${FILESDIR}"/${PN}-fix-for-json-c-0.14.patch )
+PATCHES=(
+	"${FILESDIR}"/${PN}-fix-for-json-c-0.14.patch
+	"${FILESDIR}"/${PN}-opaque-ncurses.patch
+)
 
 [[ ${PV} == *9999* ]] || S="${WORKDIR}/${PN}-${COMMIT}"
 

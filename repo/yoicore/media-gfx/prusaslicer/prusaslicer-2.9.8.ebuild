@@ -78,6 +78,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.9.4-boost-1.89.patch"
 	"${FILESDIR}/${PN}-2.9.5-test_emboss-property-map.patch"
 	"${FILESDIR}/${PN}-2.9.6-catch2-3.8-resultcapture.patch"
+	"${FILESDIR}/${PN}-2.9.8-clang-eigen-cast.patch"
 )
 
 src_prepare() {

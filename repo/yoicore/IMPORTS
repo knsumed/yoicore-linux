@@ -14436,7 +14436,7 @@ games-sports/speed-dreams-2.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20ea
 dev-games/freesolid-2.1.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-sports/stormbaancoureur-2.1.6-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-sports/trophy-2.0.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-games/clanlib-0.8.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+dev-games/clanlib-0.8.1-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 media-libs/amdvlk-bin-2025.2.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-libs/blend2d-0.21.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-libs/cimg-3.4.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -20157,6 +20157,6 @@ app-misc/sjq-0.4.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	te
 x11-apps/autokey-0.96.0-r1	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
 dev-util/grok-build-1.0.45	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
 sys-devel/fcode-utils-1.0.3	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
-sys-kernel/zenpower3-0.2.0-r4	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
+sys-kernel/zenpower3-0.2.0_p20260708	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
 dev-python/proton-vpn-network-manager-0.13.5	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-25	testing
 app-editors/gedit-51.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing

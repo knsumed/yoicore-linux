@@ -54,6 +54,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# Qt and QXmpp are built with libstdc++, whatever the compiler
+	sed -i -e '/-stdlib=libc++/d' CMakeLists.txt || die
+	ecm_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DUSE_KNOTIFICATIONS=ON
