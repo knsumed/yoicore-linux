@@ -175,6 +175,9 @@ src_prepare() {
 	rmdir "${rocksdb_path}" || die
 	mv "${WORKDIR}"/rocksdb-${ROCKSDB_GIT_COMMIT} "${rocksdb_path}" || die
 
+	# With clang it makes RocksDB LLVM bitcode, which ld.bfd cannot link
+	sed -i '/^	"lto",$/d' "${WORKDIR}/${P}"/Cargo.toml || die
+
 	eapply_user
 }
 

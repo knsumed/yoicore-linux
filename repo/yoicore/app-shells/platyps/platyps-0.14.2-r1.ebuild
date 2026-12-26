@@ -272,7 +272,7 @@ xunit@2.3.1
 yamldotnet@5.0.0
 "
 
-inherit dotnet-pkg check-reqs edo
+inherit dotnet-pkg check-reqs
 
 DESCRIPTION="Generate PowerShell external help files from Markdown"
 HOMEPAGE="https://github.com/PowerShell/platyPS/"
@@ -297,9 +297,6 @@ RESTRICT="test"
 
 RDEPEND="
 	virtual/pwsh:*
-"
-BDEPEND="
-	${RDEPEND}
 "
 
 CHECKREQS_DISK_BUILD="1G"
@@ -339,11 +336,15 @@ EOF
 src_compile() {
 	dotnet-pkg_src_compile
 
-	local -a ps1opts=(
-		-Configuration "${DOTNET_PKG_CONFIGURATION}"
-		-DotnetCli "${DOTNET_PKG_EXECUTABLE}"
-	)
-	edo pwsh -NoProfile -NonInteractive ./build.ps1 "${ps1opts[@]}"
+	# What build.ps1 does, without PowerShell: it finds no files in a chroot
+	# whose root is no mount point. Only the help generated from docs/ is missing.
+	local out="out/${APP_PN}"
+	edotnet publish src/Markdown.MAML -f net8.0 --output="${S}/publish" \
+		-p:Configuration="${DOTNET_PKG_CONFIGURATION}"
+	mkdir out || die
+	cp -r "src/${APP_PN}" out || die
+	cp -r docs templates platyPS.schema.md \
+		publish/{Markdown.MAML,YamlDotNet}.dll "${out}" || die
 }
 
 src_test() {

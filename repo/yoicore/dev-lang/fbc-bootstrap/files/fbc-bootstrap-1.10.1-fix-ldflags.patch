@@ -7,7 +7,7 @@ https://bugs.gentoo.org/799860
  endif
  $(BOOTSTRAP_FBC): rtlib $(BOOTSTRAP_OBJ)
 -	$(QUIET_LINK)$(CC) -o $@ $(libdir)/fbrt0.o bootstrap/$(FBTARGET)/*.o $(libdir)/libfb.a $(BOOTSTRAP_LIBS)
-+	$(QUIET_LINK)$(CC) -o $@ $(libdir)/fbrt0.o bootstrap/$(FBTARGET)/*.o $(libdir)/libfb.a $(BOOTSTRAP_LIBS) $(LDFLAGS)
++	$(QUIET_LINK)$(CC) -o $@ $(libdir)/fbrt0.o bootstrap/$(FBTARGET)/*.o $(libdir)/libfb.a $(BOOTSTRAP_LIBS) -ltinfo $(LDFLAGS)
  
  .PHONY: clean-bootstrap
  clean-bootstrap:
