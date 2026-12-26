@@ -78,13 +78,12 @@ RESTRICT="!test? ( test )"
 #   https://wiki.gentoo.org/wiki/Project:Rust/sys_crates#bzip2-sys
 # lz4 cannot be un-bundled:
 #   https://wiki.gentoo.org/wiki/Writing_Rust_ebuilds#Unbundling_C_libraries
+# liburing and zstd: tuwunel-database/default always turns them on
 COMMON_DEPEND="
-	io-uring? ( sys-libs/liburing:= )
+	sys-libs/liburing:=
 	dev-libs/jemalloc:=
 	app-arch/snappy:=
-	zstd? (
-		app-arch/zstd:=
-	)
+	app-arch/zstd:=
 "
 RDEPEND="
 	${COMMON_DEPEND}
