@@ -127,11 +127,11 @@ fn refuse(why: String) -> io::Error {
 
 /// The list of the release at `uri`; `tag`: which one we have. `check`: `None`
 /// believes everything. A publisher replaces the list and its signature one
-/// after the other, and GitHub shows it with a delay: what does not fit is asked
+/// after the other, and GitHub shows it with a delay (over 35 s seen): what does not fit is asked
 /// for again before it is refused. So is a missing list, unless `sure` that
 /// there is none: without it, its packages would silently not exist.
 pub fn fetch(client: &Client, uri: &str, tag: Option<&str>, check: Option<&Check>, sure: bool) -> io::Result<List> {
-    let waits: &[u64] = if uri.starts_with("file:") { &[] } else { &[2, 5, 10, 20] };
+    let waits: &[u64] = if uri.starts_with("file:") { &[] } else { &[2, 5, 10, 20, 40, 60] };
     let mut r = attempt(client, uri, tag, check);
     for wait in waits {
         let again = match &r {

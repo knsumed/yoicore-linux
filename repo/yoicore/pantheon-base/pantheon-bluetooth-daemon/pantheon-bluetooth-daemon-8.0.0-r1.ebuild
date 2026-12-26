@@ -19,6 +19,8 @@ RDEPEND="
 	net-wireless/bluez
 "
 
+PATCHES=( "${FILESDIR}"/${P}-no-adapter-is-not-off.patch )
+
 src_configure() {
 	local emesonargs=( -Dsystemduserunitdir=no )
 	meson_src_configure

@@ -1,0 +1,6 @@
+#!/bin/sh
+# yoiCore: dwl with a session bus and the programs of /etc/xdg/autostart (sound,
+# network, passwords), which dwl does not start itself.
+[ -n "$DBUS_SESSION_BUS_ADDRESS" ] || exec dbus-run-session -- "$0" "$@"
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-dwl}"
+exec dwl -s 'exec <&-; dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP; exec dex --autostart --environment dwl' "$@"

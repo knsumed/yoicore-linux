@@ -41,6 +41,8 @@ COMMON_DEPEND+="
 "
 RDEPEND="
 	${COMMON_DEPEND}
+	sys-apps/dbus
+	x11-misc/dex
 	X? (
 		x11-base/xwayland
 	)
@@ -72,8 +74,8 @@ src_compile() {
 src_install() {
 	emake DESTDIR="${D}" PREFIX="${EPREFIX}/usr" install
 	dodoc CHANGELOG.md README.md
-	# yoiCore: OpenRC starts no user D-Bus, so the session brings one
-	sed -i -e "s:^Exec=:Exec=dbus-run-session :" "${ED}"/usr/share/wayland-sessions/dwl.desktop || die
+	dobin "${FILESDIR}"/dwl-session
+	sed -i -e "s:^Exec=.*:Exec=dwl-session:" "${ED}"/usr/share/wayland-sessions/dwl.desktop || die
 
 	save_config config.h
 }
