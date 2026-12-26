@@ -36,6 +36,7 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	app-text/scdoc
 	dev-build/cmake
+	dev-util/glslang
 	virtual/pkgconfig
 "
 
