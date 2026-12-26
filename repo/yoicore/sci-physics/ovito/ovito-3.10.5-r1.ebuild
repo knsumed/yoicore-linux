@@ -32,6 +32,13 @@ DEPEND="
 	sci-libs/netcdf
 "
 
+src_prepare() {
+	# gone in FFmpeg 8; avcodec_free_context() follows anyway
+	sed -i -e '/^    if(_codecContext)$/{N;/avcodec_close/d}' \
+		src/ovito/core/utilities/io/video/VideoEncoder.cpp || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	cmake_src_configure
 }
