@@ -102,10 +102,6 @@ src_configure() {
 	)
 
 	edo ${EPYTHON} ./${PN}.py "${pamargs[@]}"
-
-	# yoiCore: users choose the length of their password; pam_unix wants 6 characters.
-	sed -i '/^password.*pam_unix\.so/s/$/ minlen=1/' stack/system-auth || die
-	grep -q 'minlen=1' stack/system-auth || die
 }
 
 src_test() { :; }
