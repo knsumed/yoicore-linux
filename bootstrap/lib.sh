@@ -152,9 +152,12 @@ umount_kernfs() {
 }
 
 # Run a command inside the chroot with the environment of LFS section 7.4.
-# CHROOT_DIR selects another root (default: $LFS).
+# CHROOT_DIR selects another root (default: $LFS); Portage works there, and it
+# ignores the MAKEOPTS of a recipe ("-j1") when MAKEFLAGS is set.
 in_chroot() {
+	local jobs=MAKEFLAGS
+	[[ -z ${CHROOT_DIR:-} ]] || jobs=MAKEOPTS
 	chroot "${CHROOT_DIR:-${LFS}}" /usr/bin/env -i HOME=/root TERM="${TERM:-linux}" \
-		PATH=/usr/bin:/usr/sbin:/bin:/sbin MAKEFLAGS="-j${YOI_JOBS}" TESTSUITEFLAGS="-j${YOI_JOBS}" \
+		PATH=/usr/bin:/usr/sbin:/bin:/sbin "${jobs}=-j${YOI_JOBS}" TESTSUITEFLAGS="-j${YOI_JOBS}" \
 		/bin/bash "$@"
 }
