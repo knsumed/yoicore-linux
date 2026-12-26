@@ -20,7 +20,8 @@ DEPEND="${RDEPEND}"
 
 src_compile() {
 	# the rules miss that ffi-help needs the generated parser tables
-	MAKEOPTS+=" -j1" guile_src_compile
+	# MAKEFLAGS: with a jobserver there, emake ignores MAKEOPTS
+	MAKEFLAGS= MAKEOPTS=-j1 guile_src_compile
 }
 
 src_install() {

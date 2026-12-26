@@ -76,8 +76,8 @@ BDEPEND="
 "
 
 src_compile() {
-	# upstream has no go.sum; the Manifest checks the modules
-	ego build -mod=mod -o wuzz
+	# upstream has no go.sum; the Manifest checks the modules, the checksum database needs the network
+	GOSUMDB=off ego build -mod=mod -o wuzz
 }
 
 src_install() {
