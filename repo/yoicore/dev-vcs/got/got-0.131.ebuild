@@ -5,7 +5,11 @@ EAPI=8
 
 DESCRIPTION="Version control system prioritizing ease of use over flexibility"
 HOMEPAGE="https://gameoftrees.org/"
-SRC_URI="https://gameoftrees.org/releases/portable/${PN}-portable-${PV}.tar.gz"
+# upstream's server does not answer the build machines: FreeBSD's copy
+SRC_URI="
+	https://gameoftrees.org/releases/portable/${PN}-portable-${PV}.tar.gz
+	http://distcache.freebsd.org/ports-distfiles/${PN}-portable-${PV}.tar.gz
+"
 S="${WORKDIR}/${PN}-portable-${PV}"
 
 LICENSE="ISC"

@@ -9,8 +9,8 @@ DESCRIPTION="Alizarin tetris"
 HOMEPAGE="https://www.wkiri.com/projects/atris/"
 SOUNDS_PV="1.0.1"
 SRC_URI="
-	http://www.gnu-darwin.org/distfiles/${P}.tar.gz
-	http://www.gnu-darwin.org/distfiles/${PN}-sounds-${SOUNDS_PV}.tar.gz
+	https://snapshot.debian.org/file/6414e5e6711fbae64725b1de9efcb2d6692f8265 -> ${P}.tar.gz
+	https://www.wkiri.com/projects/atris/${PN}-sounds-${SOUNDS_PV}.tar.gz
 "
 
 LICENSE="GPL-2"
@@ -47,9 +47,7 @@ src_install() {
 	rm "${ED}/usr/share/${PN}/graphics"/Makefile* || die
 
 	if use sound; then
-		pushd "${WORKDIR}"/${PN}-sounds-${SOUNDS_PV} >/dev/null || die
-		doins -r sounds
-		popd >/dev/null || die
+		doins -r "${WORKDIR}"/sounds
 		rm "${ED}/usr/share/${PN}/sounds"/Makefile* || die
 	fi
 

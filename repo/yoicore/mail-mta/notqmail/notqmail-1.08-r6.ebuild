@@ -7,6 +7,7 @@ GENQMAIL_PV=20200817
 QMAIL_SPP_PV=0.42
 
 QMAIL_TLS_PV=20200107
+# commit 0dc6a3aa9cb3 of upstream; the text GitHub makes of it changes
 QMAIL_TLS_F=notqmail-1.08-tls_auth-${QMAIL_TLS_PV}.patch
 
 QMAIL_BIGTODO_F=notqmail-1.08-big-todo.patch
@@ -40,22 +41,19 @@ SRC_URI="${SRC_URI}
 	https://www.ckdhr.com/ckd/${QMAIL_LARGE_DNS}
 	!vanilla? (
 		highvolume? (
-			https://github.com/notqmail/notqmail/commit/3a22b45974ddd1230da0dfa21f886c3401bee020.patch -> ${QMAIL_BIGTODO_F}
+			https://distfiles.gentoo.org/distfiles/ab/${QMAIL_BIGTODO_F}
 		)
 		qmail-spp? (
 			ssl? (
-				https://github.com/notqmail/notqmail/commit/c467ba6880aaecfe1d3f592a7738de88cb5ac79a.patch -> ${PN}-1.08-auth.patch
-				https://github.com/notqmail/notqmail/commit/d950cc34491afe90432cafcaeda61d1c1a9508e9.patch -> ${PN}-1.08-tls-spp.patch
+				https://distfiles.gentoo.org/distfiles/3d/${PN}-1.08-auth.patch
+				https://distfiles.gentoo.org/distfiles/50/${PN}-1.08-tls-spp.patch
 			)
 			!ssl? (
-				https://github.com/notqmail/notqmail/commit/b36d52a0dd7315a969f2a9a7455717466e45be23.patch -> ${PN}-1.08-spp.patch
+				https://distfiles.gentoo.org/distfiles/96/${PN}-1.08-spp.patch
 			)
 		)
-		ssl? (
-			https://github.com/notqmail/notqmail/commit/0dc6a3aa9cb3440fe589ca5384ea27d683f05625.patch -> ${QMAIL_TLS_F}
-		)
 		!ssl? (
-			https://github.com/notqmail/notqmail/commit/c467ba6880aaecfe1d3f592a7738de88cb5ac79a.patch -> ${PN}-1.08-auth.patch
+			https://distfiles.gentoo.org/distfiles/3d/${PN}-1.08-auth.patch
 		)
 	)
 "
@@ -112,6 +110,7 @@ src_unpack() {
 	[[ ${PV} == "9999" ]] && git-r3_src_unpack
 	if [[ ${PV} != "9999" ]]; then
 		default
+		unpack "${FILESDIR}/${QMAIL_TLS_F}.xz"
 		if use verify-sig; then
 			verify-sig_verify_detached "${DISTDIR}"/${P}.tar.xz{,.sig}
 		fi
@@ -127,7 +126,7 @@ src_prepare() {
 		if use qmail-spp; then
 			PATCHES+=( "${DISTDIR}/${P}-auth.patch" )
 		elif use ssl; then
-			PATCHES+=( "${DISTDIR}/${QMAIL_TLS_F}" )
+			PATCHES+=( "${WORKDIR}/${QMAIL_TLS_F}" )
 		else
 			PATCHES+=( "${DISTDIR}/${P}-auth.patch" )
 		fi

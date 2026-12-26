@@ -24,3 +24,9 @@ BDEPEND+="
 	app-text/doxygen
 	kde-frameworks/extra-cmake-modules
 "
+
+src_install() {
+	ukui_src_install
+	# x11-misc/notification-daemon has a file called after the bus name
+	mv "${ED}"/usr/share/dbus-1/services/org.{freedesktop,ukui}.Notifications.service || die
+}

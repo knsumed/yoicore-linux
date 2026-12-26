@@ -4,8 +4,8 @@
 EAPI=8
 
 DESCRIPTION="Logbook application for amateur radio use"
-HOMEPAGE="http://w1hkj.com"
-SRC_URI="http://www.w1hkj.com/files/${PN}/${P}.tar.gz"
+HOMEPAGE="https://www.w1hkj.org"
+SRC_URI="https://downloads.sourceforge.net/project/fldigi/${PN}/${P}.tar.gz"
 
 LICENSE="GPL-2+"
 SLOT="0"

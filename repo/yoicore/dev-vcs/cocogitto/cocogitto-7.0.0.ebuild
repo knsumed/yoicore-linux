@@ -279,7 +279,7 @@ inherit cargo
 DESCRIPTION="Set of CLI tools for the conventional commit and semver specifications"
 HOMEPAGE="https://github.com/cocogitto/cocogitto"
 SRC_URI="
-	https://github.com/cocogitto/cocogitto/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	https://github.com/cocogitto/cocogitto/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 

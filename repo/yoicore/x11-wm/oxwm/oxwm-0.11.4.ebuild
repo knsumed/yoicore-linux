@@ -13,7 +13,7 @@ declare -g -r -A ZBS_DEPENDENCIES=(
 ZIG_SLOT="0.15"
 inherit zig
 
-COMMIT="f699f6d1ff9e07cdd3831591bda84400e784b2c1"
+COMMIT="4670ae7a8aa539c90805ad91548f5ddf7aad8165"
 SRC_URI="https://codeload.github.com/tonybanters/oxwm/tar.gz/${COMMIT} -> ${P}.tar.gz
 	${ZBS_DEPENDENCIES_SRC_URI}"
 S="${WORKDIR}/${P}"

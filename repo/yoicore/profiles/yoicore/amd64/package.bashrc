@@ -125,6 +125,7 @@ net-irc/muh  legacy-c.bashrc
 app-office/magicpoint  legacy-c.bashrc
 mail-filter/mapson  legacy-c.bashrc
 mail-mta/netqmail  legacy-c.bashrc
+mail-mta/notqmail  legacy-c.bashrc
 net-ftp/pureadmin  legacy-c.bashrc
 dev-libs/OpenNI  legacy-cxx-cflags.bashrc
 dev-libs/OpenNI2  legacy-cxx-cflags.bashrc
