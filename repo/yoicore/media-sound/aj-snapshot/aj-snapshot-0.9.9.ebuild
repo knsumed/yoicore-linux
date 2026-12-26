@@ -14,7 +14,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 DEPEND="
-	dev-libs/mxml
+	dev-libs/mxml:0
 	virtual/jack
 "
 RDEPEND="${DEPEND}"

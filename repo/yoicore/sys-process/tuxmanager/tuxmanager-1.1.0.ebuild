@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit qmake-utils xdg
+inherit desktop qmake-utils xdg
 
 DESCRIPTION="A Linux Task Manager alternative built with Qt6"
 HOMEPAGE="https://github.com/benapetr/TuxManager"
@@ -26,10 +26,15 @@ BDEPEND="
 "
 
 src_configure() {
-	eqmake6 PREFIX="${EPREFIX}/usr"
+	eqmake6 src/TuxManager.pro
 }
 
 src_install() {
-	emake INSTALL_ROOT="${D}" install
+	# upstream installs into /opt
+	dobin tux-manager
+	domenu packaging/data/io.github.benapetr.TuxManager.desktop
+	doicon -s scalable src/tux_manager_icon.svg
+	insinto /usr/share/metainfo
+	doins packaging/data/io.github.benapetr.TuxManager.metainfo.xml
 	einstalldocs
 }
