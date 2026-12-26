@@ -1199,7 +1199,7 @@ net-misc/wol-0.7.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 www-client/lynx-2.9.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 net-libs/libtorrent-rasterbar-2.0.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-perl/IO-Tty-1.200.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-sys-libs/libutempter-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+sys-libs/libutempter-1.2.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/cJSON-1.7.19	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-text/aspell-0.60.8.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/libstrophe-0.14.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -9566,7 +9566,7 @@ dev-python/electrum-aionostr-0.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a2
 net-misc/etherdfs-20180203-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/geoipyupdate-0.0.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/gnome-connections-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-net-misc/gnome-remote-desktop-50.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+net-misc/gnome-remote-desktop-50.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-user/gnome-remote-desktop-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-group/gnome-remote-desktop-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/gofish-1.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23

@@ -73,7 +73,7 @@ src_configure() {
 }
 
 pkg_postinst() {
-	use rdp && tmpfiles_process "${PN}-tmpfiles.conf"
+	use systemd && use rdp && tmpfiles_process "${PN}-tmpfiles.conf"
 	xdg_pkg_postinst
 	gnome2_schemas_update
 }

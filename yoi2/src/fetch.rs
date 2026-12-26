@@ -128,7 +128,10 @@ impl Client {
     /// What `uri` gives, and its tag; `None`: `tag` is still current.
     fn open(&self, uri: &str, size: u64, tag: Option<&str>) -> io::Result<Option<(Box<dyn Read>, String)>> {
         if let Some(path) = uri.strip_prefix("file://") {
-            let f = fs::File::open(path).map_err(|e| io::Error::new(e.kind(), format!("{uri}: {e}")))?;
+            let f = fs::File::open(path).map_err(|e| match e.kind() {
+                io::ErrorKind::NotFound => io::Error::new(e.kind(), format!("{uri}: not found")),
+                k => io::Error::new(k, format!("{uri}: {e}")),
+            })?;
             return Ok(Some((Box::new(f), String::new())));
         }
         // The whole body has a time limit: a big package on a slow line

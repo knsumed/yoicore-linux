@@ -199,9 +199,9 @@ fn run(o: &Opts) -> Result<(), String> {
                 }
                 idx
             })?;
-            update(o, idx)
+            update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)))
         }
-        "install" => install(o),
+        "install" => install(o).or_else(|e| once_more(o, e, || install(o))),
         "remove" => remove(o),
         "search" => search(o),
         "info" => info(o),
@@ -440,6 +440,19 @@ fn mib(n: u64) -> String {
     format!("{:.1} MiB", n as f64 / 1048576.0)
 }
 
+const REPUBLISHED: &str = "\n       The packages were published again: sudo yoi refresh, then the same command.";
+
+/// A file of our list may be gone from the binhost, replaced by a newer build:
+/// nothing is installed yet, so start again with the new list.
+fn once_more(o: &Opts, e: String, run: impl Fn() -> Result<(), String>) -> Result<(), String> {
+    if !e.ends_with(REPUBLISHED) {
+        return Err(e);
+    }
+    say!("note: some packages have just been published again: starting over with the new list");
+    refresh(o)?;
+    run()
+}
+
 fn install(o: &Opts) -> Result<(), String> {
     if o.args.is_empty() {
         return Err("install what? (yoi install NAME...)".into());
@@ -599,7 +612,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     });
     if !errors.is_empty() {
         let hint = if errors.iter().any(|e| e.contains(": not found")) {
-            "\n       The packages were published again: sudo yoi refresh, then the same command."
+            REPUBLISHED
         } else {
             ""
         };
@@ -1039,11 +1052,17 @@ fn owner(o: &Opts) -> Result<(), String> {
 }
 
 /// Made again on every system by install scripts, though a package has them.
-const CACHES: [&str; 3] = ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache"];
+/// The last one: the files that depmod writes (`/lib/modules/VERSION/modules.dep`).
+const CACHES: [&str; 5] =
+    ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache", "/immodules.cache", "/modules."];
 
 /// Empty in their package, and gone from a healthy system: no schemas, or no
 /// unified kernel image.
 const PLACEHOLDERS: [&str; 3] = ["/gschemas.compiled", "/arch/x86/boot/initrd", "/arch/x86/boot/uki.efi"];
+
+fn is_cache(path: &str, cache: &str) -> bool {
+    path.ends_with(cache) || cache.ends_with('.') && path.contains("/lib/modules/") && path.contains(cache)
+}
 
 fn is_placeholder(e: &vdb::Entry) -> bool {
     matches!(e, vdb::Entry::Obj { path, md5, .. }
@@ -1080,7 +1099,7 @@ fn check(o: &Opts) -> Result<(), String> {
                             Ok(false) if rules.protected(e.path()) => continue,
                             Ok(false) if fs::symlink_metadata(&file).is_err() && is_placeholder(e) => continue,
                             Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
-                            Ok(false) if CACHES.iter().any(|c| e.path().ends_with(c)) => continue,
+                            Ok(false) if CACHES.iter().any(|c| is_cache(e.path(), c)) => continue,
                             Ok(false) => "changed".to_string(),
                             Err(e) => e.to_string(),
                         };

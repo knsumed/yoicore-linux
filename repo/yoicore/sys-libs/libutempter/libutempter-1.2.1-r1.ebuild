@@ -64,6 +64,7 @@ src_install() {
 pkg_postinst() {
 	local path
 	for path in "${EROOT}"/var/log/{w,u}tmp; do
+		[[ -e ${path} ]] || continue
 		chown root:utmp "${path}"
 		chmod 664 "${path}"
 	done

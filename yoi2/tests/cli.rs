@@ -299,6 +299,21 @@ fn merged_directories() {
 }
 
 #[test]
+fn a_package_published_again_meanwhile() {
+    let mut w = World::new("republished");
+    let old = w.dir.join("binhost/app-misc__foo-1-1.gpkg.tar");
+    w.publish("app-misc/foo-1", "", "", &[("foo", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    fs::remove_file(&old).unwrap();
+    // Gone for good: one more try, then the error.
+    let (ok, text) = w.yoi(&["install", "foo"]);
+    assert!(!ok && text.contains("starting over") && text.contains("not found"), "{text}");
+    w.publish("app-misc/foo-2", "", "", &[("foo", Some("2"), 0o644)]);
+    assert!(w.ok(&["install", "foo"]).contains("starting over"));
+    assert_eq!(w.file("foo").as_deref(), Some("2"));
+}
+
+#[test]
 fn a_file_moves_to_another_package() {
     // foo-2 gives usr/tool to foo-tools, which is installed first.
     let mut w = World::new("moves");
@@ -509,10 +524,12 @@ fn questions_about_installed_packages() {
     assert!(!w.yoi(&["check"]).0);
     // Nor is an empty file that the kernel's script removes.
     w.ok(&["remove", "glib"]);
-    w.publish("sys-kernel/k-1", "", "", &[("usr/src/arch/x86/boot/initrd", Some(""), 0o644)]);
+    w.publish("sys-kernel/k-1", "", "", &[
+        ("usr/src/arch/x86/boot/initrd", Some(""), 0o644), ("lib/modules/1/modules.dep", Some("a"), 0o644)]);
     w.ok(&["refresh"]);
     w.ok(&["install", "k"]);
     fs::remove_file(w.root().join("usr/src/arch/x86/boot/initrd")).unwrap();
+    fs::write(w.root().join("lib/modules/1/modules.dep"), "a b").unwrap();
     w.ok(&["check"]);
 
     // Mistyped words.
