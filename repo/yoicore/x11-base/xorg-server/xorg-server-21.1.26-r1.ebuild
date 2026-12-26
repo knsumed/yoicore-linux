@@ -102,6 +102,8 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.18-support-multiple-Files-sections.patch
 	# pending upstream backport, bug #885763
 	"${FILESDIR}"/${PN}-21.1.10-c99.patch
+	# yoiCore: from Debian, modesetting for Intel GPUs since 2006: xf86-video-intel is abandoned
+	"${FILESDIR}"/${PN}-21.1-intel-only-before-gen4.patch
 )
 
 src_configure() {
