@@ -99,11 +99,14 @@ run_one() { # fs fw
 	((install_only)) && return 0
 
 	# --- step 3: first boot of the installed system ----------------------------
+	# UEFI: with the ISO still plugged in, the installer's boot entry must win.
+	local medium=(-boot c)
+	[[ ${fw} == bios ]] || medium=(-cdrom "${iso}")
 	port=$(vm_free_port)
 	start=${SECONDS}
 	# shellcheck disable=SC2046,SC2086
 	qemu-system-x86_64 -name "yoicore-${name}-boot" -machine q35 $(vm_accel_args) \
-		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") -boot c \
+		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") "${medium[@]}" \
 		-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 		-display none -serial file:"${boot_log}" \
 		-daemonize -pidfile "${pidf}"
