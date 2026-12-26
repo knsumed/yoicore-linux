@@ -27,7 +27,7 @@ RDEPEND="
 	dev-ml/yojson:=
 	coq? ( <sci-mathematics/coq-8.18 )
 	emacs? ( app-editors/emacs:* )
-	gtk? ( dev-ml/lablgtk:=[sourceview] )
+	gtk? ( dev-ml/lablgtk:=[sourceview] dev-ml/lablgtk-sourceview:= )
 	html? ( dev-tex/hevea:= )
 	hypothesis-selection? ( dev-ml/ocamlgraph:= )
 	dev-ml/ppx_deriving:=[ocamlopt?]
