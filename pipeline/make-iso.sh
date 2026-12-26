@@ -100,8 +100,8 @@ msg "system tree"
 unpack_stage3 "${target}"
 mkdir -p "${target}/etc/portage/package.use"
 echo "sys-kernel/installkernel dracut grub" > "${target}/etc/portage/package.use/iso-kernel"
-# The binhost and the recipes of this checkout (the stage3 may carry older URLs).
-for f in binrepos.conf/yoicore.conf repos.conf/yoicore.conf; do
+# The settings of this checkout: the stage3 may carry older ones.
+for f in make.conf/00-yoicore.conf binrepos.conf/yoicore.conf repos.conf/yoicore.conf; do
 	install -D -m 0644 "${top}/config/client/etc/portage/${f}" "${target}/etc/portage/${f}"
 done
 # Unsigned build (no maintainer keys): its binhost and recipes are unsigned too, so
@@ -151,6 +151,21 @@ emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
+# The installer's frames and arrows need a UTF-8 locale; the stage3 has none.
+# (An empty locale.gen makes all 500 of them, 7 minutes and 230 MB, whenever
+# glibc is updated; the installer writes the chosen one.)
+echo 'C.UTF-8 UTF-8' > "${target}/etc/locale.gen"
+# The stage3 has its own builds of its packages, and the tools they were made
+# with: leave the latter out (yoi installs the compiler when --source needs it)
+# and take the published builds, or the first `yoi update` of a new system
+# replaces 300 packages that have not changed.  An unsigned test build does not
+# match the signed binhost: as it is.
+if [[ -n ${YOI_ISO_KEY:-} ]]; then
+	mount_kernfs "${target}"
+	cp -L /etc/resolv.conf "${target}/etc/resolv.conf"
+	CHROOT_DIR=${target} in_chroot -c "yoi --yes remove --unneeded && yoi --yes update && yoi check"
+	umount_kernfs "${target}"
+fi
 # The checkout's files keep the builder's uid 1001, which the second user of an
 # installed system would get: these decide what root installs.
 chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
@@ -159,8 +174,7 @@ chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
 # shellcheck disable=SC2016 # expanded in the chroot
 chroot "${target}" sh -c 'f=/usr/libexec/dbus-daemon-launch-helper; [ ! -e "$f" ] ||
 	{ chown root:messagebus "$f" && chmod 4110 "$f"; }'
-# The installer's frames and arrows need a UTF-8 locale; the stage3 has none.
-chroot "${target}" localedef --inputfile=C --charmap=UTF-8 C.UTF-8
+chroot "${target}" locale-gen
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"

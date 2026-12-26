@@ -1041,6 +1041,15 @@ fn owner(o: &Opts) -> Result<(), String> {
 /// Made again on every system by install scripts, though a package has them.
 const CACHES: [&str; 3] = ["/gschemas.compiled", "/giomodule.cache", "/loaders.cache"];
 
+/// Empty in their package, and gone from a healthy system: no schemas, or no
+/// unified kernel image.
+const PLACEHOLDERS: [&str; 3] = ["/gschemas.compiled", "/arch/x86/boot/initrd", "/arch/x86/boot/uki.efi"];
+
+fn is_placeholder(e: &vdb::Entry) -> bool {
+    matches!(e, vdb::Entry::Obj { path, md5, .. }
+        if md5 == "d41d8cd98f00b204e9800998ecf8427e" && PLACEHOLDERS.iter().any(|p| path.ends_with(p)))
+}
+
 fn check(o: &Opts) -> Result<(), String> {
     let inst = installed(o)?;
     let mut list: Vec<usize> = Vec::new();
@@ -1069,6 +1078,7 @@ fn check(o: &Opts) -> Result<(), String> {
                         let state = match merge::same(e, &file) {
                             Ok(true) => continue,
                             Ok(false) if rules.protected(e.path()) => continue,
+                            Ok(false) if fs::symlink_metadata(&file).is_err() && is_placeholder(e) => continue,
                             Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
                             Ok(false) if CACHES.iter().any(|c| e.path().ends_with(c)) => continue,
                             Ok(false) => "changed".to_string(),

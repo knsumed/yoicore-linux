@@ -9,6 +9,7 @@
 #               layout is also set for X11 and Wayland;
 #   packages    yoi install, run and yoi remove three small packages; the
 #               message for an unknown name;
+#   source      yoi install --source compiles, installs and runs a program;
 #   flatpak     a program from Flathub, which is there from the start, is
 #               installed and runs in its sandbox as a plain user;
 #   signatures  tests/vm/signature-check.sh; SKIP on an unsigned system;
@@ -29,7 +30,7 @@ mkdir -p "${out}"
 rc=0 qpid=''
 
 result() { # case PASS|FAIL|SKIP detail
-	printf '%-10s %-4s %s\n' "$1" "$2" "$3" | tee -a "${out}/results.txt"
+	printf '%-12s %-4s %s\n' "$1" "$2" "$3" | tee -a "${out}/results.txt"
 	[[ $2 != FAIL ]] || rc=1
 }
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
@@ -93,6 +94,12 @@ packages() {
 }
 
 # shellcheck disable=SC2317 # called by run_case
+source_build() {
+	guest "sudo yoi install --yes --source app-misc/figlet && figlet yoi" || { why="--source fails"; return 1; }
+	why="app-misc/figlet compiled, installed, run"
+}
+
+# shellcheck disable=SC2317 # called by run_case
 flatpak() {
 	local app=org.gnome.Mahjongg seen
 	guest "sudo yoi install --yes sys-apps/flatpak" || { why="yoi install fails"; return 1; }
@@ -140,6 +147,7 @@ run_case() { # function (not in a subshell: update starts another QEMU)
 }
 run_case keyboard
 run_case packages
+run_case source_build
 run_case flatpak
 if guest "test -e /etc/portage/make.conf/50-unsigned.conf"; then
 	result signatures SKIP "the installed system is not signed: nothing was checked"

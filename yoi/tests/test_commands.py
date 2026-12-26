@@ -27,7 +27,7 @@ def test_install_pretend_never_asks():
 
 def test_install_source_compiles_only_what_is_named():
     argv = commands.install(["nano", ">=app-misc/foo-1.2:0", "@set"], Options(source=True))
-    assert "--usepkgonly" not in argv and "--getbinpkg" in argv
+    assert "--usepkgonly" not in argv and "--getbinpkg" in argv and "--buildpkg=n" in argv
     assert [a for a in argv if "exclude" in a] == [
         "--usepkg-exclude=*/nano", "--usepkg-exclude=app-misc/foo"]
     assert argv[-3:] == ["nano", ">=app-misc/foo-1.2:0", "@set"]

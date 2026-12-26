@@ -507,6 +507,13 @@ fn questions_about_installed_packages() {
     w.ok(&["check"]);
     fs::remove_file(w.root().join("giomodule.cache")).unwrap();
     assert!(!w.yoi(&["check"]).0);
+    // Nor is an empty file that the kernel's script removes.
+    w.ok(&["remove", "glib"]);
+    w.publish("sys-kernel/k-1", "", "", &[("usr/src/arch/x86/boot/initrd", Some(""), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "k"]);
+    fs::remove_file(w.root().join("usr/src/arch/x86/boot/initrd")).unwrap();
+    w.ok(&["check"]);
 
     // Mistyped words.
     assert!(w.yoi(&["install", "helo"]).1.contains("Did you mean hello?"));

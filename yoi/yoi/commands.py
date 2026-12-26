@@ -47,7 +47,8 @@ def _binpkg(opts: Options) -> list[str]:
     # Binary only (architecture C70): a package without a binary is an error,
     # never a long build.  With --source, binaries still come first.
     # Not --usepkgonly=n: Portage 3.0.83 then ignores the ebuilds all the same.
-    only = [] if opts.source else ["--usepkgonly"]
+    # No binpkg of what is compiled here: unsigned, Portage refuses to install it.
+    only = ["--buildpkg=n"] if opts.source else ["--usepkgonly"]
     return ["--getbinpkg", *only, "--binpkg-respect-use=y"]
 
 
