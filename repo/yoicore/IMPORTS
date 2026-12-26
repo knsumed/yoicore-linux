@@ -360,7 +360,7 @@ cosmic-base/cosmic-player-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1e
 cosmic-base/cosmic-randr-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-screenshot-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-session-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
-cosmic-base/cosmic-settings-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-settings-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-sound-theme-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-store-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-term-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
@@ -498,7 +498,7 @@ x11-libs/libfontenc-1.1.10	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 gnome-base/gsettings-desktop-schemas-50.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-apps/xdg-desktop-portal-1.20.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/json-glib-1.10.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-media-video/pipewire-1.6.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+media-video/pipewire-1.6.12-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-fs/fuse-3.18.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 dev-libs/libgudev-238-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-fs/fuse-common-3.10.4-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -1507,7 +1507,7 @@ media-gfx/gnome-font-viewer-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8
 media-gfx/gnome-screenshot-41.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 media-gfx/gpicview-0.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 gnome-extra/zenity-4.2.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-net-wireless/blueman-2.4.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+net-wireless/blueman-2.4.6-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-emulation/libvirt-12.6.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-emulation/virt-manager-5.1.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-emulation/virt-viewer-11.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -2726,10 +2726,10 @@ x11-misc/dmenu-5.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/dunst-1.13.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/i3blocks-1.5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/i3lock-2.16	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
-x11-misc/i3status-2.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+x11-misc/i3status-2.15-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/nitrogen-1.6.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/picom-13	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
-x11-misc/polybar-3.7.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
+x11-misc/polybar-3.7.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/redshift-1.12-r15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/stalonetray-1.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
 x11-misc/tint2-17.0.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-20
@@ -8599,7 +8599,7 @@ mate-base/mate-session-manager-1.28.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed2
 mate-extra/mate-calc-1.28.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 mate-extra/mate-polkit-1.28.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 mate-extra/mate-utils-1.28.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-media-libs/libmatemixer-1.28.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+media-libs/libmatemixer-1.28.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/ssh-askpass-fullscreen-1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 www-servers/pshs-0.4.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 xfce-extra/xfce4-hdaps-1.0.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -9452,7 +9452,7 @@ lxqt-base/lxqt-session-2.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	202
 app-misc/qtxdg-tools-4.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 lxqt-base/lxqt-sudo-2.5.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 lxqt-base/lxqt-wayland-session-0.5.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-x11-wm/enlightenment-0.28.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+x11-wm/enlightenment-0.28.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 x11-themes/adapta-gtk-theme-3.95.0.11	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/sass-3.7.4-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-ruby/listen-3.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -9522,7 +9522,7 @@ xfce-base/xfce4-meta-4.20	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 xfce-base/xfce4-session-4.20.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 xfce-base/xfce4-power-manager-4.20.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mate-base/mate-applets-meta-1.28.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-mate-base/mate-settings-daemon-1.28.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+mate-base/mate-settings-daemon-1.28.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mate-base/mate-control-center-1.28.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mate-base/mate-1.28.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 lxqt-base/lxqt-meta-2.5.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11240,7 +11240,7 @@ media-sound/songrec-0.8.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-
 sys-fs/ecryptfs-utils-111_p20170609-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 sys-block/partclone-0.3.56	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 app-admin/s-tui-1.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
-gui-apps/swaync-0.12.7	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
+gui-apps/swaync-0.12.7-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 dev-python/pyright-1.1.414	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 media-video/shotcut-25.08.16	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23	testing
 gui-wm/cage-0.3.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
@@ -12136,7 +12136,7 @@ gui-apps/tessen-2.2.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-2
 gui-apps/wlgreet-0.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/swaylock-effects-1.7.0.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/swaylock-plugin-1.8.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-gui-apps/sfwbar-1.0_beta17	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+gui-apps/sfwbar-1.0_beta17-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/swayr-0.28.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/swayrbar-0.5.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/walker-0.13.26	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -19926,7 +19926,7 @@ gnustep-apps/simpleagenda-0.51	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2
 gui-terms/alacritty-0.17.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 lxqt-base/liblxqt-2.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 lxqt-base/lxqt-config-2.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
-lxqt-base/lxqt-panel-2.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
+lxqt-base/lxqt-panel-2.5.1-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 mail-client/claws-mail-4.4.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 mail-filter/imapfilter-2.8.6	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 mate-base/mate-applets-1.28.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing

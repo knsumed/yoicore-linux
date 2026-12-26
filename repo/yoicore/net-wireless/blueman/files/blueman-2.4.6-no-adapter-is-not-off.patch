@@ -1,0 +1,14 @@
+Without an adapter at the start of the session, Bluetooth counted as switched off:
+the applet blocked it with rfkill, and an adapter that was plugged in later (or
+whose firmware takes long to load) stayed off.
+--- a/blueman/plugins/applet/PowerManager.py
++++ b/blueman/plugins/applet/PowerManager.py
+@@ -82,7 +82,7 @@
+         for adapter in adapters:
+             if not adapter["Powered"]:
+                 return False
+-        return bool(adapters)
++        return True
+ 
+     def set_adapter_state(self, state: bool) -> None:
+         try:

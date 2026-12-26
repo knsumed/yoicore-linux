@@ -106,6 +106,8 @@ pkg_setup() {
 	python-single-r1_pkg_setup
 }
 
+PATCHES=( "${FILESDIR}"/${P}-no-adapter-is-not-off.patch )
+
 src_prepare() {
 	# Run else fails on newer automake: https://bugs.gentoo.org/936065
 	eautoreconf

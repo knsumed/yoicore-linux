@@ -215,6 +215,19 @@ sudo nmcli connection add type wifi con-name ap ifname "$ap" ssid yoitest mode a
 sudo nmcli --wait 30 connection up ap
 # From here as the user.
 sleep 5
+# polkit lets a user at the computer change the network, not one that comes in
+# over SSH: go into the desktop's session.
+session=$(loginctl show-seat seat0 -p ActiveSession --value)
+leader=$(loginctl show-session "${session}" -p Leader --value)
+while IFS=: read -r _ name path; do
+	[[ ${name} == name=* ]] || [[ -z ${name} ]] || continue
+	for root in "/sys/fs/cgroup/${name#name=}" /sys/fs/cgroup/unified /sys/fs/cgroup; do
+		[[ ! -e ${root}${path}/cgroup.procs ]] ||
+			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
+	done
+done <"/proc/${leader}/cgroup"
+cat /proc/self/cgroup
+nmcli general permissions
 nmcli device wifi list ifname "$sta" --rescan yes
 nmcli connection add type wifi con-name home ifname "$sta" ssid yoitest \
 	ipv4.method manual ipv4.addresses 10.9.0.2/24 ipv6.method disabled \
@@ -235,7 +248,7 @@ bluetoothctl list
 bluetoothctl show | tee show
 grep 'Powered: yes' show
 # Headphones: the user's WirePlumber has told BlueZ that it plays their sound.
-grep 'Audio Sink\|Audio Source' show
+grep 'Audio Source' show # sends it to headphones
 SH
 }
 login_test() {
