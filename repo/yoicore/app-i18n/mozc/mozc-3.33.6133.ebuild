@@ -167,6 +167,9 @@ mozc_icons() {
 src_prepare() {
 	default
 
+	# uic of our Qt refuses class names that start with "::"
+	find gui -name '*.ui' -exec sed -i -E 's/([>"])::mozc/\1mozc/g' {} + || die
+
 	# use tarball instead of zip for japanese-usage-dictionary (avoid CI failure)
 	sed -e "/^ *name = \"ja_usage_dict\"/,/^ *sha256/s/sha256 =.*,$/sha256 = \"${JUD_CHECKSUM}\",/" \
 		-e "\@.*github.com/hiroyuki-komatsu/japanese-usage-dictionary@s:%s.zip:%s.tar.gz:" \
