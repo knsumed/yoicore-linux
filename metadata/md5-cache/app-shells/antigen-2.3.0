@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile configure install postinst
+DESCRIPTION=Plugin manager for Zsh inspired by oh-my-zsh and Vundle
+EAPI=8
+HOMEPAGE=https://github.com/zsh-users/antigen
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/zsh dev-vcs/git
+SLOT=0
+SRC_URI=https://github.com/zsh-users/antigen/archive/refs/tags/v2.3.0.tar.gz -> antigen-2.3.0.gh.tar.gz
+_md5_=0abe6b5b6efa33d898bdb318a1523b4a

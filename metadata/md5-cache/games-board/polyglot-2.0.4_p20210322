@@ -1,0 +1,9 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Protocol adapter to run UCI chess engines under xboard
+EAPI=8
+HOMEPAGE=https://hgm.nubati.net/
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://hgm.nubati.net/releases/polyglot-2.0.4.tar.gz https://distfiles.gentoo.org/pub/dev/ulm@gentoo.org/polyglot-2.0.4_p20210322.patch.gz
+_md5_=2da65f3409646a8ca0def5f82093632c

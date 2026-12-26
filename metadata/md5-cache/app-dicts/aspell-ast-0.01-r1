@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Asturian) language dictionary
+EAPI=8
+HOMEPAGE=http://aspell.net
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=mirror://gnu/gnu/aspell/dict/ast/aspell6-ast-0.01.tar.bz2
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=bfd7dcd1d7c0391d42fb00d98698c19d

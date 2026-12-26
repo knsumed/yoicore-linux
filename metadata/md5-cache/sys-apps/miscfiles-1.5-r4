@@ -1,0 +1,10 @@
+DEFINED_PHASES=configure install postinst prepare
+DESCRIPTION=Miscellaneous files
+EAPI=7
+HOMEPAGE=https://savannah.gnu.org/projects/miscfiles/
+IUSE=minimal
+KEYWORDS=amd64
+LICENSE=GPL-2 unicode
+SLOT=0
+SRC_URI=mirror://gnu/miscfiles/miscfiles-1.5.tar.gz mirror://gentoo/0b/UnicodeData-10.0.0.txt.xz
+_md5_=df551bb38ffafdd8273029e961a27471

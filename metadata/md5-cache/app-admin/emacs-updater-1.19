@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DEPEND=|| ( sys-apps/util-linux app-misc/getopt )
+DESCRIPTION=Rebuild Emacs packages
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Emacs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=|| ( sys-apps/util-linux app-misc/getopt ) >=app-editors/emacs-23.1:* >=app-portage/portage-utils-0.80
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/emacs-updater-1.19.tar.xz
+_md5_=ac4049d4555a31e574877c3fcba6b67f

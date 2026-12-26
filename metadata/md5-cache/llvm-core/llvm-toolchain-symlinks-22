@@ -1,0 +1,12 @@
+DEFINED_PHASES=install
+DESCRIPTION=Symlinks to use LLVM on binutils-free system
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:LLVM
+INHERIT=multilib
+IUSE=multilib-symlinks native-symlinks
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=llvm-core/llvm:22
+SLOT=22
+_eclasses_=multilib	fc812e8eb2170022c28272d80a1f9e77	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=dfdb352cbe5090a2459b9aa27eff71e5

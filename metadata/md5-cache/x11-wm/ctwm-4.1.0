@@ -1,0 +1,14 @@
+BDEPEND=app-alternatives/yacc app-alternatives/lex sys-devel/m4 app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=media-libs/libjpeg-turbo:= x11-libs/libICE x11-libs/libSM x11-libs/libX11 x11-libs/libXext x11-libs/libXmu x11-libs/libXpm x11-libs/libXrandr
+DESCRIPTION=Claude's Tab Window Manager: twm with several workspaces
+EAPI=8
+HOMEPAGE=https://www.ctwm.org/
+INHERIT=cmake desktop
+KEYWORDS=amd64
+LICENSE=HPND
+RDEPEND=media-libs/libjpeg-turbo:= x11-libs/libICE x11-libs/libSM x11-libs/libX11 x11-libs/libXext x11-libs/libXmu x11-libs/libXpm x11-libs/libXrandr sys-devel/m4 x11-misc/wm-session
+SLOT=0
+SRC_URI=https://www.ctwm.org/dist/ctwm-4.1.0.tar.xz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	desktop	e447b5f77146d69797e9f03ff177f3f1	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=8e6c06f3c57e56bf0a3b79b7a1877711

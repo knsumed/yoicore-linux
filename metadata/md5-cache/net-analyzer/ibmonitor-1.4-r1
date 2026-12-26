@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Interactive bandwidth monitor
+EAPI=8
+HOMEPAGE=https://ibmonitor.sourceforge.net
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=dev-perl/TermReadKey
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/ibmonitor/ibmonitor-1.4.tar.gz
+_md5_=062e2e9a121b6d88ba2d9a7aab966614

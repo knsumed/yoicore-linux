@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install postinst postrm preinst prepare unpack
+DEPEND=dev-libs/gobject-introspection dev-python/click dev-python/packaging dev-python/pip dev-python/psutil dev-python/pydantic dev-python/pygobject dev-python/requests dev-python/setuptools dev-python/unidecode dev-python/wheel dev-util/desktop-file-utils dev-util/gtk-update-icon-cache dev-vcs/git sys-devel/gettext x11-apps/mesa-progs x11-libs/cairo x11-libs/gtk+ x11-misc/shared-mime-info x11-misc/xdg-user-dirs x11-misc/xdg-utils
+DESCRIPTION=A Wine+Roblox management application
+EAPI=8
+HOMEPAGE=https://gitlab.com/brinkervii/grapejuice
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=xdg
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/gobject-introspection dev-python/click dev-python/packaging dev-python/pip dev-python/psutil dev-python/pydantic dev-python/pygobject dev-python/requests dev-python/setuptools dev-python/unidecode dev-python/wheel dev-util/desktop-file-utils dev-util/gtk-update-icon-cache dev-vcs/git sys-devel/gettext x11-apps/mesa-progs x11-libs/cairo x11-libs/gtk+ x11-misc/shared-mime-info x11-misc/xdg-user-dirs x11-misc/xdg-utils virtual/wine
+SLOT=0
+SRC_URI=https://gitlab.com/brinkervii/grapejuice/-/archive/v7.20.12/grapejuice-v7.20.12.tar.bz2
+_eclasses_=xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=26d504abc7fdb21dac292cb8314e59fd

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=A collection of Gentoo Linux wallpapers for the LiveCD
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~wolf31o2/sources/gentoo-artwork-livecd/gentoo-artwork-livecd-2007.0.tar.bz2
+_md5_=ed33840caec1916d136c6a8401666ea6

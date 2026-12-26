@@ -1,0 +1,13 @@
+BDEPEND=app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=dev-libs/boost dev-libs/c-blosc dev-qt/qtbase:6[opengl,gui] dev-qt/qtsvg:6 media-video/ffmpeg sci-libs/hdf5 sci-libs/netcdf
+DESCRIPTION=Open Visualization Tool
+EAPI=8
+HOMEPAGE=https://www.ovito.org
+INHERIT=cmake desktop
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://gitlab.com/roncofaber/ovito/-/archive/v3.10.5/ovito-v3.10.5.tar.bz2 https://gitlab.com/rcapps/ovito/-/archive/v3.10.5/ovito-v3.10.5.tar.bz2 https://www.ovito.org/wp-content/uploads/logo_rgb-768x737.png -> ovito_icon.png
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	desktop	e447b5f77146d69797e9f03ff177f3f1	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=4ee14cd9d2e021742d4ad513b980ff3c

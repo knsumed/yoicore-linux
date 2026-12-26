@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Default unwindlib configuration for clang
+EAPI=8
+HOMEPAGE=https://clang.llvm.org/
+IUSE=default-compiler-rt llvm-libunwind
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=default-compiler-rt? ( llvm-libunwind? ( >=llvm-runtimes/libunwind-22[static-libs] ) !llvm-libunwind? ( sys-libs/libunwind[static-libs] ) ) !default-compiler-rt? ( sys-devel/gcc )
+SLOT=22
+_md5_=3d04a26d9042a306d774cea7d7eadc93

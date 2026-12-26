@@ -1,0 +1,272 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.17.0
+	adler@1.0.2
+	adler32@1.2.0
+	android_glue@0.2.3
+	approx@0.4.0
+	atty@0.2.14
+	autocfg@1.1.0
+	backtrace@0.3.65
+	bit_field@0.10.1
+	bitflags@1.3.2
+	block@0.1.6
+	bstr@0.2.17
+	bumpalo@3.9.1
+	bytemuck@1.9.1
+	byteorder@1.4.3
+	calloop@0.9.3
+	cast@0.2.7
+	cbindgen@0.23.0
+	cc@1.0.73
+	cfg-if@0.1.10
+	cfg-if@1.0.0
+	cgl@0.3.2
+	cgmath@0.18.0
+	chrono@0.4.19
+	clap@2.34.0
+	clap@3.1.18
+	clap_lex@0.2.0
+	cocoa@0.24.0
+	cocoa-foundation@0.1.0
+	color_quant@1.1.0
+	core-foundation@0.7.0
+	core-foundation@0.9.3
+	core-foundation-sys@0.7.0
+	core-foundation-sys@0.8.3
+	core-graphics@0.19.2
+	core-graphics@0.22.3
+	core-graphics-types@0.1.1
+	core-video-sys@0.1.4
+	crc32fast@1.3.2
+	criterion@0.3.5
+	criterion-plot@0.4.4
+	crossbeam-channel@0.5.4
+	crossbeam-deque@0.8.1
+	crossbeam-epoch@0.9.8
+	crossbeam-utils@0.8.8
+	csv@1.1.6
+	csv-core@0.1.10
+	cty@0.2.2
+	darling@0.13.4
+	darling_core@0.13.4
+	darling_macro@0.13.4
+	deflate@1.0.0
+	dispatch@0.2.0
+	dlib@0.5.0
+	downcast-rs@1.2.0
+	either@1.6.1
+	exr@1.4.2
+	fastrand@1.7.0
+	flate2@1.0.24
+	float-cmp@0.8.0
+	flume@0.10.12
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	futures-core@0.3.21
+	futures-sink@0.3.21
+	getrandom@0.2.6
+	gif@0.11.3
+	gimli@0.26.1
+	gl_generator@0.14.0
+	glium@0.31.0
+	half@1.8.2
+	hashbrown@0.11.2
+	heck@0.4.0
+	hermit-abi@0.1.19
+	ident_case@1.0.1
+	image@0.24.2
+	indexmap@1.8.2
+	inflate@0.4.5
+	instant@0.1.12
+	itertools@0.10.3
+	itoa@0.4.8
+	itoa@1.0.2
+	jni-sys@0.3.0
+	jpeg-decoder@0.2.6
+	js-sys@0.3.57
+	khronos_api@3.1.0
+	lazy_static@1.4.0
+	lebe@0.5.1
+	libc@0.2.126
+	libloading@0.7.3
+	lock_api@0.4.7
+	log@0.4.17
+	malloc_buf@0.0.6
+	memchr@2.5.0
+	memmap2@0.3.1
+	memoffset@0.6.5
+	minimal-lexical@0.2.1
+	miniz_oxide@0.5.1
+	mint@0.5.9
+	mio@0.8.3
+	nanorand@0.7.0
+	ndk@0.5.0
+	ndk-context@0.1.1
+	ndk-glue@0.5.2
+	ndk-macro@0.3.0
+	ndk-sys@0.2.2
+	nix@0.22.3
+	nom@7.1.1
+	num-integer@0.1.45
+	num-iter@0.1.43
+	num-rational@0.4.0
+	num-traits@0.2.15
+	num_cpus@1.13.1
+	num_enum@0.5.7
+	num_enum_derive@0.5.7
+	objc@0.2.7
+	object@0.28.4
+	once_cell@1.12.0
+	oorandom@11.1.3
+	os_str_bytes@6.1.0
+	osmesa-sys@0.1.2
+	parking_lot@0.11.2
+	parking_lot_core@0.8.5
+	percent-encoding@2.1.0
+	pin-project@1.0.10
+	pin-project-internal@1.0.10
+	pkg-config@0.3.25
+	plotters@0.3.1
+	plotters-backend@0.3.2
+	plotters-svg@0.3.1
+	png@0.17.5
+	proc-macro-crate@1.1.3
+	proc-macro2@1.0.39
+	quote@1.0.18
+	raw-window-handle@0.4.3
+	rayon@1.5.3
+	rayon-core@1.9.3
+	redox_syscall@0.2.13
+	regex@1.5.6
+	regex-automata@0.1.10
+	regex-syntax@0.6.26
+	remove_dir_all@0.5.3
+	rustc-demangle@0.1.21
+	rustc_version@0.4.0
+	ryu@1.0.10
+	same-file@1.0.6
+	scoped-tls@1.0.0
+	scoped_threadpool@0.1.9
+	scopeguard@1.1.0
+	semver@1.0.9
+	serde@1.0.137
+	serde_cbor@0.11.2
+	serde_derive@1.0.137
+	serde_json@1.0.81
+	shared_library@0.1.9
+	smallvec@1.8.0
+	smithay-client-toolkit@0.15.4
+	spin@0.9.3
+	stderrlog@0.5.1
+	stl_io@0.6.0
+	strsim@0.10.0
+	syn@1.0.95
+	takeable-option@0.5.0
+	tempfile@3.3.0
+	termcolor@1.1.3
+	textwrap@0.11.0
+	textwrap@0.15.0
+	thiserror@1.0.31
+	thiserror-impl@1.0.31
+	thread_local@1.0.1
+	threadpool@1.8.1
+	tiff@0.7.2
+	time@0.1.43
+	tinytemplate@1.2.1
+	toml@0.5.9
+	unicode-ident@1.0.0
+	unicode-width@0.1.9
+	walkdir@2.3.2
+	wasi@0.10.2+wasi-snapshot-preview1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.80
+	wasm-bindgen-backend@0.2.80
+	wasm-bindgen-macro@0.2.80
+	wasm-bindgen-macro-support@0.2.80
+	wasm-bindgen-shared@0.2.80
+	wayland-client@0.29.4
+	wayland-commons@0.29.4
+	wayland-cursor@0.29.4
+	wayland-egl@0.29.4
+	wayland-protocols@0.29.4
+	wayland-scanner@0.29.4
+	wayland-sys@0.29.4
+	web-sys@0.3.57
+	weezl@0.1.6
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.5
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.36.1
+	windows_aarch64_msvc@0.36.1
+	windows_i686_gnu@0.36.1
+	windows_i686_msvc@0.36.1
+	windows_x86_64_gnu@0.36.1
+	windows_x86_64_msvc@0.36.1
+	winit@0.26.1
+	x11-dl@2.19.1
+	xcursor@0.3.4
+	xml-rs@0.8.4
+"
+
+declare -A GIT_CRATES=(
+	[glutin]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin'
+	[glutin_egl_sys]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin_egl_sys'
+	[glutin_emscripten_sys]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin_emscripten_sys'
+	[glutin_gles2_sys]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin_gles2_sys'
+	[glutin_glx_sys]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin_glx_sys'
+	[glutin_wgl_sys]='https://github.com/rust-windowing/glutin;07c461ee4642ba07b1bc01931f3996643d7f1835;glutin-%commit%/glutin_wgl_sys'
+)
+
+inherit cargo
+
+DESCRIPTION="Thumbnail generator for STL, OBJ and 3MF files"
+HOMEPAGE="https://github.com/unlimitedbacon/stl-thumb"
+SRC_URI="
+	https://github.com/unlimitedbacon/stl-thumb/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CC0-1.0 GPL-3 ISC MPL-2.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	x11-libs/libxkbcommon
+"
+# loaded at run time
+RDEPEND="
+	${DEPEND}
+	media-libs/libglvnd
+	x11-libs/libX11
+	x11-libs/libXcursor
+	x11-libs/libXi
+	x11-libs/libXrandr
+"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_prepare() {
+	default
+	# a [patch] of a [patch] is ignored: point upstream's own at the unpacked sources
+	sed -i "s|^glutin = { git = .*|glutin = { path = \"${WORKDIR}/glutin-07c461ee4642ba07b1bc01931f3996643d7f1835/glutin\" }|" \
+		Cargo.toml || die
+}
+
+src_install() {
+	cargo_src_install
+	insinto /usr/share/thumbnailers
+	doins stl-thumb.thumbnailer
+	einstalldocs
+}

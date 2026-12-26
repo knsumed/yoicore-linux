@@ -1,0 +1,13 @@
+BDEPEND=>=app-editors/emacs-27.2:*
+DEFINED_PHASES=compile configure info install postinst postrm prepare setup test unpack
+DESCRIPTION=Major mode for Emacs buffers where ebuild commands run
+EAPI=8
+HOMEPAGE=https://gitlab.com/akater/emacs-ebuild-run-mode
+INHERIT=elisp
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-emacs/ebuild-mode-1.53 >=app-editors/emacs-27.2:*
+SLOT=0
+SRC_URI=https://gitlab.com/akater/emacs-ebuild-run-mode/-/archive/v20221116/emacs-ebuild-run-mode-v20221116.tar.gz
+_eclasses_=elisp	46292cd5379143164fb87df42b872e5f	elisp-common	af0b23d31469d538d402c81481e6343e
+_md5_=aa40fb565440763d8f63d87ae36332bc

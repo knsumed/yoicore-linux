@@ -1,0 +1,11 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=Port of the popular GTK theme Arc for Plasma 5
+EAPI=8
+HOMEPAGE=https://github.com/PapirusDevelopmentTeam/arc-kde
+INHERIT=optfeature
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/PapirusDevelopmentTeam/arc-kde/archive/refs/tags/20220908.tar.gz -> arc-kde-20220908.tar.gz
+_eclasses_=optfeature	58cc13bdc4e9a204077e1e7c9a1d7988
+_md5_=6cea123200dbb20aae35f4b13ab2ab1d

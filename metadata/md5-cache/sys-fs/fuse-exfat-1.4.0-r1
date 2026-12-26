@@ -1,0 +1,13 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install
+DEPEND=sys-fs/fuse:3=
+DESCRIPTION=exFAT filesystem FUSE module
+EAPI=8
+HOMEPAGE=https://github.com/relan/exfat
+IUSE=suid
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=sys-fs/fuse:3=
+SLOT=0
+SRC_URI=https://github.com/relan/exfat/releases/download/v1.4.0/fuse-exfat-1.4.0.tar.gz
+_md5_=da85f74a4597bc83feaa30a8fa78b00c

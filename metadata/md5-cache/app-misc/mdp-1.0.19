@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=sys-libs/ncurses:=
+DESCRIPTION=Presentations in the terminal, written in Markdown
+EAPI=8
+HOMEPAGE=https://github.com/visit1985/mdp
+INHERIT=flag-o-matic toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=sys-libs/ncurses:=
+SLOT=0
+SRC_URI=https://github.com/visit1985/mdp/archive/refs/tags/1.0.19.tar.gz -> mdp-1.0.19.gh.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a38b208733a7dab4a3fcdf8e69bda0d2

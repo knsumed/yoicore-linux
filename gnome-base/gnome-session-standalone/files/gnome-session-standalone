@@ -1,0 +1,92 @@
+#!/bin/sh
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+#
+# gnome-session-standalone --session=NAME
+#
+# gnome-session 50 starts XDG autostart programs only: the shell, its panel and
+# gnome-settings-daemon are systemd user units, and gnome-session-openrc has
+# replacements for gnome-shell alone.  This script starts them for the sessions
+# below, and ends when the user logs out.  Other options are ignored.
+
+session=
+for arg; do
+	case ${arg} in
+		--session=*) session=${arg#--session=} ;;
+	esac
+done
+
+gsd="a11y-settings color datetime housekeeping keyboard media-keys power
+	print-notifications rfkill screensaver-proxy sharing smartcard sound
+	usb-protection wwan"
+
+case ${session} in
+	phosh)
+		shell=/usr/libexec/phosh
+		services="/usr/bin/phosh-osk-stevia"
+		menu=gnome-
+		;;
+	gnome-flashback-metacity)
+		shell=/usr/bin/gnome-flashback
+		services="/usr/bin/metacity /usr/bin/gnome-panel
+			/usr/libexec/gnome-flashback-clipboard
+			/usr/libexec/gnome-flashback-idle-monitor
+			/usr/libexec/gnome-flashback-media-keys
+			/usr/libexec/gnome-flashback-polkit"
+		gsd="xsettings ${gsd}"
+		menu=gnome-flashback-
+		;;
+	*)
+		echo "${0##*/}: unknown session '${session}'" >&2
+		exit 1
+		;;
+esac
+
+if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ]; then
+	exec dbus-run-session -- "$0" "$@"
+fi
+
+# A program that fails is started again, three times at most.
+supervise() {
+	[ -x "$1" ] || return
+	for _ in 1 2 3 4; do
+		"$@" && return
+		sleep 1
+	done
+	echo "gnome-session-standalone: $1 failed too often" >&2
+}
+
+export XDG_MENU_PREFIX="${menu}"
+dbus-update-activation-environment --all
+
+/usr/libexec/gnome-session-service --session="${session}" &
+manager=$!
+trap 'kill "${manager}" 2>/dev/null' HUP INT TERM
+gdbus wait --session --timeout 15 org.gnome.SessionManager
+
+supervise "${shell}" &
+gdbus wait --session --timeout 15 org.gnome.Shell
+
+for name in ${gsd}; do
+	supervise "/usr/libexec/gsd-${name}" &
+done
+for program in ${services}; do
+	supervise "${program}" &
+done
+
+# From here on the manager starts the programs of /etc/xdg/autostart.
+gdbus call --session --dest org.gnome.SessionManager \
+	--object-path /org/gnome/SessionManager \
+	--method org.gnome.SessionManager.Initialized >/dev/null
+
+# A signal interrupts wait: the loop lets the manager finish the log-out.
+status=1
+while kill -0 "${manager}" 2>/dev/null; do
+	wait "${manager}"
+	status=$?
+done
+
+# What is still running then loses its bus or its display and ends by itself.
+# shellcheck disable=SC2046
+kill $(jobs -p) 2>/dev/null
+exit "${status}"

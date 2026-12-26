@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure install
+DEPEND=>=dev-lang/tcl-8.4.19:= >=dev-lang/tk-8.4.19:= dev-tcltk/iwidgets dev-tcltk/bwidget
+DESCRIPTION=Password Safe in secure way with GUI interface
+EAPI=7
+HOMEPAGE=https://github.com/zdia/gorilla/wiki
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=dev-lang/tcl-8.4.19:= >=dev-lang/tk-8.4.19:= dev-tcltk/iwidgets dev-tcltk/bwidget
+SLOT=0
+SRC_URI=https://github.com/zdia/gorilla/archive/v1.4.tar.gz -> gorilla-1.4.tar.gz
+_md5_=c04451f8c600e34074e7d1b255bcf1f5

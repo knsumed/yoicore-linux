@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile configure install
+DEPEND==x11-misc/lineakd-0.9.0* x11-libs/xosd
+DESCRIPTION=Xosd plugin for LINEAK
+EAPI=8
+HOMEPAGE=https://lineak.sourceforge.net/
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND==x11-misc/lineakd-0.9.0* x11-libs/xosd
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/lineak/lineak-xosdplugin-0.9.tar.gz
+_md5_=ef0c08b940d6f36cf0ff7556887c0902

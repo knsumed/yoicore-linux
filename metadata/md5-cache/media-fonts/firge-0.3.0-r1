@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Firge is a composite font of Fira Mono and GenShin-Gothic
+EAPI=8
+HOMEPAGE=https://github.com/yuru7/Firge
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/yuru7/Firge/releases/download/v0.3.0/Firge_v0.3.0.zip https://github.com/yuru7/Firge/releases/download/v0.3.0/FirgeNerd_v0.3.0.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=f5716b58dc735bfe84921df9805b37ef

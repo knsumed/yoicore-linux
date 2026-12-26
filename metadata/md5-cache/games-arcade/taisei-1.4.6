@@ -1,0 +1,16 @@
+BDEPEND=>=dev-build/meson-1.8.0 sys-devel/gettext || ( dev-lang/python:3.14 ) doc? ( dev-python/docutils ) >=dev-build/meson-1.2.3 app-alternatives/ninja virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst postrm preinst prepare setup test
+DEPEND=dev-util/glslang media-libs/freetype:2 media-libs/opusfile >=media-libs/libpng-1.5 >=media-libs/libsdl3-3.2.0[opengl] media-libs/libwebp media-libs/opusfile app-arch/zstd virtual/zlib:= dev-libs/openssl:= >=dev-libs/libunibreak-6.1 mimalloc? ( dev-libs/mimalloc:= ) >=dev-libs/cglm-0.7.8 !!~dev-libs/cglm-0.9.3
+DESCRIPTION=Clone of the Touhou series, written in C using SDL/OpenGL/OpenAL
+EAPI=8
+HOMEPAGE=https://taisei-project.org/
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=meson python-any-r1 xdg
+IUSE=doc lto +mimalloc
+KEYWORDS=amd64
+LICENSE=MIT CC-BY-4.0 CC0-1.0 public-domain
+RDEPEND=dev-util/glslang media-libs/freetype:2 media-libs/opusfile >=media-libs/libpng-1.5 >=media-libs/libsdl3-3.2.0[opengl] media-libs/libwebp media-libs/opusfile app-arch/zstd virtual/zlib:= dev-libs/openssl:= >=dev-libs/libunibreak-6.1 mimalloc? ( dev-libs/mimalloc:= )
+SLOT=0
+SRC_URI=https://github.com/taisei-project/taisei/releases/download/v1.4.6/taisei-1.4.6.tar.xz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	meson	f990f5a3b7a6d0e70ea5571a03a763dd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	python-any-r1	891415dfe39ad9b41b461f2b86354af0	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=5e29ea54f1da3717b9aac7ddbe48d3ab

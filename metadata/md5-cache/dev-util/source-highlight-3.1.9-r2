@@ -1,0 +1,16 @@
+BDEPEND=test? ( dev-util/ctags ) >=app-portage/elt-patches-20250306
+DEFINED_PHASES=configure install postinst prepare test
+DEPEND=dev-libs/boost:=
+DESCRIPTION=Generate highlighted source code as an (x)html document
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/src-highlite/source-highlight.html
+INHERIT=bash-completion-r1 flag-o-matic libtool optfeature
+IUSE=doc static-libs test
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/boost:=
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=mirror://gnu/src-highlite/source-highlight-3.1.9.tar.gz
+_eclasses_=bash-completion-r1	4386cfb12ede6cd8f0c1987d2e88da5f	flag-o-matic	fd3558f73f6503093adee69adf41020d	libtool	6a96cd90e5da8c7c615015479f46f1a4	optfeature	58cc13bdc4e9a204077e1e7c9a1d7988	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c6c8a7deee0845a8dccf274fea7d8491

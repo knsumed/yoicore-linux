@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DEPEND=app-misc/pax-utils >=gnustep-base/gnustep-make-2.6.0
+DESCRIPTION=Helper tool to upgrade Gentoo GNUstep installations
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:GNUstep
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-misc/pax-utils >=gnustep-base/gnustep-make-2.6.0
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~voyageur/distfiles/gnustep-updater-0.3.tar.bz2
+_md5_=bd6b4f7f718075e3a74da529c5629d20

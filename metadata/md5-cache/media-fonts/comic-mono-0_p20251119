@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Legible monospace font in the style of Comic Sans
+EAPI=8
+HOMEPAGE=https://github.com/dtinth/comic-mono-font
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/dtinth/comic-mono-font/archive/13eb162648d01d61ece424088dbf750ec80a1a62.tar.gz -> comic-mono-0_p20251119.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=53cbde3ffa656fde36746a5ca745f128

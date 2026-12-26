@@ -1,0 +1,16 @@
+# yoiCore desktop: miracle-wm, a tiling compositor on Mir, with a panel, a launcher and a terminal
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/fuzzel
+gui-apps/grim
+gui-apps/kanshi
+gui-apps/mako
+gui-apps/slurp
+gui-apps/swaybg
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/waybar
+gui-apps/wdisplays
+gui-libs/xdg-desktop-portal-wlr
+gui-terms/foot
+gui-wm/miracle-wm

@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Fast all-in-one JavaScript runtime, bundler, transpiler, and package manager
+EAPI=8
+HOMEPAGE=https://bun.com/ https://github.com/oven-sh/bun/
+INHERIT=shell-completion
+KEYWORDS=amd64
+LICENSE=MIT
+RESTRICT=strip test
+SLOT=0
+SRC_URI=amd64? ( https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip -> bun-bin-1.4.5-amd64.zip ) arm64? ( https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64.zip -> bun-bin-1.4.5-arm64.zip )
+_eclasses_=shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=83025733d1da8fe8a32845c71a55c8b4

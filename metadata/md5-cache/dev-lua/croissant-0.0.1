@@ -1,0 +1,15 @@
+DEFINED_PHASES=install
+DEPEND=dev-lua/lua-term[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/sirocco[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/hump[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/lpeg[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/lua-argparse[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/compat53[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] lua_targets_luajit? ( dev-lang/luajit:= ) lua_targets_lua5-1? ( dev-lang/lua:5.1 )
+DESCRIPTION=A Lua REPL and debugger
+EAPI=8
+HOMEPAGE=https://github.com/giann/croissant
+INHERIT=lua
+IUSE=examples lua_targets_luajit lua_targets_lua5-1
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lua/lua-term[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/sirocco[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/hump[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/lpeg[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/lua-argparse[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] dev-lua/compat53[lua_targets_luajit(-)?,lua_targets_lua5-1(-)?] lua_targets_luajit? ( dev-lang/luajit:= ) lua_targets_lua5-1? ( dev-lang/lua:5.1 )
+REQUIRED_USE=|| ( lua_targets_luajit lua_targets_lua5-1 )
+SLOT=0
+SRC_URI=https://github.com/giann/croissant/archive/dc633a0ac3b5bcab9b72b660e926af80944125b3.tar.gz -> croissant-0.0.1.tar.gz
+_eclasses_=lua	3414f66fe14a8c3ffdb5a894097068c6	lua-utils	7c89927eda6f21c4c48136247077ab37	multibuild	83db098a835f71feb71761f72a694aa2	out-of-source-utils	8e5093bd27b7f541a1913271f25d633a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=78594a996d40ad68d71949762abbe3dd

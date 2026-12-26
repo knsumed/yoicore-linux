@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=The edge addition planarity suite of graph algorithms
+EAPI=9
+HOMEPAGE=https://github.com/graph-algorithms/edge-addition-planarity-suite/
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0/4
+SRC_URI=https://github.com/graph-algorithms/edge-addition-planarity-suite/releases/download/Version_5.0.0.0/planarity-5.0.0.0.tar.gz -> planarity-5.0.0.0-r2.tar.gz
+_md5_=3c1e84b6533446c1b1533f7fbd6b78e4

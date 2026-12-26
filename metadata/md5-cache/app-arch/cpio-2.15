@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure postinst test
+DESCRIPTION=File archival tool which can also read and write tar files
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/cpio/cpio.html
+INHERIT=flag-o-matic multiprocessing
+IUSE=nls
+KEYWORDS=amd64
+LICENSE=GPL-3+
+PDEPEND=app-alternatives/cpio
+SLOT=0
+SRC_URI=mirror://gnu/cpio/cpio-2.15.tar.bz2
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3f0d0ab9ff93aae875509e236a07d6d4

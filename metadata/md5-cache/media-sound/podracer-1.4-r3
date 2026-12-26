@@ -1,0 +1,10 @@
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=Simple podcast aggregator, designed for cron
+EAPI=8
+HOMEPAGE=https://podracer.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash net-misc/curl
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/podracer/podracer-1.4.tar.bz2
+_md5_=653db14a3830e9c26ad845620fe1c4fa

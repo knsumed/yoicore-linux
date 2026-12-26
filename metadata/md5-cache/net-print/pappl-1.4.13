@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=-
+DEPEND=dev-libs/openssl:= media-libs/libjpeg-turbo:= media-libs/libpng:= net-dns/avahi net-print/cups sys-libs/pam virtual/libusb:1 virtual/zlib:=
+DESCRIPTION=a simple C-based framework/library for developing CUPS Printer Applications
+EAPI=8
+HOMEPAGE=https://www.msweet.org/pappl
+KEYWORDS=amd64
+LICENSE=Apache-2.0-with-LLVM-exceptions
+RDEPEND=dev-libs/openssl:= media-libs/libjpeg-turbo:= media-libs/libpng:= net-dns/avahi net-print/cups sys-libs/pam virtual/libusb:1 virtual/zlib:=
+SLOT=0
+SRC_URI=https://github.com/michaelrsweet/pappl/releases/download/v1.4.13/pappl-1.4.13.tar.gz
+_md5_=ff88116e04ef34a14ad45bb042d492a0

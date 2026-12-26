@@ -1,0 +1,20 @@
+# yoiCore internet and communication applications
+net-misc/remmina
+net-ftp/filezilla
+net-p2p/qbittorrent
+net-irc/weechat
+net-irc/irssi
+mail-client/neomutt
+mail-mta/msmtp
+net-mail/isync
+www-client/lynx
+www-client/w3m
+net-im/profanity
+net-ftp/lftp
+net-misc/iperf
+net-analyzer/speedtest-cli
+net-misc/socat
+net-misc/mosh
+net-fs/sshfs
+net-fs/nfs-utils
+net-misc/wol

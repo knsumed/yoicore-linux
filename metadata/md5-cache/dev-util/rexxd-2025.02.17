@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install test unpack
+DESCRIPTION=Drop-in replacement for the original xxd
+EAPI=8
+HOMEPAGE=https://github.com/skeeto/w64devkit/blob/master/src/rexxd.c
+INHERIT=edo flag-o-matic toolchain-funcs
+IUSE=test
+KEYWORDS=amd64
+LICENSE=Unlicense
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/skeeto/w64devkit/raw/b217f139b86096c7864fc50f727d0ce81e4831d0/src/rexxd.c -> rexxd-2025.02.17.c
+_eclasses_=edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=198f0c372fc31147ceedfd185195d37d

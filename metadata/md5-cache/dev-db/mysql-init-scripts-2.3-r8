@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install postinst
+DESCRIPTION=Gentoo MySQL init scripts
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=systemd s6 tmpfiles
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!<dev-db/mysql-5.1 !<sys-apps/openrc-0.16.2 dev-db/mysql-connector-c !prefix? ( acct-group/mysql acct-user/mysql ) virtual/tmpfiles
+SLOT=0
+_eclasses_=s6	1871df76e59fa5c51359faaca02b385d	systemd	a964c0cbe818b5729da1dbfcee5be861	tmpfiles	e0b49bcd7a0daea941c0fbe4cb35ff4e	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=5ed9e3c417fbeef47ad561a6d1ad883b

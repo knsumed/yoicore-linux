@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig test? ( dev-python/pygobject:3 || ( ( dev-lang/python:3.14 dev-python/twisted[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 dev-python/twisted[python_targets_python3_13(-)] ) ) )
+DEFINED_PHASES=setup
+DEPEND=dev-libs/dbus-glib dev-libs/glib:2 net-im/pidgin:=[dbus] net-libs/telepathy-glib sys-apps/dbus || ( dev-lang/python:3.14 dev-lang/python:3.13 ) dev-libs/libxslt dev-util/glib-utils
+DESCRIPTION=Telepathy connection manager providing libpurple supported protocols
+EAPI=8
+HOMEPAGE=https://telepathy.freedesktop.org https://developer.pidgin.im/wiki/TelepathyHaze
+INHERIT=python-any-r1
+IUSE=test
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/dbus-glib dev-libs/glib:2 net-im/pidgin:=[dbus] net-libs/telepathy-glib sys-apps/dbus
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://telepathy.freedesktop.org/releases/telepathy-haze/telepathy-haze-0.8.1.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	python-any-r1	891415dfe39ad9b41b461f2b86354af0	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=17f1e362260e0aa5126877e1814684cc

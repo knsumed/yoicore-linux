@@ -1,0 +1,7 @@
+#!/bin/sh
+# session-autostart COMMAND [ARGUMENTS]: start the programs of /etc/xdg/autostart
+# (sound, password window, applets), then the window manager COMMAND.
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION##*/}}"
+dbus-update-activation-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+dex --autostart --environment "${XDG_CURRENT_DESKTOP:-none}" &
+exec "$@"

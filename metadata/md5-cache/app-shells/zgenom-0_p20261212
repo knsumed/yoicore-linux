@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Lightweight plugin manager for Zsh
+EAPI=8
+HOMEPAGE=https://github.com/jandamm/zgenom
+KEYWORDS=amd64
+LICENSE=BSD-2
+RDEPEND=app-shells/zsh dev-vcs/git
+SLOT=0
+SRC_URI=https://github.com/jandamm/zgenom/archive/1c068eba8f27b745745a126fa6efac15eebe1450.tar.gz -> zgenom-0_p20261212.gh.tar.gz
+_md5_=7a42623c0e487b82967cf6ae05a50933

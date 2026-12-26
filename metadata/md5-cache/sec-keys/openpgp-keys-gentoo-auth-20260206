@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Gentoo Authority Keys (GLEP 79)
+EAPI=8
+HOMEPAGE=https://www.gentoo.org/downloads/signatures/
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~sam/dist/sec-keys/openpgp-keys-gentoo-auth/gentoo-auth.asc.20260206.gz
+_md5_=ea8e8d75643bdde7c14566f69210715f

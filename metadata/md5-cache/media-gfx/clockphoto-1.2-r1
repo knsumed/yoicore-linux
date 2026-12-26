@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=dev-qt/qtbase:6[gui,widgets]
+DESCRIPTION=Adjusts photo timestamps based on clock photos
+EAPI=8
+HOMEPAGE=https://git.zx2c4.com/clockphoto/about/
+INHERIT=qmake-utils
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-qt/qtbase:6[gui,widgets] media-gfx/exiv2
+SLOT=0
+SRC_URI=https://git.zx2c4.com/clockphoto/snapshot/clockphoto-1.2.tar.xz
+_eclasses_=qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=feec3af0e97f26d472129d53332fcf8f

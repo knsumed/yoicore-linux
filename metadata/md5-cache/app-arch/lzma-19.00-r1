@@ -1,0 +1,13 @@
+BDEPEND=app-arch/7zip
+DEFINED_PHASES=compile install postinst unpack
+DESCRIPTION=LZMA Stream Compressor from the SDK
+EAPI=8
+HOMEPAGE=https://www.7-zip.org/sdk.html
+INHERIT=toolchain-funcs unpacker
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/sevenzip/lzma1900.7z -> lzma-19.00.7z
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	unpacker	4332a3f8fa974013f54f3bf39bab0de4
+_md5_=e692a21bc50073c0ac69c084c6ec724d

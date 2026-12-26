@@ -1,0 +1,12 @@
+DEFINED_PHASES=configure install
+DEPEND=>=sci-libs/libh2o-0.2:0=
+DESCRIPTION=C++ bindings for libh2o
+EAPI=8
+HOMEPAGE=https://github.com/projg2/libh2oxx/
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=sci-libs/libh2o-0.2:0=
+SLOT=0
+SRC_URI=https://github.com/projg2/libh2oxx/releases/download/libh2oxx-0.2/libh2oxx-0.2.tar.bz2
+_md5_=595f2c5c65edc9882cffd58b19a4814d

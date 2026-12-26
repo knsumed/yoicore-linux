@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure install
+DESCRIPTION=Wrapper to coreutils install to preserve Filesystem Extended Attributes
+EAPI=8
+HOMEPAGE=https://dev.gentoo.org/~blueness/install-xattr/
+INHERIT=flag-o-matic toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://gitweb.gentoo.org/proj/install-xattr.git/snapshot/install-xattr-0.13.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=d091453814edb81c4e4e7abc49d76fd4

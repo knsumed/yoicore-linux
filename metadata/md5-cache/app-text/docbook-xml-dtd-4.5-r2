@@ -1,0 +1,13 @@
+DEFINED_PHASES=install postinst postrm preinst prepare
+DEPEND=>=app-arch/unzip-5.41
+DESCRIPTION=Docbook DTD for XML
+EAPI=7
+HOMEPAGE=https://docbook.org/
+INHERIT=sgml-catalog-r1
+KEYWORDS=amd64
+LICENSE=docbook
+RDEPEND=>=app-text/docbook-xsl-stylesheets-1.65 >=app-text/build-docbook-catalog-1.2 >=app-text/sgml-common-0.6.3-r7
+SLOT=4.5
+SRC_URI=https://docbook.org/xml/4.5/docbook-xml-4.5.zip
+_eclasses_=sgml-catalog-r1	135784addad7556076fd3442eb762b9e
+_md5_=adf2d3928e3c4ef58e1ccfeda7fa062f

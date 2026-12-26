@@ -1,0 +1,13 @@
+DEFINED_PHASES=install
+DESCRIPTION=lzip symlinks
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Base/Alternatives
+INHERIT=app-alternatives
+IUSE=+reference plzip
+KEYWORDS=amd64
+LICENSE=CC0-1.0
+RDEPEND=!<app-arch/lzip-1.25 reference? ( >=app-arch/lzip-1.25 ) plzip? ( app-arch/plzip )
+REQUIRED_USE=^^ ( reference plzip )
+SLOT=0
+_eclasses_=app-alternatives	2598defe05d7258c63535236a1fe11ca
+_md5_=34f0a4bfb36e135cfbef8e70374680a4

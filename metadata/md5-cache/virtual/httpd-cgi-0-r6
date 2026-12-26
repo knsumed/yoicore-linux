@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for CGI-enabled webservers
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( www-servers/apache www-servers/lighttpd www-servers/fnord www-servers/h2o www-servers/nginx www-servers/tomcat www-servers/caddy )
+SLOT=0
+_md5_=f80ccb12c1f7dfa8ac8dc15c2dbf75d3

@@ -1,0 +1,13 @@
+DEFINED_PHASES=install
+DESCRIPTION=Polkit authentication autostart for xfce4
+EAPI=9
+HOMEPAGE=https://docs.xfce.org/xfce/xfce4-session/start https://gitlab.xfce.org/xfce/xfce4-session
+INHERIT=pkagent-autostart
+IUSE=kde lxde lxqt
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=kde? ( kde-plasma/polkit-kde-agent:6 ) lxde? ( >=lxde-base/lxsession-0.5.6-r1 ) lxqt? ( lxqt-base/lxqt-policykit ) !kde? ( !lxde? ( !lxqt? ( gnome-extra/polkit-gnome ) ) )
+REQUIRED_USE=?? ( kde lxde lxqt )
+SLOT=0
+_eclasses_=pkagent-autostart	37c9c2a6fb4f6144e0945ba111eb6d69
+_md5_=f52bed9d3af92bd7b0f5317a2f2722d8

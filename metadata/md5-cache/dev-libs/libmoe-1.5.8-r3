@@ -1,0 +1,14 @@
+DEFINED_PHASES=install prepare
+DEPEND=dev-lang/perl
+DESCRIPTION=Multi octet character encoding handling library
+EAPI=7
+HOMEPAGE=http://pub.ks-and-ks.ne.jp/prog/libmoe/
+INHERIT=toolchain-funcs
+IUSE=static-libs
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=dev-lang/perl
+SLOT=0
+SRC_URI=http://pub.ks-and-ks.ne.jp/prog/pub/libmoe-1.5.8.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9d1b5d833ba6bd94243bd7d53c2571f5

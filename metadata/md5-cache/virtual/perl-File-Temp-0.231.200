@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for File-Temp
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=~perl-core/File-Temp-0.231.200 dev-lang/perl:=
+SLOT=0
+_md5_=4f36da7444c4bdffd0e72be8293050a9

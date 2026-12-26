@@ -1,0 +1,14 @@
+BDEPEND=>=dev-lang/go-1.24.5 >=dev-lang/go-1.24.11:= app-arch/unzip
+DEFINED_PHASES=compile configure install test unpack
+DESCRIPTION=Fast featureful friendly wifi terminal UI
+EAPI=9
+HOMEPAGE=https://github.com/shazow/wifitui
+INHERIT=go-module
+KEYWORDS=amd64
+LICENSE=BSD BSD-2 MIT
+RDEPEND=|| ( net-misc/networkmanager net-wireless/iwd )
+RESTRICT=mirror
+SLOT=0
+SRC_URI=https://github.com/shazow/wifitui/archive/refs/tags/v0.13.0.tar.gz -> wifitui-0.13.0.tar.gz https://github.com/2elli/gentoo-tardist/releases/download/wifitui-0.13.0/wifitui-0.13.0-vendor.tar.xz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	go-env	45700f9aca0a5bd59e0542b62d40e631	go-module	3d4b6f3f29b3ebdeb708785b3cb1743b	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=09dd6cbe6b255075f5b284ac29fa475d

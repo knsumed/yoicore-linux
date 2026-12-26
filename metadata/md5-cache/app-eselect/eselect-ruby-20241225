@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages multiple Ruby versions
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Ruby
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=app-admin/eselect-1.0.2
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~graaff/ruby-team/ruby.eselect-20241225.xz
+_md5_=a2b1aadd1ebc022239de757f92119acd

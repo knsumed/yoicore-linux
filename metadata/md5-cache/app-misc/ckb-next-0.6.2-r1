@@ -1,0 +1,15 @@
+BDEPEND=dev-qt/qttools:6[linguist] virtual/pkgconfig app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install postinst postrm preinst prepare test
+DEPEND=dev-libs/quazip:= dev-qt/qtbase:6[dbus,gui,network,widgets,xml] sys-libs/zlib:= virtual/libudev:= x11-libs/libX11 x11-libs/libxcb:= x11-libs/xcb-util-wm
+DESCRIPTION=Driver for Corsair keyboards and mice
+EAPI=8
+HOMEPAGE=https://github.com/ckb-next/ckb-next
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=cmake xdg
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/quazip:= dev-qt/qtbase:6[dbus,gui,network,widgets,xml] sys-libs/zlib:= virtual/libudev:= x11-libs/libX11 x11-libs/libxcb:= x11-libs/xcb-util-wm
+SLOT=0
+SRC_URI=https://github.com/ckb-next/ckb-next/archive/refs/tags/v0.6.2.tar.gz -> ckb-next-0.6.2.gh.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=37a2f5d8ac5d06241d84aa3de6f5c413

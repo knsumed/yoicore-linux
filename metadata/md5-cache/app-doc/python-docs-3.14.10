@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=HTML documentation for Python
+EAPI=8
+HOMEPAGE=https://www.python.org/doc/
+KEYWORDS=amd64
+LICENSE=PSF-2
+SLOT=3.14
+SRC_URI=https://www.python.org/ftp/python/doc/3.14.10/python-3.14.10-docs-html.tar.bz2
+_md5_=ede8a035b7dee47415d4d470742ce294

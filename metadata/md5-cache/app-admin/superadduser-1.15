@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Interactive adduser script from Slackware
+EAPI=7
+HOMEPAGE=http://www.interlude.org.uk/unix/slackware/
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=sys-apps/shadow
+SLOT=0
+_md5_=d8a392ae840e47f334cf809117e81cc2

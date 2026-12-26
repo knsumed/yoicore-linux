@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/bitwise-1.0.0:=[profile?] <dev-haskell/bitwise-1.1:=[profile?] >=dev-haskell/panic-0.4.0:=[profile?] <dev-haskell/panic-0.5:=[profile?] >=dev-haskell/parameterized-utils-2.0.2:=[profile?] <dev-haskell/parameterized-utils-2.4:=[profile?] >=dev-haskell/random-1.2.0:=[profile?] <dev-haskell/random-1.4:=[profile?] >=dev-haskell/th-lift-0.8.1:=[profile?] <dev-haskell/th-lift-0.9:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/hedgehog >=dev-haskell/monadrandom-0.5.3 <dev-haskell/monadrandom-0.7 >=dev-haskell/tasty-1.2.3 <dev-haskell/tasty-1.6 >=dev-haskell/tasty-hedgehog-1.2 <dev-haskell/tasty-hedgehog-1.5 ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=a bitvector datatype that is parameterized by the vector width
+EAPI=8
+HOMEPAGE=https://github.com/GaloisInc/bv-sized
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/bitwise-1.0.0:=[profile?] <dev-haskell/bitwise-1.1:=[profile?] >=dev-haskell/panic-0.4.0:=[profile?] <dev-haskell/panic-0.5:=[profile?] >=dev-haskell/parameterized-utils-2.0.2:=[profile?] <dev-haskell/parameterized-utils-2.4:=[profile?] >=dev-haskell/random-1.2.0:=[profile?] <dev-haskell/random-1.4:=[profile?] >=dev-haskell/th-lift-0.8.1:=[profile?] <dev-haskell/th-lift-0.9:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/1.0.8
+SRC_URI=https://hackage.haskell.org/package/bv-sized-1.0.8/bv-sized-1.0.8.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=fb850bd70a40bc1ebbdf7edd636cc010

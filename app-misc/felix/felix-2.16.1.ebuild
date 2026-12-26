@@ -1,0 +1,245 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.81.0"
+
+CRATES="
+	adler2@2.0.0
+	aes@0.8.4
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	arbitrary@1.4.1
+	autocfg@1.4.0
+	bitflags@2.9.0
+	block-buffer@0.10.4
+	bumpalo@3.17.0
+	bwrap@1.3.0
+	byteorder@1.5.0
+	bzip2@0.5.2
+	bzip2-sys@0.1.13+1.0.8
+	cc@1.2.19
+	cfg-if@1.0.0
+	cfg_aliases@0.2.1
+	chrono@0.4.40
+	cipher@0.4.4
+	constant_time_eq@0.3.1
+	content_inspector@0.2.4
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crc@3.2.1
+	crc-catalog@2.4.0
+	crc32fast@1.4.2
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.6
+	deflate64@0.1.9
+	deranged@0.4.0
+	derive_arbitrary@1.4.1
+	devtimer@4.0.1
+	digest@0.10.7
+	dirs@5.0.1
+	dirs-sys@0.4.1
+	displaydoc@0.2.5
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.11
+	fastrand@2.3.0
+	filetime@0.2.25
+	flate2@1.1.1
+	form_urlencoded@1.2.1
+	generic-array@0.14.7
+	getrandom@0.2.15
+	getrandom@0.3.2
+	git2@0.19.0
+	hashbrown@0.15.2
+	hmac@0.12.1
+	iana-time-zone@0.1.63
+	iana-time-zone-haiku@0.1.2
+	icu_collections@1.5.0
+	icu_locid@1.5.0
+	icu_locid_transform@1.5.0
+	icu_locid_transform_data@1.5.1
+	icu_normalizer@1.5.0
+	icu_normalizer_data@1.5.1
+	icu_properties@1.5.1
+	icu_properties_data@1.5.1
+	icu_provider@1.5.0
+	icu_provider_macros@1.5.0
+	idna@1.0.3
+	idna_adapter@1.2.0
+	indexmap@2.9.0
+	inout@0.1.4
+	itoa@1.0.15
+	jobserver@0.1.33
+	js-sys@0.3.77
+	libc@0.2.171
+	libgit2-sys@0.17.0+1.8.1
+	libredox@0.1.3
+	libz-sys@1.1.22
+	linux-raw-sys@0.4.15
+	linux-raw-sys@0.9.4
+	litemap@0.7.5
+	lock_api@0.4.12
+	lockfree-object-pool@0.1.6
+	log@0.4.27
+	lzma-rs@0.3.0
+	lzma-sys@0.1.20
+	memchr@2.7.4
+	miniz_oxide@0.8.8
+	mio@1.0.3
+	natord@1.0.9
+	nix@0.29.0
+	normpath@1.3.0
+	num-conv@0.1.0
+	num-traits@0.2.19
+	num_threads@0.1.7
+	once_cell@1.21.3
+	option-ext@0.2.0
+	parking_lot@0.12.3
+	parking_lot_core@0.9.10
+	pbkdf2@0.12.2
+	percent-encoding@2.3.1
+	pkg-config@0.3.32
+	powerfmt@0.2.0
+	proc-macro2@1.0.94
+	quote@1.0.40
+	r-efi@5.2.0
+	rayon@1.10.0
+	rayon-core@1.12.1
+	redox_syscall@0.5.11
+	redox_users@0.4.6
+	rustix@0.38.44
+	rustix@1.0.5
+	rustversion@1.0.20
+	ryu@1.0.20
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.219
+	serde_derive@1.0.219
+	serde_yaml@0.9.34+deprecated
+	sha1@0.10.6
+	shlex@1.3.0
+	signal-hook@0.3.17
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.2
+	simd-adler32@0.3.7
+	simplelog@0.12.2
+	smallvec@1.15.0
+	stable_deref_trait@1.2.0
+	subtle@2.6.1
+	syn@2.0.100
+	synstructure@0.13.1
+	tar@0.4.44
+	tempfile@3.19.1
+	termcolor@1.4.1
+	thiserror@1.0.69
+	thiserror-impl@1.0.69
+	time@0.3.41
+	time-core@0.1.4
+	time-macros@0.2.22
+	tinystr@0.7.6
+	typenum@1.18.0
+	unicode-ident@1.0.18
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	unsafe-libyaml@0.2.11
+	url@2.5.4
+	utf16_iter@1.0.5
+	utf8_iter@1.0.4
+	vcpkg@0.2.15
+	version_check@0.9.5
+	walkdir@2.5.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.61.0
+	windows-implement@0.60.0
+	windows-interface@0.59.1
+	windows-link@0.1.1
+	windows-result@0.3.2
+	windows-strings@0.4.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen-rt@0.39.0
+	write16@1.0.0
+	writeable@0.5.5
+	xattr@1.5.0
+	xz2@0.1.7
+	yoke@0.7.5
+	yoke-derive@0.7.5
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.1
+	zeroize_derive@1.4.2
+	zerovec@0.10.4
+	zerovec-derive@0.10.3
+	zip@2.6.1
+	zopfli@0.8.1
+	zstd@0.13.3
+	zstd-safe@7.2.4
+	zstd-sys@2.0.15+zstd.1.5.7
+"
+
+inherit cargo
+
+DESCRIPTION="Terminal file manager with Vim-like key bindings"
+HOMEPAGE="https://github.com/kyoheiu/felix"
+SRC_URI="
+	https://github.com/kyoheiu/felix/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD Boost-1.0 MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	app-arch/bzip2:=
+	app-arch/xz-utils
+	app-arch/zstd:=
+	virtual/zlib:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export ZSTD_SYS_USE_PKG_CONFIG=1
+	cargo_src_configure
+}

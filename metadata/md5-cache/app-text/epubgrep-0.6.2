@@ -1,0 +1,16 @@
+BDEPEND=sys-devel/gettext app-text/asciidoc app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=dev-libs/boost[nls] app-arch/libarchive[bzip2,iconv,lzma,zlib(+)] dev-libs/libfmt:= dev-libs/pugixml dev-cpp/termcolor dev-cpp/nlohmann_json test? ( dev-cpp/catch )
+DESCRIPTION=Search tool for EPUB e-books
+EAPI=8
+HOMEPAGE=https://schlomp.space/tastytea/epubgrep
+INHERIT=cmake
+IUSE=test
+KEYWORDS=amd64
+LICENSE=AGPL-3
+RDEPEND=dev-libs/boost[nls] app-arch/libarchive[bzip2,iconv,lzma,zlib(+)] dev-libs/libfmt:= dev-libs/pugixml
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://schlomp.space/tastytea/epubgrep/archive/0.6.2.tar.gz -> epubgrep-0.6.2.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=5311d7b01484bdd8d64f5a00a5b9a6cd

@@ -1,0 +1,16 @@
+BDEPEND=dev-build/libtool virtual/pkgconfig
+DEFINED_PHASES=compile install test
+DEPEND=gmp? ( dev-libs/gmp:= ) libtommath? ( dev-libs/libtommath:= ) tomsfastmath? ( dev-libs/tomsfastmath:= ) dev-build/libtool
+DESCRIPTION=LibTomCrypt is a comprehensive, modular and portable cryptographic toolkit
+EAPI=8
+HOMEPAGE=https://www.libtom.net/LibTomCrypt/ https://github.com/libtom/libtomcrypt/
+INHERIT=toolchain-funcs
+IUSE=+gmp +libtommath tomsfastmath
+KEYWORDS=amd64
+LICENSE=|| ( WTFPL-2 public-domain )
+RDEPEND=gmp? ( dev-libs/gmp:= ) libtommath? ( dev-libs/libtommath:= ) tomsfastmath? ( dev-libs/tomsfastmath:= )
+REQUIRED_USE=|| ( gmp libtommath tomsfastmath )
+SLOT=0/1
+SRC_URI=https://github.com/libtom/libtomcrypt/releases/download/v1.18.2/crypt-1.18.2.tar.xz -> libtomcrypt-1.18.2.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7175501157d03d84d01209dcb9cbc691

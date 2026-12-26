@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=virtual/libusb:0
+DESCRIPTION=0pen Free Fiasco Firmware Flasher for Maemo devices
+EAPI=8
+HOMEPAGE=https://github.com/pali/0xFFFF
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=virtual/libusb:0
+SLOT=0
+SRC_URI=https://github.com/pali/0xFFFF/releases/download/0.10/0xFFFF-0.10.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=4196e04e9e533ac15a39027a68342dec

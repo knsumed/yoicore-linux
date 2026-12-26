@@ -1,0 +1,10 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install
+DESCRIPTION=Template Numerical Toolkit: C++ headers for array and matrices
+EAPI=7
+HOMEPAGE=https://math.nist.gov/tnt/
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://math.nist.gov/tnt/tnt_3_0_12.zip
+_md5_=7521d96e88493f13610c5e3f80a15c04

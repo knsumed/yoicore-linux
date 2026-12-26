@@ -1,0 +1,264 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.3
+	anes@0.1.6
+	ansi_colours@1.2.3
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	anyhow@1.0.100
+	autocfg@1.5.0
+	base64@0.22.1
+	bat@0.26.0
+	bincode@1.3.3
+	bitflags@2.10.0
+	bstr@1.12.1
+	bumpalo@3.19.0
+	bytemuck@1.24.0
+	bytesize@1.3.3
+	cast@0.3.0
+	cc@1.2.43
+	cfg-if@1.0.4
+	ciborium@0.2.2
+	ciborium-io@0.2.2
+	ciborium-ll@0.2.2
+	clap@4.5.50
+	clap_builder@4.5.50
+	clap_complete@4.5.59
+	clap_complete_nushell@4.5.9
+	clap_lex@0.7.6
+	clap_mangen@0.2.31
+	clircle@0.6.1
+	colorchoice@1.0.4
+	console@0.15.11
+	console@0.16.1
+	content_inspector@0.2.4
+	crc32fast@1.5.0
+	criterion@0.7.0
+	criterion-plot@0.6.0
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crunchy@0.2.4
+	darling@0.21.3
+	darling_core@0.21.3
+	darling_macro@0.21.3
+	deranged@0.5.5
+	diff@0.1.13
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	either@1.15.0
+	encode_unicode@1.0.0
+	encoding_rs@0.8.35
+	encoding_rs_io@0.1.7
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.3.0
+	filedescriptor@0.8.3
+	find-msvc-tools@0.1.4
+	flate2@1.1.5
+	fnv@1.0.7
+	gag@1.0.0
+	getrandom@0.2.16
+	getrandom@0.3.4
+	globset@0.4.18
+	grep-matcher@0.1.8
+	grep-pcre2@0.1.9
+	grep-regex@0.1.14
+	grep-searcher@0.1.16
+	half@2.7.1
+	hashbrown@0.16.0
+	home@0.5.12
+	ident_case@1.0.1
+	ignore@0.4.24
+	indexmap@2.12.0
+	insta@1.43.2
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itertools@0.14.0
+	itoa@1.0.15
+	jobserver@0.1.34
+	js-sys@0.3.82
+	libc@0.2.177
+	libmimalloc-sys@0.1.44
+	libredox@0.1.10
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.11.0
+	log@0.4.28
+	memchr@2.7.6
+	memmap2@0.9.9
+	mimalloc@0.1.48
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.1.0
+	nom@7.1.3
+	nu-ansi-term@0.50.3
+	num-conv@0.1.0
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	onig@6.5.1
+	onig_sys@69.9.1
+	oorandom@11.1.5
+	option-ext@0.2.0
+	path-slash@0.2.1
+	path_abs@0.5.1
+	pathdiff@0.2.3
+	pcre2@0.2.11
+	pcre2-sys@0.2.10
+	phf@0.11.3
+	phf_codegen@0.11.3
+	phf_generator@0.11.3
+	phf_shared@0.11.3
+	pkg-config@0.3.32
+	plist@1.8.0
+	plotters@0.3.7
+	plotters-backend@0.3.7
+	plotters-svg@0.3.7
+	powerfmt@0.2.0
+	pretty_assertions@1.4.1
+	prettyplease@0.2.37
+	proc-macro2@1.0.103
+	quick-xml@0.38.3
+	quote@1.0.41
+	r-efi@5.3.0
+	rand@0.8.5
+	rand_core@0.6.4
+	rayon@1.11.0
+	rayon-core@1.13.0
+	redox_users@0.5.2
+	regex@1.12.2
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	rgb@0.8.52
+	roff@0.2.2
+	rustix@1.1.2
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.145
+	serde_spanned@1.0.3
+	serde_with@3.15.1
+	serde_with_macros@3.15.1
+	serde_yaml@0.9.34+deprecated
+	shlex@1.3.0
+	simd-adler32@0.3.7
+	similar@2.7.0
+	siphasher@1.0.1
+	std_prelude@0.2.12
+	strsim@0.11.1
+	syn@2.0.108
+	syntect@5.3.0
+	tempfile@3.23.0
+	terminal-colorsaurus@1.0.1
+	terminal-trx@0.2.5
+	terminal_size@0.4.3
+	terminfo@0.9.0
+	thiserror@1.0.69
+	thiserror@2.0.17
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.17
+	time@0.3.44
+	time-core@0.1.6
+	time-macros@0.2.24
+	tinytemplate@1.2.1
+	toml@0.9.8
+	toml_datetime@0.7.3
+	toml_parser@1.0.4
+	toml_writer@1.0.4
+	unicode-ident@1.0.20
+	unicode-segmentation@1.12.0
+	unicode-width@0.2.2
+	unsafe-libyaml@0.2.11
+	utf8parse@0.2.2
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.1+wasi-0.2.4
+	wasm-bindgen@0.2.105
+	wasm-bindgen-macro@0.2.105
+	wasm-bindgen-macro-support@0.2.105
+	wasm-bindgen-shared@0.2.105
+	web-sys@0.3.82
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.56.0
+	windows-core@0.56.0
+	windows-implement@0.56.0
+	windows-interface@0.56.0
+	windows-link@0.2.1
+	windows-result@0.1.2
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-targets@0.53.5
+	windows-version@0.1.7
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.1
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.1
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.1
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.1
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.1
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.1
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.1
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.1
+	winnow@0.7.13
+	wit-bindgen@0.46.0
+	xterm-color@1.0.1
+	yaml-rust@0.4.5
+	yansi@1.0.1
+	zerocopy@0.8.27
+	zerocopy-derive@0.8.27
+"
+
+inherit cargo
+
+DESCRIPTION="grep that shows matches with their context in highlighted code"
+HOMEPAGE="https://github.com/rhysd/hgrep"
+SRC_URI="
+	https://github.com/rhysd/hgrep/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD LGPL-3+ MPL-2.0 Unicode-3.0 WTFPL-2"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/oniguruma:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export RUSTONIG_SYSTEM_LIBONIG=1
+	cargo_src_configure
+}

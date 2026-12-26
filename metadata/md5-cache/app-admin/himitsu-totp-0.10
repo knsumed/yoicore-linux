@@ -1,0 +1,14 @@
+BDEPEND=app-text/scdoc
+DEFINED_PHASES=configure
+DEPEND=app-admin/himitsu:= >=dev-lang/hare-0.25.2:= <dev-lang/hare-0.26.3
+DESCRIPTION=TOTP support for Himitsu
+EAPI=8
+HOMEPAGE=https://git.sr.ht/~sircmpwn/himitsu-totp
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-admin/himitsu:=
+SLOT=0
+SRC_URI=https://git.sr.ht/~sircmpwn/himitsu-totp/archive/0.10.tar.gz -> himitsu-totp-0.10.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=aefec4cffd7c69b204888ca358ad1a8f

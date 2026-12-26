@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Copy terminal output to clipboard
+EAPI=8
+HOMEPAGE=https://github.com/mptre/yank
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=x11-misc/xsel
+SLOT=0
+SRC_URI=https://github.com/mptre/yank/archive/refs/tags/v1.4.0.tar.gz -> yank-1.4.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c0abdd090f9e8a243c853a7df14a52b1

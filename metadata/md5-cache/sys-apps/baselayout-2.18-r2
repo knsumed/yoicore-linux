@@ -1,0 +1,13 @@
+DEFINED_PHASES=install postinst preinst prepare setup
+DESCRIPTION=Filesystem baselayout and init scripts
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=branding multilib prefix
+IUSE=build +split-usr
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!sys-apps/baselayout-prefix
+SLOT=0
+SRC_URI=https://gitweb.gentoo.org/proj/baselayout.git/snapshot/baselayout-2.18.tar.bz2
+_eclasses_=branding	f4638a0ddf300b69a7009d060b145530	multilib	fc812e8eb2170022c28272d80a1f9e77	prefix	2765cb74ebcf9f9ac73893d4503c8cb6	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=972e07e04f7a65637a8f2bf6b5abbd46

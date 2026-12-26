@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=sys-fs/fuse:0
+DESCRIPTION=Mount the files of an Android device over ADB
+EAPI=8
+HOMEPAGE=https://github.com/spion/adbfs-rootless
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=sys-fs/fuse:0 dev-util/android-tools
+SLOT=0
+SRC_URI=https://github.com/spion/adbfs-rootless/archive/277c08840da9d0a540983a704741f2660296d492.tar.gz -> adbfs-0_p20260201.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7752c4fecfd8c7401e2e382327c181cf

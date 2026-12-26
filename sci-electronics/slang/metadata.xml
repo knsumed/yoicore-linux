@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>vowstar@gmail.com</email>
+		<name>Huang Rui</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">MikePopoloski/slang</remote-id>
+	</upstream>
+	<longdescription lang="en">
+	slang is a software library that provides various components for lexing,
+	parsing, type checking, and elaborating SystemVerilog code. It comes with
+	an executable tool that can compile and lint any SystemVerilog project,
+	but it is also intended to be usable as a front end for synthesis tools,
+	simulators, linters, code editors, and refactoring tools.
+	slang is the fastest and most compliant SystemVerilog frontend
+	(according to the open source chipsalliance test suite).
+	</longdescription>
+	<longdescription lang="zh">
+	slang 是一个 SystemVerilog 软件库，提供词法分析、语法分析、类型检查和设计展开功能。
+	它附带用于编译和检查 SystemVerilog 项目的命令行工具，也可作为综合工具、
+	仿真器、代码检查器、编辑器和重构工具的前端。
+	</longdescription>
+</pkgmetadata>

@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=dev-libs/elfutils:=
+DESCRIPTION=A tool to list content of virtual tables in a shared library
+EAPI=8
+HOMEPAGE=https://github.com/lvc/vtable-dumper
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/elfutils:=
+SLOT=0
+SRC_URI=https://github.com/lvc/vtable-dumper/archive/1.2.tar.gz -> vtable-dumper-1.2.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2bea8b840b3febeb1fcc123c50d143e1

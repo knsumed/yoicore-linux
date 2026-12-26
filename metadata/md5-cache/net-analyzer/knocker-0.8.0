@@ -1,0 +1,12 @@
+BDEPEND=dev-build/automake
+DEFINED_PHASES=configure prepare
+DESCRIPTION=Knocker is an easy to use security port scanner written in C
+EAPI=7
+HOMEPAGE=https://knocker.sourceforge.net
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/knocker/knocker-0.8.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a076ddb075a74dbc530c9570c18b3742

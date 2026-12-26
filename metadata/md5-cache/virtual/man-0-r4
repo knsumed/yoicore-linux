@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for man
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=|| ( sys-apps/man-db >=app-text/mandoc-1.14.5-r1[system-man] )
+SLOT=0
+_md5_=b3c06ab5adbe41fd8c17a3089e24d5ab

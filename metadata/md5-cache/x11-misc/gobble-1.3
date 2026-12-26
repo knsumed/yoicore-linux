@@ -1,0 +1,15 @@
+BDEPEND=man? ( virtual/pandoc ) || ( >=dev-lang/rust-bin-1.90.0:* >=dev-lang/rust-1.90.0:* )
+DEFINED_PHASES=compile configure install setup test unpack
+DEPEND=x11-libs/libxcb:=
+DESCRIPTION=Hide current window before launching external program, unhide after quitting
+EAPI=8
+HOMEPAGE=https://github.com/EmperorPenguin18/gobble
+INHERIT=cargo
+IUSE=man debug
+KEYWORDS=amd64
+LICENSE=GPL-3 MIT
+RDEPEND=x11-libs/libxcb:=
+SLOT=0
+SRC_URI=https://github.com/EmperorPenguin18/gobble/archive/refs/tags/1.3.tar.gz -> gobble-1.3.tar.gz https://static.crates.io/crates/anyhow/anyhow-1.0.75.crate https://static.crates.io/crates/bitflags/bitflags-1.3.2.crate https://static.crates.io/crates/libc/libc-0.2.147.crate https://static.crates.io/crates/memchr/memchr-2.5.0.crate https://static.crates.io/crates/quick-xml/quick-xml-0.28.2.crate https://static.crates.io/crates/xcb/xcb-1.2.2.crate
+_eclasses_=cargo	e2e65b39712dbe4af71b532d3d26363b	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	rust	d2da4aa614adc34eea872ca9a6173d0a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7b60625879710f5cd784598158739657

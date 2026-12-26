@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Asynchronous prompt for fish
+EAPI=8
+HOMEPAGE=https://github.com/jorgebucaran/hydro
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/fish
+SLOT=0
+SRC_URI=https://github.com/jorgebucaran/hydro/archive/f130b55ee3eaf099eccf588e2a62e5447068d120.tar.gz -> hydro-0_p20260224.gh.tar.gz
+_md5_=112359d22dfe53c3c4b292cb501dc1cd

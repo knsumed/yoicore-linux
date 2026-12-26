@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Clean and concise theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Colloid-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Colloid-kde/archive/refs/tags/2022-03-17.tar.gz -> colloid-kde-2022.03.17.gh.tar.gz
+_md5_=19551d196bd450016f170b49f19ab6f7

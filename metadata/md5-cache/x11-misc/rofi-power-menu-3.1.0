@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Power menu mode for rofi
+EAPI=8
+HOMEPAGE=https://github.com/jluttine/rofi-power-menu
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash x11-misc/rofi
+SLOT=0
+SRC_URI=https://github.com/jluttine/rofi-power-menu/archive/refs/tags/3.1.0.tar.gz -> rofi-power-menu-3.1.0.gh.tar.gz
+_md5_=70da32aa29b9ea25c1f82c493ae4027e

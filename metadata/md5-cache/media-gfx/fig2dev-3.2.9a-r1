@@ -1,0 +1,17 @@
+BDEPEND=app-text/rman
+DEFINED_PHASES=compile configure install prepare unpack
+DEPEND=media-libs/libjpeg-turbo:= media-libs/libpng:= virtual/zlib:= x11-apps/rgb x11-libs/libXpm
+DESCRIPTION=Set of tools for creating TeX documents with graphics
+EAPI=8
+HOMEPAGE=https://www.xfig.org/
+INHERIT=toolchain-funcs
+IUSE=+ghostscript test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=media-libs/libjpeg-turbo:= media-libs/libpng:= virtual/zlib:= x11-apps/rgb x11-libs/libXpm app-text/poppler media-libs/netpbm ghostscript? ( app-text/ghostscript-gpl virtual/imagemagick-tools[jpeg,png,postscript,tiff] )
+REQUIRED_USE=test? ( ghostscript )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/mcj/fig2dev-3.2.9a.tar.xz mirror://gentoo/fig2mpdf-1.1.2.tar.bz2 mirror://gentoo/fig2mpdf-1.1.2.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=6d97d4e0044c2d9e379b14e0c85dc51b

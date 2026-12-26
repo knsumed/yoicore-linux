@@ -1,0 +1,13 @@
+BDEPEND=verify-sig? ( sec-keys/signify-keys-lanodan:2026 ) verify-sig? ( app-crypt/signify )
+DEFINED_PHASES=configure install unpack
+DESCRIPTION=percent-encode stdin for making URLs
+EAPI=8
+HOMEPAGE=https://hacktivis.me/git/cmd-urlencode/
+INHERIT=toolchain-funcs verify-sig
+IUSE=static verify-sig
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://distfiles.hacktivis.me/releases/cmd-urlencode/cmd-urlencode-1.0.0.tar.gz verify-sig? ( https://distfiles.hacktivis.me/releases/cmd-urlencode/cmd-urlencode-1.0.0.tar.gz.sign )
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	verify-sig	f0b3a8c93ad67e5137bbf53281fed014
+_md5_=1b644bc21014cb6feb951a72d2c54359

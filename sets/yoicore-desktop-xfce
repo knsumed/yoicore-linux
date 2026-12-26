@@ -1,0 +1,24 @@
+# yoiCore desktop: XFCE, complete: panel plugins, settings, files, terminal,
+# editor, pictures, video, locker, screenshots, network, sound and Bluetooth
+@yoicore-session-x11
+app-arch/xarchiver
+app-editors/mousepad
+gnome-base/gnome-keyring
+gnome-extra/nm-applet
+gnome-extra/polkit-gnome
+media-gfx/ristretto
+media-sound/pavucontrol
+media-video/parole
+net-wireless/blueman
+x11-themes/elementary-xfce-icon-theme
+x11-themes/greybird
+xfce-base/xfce4-appfinder
+xfce-base/xfce4-meta
+xfce-base/xfce4-power-manager
+xfce-extra/thunar-archive-plugin
+xfce-extra/xfce4-notifyd
+xfce-extra/xfce4-pulseaudio-plugin
+xfce-extra/xfce4-screensaver
+xfce-extra/xfce4-screenshooter
+xfce-extra/xfce4-taskmanager
+xfce-extra/xfce4-whiskermenu-plugin

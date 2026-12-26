@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for libnet
+EAPI=8
+IUSE=+ssl
+KEYWORDS=amd64
+PDEPEND=ssl? ( >=dev-perl/IO-Socket-SSL-2.7.0 )
+RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* =dev-lang/perl-5.40* =dev-lang/perl-5.38* ~perl-core/libnet-3.150.0 ) dev-lang/perl:= !<perl-core/libnet-3.150.0 !>perl-core/libnet-3.150.0-r999
+SLOT=0
+_md5_=381c4270b4ad982695a14aaab39ec97f

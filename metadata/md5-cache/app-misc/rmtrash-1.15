@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=rm and rmdir that put files into the trash
+EAPI=8
+HOMEPAGE=https://github.com/PhrozenByte/rmtrash
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-misc/trash-cli app-shells/bash sys-apps/which
+SLOT=0
+SRC_URI=https://github.com/PhrozenByte/rmtrash/archive/refs/tags/v1.15.tar.gz -> rmtrash-1.15.gh.tar.gz
+_md5_=1ff1c08fd688d517d3e498b3dbd5ed95

@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure
+DESCRIPTION=Converts RTF files to various formats
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/unrtf/unrtf.html
+INHERIT=flag-o-matic
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=mirror://gnu/unrtf/unrtf-0.21.10.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=1a3af4cb6dde459de8acd24a126331c5

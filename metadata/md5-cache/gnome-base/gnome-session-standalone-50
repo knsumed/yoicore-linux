@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Starts the Phosh and GNOME Flashback sessions without systemd
+EAPI=8
+HOMEPAGE=https://forge.yoicore.invalid/yoicore/yoicore-linux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=gnome-base/gnome-session-50 gnome-base/gnome-settings-daemon dev-libs/glib:2 sys-apps/dbus
+SLOT=0
+_md5_=7633fbb3a45b9640bd0c823b715b7587

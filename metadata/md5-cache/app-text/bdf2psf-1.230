@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Converter to generate console fonts from BDF source fonts
+EAPI=8
+HOMEPAGE=https://packages.debian.org/sid/bdf2psf
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=dev-lang/perl
+SLOT=0
+SRC_URI=mirror://debian/pool/main/c/console-setup/console-setup_1.230.tar.xz
+_md5_=4bc7cf216924b6b5bff223efe4d495b5

@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Replacement fonts for Microsoft's Arial, Times, and Verdana fonts
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=BitstreamVera
+SLOT=0
+SRC_URI=mirror://gentoo/ttf-arkpandora-2.04.tgz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=c24b8490148fb84907d692cfb48b82f5

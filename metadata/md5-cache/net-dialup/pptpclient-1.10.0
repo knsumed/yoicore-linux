@@ -1,0 +1,15 @@
+DEFINED_PHASES=compile install
+DEPEND=net-dialup/ppp dev-lang/perl tk? ( dev-perl/Tk )
+DESCRIPTION=Linux client for PPTP
+EAPI=7
+HOMEPAGE=http://pptpclient.sourceforge.net/
+INHERIT=toolchain-funcs
+IUSE=tk selinux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=net-dialup/ppp dev-lang/perl tk? ( dev-perl/Tk ) sys-apps/iproute2 selinux? ( sec-policy/selinux-ppp )
+RESTRICT=test
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/pptpclient/pptp-1.10.0.tar.gz https://dev.gentoo.org/~pinkbyte/distfiles/pptpclient/pptp-command-20130515.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=8afcce4516b0a9f6e4ce680e8921d1e3

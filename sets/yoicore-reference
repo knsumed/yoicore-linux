@@ -1,0 +1,35 @@
+# yoiCore-linux reference set (roadmap §4): what the MVP builds and tests,
+# on top of @system.  Usage: emerge -pe @yoicore-reference
+@system
+# Toolchain (LLVM default compiler, architecture §5)
+llvm-core/llvm
+llvm-core/clang
+llvm-core/lld
+llvm-runtimes/compiler-rt
+# Kernel and boot
+sys-kernel/vanilla-kernel
+sys-kernel/dracut
+sys-kernel/installkernel
+# Firmware and CPU microcode on every installed system (C53)
+sys-kernel/linux-firmware
+sys-firmware/intel-microcode
+# Filesystems
+sys-fs/btrfs-progs
+sys-fs/dosfstools
+# Package management and build pipeline
+app-portage/gentoolkit
+app-portage/portage-utils
+app-portage/cpuid2cpuflags
+dev-util/ccache
+# Fetches the recipes on installed systems (repos.conf, C66)
+dev-vcs/git
+# System and network
+net-misc/openssh
+dev-build/cmake
+app-editors/nano
+# Installer and ISO
+app-admin/yoi-installer
+app-misc/yoicore-branding
+sys-fs/squashfs-tools
+dev-libs/libisoburn
+sys-fs/mtools

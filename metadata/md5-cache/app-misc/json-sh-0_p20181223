@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=JSON parser written in shell
+EAPI=8
+HOMEPAGE=https://github.com/dominictarr/JSON.sh
+KEYWORDS=amd64
+LICENSE=|| ( MIT Apache-2.0 )
+RDEPEND=app-shells/bash
+SLOT=0
+SRC_URI=https://github.com/dominictarr/JSON.sh/archive/0d5e5c77365f63809bf6e77ef44a1f34b0e05840.tar.gz -> json-sh-0_p20181223.gh.tar.gz
+_md5_=1b71e857d153a6f99cf924b0298fefbd

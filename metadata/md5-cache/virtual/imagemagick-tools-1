@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for imagemagick command line tools
+EAPI=8
+IUSE=jpeg perl postscript png svg tiff
+KEYWORDS=amd64
+RDEPEND=svg? ( media-gfx/imagemagick[jpeg?,perl?,postscript?,png?,svg,tiff?] ) !svg? ( || ( media-gfx/imagemagick[jpeg?,perl?,postscript?,png?,tiff?] media-gfx/graphicsmagick[imagemagick,jpeg?,perl?,postscript?,png?,tiff?] ) )
+SLOT=0
+_md5_=4bce1bfa943f52505d3822a872ef974a

@@ -1,0 +1,11 @@
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Document Type Definition for Gentoo-related XML files
+EAPI=9
+HOMEPAGE=https://gitweb.gentoo.org/data/dtd.git/
+IDEPEND=dev-libs/libxml2
+KEYWORDS=amd64
+LICENSE=public-domain GPL-2+
+RDEPEND=dev-libs/libxml2
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/dev/ulm@gentoo.org/gentoo-dtd-20260615.tar.xz
+_md5_=754fc194e20740d40669310a2116af25

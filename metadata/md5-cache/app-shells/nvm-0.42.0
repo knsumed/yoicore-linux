@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install postinst
+DESCRIPTION=Manage several Node.js versions per user
+EAPI=8
+HOMEPAGE=https://github.com/nvm-sh/nvm
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=net-misc/curl
+SLOT=0
+SRC_URI=https://github.com/nvm-sh/nvm/archive/refs/tags/v0.42.0.tar.gz -> nvm-0.42.0.gh.tar.gz
+_md5_=3d470727a5266f760f1f5d2b66dfca0d

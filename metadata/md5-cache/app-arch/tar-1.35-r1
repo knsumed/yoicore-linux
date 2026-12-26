@@ -1,0 +1,17 @@
+BDEPEND=nls? ( sys-devel/gettext ) verify-sig? ( sec-keys/openpgp-keys-tar ) verify-sig? ( || ( app-alternatives/gpg app-crypt/gnupg[-alternatives(-)] ) >=app-portage/gemato-20.15 )
+DEFINED_PHASES=configure install postinst pretend setup test unpack
+DEPEND=acl? ( virtual/acl ) selinux? ( sys-libs/libselinux ) xattr? ( elibc_glibc? ( sys-apps/attr ) )
+DESCRIPTION=Use this to make tarballs :)
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/tar/
+INHERIT=branding check-reqs multiprocessing toolchain-funcs verify-sig
+IUSE=acl minimal nls selinux test xattr verify-sig
+KEYWORDS=amd64
+LICENSE=GPL-3+
+PDEPEND=app-alternatives/tar
+RDEPEND=acl? ( virtual/acl ) selinux? ( sys-libs/libselinux )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=mirror://gnu/tar/tar-1.35.tar.xz https://alpha.gnu.org/gnu/tar/tar-1.35.tar.xz verify-sig? ( mirror://gnu/tar/tar-1.35.tar.xz.sig https://alpha.gnu.org/gnu/tar/tar-1.35.tar.xz.sig )
+_eclasses_=branding	f4638a0ddf300b69a7009d060b145530	check-reqs	12ab9d3fc16bfe1f87c6fb652324b57c	eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	verify-sig	f0b3a8c93ad67e5137bbf53281fed014
+_md5_=e12bca154284ed1aa6523fd20009b91a

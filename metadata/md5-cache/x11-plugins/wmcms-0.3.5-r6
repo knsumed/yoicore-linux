@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/libX11 >=x11-libs/libdockapp-0.7:=
+DESCRIPTION=WindowMaker CPU and Memory Usage Monitor Dock App
+EAPI=8
+HOMEPAGE=https://www.geocities.ws/neofpo/wmcms.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/libX11 >=x11-libs/libdockapp-0.7:=
+SLOT=0
+SRC_URI=https://www.geocities.ws/neofpo/files/wmcms-0.3.5.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=68cf22360631873203ecaf7bde21b607

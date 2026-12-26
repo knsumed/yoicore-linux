@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=TCP/IP-based ping implementation
+EAPI=7
+HOMEPAGE=https://directory.fsf.org/security/system/poink.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://ep09.pld-linux.org/~mmazur/poink/poink-2.03.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9ff45d4700b67e8875a95e6f2923e114

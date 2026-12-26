@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Scalar::Util and List::Util, also distributed as Scalar::List::Utils
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/Scalar-List-Utils-1.700.0 ) dev-lang/perl:= !<perl-core/Scalar-List-Utils-1.700.0 !>perl-core/Scalar-List-Utils-1.700.0-r999
+SLOT=0
+_md5_=a6ae56bfcce4eef4a95a2d669b177855

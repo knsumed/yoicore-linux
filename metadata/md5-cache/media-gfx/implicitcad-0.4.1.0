@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/blaze-builder:= dev-haskell/blaze-markup:= dev-haskell/blaze-svg:= dev-haskell/data-default-class:= dev-haskell/juicypixels:= dev-haskell/lens:= dev-haskell/linear:= dev-haskell/parallel:= dev-haskell/parsec:= dev-haskell/random:= dev-haskell/show-combinators:= dev-haskell/text:= >=dev-lang/ghc-8.10.6:= extopenscad? ( >=dev-haskell/optparse-applicative-0.10.0:= ) implicitsnap? ( dev-haskell/aeson:= dev-haskell/snap-core:= dev-haskell/snap-server:= dev-haskell/utf8-string:= ) >=dev-haskell/cabal-3.2.1.0 test? ( dev-haskell/hedgehog dev-haskell/hspec dev-haskell/hunit dev-haskell/hw-hspec-hedgehog dev-haskell/quickcheck )
+DESCRIPTION=A math-inspired programmatic 2D & 3D CAD system
+EAPI=8
+HOMEPAGE=https://implicitcad.org/
+INHERIT=haskell-cabal
+IUSE=+docgen +extopenscad implicitsnap test
+KEYWORDS=amd64
+LICENSE=AGPL-3+
+RDEPEND=implicitsnap? ( dev-haskell/snap-core:= dev-haskell/snap-server:= ) dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] virtual/zlib:=
+RESTRICT=!test? ( test )
+SLOT=0/0.4.1.0
+SRC_URI=https://hackage.haskell.org/package/implicit-0.4.1.0/implicit-0.4.1.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=6c1502796ceb843a990fd0432ecb2de1

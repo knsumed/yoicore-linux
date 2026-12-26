@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/dlist:= >=dev-haskell/language-c-0.7.1:= <dev-haskell/language-c-0.11:= >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/hunit >=dev-haskell/shelly-1.9.0 dev-haskell/test-framework dev-haskell/test-framework-hunit dev-haskell/text )
+DESCRIPTION=C->Haskell FFI tool that gives some cross-language type safety
+EAPI=8
+HOMEPAGE=https://github.com/haskell/c2hs
+INHERIT=haskell-cabal
+IUSE=test
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] || ( dev-lang/ghc dev-haskell/process )
+RESTRICT=test !test? ( test )
+SLOT=0
+SRC_URI=https://hackage.haskell.org/package/c2hs-0.28.8/c2hs-0.28.8.tar.gz https://hackage.haskell.org/package/c2hs-0.28.8/revision/3.cabal -> c2hs-0.28.8-rev3.cabal
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b9d4393009ced96c7833f8410f0d2739

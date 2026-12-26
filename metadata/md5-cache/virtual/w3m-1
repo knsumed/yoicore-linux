@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for the w3m web browser
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=|| ( www-client/w3m www-client/w3mmee )
+SLOT=0
+_md5_=b9418af2e685e4c6d48c28111fce6b0b

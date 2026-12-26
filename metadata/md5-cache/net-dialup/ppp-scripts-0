@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DEPEND=!<net-dialup/ppp-2.4.7-r1
+DESCRIPTION=Common set of scripts for various PPP implementations
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!<net-dialup/ppp-2.4.7-r1
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~pinkbyte/distfiles/ppp-scripts-0.tar.xz
+_md5_=fc7a7b4afe47238286c8ddd0e038e87d

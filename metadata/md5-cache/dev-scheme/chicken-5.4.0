@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install postinst prepare test
+DESCRIPTION=Scheme interpreter and native Scheme to C compiler
+EAPI=8
+HOMEPAGE=https://www.call-cc.org/
+INHERIT=toolchain-funcs
+IUSE=static-libs doc
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://code.call-cc.org/releases/5.4.0/chicken-5.4.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=969981d35b6f4253736fccb6e141f241

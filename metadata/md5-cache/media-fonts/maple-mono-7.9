@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Open source monospace font with round corners
+EAPI=8
+HOMEPAGE=https://font.subf.dev/
+INHERIT=font
+IUSE=normal ligature nerd cn X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=!normal? ( ligature? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-TTF.zip -> maple-mono-7.9-ligature-tff.zip nerd? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-NF-unhinted.zip -> maple-mono-7.9-ligature-nerd.zip ) cn? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-CN-unhinted.zip -> maple-mono-7.9-ligature-cn.zip ) ) !ligature? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNL-TTF.zip -> maple-mono-7.9-tff.zip nerd? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNL-NF-unhinted.zip -> maple-mono-7.9-nerd.zip ) cn? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNL-CN-unhinted.zip -> maple-mono-7.9-cn.zip ) ) ) normal? ( ligature? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormal-TTF.zip -> maple-mono-7.9-normal-ligature-tff.zip nerd? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormal-NF-unhinted.zip -> maple-mono-7.9-normal-ligature-nerd.zip ) cn? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormal-CN-unhinted.zip -> maple-mono-7.9-normal-ligature-cn.zip ) ) !ligature? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormalNL-TTF.zip -> maple-mono-7.9-normal-tff.zip nerd? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormalNL-NF-unhinted.zip -> maple-mono-7.9-normal-nerd.zip ) cn? ( https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMonoNormalNL-CN-unhinted.zip -> maple-mono-7.9-normal-cn.zip ) ) )
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=1970963c0f3688d7a7c27ec67ff2842b

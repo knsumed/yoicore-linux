@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=media-libs/libsdl2[video] media-libs/sdl2-ttf media-video/ffmpeg:=
+DESCRIPTION=Compare two videos side by side
+EAPI=8
+HOMEPAGE=https://github.com/pixop/video-compare
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=media-libs/libsdl2[video] media-libs/sdl2-ttf media-video/ffmpeg:=
+SLOT=0
+SRC_URI=https://github.com/pixop/video-compare/archive/refs/tags/20261224.tar.gz -> video-compare-20261224.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=11b661522bbf7ca755b7e0e5fd77982e

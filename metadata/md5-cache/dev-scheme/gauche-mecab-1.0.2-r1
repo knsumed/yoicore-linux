@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=app-text/mecab dev-scheme/gauche:=
+DESCRIPTION=MeCab binding for Gauche
+EAPI=8
+HOMEPAGE=https://github.com/shirok/Gauche-mecab
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=app-text/mecab dev-scheme/gauche:=
+SLOT=0
+SRC_URI=https://github.com/shirok/Gauche-mecab/archive/v1.0.2.tar.gz -> Gauche-mecab-1.0.2.tar.gz
+_md5_=3e89e040524a3ff51d9c77a0318d2128

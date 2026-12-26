@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/aeson:=[profile?] dev-haskell/comonad:=[profile?] >=dev-haskell/indexed-traversable-0.1:=[profile?] <dev-haskell/indexed-traversable-0.2:=[profile?] dev-haskell/invariant:=[profile?] dev-haskell/nonempty-vector:=[profile?] dev-haskell/semigroupoids:=[profile?] dev-haskell/these:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/hedgehog-1.0 >=dev-haskell/hedgehog-fn-1.0 dev-haskell/tasty >=dev-haskell/tasty-hedgehog-1.0 dev-haskell/text ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Non-empty variants of containers data types, with full API
+EAPI=8
+HOMEPAGE=https://github.com/mstksg/nonempty-containers#readme
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-haskell/aeson:=[profile?] dev-haskell/comonad:=[profile?] >=dev-haskell/indexed-traversable-0.1:=[profile?] <dev-haskell/indexed-traversable-0.2:=[profile?] dev-haskell/invariant:=[profile?] dev-haskell/nonempty-vector:=[profile?] dev-haskell/semigroupoids:=[profile?] dev-haskell/these:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.4.0.0
+SRC_URI=https://hackage.haskell.org/package/nonempty-containers-0.4.0.0/nonempty-containers-0.4.0.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=d65c0725666ef6067b15747427c0dd0b

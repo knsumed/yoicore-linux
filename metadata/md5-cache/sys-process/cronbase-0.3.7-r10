@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst
+DEPEND=acct-group/cron
+DESCRIPTION=Base for all cron ebuilds
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/Cron
+INHERIT=readme.gentoo-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=acct-group/cron acct-user/cron
+SLOT=0
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	readme.gentoo-r1	9ca94b2d607e7454ca6cfb44ab8ce327
+_md5_=ef9f357bf3a3ec1d63f1fecd3779a6ac

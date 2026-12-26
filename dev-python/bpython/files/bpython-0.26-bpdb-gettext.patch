@@ -1,0 +1,20 @@
+bpdb never loaded the translations: 'NoneType' object has no attribute 'gettext'
+
+--- a/bpdb/__init__.py
++++ b/bpdb/__init__.py
+@@ -27,6 +27,7 @@
+ 
+ import bpython
+ from bpython.args import version_banner, copyright_banner
++from bpython.translations import init as init_translations
+ from .debugger import BPdb
+ from optparse import OptionParser
+ from pdb import Restart
+@@ -68,6 +69,7 @@
+ 
+ 
+ def main():
++    init_translations()
+     parser = OptionParser(usage="Usage: %prog [options] [file [args]]")
+     parser.add_option(
+         "--version", "-V", action="store_true", help="Print version and exit."

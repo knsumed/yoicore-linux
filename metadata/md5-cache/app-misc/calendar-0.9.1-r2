@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Standard unix calendar program for Linux, ported from OpenBSD
+EAPI=8
+HOMEPAGE=http://bsdcalendar.sourceforge.net/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=http://bsdcalendar.sourceforge.net/calendar-0.9.1.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a14467849c2c76c0118da4a7775715c3

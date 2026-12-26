@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Gentoo curated mimeapps list for KDE Plasma
+EAPI=8
+HOMEPAGE=https://specifications.freedesktop.org/mime-apps-spec/mime-apps-spec-1.0.1.html
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!<kde-plasma/plasma-desktop-6.2.4-r1 !=kde-plasma/plasma-desktop-6.2.5-r0
+SLOT=0
+_md5_=18a1333ebbd90e58fd8083dd517ec1f9

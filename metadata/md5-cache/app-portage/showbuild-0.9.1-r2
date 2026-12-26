@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Script to follow log of running portage builds
+EAPI=8
+HOMEPAGE=https://github.com/junghans/cj-overlay
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-shells/bash sys-apps/coreutils sys-apps/portage
+SLOT=0
+_md5_=5c997f058b0c6852b662798435c695a8

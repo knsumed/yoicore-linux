@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manage /usr/bin/mpg123 symlink
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Eselect
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-eselect/eselect-lib-bin-symlink
+SLOT=0
+_md5_=b88f3114229c9cbbd1849df949937af8

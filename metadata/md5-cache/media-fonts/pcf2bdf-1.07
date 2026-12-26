@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Converts PCF fonts to BDF fonts
+EAPI=8
+HOMEPAGE=https://github.com/ganaware/pcf2bdf/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/ganaware/pcf2bdf/archive/refs/tags/1.07.tar.gz -> pcf2bdf-1.07.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e25743d5c64d381d0d27f5a9d44c6419

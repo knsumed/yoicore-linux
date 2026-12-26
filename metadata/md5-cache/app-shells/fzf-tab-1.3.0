@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Replace the zsh completion menu by fzf
+EAPI=8
+HOMEPAGE=https://github.com/Aloxaf/fzf-tab
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/fzf app-shells/zsh
+SLOT=0
+SRC_URI=https://github.com/Aloxaf/fzf-tab/archive/refs/tags/v1.3.0.tar.gz -> fzf-tab-1.3.0.gh.tar.gz
+_md5_=c422b61b22ae6cf9df9315a40fd48490

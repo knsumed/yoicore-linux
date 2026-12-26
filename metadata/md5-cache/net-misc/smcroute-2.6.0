@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure setup
+DEPEND=caps? ( sys-libs/libcap ) systemd? ( sys-apps/systemd:0= )
+DESCRIPTION=A static multicast routing daemon
+EAPI=8
+HOMEPAGE=https://troglobit.com/projects/smcroute/
+INHERIT=linux-info
+IUSE=caps systemd
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=caps? ( sys-libs/libcap ) systemd? ( sys-apps/systemd:0= )
+SLOT=0
+SRC_URI=https://github.com/troglobit/smcroute/releases/download/2.6.0/smcroute-2.6.0.tar.gz
+_eclasses_=linux-info	efd923656513c879204fec6638eadee5	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2e8b92182aa2f5e55949beed823e2b14

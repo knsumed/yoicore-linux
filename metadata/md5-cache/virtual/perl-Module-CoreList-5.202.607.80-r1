@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Module-CoreList
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( ~dev-lang/perl-5.44.0 ~perl-core/Module-CoreList-5.202.607.80 ) dev-lang/perl:= !<perl-core/Module-CoreList-5.202.607.80 !>perl-core/Module-CoreList-5.202.607.80-r999
+SLOT=0
+_md5_=8f08435e81fe7570f509031c47fd77d3

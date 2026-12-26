@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Malay dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://extensions.openoffice.org/en/project/kamus-bahasa-malaysia-malay-dictionary
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=FDL-1.2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/aoo-extensions/ms_my.oxt -> myspell-ms-20100407.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=2281a36afa14ef67c2a11edde59f91e0

@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig || ( >=dev-lang/rust-bin-1.95:* >=dev-lang/rust-1.95:* )
+DEFINED_PHASES=compile configure install setup test unpack
+DEPEND=dev-libs/libusb:1 virtual/libudev:=
+DESCRIPTION=TUI for controlling and monitoring Framework Computers hardware built in Rust
+EAPI=8
+HOMEPAGE=https://github.com/grouzen/framework-tool-tui
+INHERIT=cargo
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=MIT Apache-2.0 BSD MIT MPL-2.0 Unicode-3.0 Unicode-DFS-2016 WTFPL-2 ZLIB MIT BSD
+RDEPEND=dev-libs/libusb:1 virtual/libudev:=
+SLOT=0
+SRC_URI=https://github.com/grouzen/framework-tool-tui/archive/refs/tags/v0.10.1.tar.gz -> framework-tool-tui-0.10.1.tar.gz mirror://gentoo/framework-tool-tui-0.10.1-crates.tar.xz
+_eclasses_=cargo	e2e65b39712dbe4af71b532d3d26363b	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	rust	d2da4aa614adc34eea872ca9a6173d0a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f4a1eed39ac4c7de30e21c5ce53943fd

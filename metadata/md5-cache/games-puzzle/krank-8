@@ -1,0 +1,12 @@
+DEFINED_PHASES=install
+DESCRIPTION=Little casual game
+EAPI=7
+HOMEPAGE=https://gitlab.com/mazes_80/krank
+INHERIT=desktop
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=dev-python/pygame
+SLOT=0
+SRC_URI=https://gitlab.com/mazes_80/krank/-/archive/8/krank-8.tar.bz2
+_eclasses_=desktop	e447b5f77146d69797e9f03ff177f3f1
+_md5_=bcda59a84aebc8adce0a3bd3073c23de

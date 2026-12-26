@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Command line to-do list in a plain text file
+EAPI=8
+HOMEPAGE=https://todotxt.org
+INHERIT=bash-completion-r1
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=app-shells/bash
+SLOT=0
+SRC_URI=https://github.com/todotxt/todo.txt-cli/archive/refs/tags/v2.15.0.tar.gz -> todo-txt-2.15.0.gh.tar.gz
+_eclasses_=bash-completion-r1	4386cfb12ede6cd8f0c1987d2e88da5f	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b9be60ecc47793285fe6bada249ed952

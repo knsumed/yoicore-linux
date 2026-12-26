@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=A high quality set of animated mouse cursors
+EAPI=8
+HOMEPAGE=https://store.kde.org/p/999915/
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+RDEPEND=x11-libs/libXcursor
+SLOT=0
+SRC_URI=mirror://gentoo/5532-BlueGlass-XCursors-3D-0.4.tar.bz2
+_md5_=c0db8b3a9b096a833f563087d56bf195

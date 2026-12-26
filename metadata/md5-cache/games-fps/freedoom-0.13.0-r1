@@ -1,0 +1,9 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=A complete free-content single-player focused game based on the Doom engine
+EAPI=8
+HOMEPAGE=https://freedoom.github.io
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=~games-fps/freedoom-data-0.13.0 || ( games-engines/uzdoom games-engines/odamex games-fps/chocolate-doom games-fps/dsda-doom )
+SLOT=0
+_md5_=bd2c2d07230b7c637e37536ab4de9d16

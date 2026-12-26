@@ -1,0 +1,13 @@
+BDEPEND=>=app-editors/emacs-27.2:*
+DEFINED_PHASES=compile configure info install postinst postrm prepare setup test unpack
+DESCRIPTION=Enhances Emacs support for Scheme
+EAPI=7
+HOMEPAGE=https://www.neilvandyke.org/quack/
+INHERIT=elisp
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-editors/emacs-27.2:*
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/quack-0.48.el.xz
+_eclasses_=elisp	46292cd5379143164fb87df42b872e5f	elisp-common	af0b23d31469d538d402c81481e6343e
+_md5_=055f52429f41af4817609a86dda5745e

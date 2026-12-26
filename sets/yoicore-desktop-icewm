@@ -1,0 +1,12 @@
+# yoiCore desktop: IceWM (its taskbar and menu are its own)
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/xss-lock
+x11-terms/xterm
+x11-themes/iceicons
+x11-wm/icewm

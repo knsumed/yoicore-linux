@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=OpenRC service for greetd (Gentoo's greetd only ships a systemd unit)
+EAPI=8
+HOMEPAGE=https://git.sr.ht/~kennylevinsen/greetd
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=gui-libs/greetd
+SLOT=0
+_md5_=8108a5df507f49253dcd1fe8abb26db2

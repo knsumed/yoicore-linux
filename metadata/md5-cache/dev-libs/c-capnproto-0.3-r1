@@ -1,0 +1,10 @@
+BDEPEND=app-arch/xz-utils
+DEFINED_PHASES=install
+DESCRIPTION=C library/compiler for the Cap'n Proto serialization/RPC protocol
+EAPI=8
+HOMEPAGE=https://github.com/opensourcerouting/c-capnproto
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/opensourcerouting/c-capnproto/releases/download/c-capnproto-0.3/c-capnproto-0.3.tar.xz
+_md5_=9755cd95f34af1d565284005c8fef239

@@ -1,0 +1,15 @@
+BDEPEND=app-text/t1utils virtual/latex-base >=sys-apps/texinfo-4.2-r5
+DEFINED_PHASES=compile install postinst postrm prepare
+DEPEND=virtual/latex-base
+DESCRIPTION=Culmus fonts support for latex
+EAPI=7
+HOMEPAGE=https://ivritex.sourceforge.net/
+INHERIT=latex-package
+IUSE=examples
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=virtual/latex-base virtual/latex-base
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/ivritex/culmus-latex-0.7_src.tar.gz -> culmus-latex-0.7.tar.gz https://downloads.sourceforge.net/culmus/culmus-0.105.tar.gz https://downloads.sourceforge.net/culmus/culmus-type1-0.105.tar.gz
+_eclasses_=eapi8-dosym	5ac4857ad078256d939c44f7c64197a9	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	latex-package	f6529cd874a632d3343b4d264a70a0bc
+_md5_=a1fd1c00e044b2620e8b76ea95a55607

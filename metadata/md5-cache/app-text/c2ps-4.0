@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Generates a beautified ps document from a source file (c/c++)
+EAPI=7
+HOMEPAGE=https://www.cs.technion.ac.il/users/c2ps
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://www.cs.technion.ac.il/users/c2ps/c2ps-4.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=cad4d6b7e79fa53f4938d10e04ca8574

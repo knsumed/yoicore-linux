@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure install postinst postrm unpack
+DEPEND=>=dev-libs/libxml2-2.4.19
+DESCRIPTION=DTD from the Scrollkeeper package
+EAPI=8
+HOMEPAGE=https://scrollkeeper.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=FDL-1.1
+RDEPEND=>=dev-libs/libxml2-2.4.19
+SLOT=1.0
+SRC_URI=https://scrollkeeper.sourceforge.net/dtds/scrollkeeper-omf-1.0/scrollkeeper-omf.dtd
+_md5_=d8c2e207dde8fb2f758c89d83ed95a02

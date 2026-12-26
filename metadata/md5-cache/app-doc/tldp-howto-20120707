@@ -1,0 +1,12 @@
+DEFINED_PHASES=install unpack
+DESCRIPTION=The Linux Documentation Project HOWTOs
+EAPI=7
+HOMEPAGE=https://tldp.org
+IUSE=+html htmlsingle pdf text
+KEYWORDS=amd64
+LICENSE=FDL-1.2
+REQUIRED_USE=|| ( html htmlsingle pdf text )
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=html? ( https://www.ibiblio.org/pub/Linux/docs/HOWTO/other-formats/html/Linux-html-HOWTOs-20120707.tar.bz2 ) htmlsingle? ( https://www.ibiblio.org/pub/Linux/docs/HOWTO/other-formats/html_single/Linux-html-single-HOWTOs-20120707.tar.bz2 ) pdf? ( https://www.ibiblio.org/pub/Linux/docs/HOWTO/other-formats/pdf/Linux-pdf-HOWTOs-20120707.tar.bz2 ) text? ( https://www.ibiblio.org/pub/Linux/docs/HOWTO/Linux-HOWTOs-20120707.tar.bz2 )
+_md5_=9fbf22714d0c7ff1b3aa623ea0faab2e

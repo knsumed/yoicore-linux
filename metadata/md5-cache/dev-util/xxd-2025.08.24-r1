@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Standalone version of Vim's xxd
+EAPI=8
+HOMEPAGE=https://www.vim.org https://github.com/vim/vim
+INHERIT=bash-completion-r1 toolchain-funcs
+KEYWORDS=amd64
+LICENSE=|| ( GPL-2 MIT )
+RDEPEND=!<app-editors/vim-core-9.1.1652-r1
+SLOT=0
+SRC_URI=https://github.com/vim/vim/archive/v9.1.1683.tar.gz -> vim-9.1.1683.tar.gz
+_eclasses_=bash-completion-r1	4386cfb12ede6cd8f0c1987d2e88da5f	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=79d0b11ae0bf4d1bf2ec13accee1047a

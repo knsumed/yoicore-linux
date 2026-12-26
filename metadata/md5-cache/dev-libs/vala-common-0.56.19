@@ -1,0 +1,12 @@
+BDEPEND=app-arch/xz-utils
+DEFINED_PHASES=compile configure install
+DESCRIPTION=Build infrastructure for packages that use Vala
+EAPI=8
+HOMEPAGE=https://vala.dev
+INHERIT=gnome.org
+KEYWORDS=amd64
+LICENSE=LGPL-2.1+
+SLOT=0
+SRC_URI=mirror://gnome/sources/vala/0.56/vala-0.56.19.tar.xz
+_eclasses_=gnome.org	e1b4f392dbfedfb8974b71b017937f08
+_md5_=0c65b979cbef47de976c7e2dc62780cd

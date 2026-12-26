@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install unpack
+DESCRIPTION=Program to link two /dev/net/tun to form virtual ethernet
+EAPI=8
+HOMEPAGE=https://grumpf.hope-2000.org/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://grumpf.hope-2000.org/taptap.c -> taptap-1.0.c
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c0a466f00bc1315b4e2a5cb998d0a26b

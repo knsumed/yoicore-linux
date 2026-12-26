@@ -1,0 +1,12 @@
+DEFINED_PHASES=install
+DEPEND=>=dev-lang/perl-5.6.0
+DESCRIPTION=Utility to switch network profiles on the fly
+EAPI=8
+HOMEPAGE=https://muthanna.com/quickswitch/index.html
+IUSE=ncurses
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=ncurses? ( dev-perl/CursesWidgets )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/quickswitch/quickswitch-1.05.tar.gz
+_md5_=9326bca17f109afd17e6569753b4a61a

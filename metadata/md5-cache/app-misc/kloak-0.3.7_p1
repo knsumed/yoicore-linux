@@ -1,0 +1,15 @@
+BDEPEND=app-text/ronn-ng virtual/pkgconfig
+DEFINED_PHASES=configure install postinst postrm prepare pretend setup
+DEPEND=dev-libs/libevdev dev-libs/libsodium
+DESCRIPTION=A privacy tool that makes keystroke biometrics less effective
+EAPI=8
+HOMEPAGE=https://github.com/Whonix/kloak
+INHERIT=toolchain-funcs linux-info udev
+IUSE=systemd apparmor
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/libevdev dev-libs/libsodium
+SLOT=0
+SRC_URI=https://github.com/Whonix/kloak/archive/0.3.7-1.tar.gz -> kloak-0.3.7-1.tar.gz
+_eclasses_=linux-info	efd923656513c879204fec6638eadee5	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	udev	1a23882bb73bc31c64a6f00a5e515f34
+_md5_=12108dc64db694d7db25517e1ef19cc7

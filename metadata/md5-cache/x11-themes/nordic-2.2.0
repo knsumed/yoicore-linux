@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Dark theme with the Nord palette for GTK desktops
+EAPI=8
+HOMEPAGE=https://github.com/EliverLara/Nordic
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/EliverLara/Nordic/archive/refs/tags/v2.2.0.tar.gz -> nordic-2.2.0.gh.tar.gz
+_md5_=7498527b3317aa6d3558f57662ccf347

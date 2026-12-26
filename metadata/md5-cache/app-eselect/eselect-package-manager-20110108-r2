@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages PACKAGE_MANAGER environment variable
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Eselect
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-admin/eselect-1.1.1
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/eselect/eselect-package-manager-20110108.tar.bz2
+_md5_=5094d865c437af139ae13b43868109b9

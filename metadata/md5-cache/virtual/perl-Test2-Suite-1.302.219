@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Test2-Suite
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/Test2-Suite-1.302.219 ) dev-lang/perl:= !<perl-core/Test2-Suite-1.302.219 !>perl-core/Test2-Suite-1.302.219-r999
+SLOT=0
+_md5_=aac9fd5f79409ae138c2e2f676787ec5

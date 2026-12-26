@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=sci-libs/cfitsio:0= media-libs/libpng:0=
+DESCRIPTION=FITS to PNG converter
+EAPI=8
+HOMEPAGE=http://integral.physics.muni.cz/fitspng/
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=sci-libs/cfitsio:0= media-libs/libpng:0=
+SLOT=0
+SRC_URI=ftp://integral.physics.muni.cz/pub/fitspng/fitspng-2.0.tar.gz
+_md5_=661362e7eafd6397dc723f21ba19d590

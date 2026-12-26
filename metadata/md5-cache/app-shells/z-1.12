@@ -1,0 +1,9 @@
+DEFINED_PHASES=compile install postinst prepare
+DESCRIPTION=Tracks your most used directories, based on 'frecency'
+EAPI=8
+HOMEPAGE=https://github.com/rupa/z
+KEYWORDS=amd64
+LICENSE=WTFPL-2
+SLOT=0
+SRC_URI=https://github.com/rupa/z/archive/refs/tags/v1.12.tar.gz -> z-1.12.gh.tar.gz
+_md5_=327aff7708ffdfe9e34d50c6dd035be0

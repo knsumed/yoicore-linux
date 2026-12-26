@@ -1,0 +1,16 @@
+# Copyright 1999-2025 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+ASPELL_LANG="Sardinian"
+ASPELL_VERSION=5
+MY_P="${PN/aspell/aspell"${ASPELL_VERSION}"}-${PV}"
+
+inherit aspell-dict-r1
+
+SRC_URI="mirror://gnu/gnu/${PN%-*}/dict/${PN/aspell-/}/${MY_P}.tar.bz2"
+S="${WORKDIR}/${MY_P}"
+
+LICENSE="GPL-2"
+KEYWORDS="amd64"

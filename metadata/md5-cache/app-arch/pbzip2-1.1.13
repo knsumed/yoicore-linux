@@ -1,0 +1,14 @@
+DEFINED_PHASES=configure install prepare
+DEPEND=!static? ( app-arch/bzip2 ) static? ( app-arch/bzip2[static-libs(+)] )
+DESCRIPTION=Parallel bzip2 (de)compressor using libbz2
+EAPI=7
+HOMEPAGE=http://compression.ca/pbzip2/ https://launchpad.net/pbzip2
+INHERIT=flag-o-matic toolchain-funcs
+IUSE=static
+KEYWORDS=amd64
+LICENSE=BZIP2
+RDEPEND=!static? ( app-arch/bzip2 )
+SLOT=0
+SRC_URI=https://launchpad.net/pbzip2/1.1/1.1.13/+download/pbzip2-1.1.13.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ef1d4de20381a9221b9399b5a36a4488

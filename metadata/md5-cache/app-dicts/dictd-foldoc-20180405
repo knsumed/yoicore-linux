@@ -1,0 +1,11 @@
+BDEPEND=>=app-text/dictd-1.13.0-r3
+DEFINED_PHASES=compile install postrm prepare unpack
+DESCRIPTION=The Free On-line Dictionary of Computing for dict
+EAPI=8
+HOMEPAGE=https://foldoc.org
+KEYWORDS=amd64
+LICENSE=FDL-1.1+
+RDEPEND=>=app-text/dictd-1.13.0-r3
+SLOT=0
+SRC_URI=https://web.archive.org/web/20180405153121/http://foldoc.org/Dictionary -> dictd-foldoc-20180405.txt
+_md5_=26b9a6334bbd31faf5a6b79b57f97ad2

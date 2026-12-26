@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Stateless, zlib-compatible, and very fast compression library
+EAPI=8
+HOMEPAGE=http://1wt.eu/projects/libslz
+INHERIT=toolchain-funcs
+IUSE=tools
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0/1
+SRC_URI=http://git.1wt.eu/web?p=libslz.git;a=snapshot;h=v1.2.0;sf=tbz2 -> libslz-1.2.0.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=dd9bc9967593f61c48369a3c18a77e42

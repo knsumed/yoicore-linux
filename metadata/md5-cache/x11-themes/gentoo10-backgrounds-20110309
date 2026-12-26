@@ -1,0 +1,10 @@
+BDEPEND=app-arch/xz-utils
+DEFINED_PHASES=install prepare
+DESCRIPTION=Gentoo - 10 Years Compiling Background Artwork
+EAPI=8
+HOMEPAGE=https://www.gentoo.org/inside-gentoo/artwork/
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-3.0
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~flameeyes/gentoo10-backgrounds-20110309.tar.xz
+_md5_=d2fc8b816083af59cb95a6c6ec7378b5

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Optimally generate PCF files from BDF files
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-arch/gzip x11-apps/bdftopcf
+SLOT=0
+SRC_URI=mirror://gentoo/ebdftopcf-2.tar.bz2
+_md5_=2b424b235f9d689a92d9620d1d4d0de3

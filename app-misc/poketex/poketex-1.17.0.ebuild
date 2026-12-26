@@ -1,0 +1,236 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.2
+	allocator-api2@0.2.16
+	ansi-to-tui@8.0.1
+	anstream@0.6.18
+	anstyle@1.0.4
+	anstyle-parse@0.2.2
+	anstyle-query@1.0.0
+	anstyle-wincon@3.0.6
+	anyhow@1.0.79
+	atomic@0.6.1
+	autocfg@1.1.0
+	base64@0.22.1
+	bit-set@0.5.3
+	bit-vec@0.6.3
+	bitflags@1.3.2
+	bitflags@2.10.0
+	block-buffer@0.10.4
+	bumpalo@3.19.1
+	bytemuck@1.24.0
+	castaway@0.2.3
+	cfg-if@1.0.4
+	cfg_aliases@0.2.1
+	clap@4.4.7
+	clap_builder@4.4.7
+	clap_derive@4.4.7
+	clap_lex@0.6.0
+	colorchoice@1.0.0
+	compact_str@0.9.0
+	convert_case@0.10.0
+	cpufeatures@0.2.17
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.7
+	csscolorparser@0.6.2
+	deltae@0.3.2
+	deranged@0.5.5
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	digest@0.10.7
+	document-features@0.2.12
+	either@1.9.0
+	equivalent@1.0.2
+	errno@0.3.14
+	euclid@0.22.13
+	fancy-regex@0.11.0
+	filedescriptor@0.8.3
+	finl_unicode@1.4.0
+	fixedbitset@0.4.2
+	fnv@1.0.7
+	foldhash@0.2.0
+	fuzzy-matcher@0.3.7
+	generic-array@0.14.7
+	getrandom@0.3.4
+	hashbrown@0.16.1
+	heck@0.4.1
+	heck@0.5.0
+	hermit-abi@0.3.9
+	hex@0.4.3
+	indoc@2.0.5
+	instability@0.3.2
+	is_terminal_polyfill@1.70.1
+	itertools@0.14.0
+	itoa@1.0.5
+	js-sys@0.3.85
+	kasuari@0.4.11
+	lab@0.11.0
+	lazy_static@1.4.0
+	libc@0.2.180
+	line-clipping@0.3.5
+	linux-raw-sys@0.11.0
+	litrs@1.0.0
+	lock_api@0.4.9
+	log@0.4.17
+	lru@0.16.3
+	mac_address@1.1.8
+	memchr@2.6.4
+	memmem@0.1.1
+	memoffset@0.9.1
+	minimal-lexical@0.2.1
+	mio@1.0.2
+	nix@0.29.0
+	nom@7.1.3
+	nom@8.0.0
+	num-conv@0.2.0
+	num-derive@0.4.2
+	num-traits@0.2.19
+	num_threads@0.1.7
+	once_cell@1.19.0
+	ordered-float@4.6.0
+	parking_lot@0.12.1
+	parking_lot_core@0.9.6
+	pest@2.8.5
+	pest_derive@2.8.5
+	pest_generator@2.8.5
+	pest_meta@2.8.5
+	phf@0.11.3
+	phf_codegen@0.11.3
+	phf_generator@0.11.3
+	phf_macros@0.11.3
+	phf_shared@0.11.3
+	portable-atomic@1.13.0
+	powerfmt@0.2.0
+	proc-macro2@1.0.106
+	quote@1.0.44
+	r-efi@5.3.0
+	rand@0.8.6
+	rand_core@0.6.4
+	ratatui@0.30.0
+	ratatui-core@0.1.0
+	ratatui-crossterm@0.1.0
+	ratatui-macros@0.7.0
+	ratatui-termwiz@0.1.0
+	ratatui-widgets@0.3.0
+	redox_syscall@0.2.16
+	regex@1.10.2
+	regex-automata@0.4.3
+	regex-syntax@0.8.2
+	rustc_version@0.4.1
+	rustix@1.1.3
+	rustversion@1.0.14
+	ryu@1.0.12
+	scopeguard@1.1.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.91
+	sha2@0.10.9
+	signal-hook@0.3.17
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.0
+	simdutf8@0.1.4
+	siphasher@1.0.2
+	smallvec@1.10.0
+	smawk@0.3.2
+	static_assertions@1.1.0
+	strsim@0.10.0
+	strsim@0.11.1
+	strum@0.27.2
+	strum_macros@0.27.2
+	syn@1.0.107
+	syn@2.0.114
+	sys-locale@0.3.1
+	terminfo@0.9.0
+	termios@0.3.3
+	termwiz@0.23.3
+	textwrap@0.16.0
+	thiserror@1.0.55
+	thiserror@2.0.18
+	thiserror-impl@1.0.55
+	thiserror-impl@2.0.18
+	thread_local@1.1.9
+	time@0.3.47
+	time-core@0.1.8
+	tui-input@0.15.3
+	typenum@1.19.0
+	ucd-trie@0.1.7
+	unicode-ident@1.0.6
+	unicode-linebreak@0.1.5
+	unicode-segmentation@1.13.2
+	unicode-truncate@2.0.1
+	unicode-width@0.1.13
+	unicode-width@0.2.2
+	utf8parse@0.2.1
+	uuid@1.20.0
+	version_check@0.9.4
+	vtparse@0.6.2
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasip2@1.0.2+wasi-0.2.9
+	wasm-bindgen@0.2.108
+	wasm-bindgen-macro@0.2.108
+	wasm-bindgen-macro-support@0.2.108
+	wasm-bindgen-shared@0.2.108
+	wezterm-bidi@0.2.3
+	wezterm-blob-leases@0.1.1
+	wezterm-color-types@0.3.0
+	wezterm-dynamic@0.2.1
+	wezterm-dynamic-derive@0.1.1
+	wezterm-input-types@0.1.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.42.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.42.1
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.42.1
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.42.1
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.42.1
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.42.1
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.42.1
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.42.1
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen@0.51.0
+	xdg@2.5.2
+"
+
+inherit cargo
+
+DESCRIPTION="Simple Pokedex based on TUI"
+HOMEPAGE="https://github.com/ckaznable/poketex"
+SRC_URI="
+	https://github.com/ckaznable/poketex/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Unicode-DFS-2016 WTFPL-2 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

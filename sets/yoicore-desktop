@@ -1,0 +1,6 @@
+# yoiCore desktop (architecture C37, changed 2026-12-19): advina, the
+# maintainer's own desktop, with every program it calls (@yoicore-advina),
+# and Firefox (binary).  COSMIC stays available: cosmic-base/cosmic-meta.
+@yoicore-advina
+@yoicore-hardware
+www-client/firefox-bin

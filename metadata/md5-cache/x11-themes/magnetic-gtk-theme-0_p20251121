@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Modern theme for GTK with four colour schemes
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Magnetic-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Magnetic-gtk-theme/archive/6d315e6374cf0947c2dcaa50bf10bd2b264cc550.tar.gz -> magnetic-gtk-theme-0_p20251121.gh.tar.gz
+_md5_=016cbda1920e22c555477415ac20af48

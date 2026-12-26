@@ -1,0 +1,13 @@
+BDEPEND=>=app-editors/emacs-27.2:*
+DEFINED_PHASES=compile configure info install postinst postrm prepare setup test unpack
+DESCRIPTION=An Emacs major mode for editing Jam files
+EAPI=8
+HOMEPAGE=https://web.archive.org/web/20100211015821/http://www.tenfoot.org.uk/index.html
+INHERIT=elisp
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-editors/emacs-27.2:*
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/jam-mode-0.3.el.xz
+_eclasses_=elisp	46292cd5379143164fb87df42b872e5f	elisp-common	af0b23d31469d538d402c81481e6343e
+_md5_=e99f374e9496b025e56329687e68d508

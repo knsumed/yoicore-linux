@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Numix icons with square shapes
+EAPI=8
+HOMEPAGE=https://github.com/numixproject/numix-icon-theme-square
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/numix-icon-theme
+SLOT=0
+SRC_URI=https://github.com/numixproject/numix-icon-theme-square/archive/refs/tags/26.02.21.tar.gz -> numix-icon-theme-square-26.02.21.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=931c3cd30ac1ecf9b0ec2442239587e0

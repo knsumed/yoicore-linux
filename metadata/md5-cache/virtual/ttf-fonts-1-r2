@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Serif/Sans/Monospace font packages
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( media-fonts/liberation-fonts media-fonts/dejavu media-fonts/croscorefonts media-fonts/droid media-fonts/freefont media-fonts/corefonts )
+SLOT=0
+_md5_=34508d62bdd862ac7870cdaf27efd139

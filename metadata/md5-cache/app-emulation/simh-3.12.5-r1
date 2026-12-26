@@ -1,0 +1,14 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=compile install prepare
+DEPEND=net-libs/libpcap dev-libs/libpcre:3 media-libs/libpng:=
+DESCRIPTION=a simulator for historical computers such as Vax, PDP-11 etc.
+EAPI=9
+HOMEPAGE=https://simh.trailing-edge.com/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=net-libs/libpcap dev-libs/libpcre:3 media-libs/libpng:=
+SLOT=0
+SRC_URI=https://simh.trailing-edge.com/sources/simhv312-5.zip -> simh-3.12.5.zip
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f7e33f914d9a074098de56ff14212327

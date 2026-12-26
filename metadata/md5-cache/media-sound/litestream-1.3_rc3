@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Litstream is a lightweight and robust shoutcast-compatible streaming mp3 server
+EAPI=7
+HOMEPAGE=http://www.litestream.org/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=http://litestream.org/litestream/litestream-1.3RC3.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=dbe9eabf94feaf9f55cce6b009abb2c4

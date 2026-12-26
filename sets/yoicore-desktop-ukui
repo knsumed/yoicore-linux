@@ -1,0 +1,37 @@
+# yoiCore desktop: UKUI, the desktop of openKylin and Ubuntu Kylin (Wayland, on its own
+# compositor): panel, start menu, search, side bar, settings, files, screen lock
+@yoicore-session-wayland
+app-arch/engrampa
+app-editors/pluma
+app-text/atril
+gnome-base/gnome-keyring
+gui-apps/grim
+gui-apps/slurp
+mate-extra/mate-calc
+mate-extra/mate-system-monitor
+media-gfx/eom
+media-sound/pavucontrol
+sys-apps/gnome-disk-utility
+ukui-base/kylin-nm
+ukui-base/kylin-wayland-compositor
+ukui-base/peony
+ukui-base/qt6-ukui-platformtheme
+ukui-base/ukui-biometric-auth
+ukui-base/ukui-bluetooth
+ukui-base/ukui-control-center
+ukui-base/ukui-menu
+ukui-base/ukui-menu-extensions
+ukui-base/ukui-notification
+ukui-base/ukui-panel
+ukui-base/ukui-power-manager
+ukui-base/ukui-screensaver
+ukui-base/ukui-search
+ukui-base/ukui-session-manager
+ukui-base/ukui-settings-daemon
+ukui-base/ukui-sidebar
+ukui-base/ukui-sni
+ukui-base/ukui-themes
+ukui-base/ukui-volume-control
+ukui-base/ukui-wallpapers
+ukui-base/ukui-window-switch
+x11-terms/mate-terminal

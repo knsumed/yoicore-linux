@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=media-libs/gd[jpeg,png,truetype]
+DESCRIPTION=Take pictures with a webcam from the command line
+EAPI=8
+HOMEPAGE=https://github.com/fsphil/fswebcam
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=media-libs/gd[jpeg,png,truetype]
+SLOT=0
+SRC_URI=https://github.com/fsphil/fswebcam/archive/8fad43f078d849ad55e0af1e4b93a8c54508019d.tar.gz -> fswebcam-0_p20261012.gh.tar.gz
+_md5_=0eff3fcdcd28f0d88945c5ca3e9db331

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst preinst prerm pretend
+DESCRIPTION=System user: xrdp
+EAPI=9
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-user
+KEYWORDS=amd64
+RDEPEND=acct-group/xrdp
+SLOT=0
+_eclasses_=acct-user	c6c1098282f2c949dddbbd42acc6c8c6	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=41fbc58f65cb32c9714c05fc2ac167e0

@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Indonesian dictionaries for myspell/hunspell
+EAPI=8
+HOMEPAGE=https://extensions.libreoffice.org/extension-center/indonesian-dictionary-kamus-indonesia-by-benitius
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/id-id.oxt -> myspell-id-2.0.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=17e7407bcb0aca611b99b5d831883be4

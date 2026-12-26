@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Save and restore tmux sessions across restarts
+EAPI=8
+HOMEPAGE=https://github.com/tmux-plugins/tmux-resurrect
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-misc/tmux
+SLOT=0
+SRC_URI=https://github.com/tmux-plugins/tmux-resurrect/archive/refs/tags/v4.0.0.tar.gz -> tmux-resurrect-4.0.0.gh.tar.gz
+_md5_=f0c64da12d645327be2f7c28823e7792

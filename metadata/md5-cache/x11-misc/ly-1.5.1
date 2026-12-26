@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig || ( dev-lang/zig:0.17 dev-lang/zig-bin:0.17 ) virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst prepare setup test unpack
+DEPEND=sys-libs/pam X? ( x11-libs/libxcb )
+DESCRIPTION=A lightweight TUI (ncurses-like) display manager for Linux and BSD
+EAPI=8
+HOMEPAGE=https://github.com/fairyglade/ly
+INHERIT=pam systemd zig
+IUSE=X
+KEYWORDS=amd64
+LICENSE=WTFPL-2
+RDEPEND=sys-libs/pam X? ( x11-libs/libxcb ) app-misc/brightnessctl X? ( x11-base/xorg-server x11-apps/xauth x11-apps/xrdb )
+SLOT=0
+SRC_URI=https://github.com/fairyglade/ly/archive/refs/tags/v1.5.1.tar.gz -> ly-1.5.1.gh.tar.gz https://github.com/LuaJIT/LuaJIT/archive/18b087cd2cd4ddc4a79782bf155383a689d5093d.tar.gz -> N-V-__8AAODpQgCVrpfzE2ze9FA_rOuByh3WKyIyk5iS_o9a.tar.gz https://github.com/AnErrupTion/termbox2/archive/496730697c662893eec43192f48ff616c2539da6.tar.gz -> N-V-__8AAOEWBQDt5tNdIzIFY6n8DdZsCP-6MyLoNS20wgpA.tar.gz https://github.com/ziglang/translate-c/archive/38d8339d9050eafe5dcf85b4fc9368576ca967e1.tar.gz -> translate_c-0.0.0-Q_BUWoROBwAyokT5SJSw4YIrwdLd1w53i-pEYwBDqXZt.tar.gz https://github.com/AshAmetrine/zigini/archive/085badbf90e25016f4609b5bde334689cdb41c5c.tar.gz -> zigini-0.6.0-BSkB7UtYAAB6b6HEm3Pjj5WIy-uiuBYsNTNCUENVwL1t.tar.gz https://github.com/natecraddock/ziglua/archive/89b445c92113170c4ca2ff16b256cd24f300c743.tar.gz -> zlua-0.1.0-hGRpC1yrBQD9E43yOh9oeuNDrmg2hQwCD_3GmJdI1bCn.tar.gz https://github.com/Hejsil/zig-clap/archive/05faf3905e8548f5cc269a8836e154065e70128d.tar.gz -> clap-0.12.0-oBajB4XpAQCF1WRKnD5KOKPsnwwT_NNdAJ7Ww3irYJac.tar.gz https://github.com/Vexu/arocc/archive/d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz -> aro-0.0.0-JSD1QtuBNwCASyBtNF3pqTl_W3oAJQGEVyFAtrBSE_Pa.tar.gz https://github.com/ziglibs/ini/archive/10cfba648f709588ab2f8785f56641024c510df9.tar.gz -> ini-0.1.0-YCQ9YnsrAAAxl1kQHi95ths2vSkdPIJxzUg6e2Oo83w_.tar.gz
+_eclasses_=edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	flag-o-matic	fd3558f73f6503093adee69adf41020d	linux-info	efd923656513c879204fec6638eadee5	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	pam	b56d0c9c20fc5b553f13c8ae165a10a5	systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	zig	a218411a88def83f42f4b6bcc71cf215	zig-utils	b8670f9a610964359c8de10d86390c87
+_md5_=1071eec20abb7a8ead9f69674463bda7

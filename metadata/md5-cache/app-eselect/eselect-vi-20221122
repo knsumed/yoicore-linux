@@ -1,0 +1,10 @@
+DEFINED_PHASES=-
+DESCRIPTION=Manages the /usr/bin/vi symlink
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Vim
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-admin/eselect
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~sam/distfiles/app-eselect/eselect-vi/eselect-vi-20221122.tar.xz
+_md5_=15b0d4e736295c843f464e9da09468e9

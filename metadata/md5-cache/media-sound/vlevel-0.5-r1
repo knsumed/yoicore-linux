@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=media-libs/ladspa-sdk
+DESCRIPTION=Dynamic compressor to amplify quiet parts of music
+EAPI=7
+HOMEPAGE=https://vlevel.sourceforge.net/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=media-libs/ladspa-sdk
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/vlevel/vlevel-0.5.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=cfc9a4542492b5d53f8e0d1f561b9316

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Common Lisp
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( dev-lisp/sbcl dev-lisp/clisp dev-lisp/clozurecl dev-lisp/cmucl dev-lisp/ecl dev-lisp/gcl dev-lisp/abcl )
+SLOT=0
+_md5_=4ca054d41bd1093e923a794886851788

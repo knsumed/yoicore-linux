@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=elibc_musl? ( sys-libs/argp-standalone )
+DESCRIPTION=Tool to manipulate Intel X86 and X86-64 processor microcode update collections
+EAPI=8
+HOMEPAGE=https://gitlab.com/iucode-tool/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=elibc_musl? ( sys-libs/argp-standalone )
+SLOT=0
+SRC_URI=https://gitlab.com/iucode-tool/releases/raw/master/iucode-tool_2.3.1.tar.xz
+_md5_=d86a8b4fa57a5755c2fe6bab99f84fac

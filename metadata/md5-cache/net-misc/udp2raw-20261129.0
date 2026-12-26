@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=A tunnel that turns UDP traffic into encrypted UDP/FakeTCP/ICMP traffic using raw sockets
+EAPI=8
+HOMEPAGE=https://github.com/wangyu-/udp2raw
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/wangyu-/udp2raw/archive/refs/tags/20261129.0.tar.gz -> udp2raw-20261129.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=15973274316a43e557c22454d0e65549

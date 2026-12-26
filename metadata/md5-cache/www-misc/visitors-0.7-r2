@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Fast web log analyzer
+EAPI=7
+HOMEPAGE=http://www.hping.org/visitors/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=http://www.hping.org/visitors/visitors-0.7.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2652782c583ef53aa20a46452f5a240e

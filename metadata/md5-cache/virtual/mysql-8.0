@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for MySQL database server
+EAPI=8
+IUSE=+server static
+KEYWORDS=amd64
+RDEPEND=|| ( >=dev-db/mariadb-10.0[server?,static?] >=dev-db/mysql-8.0[server?,static(-)?] )
+SLOT=0/18
+_md5_=e40c9b1fdd39a6c36d90eb9fe5a8d6c8

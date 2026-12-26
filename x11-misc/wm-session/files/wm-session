@@ -1,0 +1,37 @@
+#!/bin/sh
+# wm-session [-a] [-s PROGRAM]... NAME COMMAND [ARGUMENT]...
+# yoiCore: X11 session of a window manager that starts nothing by itself. It gives
+# a session bus when the login screen gave none, then starts the screen lock, each
+# PROGRAM that is installed, and the programs of /etc/xdg/autostart (sound, network,
+# passwords). -a: the window manager starts those of /etc/xdg/autostart itself.
+usage() {
+	echo "usage: wm-session [-a] [-s PROGRAM]... NAME COMMAND [ARGUMENT]..." >&2
+	exit 2
+}
+
+[ -n "$DBUS_SESSION_BUS_ADDRESS" ] || exec dbus-run-session -- "$0" "$@"
+
+autostart=yes programs=
+while getopts as: option; do
+	case $option in
+	a) autostart=no ;;
+	s) programs="$programs $OPTARG" ;;
+	*) usage ;;
+	esac
+done
+shift $((OPTIND - 1))
+[ $# -ge 2 ] || usage
+
+name=$1
+shift
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-$name}"
+dbus-update-activation-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+
+if command -v xss-lock > /dev/null && command -v i3lock > /dev/null; then
+	xss-lock -- i3lock -n &
+fi
+for program in $programs; do
+	command -v "$program" > /dev/null && "$program" &
+done
+[ $autostart = no ] || dex --autostart --environment "$name" &
+exec "$@"

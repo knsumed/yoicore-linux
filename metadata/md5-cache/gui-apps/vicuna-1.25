@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DEPEND=virtual/jre
+DESCRIPTION=Tool for uploading files to Wikimedia Commons and other Wikimedia projects
+EAPI=8
+HOMEPAGE=https://commons.wikimedia.org/wiki/Commons:Vicu%C3%B1aUploader
+KEYWORDS=amd64
+LICENSE=Apache-2.0
+SLOT=0
+SRC_URI=https://github.com/yarl/vicuna/releases/download/1.25/vicuna-1.25.tar
+_md5_=aea3e7e1f3c0adc19ddfba3bb5eaa190

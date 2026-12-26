@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Material Design theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Orchis-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Orchis-kde/archive/b2a96919eee40264e79db402b915f926436100ad.tar.gz -> orchis-kde-0_p20251018.gh.tar.gz
+_md5_=ccc4aeccf6c9ec87ea9a9fd290dbfd16

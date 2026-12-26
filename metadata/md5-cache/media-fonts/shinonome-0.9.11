@@ -1,0 +1,14 @@
+BDEPEND=x11-apps/bdftopcf X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=compile configure install postinst postrm setup
+DESCRIPTION=Japanese bitmap fonts for X
+EAPI=7
+HOMEPAGE=http://openlab.jp/efont/shinonome/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=public-domain
+RESTRICT=strip binchecks
+SLOT=0
+SRC_URI=http://openlab.jp/efont/dist/shinonome/shinonome-0.9.11.tar.bz2
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=069f50fed0be055cd4ff5362a7e48bc2

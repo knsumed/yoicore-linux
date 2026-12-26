@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=JuliaMono - a monospaced font for scientific and technical computing
+EAPI=8
+HOMEPAGE=https://juliamono.netlify.app/ https://github.com/cormullion/juliamono
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/cormullion/juliamono/releases/download/v0.062/JuliaMono-ttf.tar.gz -> JuliaMono-ttf-0.062.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=e454670328e9a3dcbb4f522f245041d5

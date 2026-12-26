@@ -1,0 +1,12 @@
+BDEPEND=dev-util/gtk-update-icon-cache
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Icon theme in the style of Windows 11
+EAPI=8
+HOMEPAGE=https://github.com/yeyushengfan258/Win11-icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/yeyushengfan258/Win11-icon-theme/archive/a5b460a407da143b32f19a503d7fcebb3edf2371.tar.gz -> win11-icon-theme-0_p20251114.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=b59b2323d03ca74ae7bb9ae59e0b5527

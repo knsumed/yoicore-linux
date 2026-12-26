@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=Redirector for squid to intercept advertising, page counters and web bugs
+EAPI=7
+HOMEPAGE=https://adzapper.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-lang/perl
+SLOT=0
+SRC_URI=https://adzapper.sourceforge.net/adzap-20110915.tar.gz
+_md5_=600b205b0303f658f00c5a8f7592a15e

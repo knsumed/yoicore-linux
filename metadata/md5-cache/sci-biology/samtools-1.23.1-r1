@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile configure install prepare
+DEPEND=dev-lang/perl dev-perl/URI =sci-libs/htslib-1.23*:= sys-libs/ncurses:=[unicode(+)] virtual/zlib:=
+DESCRIPTION=Utilities for analysing and manipulating the SAM/BAM alignment formats
+EAPI=9
+HOMEPAGE=http://www.htslib.org/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/perl dev-perl/URI =sci-libs/htslib-1.23*:= sys-libs/ncurses:=[unicode(+)] virtual/zlib:=
+SLOT=0
+SRC_URI=https://github.com/samtools/samtools/releases/download/1.23.1/samtools-1.23.1.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=263784a8c0c557db0d667d8b80dcb443

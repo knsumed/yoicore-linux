@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Feature-rich syntax highlighting for zsh
+EAPI=8
+HOMEPAGE=https://github.com/zdharma-continuum/fast-syntax-highlighting
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=app-shells/zsh
+SLOT=0
+SRC_URI=https://github.com/zdharma-continuum/fast-syntax-highlighting/archive/refs/tags/v1.56.tar.gz -> fast-syntax-highlighting-1.56.gh.tar.gz
+_md5_=2eee71cde4d9e0105b737b9cf86b27c0

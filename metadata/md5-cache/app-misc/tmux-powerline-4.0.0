@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Status line for tmux made of configurable segments
+EAPI=8
+HOMEPAGE=https://github.com/erikw/tmux-powerline
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=app-misc/tmux
+SLOT=0
+SRC_URI=https://github.com/erikw/tmux-powerline/archive/refs/tags/v4.0.0.tar.gz -> tmux-powerline-4.0.0.gh.tar.gz
+_md5_=bceca7d675016255323397148404f2bd

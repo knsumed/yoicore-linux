@@ -1,0 +1,14 @@
+BDEPEND=dev-build/libtool virtual/pkgconfig
+DEFINED_PHASES=install postinst
+DEPEND=!!net-misc/frr acct-group/_bgpd acct-user/_bgpd dev-libs/libevent net-libs/libmnl
+DESCRIPTION=OpenBGPD is a free implementation of BGPv4
+EAPI=8
+HOMEPAGE=http://www.openbgpd.org/index.html
+INHERIT=systemd
+KEYWORDS=amd64
+LICENSE=ISC
+RDEPEND=!!net-misc/frr acct-group/_bgpd acct-user/_bgpd dev-libs/libevent net-libs/libmnl
+SLOT=0
+SRC_URI=mirror://openbsd/OpenBGPD/openbgpd-8.6.tar.gz
+_eclasses_=systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0cf70994230c2a65963aa7f9bbd68ffa

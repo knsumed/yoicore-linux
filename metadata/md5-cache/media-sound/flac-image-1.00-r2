@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=media-libs/flac:=
+DESCRIPTION=Utility for adding image files (e.g. album cover art) to metadata of FLAC files
+EAPI=8
+HOMEPAGE=http://www.singingtree.com/software/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=media-libs/flac:=
+SLOT=0
+SRC_URI=http://www.singingtree.com/software/flac-image.tar.gz -> flac-image-1.00.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3308d8a5a6149f482219cd6ff70747c4

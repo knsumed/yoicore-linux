@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Icelandic dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://extensions.libreoffice.org/extension-center/hunspell-is-the-icelandic-spelling-dictionary-project
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-3.0
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/hunspell-is-2014-08-18.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=3736c7cab0a94d21d7bffdb8d6248242

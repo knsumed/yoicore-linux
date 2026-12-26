@@ -1,0 +1,15 @@
+BDEPEND=test? ( app-shells/zsh dev-vcs/git )
+DEFINED_PHASES=install postinst test
+DESCRIPTION=Run multiple asynchronous jobs with callbacks
+EAPI=8
+HOMEPAGE=https://github.com/mafredri/zsh-async
+INHERIT=readme.gentoo-r1 shell-completion
+IUSE=test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/zsh
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/mafredri/zsh-async/archive/refs/tags/v1.8.6.tar.gz -> zsh-async-1.8.6.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	readme.gentoo-r1	9ca94b2d607e7454ca6cfb44ab8ce327	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e04b3bf9a55328281f26784d5d29022e

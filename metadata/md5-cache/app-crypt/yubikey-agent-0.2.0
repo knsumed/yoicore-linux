@@ -1,0 +1,14 @@
+BDEPEND=>=dev-lang/go-1.27.0 virtual/pkgconfig >=dev-lang/go-1.24.11:= app-arch/unzip
+DEFINED_PHASES=compile install unpack
+DEPEND=sys-apps/pcsc-lite
+DESCRIPTION=SSH agent that keeps its keys on a YubiKey
+EAPI=8
+HOMEPAGE=https://filippo.io/yubikey-agent
+INHERIT=go-module
+KEYWORDS=amd64
+LICENSE=BSD MIT
+RDEPEND=sys-apps/pcsc-lite app-crypt/pinentry
+SLOT=0
+SRC_URI=https://github.com/FiloSottile/yubikey-agent/archive/refs/tags/v0.2.0.tar.gz -> yubikey-agent-0.2.0.gh.tar.gz mirror://goproxy//github.com/twpayne/go-pinentry-minimal/@v/v0.0.0-20220113210447-2a5dc4396c2a.zip -> github.com%2Ftwpayne%2Fgo-pinentry-minimal%2F@v%2Fv0.0.0-20220113210447-2a5dc4396c2a.zip mirror://goproxy//github.com/twpayne/go-pinentry-minimal/@v/v0.0.0-20220113210447-2a5dc4396c2a.mod -> github.com%2Ftwpayne%2Fgo-pinentry-minimal%2F@v%2Fv0.0.0-20220113210447-2a5dc4396c2a.mod mirror://goproxy//golang.org/x/crypto/@v/v0.62.0.zip -> golang.org%2Fx%2Fcrypto%2F@v%2Fv0.62.0.zip mirror://goproxy//golang.org/x/crypto/@v/v0.62.0.mod -> golang.org%2Fx%2Fcrypto%2F@v%2Fv0.62.0.mod mirror://goproxy//golang.org/x/sys/@v/v0.51.0.zip -> golang.org%2Fx%2Fsys%2F@v%2Fv0.51.0.zip mirror://goproxy//golang.org/x/sys/@v/v0.51.0.mod -> golang.org%2Fx%2Fsys%2F@v%2Fv0.51.0.mod mirror://goproxy//golang.org/x/term/@v/v0.49.0.zip -> golang.org%2Fx%2Fterm%2F@v%2Fv0.49.0.zip mirror://goproxy//golang.org/x/term/@v/v0.49.0.mod -> golang.org%2Fx%2Fterm%2F@v%2Fv0.49.0.mod
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	go-env	45700f9aca0a5bd59e0542b62d40e631	go-module	3d4b6f3f29b3ebdeb708785b3cb1743b	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3a6fc67ae2699ee27b004877948eb82d

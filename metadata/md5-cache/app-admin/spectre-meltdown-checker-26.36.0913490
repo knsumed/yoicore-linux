@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Spectre & Meltdown vulnerability/mitigation checker for Linux
+EAPI=8
+HOMEPAGE=https://github.com/speed47/spectre-meltdown-checker
+KEYWORDS=amd64
+LICENSE=GPL-3+
+SLOT=0
+SRC_URI=https://github.com/speed47/spectre-meltdown-checker/archive/v26.36.0913490.tar.gz -> spectre-meltdown-checker-26.36.0913490.tar.gz
+_md5_=001a21c152c346844d7aa01975caca4b

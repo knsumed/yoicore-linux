@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DEPEND=app-text/asciidoc
+DESCRIPTION=Tips, tricks and examples for the Z shell
+EAPI=8
+HOMEPAGE=https://grml.org/zsh/zsh-lovers.html https://github.com/grml/zsh-lovers
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://deb.grml.org/pool/main/z/zsh-lovers/zsh-lovers_0.11.0.tar.xz
+_md5_=dca3bd33e8b283ca3e2bd1d8af64e270

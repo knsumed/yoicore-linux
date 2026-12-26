@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst prepare setup
+DEPEND=lua_single_target_luajit? ( dev-lang/luajit:= ) sys-libs/ncurses:= sys-libs/readline:= X? ( x11-libs/libX11 x11-libs/libXext ) sdl? ( =media-libs/libsdl-1.2* media-libs/sdl-gfx:= ) X? ( x11-base/xorg-proto )
+DESCRIPTION=HP48 emulator
+EAPI=8
+HOMEPAGE=https://github.com/gwenhael-le-moine/x48ng
+INHERIT=lua-single prefix toolchain-funcs
+IUSE=sdl X +lua_single_target_luajit
+KEYWORDS=amd64
+LICENSE=GPL-2 MIT
+RDEPEND=lua_single_target_luajit? ( dev-lang/luajit:= ) sys-libs/ncurses:= sys-libs/readline:= X? ( x11-libs/libX11 x11-libs/libXext ) sdl? ( =media-libs/libsdl-1.2* media-libs/sdl-gfx:= )
+REQUIRED_USE=^^ ( lua_single_target_luajit )
+SLOT=0
+SRC_URI=https://github.com/gwenhael-le-moine/x48ng/archive/refs/tags/0.38.0.tar.gz -> x48ng-0.38.0.gh.tar.gz
+_eclasses_=lua-single	75fe955a36b18e199213c8739eaebdbb	lua-utils	7c89927eda6f21c4c48136247077ab37	prefix	2765cb74ebcf9f9ac73893d4503c8cb6	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=37964d50a5351846575e772cca3ea247

@@ -1,0 +1,14 @@
+BDEPEND=dev-lang/nim doc? ( || ( ( dev-lang/python:3.14 dev-python/insipid-sphinx-theme[python_targets_python3_14(-)] dev-python/sphinx-prompt[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 dev-python/insipid-sphinx-theme[python_targets_python3_13(-)] dev-python/sphinx-prompt[python_targets_python3_13(-)] ) ) ) doc? ( || ( ( dev-lang/python:3.14 dev-python/sphinx[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 dev-python/sphinx[python_targets_python3_13(-)] ) ) )
+DEFINED_PHASES=compile configure install setup test
+DESCRIPTION=Packaging-friendly Nim build system
+EAPI=8
+HOMEPAGE=https://nimbus.sysrq.in/ https://git.sysrq.in/nimbus/about/
+INHERIT=python-any-r1 docs nim-utils
+IUSE=debug doc
+KEYWORDS=amd64
+LICENSE=Apache-2.0 BSD
+RDEPEND=dev-lang/nim
+SLOT=0
+SRC_URI=https://git.sr.ht/~cyber/nimbus/archive/1.1.5.tar.gz -> nimbus-1.1.5.tar.gz
+_eclasses_=docs	006125f2158d2f16904ebd9114336058	eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	nim-utils	6548190660274fddf428c46e69463e89	python-any-r1	891415dfe39ad9b41b461f2b86354af0	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=e445f6cbf93ae118985648a0593e82e4

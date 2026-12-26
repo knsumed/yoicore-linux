@@ -1,0 +1,24 @@
+# yoiCore more programming languages and their tools
+dev-lisp/sbcl
+dev-lisp/clisp
+dev-lisp/ecl
+dev-lisp/gcl
+dev-scheme/guile
+dev-scheme/chicken
+dev-scheme/racket
+dev-scheme/mit-scheme
+dev-scheme/gauche
+dev-scheme/tinyscheme
+dev-lang/fpc
+dev-lang/lazarus
+dev-lang/crystal
+dev-lang/luajit
+dev-lang/fennel
+dev-lang/jimtcl
+dev-lang/squirrel
+dev-lang/swi-prolog
+dev-lang/gprolog
+dev-lang/tcc
+dev-util/byacc
+dev-perl/Perl-Tidy
+dev-perl/Perl-Critic

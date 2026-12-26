@@ -1,0 +1,13 @@
+BDEPEND=>=app-editors/emacs-27.2:*
+DEFINED_PHASES=compile configure info install postinst postrm prepare setup test unpack
+DESCRIPTION=A mode for editing Visual Basic programs
+EAPI=8
+HOMEPAGE=https://www.emacswiki.org/emacs/VisualBasicMode
+INHERIT=elisp
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=>=app-editors/emacs-27.2:*
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/visual-basic-mode-1.5.el.xz
+_eclasses_=elisp	46292cd5379143164fb87df42b872e5f	elisp-common	af0b23d31469d538d402c81481e6343e
+_md5_=0a4069237ce4fce21c82b3df3a4b4ced

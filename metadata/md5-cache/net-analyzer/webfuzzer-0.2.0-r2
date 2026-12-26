@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Poor man's web vulnerability scanner
+EAPI=7
+HOMEPAGE=http://gunzip.altervista.org/g.php?f=projects
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=http://gunzip.altervista.org/webfuzzer/webfuzzer-0.2.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=1c626ca5306eb7e4a5b5801671372fda

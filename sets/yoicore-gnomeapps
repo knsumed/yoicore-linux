@@ -1,0 +1,13 @@
+# yoiCore GNOME applications (GTK 4 / libadwaita core apps and classics, no WebKit)
+gnome-base/nautilus
+media-gfx/loupe
+app-text/papers
+gnome-extra/gnome-calendar
+gnome-extra/gnome-firmware
+x11-terms/gnome-terminal
+net-analyzer/gnome-nettool
+app-crypt/seahorse
+media-sound/gnome-music
+media-sound/lollypop
+media-video/totem
+app-cdr/brasero

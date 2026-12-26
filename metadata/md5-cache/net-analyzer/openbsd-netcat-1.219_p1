@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install postinst prepare
+DEPEND=!net-analyzer/netcat !elibc_Darwin? ( dev-libs/libbsd )
+DESCRIPTION=The OpenBSD network swiss army knife
+EAPI=8
+HOMEPAGE=https://cvsweb.openbsd.org/src/usr.bin/nc/ https://salsa.debian.org/debian/netcat-openbsd
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=!net-analyzer/netcat !elibc_Darwin? ( dev-libs/libbsd )
+SLOT=0
+SRC_URI=mirror://debian/pool/main/n/netcat-openbsd/netcat-openbsd_1.219.orig.tar.gz mirror://debian/pool/main/n/netcat-openbsd/netcat-openbsd_1.219-1.debian.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7f68c9638ae1b3135b45532aec46a072

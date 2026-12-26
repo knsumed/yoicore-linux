@@ -1,0 +1,14 @@
+BDEPEND=|| ( >=dev-lang/rust-bin-1.90.0:* >=dev-lang/rust-1.90.0:* )
+DEFINED_PHASES=compile configure install setup test unpack
+DESCRIPTION=Unofficial Bitwarden CLI
+EAPI=8
+HOMEPAGE=https://github.com/doy/rbw
+INHERIT=cargo shell-completion
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=MIT Apache-2.0 BSD Boost-1.0 ISC MIT MPL-2.0 Unicode-3.0 openssl
+RDEPEND=app-crypt/pinentry
+SLOT=0
+SRC_URI=https://github.com/doy/rbw/archive/refs/tags/1.15.0.tar.gz -> rbw-1.15.0.tar.gz https://github.com/pastalian/distfiles/releases/download/rbw-1.15.0/rbw-1.15.0-crates.tar.xz
+_eclasses_=cargo	e2e65b39712dbe4af71b532d3d26363b	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	rust	d2da4aa614adc34eea872ca9a6173d0a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e69b0c138039a2c1f7970645679264ba

@@ -1,0 +1,13 @@
+BDEPEND=>=app-arch/unzip-5.41
+DEFINED_PHASES=install postinst postrm preinst
+DESCRIPTION=Docbook SGML DTD 3.0
+EAPI=7
+HOMEPAGE=https://docbook.org/sgml/
+INHERIT=sgml-catalog-r1
+KEYWORDS=amd64
+LICENSE=docbook
+RDEPEND=>=app-text/sgml-common-0.6.3-r7
+SLOT=3.0
+SRC_URI=https://www.oasis-open.org/docbook/sgml/3.0/docbk30.zip
+_eclasses_=sgml-catalog-r1	135784addad7556076fd3442eb762b9e
+_md5_=6237479595fcd15c96f7168fa178dabe

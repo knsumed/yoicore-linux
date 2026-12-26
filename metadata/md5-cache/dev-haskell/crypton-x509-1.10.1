@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/crypton-2.1.8:=[profile?] <dev-haskell/crypton-2.3:=[profile?] >=dev-haskell/crypton-asn1-encoding-0.10.0:=[profile?] <dev-haskell/crypton-asn1-encoding-0.11:=[profile?] >=dev-haskell/crypton-asn1-parse-0.10.0:=[profile?] <dev-haskell/crypton-asn1-parse-0.11:=[profile?] >=dev-haskell/crypton-asn1-types-0.4.1:=[profile?] <dev-haskell/crypton-asn1-types-0.5:=[profile?] >=dev-haskell/crypton-pem-0.2.4:=[profile?] <dev-haskell/crypton-pem-0.4:=[profile?] dev-haskell/ram:=[profile?] dev-haskell/time-hourglass:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/tasty dev-haskell/tasty-quickcheck ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=X509 reader and writer
+EAPI=8
+HOMEPAGE=https://github.com/kazu-yamamoto/crypton-certificate
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/crypton-2.1.8:=[profile?] <dev-haskell/crypton-2.3:=[profile?] >=dev-haskell/crypton-asn1-encoding-0.10.0:=[profile?] <dev-haskell/crypton-asn1-encoding-0.11:=[profile?] >=dev-haskell/crypton-asn1-parse-0.10.0:=[profile?] <dev-haskell/crypton-asn1-parse-0.11:=[profile?] >=dev-haskell/crypton-asn1-types-0.4.1:=[profile?] <dev-haskell/crypton-asn1-types-0.5:=[profile?] >=dev-haskell/crypton-pem-0.2.4:=[profile?] <dev-haskell/crypton-pem-0.4:=[profile?] dev-haskell/ram:=[profile?] dev-haskell/time-hourglass:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/1.10.1
+SRC_URI=https://hackage.haskell.org/package/crypton-x509-1.10.1/crypton-x509-1.10.1.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ddce283bb9140b4360552e30e1398ab0

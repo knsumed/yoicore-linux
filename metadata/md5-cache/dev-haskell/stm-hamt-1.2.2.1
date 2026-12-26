@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/deferred-folds-0.9:=[profile?] <dev-haskell/deferred-folds-0.10:=[profile?] >=dev-haskell/focus-1:=[profile?] <dev-haskell/focus-1.1:=[profile?] >=dev-haskell/hashable-1.4.0.0:=[profile?] <dev-haskell/hashable-2:=[profile?] >=dev-haskell/list-t-1.0.1:=[profile?] <dev-haskell/list-t-1.1:=[profile?] >=dev-haskell/primitive-0.7:=[profile?] <dev-haskell/primitive-0.10:=[profile?] >=dev-haskell/primitive-extras-0.10.2:=[profile?] <dev-haskell/primitive-extras-0.11:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/quickcheck-2.8.1 <dev-haskell/quickcheck-3 >=dev-haskell/quickcheck-instances-0.3.11 <dev-haskell/quickcheck-instances-0.5 <dev-haskell/rerebase-2 >=dev-haskell/tasty-0.12 <dev-haskell/tasty-2 >=dev-haskell/tasty-hunit-0.9 <dev-haskell/tasty-hunit-0.11 >=dev-haskell/tasty-quickcheck-0.9 <dev-haskell/tasty-quickcheck-0.12 ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=STM-specialised Hash Array Mapped Trie
+EAPI=8
+HOMEPAGE=https://github.com/nikita-volkov/stm-hamt
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=dev-haskell/deferred-folds-0.9:=[profile?] <dev-haskell/deferred-folds-0.10:=[profile?] >=dev-haskell/focus-1:=[profile?] <dev-haskell/focus-1.1:=[profile?] >=dev-haskell/hashable-1.4.0.0:=[profile?] <dev-haskell/hashable-2:=[profile?] >=dev-haskell/list-t-1.0.1:=[profile?] <dev-haskell/list-t-1.1:=[profile?] >=dev-haskell/primitive-0.7:=[profile?] <dev-haskell/primitive-0.10:=[profile?] >=dev-haskell/primitive-extras-0.10.2:=[profile?] <dev-haskell/primitive-extras-0.11:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/1.2.2.1
+SRC_URI=https://hackage.haskell.org/package/stm-hamt-1.2.2.1/stm-hamt-1.2.2.1.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2d4bb9f74bfc1328b15048b548b8426a

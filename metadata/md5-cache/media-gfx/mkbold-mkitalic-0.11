@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Make BDF fonts bold and/or italic
+EAPI=8
+HOMEPAGE=https://hp.vector.co.jp/authors/VA013651/freeSoftware/mkbold-mkitalic.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://hp.vector.co.jp/authors/VA013651/lib/mkbold-mkitalic-0.11.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f0effb6177767698f964a16920741531

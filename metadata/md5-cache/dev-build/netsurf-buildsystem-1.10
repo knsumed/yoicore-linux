@@ -1,0 +1,9 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Build system used for netsurf and its libraries
+EAPI=8
+HOMEPAGE=https://www.netsurf-browser.org
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://download.netsurf-browser.org/libs/releases/buildsystem-1.10.tar.gz
+_md5_=20355dbee1fa52c78101f7dec3b06ca5

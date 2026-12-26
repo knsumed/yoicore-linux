@@ -1,0 +1,18 @@
+BDEPEND=verify-sig? ( sec-keys/openpgp-keys-notqmail ) virtual/pkgconfig verify-sig? ( || ( app-alternatives/gpg app-crypt/gnupg[-alternatives(-)] ) >=app-portage/gemato-20.15 )
+DEFINED_PHASES=compile config install postinst prepare test unpack
+DEPEND=net-dns/libidn2 net-mail/queue-repair sys-apps/gentoo-functions ssl? ( >=dev-libs/openssl-1.1:0= ) test? ( dev-libs/check )
+DESCRIPTION=Collaborative open-source successor to qmail
+EAPI=8
+HOMEPAGE=https://notqmail.org https://cr.yp.to/qmail.html http://qmail.org
+INHERIT=qmail systemd verify-sig
+IUSE=gencertdaily highvolume pop3 qmail-spp selinux ssl test vanilla verify-sig
+KEYWORDS=amd64
+LICENSE=public-domain
+PDEPEND=virtual/daemontools
+RDEPEND=net-dns/libidn2 net-mail/queue-repair sys-apps/gentoo-functions ssl? ( >=dev-libs/openssl-1.1:0= ) test? ( dev-libs/check ) acct-group/nofiles acct-group/qmail acct-user/alias acct-user/qmaild acct-user/qmaill acct-user/qmailp acct-user/qmailq acct-user/qmailr acct-user/qmails sys-apps/ucspi-tcp !mail-mta/courier !mail-mta/esmtp !mail-mta/exim !mail-mta/msmtp[mta] !mail-mta/nullmailer !mail-mta/opensmtpd !mail-mta/postfix !mail-mta/qmail-ldap !mail-mta/netqmail !mail-mta/sendmail !mail-mta/ssmtp[mta] selinux? ( sec-policy/selinux-qmail )
+REQUIRED_USE=vanilla? ( !ssl !qmail-spp !highvolume !gencertdaily ) gencertdaily? ( ssl )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/notqmail/notqmail/releases/download/notqmail-1.08/notqmail-1.08.tar.xz verify-sig? ( https://github.com/notqmail/notqmail/releases/download/notqmail-1.08/notqmail-1.08.tar.xz.sig ) https://github.com/DerDakon/genqmail/releases/download/genqmail-20200817/genqmail-20200817.tar.bz2 https://www.ckdhr.com/ckd/qmail-103.patch !vanilla? ( highvolume? ( https://distfiles.gentoo.org/distfiles/ab/notqmail-1.08-big-todo.patch ) qmail-spp? ( ssl? ( https://distfiles.gentoo.org/distfiles/3d/notqmail-1.08-auth.patch https://distfiles.gentoo.org/distfiles/50/notqmail-1.08-tls-spp.patch ) !ssl? ( https://distfiles.gentoo.org/distfiles/96/notqmail-1.08-spp.patch ) ) !ssl? ( https://distfiles.gentoo.org/distfiles/3d/notqmail-1.08-auth.patch ) )
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	fixheadtails	1721997ed44d035654efe12da50797ef	flag-o-matic	fd3558f73f6503093adee69adf41020d	qmail	30f39e6819a20ba64005ceeadd3845e0	systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	verify-sig	f0b3a8c93ad67e5137bbf53281fed014
+_md5_=0eabc609a4d262424288c5b2e9b193e0

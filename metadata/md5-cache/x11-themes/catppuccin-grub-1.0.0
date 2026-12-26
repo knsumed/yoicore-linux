@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Catppuccin themes for GRUB
+EAPI=8
+HOMEPAGE=https://github.com/catppuccin/grub
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=sys-boot/grub:2
+SLOT=0
+SRC_URI=https://github.com/catppuccin/grub/archive/refs/tags/v1.0.0.tar.gz -> catppuccin-grub-1.0.0.gh.tar.gz
+_md5_=d10936b0434e032b452636f0f6d151b2

@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Malagasy) language dictionary
+EAPI=8
+HOMEPAGE=http://aspell.net
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=mirror://gnu/aspell/dict/mg/aspell5-mg-0.03-0.tar.bz2
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=bd30536834f6a775f7a5eafae44392e5

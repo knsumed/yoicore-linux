@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Tokyo Night colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Tokyonight-GTK-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Tokyonight-GTK-Theme/archive/6c340e058e84c1975a038a8e5d1e384477225dc0.tar.gz -> tokyonight-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=0b66d08b6aa8ecb7e84335f1a49833b2

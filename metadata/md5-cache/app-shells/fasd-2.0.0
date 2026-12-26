@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Command-line productivity booster, offers quick access to files and directories
+EAPI=8
+HOMEPAGE=https://github.com/whjvenyl/fasd
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/whjvenyl/fasd/archive/refs/tags/v2.0.0.tar.gz -> fasd-2.0.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=28e941cacbcf7f4ed3110e1e51fd0f27

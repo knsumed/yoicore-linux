@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Minimal and configurable theme for SDDM
+EAPI=8
+HOMEPAGE=https://github.com/stepanzubkov/where-is-my-sddm-theme
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-qt/qtsvg:6 gui-apps/sddm
+SLOT=0
+SRC_URI=https://github.com/stepanzubkov/where-is-my-sddm-theme/archive/refs/tags/v1.12.0.tar.gz -> where-is-my-sddm-theme-1.12.0.gh.tar.gz
+_md5_=7ce931603db1fe550bd65df2edab9ab2

@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=media-libs/glfw media-libs/libglvnd media-libs/mesa
+DESCRIPTION=A C++ binding for the OpenGL API, generated using the gl.xml specification
+EAPI=8
+HOMEPAGE=http://www.glbinding.org
+INHERIT=cmake
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=media-libs/glfw media-libs/libglvnd media-libs/mesa
+SLOT=0
+SRC_URI=https://github.com/cginternals/glbinding/archive/refs/tags/v3.5.0.tar.gz -> glbinding-3.5.0.gh.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=1e22b846274ccbbcb48b06aa9ecd0954

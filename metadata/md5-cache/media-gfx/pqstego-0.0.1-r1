@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=media-libs/libpqstego virtual/jpeg:0 media-libs/libjpeg-turbo:=
+DESCRIPTION=Tools for Perturbed Quantization Steganography
+EAPI=7
+HOMEPAGE=https://sourceforge.net/projects/pqstego/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=media-libs/libjpeg-turbo:= media-libs/libpqstego
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/pqstego/pqstego-0.0.1.tar.gz
+_md5_=6593befd29da40efffb44b7bbbbfc43e

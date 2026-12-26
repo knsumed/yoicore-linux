@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual to select between different resolvconf providers
+EAPI=8
+IUSE=systemd
+KEYWORDS=amd64
+RDEPEND=systemd? ( >=sys-apps/systemd-239-r1[resolvconf] ) !systemd? ( net-dns/openresolv )
+SLOT=0
+_md5_=12b6d674d6fd3e132c2a0c509c2441b8

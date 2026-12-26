@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Light purple theme for GTK
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Lavanda-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Lavanda-gtk-theme/archive/refs/tags/2024-04-28.tar.gz -> lavanda-gtk-theme-2024.04.28.gh.tar.gz
+_md5_=cc631473414b7cf7a7cc5702c5205af5

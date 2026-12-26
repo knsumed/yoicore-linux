@@ -1,0 +1,15 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/base16-bytestring:=[profile?] >=dev-haskell/network-byte-order-0.1.7:=[profile?] >=dev-lang/ghc-9.0.2:= devel? ( dev-haskell/base64-bytestring:=[profile?] dev-haskell/hpke:=[profile?] ) >=dev-haskell/cabal-3.4.1.0 hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Config for TLS Encrypted Client Hello
+EAPI=8
+HOMEPAGE=https://hackage.haskell.org/package/ech-config
+INHERIT=haskell-cabal
+IUSE=devel doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-haskell/base16-bytestring:=[profile?] >=dev-haskell/network-byte-order-0.1.7:=[profile?] >=dev-lang/ghc-9.0.2:= devel? ( dev-haskell/base64-bytestring:=[profile?] dev-haskell/hpke:=[profile?] ) dev-lang/ghc:=[profile?]
+SLOT=0/0.0.2
+SRC_URI=https://hackage.haskell.org/package/ech-config-0.0.2/ech-config-0.0.2.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e13954cd697cad41c40f926f360639cd

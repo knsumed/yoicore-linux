@@ -1,0 +1,9 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Reference Implementation of The Jolly Good API
+EAPI=9
+HOMEPAGE=https://jgemu.gitlab.io/
+KEYWORDS=amd64
+LICENSE=ZLIB
+SLOT=1
+SRC_URI=https://gitlab.com/jgemu/jg/-/archive/2.0.0/jg-2.0.0.tar.bz2
+_md5_=b445d329d37596286ba6d8532a680941

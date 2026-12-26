@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Cursor theme in the style of macOS Big Sur
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/WhiteSur-cursors
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/WhiteSur-cursors/archive/e190baf618ed95ee217d2fd45589bd309b37672b.tar.gz -> whitesur-cursors-0_p20250405.gh.tar.gz
+_md5_=76abe41aa697cd75824d54e177ae983b

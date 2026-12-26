@@ -1,0 +1,15 @@
+BDEPEND=sys-devel/gnuconfig >=app-portage/elt-patches-20250306 || ( >=dev-build/automake-1.20:1.20 >=dev-build/automake-1.19:1.19 ) || ( >=dev-build/autoconf-2.73:2.73 >=dev-build/autoconf-2.72-r1:2.72 ) >=dev-build/libtool-2.4.7-r3
+DEFINED_PHASES=configure install prepare
+DEPEND=<dev-lang/tk-9:= x11-libs/libX11 x11-libs/libXau x11-libs/libXdmcp
+DESCRIPTION=A widget library for Tcl/Tk
+EAPI=8
+HOMEPAGE=http://tix.sourceforge.net/
+INHERIT=autotools
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=<dev-lang/tk-9:= x11-libs/libX11 x11-libs/libXau x11-libs/libXdmcp
+RESTRICT=test
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/tix/Tix8.4.3-src.tar.gz
+_eclasses_=autotools	0bc520f407fb0152b3e41189803c83f7	gnuconfig	b4fa4889c6f586d6b069215a86dd9e53	libtool	6a96cd90e5da8c7c615015479f46f1a4	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7566e10d1de4d30ad25dd1bbc711ba2f

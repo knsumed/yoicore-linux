@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install postinst postrm prepare test
+DESCRIPTION=XSL Stylesheets for Docbook
+EAPI=8
+HOMEPAGE=https://github.com/docbook/wiki/wiki
+INHERIT=ruby-single
+IUSE=ruby
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=app-text/build-docbook-catalog-1.1 ruby? ( || ( ( dev-lang/ruby:3.3 virtual/rubygems[ruby_targets_ruby33(-)] ) ( dev-lang/ruby:3.2 virtual/rubygems[ruby_targets_ruby32(-)] ) ) dev-ruby/rexml )
+RESTRICT=test
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/docbook/docbook-xsl-1.79.1.tar.bz2
+_eclasses_=ruby-single	d1b60f2dbb45623756c128d02b2d3497	ruby-utils	70349884e22849da218b0f0c4a32da54
+_md5_=c6f21f6ad8de90ade46f5fa8824d5b46

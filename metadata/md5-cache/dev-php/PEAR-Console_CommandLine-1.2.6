@@ -1,0 +1,13 @@
+BDEPEND=test? ( dev-lang/php:* dev-php/PEAR-Exception dev-php/PEAR-PEAR )
+DEFINED_PHASES=install prepare test
+DESCRIPTION=A full-featured command-line options and arguments parser
+EAPI=8
+HOMEPAGE=https://pear.php.net/package/Console_CommandLine
+IUSE=examples test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/php:* dev-php/PEAR-Exception
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/pear/Console_CommandLine/archive/refs/tags/v1.2.6.tar.gz -> Console_CommandLine-1.2.6.tgz
+_md5_=bf2f89a984c025648f4670104727c0ae

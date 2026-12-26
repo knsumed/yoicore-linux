@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=KACST Arabic TrueType Fonts
+EAPI=7
+HOMEPAGE=https://www.arabeyes.org/Khotot https://gitlab.com/arabeyes-art/khotot
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/arabeyes/kacst_fonts_2.01.tar.bz2
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=421fb9ce179232e189bf1fa21228cebe

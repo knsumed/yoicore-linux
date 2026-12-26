@@ -1,0 +1,15 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/cmdargs-0.10:= >=dev-haskell/temporary-1.2:= >=dev-lang/ghc-8.4.3:= gtk? ( >=dev-haskell/cairo-0.13:= >=dev-haskell/gi-cairo-1.0:= >=dev-haskell/gi-gdk-3.0:= <dev-haskell/gi-gdk-4:= >=dev-haskell/gi-glib-2.0:= >=dev-haskell/gi-gobject-2.0:= >=dev-haskell/gi-gst-1.0:= >=dev-haskell/gi-gstvideo-1.0:= >=dev-haskell/gi-gtk-3.0:= <dev-haskell/gi-gtk-4:= >=dev-haskell/haskell-gi-0.21:= >=dev-haskell/haskell-gi-base-0.21:= ) >=dev-haskell/cabal-2.2.0.1
+DESCRIPTION=GIF creation utility
+EAPI=8
+HOMEPAGE=https://github.com/lettier/gifcurry
+INHERIT=haskell-cabal
+IUSE=gtk
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] gtk? ( app-accessibility/at-spi2-core:2 dev-libs/glib:2 dev-libs/gobject-introspection media-libs/freetype:2 media-libs/gst-plugins-base:1.0 media-libs/gstreamer:1.0 media-libs/harfbuzz:= media-libs/libpng:= x11-libs/cairo x11-libs/gdk-pixbuf:2 x11-libs/gtk+:3 x11-libs/pango )
+SLOT=0/3.0.0.1
+SRC_URI=https://hackage.haskell.org/package/Gifcurry-3.0.0.1/Gifcurry-3.0.0.1.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0eeeb0cab717547fb064a2f55a918ec8

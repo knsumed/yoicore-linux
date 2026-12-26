@@ -1,0 +1,94 @@
+yoiCore: drop the History page. It only edits the blacklist of the Zeitgeist
+activity logger, which is not shipped and unmaintained since 2017.
+
+diff -ru a/src/Plug.vala b/src/Plug.vala
+--- a/src/Plug.vala	2026-12-08 12:29:00.000000000 +0000
++++ b/src/Plug.vala	2026-12-24 00:53:26.039003763 +0000
+@@ -10,7 +10,6 @@
+ 
+     private const string FIREWALL = "firewall";
+     private const string HOUSEKEEPING = "housekeeping";
+-    private const string HISTORY = "tracking";
+     private const string LOCKING = "locking";
+     private const string LOCATION = "location";
+ 
+@@ -25,7 +24,7 @@
+                 icon: "preferences-system-privacy",
+                 supported_settings: new Gee.TreeMap<string, string?> (null, null));
+ 
+-        supported_settings.set ("privacy", HISTORY);
++        supported_settings.set ("privacy", LOCKING);
+         supported_settings.set ("privacy/location", LOCATION);
+         supported_settings.set ("privacy/trash", HOUSEKEEPING);
+         supported_settings.set ("security/firewall", FIREWALL);
+@@ -34,21 +33,19 @@
+ 
+         // DEPRECATED
+         supported_settings.set ("security/housekeeping", HOUSEKEEPING);
+-        supported_settings.set ("security/privacy", HISTORY);
++        supported_settings.set ("security/privacy", LOCKING);
+         supported_settings.set ("security/privacy/location", LOCATION);
+         supported_settings.set ("security/screensaver", LOCKING);
+     }
+ 
+     public override Gtk.Widget get_widget () {
+         if (paned == null) {
+-            var tracking = new TrackPanel ();
+             var locking = new LockPanel ();
+             var firewall = new FirewallPanel ();
+             var housekeeping = new HouseKeepingPanel ();
+             var location = new LocationPanel ();
+ 
+             stack = new Gtk.Stack ();
+-            stack.add_titled (tracking, HISTORY, _("Privacy"));
+             stack.add_titled (locking, LOCKING, _("Locking"));
+             stack.add_titled (firewall, FIREWALL, _("Firewall"));
+             stack.add_titled (housekeeping, HOUSEKEEPING, _("Housekeeping"));
+@@ -81,11 +78,9 @@
+     // 'search' returns results like ("Keyboard → Behavior → Duration", "keyboard<sep>behavior")
+     public override async Gee.TreeMap<string, string> search (string search) {
+         var map = new Gee.TreeMap<string, string> (null, null);
+-        map.set ("%s → %s".printf (display_name, _("History")), HISTORY);
+-        map.set ("%s → %s → %s".printf (display_name, _("History"), _("Clear History")), HISTORY);
+         map.set ("%s → %s".printf (display_name, _("Locking")), LOCKING);
+-        map.set ("%s → %s → %s".printf (display_name, _("Locking"), _("Lock on sleep")), HISTORY);
+-        map.set ("%s → %s → %s".printf (display_name, _("Locking"), _("Lock after sceen turns off")), HISTORY);
++        map.set ("%s → %s → %s".printf (display_name, _("Locking"), _("Lock on sleep")), LOCKING);
++        map.set ("%s → %s → %s".printf (display_name, _("Locking"), _("Lock after sceen turns off")), LOCKING);
+         map.set ("%s → %s".printf (display_name, _("Firewall")), FIREWALL);
+         map.set ("%s → %s".printf (display_name, _("Housekeeping")), HOUSEKEEPING);
+         map.set ("%s → %s → %s".printf (
+diff -ru a/src/meson.build b/src/meson.build
+--- a/src/meson.build	2026-12-08 12:29:00.000000000 +0000
++++ b/src/meson.build	2026-12-24 00:53:26.033544501 +0000
+@@ -5,21 +5,14 @@
+ )
+ 
+ plug_files = files(
+-    'BlackList.vala',
+     'Plug.vala',
+     'UFWHelpers.vala',
+-    'ZGUtilities.vala',
+     'DBus/PermissionStore.vala',
+     'Views/FirewallPanel.vala',
+     'Views/HouseKeepingPanel.vala',
+     'Views/LockPanel.vala',
+-    'Views/TrackPanel.vala',
+-    'Views/LocationPanel.vala',
+-    'Widgets/AppChooser.vala',
+     'Widgets/AppRow.vala',
+-    'Widgets/ClearUsageDialog.vala',
+-    'Widgets/ExcludeTreeView.vala',
+-    'Widgets/IncludeTreeView.vala'
++    'Views/LocationPanel.vala'
+ )
+ 
+ plug_dependencies = [
+@@ -28,7 +21,6 @@
+         dependency('gobject-2.0'),
+         dependency('granite-7'),
+         dependency('gtk4', version: '>= 4.10'),
+-        dependency('zeitgeist-2.0'),
+         meson.get_compiler('vala').find_library('posix'),
+         polkit_dep,
+         switchboard_dep

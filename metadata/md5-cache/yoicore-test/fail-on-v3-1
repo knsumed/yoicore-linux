@@ -1,0 +1,8 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Test package for yoi's fallback ladder: fails unless built for plain x86-64
+EAPI=8
+HOMEPAGE=https://forge.yoicore.invalid/yoicore/yoicore-linux
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+_md5_=142a9f8bad302882638d59157a398576

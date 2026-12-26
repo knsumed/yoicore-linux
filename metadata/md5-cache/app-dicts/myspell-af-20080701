@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Afrikaans dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://extensions.openoffice.org/project/dict_af
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=LGPL-3
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/aoo-extensions/1109/0/dict-af.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=b9a5f5d00438702e14cd839b04e67d40

@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for FORTRAN 77 BLAS implementation
+EAPI=8
+IUSE=eselect-ldso flexiblas index64
+KEYWORDS=amd64
+RDEPEND=flexiblas? ( sci-libs/flexiblas[system-blas(-),index64(-)?] sci-libs/blas-lapack-aux-wrapper[index64?] ) !flexiblas? ( >=sci-libs/lapack-3.8[eselect-ldso(-)?,-flexiblas(-),index64(-)?] eselect-ldso? ( || ( >=sci-libs/lapack-3.8[eselect-ldso(-)] sci-libs/openblas[eselect-ldso(-)] sci-libs/blis[eselect-ldso(-)] ) ) )
+REQUIRED_USE=?? ( eselect-ldso flexiblas )
+SLOT=0
+_md5_=c9cf2ff0e08969f17c1620f8925fb486

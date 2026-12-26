@@ -1,0 +1,16 @@
+BDEPEND=test? ( dev-lang/perl )
+DEFINED_PHASES=compile install
+DESCRIPTION=Unix command line queue utility
+EAPI=7
+HOMEPAGE=https://git.vuxu.org/nq/about/
+INHERIT=toolchain-funcs
+IUSE=shell +tq test
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=shell? ( sys-apps/util-linux sys-apps/coreutils ) tq? ( || ( app-misc/tmux app-misc/screen ) )
+REQUIRED_USE=shell? ( !test )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://git.vuxu.org/nq/snapshot/nq-0.4.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=8c79b898bdf5a2e300ffeaac83fd3721

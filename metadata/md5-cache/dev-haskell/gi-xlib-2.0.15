@@ -1,0 +1,15 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/haskell-gi-0.27:=[profile?] <dev-haskell/haskell-gi-0.28:=[profile?] >=dev-haskell/haskell-gi-base-0.26:=[profile?] <dev-haskell/haskell-gi-base-0.27:=[profile?] <dev-haskell/haskell-gi-overloading-1.1:=[profile?] >=dev-haskell/text-1.0:=[profile?] <dev-haskell/text-3:=[profile?] >=dev-lang/ghc-9.0.2:= x11-libs/libX11 >=dev-haskell/cabal-3.4.1.0 <dev-haskell/cabal-4 virtual/pkgconfig hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=xlib bindings
+EAPI=8
+HOMEPAGE=https://github.com/haskell-gi/haskell-gi
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+RDEPEND=>=dev-haskell/haskell-gi-0.27:=[profile?] <dev-haskell/haskell-gi-0.28:=[profile?] >=dev-haskell/haskell-gi-base-0.26:=[profile?] <dev-haskell/haskell-gi-base-0.27:=[profile?] <dev-haskell/haskell-gi-overloading-1.1:=[profile?] >=dev-haskell/text-1.0:=[profile?] <dev-haskell/text-3:=[profile?] >=dev-lang/ghc-9.0.2:= x11-libs/libX11 dev-lang/ghc:=[profile?]
+SLOT=0/2.0.15
+SRC_URI=https://hackage.haskell.org/package/gi-xlib-2.0.15/gi-xlib-2.0.15.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9914d36128cf3ab64ed2aff6fafc2fd4

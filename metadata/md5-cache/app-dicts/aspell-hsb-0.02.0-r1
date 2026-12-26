@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Upper Sorbian) language dictionary
+EAPI=8
+HOMEPAGE=http://aspell.net
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=mirror://gnu/aspell/dict/hsb/aspell6-hsb-0.02-0.tar.bz2
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=d143c7bd2e8c4d9c46e83ecb35f0d60e

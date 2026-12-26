@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Lava lamp for the terminal
+EAPI=8
+HOMEPAGE=https://github.com/AngelJumbo/lavat
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/AngelJumbo/lavat/archive/refs/tags/v3.0.0.tar.gz -> lavat-3.0.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f014d2b7e6e25ac6c0d14fdfb7e23258

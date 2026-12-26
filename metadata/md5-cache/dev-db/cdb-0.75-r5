@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install prepare
+DEPEND=!dev-db/tinycdb
+DESCRIPTION=Fast, reliable, simple package for creating and reading constant databases
+EAPI=8
+HOMEPAGE=https://cr.yp.to/cdb.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=!dev-db/tinycdb
+SLOT=0
+SRC_URI=https://cr.yp.to/cdb/cdb-0.75.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=d273912b72d30da3bf2a0fc3ecb4f6fa

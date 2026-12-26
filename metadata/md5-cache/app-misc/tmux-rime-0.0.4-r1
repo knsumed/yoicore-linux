@@ -1,0 +1,14 @@
+BDEPEND=dev-build/xmake
+DEFINED_PHASES=compile configure install
+DEPEND=app-i18n/librime dev-libs/glib
+DESCRIPTION=rime for tmux
+EAPI=8
+HOMEPAGE=https://github.com/Freed-Wu/tmux-rime
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-i18n/librime dev-libs/glib app-misc/tmux
+SLOT=0
+SRC_URI=https://github.com/Freed-Wu/tmux-rime/archive/0.0.4.tar.gz -> tmux-rime-0.0.4.tar.gz https://github.com/xmake-io/xmake-repo/archive/9e39ee6a9c9a4c43192b95b7efcc95ea1c79a28d.tar.gz -> xmake-repo-9e39ee6a9c9a4c43192b95b7efcc95ea1c79a28d.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=eb5dc0ed9750b43d826dd260449251a1

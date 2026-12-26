@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for IO-Socket-IP
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/IO-Socket-IP-0.440.0 ) dev-lang/perl:= !<perl-core/IO-Socket-IP-0.440.0 !>perl-core/IO-Socket-IP-0.440.0-r999
+SLOT=0
+_md5_=b4f6d58273b1d389a56026d9f3b2c059

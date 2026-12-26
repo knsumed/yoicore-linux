@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig dev-build/meson man? ( app-text/scdoc ) >=dev-build/meson-1.2.3 app-alternatives/ninja virtual/pkgconfig
+DEFINED_PHASES=compile configure install test
+DEPEND=dev-libs/glib sys-libs/pam x11-libs/gtk+:3[wayland] gui-libs/gtk-session-lock
+DESCRIPTION=GTK-based lockscreen for Wayland
+EAPI=8
+HOMEPAGE=https://github.com/jovanlanik/gtklock
+INHERIT=meson
+IUSE=man
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/glib sys-libs/pam x11-libs/gtk+:3[wayland] gui-libs/gtk-session-lock
+SLOT=0
+SRC_URI=https://github.com/jovanlanik/gtklock/archive/v5.0.1.tar.gz -> gtklock-5.0.1.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	meson	f990f5a3b7a6d0e70ea5571a03a763dd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9dbbc1d083cd1b03ffe163ca6a1136c1

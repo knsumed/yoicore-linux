@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=VCD file (Value Change Dump) command line viewer
+EAPI=8
+HOMEPAGE=https://github.com/yne/vcd
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/yne/vcd/archive/221217.tar.gz -> vcd-221217.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=1418cd57108dec1f3d772d5497a11004

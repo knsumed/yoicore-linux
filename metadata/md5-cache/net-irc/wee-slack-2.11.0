@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=WeeChat plugin for Slack
+EAPI=8
+HOMEPAGE=https://github.com/wee-slack/wee-slack
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-python/websocket-client net-irc/weechat[python]
+SLOT=0
+SRC_URI=https://github.com/wee-slack/wee-slack/archive/refs/tags/v2.11.0.tar.gz -> wee-slack-2.11.0.gh.tar.gz
+_md5_=f9f249b79ce1cdedc41fed1f49013189

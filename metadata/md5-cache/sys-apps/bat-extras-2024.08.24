@@ -1,0 +1,14 @@
+BDEPEND=app-shells/bash sys-apps/bat dev-util/sh
+DEFINED_PHASES=compile install postinst test
+DESCRIPTION=Bash scripts that integrate bat with various command line tools
+EAPI=8
+HOMEPAGE=https://github.com/eth-p/bat-extras
+INHERIT=optfeature
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash sys-apps/bat dev-util/sh app-admin/entr app-shells/fzf dev-python/black dev-util/git-delta dev-vcs/git sys-apps/eza sys-apps/ripgrep llvm-core/clang[extra(+)] sys-libs/ncurses
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/eth-p/bat-extras/archive/v2024.08.24.tar.gz -> bat-extras-2024.08.24.tar.gz
+_eclasses_=optfeature	58cc13bdc4e9a204077e1e7c9a1d7988
+_md5_=ade0d3b0e3a2986d20bf69edb106d8f8

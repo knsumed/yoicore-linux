@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Java Runtime Environment (JRE)
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( virtual/jdk:17 dev-java/openjdk-jre-bin:17[gentoo-vm(+)] )
+SLOT=17
+_md5_=fe51aad4c1fb90e54b0aa01a0e20e08e

@@ -1,0 +1,13 @@
+BDEPEND=dev-vcs/subversion
+DEFINED_PHASES=configure
+DEPEND=gtk3? ( >=gui-libs/gtk-3.0.0 ) dev-db/postgresql:= >=dev-db/sqlite-3.0.0:3 dev-libs/libpcre2:=[pcre32] net-libs/libnsl:= x11-libs/libxcb:=
+DESCRIPTION=GNU interpreter for the APL programming language
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/apl/
+IUSE=static-libs erlang libapl python gtk3 pcre2 sqlite3 postgresql
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=gtk3? ( >=gui-libs/gtk-3.0.0 ) dev-db/postgresql:= >=dev-db/sqlite-3.0.0:3 dev-libs/libpcre2:=[pcre32] net-libs/libnsl:= x11-libs/libxcb:=
+SLOT=0
+SRC_URI=mirror://gnu/apl/apl-1.8/apl-1.8.tar.gz
+_md5_=510698e3b783dafe37dc993dc97abb93

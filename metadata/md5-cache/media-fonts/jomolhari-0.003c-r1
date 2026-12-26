@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Bhutanese style dbu-can font for Tibetan/Dzongkha text named after Mt Jomolhari
+EAPI=7
+HOMEPAGE=http://www.library.gov.bt/IT/fonts.html
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.0
+SLOT=0
+SRC_URI=mirror://nongnu/free-tibetan/jomolhari/jomolhari-alpha3c.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=e656f8f138214a7622b838e5d565492e

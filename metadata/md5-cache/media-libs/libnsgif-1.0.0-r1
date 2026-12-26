@@ -1,0 +1,12 @@
+BDEPEND=dev-build/netsurf-buildsystem virtual/pkgconfig
+DEFINED_PHASES=compile install prepare test
+DESCRIPTION=Decoding library for the GIF image file format, written in C
+EAPI=8
+HOMEPAGE=https://www.netsurf-browser.org/projects/libnsgif/
+INHERIT=netsurf
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0/1.0.0
+SRC_URI=https://download.netsurf-browser.org/libs/releases/libnsgif-1.0.0-src.tar.gz
+_eclasses_=netsurf	1c189bd17852647d6454a70626af45eb	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3df68449c0eb8b5065fd1f71e9d44379

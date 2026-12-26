@@ -1,0 +1,15 @@
+BDEPEND=dev-util/wayland-scanner >=dev-build/meson-1.2.3 app-alternatives/ninja virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst prepare test
+DEPEND=dev-libs/glib:2 dev-libs/wayland x11-libs/cairo x11-libs/pango dev-libs/wayland-protocols
+DESCRIPTION=dwm-like bar for dwl
+EAPI=8
+HOMEPAGE=https://git.sr.ht/~raphi/somebar
+INHERIT=savedconfig meson
+IUSE=savedconfig
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-libs/glib:2 dev-libs/wayland x11-libs/cairo x11-libs/pango
+SLOT=0
+SRC_URI=https://git.sr.ht/~raphi/somebar/archive/1.0.3.tar.gz -> somebar-1.0.3.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	meson	f990f5a3b7a6d0e70ea5571a03a763dd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	portability	3c2334cdfbb30bc4b33c85164fe832bf	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	savedconfig	b9131abe556ad2ea96c01b06d658d363	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=633c56640f2d30fa5f035a6794674427

@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Interactive manager of Node.js versions
+EAPI=8
+HOMEPAGE=https://github.com/tj/n
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash || ( net-misc/curl net-misc/wget )
+SLOT=0
+SRC_URI=https://github.com/tj/n/archive/refs/tags/v12.0.0.tar.gz -> n-node-12.0.0.gh.tar.gz
+_md5_=6cb1a677e8f36b6e8ce3009ecfe67368

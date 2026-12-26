@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages Zig versions
+EAPI=9
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-admin/eselect
+SLOT=0
+_md5_=dc2027fc30e874e768286f1d49b11fb0

@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install
+DEPEND=dev-lang/python systemd? ( sys-apps/systemd )
+DESCRIPTION=A sophisticated low memory handler for Linux
+EAPI=8
+HOMEPAGE=https://github.com/hakavlad/nohang
+INHERIT=systemd
+IUSE=systemd
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/python systemd? ( sys-apps/systemd )
+SLOT=0
+SRC_URI=https://github.com/hakavlad/nohang/archive/refs/tags/v0.2.0.tar.gz -> nohang-0.2.0.tar.gz
+_eclasses_=systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=08ea5bd59826d1d1500269650ac53210

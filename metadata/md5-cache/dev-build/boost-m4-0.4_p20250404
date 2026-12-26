@@ -1,0 +1,9 @@
+DEFINED_PHASES=compile configure install
+DESCRIPTION=Another set of autoconf macros for compiling against boost
+EAPI=8
+HOMEPAGE=https://github.com/tsuna/boost.m4
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/tsuna/boost.m4/archive/c88f9d1d27707d85ba39fbaeedddddd505e76e6c.tar.gz -> boost-m4-0.4_p20250404.tar.gz
+_md5_=cb6e0d2f44f69cd49a417b5563137d8f

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Round cursor theme that matches the Layan theme
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Layan-cursors
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Layan-cursors/archive/refs/tags/2021-08-01.tar.gz -> layan-cursors-2021.08.01.gh.tar.gz
+_md5_=f2dc572cf13805ed20c3c33597fce00d

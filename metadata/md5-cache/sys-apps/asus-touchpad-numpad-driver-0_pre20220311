@@ -1,0 +1,15 @@
+DEFINED_PHASES=install setup
+DEPEND=dev-libs/libevdev sys-apps/i2c-tools python_single_target_python3_12? ( dev-python/libevdev[python_targets_python3_12(-)] dev-python/numpy[python_targets_python3_12(-)] dev-python/evdev[python_targets_python3_12(-)] ) python_single_target_python3_13? ( dev-python/libevdev[python_targets_python3_13(-)] dev-python/numpy[python_targets_python3_13(-)] dev-python/evdev[python_targets_python3_13(-)] ) python_single_target_python3_14? ( dev-python/libevdev[python_targets_python3_14(-)] dev-python/numpy[python_targets_python3_14(-)] dev-python/evdev[python_targets_python3_14(-)] )
+DESCRIPTION=Feature-rich configurable Asus NumPad drivers
+EAPI=8
+HOMEPAGE=https://github.com/mohamed-badaoui/asus-touchpad-numpad-driver
+INHERIT=linux-info python-single-r1
+IUSE=python_single_target_python3_12 python_single_target_python3_13 python_single_target_python3_14
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/libevdev sys-apps/i2c-tools python_single_target_python3_12? ( dev-python/libevdev[python_targets_python3_12(-)] dev-python/numpy[python_targets_python3_12(-)] dev-python/evdev[python_targets_python3_12(-)] ) python_single_target_python3_13? ( dev-python/libevdev[python_targets_python3_13(-)] dev-python/numpy[python_targets_python3_13(-)] dev-python/evdev[python_targets_python3_13(-)] ) python_single_target_python3_14? ( dev-python/libevdev[python_targets_python3_14(-)] dev-python/numpy[python_targets_python3_14(-)] dev-python/evdev[python_targets_python3_14(-)] ) python_single_target_python3_12? ( dev-lang/python:3.12 ) python_single_target_python3_13? ( dev-lang/python:3.13 ) python_single_target_python3_14? ( dev-lang/python:3.14 )
+REQUIRED_USE=^^ ( python_single_target_python3_12 python_single_target_python3_13 python_single_target_python3_14 )
+SLOT=0
+SRC_URI=https://github.com/mohamed-badaoui/asus-touchpad-numpad-driver/archive/a2bada610ebb3fc002fceb53ddf93bc799241867.tar.gz -> asus-touchpad-numpad-driver-0_pre20220311.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	linux-info	efd923656513c879204fec6638eadee5	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	python-single-r1	47d8ac9be330c9366112b78fd4f8ce57	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=eb9e3b8cc0298691e407744117fb471a

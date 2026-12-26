@@ -1,0 +1,15 @@
+DEFINED_PHASES=configure install prepare setup test
+DEPEND=postgres_targets_postgres18? ( dev-db/postgresql:18= ) postgres_targets_postgres17? ( dev-db/postgresql:17= ) postgres_targets_postgres16? ( dev-db/postgresql:16= ) postgres_targets_postgres15? ( dev-db/postgresql:15= ) postgres_targets_postgres14? ( dev-db/postgresql:14= ) dev-libs/libxml2:= dev-qt/qtbase:6[gui,network,opengl,widgets,X] dev-qt/qtsvg:6
+DESCRIPTION=PostgreSQL Database Modeler
+EAPI=8
+HOMEPAGE=https://pgmodeler.io
+INHERIT=desktop postgres qmake-utils
+IUSE=postgres_targets_postgres18 postgres_targets_postgres17 postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=postgres_targets_postgres18? ( dev-db/postgresql:18= ) postgres_targets_postgres17? ( dev-db/postgresql:17= ) postgres_targets_postgres16? ( dev-db/postgresql:16= ) postgres_targets_postgres15? ( dev-db/postgresql:15= ) postgres_targets_postgres14? ( dev-db/postgresql:14= ) dev-libs/libxml2:= dev-qt/qtbase:6[gui,network,opengl,widgets,X] dev-qt/qtsvg:6
+REQUIRED_USE=|| ( postgres_targets_postgres18 postgres_targets_postgres17 postgres_targets_postgres16 postgres_targets_postgres15 postgres_targets_postgres14 )
+SLOT=0
+SRC_URI=https://github.com/nullptrlabs/pgmodeler/archive/v1.2.3.tar.gz -> pgmodeler-1.2.3.tar.gz
+_eclasses_=desktop	e447b5f77146d69797e9f03ff177f3f1	postgres	0dfebce99d79c9e206d224f87e347435	qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=8300e93432c88bcac3a416cdd0a6d66b

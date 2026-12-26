@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=A shiny and clean xcursor theme
+EAPI=8
+HOMEPAGE=https://store.kde.org/p/999984/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/libXcursor
+SLOT=0
+SRC_URI=mirror://gentoo/73135-Obsidian.tar.bz2
+_md5_=0d8f35568a53b8157186d44dcdd3f324

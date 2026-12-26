@@ -1,0 +1,16 @@
+BDEPEND=<dev-ml/ppx_expect-0.17:= dev-lang/ocaml dev-ml/dune
+DEFINED_PHASES=compile install test
+DEPEND=>=dev-ml/dune-3.6:= >=dev-lang/ocaml-4.08:= dev-ml/dune-private-libs:= dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+DESCRIPTION=Dune's monadic structured concurrency library
+EAPI=8
+HOMEPAGE=https://opam.ocaml.org/packages/fiber/ https://github.com/ocaml-dune/fiber/
+INHERIT=dune
+IUSE=ocamlopt test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=dev-ml/dune-3.6:= >=dev-lang/ocaml-4.08:= dev-ml/dune-private-libs:= dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+RESTRICT=!test? ( test )
+SLOT=0/3.7.0
+SRC_URI=https://github.com/ocaml-dune/fiber/archive/3.7.0.tar.gz -> fiber-3.7.0.tar.gz
+_eclasses_=dune	44a9750279aef8579ebe983de0bf61e7	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399
+_md5_=192981dff2097af157507be32a37f593

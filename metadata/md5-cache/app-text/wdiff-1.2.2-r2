@@ -1,0 +1,14 @@
+BDEPEND=sys-apps/texinfo test? ( app-misc/screen )
+DEFINED_PHASES=configure test
+DEPEND=sys-apps/diffutils sys-apps/less sys-libs/ncurses:=
+DESCRIPTION=Create a diff disregarding formatting
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/wdiff/
+IUSE=experimental test
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=sys-apps/diffutils sys-apps/less sys-libs/ncurses:=
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=mirror://gnu/wdiff/wdiff-1.2.2.tar.gz
+_md5_=1f60704f47dd5bc54d6116b8a591d518

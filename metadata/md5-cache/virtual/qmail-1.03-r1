@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for qmail
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=|| ( mail-mta/netqmail mail-mta/notqmail )
+SLOT=0
+_md5_=a44e44d9942d9d7199a1eb2862cf1bbd

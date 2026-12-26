@@ -1,0 +1,12 @@
+BDEPEND=sys-devel/gettext virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=dev-libs/glib:2 x11-libs/libfm-extra
+DESCRIPTION=Library to create and utilize caches to speed up freedesktop application menus
+EAPI=7
+HOMEPAGE=https://lxde.org/
+KEYWORDS=amd64
+LICENSE=LGPL-2.1+
+RDEPEND=dev-libs/glib:2 x11-libs/libfm-extra
+SLOT=0/2
+SRC_URI=https://downloads.sourceforge.net/lxde/menu-cache-1.1.0.tar.xz
+_md5_=4f056161364dc15416c6fb2911acd6cf

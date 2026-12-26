@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=dev-libs/glib:2 gnome-extra/libgsf:= sys-libs/zlib:= media-libs/gd:=
+DESCRIPTION=Read Microsoft Outlook .pst files, convert them to mbox or ldif
+EAPI=8
+HOMEPAGE=https://www.five-ten-sg.com/libpst
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=dev-libs/glib:2 gnome-extra/libgsf:= sys-libs/zlib:= media-libs/gd:=
+SLOT=0
+SRC_URI=https://www.five-ten-sg.com/libpst/packages/libpst-0.6.76.tar.gz
+_md5_=c2f1e005f4e7f95f20ac96bf8edd2fdf

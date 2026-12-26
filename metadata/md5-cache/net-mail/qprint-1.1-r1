@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=MIME quoted-printable data encoding and decoding utility
+EAPI=8
+HOMEPAGE=https://www.fourmilab.ch/webtools/qprint/
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://www.fourmilab.ch/webtools/qprint/qprint-1.1.tar.gz
+_md5_=1812d5a445463d879d9185a1a075af01

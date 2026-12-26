@@ -1,0 +1,12 @@
+DEFINED_PHASES=configure install
+DEPEND=gmp? ( dev-libs/gmp:0 )
+DESCRIPTION=Combine interpreter of esoteric languages
+EAPI=8
+HOMEPAGE=https://esco.sourceforge.net/
+IUSE=gmp l10n_ru
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=gmp? ( dev-libs/gmp:0 )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/esco/esco-srv-0.513.tar.gz
+_md5_=4e2f6f8ddd54e8db31559a50e08cdc36

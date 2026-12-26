@@ -1,0 +1,15 @@
+BDEPEND=|| ( dev-lang/python:3.14 dev-lang/python:3.13 dev-lang/python:3.12 ) >=dev-util/hyprwayland-scanner-0.4.6 dev-util/wayland-scanner virtual/pkgconfig app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install postinst prepare setup test
+DEPEND=>=dev-libs/hyprgraphics-0.9.0:= >=dev-libs/hyprlang-0.6.8:= >=gui-libs/aquamarine-0.16.0:= >=gui-libs/hyprcursor-0.1.14:= >=gui-libs/hyprwire-0.3.1:= >=gui-libs/hyprutils-0.14.5:= dev-cpp/muParser:= dev-libs/glib:2 dev-libs/libei dev-libs/libinput:= dev-libs/re2:= dev-libs/udis86 dev-libs/wayland dev-util/glslang:= media-libs/lcms:2 media-libs/libcanberra media-libs/libglvnd media-libs/mesa sys-apps/util-linux x11-base/xwayland x11-misc/dex x11-libs/cairo x11-libs/libdrm x11-libs/libxcb:= x11-libs/libXcursor x11-libs/libxkbcommon x11-libs/pango x11-libs/pixman x11-libs/xcb-util-errors x11-libs/xcb-util-wm >=dev-cpp/glaze-6 >=dev-lang/lua55-5.5.1 >=dev-libs/hyprland-protocols-0.8.0 >=dev-libs/wayland-protocols-1.49
+DESCRIPTION=Dynamic tiling Wayland compositor with animations
+EAPI=8
+HOMEPAGE=https://hypr.land/ https://github.com/hyprwm/Hyprland
+INHERIT=cmake optfeature python-any-r1
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-libs/hyprgraphics-0.9.0:= >=dev-libs/hyprlang-0.6.8:= >=gui-libs/aquamarine-0.16.0:= >=gui-libs/hyprcursor-0.1.14:= >=gui-libs/hyprwire-0.3.1:= >=gui-libs/hyprutils-0.14.5:= dev-cpp/muParser:= dev-libs/glib:2 dev-libs/libei dev-libs/libinput:= dev-libs/re2:= dev-libs/udis86 dev-libs/wayland dev-util/glslang:= media-libs/lcms:2 media-libs/libcanberra media-libs/libglvnd media-libs/mesa sys-apps/util-linux x11-base/xwayland x11-misc/dex x11-libs/cairo x11-libs/libdrm x11-libs/libxcb:= x11-libs/libXcursor x11-libs/libxkbcommon x11-libs/pango x11-libs/pixman x11-libs/xcb-util-errors x11-libs/xcb-util-wm
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/hyprwm/Hyprland/releases/download/v0.57.2/source-v0.57.2.tar.gz -> hyprland-0.57.2.gh.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	optfeature	58cc13bdc4e9a204077e1e7c9a1d7988	python-any-r1	891415dfe39ad9b41b461f2b86354af0	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=ac75091a4a739751051e485263fc536f

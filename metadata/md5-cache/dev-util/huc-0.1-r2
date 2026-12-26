@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=HTML umlaut conversion tool
+EAPI=8
+HOMEPAGE=https://www.int21.de/huc
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://www.int21.de/huc/huc-0.1.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=de59f63975a8e2562f6bceb3e195ed7f

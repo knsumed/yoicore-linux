@@ -1,0 +1,9 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=util for flashing NSLU2 machines remotely
+EAPI=7
+HOMEPAGE=http://www.nslu2-linux.org/wiki/Main/UpSlug2
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/nslu/upslug2-11.tar.gz
+_md5_=3150147d57b0d469ad12e0bcc8394043

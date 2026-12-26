@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Variable typeface designed to help reading
+EAPI=8
+HOMEPAGE=https://github.com/googlefonts/lexend
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/googlefonts/lexend/archive/7894f02b2e7eabc48595f1d4eff3b17b48c6e651.tar.gz -> lexend-0_p20230302.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=97539ea94e62a39960c8a4fdb16fa9b3

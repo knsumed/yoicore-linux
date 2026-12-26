@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst unpack
+DESCRIPTION=bladeRF FX3 firmware images
+EAPI=8
+HOMEPAGE=https://nuand.com/fx3.php
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://nuand.com/fx3/bladeRF_fw_v2.6.0.img
+_md5_=65c9bc1634aeead57868fc1e416c02ae

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=huge collection of /proc/cpuinfo files
+EAPI=7
+HOMEPAGE=http://www.deater.net/weave/vmwprod/linux_logo/
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=http://www.deater.net/weave/vmwprod/linux_logo/test_proc-14November2010.tar.gz
+_md5_=329b8ebce54c12e34aa17691b6613d5c

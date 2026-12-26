@@ -1,0 +1,26 @@
+# yoiCore DevOps, tracing/profiling and modern command-line tools
+dev-util/perf
+sys-process/iotop
+dev-util/sysprof
+dev-debug/rr
+dev-debug/cgdb
+net-libs/nodejs
+dev-build/just
+app-misc/yq
+app-shells/zoxide
+sys-fs/duf
+dev-util/difftastic
+app-admin/ansible
+dev-db/redis
+net-vpn/tailscale
+app-admin/helm
+app-admin/opentofu
+net-analyzer/bandwhich
+net-analyzer/trippy
+net-dns/doggo
+dev-vcs/pre-commit
+dev-python/uv
+dev-util/ruff
+dev-go/gopls
+dev-go/delve
+app-admin/gopass

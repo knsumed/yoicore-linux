@@ -1,0 +1,15 @@
+BDEPEND=dev-qt/qttools:6[linguist] virtual/pkgconfig sys-devel/gnuconfig >=app-portage/elt-patches-20250306 || ( >=dev-build/automake-1.20:1.20 >=dev-build/automake-1.19:1.19 ) || ( >=dev-build/autoconf-2.73:2.73 >=dev-build/autoconf-2.72-r1:2.72 ) >=dev-build/libtool-2.4.7-r3
+DEFINED_PHASES=configure postinst postrm preinst prepare
+DEPEND=app-text/djvu dev-qt/qt5compat:6 dev-qt/qtbase:6[gui,network,widgets] media-libs/tiff:=
+DESCRIPTION=Viewer for DjVu documents
+EAPI=8
+HOMEPAGE=http://djvu.sourceforge.net/djview4.html
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=autotools qmake-utils xdg
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/djvu dev-qt/qt5compat:6 dev-qt/qtbase:6[gui,network,widgets] media-libs/tiff:=
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/djvu/djview-4.12.3.tar.gz
+_eclasses_=autotools	0bc520f407fb0152b3e41189803c83f7	gnuconfig	b4fa4889c6f586d6b069215a86dd9e53	libtool	6a96cd90e5da8c7c615015479f46f1a4	qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=b07f230c148a61fc17f25f9052c0b375

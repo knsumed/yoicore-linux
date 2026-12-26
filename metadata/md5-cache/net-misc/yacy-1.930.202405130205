@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install postinst preinst prepare setup
+DEPEND=>=virtual/jdk-1.8 acct-group/yacy acct-user/yacy >=dev-java/java-config-2.2.0-r3
+DESCRIPTION=YaCy - p2p based distributed web-search engine
+EAPI=8
+HOMEPAGE=https://www.yacy.net/
+INHERIT=java-pkg-2 systemd
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=virtual/jdk-1.8 acct-group/yacy acct-user/yacy >=dev-java/java-config-2.2.0-r3
+SLOT=0
+SRC_URI=https://download.yacy.net/yacy_v1.930_202405130205_59c0cb0f3.tar.gz
+_eclasses_=java-pkg-2	438c2725ea326202d7fc1eb31af76813	java-utils-2	4fa0be92748bc228f31bd845d285d7f9	systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=70da30816ddb1b4e599024f9906d7bca

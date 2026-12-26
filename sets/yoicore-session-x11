@@ -1,0 +1,18 @@
+# yoiCore: an X11 session with its login screen, LightDM (used by the
+# @yoicore-desktop-* sets).  x11-apps/xinit starts the session bus.
+@yoicore-session-base
+gui-libs/display-manager-init
+x11-apps/setxkbmap
+x11-apps/xhost
+x11-apps/xinit
+x11-apps/xmodmap
+x11-apps/xprop
+x11-apps/xrandr
+x11-apps/xrdb
+x11-apps/xset
+x11-apps/xsetroot
+x11-base/xorg-server
+x11-drivers/xf86-input-libinput
+x11-misc/lightdm
+x11-misc/lightdm-gtk-greeter
+x11-misc/xsession-dbus

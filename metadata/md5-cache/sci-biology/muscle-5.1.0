@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=llvm-runtimes/openmp
+DESCRIPTION=Multiple sequence comparison by log-expectation
+EAPI=8
+HOMEPAGE=https://www.drive5.com/muscle/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=llvm-runtimes/openmp !sci-libs/libmuscle
+SLOT=0
+SRC_URI=https://github.com/rcedgar/muscle/archive/refs/tags/5.1.0.tar.gz -> muscle-5.1.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3de743dc9bc5f1527da71416263f5ffd

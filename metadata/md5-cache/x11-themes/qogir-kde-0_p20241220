@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Flat design theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Qogir-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Qogir-kde/archive/31e7bbf94e905ef40d262d2bc6063156df252470.tar.gz -> qogir-kde-0_p20241220.gh.tar.gz
+_md5_=828af1d30acd4af42a1a7e9bb9458173

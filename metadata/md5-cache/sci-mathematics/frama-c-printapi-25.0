@@ -1,0 +1,15 @@
+DEFINED_PHASES=compile install
+DEPEND=~sci-mathematics/frama-c-25.0:=[ocamlopt?] >=dev-ml/findlib-1.0.4-r1[ocamlopt?]
+DESCRIPTION=Plugin generating .mli interface files for plugin APIs for frama-c
+EAPI=7
+HOMEPAGE=https://frama-c.com
+INHERIT=findlib toolchain-funcs
+IUSE=+ocamlopt +ocamlopt
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+RDEPEND=~sci-mathematics/frama-c-25.0:=[ocamlopt?] dev-lang/ocaml:=[ocamlopt?]
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://frama-c.com/download/frama-c-25.0-Manganese.tar.gz
+_eclasses_=findlib	37a50ff418bcb640d3c5bc89dcdb8a6b	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a70055357597561e518f1868bda7e1cd

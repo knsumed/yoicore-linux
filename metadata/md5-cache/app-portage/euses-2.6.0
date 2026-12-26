@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=look up USE flag descriptions fast
+EAPI=7
+HOMEPAGE=https://www.xs4all.nl/~rooversj/gentoo
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://www.xs4all.nl/~rooversj/gentoo/euses-2.6.0.tar.bz2
+_md5_=80ea568d8e56383ae57e85faf474eabb

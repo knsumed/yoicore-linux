@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Autostart programs for X11 window managers that start none
+EAPI=8
+HOMEPAGE=https://forge.yoicore.invalid/yoicore/yoicore-linux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-apps/dbus x11-apps/xinit x11-misc/dex
+SLOT=0
+_md5_=fabcf31519920634bdc3f7ceeda1e976

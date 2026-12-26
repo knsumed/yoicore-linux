@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst preinst prerm pretend setup
+DESCRIPTION=Git repository hosting user
+EAPI=8
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-user
+IUSE=git gitea gitolite
+KEYWORDS=amd64
+RDEPEND=acct-group/git
+REQUIRED_USE=^^ ( git gitea gitolite )
+SLOT=0
+_eclasses_=acct-user	c6c1098282f2c949dddbbd42acc6c8c6	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=1c44a2f38bff7ffdf236af1d70d21f70

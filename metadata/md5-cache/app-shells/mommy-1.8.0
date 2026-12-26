@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DESCRIPTION=mommy's here to support you, in any shell, on any system~
+EAPI=8
+HOMEPAGE=https://github.com/FWDekker/mommy
+INHERIT=shell-completion
+KEYWORDS=amd64
+LICENSE=Unlicense
+SLOT=0
+SRC_URI=https://github.com/FWDekker/mommy/archive/refs/tags/v1.8.0.tar.gz -> mommy-1.8.0.gh.tar.gz
+_eclasses_=shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=785f31d0ba39d159131f7927c15f4288

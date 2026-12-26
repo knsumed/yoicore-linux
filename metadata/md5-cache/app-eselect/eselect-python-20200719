@@ -1,0 +1,10 @@
+DEFINED_PHASES=postinst prepare
+DESCRIPTION=Eselect module for management of multiple Python versions
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Python
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=app-admin/eselect-1.2.3 >=dev-lang/python-exec-2.4.2
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~chutzpah/dist/misc/eselect-python-20200719.tar.bz2
+_md5_=afc07987bba72dcc8e89b3e053a1bc8e

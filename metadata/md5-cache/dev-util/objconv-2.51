@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=object code file converted (COFF, ELF, OMF, MACHO)
+EAPI=7
+HOMEPAGE=https://agner.org/optimize/#objconv
+INHERIT=toolchain-funcs unpacker
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~sam/distfiles/objconv-2.51.zip
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	unpacker	4332a3f8fa974013f54f3bf39bab0de4
+_md5_=b847441eb9b61bc53a49253c7cafa736

@@ -1,0 +1,12 @@
+BDEPEND=dev-util/gtk-update-icon-cache
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Flat, colourful icon and cursor theme
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Qogir-icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Qogir-icon-theme/archive/refs/tags/2025-02-15.tar.gz -> qogir-icon-theme-20250215.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=4207512fa056b69c1eb452835ed7aef2

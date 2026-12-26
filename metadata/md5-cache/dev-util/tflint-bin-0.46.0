@@ -1,0 +1,10 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install
+DESCRIPTION=A Pluggable Terraform Linter
+EAPI=8
+HOMEPAGE=https://github.com/terraform-linters/tflint
+KEYWORDS=amd64
+LICENSE=MPL-2.0
+SLOT=0
+SRC_URI=https://github.com/terraform-linters/tflint/releases/download/v0.46.0/tflint_linux_amd64.zip -> tflint-bin-0.46.0.zip
+_md5_=0cf926239ee95e1f9a3c2d59ae69d3db

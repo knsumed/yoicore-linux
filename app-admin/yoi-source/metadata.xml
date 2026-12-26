@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		yoi-source is what `yoi install --source` runs. It is a thin front-end:
+		dependency resolution, fetching, building and merging are done by
+		Portage; it adds the command-line interface, default policies, a
+		compiler-flag fallback ladder and disk cleanup hooks.
+	</longdescription>
+</pkgmetadata>

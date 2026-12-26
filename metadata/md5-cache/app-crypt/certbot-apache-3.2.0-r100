@@ -1,0 +1,9 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=Apache plugin for Certbot (Let's Encrypt client)
+EAPI=8
+HOMEPAGE=https://github.com/certbot/certbot https://pypi.org/project/certbot-apache/ https://letsencrypt.org/
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=>=app-crypt/certbot-3.2.0-r100[certbot-apache]
+SLOT=0
+_md5_=d6f4c6c0d763fe7f721c760b77347600

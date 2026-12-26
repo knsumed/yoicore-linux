@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Show hyphenations in DVI files
+EAPI=7
+HOMEPAGE=https://packages.debian.org/stable/tex/hyphen-show
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-1+
+SLOT=0
+SRC_URI=mirror://debian/pool/main/h/hyphen-show/hyphen-show_20000425.orig.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a9eae470e47061069364c5a059fbe982

@@ -1,0 +1,16 @@
+BDEPEND=doc? ( app-text/doxygen[dot] dev-qt/qttools:6[assistant] )
+DEFINED_PHASES=configure install prepare
+DEPEND=dev-libs/glib:2 dev-qt/qtbase:6[xml] >=net-libs/libaccounts-glib-1.23:=
+DESCRIPTION=Qt bindings for libaccounts-glib
+EAPI=9
+HOMEPAGE=https://accounts-sso.gitlab.io
+INHERIT=qmake-utils
+IUSE=doc test
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+RDEPEND=dev-libs/glib:2 dev-qt/qtbase:6[xml] >=net-libs/libaccounts-glib-1.23:=
+RESTRICT=test
+SLOT=0
+SRC_URI=https://gitlab.com/accounts-sso/libaccounts-qt/-/archive/VERSION_1.17/libaccounts-qt-VERSION_1.17.tar.bz2 -> accounts-qt-1.17.tar.bz2
+_eclasses_=qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=68b49f9bf7c85b958b3a9da636f98612

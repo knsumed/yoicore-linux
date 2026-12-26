@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=<dev-haskell/infinite-list-0.2:=[profile?] <dev-haskell/primitive-0.10:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= representable? ( <dev-haskell/adjunctions-4.5:=[profile?] <dev-haskell/distributive-0.7:=[profile?] ) >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/quickcheck-2.10 <dev-haskell/quickcheck-2.19 <dev-haskell/tasty-1.6 <dev-haskell/tasty-hunit-0.11 <dev-haskell/tasty-quickcheck-0.12 <dev-haskell/tasty-smallcheck-0.9 ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Lazy infinite streams with O(1) indexing and applications for memoization
+EAPI=8
+HOMEPAGE=https://github.com/Bodigrim/chimera#readme
+INHERIT=haskell-cabal
+IUSE=+representable doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=<dev-haskell/infinite-list-0.2:=[profile?] <dev-haskell/primitive-0.10:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= representable? ( <dev-haskell/adjunctions-4.5:=[profile?] <dev-haskell/distributive-0.7:=[profile?] ) dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.4.2.0
+SRC_URI=https://hackage.haskell.org/package/chimera-0.4.2.0/chimera-0.4.2.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2e83a5209f78719d4dbcd8218378b973

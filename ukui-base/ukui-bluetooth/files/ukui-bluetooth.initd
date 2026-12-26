@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Bluetooth service of the UKUI desktop"
+supervisor=supervise-daemon
+command=/usr/bin/bluetoothService
+# the program looks for its bus with the name of the session bus
+supervise_daemon_args="--env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket"
+
+depend() {
+	need dbus
+	use bluetooth
+}

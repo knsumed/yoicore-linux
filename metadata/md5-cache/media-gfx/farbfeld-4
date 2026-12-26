@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=media-libs/libjpeg-turbo media-libs/libpng:*
+DESCRIPTION=Farbfeld simple image format tools
+EAPI=8
+HOMEPAGE=https://tools.suckless.org/farbfeld/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=ISC
+RDEPEND=media-libs/libjpeg-turbo media-libs/libpng:*
+SLOT=0
+SRC_URI=https://dl.suckless.org/farbfeld/farbfeld-4.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=480311eda169df867a8c2f8ffb041f1a

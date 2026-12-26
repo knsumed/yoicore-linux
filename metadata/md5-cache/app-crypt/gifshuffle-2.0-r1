@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=GIF colourmap steganography
+EAPI=8
+HOMEPAGE=https://darkside.com.au/gifshuffle/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://darkside.com.au/gifshuffle/gifshuffle.tar.gz -> gifshuffle-2.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=518a9acb1fe9453f83d6e83e7651cc10

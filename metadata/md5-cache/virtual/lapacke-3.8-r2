@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for LAPACK C implementation
+EAPI=8
+IUSE=eselect-ldso flexiblas index64
+KEYWORDS=amd64
+RDEPEND=flexiblas? ( sci-libs/flexiblas[system-blas(-),index64(-)?] sci-libs/blas-lapack-aux-wrapper[index64?] ) !flexiblas? ( >=sci-libs/lapack-3.8.0[lapacke,eselect-ldso(-)?,-flexiblas(-),index64(-)?] eselect-ldso? ( || ( >=sci-libs/lapack-3.8.0[lapacke,eselect-ldso(-)] >=sci-libs/openblas-0.3.10[eselect-ldso(-)] ) ) )
+REQUIRED_USE=?? ( eselect-ldso flexiblas )
+SLOT=0
+_md5_=1cd51fae3de8d3228af89337684497af

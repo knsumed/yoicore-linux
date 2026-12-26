@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Monospace font designed to be clear, pragmatic and very readable
+EAPI=7
+HOMEPAGE=https://pcaro.es/p/hermit/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://pcaro.es/d/otf-hermit-1.21.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=3f9cab3214116d50816d15e9247597f1

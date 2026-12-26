@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Flat Material Design theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Layan-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Layan-kde/archive/refs/tags/2025-02-13.tar.gz -> layan-kde-2025.02.13.gh.tar.gz
+_md5_=4eb70f8aa19bb3d238f35eccf6f7d952

@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=sys-libs/ncurses:= virtual/libcrypt:= gmp? ( dev-libs/gmp:= ) ssl? ( gnutls? ( net-libs/gnutls:= ) !gnutls? ( dev-libs/openssl:= ) )
+DESCRIPTION=Advanced IRC client based on ircII
+EAPI=8
+HOMEPAGE=https://www.scrollz.info/
+INHERIT=flag-o-matic toolchain-funcs
+IUSE=gmp gnutls ipv6 ssl
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=sys-libs/ncurses:= virtual/libcrypt:= gmp? ( dev-libs/gmp:= ) ssl? ( gnutls? ( net-libs/gnutls:= ) !gnutls? ( dev-libs/openssl:= ) )
+REQUIRED_USE=gnutls? ( ssl )
+SLOT=0
+SRC_URI=https://www.scrollz.info/download/ScrollZ-2.3.1.tar.gz https://dev.gentoo.org/~sam/distfiles/net-irc/scrollz/scrollz-2.3.1-patches.tar.xz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=dd7ca224b9c188e9a3f89aff7a49f2b1

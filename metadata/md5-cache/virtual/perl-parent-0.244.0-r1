@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for parent
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/parent-0.244.0 ) dev-lang/perl:= !<perl-core/parent-0.244.0 !>perl-core/parent-0.244.0-r999
+SLOT=0
+_md5_=f2eee88e4c8734b2ab1fe2b42e8ea6eb

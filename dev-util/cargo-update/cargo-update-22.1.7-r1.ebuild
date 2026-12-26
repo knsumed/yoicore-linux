@@ -1,0 +1,200 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.86.0"
+
+CRATES="
+	anstream@1.0.1
+	anstyle@1.0.15
+	anstyle-parse@1.0.1
+	anstyle-query@1.1.6
+	anstyle-wincon@3.0.12
+	autocfg@1.5.1
+	bitflags@2.13.2
+	bumpalo@3.20.4
+	cc@1.13.0
+	cfg-if@1.0.5
+	chrono@0.4.45
+	clap@4.6.10
+	clap_builder@4.6.10
+	clap_lex@1.1.2
+	colorchoice@1.0.6
+	core-foundation@0.10.1
+	core-foundation-sys@0.8.7
+	curl@0.4.51
+	curl-sys@0.4.91+curl-8.22.0
+	displaydoc@0.2.7
+	embed-resource@2.5.2
+	equivalent@1.0.3
+	errno@0.3.15
+	find-msvc-tools@0.1.17
+	form_urlencoded@1.2.3
+	futures-core@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.4.3
+	git2@0.21.0
+	hashbrown@0.17.2
+	hex@0.4.3
+	home@0.5.9
+	icu_collections@2.4.0
+	icu_locale_core@2.4.0
+	icu_normalizer@2.4.0
+	icu_normalizer_data@2.4.0
+	icu_properties@2.4.0
+	icu_properties_data@2.4.0
+	icu_provider@2.4.0
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indexmap@2.14.2
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.19
+	jobserver@0.1.35
+	js-sys@0.3.107
+	libc@0.2.191
+	libgit2-sys@0.18.8+1.9.7
+	libnghttp2-sys@0.1.13+1.68.1
+	libredox@0.1.25
+	libz-sys@1.1.33
+	linux-raw-sys@0.12.1
+	litemap@0.8.3
+	log@0.4.35
+	memchr@2.8.4
+	num-traits@0.2.19
+	once_cell_polyfill@1.70.2
+	openssl-probe@0.1.6
+	openssl-src@300.6.1+3.6.3
+	openssl-sys@0.9.118
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.19
+	pkg-config@0.3.34
+	plain@0.2.3
+	potential_utf@0.1.6
+	proc-macro2@1.0.107
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_syscall@0.9.5
+	rustc_version@0.4.1
+	rustix@1.1.6
+	rustversion@1.0.23
+	schannel@0.1.30
+	security-framework@3.7.0
+	security-framework-sys@2.17.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.156
+	serde_spanned@0.6.9
+	shlex@2.0.1
+	slab@0.4.12
+	smallvec@1.16.6
+	socket2@0.6.5
+	stable_deref_trait@1.2.1
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.10
+	synstructure@0.14.0
+	tabwriter@1.4.1
+	terminal_size@0.4.4
+	tinystr@0.8.5
+	toml@0.8.23
+	toml_datetime@0.6.11
+	toml_edit@0.22.27
+	toml_write@0.1.2
+	unicode-ident@1.0.27
+	unicode-width@0.2.3
+	url@2.5.9
+	utf8_iter@1.1.0
+	utf8parse@0.2.2
+	utf_types@1.0.0
+	vcpkg@0.2.15
+	vswhom@0.1.0
+	vswhom-sys@0.1.3
+	wasite@0.1.0
+	wasm-bindgen@0.2.130
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	web-sys@0.3.107
+	whoami@1.6.1
+	windows@0.61.3
+	windows-collections@0.2.0
+	windows-core@0.61.2
+	windows-future@0.2.1
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.1.3
+	windows-link@0.101.0
+	windows-link@0.2.1
+	windows-numerics@0.2.0
+	windows-result@0.3.4
+	windows-strings@0.4.2
+	windows-sys@0.101.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.61.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows-threading@0.1.0
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.15
+	winreg@0.52.0
+	writeable@0.6.4
+	yoke@0.8.4
+	yoke-derive@0.8.4
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.8
+	zerotrie@0.2.5
+	zerovec@0.11.9
+	zerovec-derive@0.11.7
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="A cargo subcommand for checking and applying updates to installed executables"
+HOMEPAGE="https://github.com/nabijaczleweli/cargo-update"
+SRC_URI="
+	https://static.crates.io/crates/${PN}/${P}.crate
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/libgit2:=
+	dev-libs/openssl:=
+	net-misc/curl
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export OPENSSL_NO_VENDOR=1
+	cargo_src_configure
+}

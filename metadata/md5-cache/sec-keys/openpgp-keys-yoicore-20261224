@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=OpenPGP public keys of yoiCore-linux (repository, binpkg and ISO signing)
+EAPI=8
+HOMEPAGE=https://forge.yoicore.invalid/yoicore/yoicore-linux
+IDEPEND=app-crypt/gnupg
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+_md5_=432735aa105eb783cca1af4778ed7350

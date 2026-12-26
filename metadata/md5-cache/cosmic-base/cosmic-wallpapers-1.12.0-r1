@@ -1,0 +1,10 @@
+BDEPEND=media-gfx/imagemagick
+DEFINED_PHASES=install unpack
+DESCRIPTION=Wallpapers for the COSMIC DE
+EAPI=8
+HOMEPAGE=https://github.com/pop-os/cosmic-wallpapers
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-4.0
+SLOT=0
+SRC_URI=https://github.com/fsvm88/cosmic-overlay/releases/download/1.12.0/cosmic-wallpapers-1.12.0-r1.full.tar.zst
+_md5_=e958c9debba6f2fd16460cc347af12af

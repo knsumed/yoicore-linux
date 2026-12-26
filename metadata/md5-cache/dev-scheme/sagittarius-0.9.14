@@ -1,0 +1,14 @@
+BDEPEND=app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test unpack
+DEPEND=dev-libs/boehm-gc dev-libs/libffi dev-libs/openssl virtual/zlib:=
+DESCRIPTION=R6RS/R7RS Scheme system
+EAPI=8
+HOMEPAGE=https://github.com/ktakashi/sagittarius-scheme
+INHERIT=cmake edo
+KEYWORDS=amd64
+LICENSE=BSD-2
+RDEPEND=dev-libs/boehm-gc dev-libs/libffi dev-libs/openssl virtual/zlib:=
+SLOT=0
+SRC_URI=https://github.com/ktakashi/sagittarius-scheme/releases/download/v0.9.14/sagittarius-0.9.14.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=5ba56665916a5c884d91276fe74c0c7b

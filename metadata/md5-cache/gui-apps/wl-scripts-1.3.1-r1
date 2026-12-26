@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=A set of utils for wlroots window managers
+EAPI=8
+HOMEPAGE=https://github.com/mazunki/wl-scripts
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=gui-wm/sway app-alternatives/awk app-misc/jq >=gui-apps/wofi-1.3 gui-apps/slurp gui-libs/wlroots
+SLOT=0
+SRC_URI=https://github.com/mazunki/wl-scripts/archive/refs/tags/1.3.1.tar.gz -> wl-scripts-1.3.1.tar.gz
+_md5_=fa7230562f7e4993d9beaa80f9585ae7

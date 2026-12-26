@@ -1,0 +1,15 @@
+BDEPEND=dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric app-arch/unzip virtual/latex-base >=sys-apps/texinfo-4.2-r5
+DEFINED_PHASES=compile install postinst postrm
+DEPEND=dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric
+DESCRIPTION=Select colors with proper WCAG color contrast
+EAPI=8
+HOMEPAGE=https://www.ctan.org/pkg/ninecolors/
+INHERIT=latex-package
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=LPPL-1.3
+RDEPEND=dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric virtual/latex-base
+SLOT=0
+SRC_URI=https://mirrors.ctan.org/macros/latex/contrib/ninecolors.zip -> ninecolors-2022.02.13.zip
+_eclasses_=edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	latex-package	f6529cd874a632d3343b4d264a70a0bc
+_md5_=b2b7f816f9ae540c05d450c2ab5a2f6f

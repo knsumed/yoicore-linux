@@ -1,0 +1,9 @@
+# yoiCore: a Wayland session with its login screen, greetd and tuigreet, and
+# Xwayland for X11 programs (used by the @yoicore-desktop-* sets)
+@yoicore-session-base
+gui-apps/tuigreet
+gui-apps/wl-clipboard
+gui-libs/greetd
+gui-libs/greetd-openrc
+sys-auth/seatd
+x11-base/xwayland

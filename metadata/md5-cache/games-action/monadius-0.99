@@ -1,0 +1,14 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/glut-2.4:= >=dev-haskell/opengl-2.8:= >=dev-lang/ghc-7.6.1:= >=dev-haskell/cabal-1.16.0
+DESCRIPTION=2-D arcade scroller
+EAPI=8
+HOMEPAGE=http://www.geocities.jp/takascience/haskell/monadius_en.html
+INHERIT=haskell-cabal
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] virtual/glu virtual/opengl
+SLOT=0
+SRC_URI=https://hackage.haskell.org/package/Monadius-0.99/Monadius-0.99.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=be9c7be021a3754b350f2b5da9ab611f

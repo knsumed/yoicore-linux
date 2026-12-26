@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DEPEND=x11-apps/xcursorgen
+DESCRIPTION=Style neutral scalable cursor theme (white version)
+EAPI=8
+HOMEPAGE=https://jimmac.eu/
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=x11-libs/libXcursor
+SLOT=0
+SRC_URI=mirror://debian/pool/main/d/dmz-cursor-theme/dmz-cursor-theme_0.4.5.tar.xz
+_md5_=be26e77019cb31df0ee4a52f9b390317

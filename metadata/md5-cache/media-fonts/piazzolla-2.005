@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Piazzolla font family
+EAPI=8
+HOMEPAGE=https://github.com/huertatipografica/piazzolla
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/huertatipografica/piazzolla/releases/download/v2.005/Piazzolla.zip -> piazzolla-2.005.zip https://github.com/huertatipografica/piazzolla/releases/download/v2.005/PiazzollaSC.zip -> piazzolla-sc-2.005.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=9a11505906fbb30d0a7402a379487931

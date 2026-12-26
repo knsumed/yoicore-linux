@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install postinst
+DESCRIPTION=Manage multiple Emacs versions on one system
+EAPI=9
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Emacs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-admin/eselect-1.2.6 ~app-eselect/eselect-ctags-1.20
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/eselect-emacs-1.20.tar.xz
+_md5_=c4fcc434cdf302f7f2d5875957ec4b55

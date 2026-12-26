@@ -1,0 +1,16 @@
+BDEPEND=dev-build/netsurf-buildsystem dev-util/gperf virtual/pkgconfig doc? ( app-text/doxygen ) test? ( dev-lang/perl )
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-libs/libparserutils:= test? ( dev-libs/json-c )
+DESCRIPTION=HTML5 compliant parsing library, written in C
+EAPI=8
+HOMEPAGE=https://www.netsurf-browser.org/projects/hubbub/
+INHERIT=netsurf flag-o-matic
+IUSE=doc test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-libs/libparserutils:=
+RESTRICT=!test? ( test )
+SLOT=0/0.3.8
+SRC_URI=https://download.netsurf-browser.org/libs/releases/libhubbub-0.3.8-src.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	netsurf	1c189bd17852647d6454a70626af45eb	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c7ad95ac3b1ed23450aa4d60207efefe

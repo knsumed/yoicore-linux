@@ -1,0 +1,13 @@
+collections.abc has no OrderedDict; a dict keeps the order
+
+--- a/kaptan/__init__.py
++++ b/kaptan/__init__.py
+@@ -180,7 +180,7 @@
+                 s += [None]
+             yield tuple(s)
+ 
+-    config_handlers = collections_abc.OrderedDict(list(get_handlers()))
++    config_handlers = dict(get_handlers())
+ 
+     for config_file, handler in config_handlers.items():
+         is_stdin = config_file == '-'

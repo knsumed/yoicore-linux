@@ -1,0 +1,13 @@
+BDEPEND=>=app-editors/emacs-27.2:*
+DEFINED_PHASES=compile configure info install postinst postrm prepare setup test unpack
+DESCRIPTION=Emacs mode for OCaml
+EAPI=8
+HOMEPAGE=https://ocaml.org/
+INHERIT=elisp
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-editors/emacs-27.2:*
+SLOT=0
+SRC_URI=https://github.com/ocaml/ocaml/archive/4.05.0.tar.gz -> ocaml-4.05.0.tar.gz
+_eclasses_=elisp	46292cd5379143164fb87df42b872e5f	elisp-common	af0b23d31469d538d402c81481e6343e
+_md5_=85efac4d8db5dd9a34ed2161a1163744

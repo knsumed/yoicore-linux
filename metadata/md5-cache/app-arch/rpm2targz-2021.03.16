@@ -1,0 +1,12 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Convert a .rpm file to a .tar.gz archive
+EAPI=7
+HOMEPAGE=http://www.slackware.com/config/packages.php
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD-1
+RDEPEND=app-alternatives/cpio
+SLOT=0
+SRC_URI=mirror://gentoo/rpm2targz-2021.03.16.tar.xz https://dev.gentoo.org/~vapier/dist/rpm2targz-2021.03.16.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=bee1d67523b603223e726ee830dbde90

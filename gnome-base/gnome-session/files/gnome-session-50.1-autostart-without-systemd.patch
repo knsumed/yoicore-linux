@@ -1,0 +1,34 @@
+yoiCore: gnome-session 50 skips the autostart files that systemd replaces by a
+user service. We have no user services: PipeWire (the sound), the user folders
+and the calendar alarms would never start.
+
+--- a/gnome-session/gsm-app.c
++++ b/gnome-session/gsm-app.c
+@@ -30,8 +30,6 @@
+ #include "gsm-app.h"
+ #include "gsm-util.h"
+ 
+-#define GSM_APP_SYSTEMD_SKIP_KEY   "X-systemd-skip"
+-#define GSM_APP_SYSTEMD_HIDDEN_KEY "X-GNOME-HiddenUnderSystemd"
+ #define GSM_APP_ENABLED_KEY        "X-GNOME-Autostart-enabled"
+ #define GSM_APP_PHASE_KEY          "X-GNOME-Autostart-Phase"
+ 
+@@ -173,18 +171,6 @@
+                          gsm_app_peek_app_id (app));
+                 return TRUE;
+         }
+-
+-        /* Check if app is systemd enabled */
+-        if (g_desktop_app_info_get_boolean (app->inner, GSM_APP_SYSTEMD_HIDDEN_KEY)) {
+-                g_debug ("App %s is disabled by " GSM_APP_SYSTEMD_HIDDEN_KEY,
+-                         gsm_app_peek_app_id (app));
+-                return TRUE;
+-        }
+-        if (g_desktop_app_info_get_boolean (app->inner, GSM_APP_SYSTEMD_SKIP_KEY)) {
+-                g_debug ("App %s is disabled by " GSM_APP_SYSTEMD_SKIP_KEY,
+-                         gsm_app_peek_app_id (app));
+-                return TRUE;
+-        }
+ 
+         return FALSE;
+ }

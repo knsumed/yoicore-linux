@@ -1,0 +1,12 @@
+The signal has no owner, only its CL_Signal_v3_Generic: as in the other signals. Clang looks into templates nobody uses.
+--- a/Sources/API/Signals/signal_v3.h
++++ b/Sources/API/Signals/signal_v3.h
+@@ -90,7 +90,7 @@
+ 		for (SlotIterator slot_it = impl->slots.begin(); slot_it != impl->slots.end(); slot_it++)
+ 		{
+ 			Slot slot = *slot_it;
+-			slot->add_signal_ref(this->owner);
++			slot->add_signal_ref(this);
+ 		}
+ 	}
+ 

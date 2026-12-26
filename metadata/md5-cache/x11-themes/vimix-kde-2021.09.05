@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Flat Material Design theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/vimix-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/vimix-kde/archive/refs/tags/2021-09-05.tar.gz -> vimix-kde-2021.09.05.gh.tar.gz
+_md5_=fe880e2b7126eda58fd9a3c5f5725faa

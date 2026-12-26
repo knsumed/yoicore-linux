@@ -1,0 +1,13 @@
+BDEPEND=|| ( >=dev-lang/rust-bin-1.93.1:* >=dev-lang/rust-1.93.1:* )
+DEFINED_PHASES=compile configure install setup test unpack
+DESCRIPTION=Tunnel all your traffic over Websocket or HTTP2 - Bypass firewalls/DPI
+EAPI=8
+HOMEPAGE=https://github.com/erebe/wstunnel/
+INHERIT=cargo
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=BSD Apache-2.0 BSD CC0-1.0 CDLA-Permissive-2.0 ISC MIT openssl Unicode-3.0 ZLIB
+SLOT=0
+SRC_URI=https://github.com/erebe/wstunnel/archive/v11.1.0.tar.gz -> wstunnel-11.1.0.tar.gz https://raw.githubusercontent.com/PPN-SD/vendor/refs/tags/wstunnel-11.1.0/wstunnel-11.1.0-crates.tar.xz
+_eclasses_=cargo	e2e65b39712dbe4af71b532d3d26363b	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	rust	d2da4aa614adc34eea872ca9a6173d0a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=6797da1b00860599e3b854891251a1a5

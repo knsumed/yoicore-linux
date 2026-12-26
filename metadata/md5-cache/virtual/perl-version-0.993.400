@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for version
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/version-0.993.400 ) dev-lang/perl:= !<perl-core/version-0.993.400 !>perl-core/version-0.993.400-r999
+SLOT=0
+_md5_=b4f6d58273b1d389a56026d9f3b2c059

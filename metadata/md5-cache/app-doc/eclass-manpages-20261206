@@ -1,0 +1,10 @@
+BDEPEND=dev-python/docutils >=sys-apps/pkgcore-0.12.42
+DEFINED_PHASES=compile install
+DESCRIPTION=Collection of Gentoo eclass manpages
+EAPI=9
+HOMEPAGE=https://gitweb.gentoo.org/repo/gentoo.git/tree/eclass
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/qa/eclass-manpages/eclass-manpages-20261206.tar.xz
+_md5_=8205d84bae1984bc8c5ed915458f347f

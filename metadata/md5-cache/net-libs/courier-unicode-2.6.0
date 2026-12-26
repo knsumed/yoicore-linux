@@ -1,0 +1,9 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Unicode library used by the courier mail server
+EAPI=8
+HOMEPAGE=https://www.courier-mta.org/
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0/10
+SRC_URI=https://downloads.sourceforge.net/courier/courier-unicode-2.6.0.tar.bz2
+_md5_=53cc7435d38a2d69f4259e6ee0e66e8b

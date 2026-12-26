@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Framework of plugins and themes for Zsh
+EAPI=8
+HOMEPAGE=https://github.com/ohmyzsh/ohmyzsh
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/zsh dev-vcs/git
+SLOT=0
+SRC_URI=https://github.com/ohmyzsh/ohmyzsh/archive/85eb471f60886ff4344dc7ede65b247640ccb287.tar.gz -> oh-my-zsh-0_p20261222.gh.tar.gz
+_md5_=d92351bb578e6ee6d830e910e9fee25b

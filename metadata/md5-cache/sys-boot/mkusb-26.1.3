@@ -1,0 +1,13 @@
+DEFINED_PHASES=install postinst unpack
+DESCRIPTION=CLI and GUI for creating bootable live USB, with optional persistent storage
+EAPI=8
+HOMEPAGE=https://help.ubuntu.com/community/mkusb
+INHERIT=unpacker xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-admin/sudo gnome-extra/zenity sys-apps/gptfdisk sys-apps/pv sys-fs/ntfs3g
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://launchpad.net/~mkusb/+archive/ubuntu/ppa/+files/mkusb-common_26.1.3-1ubuntu2_all.deb -> mkusb-26.1.3-common.deb https://launchpad.net/~mkusb/+archive/ubuntu/ppa/+files/dus_26.1.3-1ubuntu2_all.deb -> mkusb-26.1.3.deb https://launchpad.net/~mkusb/+archive/ubuntu/ppa/+files/guidus_26.1.3-1ubuntu2_all.deb -> mkusb-26.1.3-gui.deb https://launchpad.net/~mkusb/+archive/ubuntu/ppa/+files/mkusb_26.1.3-1ubuntu2_all.deb -> mkusb-26.1.3-all.deb https://launchpad.net/~mkusb/+archive/ubuntu/ppa/+files/mkusb-plug_26.1.3-1ubuntu2_all.deb -> mkusb-26.1.3-plug.deb
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	unpacker	4332a3f8fa974013f54f3bf39bab0de4	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=ae047a6ec7dbc8cb4266c07ead88f74e

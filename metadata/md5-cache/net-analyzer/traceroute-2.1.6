@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Utility to trace the route of IP packets
+EAPI=8
+HOMEPAGE=https://traceroute.sourceforge.net/
+INHERIT=flag-o-matic toolchain-funcs
+IUSE=static
+KEYWORDS=amd64
+LICENSE=GPL-2 LGPL-2.1
+RDEPEND=!net-misc/iputils[traceroute6(-)]
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/traceroute/traceroute-2.1.6.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=aba71bb77eba93abf00b0f54bc8b9994

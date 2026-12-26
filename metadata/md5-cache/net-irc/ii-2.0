@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=A minimalist FIFO and filesystem-based IRC client
+EAPI=8
+HOMEPAGE=https://tools.suckless.org/ii/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://dl.suckless.org/tools/ii-2.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=717a4551202ad1bcdcc70a343b873af6

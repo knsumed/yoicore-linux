@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile prepare
+DEPEND=dev-libs/libbsd
+DESCRIPTION=Linux implementation of the mirc dccserver command
+EAPI=8
+HOMEPAGE=https://www.nih.at/dccserver/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/libbsd
+SLOT=0
+SRC_URI=https://www.nih.at/dccserver/dccserver-0.5.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f00cd3f0cf24423de38d544bfbf2abad

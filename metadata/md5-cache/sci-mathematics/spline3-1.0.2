@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/cmdargs-0.10:= >=dev-haskell/missingh-1:= >=dev-haskell/repa-3:= >=dev-haskell/repa-algorithms-3:= >=dev-haskell/repa-io-3:= >=dev-haskell/tasty-0.8:= >=dev-haskell/tasty-hunit-0.8:= >=dev-haskell/tasty-quickcheck-0.8.1:= >=dev-haskell/vector-0.10:= >=dev-lang/ghc-7.4.1:= >=dev-haskell/cabal-1.8 test? ( >=dev-haskell/doctest-0.9 )
+DESCRIPTION=parallel implementation of the Sorokina/Zeilfelder spline scheme
+EAPI=8
+HOMEPAGE=https://michael.orlitzky.com/code/spline3.xhtml
+INHERIT=haskell-cabal
+IUSE=test
+KEYWORDS=amd64
+LICENSE=AGPL-3+
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] || ( <dev-haskell/parsec-3.1.12 >=dev-haskell/parsec-3.1.13 )
+RESTRICT=test !test? ( test )
+SLOT=0
+SRC_URI=https://michael.orlitzky.com/code/releases/spline3-1.0.2.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0e02111cab96a5f619c89ae158b2de25
