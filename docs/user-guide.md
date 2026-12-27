@@ -327,7 +327,7 @@ recent USB printers appear by themselves. A system installed with an ISO of
 
 ```sh
 sudo yoi install @yoicore-daily
-for s in avahi-daemon cupsd cups-browsed ipp-usb zram-init cronie; do sudo rc-update add $s default; done
+for s in avahi-daemon cupsd ipp-usb zram-init cronie; do sudo rc-update add $s default; done
 sudo usermod -aG lpadmin,scanner "$USER"
 sudo reboot
 ```

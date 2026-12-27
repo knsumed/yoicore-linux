@@ -410,7 +410,7 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     services = ["dbus", *(greetd or ("display-manager",)),
                 "NetworkManager", "bluetooth", "power-profiles-daemon",
                 # @yoicore-daily (C95): printers, swap in memory, weekly jobs
-                "avahi-daemon", "cupsd", "cups-browsed", "ipp-usb", "zram-init", "cronie"]
+                "avahi-daemon", "cupsd", "ipp-usb", "zram-init", "cronie"]
     steps = [
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),

@@ -240,7 +240,7 @@ set -x
 bad=0
 swapon --show | grep zram || bad=1
 [[ $(findmnt -no SOURCE --target /tmp) != *zram* ]] || bad=1
-for s in avahi-daemon cupsd cups-browsed ipp-usb cronie; do rc-service "$s" status || bad=1; done
+for s in avahi-daemon cupsd ipp-usb cronie; do rc-service "$s" status || bad=1; done
 gdbus call --system --dest org.freedesktop.timedate1 --object-path /org/freedesktop/timedate1 \
 	--method org.freedesktop.DBus.Properties.Get org.freedesktop.timedate1 Timezone || bad=1
 sudo /etc/cron.weekly/fstrim || bad=1
@@ -248,7 +248,7 @@ truncate -s 64M stick
 mkfs.exfat stick && sudo mount -o loop stick /mnt && sudo umount /mnt || bad=1
 grep mdns4_minimal /etc/nsswitch.conf || bad=1
 # A printer of the network appears by itself and prints.
-setsid -f ippeveprinter -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
+setsid -f ippeveprinter -n localhost -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
 for i in $(seq 30); do ! lpstat -e | grep Yoi || break; sleep 1; done
 printer=$(lpstat -e | grep Yoi | head -1)
 lp -d "$printer" /etc/os-release || bad=1

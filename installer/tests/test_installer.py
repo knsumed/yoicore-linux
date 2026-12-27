@@ -548,7 +548,7 @@ def test_desktop_sets_and_login_screens(name):
     conf = {s.path.removeprefix("/mnt/yoicore/"): s.content for s in st if s.kind == "write"}
     assert {"dbus", "elogind", "NetworkManager", "bluetooth", "power-profiles-daemon"} <= services
     assert "dhcpcd" not in services
-    assert {"avahi-daemon", "cupsd", "cups-browsed", "ipp-usb", "zram-init", "cronie"} <= services
+    assert {"avahi-daemon", "cupsd", "ipp-usb", "zram-init", "cronie"} <= services
     assert "@yoicore-daily" in (SETS / "yoicore-hardware").read_text()
     assert {"net-misc/networkmanager", "net-wireless/bluez", "sys-auth/elogind",
             "sys-power/power-profiles-daemon"} <= atoms

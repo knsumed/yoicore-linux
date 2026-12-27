@@ -3,7 +3,6 @@
 # Printers and scanners, on USB and on the network, without a driver to choose
 net-print/cups
 net-print/cups-filters
-net-print/cups-browsed
 net-print/gutenprint
 net-print/ipp-usb
 net-dns/avahi
