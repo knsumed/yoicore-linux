@@ -114,7 +114,7 @@ class InstallPlan:
     # The system image: the live medium's own squashfs (C54), listed in SHA256SUMS.
     rootfs: Path = Path("/run/yoicore/yoicore-rootfs.squashfs")
     target: Path = Path("/mnt/yoicore")
-    services: tuple[str, ...] = field(default=("dhcpcd", "sysklogd"))
+    services: tuple[str, ...] = field(default=("dhcpcd", "sysklogd", "chronyd"))
     # Unattended/test installs (test plan E2E-2): extra kernel parameters such
     # as a serial console, and SSH public keys for the user (enables sshd).
     kernel_cmdline: str = ""

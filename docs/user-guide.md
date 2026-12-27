@@ -305,6 +305,17 @@ sudo chmod 4110 /usr/libexec/dbus-daemon-launch-helper
 sudo reboot
 ```
 
+## Clock
+
+chrony keeps the clock right over the network. A system installed with an ISO of
+2026-12-27 or before does not have it:
+
+```sh
+sudo yoi install net-misc/chrony
+sudo rc-update add chronyd default
+sudo rc-service chronyd start
+```
+
 ## Graphics drivers and firmware
 
 Firmware (`sys-kernel/linux-firmware`) and processor microcode are part of

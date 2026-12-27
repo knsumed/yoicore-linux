@@ -77,7 +77,6 @@ else
 fi
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-4.8-pool-vendor-gentoo.patch
 	"${FILESDIR}"/${PN}-4.7-systemd-gentoo.patch
 )
 
@@ -88,6 +87,10 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 
 src_prepare() {
 	default
+
+	# yoiCore: not Gentoo's vendor zone; of the public ones only 2. has IPv6 (Gentoo bug 973543).
+	sed -i "s/^pool pool.ntp.org/pool 2.pool.ntp.org/" examples/chrony.conf.example1 || die
+	grep -q "^pool 2.pool.ntp.org" examples/chrony.conf.example1 || die
 
 	sed -i \
 		-e 's:/etc/chrony\.conf:/etc/chrony/chrony.conf:g' \

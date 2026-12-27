@@ -163,9 +163,9 @@ phase_iso() {
 	# make-iso installs from binpkgs only: these and all they need must have the
 	# options of this checkout's profile (USE changes since the stage3), and a
 	# resumed chain does not run the phases above again.
-	# lvm2 (dmsetup for dracut's dmsquash-live) and iwd are in none of their sets.
+	# lvm2 (dmsetup for dracut's dmsquash-live), iwd and chrony are in none of their sets.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --deep --newuse @system ${own} \
-		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh \
+		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh net-misc/chrony \
 		sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel sys-kernel/linux-firmware \
 		sys-firmware/intel-microcode"
 	# Our own packages keep version 0.1.0 while their sources (make dist of

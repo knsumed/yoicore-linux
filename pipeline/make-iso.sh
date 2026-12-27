@@ -127,6 +127,7 @@ touch "${target}/${chroot_ok}"
 # btrfs-progs: the installer offers btrfs (mkfs.btrfs).
 # iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
 # the live medium only: with advina, NetworkManager uses wpa_supplicant.
+# chrony: sets the clock; with a wrong one HTTPS fails, during the installation too (C93).
 # git: `yoi update` fetches the recipes with it (repos.conf, C66).
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
@@ -147,7 +148,7 @@ fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
-	sys-fs/btrfs-progs dev-vcs/git "${keys[@]}"
+	sys-fs/btrfs-progs dev-vcs/git net-misc/chrony "${keys[@]}"
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
@@ -209,7 +210,7 @@ install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profi
 # /run/yoicore (installer/yoi_installer/plan.py).
 install -m 0755 "${top}/pipeline/live/10-yoicore-payload.start" "${overlay}/etc/local.d/"
 # Services of the live system (rc-update add ... default).
-for svc in local dhcpcd dbus iwd; do
+for svc in local dhcpcd dbus iwd chronyd; do
 	[[ -e ${target}/etc/runlevels/default/${svc} ]] ||
 		ln -s "/etc/init.d/${svc}" "${overlay}/etc/runlevels/default/${svc}"
 done

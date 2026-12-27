@@ -75,6 +75,14 @@ keyboard() {
 }
 
 # shellcheck disable=SC2317 # called by run_case
+clock() {
+	guest "sudo date -s 2020-01-01 && sudo rc-service chronyd restart" || { why="chronyd does not start"; return 1; }
+	guest "for i in \$(seq 60); do [ \$(date +%Y) != 2020 ] && exit; sleep 2; done; chronyc -n sources; exit 1" ||
+		{ why="the clock stays wrong"; return 1; }
+	why="set to 2020, right again: $(guest date -u +%F)"
+}
+
+# shellcheck disable=SC2317 # called by run_case
 packages() {
 	local atoms="app-text/tree sys-process/htop app-misc/figlet" p message status=0
 	for p in tree htop figlet; do
@@ -146,6 +154,7 @@ run_case() { # function (not in a subshell: update starts another QEMU)
 		result "$1" FAIL "${why}"
 	fi
 }
+run_case clock
 run_case keyboard
 run_case packages
 run_case source_build

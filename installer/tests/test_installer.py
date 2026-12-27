@@ -322,7 +322,7 @@ def test_hub_ssh_and_single_disk_default():
     assert h.settings.disk == "/dev/vda"
     goto(h, "ssh"); keys(h, "enter", "down", "enter")
     goto(h, "user"); keys(h, "enter", "bob", "enter", "secret1", "enter", "secret1", "enter")
-    assert "sshd" in h.build_plan().services
+    assert {"sshd", "chronyd"} <= set(h.build_plan().services)
 
 
 def test_hub_search_no_match():
@@ -508,7 +508,8 @@ def test_desktop_advina_steps():
     for svc in ("dbus", "seatd", "greetd", "NetworkManager", "bluetooth", "power-profiles-daemon"):
         assert f"Enable service {svc}" in titles
     # C69: one network manager only, and the user may add Wi-Fi networks
-    assert "Enable service dhcpcd" not in titles and "Enable service sysklogd" in titles
+    assert "Enable service dhcpcd" not in titles
+    assert {"Enable service sysklogd", "Enable service chronyd"} <= set(titles)
     assert any("plugdev" in s.argv[-2] for s in st if s.argv[-1:] == ("tester",))
     cfg = [s for s in st if s.title == "Set the login screen (greetd)"][0]
     assert "advina-compositor --greeter" in cfg.content

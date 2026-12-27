@@ -419,7 +419,7 @@ class Hub:
                   user=User(s.user_name, password=s.user_password, sudo=True),
                   root_password=s.root_password, desktop=s.desktop, wifi=s.wifi)
         if s.ssh:
-            kw["services"] = ("dhcpcd", "sysklogd", "sshd")
+            kw["services"] = InstallPlan.services + ("sshd",)
         if self.rootfs:
             kw["rootfs"] = self.rootfs
         return InstallPlan(**kw).validate()
