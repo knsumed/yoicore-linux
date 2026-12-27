@@ -351,7 +351,7 @@ if [[ ${checkout} ]]; then
 	# Its own mount namespace: nothing is left mounted at the reboot.
 	guest sudo unshare --mount bash -s "${desktop}" >"${out}/install.log" 2>&1 <<'SH' || { logs; verdict FAIL "the desktop does not install (install.log)"; }
 set -ex
-mkdir -p /mnt/yoicore
+mkdir /mnt/yoicore
 mount --bind / /mnt/yoicore
 for d in dev proc sys run; do mount --rbind /$d /mnt/yoicore/$d; done
 cd /root
