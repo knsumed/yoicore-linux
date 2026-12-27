@@ -348,6 +348,7 @@ guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD
 if [[ ${checkout} ]]; then
 	vm_msg "installing ${desktop} with this checkout's installer"
 	tar -C "${VM_TOP}/installer" -cz yoi_installer | guest "sudo tar -xzC /root --no-same-owner"
+	tar -C "${VM_TOP}/repo/yoicore" -cz sets | guest "sudo tar -xzC /var/db/repos/yoicore --no-same-owner"
 	# Its own mount namespace: nothing is left mounted at the reboot.
 	guest sudo unshare --mount bash -s "${desktop}" >"${out}/install.log" 2>&1 <<'SH' || { logs; verdict FAIL "the desktop does not install (install.log)"; }
 set -ex
