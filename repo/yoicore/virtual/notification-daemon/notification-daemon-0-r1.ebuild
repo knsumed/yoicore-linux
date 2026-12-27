@@ -14,6 +14,13 @@ RDEPEND="
 	kde? ( kde-plasma/plasma-workspace )
 	!gnome? ( !kde? ( || (
 		x11-misc/notification-daemon
+		gnome-base/gnome-shell
+		kde-plasma/plasma-workspace
+		cosmic-base/cosmic-notifications
+		budgie-base/budgie-desktop
+		pantheon-base/pantheon-notifications
+		gui-apps/swaync
+		gui-apps/fnott
 		gnome-extra/cinnamon
 		gui-apps/mako
 		xfce-extra/xfce4-notifyd

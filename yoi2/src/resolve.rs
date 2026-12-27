@@ -865,12 +865,41 @@ pub fn libs_lost(installed: &[Installed], goes: &dyn Fn(usize) -> bool) -> Vec<(
 /// Every installed member of a `||` group counts as needed, and every
 /// version of a package when none is the one asked for.
 pub fn reach(installed: &[Installed], start: impl IntoIterator<Item = usize>) -> Result<HashSet<usize>, String> {
+    walk(installed, start, false)
+}
+
+/// [`reach`]; with `thrifty`, a `||` group that something needed already
+/// answers brings nothing more: KDE is there, so libnotify does not need Cinnamon.
+fn walk(installed: &[Installed], start: impl IntoIterator<Item = usize>, thrifty: bool) -> Result<HashSet<usize>, String> {
     let by_cp = by_cp(installed);
     let mut todo: Vec<usize> = start.into_iter().collect();
     let mut seen: HashSet<usize> = todo.iter().copied().collect();
-    while let Some(j) = todo.pop() {
-        let p = &installed[j].pkg;
-        for d in deps_of(p).map_err(|e| format!("{}: {e}", p.cpv))? {
+    let mut groups: Vec<(&str, Dep)> = Vec::new();
+    loop {
+        let deps = if let Some(j) = todo.pop() {
+            let p = &installed[j].pkg;
+            let mut deps = deps_of(p).map_err(|e| format!("{}: {e}", p.cpv))?;
+            if thrifty {
+                let (one, group): (Vec<Dep>, Vec<Dep>) = deps.into_iter().partition(|d| matches!(d, Dep::Atom(_)));
+                groups.extend(group.into_iter().map(|d| (p.cpv.as_str(), d)));
+                deps = one;
+            }
+            deps
+        } else {
+            // All that is needed for sure is known; one group at a time.
+            groups.retain(|(_, d)| {
+                !holds(d, &|a| {
+                    let mut all = by_cp.get(a.cp().as_str()).into_iter().flatten();
+                    all.any(|k| seen.contains(k) && a.matches(&installed[*k].pkg.candidate()))
+                })
+            });
+            groups.sort_by(|a, b| b.0.cmp(a.0)); // the same answer every time
+            match groups.pop() {
+                Some((_, d)) => vec![d],
+                None => return Ok(seen),
+            }
+        };
+        for d in deps {
             let versions = |a: &Atom| by_cp.get(a.cp().as_str()).into_iter().flatten().copied();
             let fits = |a: &Atom, k: usize| a.matches(&installed[k].pkg.candidate());
             let met = holds(&d, &|a| versions(a).any(|k| fits(a, k)));
@@ -881,14 +910,13 @@ pub fn reach(installed: &[Installed], start: impl IntoIterator<Item = usize>) ->
             }
         }
     }
-    Ok(seen)
 }
 
 /// [`reach`], and the libraries that the programs which stay are linked to
 /// without saying so, as `emerge --depclean` does. `fixed` go in any case.
 pub fn needed(installed: &[Installed], mut keep: HashSet<usize>, fixed: &BTreeSet<usize>) -> Result<HashSet<usize>, String> {
     loop {
-        let needed = reach(installed, keep.iter().copied())?;
+        let needed = walk(installed, keep.iter().copied(), true)?;
         let lost = libs_lost(installed, &|j| fixed.contains(&j) || !needed.contains(&j));
         let before = keep.len();
         keep.extend(lost.into_iter().map(|(_, _, k)| k).filter(|k| !fixed.contains(k)));
@@ -1255,6 +1283,18 @@ mod tests {
         need.sort();
         assert_eq!(need, [0, 1]);
         assert_eq!(users_first(&inst, &BTreeSet::from([0, 1, 2, 3])), [3, 2, 1, 0]);
+    }
+
+    #[test]
+    fn a_group_that_is_answered_keeps_nothing_else() {
+        let inst = system(&[("a/cinnamon-1", "a/muffin"), ("a/muffin-1", ""), ("a/kde-1", ""), ("a/notify-1", "|| ( a/cinnamon a/kde )")]);
+        let need = |start: &[usize]| {
+            let mut n: Vec<usize> = needed(&inst, start.iter().copied().collect(), &BTreeSet::new()).unwrap().into_iter().collect();
+            n.sort();
+            n
+        };
+        assert_eq!(need(&[2, 3]), [2, 3]);
+        assert_eq!(need(&[3]), [0, 1, 2, 3], "nobody can tell which one it uses");
     }
 
     #[test]
