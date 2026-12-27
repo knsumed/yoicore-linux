@@ -76,7 +76,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Remove what nothing needs any more | `sudo yoi remove --unneeded` | `pacman -Rns $(pacman -Qdtq)` |
 | Update everything | `sudo yoi update` | `pacman -Syu` |
 | Keep a package at its version | `sudo yoi hold NAME`, `sudo yoi unhold NAME` | `IgnorePkg` |
-| List installed packages | `yoi list` | `pacman -Q` |
+| List installed packages, and count those on GitHub | `sudo yoi list` | `pacman -Q` |
 | Files of a package | `yoi files NAME` | `pacman -Ql` |
 | Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
 | Check installed files | `yoi check NAME` | `pacman -Qkk` |

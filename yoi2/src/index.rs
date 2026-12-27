@@ -34,6 +34,9 @@ pub struct Pkg {
     pub license: String,
     pub repo: String,
     pub defined_phases: String,
+    /// The libraries it links to, and those it brings.
+    pub requires: String,
+    pub provides: String,
     /// Binhost URI the package comes from (set by `yoi refresh`, not in Packages).
     pub base: String,
     parsed: OnceLock<Cpv>,
@@ -41,9 +44,10 @@ pub struct Pkg {
     flags: OnceLock<(HashSet<String>, HashSet<String>)>,
 }
 
-const FIELDS: [&str; 20] = [
+const FIELDS: [&str; 22] = [
     "CPV", "SLOT", "BUILD_ID", "BUILD_TIME", "PATH", "SIZE", "SHA512", "BLAKE2B", "SHA1", "MD5", "DESC",
     "RDEPEND", "PDEPEND", "IDEPEND", "USE", "IUSE", "LICENSE", "REPO", "DEFINED_PHASES", "YOI_BASE",
+    "REQUIRES", "PROVIDES",
 ];
 
 impl Pkg {
@@ -66,6 +70,8 @@ impl Pkg {
             "LICENSE" => &mut self.license,
             "REPO" | "repository" => &mut self.repo,
             "DEFINED_PHASES" => &mut self.defined_phases,
+            "REQUIRES" => &mut self.requires,
+            "PROVIDES" => &mut self.provides,
             "YOI_BASE" => &mut self.base,
             _ => return None,
         })
@@ -92,6 +98,8 @@ impl Pkg {
             "LICENSE" => &self.license,
             "REPO" => &self.repo,
             "DEFINED_PHASES" => &self.defined_phases,
+            "REQUIRES" => &self.requires,
+            "PROVIDES" => &self.provides,
             "YOI_BASE" => &self.base,
             _ => "",
         };
@@ -155,6 +163,22 @@ impl Pkg {
     /// (--rebuilt-binaries) by date: every builder counts its own BUILD_ID.
     pub fn newer_than(&self, old: &Pkg) -> bool {
         self.cpv().version.cmp(&old.cpv().version).then_with(|| self.cmp_build(old)).is_gt()
+    }
+
+    /// Whether an update takes this package in place of `old`: not a later
+    /// build of the same version that has the same options, dependencies and
+    /// libraries (C92). What a changed library needs is `newer_than`.
+    pub fn updates(&self, old: &Pkg) -> bool {
+        let same = |a: &str, b: &str| a.split_whitespace().eq(b.split_whitespace());
+        self.newer_than(old)
+            && !(self.cpv().version == old.cpv().version
+                && (self.slot_name(), self.subslot()) == (old.slot_name(), old.subslot())
+                && self.use_set() == old.use_set()
+                && same(&self.rdepend, &old.rdepend)
+                && same(&self.pdepend, &old.pdepend)
+                && same(&self.idepend, &old.idepend)
+                && same(&self.requires, &old.requires)
+                && same(&self.provides, &old.provides))
     }
 
     fn cmp_build(&self, other: &Pkg) -> std::cmp::Ordering {
@@ -371,7 +395,7 @@ impl Index {
     // command needs (header, names, `first`, where each package starts); the
     // descriptions; then each package's fields as length-prefixed strings, in
     // the order of FIELDS.
-    const MAGIC: &'static [u8; 8] = b"YOI2IX04";
+    const MAGIC: &'static [u8; 8] = b"YOI2IX05";
 
     pub fn write_cache(&self, path: &Path) -> io::Result<()> {
         let mut bodies = Vec::with_capacity(self.pkgs.len() * 700);

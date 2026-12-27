@@ -6,7 +6,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Condvar, Mutex};
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::os::unix::process::CommandExt;
 use std::process::{Command, ExitCode, Stdio};
@@ -31,7 +31,7 @@ commands:
   remove NAME...    remove packages (@set: what only that set needed)
   search WORD...    find packages by name or description
   info NAME         show a package
-  list              list installed packages
+  list              list installed packages, and count those on GitHub
   files NAME        list the files of an installed package
   owner FILE...     tell which installed package a file or a command is from
   check [NAME...]   look for missing or damaged files of installed packages
@@ -51,7 +51,8 @@ options:
   --download-only   with install or update: download, change nothing
   --unneeded        with remove: also what only these packages needed;
                     without a name: everything that nothing needs
-  --reinstall       install again packages that are up to date
+  --reinstall       install again packages that are up to date; with update:
+                    also those only built again, without any change
   --force           remove even if other packages need it
   --jobs N          parallel downloads (default 8)
   --unverified      do not check signatures (packages and package list)
@@ -460,8 +461,7 @@ fn install(o: &Opts) -> Result<(), String> {
     // No list yet, or one that another version of yoi wrote.
     let idx = load_index(o).or_else(|e| if o.dry_run { Err(e) } else { refresh(o) })?;
     let inst = installed(o)?;
-    let mut r = resolver(o, idx, inst)?;
-    r.reinstall = o.reinstall;
+    let r = resolver(o, idx, inst)?;
     let mut words = yoi2::sets::expand(&o.root, &o.args)?;
     // Installed from the system image but not on the binhost (the base
     // system): nothing to do for it.
@@ -524,6 +524,7 @@ fn no_binary(o: &Opts, idx: &Index, word: &str) -> Option<String> {
 fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {
     let mut r = Resolver::new(idx, inst);
     r.held = held(o)?;
+    r.reinstall = o.reinstall;
     r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
     r.roots = roots_without(o, &[]).unwrap_or_else(|e| {
         say!("note: {e}; every installed package counts as asked for");
@@ -1176,10 +1177,25 @@ fn info(o: &Opts) -> Result<(), String> {
 }
 
 fn list(o: &Opts) -> Result<(), String> {
+    let names = vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))?;
     let mut out = io::BufWriter::new(io::stdout().lock());
-    for cpv in vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))? {
-        let version = yoi2::version::Cpv::parse(&cpv).map(|c| c.version.to_string()).unwrap_or_default();
-        let _ = writeln!(out, "{} {version}", cp_of(&cpv));
+    for cpv in &names {
+        let version = yoi2::version::Cpv::parse(cpv).map(|c| c.version.to_string()).unwrap_or_default();
+        let _ = writeln!(out, "{} {version}", cp_of(cpv));
+    }
+    drop(out);
+    // For a person only: a script gets the packages and nothing else.
+    if io::stdout().is_terminal() {
+        say!("\n{} packages installed", names.len());
+        // Root can ask for today's list; else, or without network, the saved one.
+        let (idx, when) = match lock(o).and_then(|_lock| refresh(o)) {
+            Ok(idx) => (Ok(idx), ""),
+            Err(_) => (load_index(o), " (at the last refresh; now: sudo yoi list)"),
+        };
+        match idx {
+            Ok(idx) => say!("{} packages on GitHub{when}", idx.pkgs.len()),
+            Err(e) => say!("packages on GitHub: {e}"),
+        }
     }
     Ok(())
 }

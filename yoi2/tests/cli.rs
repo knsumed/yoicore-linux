@@ -154,6 +154,11 @@ fn full_cycle() {
     assert_eq!(w.file("usr/bin/hello").as_deref(), Some("hello 1"));
     assert_eq!(w.file("usr/lib64/libgreet.so.1").as_deref(), Some("lib1"));
     assert_eq!(w.ok(&["list"]), "app-misc/hello 1\ndev-libs/libgreet 1\n");
+    // On a terminal, also the counts.
+    let cmd = format!("{} --root {} list", env!("CARGO_BIN_EXE_yoi"), w.root().display());
+    let seen = std::process::Command::new("script").args(["-qec", &cmd, "/dev/null"]).output().unwrap().stdout;
+    let seen = String::from_utf8_lossy(&seen);
+    assert!(seen.contains("2 packages installed") && seen.contains("2 packages on GitHub"), "{seen}");
     assert!(w.ok(&["install", "hello"]).contains("app-misc/hello-1 is up to date"));
     assert!(w.ok(&["search", "hello"]).contains("[installed]"));
     assert!(w.ok(&["info", "hello"]).contains("Installed   : 1"));

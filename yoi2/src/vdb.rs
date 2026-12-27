@@ -17,7 +17,7 @@ pub const VDB: &str = "var/db/pkg";
 pub const UNFINISHED: &str = ".yoi-unfinished";
 
 /// Files of a vdb entry that yoi reads, and the index field each fills.
-const FILES: [(&str, &str); 12] = [
+const FILES: [(&str, &str); 14] = [
     ("SLOT", "SLOT"),
     ("BUILD_ID", "BUILD_ID"),
     ("BUILD_TIME", "BUILD_TIME"),
@@ -30,6 +30,8 @@ const FILES: [(&str, &str); 12] = [
     ("LICENSE", "LICENSE"),
     ("repository", "REPO"),
     ("DEFINED_PHASES", "DEFINED_PHASES"),
+    ("REQUIRES", "REQUIRES"),
+    ("PROVIDES", "PROVIDES"),
 ];
 
 /// One line of CONTENTS.
@@ -147,7 +149,7 @@ pub fn in_parallel<T: Sync, R: Send>(all: &[T], f: impl Fn(&[T]) -> R + Sync) ->
 
 /// What `read_all` found the last time.
 const CACHE: &str = "var/cache/yoi/installed.bin";
-const CACHE_MAGIC: &str = "yoi installed 1";
+const CACHE_MAGIC: &str = "yoi installed 2";
 
 /// Reads every installed package under `root`. One whose directory did not
 /// change since the last time comes from the cache; as Portage's own cache, it

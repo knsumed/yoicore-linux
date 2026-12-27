@@ -185,7 +185,7 @@ impl<'a> Resolver<'a> {
             };
             let p = &self.index.pkgs[i];
             match self.installed_same_slot(p) {
-                Some(j) if !self.reinstall && self.installed[j].pkg.cpv == p.cpv && !p.newer_than(&self.installed[j].pkg) => {
+                Some(j) if !self.reinstall && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
                 }
@@ -214,7 +214,7 @@ impl<'a> Resolver<'a> {
                 plan.warnings.push(format!("{}: not in the repository, kept", cur.cpv));
             }
             if self.held.contains(cp_of(&cur.cpv))
-                && let Some(p) = same_slot.find(|p| p.newer_than(cur)) {
+                && let Some(p) = same_slot.find(|p| p.updates(cur)) {
                     plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
                 }
         }
@@ -234,7 +234,10 @@ impl<'a> Resolver<'a> {
         let usable = |i: &usize| !ruled.contains_key(i);
         let mut out: Vec<usize> = Vec::new();
         for inst in self.installed.iter().filter(|i| !self.held.contains(cp_of(&i.pkg.cpv))) {
-            out.extend(self.in_slot(&inst.pkg).filter(usable).find(|&i| self.index.pkgs[i].newer_than(&inst.pkg)));
+            out.extend(self.in_slot(&inst.pkg).filter(usable).find(|&i| {
+                let p = &self.index.pkgs[i];
+                if self.reinstall { p.newer_than(&inst.pkg) } else { p.updates(&inst.pkg) }
+            }));
         }
         for a in self.roots.iter().filter(|a| a.slot.is_none() && !self.held.contains(&a.cp())) {
             let cp = a.cp();
@@ -1139,9 +1142,17 @@ mod tests {
     }
 
     #[test]
-    fn a_later_build_of_the_same_version_is_an_update() {
+    fn a_later_build_is_an_update_only_when_something_changed() {
         let inst = system(&[("a/foo-1@5", "")]);
-        assert_eq!(update(&repo(&[("a/foo-1@6", "")]), &inst, &[]).0, ["a/foo-1"]);
+        assert_eq!(update(&repo(&[("a/foo-1@6", "a/bar"), ("a/bar-1", "")]), &inst, &[]).0, ["a/bar-1", "a/foo-1"]);
+        let mut idx = pkgs(&[("a/foo-1@6", "")]);
+        idx[0].set("REQUIRES", "x86_64: libnew.so.2");
+        assert_eq!(update(&Index::from_parts(Vec::new(), idx), &inst, &[]).0, ["a/foo-1"]);
+        let idx = repo(&[("a/foo-1@6", "")]);
+        assert!(update(&idx, &inst, &[]).0.is_empty());
+        let mut all = Resolver::new(&idx, &inst);
+        all.reinstall = true;
+        assert_eq!(done(&idx, &inst, &all.update_all().unwrap()), ["a/foo-1"]);
         assert!(update(&repo(&[("a/foo-1@5", "")]), &inst, &[]).0.is_empty());
         assert!(update(&repo(&[("a/foo-1@4", "")]), &inst, &[]).0.is_empty());
     }

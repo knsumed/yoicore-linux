@@ -163,7 +163,7 @@ echo 'C.UTF-8 UTF-8' > "${target}/etc/locale.gen"
 if [[ -n ${YOI_ISO_KEY:-} ]]; then
 	mount_kernfs "${target}"
 	cp -L /etc/resolv.conf "${target}/etc/resolv.conf"
-	CHROOT_DIR=${target} in_chroot -c "yoi --yes remove --unneeded && yoi --yes update && yoi check"
+	CHROOT_DIR=${target} in_chroot -c "yoi --yes remove --unneeded && yoi --yes --reinstall update && yoi check"
 	umount_kernfs "${target}"
 fi
 # The checkout's files keep the builder's uid 1001, which the second user of an
