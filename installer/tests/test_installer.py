@@ -759,7 +759,8 @@ def test_encrypted_root():
     assert [(d, m) for d, m, *_ in fstab] == [(steps.CRYPT, "/"), ("/dev/nvme0n1p3", "/boot"),
                                               ("/dev/nvme0n1p2", "/boot/efi")]
     grub = "".join(s.content for s in st if s.path and s.path.endswith("default/grub"))
-    assert f'"rd.luks.uuid={plan.luks_uuid} rd.luks.allow-discards rd.vconsole.keymap=fr console=ttyS0"' in grub
+    assert f'"rd.luks.uuid={plan.luks_uuid} rd.luks.name={plan.luks_uuid}=yoicore-root ' \
+        'rd.luks.allow-discards rd.vconsole.keymap=fr console=ttyS0"' in grub
     assert "/boot/grub/themes" in grub
     assert not any("cryptsetup" in x or "dracut" in x for x in argvs(steps.build_steps(make_plan())))
     for bad in ("", "é"):

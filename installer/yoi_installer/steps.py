@@ -245,7 +245,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
             # GRUB cannot read /usr.
             chroot(plan, "Copy the GRUB theme to /boot", "cp", "--recursive", "/usr/share/grub/themes", "/boot/grub/"),
         ]
-        cmdline = (f"rd.luks.uuid={plan.luks_uuid} rd.luks.allow-discards "
+        # The name too: grub-mkconfig writes root=/dev/mapper/yoicore-root.
+        cmdline = (f"rd.luks.uuid={plan.luks_uuid} rd.luks.name={plan.luks_uuid}={Path(CRYPT).name} "
+                   "rd.luks.allow-discards "
                    f"rd.vconsole.keymap={plan.keymap} {cmdline}").rstrip()
     if cmdline:
         steps.append(write("Add kernel parameters", t / "etc/default/grub",
