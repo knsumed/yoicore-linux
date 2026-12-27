@@ -192,15 +192,14 @@ fn run(o: &Opts) -> Result<(), String> {
     match o.command.as_str() {
         "refresh" => refresh(o).map(|_| ()),
         "update" => {
-            let idx = std::thread::scope(|s| {
-                let recipes = s.spawn(|| recipes(o));
-                let idx = refresh(o);
-                if let Ok(Err(e)) = recipes.join() {
-                    say!("note: the recipes and sets stay as they are: {e}");
-                }
-                idx
-            })?;
-            update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)))
+            let idx = refresh(o)?;
+            let done = update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)));
+            // Last, as it can take minutes and the packages do not need it;
+            // after an error too: that may come from an old set.
+            if let Err(e) = recipes(o) {
+                say!("note: the recipes and sets stay as they are: {e}");
+            }
+            done
         }
         "install" => install(o).or_else(|e| once_more(o, e, || install(o))),
         "remove" => remove(o),
@@ -390,6 +389,7 @@ fn recipes(o: &Opts) -> Result<(), String> {
     if there.starts_with(&here) {
         return Ok(());
     }
+    say!(":: updating the recipes (for --source and sets); the first time takes a few minutes");
     run(Command::new("emaint").args(["sync", "--repo", "yoicore"])).map(|_| ())
 }
 
