@@ -1,0 +1,3 @@
+#!/bin/sh
+# Tells SSDs which blocks are free, as fstrim.timer does with systemd.
+exec fstrim --fstab --quiet-unsupported

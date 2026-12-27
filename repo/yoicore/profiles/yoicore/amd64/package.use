@@ -1184,3 +1184,10 @@ net-wireless/blueman pulseaudio
 x11-misc/i3status pulseaudio
 x11-misc/polybar pulseaudio
 x11-wm/enlightenment pulseaudio
+
+# For every day (@yoicore-daily, C95): printers of the network, Android phones
+# and Windows shares in the file managers, zip files in Ark
+net-print/cups zeroconf
+kde-apps/kio-extras mtp samba
+gnome-base/gvfs mtp samba gphoto2
+kde-apps/ark zip

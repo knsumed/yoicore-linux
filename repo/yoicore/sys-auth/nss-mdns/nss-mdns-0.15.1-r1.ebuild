@@ -48,18 +48,15 @@ multilib_src_install_all() {
 }
 
 pkg_postinst() {
-	ewarn "You have to modify your name service switch look up file to enable"
-	ewarn "multicast DNS lookups.  If you wish to resolve only IPv6 addresses"
-	ewarn "use mdns6.  For IPv4 addresses only, use mdns4.  To resolve both"
-	ewarn "use mdns.  Keep in mind that mdns will be slower if there are no"
-	ewarn "IPv6 addresses published via mDNS on the network.  There are also"
-	ewarn "minimal (mdns?_minimal) libraries which only lookup .local hosts"
-	ewarn "and 169.254.x.x addresses."
-	ewarn
-	ewarn "Add the appropriate mdns into the hosts line in /etc/nsswitch.conf"
-	ewarn "before resolve and dns. An example line looks like:"
-	ewarn "hosts: mymachines mdns_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns"
-	ewarn
-	ewarn "If you want to perform mDNS lookups for domains other than the ones"
-	ewarn "ending in .local, add them to /etc/mdns.allow."
+	# yoiCore: printers and computers named NAME.local are found at once
+	local conf=${EROOT}/etc/nsswitch.conf
+	if [[ -f ${conf} ]] && ! grep -q '^hosts:.*mdns' "${conf}"; then
+		sed -i '/^hosts:/s/\<dns\>/mdns4_minimal [NOTFOUND=return] dns/' "${conf}" || die
+	fi
+}
+
+pkg_postrm() {
+	if [[ -z ${REPLACED_BY_VERSION} && -f ${EROOT}/etc/nsswitch.conf ]]; then
+		sed -i 's/ mdns4_minimal \[NOTFOUND=return\]//' "${EROOT}"/etc/nsswitch.conf || die
+	fi
 }

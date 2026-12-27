@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Makes driverless USB printers and scanners look like network ones"
+command="/usr/bin/ipp-usb"
+command_args="standalone"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+
+depend() {
+	need avahi-daemon
+}

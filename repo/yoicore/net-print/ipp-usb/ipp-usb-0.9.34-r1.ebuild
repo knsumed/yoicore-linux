@@ -40,6 +40,7 @@ src_compile() {
 src_install() {
 	dobin "${T}"/bin/*
 	doman ipp-usb.8
+	newinitd "${FILESDIR}"/ipp-usb.initd ipp-usb
 	insinto /etc/ipp-usb
 	doins ipp-usb.conf
 	insinto /usr/share/ipp-usb/quirks

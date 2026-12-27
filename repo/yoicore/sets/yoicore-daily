@@ -1,0 +1,36 @@
+# yoiCore, what a computer for every day needs, whatever the desktop (in
+# @yoicore-hardware, C95).  The installer enables the services.
+# Printers and scanners, on USB and on the network, without a driver to choose
+net-print/cups
+net-print/cups-filters
+net-print/cups-browsed
+net-print/gutenprint
+net-print/ipp-usb
+net-dns/avahi
+sys-auth/nss-mdns
+media-gfx/sane-backends
+media-gfx/sane-airscan
+# USB sticks and disks of Windows and cameras
+sys-fs/exfatprogs
+sys-fs/ntfs3g
+# Swap in compressed memory, weekly jobs (TRIM of SSDs)
+sys-block/zram-init
+sys-process/cronie
+# Date, time, host name and language in the desktops' settings
+app-admin/openrc-settingsd
+# Colour profiles, Thunderbolt
+x11-misc/colord
+sys-apps/bolt
+# Archives
+app-arch/7zip
+app-arch/unrar
+app-arch/unzip
+app-arch/zip
+# Fonts: Chinese, Japanese, Korean, and those that Office files ask for
+media-fonts/noto-cjk
+media-fonts/liberation-fonts
+# Terminal
+app-shells/bash-completion
+net-misc/wget
+sys-apps/usbutils
+sys-process/htop

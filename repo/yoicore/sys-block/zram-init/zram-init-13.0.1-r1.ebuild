@@ -48,6 +48,11 @@ the services using \$TMPDIR the following line:
 src_prepare() {
 	default
 
+	# yoiCore: one swap of half the memory, 8 GiB at most, as Fedora does; no /tmp in it
+	local half='$(awk '"'"'/^MemTotal/ { m = int($2 / 2048); print m > 8192 ? 8192 : m }'"'"' /proc/meminfo)'
+	sed -i -e 's/^num_devices=.*/num_devices=1/' -e "s|^size0=.*|size0=\"${half}\"|" openrc/conf.d/zram-init || die
+	grep -q '^num_devices=1$' openrc/conf.d/zram-init && grep -q '^size0="$(awk' openrc/conf.d/zram-init || die
+
 	hprefixify "${S}/man/${PN}.8"
 
 	hprefixify -e "s%(}|:)(/(usr/)?sbin)%\1${EPREFIX}\2%g" \

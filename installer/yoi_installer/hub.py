@@ -29,6 +29,7 @@ import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
+from zoneinfo import available_timezones
 
 from yoi_installer import __version__, wifi
 from yoi_installer.disks import Disk
@@ -299,7 +300,7 @@ class Hub:
                      self._set("locale"))
 
     def _open_timezone(self):
-        self._choose("Timezone", [(z, z) for z in TIMEZONES], self.settings.timezone,
+        self._choose("Timezone", [(z, z) for z in dict.fromkeys(TIMEZONES + sorted(available_timezones()))], self.settings.timezone,
                      self._set("timezone"))
 
     def _open_disk(self):

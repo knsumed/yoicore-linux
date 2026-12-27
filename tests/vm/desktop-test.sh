@@ -235,6 +235,27 @@ nmcli connection add type wifi con-name home ifname "$sta" ssid yoitest \
 nmcli --wait 60 connection up home
 nmcli -g GENERAL.STATE connection show home | grep activated
 SH
+	guest 'bash -s' >"${out}/daily.log" 2>&1 <<'SH' || echo "printing, USB sticks, swap or date"
+set -ex
+swapon --show | grep zram
+df /tmp | grep -v zram
+for s in avahi-daemon cupsd cups-browsed ipp-usb cronie; do rc-service "$s" status; done
+gdbus call --system --dest org.freedesktop.timedate1 --object-path /org/freedesktop/timedate1 \
+	--method org.freedesktop.DBus.Properties.Get org.freedesktop.timedate1 Timezone
+sudo /etc/cron.weekly/fstrim
+truncate -s 64M stick
+mkfs.exfat stick
+sudo mount -o loop stick /mnt
+sudo umount /mnt
+grep mdns4_minimal /etc/nsswitch.conf
+# A printer of the network appears by itself and prints.
+setsid -f ippeveprinter -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
+for i in $(seq 30); do ! lpstat -e | grep Yoi || break; sleep 1; done
+printer=$(lpstat -e | grep Yoi | head -1)
+lp -d "$printer" /etc/os-release
+for i in $(seq 30); do ! lpstat -W completed -o | grep Yoi || exit 0; sleep 1; done
+lpstat -t; cat printer.log; exit 1
+SH
 	btvirt=$(command -v btvirt) || { echo "Bluetooth (no btvirt: bluez-test-tools)"; return; }
 	guest 'cat > btvirt && chmod +x btvirt' <"${btvirt}"
 	guest 'bash -s' >"${out}/bluetooth.log" 2>&1 <<'SH' || echo Bluetooth
@@ -303,7 +324,7 @@ login_test() {
 		fail "the user has no active session on seat0 (sessions.log)"
 	missing=$(hardware | paste -sd,)
 	logs
-	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, bluetooth.log)"
+	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, daily.log, bluetooth.log)"
 	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
 }
 

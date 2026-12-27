@@ -99,6 +99,10 @@ src_install() {
 		fperms 0750 /etc/cron.hourly/0anacron
 	fi
 
+	# yoiCore: OpenRC has no fstrim.timer
+	exeinto /etc/cron.weekly
+	newexe "${FILESDIR}"/fstrim.weekly fstrim
+
 	einstalldocs
 }
 

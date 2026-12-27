@@ -1,6 +1,7 @@
 # yoiCore hardware support (architecture C53): firmware, CPU microcode,
 # audio firmware, GPU drivers and video decoding (AMD, Intel, NVIDIA).
 # Part of @yoicore-desktop; Mesa's drivers come from VIDEO_CARDS (profile).
+@yoicore-daily
 sys-kernel/linux-firmware
 sys-firmware/intel-microcode
 sys-firmware/sof-firmware

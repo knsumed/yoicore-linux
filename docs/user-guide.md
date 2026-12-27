@@ -305,6 +305,19 @@ sudo chmod 4110 /usr/libexec/dbus-daemon-launch-helper
 sudo reboot
 ```
 
+## Printers, phones, USB sticks, swap
+
+Every desktop comes with these (`@yoicore-daily`). Printers of the network and
+recent USB printers appear by themselves. A system installed with an ISO of
+2026-12-27 or before gets them with:
+
+```sh
+sudo yoi install @yoicore-daily
+for s in avahi-daemon cupsd cups-browsed ipp-usb zram-init cronie; do sudo rc-update add $s default; done
+sudo usermod -aG lpadmin,scanner "$USER"
+sudo reboot
+```
+
 ## Clock
 
 chrony keeps the clock right over the network. A system installed with an ISO of

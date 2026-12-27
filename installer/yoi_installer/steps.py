@@ -351,9 +351,12 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     # plugdev: NetworkManager lets its members add networks without a password.
     greetd = {"greetd": ("seatd", "greetd"),
               "cosmic-greeter": ("seatd", "cosmic-greeter-daemon", "greetd")}.get(login)
-    groups = "seat,video,input,plugdev" if greetd else "plugdev"
+    # lpadmin, scanner: add printers, use a scanner.
+    groups = ("seat,video,input," if greetd else "") + "plugdev,lpadmin,scanner"
     services = ["dbus", *(greetd or ("display-manager",)),
-                "NetworkManager", "bluetooth", "power-profiles-daemon"]
+                "NetworkManager", "bluetooth", "power-profiles-daemon",
+                # @yoicore-daily (C95): printers, swap in memory, weekly jobs
+                "avahi-daemon", "cupsd", "cups-browsed", "ipp-usb", "zram-init", "cronie"]
     steps = [
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
@@ -366,7 +369,7 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
                "install", *sets),
         run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
-        chroot(plan, f"Let {plan.user.name} use the display and Wi-Fi", "usermod", "--append",
+        chroot(plan, f"Let {plan.user.name} use the display, Wi-Fi and printers", "usermod", "--append",
                "--groups", groups, plan.user.name),
     ]
     if plan.desktop != "advina":     # advina: D-Bus starts it at the first login
