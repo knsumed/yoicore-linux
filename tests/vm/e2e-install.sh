@@ -73,7 +73,7 @@ run_one() { # fs fw
 	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
-	    -e "s|^encryption_password = .*|encryption_password = \"${encrypt}\"|" \
+	    ${encrypt:+-e "/^filesystem = /a encryption_password = \"${encrypt}\""} \
 	    -e "s|^keymap = .*|keymap = \"${keymap}\"|" \
 	    -e "s|^name = \"none\"|name = \"${desktop}\"|" \
 	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"

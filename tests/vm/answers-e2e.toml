@@ -4,8 +4,6 @@
 [disk]
 device = "/dev/vda"
 filesystem = "ext4"
-# Filled in by e2e-install.sh --encrypt.
-encryption_password = ""
 
 [boot]
 firmware = "auto"
