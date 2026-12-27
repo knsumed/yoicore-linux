@@ -125,6 +125,7 @@ touch "${target}/${chroot_ok}"
 # squashfs-tools: the installer unpacks this image with unsquashfs.
 # lvm2: dmsetup, for the dm module that dracut's dmsquash-live uses.
 # btrfs-progs: the installer offers btrfs (mkfs.btrfs).
+# cryptsetup: it offers encryption, and the installed system opens its disk with it (C96).
 # iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
 # the live medium only: with advina, NetworkManager uses wpa_supplicant.
 # chrony: sets the clock; with a wrong one HTTPS fails, during the installation too (C93).
@@ -148,7 +149,7 @@ fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
-	sys-fs/btrfs-progs dev-vcs/git net-misc/chrony "${keys[@]}"
+	sys-fs/btrfs-progs sys-fs/cryptsetup dev-vcs/git net-misc/chrony "${keys[@]}"
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
@@ -209,6 +210,11 @@ install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profi
 # dmsquash-live mounts the ISO at /run/initramfs/live; the installer reads
 # /run/yoicore (installer/yoi_installer/plan.py).
 install -m 0755 "${top}/pipeline/live/10-yoicore-payload.start" "${overlay}/etc/local.d/"
+# Wi-Fi: no power saving, which slows the downloads, and an address without the seconds
+# dhcpcd takes to see that nobody else has it.
+mkdir -p "${overlay}/etc/iwd"
+printf '[DriverQuirks]\nPowerSaveDisable=*\n' > "${overlay}/etc/iwd/main.conf"
+{ cat "${target}/etc/dhcpcd.conf"; echo noarp; } > "${overlay}/etc/dhcpcd.conf"
 # Services of the live system (rc-update add ... default).
 for svc in local dhcpcd dbus iwd chronyd; do
 	[[ -e ${target}/etc/runlevels/default/${svc} ]] ||

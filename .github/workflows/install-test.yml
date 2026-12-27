@@ -2,6 +2,8 @@
 # installed system (test plan §5).  Tests:
 #   bios, uefi   ext4 without a desktop (tests/vm/e2e-install.sh, E2E-2)
 #   advina       UEFI with the advina desktop from the binhost
+#   encrypted    btrfs on an encrypted disk, password typed at the start
+#   wifi         the installer finds a simulated network and connects to it
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
 # Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
@@ -11,8 +13,8 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'JSON list: bios, uefi, advina, system'
-        default: '["bios","uefi","advina","system"]'
+        description: 'JSON list: bios, uefi, encrypted, wifi, advina, system'
+        default: '["bios","uefi","encrypted","wifi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -51,6 +53,8 @@ jobs:
         run: |
           case $TEST in
             bios | uefi) tests/vm/e2e-install.sh --fs ext4 --firmware "$TEST" work/iso/yoicore-*.iso ;;
+            encrypted) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --encrypt 'yoi 2026!' work/iso/yoicore-*.iso ;;
+            wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
             advina) tests/vm/e2e-install.sh --fs ext4 --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
             *) echo "unknown test $TEST"; exit 1 ;;

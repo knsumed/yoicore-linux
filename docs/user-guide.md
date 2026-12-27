@@ -43,6 +43,20 @@ medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
 If it fails, the installer unmounts the disk, prints the failed step, and
 keeps the details in `/var/log/yoi-installer.log` of the live system.
 
+### Disk encryption
+
+*Disk encryption: yes* protects your files if the computer is stolen (ISO made
+after 2026-12-27). The password is asked at each start, before the login, with
+the keyboard layout chosen in the installer. **Without it the files are lost:**
+nobody can recover them. To change it (find the disk with `lsblk -f`, type
+`crypto_LUKS`):
+
+```sh
+sudo cryptsetup luksChangeKey /dev/nvme0n1p4
+```
+
+An installed system cannot be encrypted afterwards: install it again.
+
 ### Wi-Fi during the installation
 
 Open **Internet connection** in the menu, press Enter, choose your network and

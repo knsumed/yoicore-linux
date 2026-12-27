@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -91,7 +92,8 @@ class User:
 
     def validate(self) -> None:
         if not _USERNAME_RE.match(self.name) or self.name in _RESERVED_USERS:
-            raise PlanError(f"invalid user name: {self.name!r}")
+            raise PlanError(f"invalid user name: {self.name!r} (small letters, digits, - and _; "
+                            "some names are taken by the system)")
         if bool(self.password) == bool(self.password_hash):
             raise PlanError("give exactly one of password or password_hash for the user")
         if self.password_hash and not _HASH_RE.match(self.password_hash):
@@ -123,6 +125,9 @@ class InstallPlan:
     desktop: str = "none"
     # (name, password or None) of the network used during the installation.
     wifi: tuple[str, str | None] | None = None
+    # Encrypt the root file system (LUKS2, C96) with this password, asked at each start.
+    encryption_password: str | None = field(default=None, repr=False)
+    luks_uuid: str = field(default_factory=lambda: str(uuid.uuid4()))
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):
@@ -136,7 +141,7 @@ class InstallPlan:
         if self.desktop not in DESKTOPS:
             raise PlanError(f"desktop must be one of {tuple(DESKTOPS)}, got {self.desktop!r}")
         if not _HOSTNAME_RE.match(self.hostname):
-            raise PlanError(f"invalid hostname: {self.hostname!r}")
+            raise PlanError(f"invalid hostname: {self.hostname!r} (small letters, digits and -)")
         if not re.match(r"^[A-Za-z0-9_+./-]+$", self.timezone) or ".." in self.timezone:
             raise PlanError(f"invalid timezone: {self.timezone!r}")
         if not re.match(r"^[A-Za-z_]+(\.[A-Za-z0-9-]+)?(@\w+)?$", self.locale):
@@ -150,6 +155,11 @@ class InstallPlan:
             raise PlanError("root_password_hash must be a crypt(3) hash")
         if self.root_password == "":
             raise PlanError("the root password is empty")
+        if self.encryption_password is not None and not (
+                self.encryption_password and self.encryption_password.isascii()
+                and self.encryption_password.isprintable()):
+            # The start screen may read accents in another way: the disk would stay locked.
+            raise PlanError("Use letters without accents, digits and signs for the encryption password.")
         if not _CMDLINE_RE.match(self.kernel_cmdline):
             raise PlanError("kernel_cmdline may only hold letters, digits and ._,=:/+- and spaces")
         for key in self.ssh_authorized_keys:
@@ -163,7 +173,9 @@ class InstallPlan:
         u = self.user
         lines = [
             f"Disk:        {self.disk}  (ALL DATA WILL BE ERASED)",
-            "Layout:      GPT: 1 MiB BIOS boot, 512 MiB EFI system, rest root",
+            "Layout:      GPT: 1 MiB BIOS boot, 512 MiB EFI system, "
+            + ("1 GiB /boot, rest encrypted root" if self.encryption_password else "rest root"),
+            f"Encryption:  {'yes, password asked at each start' if self.encryption_password else 'no'}",
             f"Filesystem:  {self.filesystem}",
             f"Boot:        GRUB ({self.firmware.upper()})",
             f"Hostname:    {self.hostname}",

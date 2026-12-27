@@ -24,8 +24,12 @@ Nothing is written to disk here: the result is a validated InstallPlan.
 
 from __future__ import annotations
 
+import grp
+import pwd
 import subprocess
 import textwrap
+import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -47,8 +51,11 @@ TIMEZONES = ["UTC", "Europe/Paris", "Europe/Brussels", "Europe/Zurich", "Europe/
 LOCALES = ["en_US.UTF-8", "en_GB.UTF-8", "fr_FR.UTF-8", "fr_BE.UTF-8", "fr_CA.UTF-8",
            "fr_CH.UTF-8", "de_DE.UTF-8", "es_ES.UTF-8", "it_IT.UTF-8", "pt_BR.UTF-8",
            "ja_JP.UTF-8", "zh_CN.UTF-8"]
-KEYMAPS = ["us", "uk", "fr", "fr-latin9", "be-latin1", "cf", "fr_CH", "de", "es", "it",
-           "br-abnt2", "jp106"]
+KEYMAPS = ["us", "uk", "fr", "fr-latin9", "fr-bepo", "be-latin1", "cf", "fr_CH", "de", "de_CH-latin1",
+           "es", "it", "pt-latin1", "br-abnt2", "la-latin1", "nl", "dk-latin1", "no-latin1",
+           "sv-latin1", "fi", "pl2", "cz", "sk-qwertz", "hu", "ro", "croat", "slovene", "trq",
+           "jp106", "us-acentos", "dvorak"]
+AGAIN = "\n"      # "Search again": no network has this name
 
 # Menu: (key, label); None is a blank separator line.
 MENU: list[tuple[str, str] | None] = [
@@ -60,6 +67,7 @@ MENU: list[tuple[str, str] | None] = [
     None,
     ("disk", "Disk"),
     ("filesystem", "Filesystem"),
+    ("encryption", "Disk encryption"),
     ("bootloader", "Bootloader"),
     None,
     ("hostname", "Hostname"),
@@ -87,6 +95,7 @@ class Settings:
     timezone: str = "UTC"
     disk: str | None = None
     filesystem: str = "ext4"
+    encryption_password: str | None = None      # None: not encrypted
     firmware: str = "uefi"
     hostname: str = "yoicore"
     root_password: str | None = None     # None: root locked
@@ -133,6 +142,16 @@ class TextInput:
     error: str = ""
 
 
+def locales(supported: Path = Path("/usr/share/i18n/SUPPORTED")) -> list[str]:
+    """The usual ones first, then every UTF-8 one of the C library."""
+    try:
+        lines = supported.read_text().splitlines()
+    except OSError:
+        lines = []
+    return list(dict.fromkeys(LOCALES + [w.split()[0] for w in lines
+                                         if w.endswith(" UTF-8") and w[0] != "C"]))
+
+
 # --- the hub --------------------------------------------------------------------------------------
 
 @dataclass
@@ -149,15 +168,38 @@ class Hub:
     message_style: str = "dim"
     done: bool = False
     plan: InstallPlan | None = None
+    # A slow action in the background: (text, start, result, what to do with it).
+    job: tuple[str, float, list, Callable] | None = None
+
+    def _background(self, text: str, work: Callable, done: Callable) -> None:
+        result: list = []
+
+        def target():
+            try:
+                result.append(work())
+            except Exception:       # it failed: as if it had found nothing
+                result.append(None)
+        self.message = ""
+        self.job = (text, time.monotonic(), result, done)
+        threading.Thread(target=target, daemon=True).start()
+
+    def poll(self) -> None:
+        """Called before each repaint: takes the result of the background action."""
+        if self.job and self.job[2]:
+            _, _, result, done = self.job
+            self.job = None
+            done(result[0])
 
     def _offline(self) -> bool:
         # The desktop comes from the yoiCore binhost: it needs Internet.
-        return self.network_status().startswith("offline")
+        return not self.network_status().startswith("connected")
+
+    def _desktop(self) -> str:
+        # Asked each time: a cable can take a few seconds after the start.
+        return "none" if self._offline() else self.settings.desktop
 
     def __post_init__(self):
         self.settings.firmware = self.firmware
-        if self._offline():
-            self.settings.desktop = "none"
         if len(self.disks) == 1:
             self.settings.disk = self.disks[0].path
 
@@ -165,6 +207,10 @@ class Hub:
     def handle(self, key: str) -> None:
         """Keys: up, down, pgup, pgdn, home, end, enter, esc, backspace, or one character."""
         if self.done:
+            return
+        if self.job:
+            if key == "esc":        # its result will be ignored
+                self.job = None
             return
         if isinstance(self.prompt, Choice):
             self._handle_choice(self.prompt, key)
@@ -247,32 +293,58 @@ class Hub:
         if not iface:
             self.message = "No Wi-Fi card found: plug in a network cable."
             return
-        networks = wifi.scan(iface)
-        if not networks:
-            self.message = "No Wi-Fi network found. Enter: search again."
-            return
-        security = dict(networks)
+        security = {}
+
+        def search(again=False):
+            self._background("Looking for Wi-Fi networks", lambda: wifi.scan(iface, again), show)
+
+        def show(networks):
+            if not networks:
+                self.message = "No Wi-Fi network found. Enter: search again."
+                return
+            security.update(networks)
+            self._choose("Wi-Fi network",
+                         [(n, f"{n} (open)" if sec == "open" else n) for n, sec in networks]
+                         + [(AGAIN, "[Search again]")], None, pick)
 
         def connect(ssid, password):
-            if not wifi.connect(iface, ssid, password):
-                return f"Cannot connect to {ssid}. Wrong password?"
-            self.settings.wifi = (ssid, password)
-            if self.settings.desktop == "none":     # it was offline until now
-                self.settings.desktop = Settings.desktop
-            self.message, self.message_style = f"Connected to {ssid}.", "ok"
-            return None
+            def work():
+                return wifi.connect(iface, ssid, password) and (
+                    "ok" if wifi.wait_online(self.network_status) else "no address")
+
+            def done(state):
+                if not state:
+                    self.message = f"Cannot connect to {ssid}." + (" Wrong password?" if password else "")
+                    self.message_style = "warn"
+                    if password:
+                        ask(ssid)
+                    return
+                self.settings.wifi = (ssid, password)
+                self.message, self.message_style = f"Connected to {ssid}.", "ok"
+                if state != "ok":
+                    self.message = f"Connected to {ssid}, but it gives no address: restart the router?"
+                    self.message_style = "warn"
+            self.prompt = None
+            self._background(f"Connecting to {ssid}", work, done)
+
+        def ask(ssid):
+            def entered(password):
+                if not 8 <= len(password) <= 63:
+                    return "From 8 to 63 characters."
+                connect(ssid, password)
+                return None
+            self.prompt = TextInput(f"Password of {ssid}", "Wi-Fi password.", entered, secret=True)
 
         def pick(ssid):
-            if security[ssid] == "open":
-                self.message = connect(ssid, None) or self.message
+            if ssid == AGAIN:
+                search(again=True)
+            elif security[ssid] == "open":
+                connect(ssid, None)
             elif security[ssid] == "psk":
-                self.prompt = TextInput(f"Password of {ssid}", "Wi-Fi password, then wait a few seconds.",
-                                        lambda v: connect(ssid, v) if 8 <= len(v) <= 63
-                                        else "From 8 to 63 characters.", secret=True)
+                ask(ssid)
             else:
                 self.message = f"{ssid}: networks with a user name are not supported here."
-        self._choose("Wi-Fi network", [(n, f"{n} (open)" if sec == "open" else n)
-                                       for n, sec in networks], None, pick)
+        search()
 
     def _open_keymap(self):
         self._choose("Keyboard layout", [(k, k) for k in KEYMAPS], self.settings.keymap,
@@ -291,17 +363,19 @@ class Hub:
         self.message, self.message_style = "", "warn"
         if not loaded:
             self.message = "This terminal keeps its own layout; the installed system uses " + keymap + "."
-        if s.root_password or s.user_password:
-            s.root_password = s.user_name = s.user_password = None
-            self.message = "Layout changed: enter the root password and the user again."
+        old = [name for name, value in (("root", s.root_password), ("user", s.user_password),
+                                        ("encryption", s.encryption_password)) if value]
+        if old:
+            s.root_password = s.user_password = s.encryption_password = None
+            self.message = f"Layout changed: enter the passwords again ({', '.join(old)})."
 
     def _open_locale(self):
-        self._choose("Language", [(lc, lc) for lc in LOCALES], self.settings.locale,
+        self._choose("Language", [(lc, lc) for lc in locales()], self.settings.locale,
                      self._set("locale"))
 
     def _open_timezone(self):
-        self._choose("Timezone", [(z, z) for z in dict.fromkeys(TIMEZONES + sorted(available_timezones()))], self.settings.timezone,
-                     self._set("timezone"))
+        zones = dict.fromkeys(TIMEZONES + sorted(available_timezones()))
+        self._choose("Timezone", [(z, z) for z in zones], self.settings.timezone, self._set("timezone"))
 
     def _open_disk(self):
         if not self.disks:
@@ -315,6 +389,17 @@ class Hub:
         self._choose("Filesystem", [("ext4", "ext4 (recommended)"),
                                     ("btrfs", "btrfs (single volume)")],
                      self.settings.filesystem, self._set("filesystem"))
+
+    def _open_encryption(self):
+        def pick(v):
+            if v == "no":
+                self.settings.encryption_password = None
+            else:
+                self._password_pair("Encryption password", self._set("encryption_password"),
+                                    lambda pw: InstallPlan(disk="/dev/x", encryption_password=pw,
+                                                           user=User("x", password="x")).validate())
+        self._choose("Disk encryption", [("no", "No (default)"), ("yes", "Yes, with a password")],
+                     "yes" if self.settings.encryption_password else "no", pick)
 
     def _open_bootloader(self):
         self._choose("Bootloader", [("uefi", "GRUB, UEFI"), ("bios", "GRUB, BIOS (legacy)")],
@@ -339,10 +424,14 @@ class Hub:
         self.prompt = TextInput("Hostname", "Letters, digits and '-' (e.g. yoicore).", done,
                                 value=self.settings.hostname)
 
-    def _password_pair(self, title, store):
+    def _password_pair(self, title, store, check=lambda v: None):
         def first(v):
             if not v:
                 return "Type a password."
+            try:
+                check(v)
+            except PlanError as exc:
+                return str(exc)
 
             def second(w):
                 if w != v:
@@ -370,6 +459,8 @@ class Hub:
                 User(v, password="xxxxxx").validate()
             except PlanError as exc:
                 return str(exc)
+            if _taken(v):
+                return f"The system itself uses the name {v}: choose another one."
             self.settings.user_name = v
             self._password_pair(f"Password for {v}", self._set("user_password"))
             return None
@@ -401,7 +492,9 @@ class Hub:
                 return "Type YES (capital letters) to install, or Esc to go back."
             self.done, self.plan = True, plan
             return None
-        self.prompt = TextInput("Install", f"Type YES to ERASE {plan.disk} and install.", confirm)
+        warning = (" NO DESKTOP: there is no Internet connection."
+                   if self.settings.desktop != "none" and plan.desktop == "none" else "")
+        self.prompt = TextInput("Install", f"Type YES to ERASE {plan.disk} and install.{warning}", confirm)
 
     # -- model ----------------------------------------------------------------------------------------
     def missing(self) -> list[str]:
@@ -415,10 +508,11 @@ class Hub:
 
     def build_plan(self) -> InstallPlan:
         s = self.settings
-        kw = dict(disk=s.disk, filesystem=s.filesystem, firmware=s.firmware,
+        kw = dict(disk=s.disk, filesystem=s.filesystem, encryption_password=s.encryption_password,
+                  firmware=s.firmware,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
-                  root_password=s.root_password, desktop=s.desktop, wifi=s.wifi)
+                  root_password=s.root_password, desktop=self._desktop(), wifi=s.wifi)
         if s.ssh:
             kw["services"] = InstallPlan.services + ("sshd",)
         if self.rootfs:
@@ -434,12 +528,13 @@ class Hub:
             "timezone": s.timezone,
             "disk": s.disk or "not set",
             "filesystem": s.filesystem,
+            "encryption": "yes" if s.encryption_password else "no",
             "bootloader": f"GRUB ({s.firmware.upper()})",
             "hostname": s.hostname,
             "root": "set" if s.root_password else "locked",
             "user": f"{s.user_name} (sudo)" if s.user_name and s.user_password else "not set",
             "ssh": "enabled" if s.ssh else "disabled",
-            "desktop": s.desktop,
+            "desktop": s.desktop if self._desktop() == s.desktop else f"none ({s.desktop} needs Internet)",
         }.get(key, "")
 
     def info(self, key: str) -> list[tuple[str, str]]:
@@ -469,6 +564,10 @@ class Hub:
             if self._offline():
                 lines += [("", "text"), ("Cable: plug it in and wait a few seconds.", "dim"),
                           ("Wi-Fi: press Enter, then wait a few seconds.", "dim")]
+        elif key == "encryption":
+            lines += [("Nobody can read a stolen computer's files without the password.", "dim"),
+                      ("It is asked at each start, with the layout chosen above.", "dim"),
+                      ("If you forget it, the files are lost: nobody can recover them.", "warn")]
         elif key == "root":
             lines.append(("Locked by default; the user administers with sudo.", "dim"))
         elif key == "desktop":
@@ -481,7 +580,7 @@ class Hub:
                           ("  sound, network, Bluetooth, graphics drivers", "dim")]
         elif key == "bootloader":
             lines.append((f"Firmware detected: {self.firmware.upper()}.", "dim"))
-        elif key in REQUIRED and self.value(key) == "not set":
+        if key in REQUIRED and self.value(key) == "not set":
             lines.append(("Required.", "warn"))
         return lines
 
@@ -499,8 +598,9 @@ class Hub:
         if isinstance(prompt, Choice):
             ops += self._draw_choice(prompt, top, bottom)
         else:
-            entry_rows = [i for i, m in enumerate(MENU)]
-            for row, m in zip(entry_rows, MENU):
+            # An 80x25 console has no room for the blank lines.
+            menu = MENU if len(MENU) <= bottom - top + 1 else ENTRIES
+            for row, m in enumerate(menu):
                 y = top + row
                 if m is None or y > bottom:
                     continue
@@ -525,7 +625,10 @@ class Hub:
             ops.append(Op(top + i, px + 2, text, style))
 
         # status message and footer
-        if self.message:
+        if self.job:
+            waited = int(time.monotonic() - self.job[1])
+            ops.append(Op(height - 2, 2, f"{self.job[0]}... {waited} s   (Esc: stop waiting)", "ok"))
+        elif self.message:
             ops.append(Op(height - 2, 2, self.message[: width - 4], self.message_style))
         ops.append(Op(height - 1, 0, self._footer().ljust(width), "footer"))
         return ops
@@ -578,6 +681,17 @@ class Hub:
                 return " Type to filter   ↑↓ move   Enter select   Esc clear search"
             return " ↑↓ move   Enter select   / search   Esc back"
         return " ↑↓ move   Enter select   Esc abort"
+
+
+def _taken(name: str) -> bool:
+    """useradd would refuse it, after the disk is erased."""
+    for find in (pwd.getpwnam, grp.getgrnam):
+        try:
+            find(name)
+            return True
+        except KeyError:
+            pass
+    return False
 
 
 def _wrap(lines: list[tuple[str, str]], width: int) -> list[tuple[str, str]]:

@@ -4,5 +4,6 @@ if [[ $(tty) == /dev/tty1 && -z ${YOI_NO_INSTALLER:-} ]]; then
 	dmesg --console-off # kernel messages would be written over the installer
 	cat /usr/share/yoicore/logo.ans 2>/dev/null
 	echo "yoiCore-linux live. Starting the installer (Ctrl-C for a shell)..."
-	sleep 2 && yoi-installer
+	sleep 1 && yoi-installer
+	echo "yoi-installer: start the installer again.  reboot: leave the live system."
 fi

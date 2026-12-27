@@ -7,6 +7,7 @@ Example (see installer/examples/answers.toml):
     [disk]
     device = "/dev/vda"
     filesystem = "ext4"        # ext4 | btrfs
+    encryption_password = ""   # empty or absent: not encrypted
 
     [boot]
     firmware = "auto"          # auto | uefi | bios
@@ -46,7 +47,7 @@ from yoi_installer.disks import firmware_mode
 from yoi_installer.plan import InstallPlan, PlanError, User
 
 _ALLOWED = {
-    "disk": {"device", "filesystem"},
+    "disk": {"device", "filesystem", "encryption_password"},
     "boot": {"firmware", "bootloader", "kernel_cmdline"},
     "system": {"hostname", "timezone", "locale", "keymap"},
     "user": {"name", "password", "password_hash", "sudo", "ssh_authorized_keys"},
@@ -84,6 +85,7 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
     kwargs = dict(
         disk=disk["device"],
         filesystem=disk.get("filesystem", "ext4"),
+        encryption_password=disk.get("encryption_password") or None,
         firmware=firmware,
         bootloader=boot.get("bootloader", "grub"),
         kernel_cmdline=boot.get("kernel_cmdline", ""),

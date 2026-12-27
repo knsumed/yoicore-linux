@@ -30,11 +30,12 @@ class Step:
     content: str | None = None       # for write
     mode: int = 0o644
     append: bool = False             # for write: append instead of replace
+    tries: int = 1                   # downloads: Wi-Fi may drop for a moment
     fstab: tuple[tuple[str, str, str, str, int], ...] = field(default=())
 
 
-def run(title, *argv, stdin=None, secret=False, cwd=None) -> Step:
-    return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd)
+def run(title, *argv, stdin=None, secret=False, cwd=None, tries=1) -> Step:
+    return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd, tries=tries)
 
 
 def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
@@ -44,7 +45,13 @@ def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
 # Console keymap -> (X keyboard layout, variant)
 XKB = {"us": ("us", ""), "uk": ("gb", ""), "fr": ("fr", ""), "fr-latin9": ("fr", ""),
        "be-latin1": ("be", ""), "cf": ("ca", ""), "fr_CH": ("ch", "fr"), "de": ("de", ""),
-       "es": ("es", ""), "it": ("it", ""), "br-abnt2": ("br", ""), "jp106": ("jp", "")}
+       "es": ("es", ""), "it": ("it", ""), "br-abnt2": ("br", ""), "jp106": ("jp", ""),
+       "fr-bepo": ("fr", "bepo"), "us-acentos": ("us", "intl"), "dvorak": ("us", "dvorak"),
+       "de_CH-latin1": ("ch", ""), "pt-latin1": ("pt", ""), "la-latin1": ("latam", ""),
+       "nl": ("nl", ""), "dk-latin1": ("dk", ""), "no-latin1": ("no", ""), "sv-latin1": ("se", ""),
+       "fi": ("fi", ""), "pl2": ("pl", ""), "cz": ("cz", ""), "sk-qwertz": ("sk", ""),
+       "hu": ("hu", ""), "ro": ("ro", ""), "croat": ("hr", ""), "slovene": ("si", ""),
+       "trq": ("tr", "")}
 
 
 def xkb_steps(plan, t):
@@ -70,25 +77,42 @@ def xkb_steps(plan, t):
     ]
 
 
-def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False) -> Step:
-    return run(title, "chroot", plan.target, *argv, stdin=stdin, secret=secret)
+def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False, tries=1) -> Step:
+    return run(title, "chroot", plan.target, *argv, stdin=stdin, secret=secret, tries=tries)
 
 
 def build_steps(plan: InstallPlan) -> list[Step]:
     plan.validate()
     t = plan.target
     esp = disks.partition(plan.disk, 2)
-    root = disks.partition(plan.disk, 3)
+    encrypted = plan.encryption_password is not None
+    root = partition = disks.partition(plan.disk, 4 if encrypted else 3)
+    if encrypted:
+        root = CRYPT
     steps: list[Step] = []
+
+    if plan.desktop != "none":      # before anything is erased
+        steps.append(run("Check that the packages can be downloaded", "yoi", "refresh", tries=3))
 
     # --- 1. disk ------------------------------------------------------------
     steps += [
+        run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t),
         run("Erase old signatures", "wipefs", "--all", plan.disk),
-        run("Partition the disk (GPT)", "sfdisk", "--wipe", "always", plan.disk,
-            stdin=disks.sfdisk_script()),
+        run("Partition the disk (GPT)", "sfdisk", "--wipe", "always",
+            "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(encrypted)),
         run("Wait for partitions", "udevadm", "settle"),
         run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp),
     ]
+    if encrypted:
+        boot = disks.partition(plan.disk, 3)
+        steps += [
+            run("Format /boot (ext4)", "mkfs.ext4", "-F", "-L", "boot", boot),
+            run("Encrypt the disk", "cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2",
+                "--uuid", plan.luks_uuid, "--key-file", "-", partition,
+                stdin=plan.encryption_password, secret=True),
+            run("Open the encrypted disk", "cryptsetup", "open", "--allow-discards", "--key-file", "-",
+                partition, Path(CRYPT).name, stdin=plan.encryption_password, secret=True),
+        ]
     if plan.filesystem == "ext4":
         steps.append(run("Format root (ext4)", "mkfs.ext4", "-F", "-L", "yoicore", root))
     else:
@@ -99,6 +123,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     steps += [
         run("Create mount point", "mkdir", "-p", t),
         run("Mount root", "mount", root, t),
+        *([run("Create /boot", "mkdir", "-p", t / "boot"),
+           run("Mount /boot", "mount", boot, t / "boot")] if encrypted else ()),
         run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
         run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
     ]
@@ -118,6 +144,7 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     fs_opts = "noatime" if plan.filesystem == "ext4" else "noatime,compress=zstd"
     steps.append(Step("Write /etc/fstab", "fstab", path=str(t / "etc/fstab"), fstab=(
         (root, "/", plan.filesystem, fs_opts, 1 if plan.filesystem == "ext4" else 0),
+        *(((boot, "/boot", "ext4", "noatime", 2),) if encrypted else ()),
         (esp, "/boot/efi", "vfat", "umask=0077", 2),
     )))
     steps += [
@@ -207,10 +234,23 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     else:
         steps.append(chroot(plan, "Install GRUB (BIOS)", "grub-install",
                             "--target=i386-pc", plan.disk))
-    if plan.kernel_cmdline:
+    cmdline = plan.kernel_cmdline
+    if encrypted:
+        steps += [
+            # Also for the kernels to come.
+            write("Let the start ask for the password", t / "etc/dracut.conf.d/50-yoicore-encryption.conf",
+                  "# Written by yoi-installer: the root file system is encrypted.\n"
+                  'add_dracutmodules+=" crypt i18n "\ni18n_install_all="yes"\n'),
+            chroot(plan, "Make the start files again", "dracut", "--force", "--regenerate-all"),
+            # GRUB cannot read /usr.
+            chroot(plan, "Copy the GRUB theme to /boot", "cp", "--recursive", "/usr/share/grub/themes", "/boot/grub/"),
+        ]
+        cmdline = (f"rd.luks.uuid={plan.luks_uuid} rd.luks.allow-discards "
+                   f"rd.vconsole.keymap={plan.keymap} {cmdline}").rstrip()
+    if cmdline:
         steps.append(write("Add kernel parameters", t / "etc/default/grub",
                            "\n# Added by yoi-installer\n"
-                           f'GRUB_CMDLINE_LINUX="{plan.kernel_cmdline}"\n', append=True))
+                           f'GRUB_CMDLINE_LINUX="{cmdline}"\n', append=True))
         if "console=ttyS0" in plan.kernel_cmdline:
             steps.append(write("Login prompt on the serial console", t / "etc/inittab",
                                "\n# Added by yoi-installer (serial console)\n"
@@ -219,7 +259,7 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     # The theme comes with app-misc/yoicore-branding (part of the root file system).
     steps.append(write("Use the yoiCore GRUB theme", t / "etc/default/grub",
                        "\n# Added by yoi-installer (app-misc/yoicore-branding)\n"
-                       'GRUB_THEME="/usr/share/grub/themes/yoicore/theme.txt"\n'
+                       f'GRUB_THEME="{"/boot/grub" if encrypted else "/usr/share/grub"}/themes/yoicore/theme.txt"\n'
                        'GRUB_GFXMODE="1280x800,auto"\n', append=True))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
@@ -232,9 +272,23 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     steps += [
         run("Flush writes", "sync"),
         run("Unmount everything", "sh", "-c", UNMOUNT, "sh", t),
+        *([run("Close the encrypted disk", "cryptsetup", "close", CRYPT)] if encrypted else ()),
     ]
     return steps
 
+
+CRYPT = "/dev/mapper/yoicore-root"
+
+# An earlier attempt, or a system found on the disk (LVM, swap), may hold it.
+RELEASE = """if mountpoint -q "$2"; then
+	umount --recursive "$2" || { fuser --ismountpoint --kill --mount "$2"; sleep 1; umount --recursive "$2"; }
+fi
+for dev in $(lsblk --noheadings --raw --paths --output NAME "$1" | tac); do
+	swapoff "$dev"
+	umount "$dev"
+	case $dev in /dev/mapper/*) dmsetup remove --retry "$dev" ;; esac
+done 2>/dev/null
+true"""
 
 # Without an entry of its own, the firmware can start the installation medium again when it is
 # still plugged in.  A firmware that refuses still finds BOOTX64.EFI: no failure.
@@ -361,12 +415,12 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
         run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
             t / "etc/resolv.conf"),
         # The list first: one on the target would be from an earlier attempt.
-        chroot(plan, "Download the package list", "yoi", "refresh"),
+        chroot(plan, "Download the package list", "yoi", "refresh", tries=3),
         # The drivers can bring a newer kernel than the ISO's: without this file,
         # installkernel makes no initramfs in a chroot (as in pipeline/make-iso.sh).
         write("Allow a new kernel to be installed", t / CHROOT_CHECK, ""),
         chroot(plan, f"Install the desktop {plan.desktop} ({' '.join(sets)})", "yoi", "--yes",
-               "install", *sets),
+               "install", *sets, tries=3),
         run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
         chroot(plan, f"Let {plan.user.name} use the display, Wi-Fi and printers", "usermod", "--append",

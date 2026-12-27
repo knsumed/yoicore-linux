@@ -5,13 +5,19 @@
 from __future__ import annotations
 
 import os
+import re
 import shlex
+import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Callable
 
 from yoi_installer.steps import Step, render_fstab
+
+
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
 class InstallError(RuntimeError):
@@ -29,14 +35,13 @@ def blkid_uuid(device: str) -> str:
 class Executor:
     def __init__(self, log_path: Path | None = None, dry_run: bool = False,
                  out=None, runner: Callable | None = None,
-                 uuid_of: Callable[[str], str] | None = None,
-                 progress: Callable[[int, int, str], None] | None = None):
+                 uuid_of: Callable[[str], str] | None = None):
         self.dry_run = dry_run
         self.out = out or sys.stdout
         self.log_path = log_path
         self._run = runner or self._subprocess
         self.uuid_of = uuid_of or (lambda d: f"<UUID of {d}>" if dry_run else blkid_uuid(d))
-        self.progress = progress
+        self.current = ""
 
     # -- logging ------------------------------------------------------------------
     def log(self, msg: str) -> None:
@@ -61,16 +66,50 @@ class Executor:
 
     # -- execution ----------------------------------------------------------------------
     def _subprocess(self, step: Step) -> int:
-        proc = subprocess.run(list(step.argv), input=step.stdin, text=True, cwd=step.cwd,
-                              capture_output=True)
-        for stream in (proc.stdout, proc.stderr):
-            if stream and stream.strip():
-                self.log(stream.rstrip())
-        return proc.returncode
+        """The output goes to the log; its last line and the time are shown meanwhile."""
+        with open(self.log_path or os.devnull, "ab") as log:
+            start, position = time.monotonic(), log.tell()
+            proc = subprocess.Popen(step.argv, cwd=step.cwd, stdout=log, stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL if step.stdin is None else subprocess.PIPE)
+            if step.stdin is not None:
+                try:
+                    proc.stdin.write(step.stdin.encode())
+                    proc.stdin.close()
+                except BrokenPipeError:     # it failed already: its exit code tells
+                    pass
+            while True:
+                try:
+                    return proc.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    self._show(int(time.monotonic() - start), self.tail(1, position))
+                except KeyboardInterrupt:
+                    proc.kill()
+                    raise
+
+    def tail(self, lines: int, position: int = 0) -> list[str]:
+        """The last lines written in the log after a position."""
+        if not self.log_path:
+            return []
+        with open(self.log_path, "rb") as fh:
+            fh.seek(max(position, fh.seek(0, os.SEEK_END) - 8192))
+            text = _ANSI.sub("", fh.read().decode(errors="replace"))
+        return [line for line in re.split(r"[\r\n]+", text) if line.strip()][-lines:]
+
+    def _show(self, seconds: int, last: list[str]) -> None:
+        if not self.out.isatty():
+            return
+        width = shutil.get_terminal_size().columns - 1
+        text = f"{self.current}  {seconds // 60}:{seconds % 60:02d}  {''.join(last).strip()}"
+        print(f"\r\033[K{text[:width]}", end="", file=self.out, flush=True)
 
     def _apply(self, step: Step) -> None:
         if step.kind == "run":
-            rc = self._run(step)
+            for left in reversed(range(step.tries)):
+                rc = self._run(step)
+                if rc == 0 or not left:
+                    break
+                self.log(f"failed (exit {rc}), trying again")
+                time.sleep(5)
             if rc != 0:
                 raise InstallError(f"{step.title} failed (exit {rc}): {self.describe(step)}")
         elif step.kind == "write":
@@ -94,21 +133,23 @@ class Executor:
         for i, step in enumerate(steps, 1):
             line = f"[{i}/{total}] {step.title}: {self.describe(step)}"
             self.log(line)
-            if self.progress:
-                self.progress(i, total, step.title)
             if self.dry_run:
                 print(line, file=self.out)
                 if step.kind == "fstab":
                     print(render_fstab(step.fstab, self.uuid_of), end="", file=self.out)
                 continue
+            self.current = f"[{i}/{total}] {step.title}"
+            print(self.current, end="", file=self.out, flush=True)
             try:
                 self._apply(step)
-            except Exception as exc:
+                print(("\r\033[K" + self.current) if self.out.isatty() else "", file=self.out)
+            except (Exception, KeyboardInterrupt) as exc:
+                print(file=self.out)
                 self.log(f"ERROR: {exc}")
                 for c in cleanup or []:
                     try:
                         self._apply(c)
                     except Exception as cexc:  # keep going: best-effort cleanup
                         self.log(f"cleanup: {cexc}")
-                raise InstallError(str(exc)) from exc
+                raise InstallError(str(exc) or "stopped with Ctrl-C") from exc
         self.log("installation finished")

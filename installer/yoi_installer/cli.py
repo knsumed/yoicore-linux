@@ -14,7 +14,7 @@ from pathlib import Path
 from yoi_installer import __version__, answers, disks, hub
 from yoi_installer.executor import Executor, InstallError
 from yoi_installer.plan import PlanError
-from yoi_installer.steps import build_steps, run as run_step
+from yoi_installer.steps import RELEASE, build_steps, run as run_step
 
 LOG = Path("/var/log/yoi-installer.log")
 
@@ -91,15 +91,30 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
         print("yoi-installer: must run as root", file=sys.stderr)
         return 2
 
-    steps = build_steps(plan)
-    cleanup = [run_step("Unmount after failure", "umount", "--recursive", "--lazy", plan.target)]
     executor = executor or Executor(log_path=None if args.dry_run else args.log,
                                     dry_run=args.dry_run, out=out)
-    try:
-        executor.execute(steps, cleanup=cleanup)
-    except InstallError as exc:
-        print(f"yoi-installer: installation failed: {exc}\nSee {args.log}", file=sys.stderr)
-        return 3
+    while True:
+        steps = build_steps(plan)
+        cleanup = [run_step("Release the disk after failure", "sh", "-c", RELEASE, "sh", plan.disk,
+                            plan.target)]
+        try:
+            executor.execute(steps, cleanup=cleanup)
+            break
+        except InstallError as exc:
+            print(f"\nyoi-installer: installation failed: {exc}\n", file=sys.stderr)
+            if args.answers:
+                print(f"See {args.log}", file=sys.stderr)
+                return 3
+            print("\n".join(executor.tail(12)), f"\n\nAll messages: {args.log}", file=out)
+            print("Enter: back to the menu, your choices are kept.  Ctrl-C: leave. ", end="",
+                  file=out, flush=True)
+            try:
+                (stdin or sys.stdin).readline()
+                h.done = False
+                plan = hub.run(h, runner)
+            except (KeyboardInterrupt, hub.Cancelled):
+                print(file=out)
+                return 3
     if not args.dry_run:
         if args.answers:
             print("Installation complete. Remove the installation medium and reboot.", file=out)

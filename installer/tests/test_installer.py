@@ -187,10 +187,10 @@ def test_dry_run_prints_everything_and_runs_nothing():
     text = out.getvalue()
     assert called == []
     assert text.count("\n[") + 1 >= len(s)
-    assert "sfdisk --wipe always /dev/vda <<< 'label: gpt" in text
+    assert "sfdisk --wipe always --wipe-partitions always /dev/vda <<< 'label: gpt" in text
     assert "UUID=<UUID of /dev/vda3>\t/\text4" in text
     assert text.index("wipefs") < text.index("mkfs.ext4") < text.index("unsquashfs") \
-        < text.index("grub-install") < text.index("umount --recursive")
+        < text.index("grub-install") < text.index("Unmount everything")
 
 
 def test_execute_writes_files_and_fstab(tmp_path):
@@ -234,6 +234,8 @@ def keys(h, *seq):
                 h.handle(ch)
         else:
             h.handle(k)
+        while h.job:              # wait for the background action
+            h.poll()
 
 
 def goto(h, key):
@@ -340,6 +342,12 @@ def test_network_status(tmp_path):
     for name, state in (("lo", "unknown"), ("eth0", "up"), ("wlan0", "down")):
         (net / name).mkdir(parents=True)
         (net / name / "operstate").write_text(state + "\n")
+    assert disks.network_status(tmp_path) == "connecting (eth0)..."      # no address yet
+    (tmp_path / "proc/net").mkdir(parents=True)
+    (tmp_path / "proc/net/route").write_text(
+        "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\n"
+        "eth0\t0002000A\t00000000\t0001\t0\t0\t0\t00FFFFFF\n"
+        "eth0\t00000000\t0202000A\t0003\t0\t0\t0\t00000000\n")
     assert disks.network_status(tmp_path) == "connected (eth0)"
     assert disks.network_status(tmp_path / "none") == "offline"
 
@@ -598,7 +606,14 @@ def titles_dns_before(st):
 
 def test_hub_desktop_needs_network():
     h = hub.Hub(disks=[], network_status=lambda: "offline")
-    assert h.settings.desktop == "none"
+    assert h.settings.desktop == "advina" and "needs Internet" in h.value("desktop")
+    h.settings.disk, h.settings.user_name, h.settings.user_password = "/dev/vda", "ana", "x"
+    assert h.build_plan().desktop == "none"
+    goto(h, "install"); keys(h, "enter")
+    assert "NO DESKTOP" in " ".join(screen(h).split())
+    h.network_status = lambda: "connected (eth0)"       # the cable was only slow
+    assert h.build_plan().desktop == "advina" and h.value("desktop") == "advina"
+    h.network_status = lambda: "offline"
     h._open_desktop()
     assert "No network" in h.message
     h = hub.Hub(disks=[], network_status=lambda: "connected (eth0)")
@@ -636,7 +651,9 @@ def test_wifi_from_the_menu(monkeypatch, tmp_path):
     (tmp_path / "sys/class/net/wlp2s0/phy80211").mkdir(parents=True)
     assert wifi.adapter(tmp_path) == "wlp2s0"
 
-    monkeypatch.setattr(wifi, "scan", lambda iface: found)
+    scans = []
+    monkeypatch.setattr(wifi, "scan", lambda iface, again: scans.append(again) or found)
+    monkeypatch.setattr(wifi, "wait_online", lambda status: True)
     monkeypatch.setattr(wifi, "connect", lambda iface, ssid, pw: (ssid, pw) == ("Home 5G", "good password"))
     h = hub.Hub(DISKS, network_status=lambda: "offline", wifi_adapter=lambda: None)
     goto(h, "network"); keys(h, "enter")
@@ -711,12 +728,110 @@ def test_layout_used_at_once_and_on_the_desktop(monkeypatch):
     h.settings.user_name, h.settings.user_password = "ana", "typed on us"
     h._set_keymap("fr_CH")
     assert calls == [["loadkeys", "fr_CH"]]
-    assert h.settings.user_name is None and h.settings.user_password is None and h.message
+    assert h.settings.user_name == "ana" and h.settings.user_password is None and "user" in h.message
     out = {s.path: s.content for s in steps.xkb_steps(make_plan(keymap="fr_CH"), Path("/t"))}
     assert '"XkbLayout" "ch"' in out["/t/etc/X11/xorg.conf.d/00-keyboard.conf"]
     assert out["/t/etc/env.d/02keyboard"] == 'XKB_DEFAULT_LAYOUT="ch"\nXKB_DEFAULT_VARIANT="fr"\n'
     assert "sources=[('xkb','ch+fr')]" in out[
         "/t/usr/share/glib-2.0/schemas/90_yoicore-gnome.gschema.override"]
     assert "LayoutList=ch\nVariantList=fr\n" in out["/t/etc/xdg/kxkbrc"]
-    assert steps.xkb_steps(make_plan(keymap="dvorak"), Path("/t")) == []
+    assert steps.xkb_steps(make_plan(keymap="sunkeymap"), Path("/t")) == []
     assert set(steps.XKB) == set(hub.KEYMAPS)
+
+
+# --- C96: encryption, and what a real installation showed --------------------------------------
+
+def test_encrypted_root():
+    plan = make_plan(encryption_password="open sesame", filesystem="btrfs", keymap="fr",
+                     kernel_cmdline="console=ttyS0", disk="/dev/nvme0n1")
+    st = steps.build_steps(plan)
+    text = "\n".join(Executor.describe(s) for s in st)
+    assert "open sesame" not in text + repr(plan) and "size=1GiB" in text
+    luks = [s for s in st if s.argv[:1] == ("cryptsetup",)]
+    assert [s.argv[1] for s in luks] == ["luksFormat", "open", "close"]
+    assert all(s.secret and s.stdin == "open sesame" and s.argv[-1 if i == 0 else -2] == "/dev/nvme0n1p4"
+               for i, s in enumerate(luks[:2]))
+    a = argvs(st)
+    assert a.index(("mount", "/dev/nvme0n1p3", "/mnt/yoicore/boot")) < \
+        a.index(("mount", "/dev/nvme0n1p2", "/mnt/yoicore/boot/efi"))
+    assert ("mkfs.btrfs", "-f", "-L", "yoicore", steps.CRYPT) in a
+    fstab = next(s for s in st if s.kind == "fstab").fstab
+    assert [(d, m) for d, m, *_ in fstab] == [(steps.CRYPT, "/"), ("/dev/nvme0n1p3", "/boot"),
+                                              ("/dev/nvme0n1p2", "/boot/efi")]
+    grub = "".join(s.content for s in st if s.path and s.path.endswith("default/grub"))
+    assert f'"rd.luks.uuid={plan.luks_uuid} rd.luks.allow-discards rd.vconsole.keymap=fr console=ttyS0"' in grub
+    assert "/boot/grub/themes" in grub
+    assert not any("cryptsetup" in x or "dracut" in x for x in argvs(steps.build_steps(make_plan())))
+    for bad in ("", "é"):
+        with pytest.raises(PlanError, match="encryption|accents"):
+            make_plan(encryption_password=bad)
+
+
+def test_hub_encryption():
+    h = hub.Hub(DISKS[:1])
+    goto(h, "encryption"); keys(h, "enter", "down", "enter", "é", "enter")
+    assert "accents" in screen(h)
+    keys(h, "abc", "enter", "abc", "enter")
+    assert h.settings.encryption_password == "abc" and h.value("encryption") == "yes"
+    goto(h, "encryption"); keys(h, "enter", "up", "enter")
+    assert h.settings.encryption_password is None
+
+
+def test_the_live_medium_is_no_target():
+    text = (HERE / "data/lsblk.json").read_text()
+    assert "/dev/sda" not in [d.path for d in disks.parse_lsblk(text, medium=("/dev/sda1", "/dev/sda"))]
+
+
+def test_every_entry_fits_a_small_console():
+    text = screen(hub.Hub(DISKS), 80, 25)
+    assert all(label in text for _, label in hub.ENTRIES)
+
+
+def test_user_name_of_the_system_refused():
+    h = hub.Hub(DISKS)
+    goto(h, "user"); keys(h, "enter", "daemon" if hub._taken("daemon") else "root", "enter")
+    assert h.settings.user_name is None and h.prompt.error
+
+
+def test_layouts_known_on_the_desktop():
+    assert set(hub.KEYMAPS) == set(steps.XKB)
+
+
+def test_wifi_scan_does_not_wait_when_the_list_is_there(monkeypatch):
+    from yoi_installer import wifi
+    slept, answers_ = [], {"get-networks": NETWORKS, "show": "  Scanning   no\n"}
+    monkeypatch.setattr(wifi, "_iwctl", lambda *a: (True, answers_.get(a[-1], "")))
+    monkeypatch.setattr(wifi.time, "sleep", slept.append)
+    assert len(wifi.scan("wlan0")) == 3 and slept == []
+
+
+def test_executor_shows_steps_retries_and_logs(tmp_path, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    out, log = io.StringIO(), tmp_path / "log"
+    ex = Executor(log_path=log, out=out)
+    flag = tmp_path / "flag"
+    ex.execute([steps.run("Download", "sh", "-c", f"cat; echo no; [ -e {flag} ] || {{ touch {flag}; exit 1; }}",
+                          stdin="typed ", tries=3)])
+    assert "[1/1] Download" in out.getvalue() and "typed no" in log.read_text()
+    assert "trying again" in log.read_text()
+    with pytest.raises(InstallError):
+        ex.execute([steps.run("Bad", "sh", "-c", "echo why; exit 1")])
+    assert "why" in ex.tail(12)
+
+
+def test_failure_goes_back_to_the_menu(monkeypatch, tmp_path):
+    monkeypatch.setattr("yoi_installer.disks.list_disks", lambda: DISKS)
+    monkeypatch.setattr("os.geteuid", lambda: 0)
+    monkeypatch.setattr(cli, "restart", lambda out: None)
+    seen = []
+
+    def runner(h):
+        if not seen:
+            configure(h)
+        seen.append(h.settings.user_name)
+        goto(h, "install"); keys(h, "enter", "YES", "enter")
+    ex = Executor(log_path=tmp_path / "log", out=io.StringIO(), uuid_of=lambda d: "u",
+                  runner=lambda step: len(seen) == 1 and step.argv[0] == "sfdisk")
+    monkeypatch.setattr(InstallPlan, "target", tmp_path / "t")
+    rc = cli.main([], runner=runner, executor=ex, stdin=io.StringIO("\n"), out=io.StringIO())
+    assert rc == 0 and seen == ["alice", "alice"]

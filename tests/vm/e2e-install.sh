@@ -25,22 +25,24 @@
 #                     then check advina, greetd and its services on the disk
 #   --desktop NAME    another desktop of the installer (gnome, kde...): check its login screen
 #   --keymap K      console keymap of the answers (default us)
+#   --encrypt PASSWORD  encrypt the disk, then type it at the start of the installed system
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 iso=
+fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 encrypt="" iso=
 while (($#)); do
 	case $1 in
 	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
 	--firmware) [[ $2 == all ]] || fw_list=("$2"); shift 2 ;;
 	--desktop) desktop=$2; shift 2 ;;
 	--keymap) keymap=$2; shift 2 ;;
+	--encrypt) encrypt=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,31p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
@@ -71,6 +73,7 @@ run_one() { # fs fw
 	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
+	    -e "s|^encryption_password = .*|encryption_password = \"${encrypt}\"|" \
 	    -e "s|^keymap = .*|keymap = \"${keymap}\"|" \
 	    -e "s|^name = \"none\"|name = \"${desktop}\"|" \
 	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"
@@ -103,14 +106,21 @@ run_one() { # fs fw
 	local medium=(-boot c)
 	[[ ${fw} == bios ]] || medium=(-cdrom "${iso}")
 	port=$(vm_free_port)
+	local serial=${VM_WORK}/${name}.sock
 	start=${SECONDS}
 	# shellcheck disable=SC2046,SC2086
 	qemu-system-x86_64 -name "yoicore-${name}-boot" -machine q35 $(vm_accel_args) \
 		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") "${medium[@]}" \
 		-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
-		-display none -serial file:"${boot_log}" \
+		-display none -chardev socket,id=s0,path="${serial}",server=on,wait=off,logfile="${boot_log}" -serial chardev:s0 \
 		-daemonize -pidfile "${pidf}"
 	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
+	if [[ ${encrypt} ]]; then
+		vm_wait_serial "${boot_log}" "Enter passphrase" "$(vm_timeout 120)" "${qpid}" ||
+			{ kill "${qpid}" 2>/dev/null; return 1; }
+		sleep 2
+		printf '%s\r\n' "${encrypt}" | vm_monitor "${serial}"
+	fi
 	vm_wait_serial "${boot_log}" "login:" "$(vm_timeout 180)" "${qpid}" ||
 		{ kill "${qpid}" 2>/dev/null; return 1; }
 	vm_msg "${name}: login prompt after $((SECONDS - start)) s"
@@ -135,6 +145,10 @@ run_one() { # fs fw
 		"$(guest "echo ${password} | sudo -S -p '' -l -U tester")" || out=1
 	check "passwd -S root" "root L" \
 		"$(guest "echo ${password} | sudo -S -p '' passwd -S root")" || out=1
+	if [[ ${encrypt} ]]; then
+		check "root is encrypted" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
+		check "disk space is given back" "/" "$(guest "echo ${password} | sudo -S -p '' fstrim --verbose /")" || out=1
+	fi
 	if [[ ${desktop} == advina ]]; then
 		check "advina compositor" "yes" "$(guest 'test -x /usr/bin/advina-compositor && echo yes')" || out=1
 		# shellcheck disable=SC2016 # expanded in the guest

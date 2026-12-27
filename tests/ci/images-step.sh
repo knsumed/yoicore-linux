@@ -165,7 +165,7 @@ phase_iso() {
 	# resumed chain does not run the phases above again.
 	# lvm2 (dmsetup for dracut's dmsquash-live), iwd and chrony are in none of their sets.
 	CHROOT_DIR=${B} in_chroot -c "emerge --verbose --oneshot --update --deep --newuse @system ${own} \
-		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs dev-vcs/git net-misc/openssh net-misc/chrony \
+		sys-fs/lvm2 net-wireless/iwd sys-fs/squashfs-tools sys-fs/btrfs-progs sys-fs/cryptsetup dev-vcs/git net-misc/openssh net-misc/chrony \
 		sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel sys-kernel/linux-firmware \
 		sys-firmware/intel-microcode"
 	# Our own packages keep version 0.1.0 while their sources (make dist of
