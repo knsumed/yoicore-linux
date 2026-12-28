@@ -36,7 +36,13 @@ ok &= ("yoitest", "psk") in timed("search again", wifi.scan, "wlan0", True)
 ok &= not timed("wrong password", wifi.connect, "wlan0", "yoitest", "not-this-one")
 ok &= timed("connect", wifi.connect, "wlan0", "yoitest", "yoicore-test")
 print("YOICORE-WIFI:", "OK" if ok else "FAILED")
+raise SystemExit(not ok)
 PY
+if [ $? != 0 ]; then
+	iwctl device list; iwctl adapter list; rc-service iwd status; rc-status default
+	ps -eo pid,etimes,args | grep -E 'iwd|dbus|NetworkManager|dhcpcd'; rfkill; dmesg | tail -20
+	rc-service iwd restart; sleep 3; iwctl device list
+fi
 echo "YOICORE-WIFI: END"
 SH
 )

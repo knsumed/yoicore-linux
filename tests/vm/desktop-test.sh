@@ -276,7 +276,14 @@ set -ex
 udisksctl loop-setup -f stick
 # Some desktops open it by themselves.
 sleep 5
-mount | grep exfat || udisksctl mount -b "$(losetup -nO NAME -j stick)"
+stick=$(losetup -nO NAME -j stick)
+if ! mount | grep exfat && ! timeout 60 udisksctl mount -b "$stick" </dev/null; then
+	ps -eo pid,user,stat,wchan:30,args --forest
+	sudo sh -c 'for t in /proc/$(pgrep -x udisksd)/task/*; do cat $t/comm $t/stack; done; dmesg | tail -30'
+	udisksctl info -b "$stick"
+	loginctl show-session "$(loginctl show-seat seat0 -p ActiveSession --value)"
+	exit 1
+fi
 mount | grep exfat
 # Sleep, woken by the clock.
 sudo rtcwake -m no -s 25
