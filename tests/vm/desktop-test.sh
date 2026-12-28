@@ -296,12 +296,23 @@ for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
 done
 while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
 # A compositor does not have its own display in its first environment.
-for v in WAYLAND_DISPLAY DISPLAY; do
+for v in WAYLAND_DISPLAY DISPLAY XAUTHORITY; do
 	[[ -n ${!v:-} ]] || for pid in $(pgrep -u tester); do
 		x=$(tr '\0' '\n' 2>/dev/null </proc/$pid/environ | sed -n "s/^$v=//p")
 		[[ -z $x ]] || { export "$v=$x"; break; }
 	done
 done
+# "gio launch" ends before the bus has started a DBusActivatable program, which
+# then opens nothing: call it as a menu does, which stays.
+open_app() { # desktop file
+	local id=${1##*/}; id=${id%.desktop}
+	if grep -qx DBusActivatable=true "$1"; then
+		gdbus call --session --dest "$id" --object-path "/${id//./\/}" \
+			--method org.freedesktop.Application.Activate '{}'
+	else
+		setsid -f gio launch "$1"
+	fi
+}
 SH
 	# Nobody touches this computer: without a key now and then, it locks itself.
 	while sleep 20; do echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"; done >/dev/null 2>&1 &
@@ -352,7 +363,7 @@ SH
 		com.google.Chrome org.libreoffice.LibreOffice com.obsproject.Studio com.valvesoftware.Steam; do
 		guest "bash -s ${app}" >"${out}/app-${app}.log" 2>&1 <<'SH' || true
 . ./session-env.sh
-setsid -f gio launch /var/lib/flatpak/exports/share/applications/$1.desktop >$1.log 2>&1 </dev/null
+open_app /var/lib/flatpak/exports/share/applications/$1.desktop >$1.log 2>&1 </dev/null
 sleep 45
 SH
 		screenshot "app-${app}" >&2 || true
@@ -373,10 +384,17 @@ SH
 set -ex
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y --noninteractive flathub org.gnome.clocks
-setsid -f gio launch ~/.local/share/flatpak/exports/share/applications/org.gnome.clocks.desktop
+open_app ~/.local/share/flatpak/exports/share/applications/org.gnome.clocks.desktop
 sleep 25
 flatpak ps --columns=application | grep -x org.gnome.clocks
 flatpak kill org.gnome.clocks
+# Another browser is there now: Firefox stays the default, and the login has
+# opened the keyring for the programs that keep a password.
+gio mime x-scheme-handler/https | head -1 | grep firefox
+if pgrep -u tester gnome-keyring; then
+	gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets/collection/login \
+		--method org.freedesktop.DBus.Properties.Get org.freedesktop.Secret.Collection Locked | grep false
+fi
 flatpak uninstall -y --noninteractive com.spotify.Client
 [[ ! -e /var/lib/flatpak/exports/share/applications/com.spotify.Client.desktop ]]
 SH

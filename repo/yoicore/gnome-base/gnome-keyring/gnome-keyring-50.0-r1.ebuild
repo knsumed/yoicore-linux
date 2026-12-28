@@ -59,6 +59,16 @@ pkg_setup() {
 	use test && python-any-r1_pkg_setup
 }
 
+src_prepare() {
+	default
+
+	# yoiCore: the daemon that PAM starts with the login password quits after
+	# two minutes unless the desktop calls it, which only GNOME, MATE and Unity
+	# do: elsewhere the first program with a secret asked for a new keyring.
+	sed -i '/timeout_id = g_timeout_add_seconds (LOGIN_TIMEOUT/d' daemon/gkd-main.c || die
+	! grep -q '(LOGIN_TIMEOUT' daemon/gkd-main.c || die
+}
+
 src_configure() {
 	local emesonargs=(
 		$(meson_feature caps libcap-ng)

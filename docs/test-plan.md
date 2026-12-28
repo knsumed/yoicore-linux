@@ -131,6 +131,7 @@
 | Steps | install the ISO → install the desktop from the public binhost → start its session through greetd → open a terminal → screenshots |
 | Pass | the same compositor or X session still runs, the terminal is open, no screenshot is empty |
 | Login screens | `desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, input `login`) [script]: the installer installs the desktop → reboot → type the password at GDM, SDDM, LightDM, tuigreet or advina's login screen |
+| Flatpak | `FLATPAK=1 VM_DISK=60G desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, inputs `login` and `flatpak`) [script]: the user installs nine programs from Flathub without a password and opens each as the menu does; file picker, notification, sound socket, `flatpak --user`, uninstall. The windows are on `app-*.png`: look at them. Not tested: signing in, games, a real graphics card |
 | Pass | the desktop runs as the user in the active session of seat0, still the same process after 40 s, no screenshot is empty |
 
 ### E2E-5: Use of an installed system

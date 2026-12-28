@@ -289,6 +289,17 @@ src_install() {
 
 	rm "${WORKDIR}/${PN}.desktop-template" || die
 
+	# yoiCore: the browser of every desktop until the user chooses another; the
+	# next browser installed, Flatpak ones included, took its place by itself.
+	insinto /usr/share/applications
+	newins - mimeapps.list <<-EOF
+		[Default Applications]
+		text/html=${desktop_filename}
+		application/xhtml+xml=${desktop_filename}
+		x-scheme-handler/http=${desktop_filename}
+		x-scheme-handler/https=${desktop_filename}
+	EOF
+
 	# Install wrapper script
 	[[ -f "${ED}/usr/bin/${PN}" ]] && rm "${ED}/usr/bin/${PN}"
 	newbin "${FILESDIR}/${PN}-r1.sh" ${PN}
