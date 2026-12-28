@@ -166,7 +166,8 @@ To only fetch the recipes, and see packages and sets added since, run
 
 Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
 
-`yoi update` removes nothing by itself. It says when packages are not needed
+When a set you installed gets new packages, `yoi update` offers them, but not
+those of the set that you removed. `yoi update` removes nothing by itself. It says when packages are not needed
 any more; `sudo yoi remove --unneeded` removes them after a question. The
 kernel that is running is kept; older ones are removed.
 
@@ -323,8 +324,10 @@ sudo reboot
 
 Every desktop comes with these (`@yoicore-daily`). Printers of the network and
 recent USB printers appear by themselves. VLC opens films and music. For
-LibreOffice: `sudo yoi install app-office/libreoffice-bin` (260 MB). A system installed with an ISO of
-2026-12-28 or before gets them with:
+LibreOffice: `sudo yoi install app-office/libreoffice-bin` (260 MB).
+
+A system installed with `iso-20261227` or before gets them with these commands;
+with the first `iso-20261228`, only the first one is needed:
 
 ```sh
 sudo yoi install @yoicore-daily

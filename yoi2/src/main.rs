@@ -193,13 +193,15 @@ fn run(o: &Opts) -> Result<(), String> {
         "refresh" => refresh(o).map(|_| ()),
         "update" => {
             let idx = refresh(o)?;
+            let before = set_members(o);
             let done = update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)));
             // Last, as it can take minutes and the packages do not need it;
             // after an error too: that may come from an old set.
             if let Err(e) = recipes(o) {
                 say!("note: the recipes and sets stay as they are: {e}");
             }
-            done
+            done?;
+            before.map_or(Ok(()), |b| new_in_sets(o, &b))
         }
         "install" => install(o).or_else(|e| once_more(o, e, || install(o))),
         "remove" => remove(o),
@@ -555,6 +557,32 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// The packages in the sets the user installed.
+fn set_members(o: &Opts) -> Result<Vec<String>, String> {
+    let sets: Vec<String> = world::lines(&o.root, world::WORLD_SETS).map_err(|e| e.to_string())?.into_iter().collect();
+    yoi2::sets::expand(&o.root, &sets)
+}
+
+/// Offers what the new recipes added to the user's sets.  Only that: a
+/// package of a set that the user removed does not come back.
+fn new_in_sets(o: &Opts, before: &[String]) -> Result<(), String> {
+    let mut words = set_members(o)?;
+    words.retain(|w| !before.contains(w));
+    if words.is_empty() {
+        return Ok(());
+    }
+    let (idx, inst) = (load_index(o)?, installed(o)?);
+    let r = resolver(o, idx, inst)?;
+    let mut new = words.iter().map(|w| Atom::parse(w)).collect::<Result<Vec<Atom>, String>>()?;
+    new.retain(|a| idx.contains_cp(&a.cp()) && !r.is_provided(a) && !inst.iter().any(|i| cp_of(&i.pkg.cpv) == a.cp()));
+    if new.is_empty() {
+        return Ok(());
+    }
+    say!("\n:: new in the sets you installed: {}", new.iter().map(|a| a.name.as_str()).collect::<Vec<_>>().join(", "));
+    let plan = r.install(&new).map_err(|e| e.join("\n       "))?;
+    apply(o, idx, inst, &plan).map(|_| ())
 }
 
 /// Shows the plan and carries it out; false: the user did not want it.
