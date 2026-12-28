@@ -20,3 +20,10 @@ RESTRICT="binchecks strip"
 
 FONT_CONF=( "${FILESDIR}/70-noto-cjk.conf" ) # From ArchLinux
 FONT_SUFFIX="ttc"
+
+src_install() {
+	font_src_install
+	# yoiCore: enabled, or Japanese and Chinese get the Korean shapes. Before
+	# 65-nonlatin.conf, which puts the Korean font first.
+	dosym ../conf.avail/70-noto-cjk.conf /etc/fonts/conf.d/64-noto-cjk.conf
+}

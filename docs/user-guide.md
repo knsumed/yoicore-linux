@@ -322,8 +322,9 @@ sudo reboot
 ## Printers, phones, USB sticks, swap
 
 Every desktop comes with these (`@yoicore-daily`). Printers of the network and
-recent USB printers appear by themselves. A system installed with an ISO of
-2026-12-27 or before gets them with:
+recent USB printers appear by themselves. VLC opens films and music. For
+LibreOffice: `sudo yoi install app-office/libreoffice-bin` (260 MB). A system installed with an ISO of
+2026-12-28 or before gets them with:
 
 ```sh
 sudo yoi install @yoicore-daily

@@ -715,7 +715,7 @@ sys-block/fio aio
 net-misc/aria2 bittorrent xmlrpc metalink
 # for media-video/syncplay
 dev-python/qtpy pyside6
-media-video/vlc lua
+media-video/vlc lua bluray dvd flac libass libnotify matroska ogg opus pulseaudio v4l vaapi
 # for media-sound/whipper
 media-sound/sox flac
 # for sci-mathematics/giac

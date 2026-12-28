@@ -20,6 +20,8 @@ app-admin/openrc-settingsd
 # Colour profiles, Thunderbolt
 x11-misc/colord
 sys-apps/bolt
+# Films and music
+media-video/vlc
 # Archives
 app-arch/7zip
 app-arch/unrar
@@ -33,3 +35,5 @@ app-shells/bash-completion
 net-misc/wget
 sys-apps/usbutils
 sys-process/htop
+# Old logs are compressed, then deleted
+app-admin/logrotate

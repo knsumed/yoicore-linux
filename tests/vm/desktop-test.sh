@@ -192,6 +192,19 @@ console() { # text: tuigreet shows it on its virtual terminal
 }
 hardware() { # prints what does not work
 	local btvirt
+	guest 'cat > join-session.sh' <<'SH'
+# polkit lets a user at the computer change the network, not one that comes in
+# over SSH: go into the desktop's session.
+session=$(loginctl show-seat seat0 -p ActiveSession --value)
+leader=$(loginctl show-session "${session}" -p Leader --value)
+while IFS=: read -r _ name path; do
+	[[ ${name} == name=* ]] || [[ -z ${name} ]] || continue
+	for root in "/sys/fs/cgroup/${name#name=}" /sys/fs/cgroup/unified /sys/fs/cgroup; do
+		[[ ! -e ${root}${path}/cgroup.procs ]] ||
+			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
+	done
+done <"/proc/${leader}/cgroup"
+SH
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -215,17 +228,7 @@ sudo nmcli connection add type wifi con-name ap ifname "$ap" ssid yoitest mode a
 sudo nmcli --wait 30 connection up ap
 # From here as the user.
 sleep 5
-# polkit lets a user at the computer change the network, not one that comes in
-# over SSH: go into the desktop's session.
-session=$(loginctl show-seat seat0 -p ActiveSession --value)
-leader=$(loginctl show-session "${session}" -p Leader --value)
-while IFS=: read -r _ name path; do
-	[[ ${name} == name=* ]] || [[ -z ${name} ]] || continue
-	for root in "/sys/fs/cgroup/${name#name=}" /sys/fs/cgroup/unified /sys/fs/cgroup; do
-		[[ ! -e ${root}${path}/cgroup.procs ]] ||
-			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
-	done
-done <"/proc/${leader}/cgroup"
+. ./join-session.sh
 cat /proc/self/cgroup
 nmcli general permissions
 nmcli device wifi list ifname "$sta" --rescan yes
@@ -235,7 +238,7 @@ nmcli connection add type wifi con-name home ifname "$sta" ssid yoitest \
 nmcli --wait 60 connection up home
 nmcli -g GENERAL.STATE connection show home | grep activated
 SH
-	guest 'bash -s' >"${out}/daily.log" 2>&1 <<'SH' || echo "printing, USB sticks, swap or date"
+	guest 'bash -s' >"${out}/daily.log" 2>&1 <<'SH' || echo "printing, exFAT, swap, date, lock screen, films or logs"
 set -x
 bad=0
 swapon --show | grep zram || bad=1
@@ -247,6 +250,11 @@ sudo /etc/cron.weekly/fstrim || bad=1
 truncate -s 64M stick
 mkfs.exfat stick && sudo mount -o loop stick /mnt && sudo umount /mnt || bad=1
 grep mdns4_minimal /etc/nsswitch.conf || bad=1
+# The lock screen checks the password without root.
+printf 'yoicore-test\0' | /usr/sbin/unix_chkpwd tester nullok || bad=1
+# A double click on a film or a song finds a program.
+for t in video/mp4 video/x-matroska audio/mpeg audio/flac; do gio mime $t | grep '\.desktop' || bad=1; done
+sudo /etc/cron.daily/logrotate || bad=1
 # A printer of the network appears by itself and prints.
 setsid -f ippeveprinter -n localhost -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
 for i in $(seq 30); do ! lpstat -e | grep Yoi || break; sleep 1; done
@@ -269,6 +277,20 @@ bluetoothctl show | tee show
 grep 'Powered: yes' show
 # Headphones: the user's WirePlumber has told BlueZ that it plays their sound.
 grep 'Audio Source' show # sends it to headphones
+SH
+	guest 'bash -s' >"${out}/sleep.log" 2>&1 <<'SH' || echo "USB sticks as the user, or sleep"
+set -ex
+. ./join-session.sh
+# A stick, without a password.
+udisksctl loop-setup -f stick
+udisksctl mount -b "$(losetup -nO NAME -j stick)"
+mount | grep exfat
+# Sleep, woken by the clock.
+sudo rtcwake -m no -s 25
+loginctl suspend
+sleep 30
+sudo dmesg | grep 'PM: suspend exit'
+nmcli device
 SH
 }
 login_test() {
@@ -323,7 +345,7 @@ login_test() {
 		fail "the user has no active session on seat0 (sessions.log)"
 	missing=$(hardware | paste -sd,)
 	logs
-	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, daily.log, bluetooth.log)"
+	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, daily.log, bluetooth.log, sleep.log)"
 	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
 }
 
