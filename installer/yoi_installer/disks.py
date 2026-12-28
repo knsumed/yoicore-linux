@@ -81,14 +81,15 @@ def partition(disk: str, number: int) -> str:
     return f"{disk}{number}"
 
 
-def sfdisk_script(encrypted: bool = False) -> str:
-    """GPT layout that boots with both BIOS (bios_grub) and UEFI (ESP).  An encrypted
-    root needs a /boot that GRUB can read."""
+def sfdisk_script(own_boot: bool = False) -> str:
+    """GPT layout that boots with both BIOS (bios_grub) and UEFI (ESP).  GRUB cannot read
+    /boot on an encrypted disk, and going back to an earlier btrfs system changes /boot apart
+    from the rest: there it is a partition."""
     return (
         "label: gpt\n"
         f'size=1MiB, type={GUID_BIOS_BOOT}, name="bios-boot"\n'
         f'size=512MiB, type={GUID_ESP}, name="esp"\n'
-        + (f'size=1GiB, type={GUID_BOOT}, name="boot"\n' if encrypted else "") +
+        + (f'size=1GiB, type={GUID_BOOT}, name="boot"\n' if own_boot else "") +
         f'type={GUID_ROOT_X86_64}, name="yoicore-root"\n'
     )
 

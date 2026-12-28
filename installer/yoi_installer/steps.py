@@ -86,7 +86,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     t = plan.target
     esp = disks.partition(plan.disk, 2)
     encrypted = plan.encryption_password is not None
-    root = partition = disks.partition(plan.disk, 4 if encrypted else 3)
+    own_boot = encrypted or plan.filesystem == "btrfs"
+    boot = disks.partition(plan.disk, 3)
+    root = partition = disks.partition(plan.disk, 4 if own_boot else 3)
     if encrypted:
         root = CRYPT
     steps: list[Step] = []
@@ -99,14 +101,14 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t),
         run("Erase old signatures", "wipefs", "--all", plan.disk),
         run("Partition the disk (GPT)", "sfdisk", "--wipe", "always",
-            "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(encrypted)),
+            "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(own_boot)),
         run("Wait for partitions", "udevadm", "settle"),
         run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp),
     ]
+    if own_boot:
+        steps.append(run("Format /boot (ext4)", "mkfs.ext4", "-F", "-L", "boot", boot))
     if encrypted:
-        boot = disks.partition(plan.disk, 3)
         steps += [
-            run("Format /boot (ext4)", "mkfs.ext4", "-F", "-L", "boot", boot),
             run("Encrypt the disk", "cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2",
                 "--uuid", plan.luks_uuid, "--key-file", "-", partition,
                 stdin=plan.encryption_password, secret=True),
@@ -116,15 +118,23 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     if plan.filesystem == "ext4":
         steps.append(run("Format root (ext4)", "mkfs.ext4", "-F", "-L", "yoicore", root))
     else:
-        steps.append(run("Format root (btrfs)", "mkfs.btrfs", "-f", "-L", "yoicore", root))
+        steps += [
+            run("Format root (btrfs)", "mkfs.btrfs", "-f", "-L", "yoicore", root),
+            run("Make the btrfs subvolumes", "sh", "-c", MAKE_SUBVOLUMES, "sh", root, t,
+                "@", "@snapshots", *SUBVOLUMES),
+        ]
 
     # --- 2. mount and unpack ------------------------------------------------------
     rootfs = Path(plan.rootfs)
+    btrfs = plan.filesystem == "btrfs"
+    fs_opts = "noatime,compress=zstd" if btrfs else "noatime"
     steps += [
         run("Create mount point", "mkdir", "-p", t),
-        run("Mount root", "mount", root, t),
+        run("Mount root", "mount", *(("-o", f"{fs_opts},subvol=@") if btrfs else ()), root, t),
+        *(run(f"Mount {where}", "mount", "--mkdir", "-o", f"{fs_opts},subvol={name}", root, f"{t}{where}")
+          for name, where in SUBVOLUMES.items() if btrfs),
         *([run("Create /boot", "mkdir", "-p", t / "boot"),
-           run("Mount /boot", "mount", boot, t / "boot")] if encrypted else ()),
+           run("Mount /boot", "mount", boot, t / "boot")] if own_boot else ()),
         run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
         run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
     ]
@@ -141,10 +151,11 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     ]
 
     # --- 3. configuration files ---------------------------------------------------------
-    fs_opts = "noatime" if plan.filesystem == "ext4" else "noatime,compress=zstd"
+    # No subvol= for /: the kernel's command line names it, also in an earlier version.
     steps.append(Step("Write /etc/fstab", "fstab", path=str(t / "etc/fstab"), fstab=(
-        (root, "/", plan.filesystem, fs_opts, 1 if plan.filesystem == "ext4" else 0),
-        *(((boot, "/boot", "ext4", "noatime", 2),) if encrypted else ()),
+        (root, "/", plan.filesystem, fs_opts, 0 if btrfs else 1),
+        *((root, where, "btrfs", f"{fs_opts},subvol={name}", 0) for name, where in SUBVOLUMES.items() if btrfs),
+        *(((boot, "/boot", "ext4", "noatime", 2),) if own_boot else ()),
         (esp, "/boot/efi", "vfat", "umask=0077", 2),
     )))
     steps += [
@@ -242,8 +253,6 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                   "# Written by yoi-installer: the root file system is encrypted.\n"
                   'add_dracutmodules+=" crypt i18n "\ni18n_install_all="yes"\n'),
             chroot(plan, "Make the start files again", "dracut", "--force", "--regenerate-all"),
-            # GRUB cannot read /usr.
-            chroot(plan, "Copy the GRUB theme to /boot", "cp", "--recursive", "/usr/share/grub/themes", "/boot/grub/"),
         ]
         # The name too: grub-mkconfig writes root=/dev/mapper/yoicore-root.
         cmdline = (f"rd.luks.uuid={plan.luks_uuid} rd.luks.name={plan.luks_uuid}={Path(CRYPT).name} "
@@ -258,10 +267,13 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                                "\n# Added by yoi-installer (serial console)\n"
                                "s0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100\n",
                                append=True))
+    if own_boot:    # GRUB cannot read /usr on an encrypted disk, nor in an earlier version
+        steps.append(chroot(plan, "Copy the GRUB theme to /boot", "cp", "--recursive",
+                            "/usr/share/grub/themes", "/boot/grub/"))
     # The theme comes with app-misc/yoicore-branding (part of the root file system).
     steps.append(write("Use the yoiCore GRUB theme", t / "etc/default/grub",
                        "\n# Added by yoi-installer (app-misc/yoicore-branding)\n"
-                       f'GRUB_THEME="{"/boot/grub" if encrypted else "/usr/share/grub"}/themes/yoicore/theme.txt"\n'
+                       f'GRUB_THEME="{"/boot/grub" if own_boot else "/usr/share/grub"}/themes/yoicore/theme.txt"\n'
                        'GRUB_GFXMODE="1280x800,auto"\n', append=True))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
@@ -280,6 +292,14 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
 
 CRYPT = "/dev/mapper/yoicore-root"
+
+# Besides @ (the system) and @snapshots: what stays when the system goes back to an
+# earlier version (yoi rollback, architecture C99; yoi2/src/snapshot.rs).
+SUBVOLUMES = {"@home": "/home", "@log": "/var/log", "@flatpak": "/var/lib/flatpak"}
+MAKE_SUBVOLUMES = """root=$1 t=$2; shift 2
+mkdir -p "$t" && mount "$root" "$t" || exit
+for name; do btrfs subvolume create "$t/$name" || exit; done
+umount "$t\""""
 
 # An earlier attempt, or a system found on the disk (LVM, swap), may hold it.
 RELEASE = """if mountpoint -q "$2"; then

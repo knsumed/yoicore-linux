@@ -21,6 +21,7 @@ use yoi2::resolve::{Plan, Resolver};
 use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
+use yoi2::snapshot::{self, Store};
 use yoi2::{bar, resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
@@ -38,6 +39,8 @@ commands:
   unneeded          list packages that nothing needs any more
   hold [NAME...]    keep packages at their version (no name: list them)
   unhold NAME...    let them be updated again
+  rollback [N]      go back to the system before an update (no number: list
+                    them; in one started from the boot menu: keep it)
   clean             delete the downloaded packages
   refresh           only download the package list
   setup             detect the CPU and write Portage's compiler flags
@@ -170,9 +173,9 @@ fn cache_dir(o: &Opts) -> PathBuf {
     o.root.join("var/cache/yoi")
 }
 
-const COMMANDS: [&str; 15] = [
+const COMMANDS: [&str; 16] = [
     "update", "install", "remove", "search", "info", "list", "files", "owner", "check", "unneeded", "hold",
-    "unhold", "clean", "refresh", "setup",
+    "unhold", "clean", "refresh", "setup", "rollback",
 ];
 
 fn run(o: &Opts) -> Result<(), String> {
@@ -187,8 +190,19 @@ fn run(o: &Opts) -> Result<(), String> {
         "refresh" | "update" | "clean" | "unhold" => Some(lock(o)?),
         "install" | "remove" if !o.dry_run => Some(lock(o)?),
         "hold" if !o.args.is_empty() => Some(lock(o)?),
+        "rollback" => Some(lock(o)?),
         _ => None,
     };
+    if ["update", "install", "remove"].contains(&o.command.as_str())
+        && !o.dry_run
+        && o.root == Path::new("/")
+        && let Some(n) = snapshot::earlier()
+    {
+        return Err(format!(
+            "this is the earlier version {n} of the system: what changes here is lost.\n       \
+             To stay on it: sudo yoi rollback. For the current system: restart."
+        ));
+    }
     match o.command.as_str() {
         "refresh" => refresh(o).map(|_| ()),
         "update" => {
@@ -215,6 +229,7 @@ fn run(o: &Opts) -> Result<(), String> {
         "hold" => hold(o),
         "unhold" => unhold(o),
         "clean" => clean(o),
+        "rollback" => rollback(o),
         "setup" => yoi2::setup::run(&o.root, o.dry_run),
         c => Err(match yoi2::index::nearest(c, COMMANDS.into_iter()).as_slice() {
             [] => format!("unknown command '{c}' (see yoi --help)"),
@@ -559,6 +574,56 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
     Ok(())
 }
 
+/// Before the first change of an update; an update without it is still better
+/// than none.
+fn keep_version(o: &Opts, n: usize) {
+    static ONCE: AtomicBool = AtomicBool::new(false);
+    if o.root != Path::new("/") || snapshot::running().is_none() || ONCE.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let s = if n == 1 { "" } else { "s" };
+    match Store::open().and_then(|store| store.take(&format!("before the update of {n} package{s}"))) {
+        Ok(id) => say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)"),
+        Err(e) => say!("note: no way back from this update: {e}"),
+    }
+}
+
+fn rollback(o: &Opts) -> Result<(), String> {
+    if o.root != Path::new("/") || o.args.len() > 1 {
+        return Err("usage: sudo yoi rollback [NUMBER]".into());
+    }
+    let store = Store::open()?;
+    let (list, running) = (store.list(), snapshot::earlier());
+    let id = match o.args.first() {
+        Some(n) => n.parse().map_err(|_| format!("{n} is not a number"))?,
+        None => match running {
+            Some(n) => n,
+            None if list.is_empty() => {
+                say!("no earlier version yet: each yoi update keeps one");
+                return Ok(());
+            }
+            None => {
+                say!("Earlier versions of the system:");
+                for (id, info) in &list {
+                    say!("  {id}  {info}");
+                }
+                say!("\nTo go back to one: sudo yoi rollback NUMBER");
+                return Ok(());
+            }
+        },
+    };
+    let info = list.iter().find(|v| v.0 == id).map(|v| &v.1).ok_or(format!("there is no version {id}: see yoi rollback"))?;
+    say!("The system goes back to version {id}: {info}");
+    say!("Programs, settings of the system and passwords become those of then. Your files");
+    say!("in /home and your Flatpak programs stay. The system of now is kept too.");
+    if o.dry_run || !confirm(o, "\nProceed?") {
+        return Ok(());
+    }
+    let now = store.go_back(id, running)?;
+    say!(":: done: restart the computer. (The system of now is version {now}.)");
+    Ok(())
+}
+
 /// The packages in the sets the user installed.
 fn set_members(o: &Opts) -> Result<Vec<String>, String> {
     let sets: Vec<String> = world::lines(&o.root, world::WORLD_SETS).map_err(|e| e.to_string())?.into_iter().collect();
@@ -663,6 +728,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     if o.download_only {
         say!("downloaded to {}", cache.display());
         return Ok(false);
+    }
+    if o.command == "update" {
+        keep_version(o, plan.steps.len());
     }
     let mut owners = Owners::load(&o.root, inst).map_err(|e| e.to_string())?;
     let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));

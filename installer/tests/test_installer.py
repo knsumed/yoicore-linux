@@ -128,9 +128,16 @@ def test_ext4_steps():
 
 def test_btrfs_steps():
     s = steps.build_steps(make_plan(filesystem="btrfs"))
-    assert ("mkfs.btrfs", "-f", "-L", "yoicore", "/dev/vda3") in argvs(s)
-    fstab = next(x for x in s if x.kind == "fstab")
-    assert fstab.fstab[0][2] == "btrfs" and "compress=zstd" in fstab.fstab[0][3]
+    a = argvs(s)
+    assert ("mkfs.btrfs", "-f", "-L", "yoicore", "/dev/vda4") in a
+    fstab = next(x for x in s if x.kind == "fstab").fstab
+    # An earlier version of the system starts with the same fstab: no subvol= for /.
+    assert fstab[0] == ("/dev/vda4", "/", "btrfs", "noatime,compress=zstd", 0)
+    assert ("/dev/vda4", "/home", "btrfs", "noatime,compress=zstd,subvol=@home", 0) in fstab
+    assert ("/dev/vda3", "/boot", "ext4", "noatime", 2) in fstab
+    root = a.index(("mount", "-o", "noatime,compress=zstd,subvol=@", "/dev/vda4", "/mnt/yoicore"))
+    assert root < next(i for i, x in enumerate(a) if x[-1] == "/mnt/yoicore/var/log") < \
+        next(i for i, x in enumerate(a) if x[0] == "unsquashfs")
 
 
 def test_uefi_grub():
@@ -756,7 +763,8 @@ def test_encrypted_root():
         a.index(("mount", "/dev/nvme0n1p2", "/mnt/yoicore/boot/efi"))
     assert ("mkfs.btrfs", "-f", "-L", "yoicore", steps.CRYPT) in a
     fstab = next(s for s in st if s.kind == "fstab").fstab
-    assert [(d, m) for d, m, *_ in fstab] == [(steps.CRYPT, "/"), ("/dev/nvme0n1p3", "/boot"),
+    assert [(d, m) for d, m, *_ in fstab] == [(steps.CRYPT, "/"), (steps.CRYPT, "/home"), (steps.CRYPT, "/var/log"),
+                                              (steps.CRYPT, "/var/lib/flatpak"), ("/dev/nvme0n1p3", "/boot"),
                                               ("/dev/nvme0n1p2", "/boot/efi")]
     grub = "".join(s.content for s in st if s.path and s.path.endswith("default/grub"))
     assert f'"rd.luks.uuid={plan.luks_uuid} rd.luks.name={plan.luks_uuid}=yoicore-root ' \

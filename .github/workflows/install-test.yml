@@ -3,6 +3,7 @@
 #   bios, uefi   ext4 without a desktop (tests/vm/e2e-install.sh, E2E-2)
 #   advina       UEFI with the advina desktop from the binhost
 #   encrypted    btrfs on an encrypted disk, password typed at the start
+#   rollback     btrfs, BIOS: back to the system before an update (encrypted too)
 #   wifi         the installer finds a simulated network and connects to it
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
@@ -13,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'JSON list: bios, uefi, encrypted, wifi, advina, system'
-        default: '["bios","uefi","encrypted","wifi","advina","system"]'
+        description: 'JSON list: bios, uefi, encrypted, rollback, wifi, advina, system'
+        default: '["bios","uefi","encrypted","rollback","wifi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the latest release)"
         required: false
@@ -54,6 +55,7 @@ jobs:
           case $TEST in
             bios | uefi) tests/vm/e2e-install.sh --fs ext4 --firmware "$TEST" work/iso/yoicore-*.iso ;;
             encrypted) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --encrypt 'yoi 2026!' work/iso/yoicore-*.iso ;;
+            rollback) tests/vm/e2e-install.sh --fs btrfs --firmware bios work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
             advina) tests/vm/e2e-install.sh --fs ext4 --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
@@ -69,5 +71,6 @@ jobs:
           name: install-${{ matrix.test }}
           path: |
             work/vm/*.log
+            work/vm/*.ppm
             work/vm/system/
           if-no-files-found: ignore

@@ -14,6 +14,7 @@ pub mod runner;
 pub mod scripts;
 pub mod sets;
 pub mod setup;
+pub mod snapshot;
 pub mod vdb;
 pub mod verify;
 pub mod version;

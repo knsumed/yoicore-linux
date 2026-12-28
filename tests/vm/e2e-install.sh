@@ -13,6 +13,8 @@
 #   3. boot the installed disk: "login:" on ttyS0 within 180 s, then over SSH:
 #      root file system type, firmware mode, hostname, `sudo -l -U tester`
 #      lists (ALL : ALL) ALL, `passwd -S root` shows L (locked);
+#      with btrfs also: an update, a system broken on purpose, the version from
+#      before the update started from GRUB's menu, "yoi rollback" to keep it;
 #   4. delete the disk (mandatory cleanup) unless --keep.
 #
 # A signed ISO (YOI_ISO_KEY) has its signature checked; an unsigned one only
@@ -42,7 +44,7 @@ while (($#)); do
 	--encrypt) encrypt=$2; shift 2 ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,31p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
@@ -106,13 +108,14 @@ run_one() { # fs fw
 	local medium=(-boot c)
 	[[ ${fw} == bios ]] || medium=(-cdrom "${iso}")
 	port=$(vm_free_port)
-	local serial=${VM_WORK}/${name}.sock
+	local serial=${VM_WORK}/${name}.sock monitor=${VM_WORK}/${name}.monitor
 	start=${SECONDS}
 	# shellcheck disable=SC2046,SC2086
 	qemu-system-x86_64 -name "yoicore-${name}-boot" -machine q35 $(vm_accel_args) \
 		-smp "${VM_CPUS}" -m 4G ${fwargs} $(vm_disk_args "${disk}") "${medium[@]}" \
 		-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 		-display none -chardev socket,id=s0,path="${serial}",server=on,wait=off,logfile="${boot_log}" -serial chardev:s0 \
+		-monitor unix:"${monitor}",server,nowait \
 		-daemonize -pidfile "${pidf}"
 	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
 	booted() {
@@ -136,6 +139,55 @@ run_one() { # fs fw
 			return 1
 		fi
 	}
+	restart() { # menu: choose the newest earlier version in GRUB
+		: >"${boot_log}"
+		guest "echo ${password} | sudo -S -p '' reboot" || true
+		if [[ ${1:-} == menu ]]; then
+			# The first key stops the countdown; the submenu is the last entry.
+			for _ in {1..130}; do echo 'sendkey end'; done | vm_monitor "${monitor}"
+			echo "screendump ${VM_WORK}/${name}.menu.ppm" | vm_monitor "${monitor}"
+			printf 'sendkey %s\n' end ret | vm_monitor "${monitor}"
+			sleep 3
+			echo "screendump ${VM_WORK}/${name}.submenu.ppm" | vm_monitor "${monitor}"
+			echo 'sendkey ret' | vm_monitor "${monitor}"
+		fi
+		booted && vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)"
+	}
+	as_root() { # script on stdin
+		guest 'cat > root.sh' && guest "echo ${password} | sudo -S -p '' bash root.sh"
+	}
+	go_back() { # its last line is the verdict
+		as_root <<-'SH' || { echo "the update failed"; return 1; }
+			set -ex
+			findmnt -rno TARGET,FSTYPE,OPTIONS | grep -E '^/(boot|home|var/log|var/lib/flatpak)? '
+			yoi install --yes sys-process/htop
+			cd /var/db/pkg/sys-process
+			old=$(echo htop-[0-9]*)
+			mv "$old" htop-0.1
+			echo before > /etc/yoi-e2e
+			yoi update --yes
+			yoi rollback | grep 'before the update of'
+			cat /boot/grub/custom.cfg
+			# The worst update: no modules, no initramfs.
+			echo after > /etc/yoi-e2e
+			echo mine > /home/tester/kept
+			chown tester /home/tester/kept
+			rm -r /lib/modules/* /boot/initramfs-*
+		SH
+		restart menu || { echo "the earlier version does not start"; return 1; }
+		guest findmnt -no OPTIONS / | grep 'subvol=/@snapshots/' || { echo "not the earlier version"; return 1; }
+		as_root <<-'SH' || { echo "yoi rollback failed"; return 1; }
+			set -ex
+			grep before /etc/yoi-e2e
+			if yoi update --yes; then exit 1; fi
+			yoi rollback --yes
+		SH
+		restart || { echo "no start after yoi rollback"; return 1; }
+		guest 'set -ex; findmnt -no OPTIONS / | grep "subvol=/@$"; grep before /etc/yoi-e2e; grep mine kept; ls /lib/modules/$(uname -r)/modules.dep; ls -l /boot' ||
+			{ echo "not the system from before"; return 1; }
+		guest "echo ${password} | sudo -S -p '' yoi update --yes" || { echo "no update after yoi rollback"; return 1; }
+		echo "came back"
+	}
 	local efi=bios
 	guest test -d /sys/firmware/efi && efi=uefi
 	out=0
@@ -156,6 +208,10 @@ run_one() { # fs fw
 		booted || { kill "${qpid}" 2>/dev/null; return 1; }
 		vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
 		check "starts after a kernel update" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
+	fi
+	if [[ ${fs} == btrfs ]]; then
+		go_back >"${VM_WORK}/${name}.rollback.log" 2>&1 || true
+		check "goes back to before an update" "came back" "$(tail -1 "${VM_WORK}/${name}.rollback.log")" || out=1
 	fi
 	if [[ ${desktop} == advina ]]; then
 		check "advina compositor" "yes" "$(guest 'test -x /usr/bin/advina-compositor && echo yes')" || out=1
