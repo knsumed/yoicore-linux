@@ -115,14 +115,15 @@ run_one() { # fs fw
 		-display none -chardev socket,id=s0,path="${serial}",server=on,wait=off,logfile="${boot_log}" -serial chardev:s0 \
 		-daemonize -pidfile "${pidf}"
 	qpid=$(cat "${pidf}") # QEMU deletes the pidfile when the guest powers off
-	if [[ ${encrypt} ]]; then
-		vm_wait_serial "${boot_log}" "Enter passphrase" "$(vm_timeout 120)" "${qpid}" ||
-			{ kill "${qpid}" 2>/dev/null; return 1; }
-		sleep 2
-		printf '%s\r\n' "${encrypt}" | vm_monitor "${serial}"
-	fi
-	vm_wait_serial "${boot_log}" "login:" "$(vm_timeout 180)" "${qpid}" ||
-		{ kill "${qpid}" 2>/dev/null; return 1; }
+	booted() {
+		if [[ ${encrypt} ]]; then
+			vm_wait_serial "${boot_log}" "Enter passphrase" "$(vm_timeout 120)" "${qpid}" || return 1
+			sleep 2
+			printf '%s\r\n' "${encrypt}" | vm_monitor "${serial}"
+		fi
+		vm_wait_serial "${boot_log}" "login:" "$(vm_timeout 180)" "${qpid}"
+	}
+	booted || { kill "${qpid}" 2>/dev/null; return 1; }
 	vm_msg "${name}: login prompt after $((SECONDS - start)) s"
 	vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
 
@@ -148,6 +149,13 @@ run_one() { # fs fw
 	if [[ ${encrypt} ]]; then
 		check "root is encrypted" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
 		check "disk space is given back" "/" "$(guest "echo ${password} | sudo -S -p '' fstrim --verbose /")" || out=1
+		# A new kernel makes the start files again: they must still ask for the password.
+		guest "echo ${password} | sudo -S -p '' yoi install --yes --reinstall sys-kernel/vanilla-kernel" >"${VM_WORK}/${name}.kernel.log" 2>&1 || out=1
+		: >"${boot_log}"
+		guest "echo ${password} | sudo -S -p '' reboot" || true
+		booted || { kill "${qpid}" 2>/dev/null; return 1; }
+		vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
+		check "starts after a kernel update" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
 	fi
 	if [[ ${desktop} == advina ]]; then
 		check "advina compositor" "yes" "$(guest 'test -x /usr/bin/advina-compositor && echo yes')" || out=1
