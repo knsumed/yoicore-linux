@@ -183,6 +183,7 @@ run_one() { # fs fw
 			yoi rollback --yes
 		SH
 		restart || { echo "no start after yoi rollback"; return 1; }
+		# shellcheck disable=SC2016 # expanded in the guest
 		guest 'set -ex; findmnt -no OPTIONS / | grep "subvol=/@$"; grep before /etc/yoi-e2e; grep mine kept; ls /lib/modules/$(uname -r)/modules.dep; ls -l /boot' ||
 			{ echo "not the system from before"; return 1; }
 		guest "echo ${password} | sudo -S -p '' yoi update --yes" || { echo "no update after yoi rollback"; return 1; }
