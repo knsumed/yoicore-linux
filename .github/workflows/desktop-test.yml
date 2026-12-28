@@ -17,6 +17,10 @@ on:
         description: "With login: the desktop steps of this commit's installer, on the ISO's base system"
         type: boolean
         default: false
+      flatpak:
+        description: "With login: install known programs from Flathub as the user and open them"
+        type: boolean
+        default: false
       slow_gpu:
         description: "With login: seconds that the graphics driver takes to load"
         required: false
@@ -61,6 +65,8 @@ jobs:
           DESKTOP: ${{ matrix.desktop }}
           LATE_GETTY: ${{ inputs.late_getty }}
           SLOW_GPU: ${{ inputs.slow_gpu }}
+          FLATPAK: ${{ inputs.flatpak && '1' || '' }}
+          VM_DISK: ${{ inputs.flatpak && '60G' || '20G' }}
           LOGIN: ${{ inputs.login && (inputs.checkout && '--login --checkout' || '--login') || '' }}
         run: tests/vm/desktop-test.sh $LOGIN "$DESKTOP" work/iso/yoicore-*.iso
       - name: Screenshots and logs

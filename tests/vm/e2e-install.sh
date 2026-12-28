@@ -70,7 +70,7 @@ run_one() { # fs fw
 	local pidf=${VM_WORK}/${name}.pid port fwargs start out qpid
 
 	rm -f "${disk}" "${log}" "${boot_log}"
-	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" 20G
+	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" "${VM_DISK:-20G}"
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
 	    ${encrypt:+-e "/^filesystem = /a encryption_password = \"${encrypt}\""} \

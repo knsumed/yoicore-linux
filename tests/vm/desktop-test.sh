@@ -26,6 +26,10 @@
 # as on real computers.  LATE_GETTY=SECONDS: the text login of tty2 comes that
 # long after the login screen, which must not have taken that console (C89).
 #
+# FLATPAK=1 (with --login): known programs of Flathub are installed by the user,
+# without a password, and opened as the menu does (flatpak.log, app-*.png).
+# Needs VM_DISK=60G.
+#
 # Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
 # DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
 # not a choice of the installer; those after openbox: only with --login).
@@ -192,19 +196,6 @@ console() { # text: tuigreet shows it on its virtual terminal
 }
 hardware() { # prints what does not work
 	local btvirt
-	guest 'cat > join-session.sh' <<'SH'
-# polkit lets a user at the computer change the network, not one that comes in
-# over SSH: go into the desktop's session.
-session=$(loginctl show-seat seat0 -p ActiveSession --value)
-leader=$(loginctl show-session "${session}" -p Leader --value)
-while IFS=: read -r _ name path; do
-	[[ ${name} == name=* ]] || [[ -z ${name} ]] || continue
-	for root in "/sys/fs/cgroup/${name#name=}" /sys/fs/cgroup/unified /sys/fs/cgroup; do
-		[[ ! -e ${root}${path}/cgroup.procs ]] ||
-			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
-	done
-done <"/proc/${leader}/cgroup"
-SH
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -295,6 +286,77 @@ sudo dmesg | grep 'PM: suspend exit'
 nmcli device
 SH
 }
+flatpaks() { # prints what does not work
+	local app bad=''
+	guest 'cat > session-env.sh' <<'SH'
+# The surroundings of the program that shows the menu.
+. ./join-session.sh >/dev/null
+for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
+	pid=$(pgrep -o -u tester -x $p) && break
+done
+while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
+SH
+	guest 'bash -s' >"${out}/flatpak.log" 2>&1 <<'SH' || bad+="installation "
+. ./session-env.sh
+set -ex
+env | grep -E '^(XDG|WAYLAND|DISPLAY|DBUS|QT|GTK)' | sort
+[[ ${XDG_DATA_DIRS} == */flatpak/exports/share* ]] # or the menu does not show them
+flatpak remotes --columns=name,options
+flatpak install -y --noninteractive flathub com.discordapp.Discord com.valvesoftware.Steam \
+	com.spotify.Client com.visualstudio.code com.google.Chrome org.libreoffice.LibreOffice \
+	org.videolan.VLC org.gnome.TextEditor com.obsproject.Studio
+flatpak list --columns=application,branch,origin
+flatpak update -y --noninteractive
+df -h /
+SH
+	guest 'bash -s' >"${out}/portal.log" 2>&1 <<'SH' || bad+="portals "
+. ./session-env.sh
+set -x
+bad=0
+app() { flatpak run "$@"; }
+portal() { app --command=gdbus org.gnome.TextEditor call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop --method "org.freedesktop.portal.$@" || bad=1; }
+portal Settings.ReadOne org.freedesktop.appearance color-scheme
+portal Notification.AddNotification yoi "{'title': <'Flatpak'>, 'body': <'Hello'>}"
+cat >choose.py <<'PY'
+import time
+from gi.repository import Gio, GLib
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+print(bus.call_sync("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+    "org.freedesktop.portal.FileChooser", "OpenFile", GLib.Variant("(ssa{sv})", ("", "Open a file", {})), None, 0, -1))
+time.sleep(40)
+PY
+setsid -f flatpak run --command=python3 org.gnome.TextEditor -u -c "$(cat choose.py)" >choose.log 2>&1 </dev/null
+app --command=sh org.gnome.TextEditor -c 'fc-match sans; fc-match sans:lang=ja; ls /run/host/fonts | head -3; locale; ls /run/host/user-share 2>&1 | head -3'
+app --command=sh org.videolan.VLC -c 'ls $XDG_RUNTIME_DIR/pulse/native && ls /dev/dri' || bad=1
+xdg-mime query default x-scheme-handler/discord
+cat choose.log
+grep /request/ choose.log || bad=1
+exit $bad
+SH
+	sleep 3
+	screenshot portal >&2 || true
+	for app in org.gnome.TextEditor org.videolan.VLC com.discordapp.Discord com.spotify.Client com.visualstudio.code \
+		com.google.Chrome org.libreoffice.LibreOffice com.obsproject.Studio com.valvesoftware.Steam; do
+		guest "bash -s ${app}" >"${out}/app-${app}.log" 2>&1 <<'SH' || true
+. ./session-env.sh
+setsid -f gio launch /var/lib/flatpak/exports/share/applications/$1.desktop >$1.log 2>&1 </dev/null
+sleep 45
+SH
+		screenshot "app-${app}" >&2 || true
+		guest "flatpak ps --columns=application | grep -x ${app}" >/dev/null || bad+="${app} "
+		guest "cat ${app}.log; flatpak kill ${app}; sleep 3" >>"${out}/app-${app}.log" 2>&1 || true
+	done
+	if [[ ${desktop} == kde ]]; then
+		guest 'bash -s' >"${out}/store.log" 2>&1 <<'SH' || true
+. ./session-env.sh
+setsid -f plasma-discover --search discord >discover.log 2>&1 </dev/null
+sleep 40
+cat discover.log
+SH
+		screenshot store >&2 || true
+	fi
+	[[ -z ${bad} ]] || echo "Flatpak: ${bad}"
+}
 login_test() {
 	local pid="" now session missing attempt i
 	fail() {
@@ -345,7 +407,24 @@ login_test() {
 	echo "${session}" >"${out}/sessions.log"
 	session=$(grep "Active=yes Name=tester Seat=seat0" "${out}/sessions.log") ||
 		fail "the user has no active session on seat0 (sessions.log)"
-	missing=$(hardware | paste -sd,)
+	guest 'cat > join-session.sh' <<'SH'
+# polkit lets a user at the computer change the network, not one that comes in
+# over SSH: go into the desktop's session.
+session=$(loginctl show-seat seat0 -p ActiveSession --value)
+leader=$(loginctl show-session "${session}" -p Leader --value)
+while IFS=: read -r _ name path; do
+	[[ ${name} == name=* ]] || [[ -z ${name} ]] || continue
+	for root in "/sys/fs/cgroup/${name#name=}" /sys/fs/cgroup/unified /sys/fs/cgroup; do
+		[[ ! -e ${root}${path}/cgroup.procs ]] ||
+			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
+	done
+done <"/proc/${leader}/cgroup"
+SH
+	missing=$(if [[ ${FLATPAK:-} ]]; then
+		flatpaks
+	else
+		hardware
+	fi | paste -sd,)
 	logs
 	[[ -z ${missing} ]] || fail "does not work without setup: ${missing} (sound.log, wifi.log, daily.log, bluetooth.log, sleep.log)"
 	verdict PASS "${greeter} lets the user in, ${process} runs (${session##* }, attempt ${attempt})"
