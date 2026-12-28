@@ -1191,3 +1191,5 @@ net-print/cups zeroconf
 kde-apps/kio-extras mtp samba
 gnome-base/gvfs mtp samba gphoto2
 kde-apps/ark zip
+# starts with the session and tells where it opened a USB stick (@yoicore-advina)
+sys-fs/udiskie autostart libnotify

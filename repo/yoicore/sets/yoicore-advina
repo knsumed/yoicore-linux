@@ -39,3 +39,5 @@ sys-apps/pciutils
 sys-process/procps
 dev-vcs/git
 net-firewall/ufw
+# Opens USB sticks: advina has no program for it
+sys-fs/udiskie

@@ -283,7 +283,9 @@ set -ex
 . ./join-session.sh
 # A stick, without a password.
 udisksctl loop-setup -f stick
-udisksctl mount -b "$(losetup -nO NAME -j stick)"
+# Some desktops open it by themselves.
+sleep 5
+mount | grep exfat || udisksctl mount -b "$(losetup -nO NAME -j stick)"
 mount | grep exfat
 # Sleep, woken by the clock.
 sudo rtcwake -m no -s 25
