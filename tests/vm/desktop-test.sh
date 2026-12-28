@@ -295,7 +295,20 @@ for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
 	pid=$(pgrep -o -u tester -x $p) && break
 done
 while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
+# A compositor does not have its own display in its first environment.
+for v in WAYLAND_DISPLAY DISPLAY; do
+	[[ -n ${!v:-} ]] || for pid in $(pgrep -u tester); do
+		x=$(tr '\0' '\n' 2>/dev/null </proc/$pid/environ | sed -n "s/^$v=//p")
+		[[ -z $x ]] || { export "$v=$x"; break; }
+	done
+done
 SH
+	# Nobody touches this computer: without a key now and then, it locks itself.
+	while sleep 20; do echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"; done >/dev/null 2>&1 &
+	local awake=$!
+	if [[ ${desktop} == advina ]]; then # its welcome covers the windows
+		guest 'mkdir -p .config/advina; touch .config/advina/welcome-done; pkill -f "advina welcome"' || true
+	fi
 	guest 'bash -s' >"${out}/flatpak.log" 2>&1 <<'SH' || bad+="installation "
 . ./session-env.sh
 set -ex
@@ -355,6 +368,19 @@ cat discover.log
 SH
 		screenshot store >&2 || true
 	fi
+	guest 'bash -s' >"${out}/flatpak-user.log" 2>&1 <<'SH' || bad+="--user uninstall "
+. ./session-env.sh
+set -ex
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y --noninteractive flathub org.gnome.clocks
+setsid -f gio launch ~/.local/share/flatpak/exports/share/applications/org.gnome.clocks.desktop
+sleep 25
+flatpak ps --columns=application | grep -x org.gnome.clocks
+flatpak kill org.gnome.clocks
+flatpak uninstall -y --noninteractive com.spotify.Client
+[[ ! -e /var/lib/flatpak/exports/share/applications/com.spotify.Client.desktop ]]
+SH
+	kill "${awake}" || true
 	[[ -z ${bad} ]] || echo "Flatpak: ${bad}"
 }
 login_test() {

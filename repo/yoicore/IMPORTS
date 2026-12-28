@@ -19835,7 +19835,7 @@ net-im/dino-0.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	tes
 net-im/qtox-1.18.6	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-apps/bubblewrap-0.13.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-apps/firejail-0.9.80	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
-sys-apps/flatpak-1.18.6	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
+sys-apps/flatpak-1.18.6-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-apps/pcsc-lite-2.5.5	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-apps/usbguard-1.1.4-r3	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 sys-fs/cryptsetup-2.8.9	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing

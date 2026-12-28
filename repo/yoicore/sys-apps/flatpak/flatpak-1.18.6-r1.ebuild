@@ -125,6 +125,18 @@ src_install() {
 	insinto /usr/share/flatpak/remotes.d
 	doins "${FILESDIR}"/flathub.flatpakrepo
 
+	# yoiCore: the session bus watches only the directories that exist when the
+	# session starts.  Without these, the first program that starts through the
+	# bus (DBusActivatable) does not open before the next login.
+	keepdir /var/lib/flatpak/exports/share/dbus-1/services
+	cat >> "${ED}"/etc/profile.d/flatpak.sh <<-'EOF' || die
+
+		# yoiCore: the same for "flatpak --user", see the ebuild
+		if [ "$(id -u)" -ge 1000 ] && [ -w "$HOME" ]; then
+		    mkdir -p "${XDG_DATA_HOME:-"$HOME/.local/share"}/flatpak/exports/share/dbus-1/services" || :
+		fi
+	EOF
+
 	if use systemd; then
 	   systemd_dounit "${FILESDIR}"/flatpak-update.{service,timer}
 	fi

@@ -20,6 +20,8 @@ app-admin/openrc-settingsd
 # Colour profiles, Thunderbolt
 x11-misc/colord
 sys-apps/bolt
+# Gamepads and virtual reality, for Steam and other games
+games-util/game-device-udev-rules
 # Films and music
 media-video/vlc
 # Archives
