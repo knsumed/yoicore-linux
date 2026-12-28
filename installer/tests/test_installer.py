@@ -256,7 +256,7 @@ def screen(h, w=100, ht=30):
 
 def configure(h):
     goto(h, "disk"); keys(h, "enter", "enter")                       # first disk
-    goto(h, "filesystem"); keys(h, "enter", "down", "enter")          # btrfs
+    goto(h, "filesystem"); keys(h, "enter", "down", "enter")          # ext4
     goto(h, "hostname"); keys(h, "enter", *["backspace"] * 7, "bad host!", "enter")
     assert "invalid hostname" in screen(h)
     keys(h, "myhost", "enter")
@@ -278,7 +278,7 @@ def test_hub_builds_plan_and_reprompts_invalid_values():
     keys(h, "YES", "enter")
     p = h.plan
     assert h.done and (p.disk, p.filesystem, p.hostname, p.timezone, p.user.name) == \
-        ("/dev/vda", "btrfs", "myhost", "Europe/Paris", "alice")
+        ("/dev/vda", "ext4", "myhost", "Europe/Paris", "alice")
     assert p.root_password is None and "sshd" not in p.services
 
 
