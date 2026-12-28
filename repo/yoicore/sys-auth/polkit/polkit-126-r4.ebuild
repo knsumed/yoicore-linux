@@ -95,13 +95,6 @@ pkg_setup() {
 	use test && python-any-r1_pkg_setup
 }
 
-src_prepare() {
-	default
-
-	# bug #401513
-	sed -i -e 's|unix-group:@PRIVILEGED_GROUP@|unix-user:@PRIVILEGED_GROUP@|' src/polkitbackend/*-default.rules.in || die
-}
-
 src_configure() {
 	xdg_environment_reset
 
@@ -118,7 +111,8 @@ src_configure() {
 		-Dman=true
 		-Dos_type=gentoo
 		-Dpam_module_dir=$(getpam_mod_dir)
-		-Dprivileged_group=0
+		# yoiCore: root has no password, administrators are in wheel, as for sudo.
+		-Dprivileged_group=wheel
 		-Dsession_tracking="${session_tracking}"
 		-Dsystemdsystemunitdir="$(systemd_get_systemunitdir)"
 		-Dlibs-only=false

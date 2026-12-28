@@ -42,6 +42,10 @@ def scan(iface: str, again: bool = False, wait: float = 10) -> list[tuple[str, s
         subprocess.run(["rfkill", "unblock", "wifi"], capture_output=True)
     except OSError:
         pass
+    # Seen once in twenty starts: iwd misses a card that the kernel has.
+    if "not found" in _iwctl("device", iface, "show")[1]:
+        subprocess.run(["rc-service", "iwd", "restart"], capture_output=True)
+        time.sleep(3)
     _iwctl("device", iface, "set-property", "Powered", "on")
     end = time.monotonic() + wait
     if again:

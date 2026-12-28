@@ -812,6 +812,10 @@ def test_wifi_scan_does_not_wait_when_the_list_is_there(monkeypatch):
     monkeypatch.setattr(wifi, "_iwctl", lambda *a: (True, answers_.get(a[-1], "")))
     monkeypatch.setattr(wifi.time, "sleep", slept.append)
     assert len(wifi.scan("wlan0")) == 3 and slept == []
+    ran = []
+    monkeypatch.setattr(wifi.subprocess, "run", lambda argv, **kw: ran.append(argv))
+    answers_["show"] = "Device wlan0 not found."
+    assert len(wifi.scan("wlan0")) == 3 and ["rc-service", "iwd", "restart"] in ran
 
 
 def test_executor_shows_steps_retries_and_logs(tmp_path, monkeypatch):

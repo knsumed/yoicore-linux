@@ -141,7 +141,7 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-smp "${VM_CPUS}" -m "${VM_RAM}" $(vm_disk_args "${disk}") -boot c \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
-	-audiodev none,id=snd0 -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
+	-device qemu-xhci -audiodev none,id=snd0 -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
 	-serial file:"${out}/boot.log" \
 	-monitor unix:"${VM_WORK}/monitor",server,nowait -daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
@@ -229,7 +229,7 @@ nmcli connection add type wifi con-name home ifname "$sta" ssid yoitest \
 nmcli --wait 60 connection up home
 nmcli -g GENERAL.STATE connection show home | grep activated
 SH
-	guest 'bash -s' >"${out}/daily.log" 2>&1 <<'SH' || echo "printing, exFAT, swap, date, lock screen, films or logs"
+	guest 'bash -s' >"${out}/daily.log" 2>&1 <<'SH' || echo "printing, exFAT, swap, date, administrator password, lock screen, films or logs"
 set -x
 bad=0
 swapon --show | grep zram || bad=1
@@ -241,6 +241,8 @@ sudo /etc/cron.weekly/fstrim || bad=1
 truncate -s 64M stick
 mkfs.exfat stick && sudo mount -o loop stick /mnt && sudo umount /mnt || bad=1
 grep mdns4_minimal /etc/nsswitch.conf || bad=1
+# A window that asks for an administrator takes the user's own password.
+(sleep 3; echo yoicore-test) | timeout 30 script -qec 'pkexec id' /dev/null | grep 'uid=0' || bad=1
 # The lock screen checks the password without root.
 printf 'yoicore-test\0' | /usr/sbin/unix_chkpwd tester nullok || bad=1
 # A double click on a film or a song finds a program.
@@ -269,14 +271,23 @@ grep 'Powered: yes' show
 # Headphones: the user's WirePlumber has told BlueZ that it plays their sound.
 grep 'Audio Source' show # sends it to headphones
 SH
+	# A real USB stick: formatted, taken out, put in again.
+	truncate -s 64M "${VM_WORK}/stick.img"
+	stick() { printf 'drive_add 0 if=none,id=stick,format=raw,file=%s\ndevice_add usb-storage,id=usb,drive=stick,removable=on\n' \
+		"${VM_WORK}/stick.img" | vm_monitor "${VM_WORK}/monitor"; }
+	stick
+	guest 'sleep 5; sudo mkfs.exfat -L YOISTICK /dev/disk/by-id/usb-QEMU*0:0; sync' >"${out}/stick.log" 2>&1 || true
+	echo 'device_del usb' | vm_monitor "${VM_WORK}/monitor"
+	sleep 3
+	stick
 	guest 'bash -s' >"${out}/sleep.log" 2>&1 <<'SH' || echo "USB sticks as the user, or sleep"
 set -ex
 . ./join-session.sh
 # A stick, without a password.
-udisksctl loop-setup -f stick
 # Some desktops open it by themselves.
 sleep 5
-stick=$(losetup -nO NAME -j stick)
+stick=/dev/disk/by-label/YOISTICK
+ls -l $stick
 if ! mount | grep exfat && ! timeout 60 udisksctl mount -b "$stick" </dev/null; then
 	ps -eo pid,user,stat,wchan:30,args --forest
 	sudo sh -c 'for t in /proc/$(pgrep -x udisksd)/task/*; do cat $t/comm $t/stack; done; dmesg | tail -30'
