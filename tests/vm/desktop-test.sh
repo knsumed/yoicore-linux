@@ -306,7 +306,9 @@ done
 # then opens nothing: call it as a menu does, which stays.
 open_app() { # desktop file
 	local id=${1##*/}; id=${id%.desktop}
-	if grep -qx DBusActivatable=true "$1"; then
+	if [[ -e /usr/share/dbus-1/services/$id.service ]]; then
+		setsid -f flatpak run "$id" # GNOME has the same program: it would answer
+	elif grep -qx DBusActivatable=true "$1"; then
 		gdbus call --session --dest "$id" --object-path "/${id//./\/}" \
 			--method org.freedesktop.Application.Activate '{}'
 	else
@@ -364,7 +366,8 @@ SH
 		guest "bash -s ${app}" >"${out}/app-${app}.log" 2>&1 <<'SH' || true
 . ./session-env.sh
 open_app /var/lib/flatpak/exports/share/applications/$1.desktop >$1.log 2>&1 </dev/null
-sleep 45
+# Steam first downloads itself.
+[[ $1 == *Steam ]] && sleep 240 || sleep 45
 SH
 		screenshot "app-${app}" >&2 || true
 		guest "flatpak ps --columns=application | grep -x ${app}" >/dev/null || bad+="${app} "

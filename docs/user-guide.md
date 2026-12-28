@@ -138,7 +138,8 @@ flatpak update                 # yoi update does not touch these
 flatpak uninstall com.spotify.Client
 ```
 
-A new program is in the menu after the next login at the latest. Without a
+A new program is in the menu at once. Steam's first start downloads Steam
+itself: its window takes a few minutes. Without a
 desktop from the installer: `sudo yoi install flatpak`. To do without Flathub:
 `sudo flatpak remote-modify --disable flathub`.
 
