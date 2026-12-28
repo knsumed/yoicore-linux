@@ -103,7 +103,7 @@ class User:
 @dataclass
 class InstallPlan:
     disk: str
-    filesystem: str = "ext4"
+    filesystem: str = "btrfs"
     firmware: str = "uefi"
     bootloader: str = "grub"
     hostname: str = "yoicore"

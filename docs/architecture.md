@@ -55,7 +55,6 @@ and names the decision (C-numbers, §16). The current state is in the
 ### 1.2 Non-goals for the MVP
 
 - A/B or atomic updates.
-- Btrfs snapshots. Btrfs is offered only as a filesystem choice.
 - Containers.
 - A graphical stack or desktop environment (phase 2; done since: C37, C62, C63).
 - Binary mirrors (a single self-hosted host only).
@@ -139,7 +138,7 @@ Mitigation after the MVP: a signed index with an expiry date.
 
 - **In the MVP:** live ISO, TUI installer, builds from source, and
   `yoi install/remove/update/search`, on a console system.
-- **Deferred:** A/B updates, Btrfs snapshots, containers, graphical stack,
+- **Deferred:** A/B updates, containers, graphical stack,
   mirrors.
 
 **Key enabler.** LFS is used **only as a seed**. Chapters 5–7 build the
@@ -674,7 +673,7 @@ starts the ladder. These files are not a stable API. Mitigation:
   1. keymap / locale / timezone
   2. disk       ── list block devices (lsblk --json), confirm wipe
   3. layout     ── GPT: [1 MiB bios_grub][512 MiB ESP vfat][root]
-  4. filesystem ── ext4 (default) | btrfs (single subvolume, no snapshots)
+  4. filesystem ── btrfs (default; earlier versions, C99) | ext4
   5. bootloader ── GRUB (default): UEFI if /sys/firmware/efi, else BIOS
   6. hostname
   7. user       ── name, password, member of wheel; sudo enabled for wheel
@@ -711,7 +710,7 @@ starts the ladder. These files are not a stable API. Mitigation:
 - **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
   On failure, the installer unmounts everything and shows the log. No
   automatic rollback.
-- **Not included:** dual boot, RAID/LVM, Btrfs snapshot layout,
+- **Not included:** dual boot, RAID/LVM,
   atomic updates.
 
 ---
@@ -813,7 +812,7 @@ They can be revisited.
 | C13 | Binhost server | any static HTTP server (e.g. darkhttpd); LAN-only in the MVP. Superseded by C54 |
 | C14 | Install source | stage3 tarball on the ISO (offline install). Since C54, the live system's own squashfs |
 | C15 | Partitioning | GPT with both `bios_grub` and ESP, so one layout boots BIOS and UEFI |
-| C16 | Btrfs layout | single top-level subvolume; no snapshot layout (deferred) |
+| C16 | Btrfs layout | replaced by C99 |
 | C17 | Install-test VM | separate VM with a 20 GB thin disk; not counted in the 60 GB |
 | C18 | Release versioning | date-based (`YYYY.MM.DD`) |
 | C19 | Test framework | pytest for Python; bash + QEMU serial console for VM tests |
@@ -896,6 +895,7 @@ They can be revisited.
 | C96 | Disk encryption, and an installer that says what it does | The maintainer's request (2026-12-27). "Disk encryption: yes" makes a 1 GiB ext4 `/boot`, which GRUB reads, and the root file system in LUKS2 (cryptsetup's defaults); dracut asks for the password at each start with the layout chosen in the installer. The password holds ASCII only: another reading of an accent would lock the disk for good. TRIM passes through, as on Fedora. No hibernation: swap is in memory (C95). The review of the installer also changed: each step, its time and the last message are on the screen (it was empty for the whole installation); a failure goes back to the menu with the choices kept; downloads are tried three times, and the package list is fetched before the disk is erased; the live medium is not offered as a target; a slow cable no longer means "no desktop", and "connected" means a default route; a name of the system (`games`, `video`) is refused before the disk is erased. Wi-Fi: the list opens at once when iwd has it (4 to 8 s before), nothing blocks the screen, and the live system has no Wi-Fi power saving and no ARP probing |
 | C97 | `yoi update` offers what a set of the user gained; VLC and logrotate in `@yoicore-daily` | No desktop but Xfce could open a film or a song, and the systems already installed would never have got VLC. Compared before and after the new recipes, so a package the user removed does not come back (Portage's `@world` would bring it back). The CJK font's own configuration is on, before `65-nonlatin.conf`: Japanese and Chinese had the Korean shapes |
 | C98 | Flathub programs feel at home | Nine known Flathub programs, installed and opened on four desktops (2026-12-28), showed three faults. Chrome became the default browser of Xfce and advina by being installed: `firefox-bin` now brings `/usr/share/applications/mimeapps.list`. VS Code asked for the password of a new keyring: `gnome-keyring`, opened by the login password, quits after two minutes when the desktop does not call it (only GNOME, MATE and Unity do); ours stays. Steam warned that it may not use `/dev/uinput`: `games-util/game-device-udev-rules` (Valve's rules) is in `@yoicore-daily`, so the user of the active session may make virtual input devices, as with Fedora's `steam-devices` |
+| C99 | Going back after a bad update | The maintainer's request (2026-12-28). The installer makes a 1 GiB ext4 `/boot` and the Btrfs subvolumes `@` (the system), `@home`, `@log`, `@flatpak` and `@snapshots`; btrfs is now its default. `yoi update`, after the signature check and before the first change, keeps `@` as the writable snapshot `@snapshots/N` and the files of `/boot` in `/boot/yoi/N` (hard links between versions, never to the files in use), and writes `/boot/grub/custom.cfg`: GRUB's menu starts any of them. `yoi rollback N` makes version N the system again and keeps the current one as a new version; started from a version, `yoi rollback` keeps it, and install, update and remove refuse. Five versions at most, fewer when `/boot` or the disk is short; if none can be kept the update says so and goes on. `/` has no `subvol=` in fstab, the kernel's command line names it. Not `snapper` with `grub-btrfs`: they do not keep `/boot`, and yoi knows when an update starts. `yoi install`, `remove` and `emerge` keep no version. What is outside `/home`, `/var/log` and Flatpak goes back too, databases and containers in `/var/lib` included |
 
 ---
 

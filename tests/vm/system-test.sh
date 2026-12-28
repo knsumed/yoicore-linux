@@ -23,7 +23,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 iso=${1:?usage: $0 ISO}
-out=${VM_WORK}/system disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
+out=${VM_WORK}/system disk=${VM_WORK}/install-btrfs-bios.qcow2 key=${VM_WORK}/e2e_ed25519
 monitor=${VM_WORK}/monitor recipes=https://github.com/${GITHUB_REPOSITORY:-knsumed/yoicore-linux}.git
 rm -rf "${out}"
 mkdir -p "${out}"
@@ -48,7 +48,7 @@ boot() { # log-name
 		vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)"
 }
 
-"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios --keymap fr \
+"${VM_TOP}/tests/vm/e2e-install.sh" --fs btrfs --firmware bios --keymap fr \
 	--install-only --keep "${iso}" || { result install FAIL "the installation failed"; exit 1; }
 trap 'kill "${qpid}" 2>/dev/null || true; rm -f "${disk}"' EXIT
 boot boot || { result boot FAIL "the installed system does not boot (boot.log)"; exit 1; }

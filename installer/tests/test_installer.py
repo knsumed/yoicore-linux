@@ -17,7 +17,7 @@ HASH = "$6$yoicoretest$asIquwvpevJWg5UxvUa3Tudi35rhZytgoKw2pHdXXVGxlsK8kr6Y1Re7W
 
 
 def make_plan(**kw):
-    base = dict(disk="/dev/vda", user=User("tester", password_hash=HASH))
+    base = dict(disk="/dev/vda", filesystem="ext4", user=User("tester", password_hash=HASH))
     base.update(kw)
     return InstallPlan(**base).validate()
 
@@ -30,7 +30,7 @@ def argvs(step_list):
 
 def test_example_answers_file_loads():
     plan = answers.load(EXAMPLE, detect_firmware=lambda: "bios")
-    assert plan.disk == "/dev/vda" and plan.filesystem == "ext4"
+    assert plan.disk == "/dev/vda" and plan.filesystem == "btrfs"
     assert plan.firmware == "bios" and plan.user.name == "tester"
     assert plan.root_password_hash is None
 

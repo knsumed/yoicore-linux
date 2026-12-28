@@ -3,7 +3,7 @@
 
 [disk]
 device = "/dev/vda"
-filesystem = "ext4"        # ext4 | btrfs
+filesystem = "btrfs"       # btrfs | ext4
 
 [boot]
 firmware = "auto"          # auto | uefi | bios

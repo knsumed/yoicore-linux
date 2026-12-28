@@ -200,7 +200,7 @@ run_one() { # fs fw
 	check "passwd -S root" "root L" \
 		"$(guest "echo ${password} | sudo -S -p '' passwd -S root")" || out=1
 	if [[ ${encrypt} ]]; then
-		check "root is encrypted" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
+		check "root is encrypted" "crypt" "$(guest "lsblk -sno TYPE \$(findmnt -nvo SOURCE /)")" || out=1
 		check "disk space is given back" "/" "$(guest "echo ${password} | sudo -S -p '' fstrim --verbose /")" || out=1
 		# A new kernel makes the start files again: they must still ask for the password.
 		guest "echo ${password} | sudo -S -p '' yoi install --yes --reinstall sys-kernel/vanilla-kernel" >"${VM_WORK}/${name}.kernel.log" 2>&1 || out=1
@@ -208,7 +208,7 @@ run_one() { # fs fw
 		guest "echo ${password} | sudo -S -p '' reboot" || true
 		booted || { kill "${qpid}" 2>/dev/null; return 1; }
 		vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
-		check "starts after a kernel update" "crypt" "$(guest lsblk -rno TYPE,MOUNTPOINT | grep ' /$')" || out=1
+		check "starts after a kernel update" "crypt" "$(guest "lsblk -sno TYPE \$(findmnt -nvo SOURCE /)")" || out=1
 	fi
 	if [[ ${fs} == btrfs ]]; then
 		go_back >"${VM_WORK}/${name}.rollback.log" 2>&1 || true

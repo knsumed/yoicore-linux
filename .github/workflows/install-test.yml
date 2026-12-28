@@ -57,7 +57,7 @@ jobs:
             encrypted) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --encrypt 'yoi 2026!' work/iso/yoicore-*.iso ;;
             rollback) tests/vm/e2e-install.sh --fs btrfs --firmware bios work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
-            advina) tests/vm/e2e-install.sh --fs ext4 --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
+            advina) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
             *) echo "unknown test $TEST"; exit 1 ;;
           esac

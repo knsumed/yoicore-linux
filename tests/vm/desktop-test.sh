@@ -124,11 +124,11 @@ verdict() { # PASS|FAIL reason
 	[[ $1 == PASS ]]
 }
 
-"${VM_TOP}/tests/vm/e2e-install.sh" --fs ext4 --firmware bios \
+"${VM_TOP}/tests/vm/e2e-install.sh" --fs btrfs --firmware bios \
 	--desktop "$([[ ${login} && ! ${checkout} ]] && echo "${desktop}" || echo none)" \
 	--install-only --keep "${iso}" || verdict FAIL "the installation failed"
 
-disk=${VM_WORK}/install-ext4-bios.qcow2 key=${VM_WORK}/e2e_ed25519
+disk=${VM_WORK}/install-btrfs-bios.qcow2 key=${VM_WORK}/e2e_ed25519
 port=$(vm_free_port)
 # 3D for the guest (virgl) on the host's software renderer: niri and advina
 # refuse a graphics card without it.

@@ -29,7 +29,7 @@ search a list with `/`. Entries marked `*` are required.
 |---|---|---|
 | Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the installer itself, and for the text console and the desktop of the installed system; advina's login screen uses the US one |
 | Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased** |
-| Filesystem | ext4 | btrfs is offered, but only ext4 was tested with the real ISO |
+| Filesystem | btrfs | can [go back](#going-back) after a bad update; ext4 cannot |
 | Bootloader | GRUB, for the firmware detected | |
 | Hostname | `yoicore` | |
 | Root password | locked | you administer with `sudo` |
@@ -95,6 +95,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
 | Check installed files | `yoi check NAME` | `pacman -Qkk` |
 | Delete the downloaded packages | `sudo yoi clean` | `pacman -Scc` |
+| Go back to the system before an update (btrfs) | `sudo yoi rollback` | - |
 
 `yoi` is written in Rust and does not call Portage to install, update or
 remove; it keeps Portage's database, so `emerge` works on the same system.
@@ -393,7 +394,21 @@ System messages are in `/var/log` (sysklogd); there is no `journalctl`.
 
 ## Going back
 
-There are no snapshots and no automatic rollback; back up your files.
+On btrfs, the installer's default since yoi-installer 0.1.0-r12, each
+`sudo yoi update` first keeps the system as it is, with its kernel: up to five
+versions, fewer when the disk is nearly full.
+
+- **The computer no longer starts:** choose "Earlier versions of the system" in
+  the GRUB menu, then the version. To stay on it: `sudo yoi rollback`, then
+  restart. Without that command, the next start is the current system again.
+- **It still starts:** `sudo yoi rollback` lists the versions,
+  `sudo yoi rollback 3` goes back to version 3 at the next start.
+- **Stays as it is:** `/home`, the logs and the Flatpak programs. The rest goes
+  back: packages, settings, passwords, and data in `/var/lib` such as databases
+  and containers. The system you leave is kept as a version too.
+
+This is not a backup: the versions are on the same disk. On ext4, or on a btrfs
+system installed before that, there are no versions. What always works:
 
 - **Kernel:** each kernel version is installed beside the others. Choose the
   previous one under "Advanced options" in the GRUB menu, as long as it was not

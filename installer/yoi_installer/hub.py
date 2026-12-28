@@ -94,7 +94,7 @@ class Settings:
     locale: str = "en_US.UTF-8"
     timezone: str = "UTC"
     disk: str | None = None
-    filesystem: str = "ext4"
+    filesystem: str = "btrfs"
     encryption_password: str | None = None      # None: not encrypted
     firmware: str = "uefi"
     hostname: str = "yoicore"
@@ -386,8 +386,8 @@ class Hub:
                      self.settings.disk, self._set("disk"))
 
     def _open_filesystem(self):
-        self._choose("Filesystem", [("ext4", "ext4 (recommended)"),
-                                    ("btrfs", "btrfs (single volume)")],
+        self._choose("Filesystem", [("btrfs", "btrfs (recommended: can undo an update)"),
+                                    ("ext4", "ext4")],
                      self.settings.filesystem, self._set("filesystem"))
 
     def _open_encryption(self):

@@ -108,7 +108,7 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs only against the harness self-test image |
+| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs with BIOS and UEFI (cases `rollback` and `encrypted`): an update, a system broken on purpose (no modules, no initramfs), the earlier version started from GRUB, `yoi rollback`, restart |
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
@@ -184,7 +184,7 @@ Not tested yet:
 - **Signatures on an installed system**: no signed ISO exists yet, so the
   case `signatures` of E2E-5 and the signature part of E2E-6 report SKIP.
 - The other cases of E2E-5: written, no CI run yet.
-- Installation on btrfs with the real ISO, on a disk that holds another
+- Installation on a disk that holds another
   system, on NVMe or SATA (the VMs use a virtio disk).
 - E2E-3 (the whole reference set through `yoi`, and `--source`).
 - In a VM the desktops use a virtual graphics card: no AMD, Intel or NVIDIA

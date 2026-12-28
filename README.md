@@ -22,7 +22,7 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 | Area | State |
 |---|---|
 | Live ISO | published; boot-tested in QEMU with BIOS and UEFI |
-| Installation | tested in QEMU/KVM on ext4: BIOS and UEFI, and UEFI with advina |
+| Installation | tested in QEMU/KVM on btrfs and ext4: BIOS and UEFI, and UEFI with advina |
 | Packages | about 19,600 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
 | Other desktops | The installer offers 46 desktops and window managers and installs each with its login screen. Each was logged into in a virtual machine, except the newest changes (see the [roadmap](docs/roadmap.md)); on real hardware, only the text console has been tried |

@@ -6,7 +6,7 @@ Example (see installer/examples/answers.toml):
 
     [disk]
     device = "/dev/vda"
-    filesystem = "ext4"        # ext4 | btrfs
+    filesystem = "btrfs"       # btrfs | ext4
     encryption_password = ""   # empty or absent: not encrypted
 
     [boot]
@@ -84,7 +84,7 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
 
     kwargs = dict(
         disk=disk["device"],
-        filesystem=disk.get("filesystem", "ext4"),
+        filesystem=disk.get("filesystem", "btrfs"),
         encryption_password=disk.get("encryption_password") or None,
         firmware=firmware,
         bootloader=boot.get("bootloader", "grub"),
