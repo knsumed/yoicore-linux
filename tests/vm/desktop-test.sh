@@ -257,6 +257,35 @@ lp -d "$printer" /etc/os-release || bad=1
 for i in $(seq 30); do ! lpstat -W completed -o | grep Yoi || exit $bad; sleep 1; done
 lpstat -t; lpstat -e; cat printer.log; exit 1
 SH
+	guest 'bash -s' >"${out}/firewall.log" 2>&1 <<'SH' || echo firewall
+# Another computer, in a network namespace: it reaches SSH and KDE Connect's
+# port, and no other one, with IPv4 and IPv6; the user opens and closes a port.
+set -x
+bad=0
+rc-service ufw status || bad=1
+sudo ip netns add other
+sudo ip link add fw0 type veth peer name fw1 netns other
+sudo nmcli device set fw0 managed no
+sudo ip addr add 10.77.0.1/24 dev fw0; sudo ip addr add fd77::1/64 dev fw0 nodad
+sudo ip link set fw0 up
+sudo ip -n other addr add 10.77.0.2/24 dev fw1; sudo ip -n other addr add fd77::2/64 dev fw1 nodad
+sudo ip -n other link set fw1 up
+setsid -f python3 -c '
+import socket, time
+l = [socket.create_server(("::", p), family=socket.AF_INET6, dualstack_ipv6=True) for p in (1760, 9999)]
+time.sleep(90)' >/dev/null 2>&1 </dev/null
+sleep 3
+reach() { sudo ip netns exec other timeout 3 bash -c "</dev/tcp/$1/$2"; }
+for a in 10.77.0.1 fd77::1; do
+	reach $a 22 && reach $a 1760 || bad=1
+	! reach $a 9999 || bad=1
+	sudo ufw allow 9999/tcp && reach $a 9999 || bad=1
+	sudo ufw delete allow 9999/tcp && ! reach $a 9999 || bad=1
+done
+sudo ufw status verbose
+sudo ip link del fw0; sudo ip netns del other
+exit $bad
+SH
 	btvirt=$(command -v btvirt) || { echo "Bluetooth (no btvirt: bluez-test-tools)"; return; }
 	guest 'cat > btvirt && chmod +x btvirt' <"${btvirt}"
 	guest 'bash -s' >"${out}/bluetooth.log" 2>&1 <<'SH' || echo Bluetooth

@@ -9,6 +9,8 @@ net-dns/avahi
 sys-auth/nss-mdns
 media-gfx/sane-backends
 media-gfx/sane-airscan
+# Firewall: what comes in is closed, but for the services in its rules (C106)
+net-firewall/ufw
 # USB sticks and disks of Windows and cameras
 sys-fs/exfatprogs
 sys-fs/ntfs3g

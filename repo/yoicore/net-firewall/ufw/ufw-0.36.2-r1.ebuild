@@ -118,6 +118,13 @@ src_prepare() {
 
 	sed -i "s/^IPV6=yes/IPV6=$(usex ipv6)/" conf/ufw.defaults || die
 
+	# yoiCore: a desktop's firewall.  Forwarding stays allowed, for virtual
+	# machines, containers and a shared connection; strict reverse path
+	# filtering would break some VPNs.
+	sed -i 's/^DEFAULT_FORWARD_POLICY=.*/DEFAULT_FORWARD_POLICY="ACCEPT"/' conf/ufw.defaults || die
+	sed -i 's/^LOGLEVEL=.*/LOGLEVEL=off/' conf/ufw.conf || die
+	sed -i 's/rp_filter=1/rp_filter=2/' conf/sysctl.conf || die
+
 	# If LINGUAS is set install selected translations only.
 	if [[ -n ${LINGUAS+set} ]]; then
 		_EMPTY_LOCALE_LIST="yes"
@@ -151,6 +158,10 @@ src_install() {
 	newconfd "${FILESDIR}"/ufw.confd ufw
 	newinitd "${FILESDIR}"/ufw-2.initd ufw
 	systemd_dounit "${FILESDIR}/ufw.service"
+
+	# yoiCore: what stays open, written by ufw itself (C106).
+	insinto /etc/ufw
+	doins "${FILESDIR}"/user{,6}.rules
 
 	pushd "${ED}" || die
 	chmod -R 0644 etc/ufw/*.rules || die
@@ -201,8 +212,8 @@ pkg_postinst() {
 	if [[ -z ${REPLACING_VERSIONS} ]]; then
 		echo ""
 		elog "To enable ufw, add it to boot sequence and activate it:"
-		elog "-- # rc-update add ufw boot"
-		elog "-- # /etc/init.d/ufw start"
+		elog "-- # rc-update add ufw default"
+		elog "-- # rc-service ufw start"
 		echo
 		elog "If you want to keep ufw logs in a separate file, take a look at"
 		elog "/usr/share/doc/${PF}/logging."
@@ -214,7 +225,4 @@ pkg_postinst() {
 		elog "should keep in mind that the script assumes IPv6 is enabled"
 		elog "on kernel and net-firewall/iptables, and fails when it's not."
 	fi
-	echo
-	ewarn "Note: once enabled, ufw blocks also incoming SSH connections by"
-	ewarn "default. See README, Remote Management section for more information."
 }

@@ -290,6 +290,30 @@ sudo usermod -aG lpadmin,scanner "$USER"
 sudo reboot
 ```
 
+## Firewall
+
+With a desktop, `ufw` runs from the installation on: nothing from the network
+comes in, except SSH if you start `sshd`, KDE Connect, LocalSend, and what
+printers, virtual machines and containers need. What you open yourself, such as a
+web page or a download, always works.
+
+```sh
+sudo ufw status            # what is open
+sudo ufw allow 25565       # open a port, for example for a Minecraft server
+sudo ufw delete allow 25565
+```
+
+A system installed with `iso-20261229` or before has the firewall after
+`sudo yoi update`, but off. To turn it on:
+
+```sh
+sudo rc-update add ufw default
+sudo rc-service ufw start
+```
+
+An installation without a desktop has none: `sudo yoi install net-firewall/ufw`,
+then the same two commands.
+
 ## Clock
 
 chrony keeps the clock right over the network. A system installed with an ISO of

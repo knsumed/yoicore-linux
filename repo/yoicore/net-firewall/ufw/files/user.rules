@@ -1,0 +1,61 @@
+*filter
+:ufw-user-input - [0:0]
+:ufw-user-output - [0:0]
+:ufw-user-forward - [0:0]
+:ufw-before-logging-input - [0:0]
+:ufw-before-logging-output - [0:0]
+:ufw-before-logging-forward - [0:0]
+:ufw-user-logging-input - [0:0]
+:ufw-user-logging-output - [0:0]
+:ufw-user-logging-forward - [0:0]
+:ufw-after-logging-input - [0:0]
+:ufw-after-logging-output - [0:0]
+:ufw-after-logging-forward - [0:0]
+:ufw-logging-deny - [0:0]
+:ufw-logging-allow - [0:0]
+:ufw-user-limit - [0:0]
+:ufw-user-limit-accept - [0:0]
+### RULES ###
+
+### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in comment=5353482c207768656e20737368642069732073746172746564
+-A ufw-user-input -p tcp --dport 22 -j ACCEPT
+
+### tuple ### allow any 53 0.0.0.0/0 any 0.0.0.0/0 in comment=444e5320666f72207669727475616c206d616368696e65732c20636f6e7461696e65727320616e6420612073686172656420636f6e6e656374696f6e
+-A ufw-user-input -p tcp --dport 53 -j ACCEPT
+-A ufw-user-input -p udp --dport 53 -j ACCEPT
+
+### tuple ### allow udp 67 0.0.0.0/0 any 0.0.0.0/0 in comment=4448435020666f72207468652073616d65
+-A ufw-user-input -p udp --dport 67 -j ACCEPT
+
+### tuple ### allow tcp 1714:1764 0.0.0.0/0 any 0.0.0.0/0 in comment=4b444520436f6e6e6563742c204753436f6e6e656374
+-A ufw-user-input -p tcp -m multiport --dports 1714:1764 -j ACCEPT
+
+### tuple ### allow udp 1714:1764 0.0.0.0/0 any 0.0.0.0/0 in comment=4b444520436f6e6e6563742c204753436f6e6e656374
+-A ufw-user-input -p udp -m multiport --dports 1714:1764 -j ACCEPT
+
+### tuple ### allow any 53317 0.0.0.0/0 any 0.0.0.0/0 in comment=4c6f63616c53656e64
+-A ufw-user-input -p tcp --dport 53317 -j ACCEPT
+-A ufw-user-input -p udp --dport 53317 -j ACCEPT
+
+### tuple ### allow udp 32768:60999 0.0.0.0/0 1900 0.0.0.0/0 in comment=416e7377657273206f662074656c65766973696f6e7320616e64206d65646961207365727665727320285353445029
+-A ufw-user-input -p udp -m multiport --dports 32768:60999 -m multiport --sports 1900 -j ACCEPT
+
+### tuple ### allow udp 32768:60999 0.0.0.0/0 3702 0.0.0.0/0 in comment=416e7377657273206f66207363616e6e65727320616e642057696e646f777320636f6d707574657273202857532d446973636f7665727929
+-A ufw-user-input -p udp -m multiport --dports 32768:60999 -m multiport --sports 3702 -j ACCEPT
+
+### tuple ### allow udp 32768:60999 0.0.0.0/0 137 0.0.0.0/0 in comment=416e7377657273206f662057696e646f77732073686172657320284e657442494f5329
+-A ufw-user-input -p udp -m multiport --dports 32768:60999 -m multiport --sports 137 -j ACCEPT
+
+### END RULES ###
+
+### LOGGING ###
+-I ufw-user-logging-input -j RETURN
+-I ufw-user-logging-output -j RETURN
+-I ufw-user-logging-forward -j RETURN
+### END LOGGING ###
+
+### RATE LIMITING ###
+-A ufw-user-limit -j REJECT
+-A ufw-user-limit-accept -j ACCEPT
+### END RATE LIMITING ###
+COMMIT
