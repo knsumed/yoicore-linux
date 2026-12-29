@@ -204,6 +204,7 @@ set -x
 bad=0
 # The window managers start nothing by themselves.
 case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af 'yoi-welcome --first' || bad=1 ;; esac
+pkill -f i3-config-wizard # it takes the keyboard until it is answered
 pkill -f 'yoi-welcome --first' && sleep 1
 yoi-welcome --first & # a second time: nothing
 sleep 5
