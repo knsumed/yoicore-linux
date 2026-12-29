@@ -322,7 +322,10 @@ SH
 }
 record() { # Super+Alt+R records the screen, and stops
 	echo 'sendkey meta_l-alt-r' | vm_monitor "${VM_WORK}/monitor"
+	sleep 8 # then KWin asks which screen: a click, or Enter
+	echo 'sendkey ret' | vm_monitor "${VM_WORK}/monitor"
 	sleep 12
+	screenshot record >&2 || true
 	echo 'sendkey meta_l-alt-r' | vm_monitor "${VM_WORK}/monitor"
 	guest 'bash -s' >"${out}/record.log" 2>&1 <<'SH' || echo "screen recording"
 sleep 10
