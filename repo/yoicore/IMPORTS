@@ -19557,7 +19557,7 @@ dev-cpp/doctest-2.5.3	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 media-fonts/google-sans-999999786498	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-24	testing
 app-emulation/quickemu-4.9.9	guru@5faca75373b0b1d4ef59b05ae8a5770ffa937ea1	2026-12-24	testing
 app-admin/bitwarden-cli-bin-2026.11.2	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
-app-admin/openrc-settingsd-1.5.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25
+app-admin/openrc-settingsd-1.5.0-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25
 app-admin/vaultwarden-1.38.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 www-apps/vaultwarden-web-2026.11.5	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 app-containers/k3d-5.9.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25

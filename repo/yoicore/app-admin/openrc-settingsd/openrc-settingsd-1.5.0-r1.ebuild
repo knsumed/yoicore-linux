@@ -40,7 +40,7 @@ BDEPEND="
 src_configure() {
 	local emesonargs=(
 		-Dopenrc=enabled
-		-Denv-update=/usr/bin/env-update
+		-Denv-update=/usr/lib/yoi/env-update
 		-Dhostname-style=gentoo
 		-Dlocale-style=gentoo
 	)
