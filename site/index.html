@@ -36,7 +36,7 @@
      .--=-:  <i>+..::.....-:    </i>=%@*=:
               :........-
                 .:...--.</pre>
-<a class="button" id="download" href="https://github.com/knsumed/yoicore-linux/releases/tag/iso-20261228">Download the ISO</a>
+<a class="button" id="download" href="https://github.com/knsumed/yoicore-linux/releases/latest">Download the ISO</a>
 <p class="dim" id="meta">x86_64, BIOS and UEFI</p>
 <p class="dim" id="unsigned" hidden>Test build: this ISO is not signed yet.</p>
 <p class="dim hash" id="sha"></p>
@@ -50,7 +50,7 @@
 </footer>
 <script>
 // The newest release. Without JavaScript or the GitHub API, the button still leads to it.
-fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/tags/iso-20261228")
+fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/latest")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
     const iso = rel.assets.find(a => /^yoicore-\d+-x86_64\.iso$/.test(a.name));
