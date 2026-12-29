@@ -413,6 +413,9 @@ def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
         if plan.desktop == "kde":
             steps.append(write("Give SDDM the look of Plasma", t / "etc/sddm.conf.d/50-yoicore.conf",
                                "[Theme]\nCurrent=breeze\n"))
+            steps.append(write("Set the picture of the login screen",
+                               t / "usr/share/sddm/themes/breeze/theme.conf.user",
+                               "[General]\ntype=image\nbackground=/usr/share/backgrounds/yoicore.png\n"))
     return steps
 
 

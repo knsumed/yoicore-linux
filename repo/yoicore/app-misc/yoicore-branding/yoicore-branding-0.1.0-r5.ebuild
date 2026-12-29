@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit tmpfiles udev xdg
+inherit gnome2-utils tmpfiles udev xdg
 
 DESCRIPTION="yoiCore-linux artwork: logo, terminal logo, GRUB theme, fastfetch and desktop settings"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
@@ -12,7 +12,8 @@ SRC_URI="https://forge.yoicore.invalid/yoicore/yoicore-linux/archive/v${PV}.tar.
 S="${WORKDIR}/yoicore-linux-${PV}/branding"
 
 # Artwork: CC BY-SA 4.0 (architecture C31).
-LICENSE="CC-BY-SA-4.0"
+# Colours of KDE Plasma: LGPL-2+, from its BreezeDark.
+LICENSE="CC-BY-SA-4.0 LGPL-2+"
 SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
@@ -32,6 +33,20 @@ src_install() {
 	insinto /usr/share/wallpapers/yoiCore
 	newins - metadata.json <<<'{"KPlugin": {"Id": "yoiCore", "Name": "yoiCore", "License": "CC-BY-SA-4.0"}}'
 	dosym ../wallpapers/yoiCore/contents/images/3840x2160.png /usr/share/backgrounds/yoicore.png
+
+	# The look of KDE Plasma, for who has not chosen one; the wallpaper of others.
+	insinto /usr/share/color-schemes
+	doins kde/YoiCore.colors
+	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop
+	doins kde/metadata.json
+	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents
+	doins kde/defaults
+	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents/previews
+	doins kde/preview.png kde/fullscreenpreview.jpg
+	insinto /etc/xdg
+	doins kde/kdeglobals
+	insinto /usr/share/glib-2.0/schemas
+	doins gnome/50_yoicore.gschema.override
 
 	# GRUB theme; yoi-installer sets GRUB_THEME to it in /etc/default/grub.
 	insinto /usr/share/grub/themes/yoicore
@@ -56,11 +71,13 @@ src_install() {
 
 pkg_postinst() {
 	xdg_pkg_postinst
+	gnome2_schemas_update
 	udev_reload
 	tmpfiles_process yoicore-preempt.conf
 }
 
 pkg_postrm() {
 	xdg_pkg_postrm
+	gnome2_schemas_update
 	udev_reload
 }

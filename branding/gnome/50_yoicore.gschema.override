@@ -1,0 +1,15 @@
+# The wallpaper of GNOME, Cinnamon and MATE for who has not chosen one.
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/yoicore.png'
+picture-uri-dark='file:///usr/share/backgrounds/yoicore.png'
+primary-color='#000000'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/yoicore.png'
+primary-color='#000000'
+
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/yoicore.png'
+
+[org.mate.background]
+picture-filename='/usr/share/backgrounds/yoicore.png'

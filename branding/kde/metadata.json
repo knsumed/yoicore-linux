@@ -1,0 +1,9 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Description": "Black, grey and white",
+        "Id": "org.yoicore.desktop",
+        "License": "LGPL-2.0-or-later",
+        "Name": "yoiCore"
+    }
+}

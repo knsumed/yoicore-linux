@@ -1,0 +1,3 @@
+# The look of KDE Plasma for who has not chosen one.
+[KDE]
+LookAndFeelPackage=org.yoicore.desktop
