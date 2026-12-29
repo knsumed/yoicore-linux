@@ -8,7 +8,8 @@
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
 # Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
-# Manual trigger; the images workflow does not depend on it.
+# Manual trigger; the images workflow does not depend on it.  When all seven
+# tests pass on the newest ISO, its release becomes the latest one (C103).
 name: install-test
 on:
   workflow_dispatch:
@@ -17,7 +18,7 @@ on:
         description: 'JSON list: bios, uefi, encrypted, rollback, wifi, advina, system'
         default: '["bios","uefi","encrypted","rollback","wifi","advina","system"]'
       tag:
-        description: "ISO release tag (empty: the latest release)"
+        description: "ISO release tag (empty: the newest ISO)"
         required: false
 permissions:
   contents: read
@@ -46,7 +47,9 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p work/iso && cd work/iso
-          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
+          # The newest ISO, tested or not: "latest" is only the last one that passed.
+          TAG=${TAG:-$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name | select(startswith("iso-"))' | sort | tail -n 1)}
+          gh release download "$TAG" -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
           ../../tests/vm/verify-iso.sh . | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test ${{ matrix.test }}
         env:
@@ -74,3 +77,18 @@ jobs:
             work/vm/*.ppm
             work/vm/system/
           if-no-files-found: ignore
+  offer:
+    needs: install
+    if: ${{ !inputs.tag && inputs.tests == '["bios","uefi","encrypted","rollback","wifi","advina","system"]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Offer this ISO for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh api "repos/$REPO/releases?per_page=100" --jq '.[].tag_name | select(startswith("iso-"))' | sort | tail -n 1)
+          gh release edit "$tag" -R "$REPO" --prerelease=false --latest
+          echo "$tag passed every test: it is the latest release now" >> "$GITHUB_STEP_SUMMARY"

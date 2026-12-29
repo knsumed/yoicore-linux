@@ -50,7 +50,7 @@
 </footer>
 <script>
 // The newest release. Without JavaScript or the GitHub API, the button still leads to it.
-fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/tag/iso-20261228")
+fetch("https://api.github.com/repos/knsumed/yoicore-linux/releases/tags/iso-20261228")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
     const iso = rel.assets.find(a => /^yoicore-\d+-x86_64\.iso$/.test(a.name));

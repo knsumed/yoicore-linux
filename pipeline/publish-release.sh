@@ -4,7 +4,8 @@
 #
 # Publish a boot-tested build as releases of the public repository (architecture
 # C54, docs/publishing.md):
-#   - release iso-<date>: the ISO, SHA256SUMS (+ .asc), marked latest;
+#   - release iso-<date>: the ISO, SHA256SUMS (+ .asc), as a pre-release: the
+#     install-test workflow marks it latest once all its tests pass (C103);
 #   - releases "packages", "packages-2", ...: the binhost that installed
 #     systems and the installer's desktop step use, merged with what other
 #     builds published (pipeline/publish-binhost.sh).
@@ -46,8 +47,13 @@ notes="Live ISO of ${date}, boot-tested in BIOS and UEFI. Check it with: sha256s
 files=("${iso}" "${out}/SHA256SUMS")
 [[ -f ${out}/SHA256SUMS.asc ]] && files+=("${out}/SHA256SUMS.asc")
 if gh release view "${tag}" -R "${repo}" >/dev/null 2>&1; then
+	# Same day, new ISO: untested again, so the ISO before it is offered meanwhile.
+	previous=$(gh api "repos/${repo}/releases?per_page=100" \
+		--jq ".[] | select(.prerelease | not) | .tag_name | select(startswith(\"iso-\") and . < \"${tag}\")" | sort | tail -1)
+	gh release edit "${tag}" -R "${repo}" --prerelease
+	[[ -z ${previous} ]] || gh release edit "${previous}" -R "${repo}" --latest
 	gh release upload "${tag}" -R "${repo}" --clobber "${files[@]}"
 else
-	gh release create "${tag}" -R "${repo}" --title "yoiCore-linux ${date}" --latest --notes "${notes}" "${files[@]}"
+	gh release create "${tag}" -R "${repo}" --title "yoiCore-linux ${date}" --prerelease --notes "${notes}" "${files[@]}"
 fi
 msg "published: https://github.com/${repo}/releases/tag/${tag}"

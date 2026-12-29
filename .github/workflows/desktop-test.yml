@@ -28,7 +28,7 @@ on:
         description: "With login: seconds by which the text login of tty2 is late"
         required: false
       tag:
-        description: "ISO release tag (empty: the latest release)"
+        description: "ISO release tag (empty: the newest ISO)"
         required: false
 permissions:
   contents: read
@@ -58,7 +58,9 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p work/iso && cd work/iso
-          gh release download ${TAG:+"$TAG"} -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
+          # The newest ISO, tested or not: "latest" is only the last one that passed.
+          TAG=${TAG:-$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name | select(startswith("iso-"))' | sort | tail -n 1)}
+          gh release download "$TAG" -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
           ../../tests/vm/verify-iso.sh .
       - name: Start ${{ matrix.desktop }}
         env:

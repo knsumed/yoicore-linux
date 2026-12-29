@@ -191,7 +191,7 @@ tests/vm/system-test.sh ISO              # E2E-5 (KVM, Internet)
 ```
 
 On GitHub: Actions → `install-test` → Run workflow. `tests` is a JSON list of
-`bios`, `uefi`, `advina`, `system`; `tag` is the release (empty: the latest).
+`bios`, `uefi`, `advina`, `system`; `tag` is the release (empty: the newest ISO).
 
 ## 8. Checklist for a real PC
 

@@ -13,7 +13,8 @@ one commit that each run replaces by a force-push: never work on it. By hand:
 
 The repository holds two kinds of release:
 
-- **`iso-<date>`**, marked latest. It contains
+- **`iso-<date>`**. It starts as a pre-release; the workflow `install-test`
+  marks it latest once all its tests pass (C103). It contains
   `yoicore-<date>-x86_64.iso`, `SHA256SUMS`, and `SHA256SUMS.asc` once builds
   are signed.
 - **`packages`, `packages-2` … `packages-28`**. This is the binhost: every
