@@ -16,7 +16,7 @@ SLOT="6"
 KEYWORDS="amd64"
 IUSE="gles2-only usb"
 
-DEPEND="
+COMMON_DEPEND="
 	>=dev-qt/qtbase-${QTMIN}:6[dbus,gles2-only=,gui,vulkan,widgets]
 	>=dev-qt/qtdeclarative-${QTMIN}:6
 	>=kde-frameworks/kauth-${KFMIN}:6
@@ -32,10 +32,13 @@ DEPEND="
 	gles2-only? ( >=media-libs/mesa-24.1.0_rc1[opengl] )
 	usb? ( virtual/libusb:1 )
 "
-RDEPEND="${DEPEND}
+RDEPEND="${COMMON_DEPEND}
 	>=dev-qt/qttools-${QTMIN}:6[qdbus]
 	>=kde-frameworks/kirigami-${KFMIN}:6
 	>=kde-plasma/systemsettings-${KDE_CATV}:6
+"
+DEPEND="${COMMON_DEPEND}
+	dev-util/vulkan-headers
 "
 BDEPEND="
 	>=kde-frameworks/kcmutils-${KFMIN}:6

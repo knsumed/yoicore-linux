@@ -651,7 +651,7 @@ toolchain_src_unpack() {
 #---->> src_prepare <<----
 
 toolchain_src_prepare() {
-	export BRANDING_GCC_PKGVERSION="Gentoo ${GCC_PVR}"
+	export BRANDING_GCC_PKGVERSION="yoiCore ${GCC_PVR}"
 	cd "${S}" || die
 
 	do_gcc_gentoo_patches

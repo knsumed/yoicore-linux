@@ -127,7 +127,7 @@ src_prepare() {
 }
 
 pkgversion() {
-	printf "Gentoo ${PVR}"
+	printf "yoiCore ${PVR}"
 	[[ -n ${PATCHVER} ]] && printf " p${PATCHVER}"
 }
 

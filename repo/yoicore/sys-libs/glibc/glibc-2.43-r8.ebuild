@@ -784,7 +784,7 @@ foreach_abi() {
 }
 
 glibc_banner() {
-	local b="Gentoo ${PVR}"
+	local b="yoiCore ${PVR}"
 	[[ -n ${PATCH_VER} ]] && ! use vanilla && b+=" (patchset ${PATCH_VER})"
 	echo "${b}"
 }
