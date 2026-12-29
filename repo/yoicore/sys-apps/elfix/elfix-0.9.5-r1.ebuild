@@ -11,7 +11,7 @@ else
 	KEYWORDS="amd64"
 fi
 
-DESCRIPTION="Suite of tools to work with ELF objects on Hardened Gentoo"
+DESCRIPTION="Suite of tools to work with ELF objects"
 HOMEPAGE="https://www.gentoo.org/proj/en/hardened/pax-quickstart.xml
 	https://dev.gentoo.org/~blueness/elfix/"
 

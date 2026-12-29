@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="Meta ebuild for LXDE, the Lightweight X11 Desktop Environment"
+DESCRIPTION="Meta package for LXDE, the Lightweight X11 Desktop Environment"
 HOMEPAGE="https://wiki.lxde.org/en/Status_of_LXDE_components"
 
 LICENSE="metapackage"

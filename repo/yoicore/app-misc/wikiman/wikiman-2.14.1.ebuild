@@ -5,7 +5,7 @@ EAPI=8
 
 inherit shell-completion
 
-DESCRIPTION="Offline search engine for manual pages, Arch Wiki, Gentoo Wiki and other documentation"
+DESCRIPTION="Offline search engine for manual pages, Arch Wiki and other documentation"
 HOMEPAGE="https://github.com/filiparag/wikiman"
 SRC_URI="
 	https://github.com/filiparag/wikiman/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz

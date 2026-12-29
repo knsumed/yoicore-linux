@@ -36,7 +36,7 @@ system.runtime@4.3.1
 
 inherit dotnet-pkg
 
-DESCRIPTION="Gentoo tools for .NET packages maintenance"
+DESCRIPTION="Tools for .NET packages maintenance"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Dotnet
 	https://gitweb.gentoo.org/proj/dotnet/gentoo-dotnet-maintainer-tools.git/"
 

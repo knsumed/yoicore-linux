@@ -5,7 +5,7 @@ EAPI=8
 
 inherit multilib multilib-build
 
-DESCRIPTION="Meta-ebuild for clang runtime libraries"
+DESCRIPTION="Meta package for clang runtime libraries"
 HOMEPAGE="https://clang.llvm.org/"
 S=${WORKDIR}
 

@@ -5,7 +5,7 @@ EAPI=8
 
 inherit systemd tmpfiles
 
-DESCRIPTION="Gentoo Asterisk init scripts"
+DESCRIPTION="Asterisk init scripts"
 HOMEPAGE="https://github.com/jkroonza/asterisk-base"
 SRC_URI="https://github.com/jkroonza/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
 

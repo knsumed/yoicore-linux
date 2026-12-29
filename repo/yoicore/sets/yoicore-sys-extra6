@@ -24,7 +24,6 @@ sys-auth/pam_p11
 app-admin/fam
 sys-auth/realtime-base
 sys-libs/lwp
-app-admin/gentoo-perl-helpers
 app-admin/webapp-config
 sys-block/ndctl
 app-admin/clustershell

@@ -5,7 +5,7 @@ EAPI=7
 
 inherit xdg
 
-DESCRIPTION="Some gnome-colors iconsets including a Gentoo one"
+DESCRIPTION="Some gnome-colors iconsets"
 HOMEPAGE="https://code.google.com/p/gnome-colors/"
 SRC_URI="https://gnome-colors.googlecode.com/files/gnome-colors-${PV}.tar.gz
 	https://dev.gentoo.org/~pacho/gnome-gentoo-${PV}.tar.gz"

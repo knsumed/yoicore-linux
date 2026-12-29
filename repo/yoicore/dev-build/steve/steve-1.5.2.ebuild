@@ -7,7 +7,7 @@ PYTHON_COMPAT=( python3_{12..15} )
 
 inherit linux-info meson python-any-r1 systemd udev
 
-DESCRIPTION="A load-balancing jobserver for Gentoo"
+DESCRIPTION="A load-balancing jobserver"
 HOMEPAGE="https://gitweb.gentoo.org/proj/steve.git/"
 SRC_URI="
 	https://distfiles.gentoo.org/pub/dev/mgorny%40gentoo.org/steve/${P}.tar.xz

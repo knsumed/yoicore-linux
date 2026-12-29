@@ -8,14 +8,16 @@ yoiCore-linux is a general-purpose desktop Linux distribution for x86_64,
 installed from **binary packages**. It is a **personal prototype** made by
 one maintainer.
 
-- Seeded from **Linux From Scratch**, not from another distribution's binaries.
-- **Portage** and EAPI 8 ebuilds underneath; its own front-end, **`yoi`**, on top.
+- Built from source with the method of **Linux From Scratch**, not from another
+  distribution's binaries.
+- Its own package manager, **`yoi`**, written in Rust: every package comes ready
+  made, nothing is compiled on your computer.
 - **Clang/LLVM 22** as the default compiler (GCC where a package needs it),
   glibc, **OpenRC**, no systemd.
 - Default desktop: **advina**. Others can be installed from the repository.
 
-It is not affiliated with Gentoo or with the Linux From Scratch project. Its
-lineage from both is documented in the [architecture](docs/architecture.md).
+Whose work it uses, and under which licences, is in
+[Licences and credits](https://yoicore.pages.dev/wiki#credits).
 
 ## Status (2026-12-25)
 
@@ -26,7 +28,7 @@ lineage from both is documented in the [architecture](docs/architecture.md).
 | Packages | about 19,600 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
 | Other desktops | The installer offers 46 desktops and window managers and installs each with its login screen. Each was logged into in a virtual machine, except the newest changes (see the [roadmap](docs/roadmap.md)); on real hardware, only the text console has been tried |
-| `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only; `--source` compiles with Portage. On the ISO since `iso-20261225` |
+| `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only. On the ISO since `iso-20261225` |
 
 Know this before you try it:
 

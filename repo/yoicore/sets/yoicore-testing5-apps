@@ -31,11 +31,7 @@ app-admin/exo
 app-admin/fatrace
 app-admin/filewatcher
 app-admin/fsvs
-app-admin/gentoo-retirement-scripts
-app-admin/gentoo-rsync-mirror
-app-admin/gentoo_update
 app-admin/github-backup-utils
-app-admin/go-updater
 app-admin/graylog
 app-admin/grub-customizer
 app-admin/himitsu-keyring
@@ -105,7 +101,6 @@ app-backup/kopia
 app-backup/kopia-ui-bin
 app-backup/mirdir
 app-backup/pdumpfs
-app-backup/portage-snapper
 app-backup/rdedup
 app-backup/rdumpfs
 app-backup/rdup
@@ -302,7 +297,6 @@ app-emacs/doom-themes
 app-emacs/dropdown-list
 app-emacs/dts-mode
 app-emacs/earthfile-mode
-app-emacs/ebuild-run-mode
 app-emacs/edb
 app-emacs/edit-list
 app-emacs/edit-server
@@ -504,7 +498,6 @@ app-metrics/mysqld_exporter
 app-metrics/nftables-exporter
 app-metrics/nginx-vts-exporter
 app-metrics/openvpn_exporter
-app-metrics/portage-exporter
 app-metrics/postfix_exporter
 app-metrics/postgres_exporter
 app-metrics/process-exporter
@@ -621,7 +614,6 @@ app-misc/pipes-rs
 app-misc/proctl
 app-misc/qlcplus
 app-misc/qman
-app-misc/qview
 app-misc/razertool
 app-misc/rover
 app-misc/rtlamr
@@ -646,7 +638,6 @@ app-misc/urlview-ng
 app-misc/vcontrold
 app-misc/via
 app-misc/vittk
-app-misc/vrms-gentoo
 app-misc/walld
 app-misc/wally-cli
 app-misc/wayvr
@@ -683,26 +674,6 @@ app-pda/jpilot
 app-pda/libirecovery
 app-pda/libtatsu
 app-pda/pilot-link
-app-portage/appswipe
-app-portage/carnage
-app-portage/diffmask
-app-portage/eschwartz-dev-scripts
-app-portage/fetchcommandwrapper
-app-portage/g-octave
-app-portage/gentle
-app-portage/gentoodo
-app-portage/golop
-app-portage/gpkg
-app-portage/gverify
-app-portage/kuroneko
-app-portage/kuroo
-app-portage/portage-lostfiles
-app-portage/portage-wizard
-app-portage/portagecfg
-app-portage/portico
-app-portage/pupgrade
-app-portage/repo-commit
-app-portage/showbuild
 app-shells/carapace
 app-shells/fre
 app-shells/fzf-fish
@@ -731,7 +702,6 @@ app-text/fblog
 app-text/fbpdf
 app-text/ford
 app-text/frog
-app-text/gentoo-dtd
 app-text/groonga
 app-text/groonga-normalizer-mysql
 app-text/htmlrecode

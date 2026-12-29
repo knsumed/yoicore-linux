@@ -5,7 +5,7 @@ EAPI=8
 
 inherit systemd udev
 
-DESCRIPTION="Gentoo Network Interface Management Scripts"
+DESCRIPTION="Network Interface Management Scripts"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Netifrc"
 
 if [[ ${PV} == 9999 ]]; then

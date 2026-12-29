@@ -10,7 +10,6 @@ app-office/hledger-iadd
 app-office/hledger-interest
 app-office/hledger-ui
 app-office/hledger-web
-app-portage/hackport
 app-text/pandoc
 app-text/pandoc-cli
 app-text/pandoc-crossref

@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-pub const SETS: &str = "var/db/repos/yoicore/sets";
+pub const SETS: &str = "usr/share/yoicore/repo/sets";
 const USER_SETS: &str = "etc/portage/sets";
 
 /// Replaces every `@name` in `words` with the atoms of its set file (sets

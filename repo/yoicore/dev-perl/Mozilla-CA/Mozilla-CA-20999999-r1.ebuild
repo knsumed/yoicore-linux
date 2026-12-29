@@ -6,7 +6,7 @@ EAPI=8
 inherit perl-module
 SRC_URI="https://dev.gentoo.org/~dilfridge/distfiles/${P}.tar.gz"
 
-DESCRIPTION="Mozilla's CA cert bundle in PEM format (Gentoo stub)"
+DESCRIPTION="Mozilla's CA cert bundle in PEM format (uses the system's)"
 
 LICENSE="MPL-2.0"
 SLOT="0"

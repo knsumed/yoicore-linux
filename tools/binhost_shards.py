@@ -90,8 +90,9 @@ def descriptions(repo: Path) -> dict[str, str]:
 
 def described(block: str, texts: dict[str, str]) -> str:
     text = texts.get(key(block)[0])
-    if not text or field(block, "DESC"):
+    if not text or field(block, "DESC") == text:
         return block
+    block = re.sub(r"^DESC: .*\n", "", block, flags=re.M)
     return re.sub(r"^CPV: .*", lambda m: f"{m[0]}\nDESC: {text}", block, count=1, flags=re.M)
 
 

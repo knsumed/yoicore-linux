@@ -515,7 +515,7 @@ def test_desktop_advina_steps():
     }, detect_firmware=lambda: "uefi")
     assert plan.desktop == "advina" and "advina" in plan.summary()
     st = steps.build_steps(plan)
-    yoi = [s.argv[2:] for s in st if s.argv[2:3] == ("yoi",) and "setup" not in s.argv]
+    yoi = [s.argv[2:] for s in st if s.argv[2:3] == ("yoi",)]
     assert yoi == [("yoi", "refresh"), ("yoi", "--yes", "install", "@yoicore-desktop")]
     assert titles_dns_before(st)
     titles = [s.title for s in st]

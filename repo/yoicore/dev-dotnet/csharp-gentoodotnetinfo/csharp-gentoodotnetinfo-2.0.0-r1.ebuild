@@ -23,7 +23,7 @@ system.reflection.metadata@1.6.0
 
 inherit dotnet-pkg
 
-DESCRIPTION=".NET information tool for Gentoo"
+DESCRIPTION=".NET information tool"
 HOMEPAGE="https://gitweb.gentoo.org/proj/dotnet/csharp-gentoodotnetinfo.git/"
 
 if [[ "${PV}" == *9999* ]] ; then

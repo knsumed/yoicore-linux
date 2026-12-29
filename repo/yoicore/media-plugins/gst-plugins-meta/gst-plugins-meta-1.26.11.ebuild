@@ -5,7 +5,7 @@ EAPI=8
 
 inherit multilib-build
 
-DESCRIPTION="Meta ebuild to pull in gst plugins for apps"
+DESCRIPTION="Meta package to pull in gst plugins for apps"
 HOMEPAGE="https://gstreamer.freedesktop.org/"
 
 LICENSE="metapackage"

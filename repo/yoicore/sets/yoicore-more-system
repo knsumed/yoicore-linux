@@ -1,7 +1,6 @@
 # yoiCore: large import from the stable Gentoo tree, system
 app-admin/awscli
 app-admin/drush
-app-admin/emacs-updater
 app-admin/filebeat
 app-admin/gam-server
 app-admin/gamin
@@ -67,7 +66,6 @@ net-analyzer/cacti-spine
 net-analyzer/firewalk
 net-analyzer/gsa
 net-analyzer/ippl
-net-analyzer/nagios-check_glsa2
 net-analyzer/nagios-check_ipmi_sensor
 net-analyzer/nagios-check_linux_bonding
 net-analyzer/nagios-check_multiple

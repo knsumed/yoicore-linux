@@ -13,15 +13,12 @@ app-dicts/myspell-tn
 app-dicts/myspell-zu
 app-doc/autobook
 app-doc/diveintopython
-app-doc/eclass-manpages
 app-doc/linux-device-drivers
 app-doc/mathjax-docs
-app-doc/pms-bin
 app-editors/zed
 app-emulation/libcacard
 app-emulation/virt-firmware
 app-emulation/virtio-win
-app-eselect/eselect-repository
 app-eselect/eselect-timezone
 app-i18n/transifex-client
 app-laptop/hdaps-gl
@@ -33,4 +30,3 @@ app-misc/timestamp
 app-misc/upterm
 app-mobilephone/anyremote
 app-office/libreoffice-l10n
-app-portage/pycargoebuild

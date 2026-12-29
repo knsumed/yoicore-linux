@@ -7,7 +7,6 @@ dev-util/cargo-nextest
 dev-util/btfdump
 dev-util/rinstall
 dev-util/pkgcruft
-sys-apps/pkgcraft-tools
 dev-libs/blazesym_c
 dev-util/sccache
 app-admin/git-credential-gopass

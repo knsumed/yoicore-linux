@@ -18,7 +18,6 @@ sys-cluster/kube-scheduler
 sys-cluster/cluster-glue
 sys-cluster/resource-agents
 sys-cluster/glusterfs
-sys-kernel/genkernel
 sys-apps/busybox
 sys-fabric/opensm
 sys-devel/clang-crossdev-wrappers
@@ -33,4 +32,3 @@ sys-apps/qingy
 sys-devel/multilib-gcc-wrapper
 sys-process/minit
 sys-fs/static-dev
-sys-apps/gentoo-wsl-config

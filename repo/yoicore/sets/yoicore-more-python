@@ -15,7 +15,6 @@ dev-python/cysignals
 dev-python/cython-test-exception-raiser
 dev-python/dirty-equals
 dev-python/django-configurations
-dev-python/docutils-glep
 dev-python/doit-py
 dev-python/flask-compress
 dev-python/flask-sphinx-themes

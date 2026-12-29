@@ -31,11 +31,7 @@ app-admin/exo
 app-admin/fatrace
 app-admin/filewatcher
 app-admin/fsvs
-app-admin/gentoo-retirement-scripts
-app-admin/gentoo-rsync-mirror
-app-admin/gentoo_update
 app-admin/github-backup-utils
-app-admin/go-updater
 app-admin/graylog
 app-admin/grub-customizer
 app-admin/himitsu-keyring
@@ -105,7 +101,6 @@ app-backup/kopia
 app-backup/kopia-ui-bin
 app-backup/mirdir
 app-backup/pdumpfs
-app-backup/portage-snapper
 app-backup/rdedup
 app-backup/rdumpfs
 app-backup/rdup
@@ -191,7 +186,6 @@ app-metrics/mysqld_exporter
 app-metrics/nftables-exporter
 app-metrics/nginx-vts-exporter
 app-metrics/openvpn_exporter
-app-metrics/portage-exporter
 app-metrics/postfix_exporter
 app-metrics/postgres_exporter
 app-metrics/process-exporter

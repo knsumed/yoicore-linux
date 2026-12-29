@@ -1,5 +1,5 @@
 # yoiCore-linux: developer entry points (test plan §1, §7).
-#   make test      L1: unit tests (yoi, installer, pipeline, tools)
+#   make test      L1: unit tests (installer, pipeline, tools)
 #   make lint      L2: shellcheck, bash -n on ebuilds/eclasses, repository layout
 #   make check     test + lint
 #   make pkgcheck  J2.3 gate: pkgcheck over ::yoicore (needs pkgcheck, bash >= 5.3)
@@ -18,7 +18,6 @@ LFS_STEPS := $(shell find bootstrap/lfs -name '*.sh')
 check: test lint
 
 test:
-	cd yoi && $(PYTHON) -m pytest -q
 	cd installer && $(PYTHON) -m pytest -q
 	$(PYTHON) -m pytest -q pipeline/tests tools/tests
 
@@ -65,7 +64,8 @@ selftest:
 # the commit id), with a fixed mtime and gzip -n, so the same
 # sources always give the same bytes (and the same Manifest hashes).
 VERSION    ?= 0.1.0
-DIST_FILES := LICENSE README.md yoi yoi2 installer \
+DIST_FILES := LICENSE README.md yoi2 installer \
+              repo/yoicore/sets repo/yoicore/profiles repo/yoicore/metadata/layout.conf \
               branding/README.md branding/yoi-logo.png branding/yoi-logo-transparent.png \
               branding/yoi-ascii.txt branding/yoi-ascii.ans branding/grub branding/fastfetch
 DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
@@ -79,7 +79,7 @@ dist:
 		HEAD^{tree} -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
-DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-source $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding
+DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding $(REPO)/app-misc/yoicore-sets
 
 manifest: dist
 	$(PYTHON) tools/dist_manifest.py $(DIST) $(DIST_PKGS)

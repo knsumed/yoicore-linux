@@ -416,37 +416,20 @@ fn two_at_once() {
 }
 
 #[test]
-fn compiling_is_left_to_portage() {
-    let mut w = World::new("source");
+fn names_that_are_not_clear() {
+    let mut w = World::new("names");
     w.publish("app-misc/hello-1", "", "", &[("hello", Some("x"), 0o644)]);
     w.ok(&["refresh"]);
-    let repo = w.root().join("var/db/repos/yoicore");
-    for d in ["profiles", "sets", "app-misc/rare"] {
-        fs::create_dir_all(repo.join(d)).unwrap();
-    }
-    fs::write(repo.join("profiles/categories"), "app-editors\napp-misc\n").unwrap();
-    for name in ["rare", "app-misc/rare"] {
-        let (ok, text) = w.yoi(&["install", "hello", name]);
-        assert!(!ok && text.contains("sudo yoi install --source app-misc/rare\n"), "{text}");
-    }
     // Two programs with one name: which one?  A library of that name does not count.
     for (cpv, n) in [("games-emulation/dolphin-1", "a"), ("kde-apps/dolphin-1", "b"), ("app-text/tree-1", "c"), ("dev-cpp/tree-1", "d")] {
         w.publish(cpv, "", "", &[(n, Some("x"), 0o644)]);
     }
     w.ok(&["refresh"]);
-    fs::create_dir_all(repo.join("app-misc/dolphin")).unwrap();
     let (ok, text) = w.yoi(&["install", "dolphin"]);
     assert!(!ok && text.contains("ambiguous: games-emulation/dolphin, kde-apps/dolphin"), "{text}");
     assert!(w.ok(&["install", "tree"]).contains("installing app-text/tree-1"));
     let (ok, text) = w.yoi(&["install", "sets"]);
     assert!(!ok && text.contains("sets: not in the repository"), "{text}");
-    // --source runs yoi-source, the options last.
-    let fake = w.dir.join("yoi-source");
-    fs::write(&fake, "#!/bin/sh\necho \"source: $*\"\nexit 3\n").unwrap();
-    fs::set_permissions(&fake, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    let path = format!("{}:/usr/bin:/bin", w.dir.display());
-    let run = Command::new(env!("CARGO_BIN_EXE_yoi")).args(["--yes", "install", "--source", "rare"]).env("PATH", path).output().unwrap();
-    assert_eq!((run.status.code(), String::from_utf8_lossy(&run.stdout).as_ref()), (Some(3), "source: install rare --yes --source\n"));
 }
 
 #[test]
@@ -459,7 +442,7 @@ fn what_nothing_needs() {
         w.publish(cpv, deps, "", &[(name.as_str(), Some("x"), 0o644)]);
     }
     w.ok(&["refresh"]);
-    let repo = w.root().join("var/db/repos/yoicore");
+    let repo = w.root().join("usr/share/yoicore/repo");
     fs::create_dir_all(repo.join("sets")).unwrap();
     fs::write(repo.join("sets/art"), "app-misc/draw\napp-misc/play\n").unwrap();
     w.ok(&["install", "base", "edit"]);
@@ -601,8 +584,8 @@ fn a_library_changes_under_its_users() {
     // theirs uses the library without saying so.
     let (ok, text) = w.yoi(&["remove", "spell", "icu"]);
     assert!(!ok && text.contains("app-misc/theirs-1 needs libicu.so.78"), "{text}");
-    fs::create_dir_all(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64")).unwrap();
-    fs::write(w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64/packages"), "*app-misc/theirs\n").unwrap();
+    fs::create_dir_all(w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64")).unwrap();
+    fs::write(w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64/packages"), "*app-misc/theirs\n").unwrap();
     assert_eq!(w.ok(&["unneeded"]), "");
 
     add(&mut w, "dev-libs/icu-79", "SLOT: 0/79\nPROVIDES: x86_64: libicu.so.79", "libicu.so.79", "79");
@@ -661,7 +644,7 @@ fn slots_blockers_sets_and_provided() {
     fs::create_dir_all(etc.join("profile")).unwrap();
     fs::write(etc.join("profile/package.provided"), "app-misc/mine-3\n").unwrap();
     fs::write(etc.join("sets/work"), "@system\nx11-misc/desk\n").unwrap();
-    let profile = w.root().join("var/db/repos/yoicore/profiles/yoicore/amd64");
+    let profile = w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64");
     fs::create_dir_all(&profile).unwrap();
     fs::write(profile.join("packages"), "*sys-apps/base\n*sys-kernel/linux\n").unwrap();
     // umask 077 of a careful root must not hide the database from users.
@@ -820,4 +803,24 @@ fn all_lists_in_one_download() {
         let (ok, err, found) = refresh();
         assert!(!ok && err.contains(why) && found.contains("packages-1x 4"), "{err}");
     }
+}
+
+#[test]
+fn an_old_system_loses_its_recipes() {
+    let mut w = World::new("tidy");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("x"), 0o644)]);
+    let old = |f: &str| w.root().join(f);
+    let files = ["var/db/repos/yoicore/.git/HEAD", "etc/portage/repos.conf/yoicore.conf", "usr/bin/ebuild", "usr/sbin/env-update"];
+    for f in files {
+        fs::create_dir_all(old(f).parent().unwrap()).unwrap();
+        fs::write(old(f), "#!/bin/sh\n# Until the next yoi update.\n").unwrap();
+    }
+    fs::write(old("usr/sbin/env-update"), "someone's own").unwrap();
+    // Not before the package that replaces them is there.
+    assert!(!w.ok(&["update"]).contains("recipes") && old(files[0]).exists());
+    fs::create_dir_all(old("usr/share/yoicore/repo/sets")).unwrap();
+    assert!(w.ok(&["update"]).contains("removing the recipes"));
+    assert_eq!(files.map(|f| old(f).exists()), [false, false, false, true]);
+    assert!(!old("var/db/repos/yoicore").exists());
+    assert!(!w.ok(&["update"]).contains("recipes"));
 }

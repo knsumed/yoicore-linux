@@ -76,7 +76,6 @@ dev-perl/File-RsyncP
 dev-perl/Filter
 dev-perl/Frontier-RPC
 dev-perl/GSSAPI
-dev-perl/Gentoo-PerlMod-Version
 dev-perl/HTML-HTMLDoc
 dev-perl/HTML-Mason-PSGIHandler
 dev-perl/HTML-Object

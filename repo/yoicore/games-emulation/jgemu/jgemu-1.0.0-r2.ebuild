@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="Meta ebuild for the Jolly Good API"
+DESCRIPTION="Meta package for the Jolly Good API"
 HOMEPAGE="https://jgemu.gitlab.io/"
 
 LICENSE="metapackage"

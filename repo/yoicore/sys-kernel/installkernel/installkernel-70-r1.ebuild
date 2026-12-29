@@ -5,7 +5,7 @@ EAPI=8
 
 inherit eapi9-ver linux-info
 
-DESCRIPTION="Gentoo fork of installkernel script from debianutils"
+DESCRIPTION="Version of the installkernel script from debianutils"
 HOMEPAGE="
 	https://github.com/projg2/installkernel-gentoo
 	https://wiki.gentoo.org/wiki/Installkernel

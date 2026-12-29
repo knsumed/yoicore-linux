@@ -35,7 +35,6 @@ gnustep-apps/textedit
 gnustep-apps/zipper
 gnustep-base/gnustep-back-art
 gnustep-base/gnustep-back-xlib
-gnustep-base/gnustep-updater
 gnustep-base/libobjc2
 gnustep-base/mknfonts
 gnustep-libs/dbuskit

@@ -61,7 +61,6 @@ dev-util/0xtools
 dev-util/ROPgadget
 dev-util/argouml
 dev-util/aruba
-dev-util/ebuildtester
 dev-util/intel-graphics-compiler
 dev-util/japi-compliance-checker
 dev-util/jenkins-bin
@@ -70,7 +69,6 @@ dev-util/kdevelop-php
 dev-util/kdevelop-python
 dev-util/lttng-ust
 dev-util/oprofile
-dev-util/pkgdev
 dev-util/selenium-manager
 dev-util/weka
 dev-vcs/bfg

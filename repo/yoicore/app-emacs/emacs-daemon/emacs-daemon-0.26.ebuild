@@ -16,7 +16,7 @@ else
 	KEYWORDS="amd64"
 fi
 
-DESCRIPTION="Gentoo support for Emacs running as a server in the background"
+DESCRIPTION="Service for Emacs running as a server in the background"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Emacs"
 
 LICENSE="GPL-2+"

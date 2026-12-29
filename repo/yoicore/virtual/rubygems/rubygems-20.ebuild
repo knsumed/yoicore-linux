@@ -6,7 +6,7 @@ USE_RUBY="ruby32 ruby33"
 
 inherit ruby-ng
 
-DESCRIPTION="Virtual ebuild for rubygems"
+DESCRIPTION="Virtual package for rubygems"
 SLOT="0"
 KEYWORDS="amd64"
 

@@ -28,7 +28,7 @@ pub fn running() -> Option<(String, String)> {
 fn root_of(mountinfo: &str) -> Option<(String, String)> {
     let mounts = || mountinfo.lines().map(|l| l.split(' ').collect::<Vec<_>>()).filter(|f| f.len() > 6);
     mounts().find(|f| f[4] == "/boot")?;
-    let f = mounts().filter(|f| f[4] == "/").last()?;
+    let f = mounts().rfind(|f| f[4] == "/")?;
     let dash = f.iter().position(|w| *w == "-")?;
     let ours = f[3] == "/@" || f[3].starts_with("/@snapshots/");
     (ours && f.get(dash + 1) == Some(&"btrfs")).then(|| (f[3].to_string(), f[dash + 2].to_string()))
@@ -345,6 +345,7 @@ mod tests {
         s.write_menu().unwrap();
         let menu = fs::read_to_string(s.boot.join("grub/custom.cfg")).unwrap();
         assert!(menu.find("menuentry '2: ").unwrap() < menu.find("menuentry '1: ").unwrap());
+        fs::remove_file(s.kept(1).join("grub.cfg")).unwrap(); // linked to the one of version 2
         fs::write(s.kept(1).join("grub.cfg"), "broken").unwrap();
         s.write_menu().unwrap();
         assert_eq!(fs::read_to_string(s.boot.join("grub/custom.cfg")).unwrap().matches("menuentry '").count(), 1);

@@ -159,7 +159,7 @@ phase_ref() {
 }
 
 phase_iso() {
-	local own="app-admin/yoi app-admin/yoi-source app-admin/yoi-installer app-misc/yoicore-branding"
+	local own="app-admin/yoi app-admin/yoi-installer app-misc/yoicore-branding app-misc/yoicore-sets"
 	# make-iso installs from binpkgs only: these and all they need must have the
 	# options of this checkout's profile (USE changes since the stage3), and a
 	# resumed chain does not run the phases above again.

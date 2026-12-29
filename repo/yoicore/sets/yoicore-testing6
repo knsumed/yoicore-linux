@@ -47,7 +47,6 @@ app-i18n/mozc
 app-i18n/pyzy
 app-laptop/inputactions-kwin
 app-metrics/nginx-lua-prometheus
-app-misc/calamares-gentoo-livecd
 app-misc/doublecmd
 app-misc/ledit
 app-misc/libation
@@ -68,8 +67,6 @@ app-officeext/ct2n
 app-officeext/dmaths
 app-officeext/ooofbtools
 app-officeext/texmaths
-app-portage/pfl
-app-portage/zig-recipe
 app-shells/ctypes-sh
 app-shells/fsh
 app-shells/mpibash
@@ -315,7 +312,6 @@ dev-python/pydub
 dev-python/pygresql
 dev-python/pymdown-lexers
 dev-python/pympress
-dev-python/pyproject2ebuild
 dev-python/pyrime
 dev-python/pysnmp-mibs
 dev-python/pytest-mypy-plugins

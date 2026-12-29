@@ -97,34 +97,18 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Delete the downloaded packages | `sudo yoi clean` | `pacman -Scc` |
 | Go back to the system before an update (btrfs) | `sudo yoi rollback` | - |
 
-`yoi` is written in Rust and does not call Portage to install, update or
-remove; it keeps Portage's database, so `emerge` works on the same system.
+`yoi` is the only package manager, and it is written in Rust.
 There is no equivalent of `pacman -F` (search the files of packages that are
 not installed).
 
 `yoi remove` refuses packages of the base system, and stops when another
 package still needs the one you named (`--force` skips both).
 
-### Binary or source?
+### Nothing is compiled here
 
-`yoi` installs binary packages only. When a package has a recipe but no binary
-yet, it installs nothing and prints the command that compiles it:
-
-```sh
-sudo yoi install --source NAME
-```
-
-This runs `yoi-source`, a front-end of Portage. It compiles the packages you
-name, and what they need when it has no binary. It can take hours; it installs
-the compiler first if it is missing. In the list, `[binary ...]` is downloaded
-and `[ebuild ...]` is compiled.
-
-An older version of this guide proposed `--getbinpkgonly` in
-`/etc/portage/make.conf/90-local.conf`. Remove that line: it blocks `--source`.
-
-`yoi setup` writes the compiler flags for your processor; the installer already
-ran it. Do not install `cpuid2cpuflags` and run it again unless you want
-to compile: the processor flags it adds differ from the published packages.
+Every package comes ready made. If the one you want is missing, look for it on
+[Flathub](#flatpak-applications) or ask for it on
+[GitHub](https://github.com/knsumed/yoicore-linux/issues).
 
 ### Flatpak applications
 
@@ -150,23 +134,14 @@ desktop from the installer: `sudo yoi install flatpak`. To do without Flathub:
 sudo yoi update
 ```
 
-This downloads the package list and, when they changed, the recipes and sets
-(about 36 MB the first time) from the branch `recipes` of the public
-repository, then updates every package. Nothing is compiled.
-
-`sudo yoi update --source` also builds what has a newer recipe but no binary.
-It leaves out yoiCore's own packages (`app-admin/yoi`, `app-admin/yoi-source`,
-`app-admin/yoi-installer`, `app-misc/yoicore-branding`): their source has no
-public address yet. `sudo yoi update` brings their new binaries.
+This downloads the package list, then updates every package. Nothing is compiled.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO
 in a chroot, not yet on an installed machine.
 
-To only fetch the recipes, and see packages and sets added since, run
-`sudo emaint sync --auto`.
-
-Do not edit files in `/var/db/repos/yoicore`: every sync discards the changes.
+On a system installed before `iso-20261229`, the second update removes the
+750 MB of recipes, which `yoi` no longer needs.
 
 When a set you installed gets new packages, `yoi update` offers them, but not
 those of the set that you removed. `yoi update` removes nothing by itself. It says when packages are not needed
@@ -174,37 +149,13 @@ any more; `sudo yoi remove --unneeded` removes them after a question. The
 kernel that is running is kept; older ones are removed.
 
 When an update changes a file you edited in `/etc`, your version stays and the
-new one is saved beside it as `._cfg0000_NAME`. Merge them with
-`sudo dispatch-conf`.
+new one is saved beside it as `._cfg0000_NAME`. Compare
+them with `diff -u FILE ._cfg0000_FILE`, take over what you want, and delete
+the new one.
 
 ### Systems installed from `iso-20261223` or older
 
-Their settings name a server that never existed, and `yoi update` stops with
-"repository sync or signature verification failed; nothing was updated". Do this once:
-
-```sh
-sudo rm -rf /var/db/repos/gentoo
-sudo chown -R root:root /etc/portage
-sudo yoi install dev-vcs/git
-cd /var/db/repos
-sudo git clone --depth 1 --branch recipes https://github.com/knsumed/yoicore-linux.git yoicore.new
-sudo mv yoicore yoicore.old
-sudo mv yoicore.new yoicore
-sudo emerge --oneshot sys-apps/dbus sys-apps/portage
-sudo curl -fL -o /etc/portage/repos.conf/yoicore.conf \
-  https://raw.githubusercontent.com/knsumed/yoicore-linux/main/config/client/etc/portage/repos.conf/yoicore.conf
-sudo sed -i '/verify-commit-signature/s/true/false/' /etc/portage/repos.conf/yoicore.conf
-sudo emaint sync --auto
-```
-
-The last line must end with "returned code = 0"; then delete `yoicore.old`.
-
-The first line removes Gentoo's own repository, which `yoi update` fetched on
-these systems: Portage would take newer packages from it and mix them with
-these. The new `sys-apps/portage` no longer knows that repository. The second
-line takes the settings back from user number 1001, who owned them by mistake.
-Reinstalling `sys-apps/dbus` repairs the file that kept every desktop session
-from starting on these ISOs.
+Their `yoi` cannot update them. Keep your files, and install from a newer ISO.
 
 ## Choosing a desktop
 
@@ -413,36 +364,22 @@ system installed before that, there are no versions. What always works:
 - **Kernel:** each kernel version is installed beside the others. Choose the
   previous one under "Advanced options" in the GRUB menu, as long as it was not
   removed by the cleanup.
-- **A package:** the online repository keeps one version only. The packages your
-  system downloaded stay in `/var/cache/binpkgs` until you clean them. To
-  install an older one again:
-
-  ```sh
-  sudo emerge --ask --usepkgonly --getbinpkg=n =category/name-1.2.3
-  ```
-
-  The next update installs the newer version again. A version that came with the ISO
-  is not in this cache.
+- **A package:** the online repository keeps one version only.
 
 ## Troubleshooting
 
 | Problem | What to do |
 |---|---|
-| "the recipes and sets stay as they are" | the packages were updated all the same. Check the network; on an old ISO, see [Updating](#systems-installed-from-iso-20261223-or-older). If the message names a `.lock` file (an update was cut off): `sudo find /var/db/repos/yoicore/.git -name '*.lock' -delete`, then update again |
 | "The packages were published again" | `sudo yoi refresh`, then the same command |
 | "nothing was installed, because ..." | a package has no good signature: do not install it; tell us its name |
-| "no such set" | refresh the recipes ([Updating](#updating)) |
-| "masked by: ... license(s)" | the licence is not accepted by default; read it in `/var/db/repos/yoicore/licenses`, then add `category/name licence` to a file in `/etc/portage/package.license/` |
+| "no such set" | `sudo yoi update` brings the newest sets |
 | The installer offers no desktop | no network was found: connect a cable or [Wi-Fi](#wi-fi-during-the-installation), then open Desktop again |
 | Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
 | No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |
-| A build failed | its log is in `/var/log/portage` |
 
-Exit codes of `yoi`: 0 success, 1 failure, 2 usage error. With `--source`: 1
-usage error, 2 refused by policy, 3 `emerge` failed, 4 a build failed with every
-compiler setting, 5 sync or signature check failed.
+Exit codes of `yoi`: 0 success, 1 failure, 2 usage error.
 
 Report problems at <https://github.com/knsumed/yoicore-linux/issues>, with
 the command, its output and the date of your ISO.

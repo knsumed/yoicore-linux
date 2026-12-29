@@ -129,7 +129,6 @@ touch "${target}/${chroot_ok}"
 # iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
 # the live medium only: with advina, NetworkManager uses wpa_supplicant.
 # chrony: sets the clock; with a wrong one HTTPS fails, during the installation too (C93).
-# git: `yoi update` fetches the recipes with it (repos.conf, C66).
 # openpgp-keys-yoicore: the public key and Portage's verify keyring
 # (/etc/portage/gnupg), once the maintainer has exported the key.
 keys=()
@@ -149,7 +148,7 @@ fi
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
-	sys-fs/btrfs-progs sys-fs/cryptsetup dev-vcs/git net-misc/chrony "${keys[@]}"
+	sys-fs/btrfs-progs sys-fs/cryptsetup net-misc/chrony "${keys[@]}"
 # @system as the builder has it: the stage3 may predate a profile change
 # (USE) or an update, and the binhost's packages were built against these.
 emerge_binary "${target}" --update --deep --changed-use @system
@@ -158,8 +157,7 @@ emerge_binary "${target}" --update --deep --changed-use @system
 # glibc is updated; the installer writes the chosen one.)
 echo 'C.UTF-8 UTF-8' > "${target}/etc/locale.gen"
 # The stage3 has its own builds of its packages, and the tools they were made
-# with: leave the latter out (yoi installs the compiler when --source needs it)
-# and take the published builds, or the first `yoi update` of a new system
+# with: leave the latter out and take the published builds, or the first `yoi update` of a new system
 # replaces 300 packages that have not changed.  An unsigned test build does not
 # match the signed binhost: as it is.
 if [[ -n ${YOI_ISO_KEY:-} ]]; then
@@ -170,7 +168,7 @@ if [[ -n ${YOI_ISO_KEY:-} ]]; then
 fi
 # The checkout's files keep the builder's uid 1001, which the second user of an
 # installed system would get: these decide what root installs.
-chown -R 0:0 "${target}/etc/portage" "${target}/var/db/repos/yoicore"
+chown -R 0:0 "${target}/etc/portage"
 # A stage3 bootstrapped before 2026-12-24 gave this helper LFS's group id (18):
 # D-Bus could start no service, elogind first, so no desktop session.
 # shellcheck disable=SC2016 # expanded in the chroot
@@ -180,8 +178,15 @@ chroot "${target}" localedef --inputfile=C --charmap=UTF-8 C.UTF-8
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"
-"${top}/pipeline/seed-recipes.sh" "${target}/var/db/repos/yoicore" \
-	"$(sed -n 's/^sync-uri = //p' "${target}/etc/portage/repos.conf/yoicore.conf")"
+# Portage was needed until here.  The installed system has yoi only: no recipes,
+# no settings for them, and none of the two commands that portage's preinst
+# leaves for an older yoi (C101).
+rm -rf "${target:?}/var/db/repos" "${target}/etc/portage/repos.conf" "${target}/etc/portage/make.profile" \
+	"${target}/etc/portage/package.use" "${target}"/etc/portage/make.conf/00-*.conf \
+	"${target}/usr/bin/ebuild" "${target}/usr/sbin/env-update"
+mkdir -p "${target}/etc/portage/sets"
+left=$(cd "${target}" && find usr/bin usr/sbin -name emerge -o -name ebuild -o -name portageq -o -name emaint)
+[[ -z ${left} ]] || die "commands of Portage in the system: ${left}"
 
 # --- 2. live overlay ------------------------------------------------------------------
 # Copied over the booted root by the initramfs (pipeline/dracut/90yoicore-live):

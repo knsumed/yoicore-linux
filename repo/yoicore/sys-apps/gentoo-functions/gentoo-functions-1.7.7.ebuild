@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson
 
-DESCRIPTION="Base functions required by all Gentoo systems"
+DESCRIPTION="Base functions of system scripts"
 HOMEPAGE="https://gitweb.gentoo.org/proj/gentoo-functions.git"
 
 if [[ ${PV} == 9999* ]]; then

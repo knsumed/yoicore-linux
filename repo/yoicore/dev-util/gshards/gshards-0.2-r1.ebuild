@@ -5,7 +5,7 @@ EAPI=9
 
 inherit crystal-utils toolchain-funcs
 
-DESCRIPTION="Small helper tools to aid installing Crystal packages in Gentoo"
+DESCRIPTION="Small helper tools to aid installing Crystal packages after an update"
 HOMEPAGE="https://git.sysrq.in/gshards/"
 SRC_URI="https://git.sr.ht/~cyber/${PN}/archive/${PV}.tar.gz -> ${P}.srht.tar.gz"
 

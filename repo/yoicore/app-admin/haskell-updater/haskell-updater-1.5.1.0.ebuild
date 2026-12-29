@@ -9,7 +9,7 @@ EAPI=8
 CABAL_FEATURES="nocabaldep"
 inherit haskell-cabal
 
-DESCRIPTION="Rebuild Haskell dependencies in Gentoo"
+DESCRIPTION="Rebuild Haskell dependencies after an update"
 HOMEPAGE="https://github.com/gentoo-haskell/haskell-updater#readme"
 
 LICENSE="GPL-3+"

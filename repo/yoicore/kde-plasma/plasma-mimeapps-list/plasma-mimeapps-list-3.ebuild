@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="Gentoo curated mimeapps list for KDE Plasma"
+DESCRIPTION="Default mimeapps list for KDE Plasma"
 HOMEPAGE="https://specifications.freedesktop.org/mime-apps-spec/mime-apps-spec-1.0.1.html"
 SRC_URI=""
 S=${WORKDIR}

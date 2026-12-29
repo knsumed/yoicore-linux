@@ -21,17 +21,8 @@ app-office/drawio-desktop-bin
 app-office/joplin-desktop
 app-office/onlyoffice-bin
 app-office/libreoffice-bin
-app-portage/elsw
-app-portage/gentoopm
 app-i18n/yaskkserv
 app-i18n/tegaki-zinnia-japanese
 app-doc/elisp-manual
-app-portage/cfg-update
-app-portage/conf-update
-app-portage/elicense
-app-portage/flaggie
-app-portage/metagen
-app-portage/mirrorselect
-app-portage/portpeek
 app-text/cmigemo
 app-text/zotero-bin

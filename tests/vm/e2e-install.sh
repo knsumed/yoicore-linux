@@ -29,7 +29,7 @@
 #   --keymap K      console keymap of the answers (default us)
 #   --encrypt PASSWORD  encrypt the disk, then type it at the start of the installed system
 #   --install-only  stop after step 2 (debugging the live side)
-#   --keep          keep work/vm/install-<fs>-<fw>.qcow2 (input of e2e-packages.sh)
+#   --keep          keep work/vm/install-<fs>-<fw>.qcow2
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

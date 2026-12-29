@@ -217,13 +217,12 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                    f"{u.name}:{u.name}", home / ".ssh"),
         ]
 
-    # --- 6. services and CPU flags -------------------------------------------------------------------
+    # --- 6. services -------------------------------------------------------------------
     services = plan.services + (("sshd",) if plan.ssh_authorized_keys else ())
     if plan.desktop != "none":       # NetworkManager runs the network there (C69)
         services = tuple(s for s in services if s != "dhcpcd")
     for svc in services:
         steps.append(chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default"))
-    steps.append(chroot(plan, "Detect CPU and write compiler flags", "yoi", "setup"))
 
     # --- 6b. desktop (architecture C51) ------------------------------------------------------------
     if plan.desktop != "none":

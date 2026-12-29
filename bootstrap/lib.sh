@@ -158,6 +158,6 @@ in_chroot() {
 	local jobs=MAKEFLAGS
 	[[ -z ${CHROOT_DIR:-} ]] || jobs=MAKEOPTS
 	chroot "${CHROOT_DIR:-${LFS}}" /usr/bin/env -i HOME=/root TERM="${TERM:-linux}" \
-		PATH=/usr/bin:/usr/sbin:/bin:/sbin "${jobs}=-j${YOI_JOBS}" TESTSUITEFLAGS="-j${YOI_JOBS}" \
+		PATH=/usr/bin:/usr/sbin:/bin:/sbin:/usr/lib/yoi "${jobs}=-j${YOI_JOBS}" TESTSUITEFLAGS="-j${YOI_JOBS}" \
 		/bin/bash "$@"
 }

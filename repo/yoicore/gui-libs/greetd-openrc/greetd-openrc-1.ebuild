@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="OpenRC service for greetd (Gentoo's greetd only ships a systemd unit)"
+DESCRIPTION="OpenRC service for greetd"
 HOMEPAGE="https://git.sr.ht/~kennylevinsen/greetd"
 S="${WORKDIR}"
 

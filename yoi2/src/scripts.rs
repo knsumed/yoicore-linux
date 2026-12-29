@@ -21,6 +21,11 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
+/// Portage's commands are not in PATH: they are for yoi only (C101).
+const ENGINE: &str = "/usr/lib/yoi/ebuild";
+/// Its settings, from app-misc/yoicore-sets.
+const ENGINE_CONFIG: &str = "/usr/share/yoicore/engine";
+
 /// Who runs the scripts: Portage's `ebuild` command, or nobody.
 pub struct Scripts {
     ebuild: Option<PathBuf>,
@@ -367,12 +372,12 @@ fn unpacked(env: &[u8]) -> Option<String> {
 
 impl Scripts {
     /// `YOI_EBUILD` names the command (empty: never run scripts); else
-    /// `ebuild` is looked up in PATH.
+    /// the one of yoi's own directory, or in PATH.
     pub fn detect() -> Scripts {
         let ebuild = match std::env::var_os("YOI_EBUILD") {
             Some(v) if v.is_empty() => None,
             Some(v) => Some(PathBuf::from(v)),
-            None => find_in_path("ebuild"),
+            None => Some(PathBuf::from(ENGINE)).filter(|p| p.is_file()).or_else(|| find_in_path("ebuild")),
         };
         Scripts { ebuild, hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
@@ -673,6 +678,9 @@ pub fn command(program: &Path, root: &Path) -> Command {
         root_s.push('/');
     }
     let mut cmd = Command::new(program);
+    if Path::new(ENGINE_CONFIG).is_dir() {
+        cmd.env("PORTAGE_CONFIGROOT", ENGINE_CONFIG);
+    }
     // A background process group may not read from the terminal.
     cmd.env("ROOT", root_s).process_group(0).stdin(Stdio::null());
     cmd

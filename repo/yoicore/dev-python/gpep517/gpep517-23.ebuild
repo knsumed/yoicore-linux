@@ -9,7 +9,7 @@ PYTHON_COMPAT=( pypy3_12 python3_{12..15} python3_{14..15}t )
 
 inherit distutils-r1
 
-DESCRIPTION="A backend script to aid installing Python packages in Gentoo"
+DESCRIPTION="A backend script to aid installing Python packages after an update"
 HOMEPAGE="
 	https://pypi.org/project/gpep517/
 	https://github.com/gentoo/gpep517/

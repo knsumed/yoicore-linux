@@ -108,7 +108,7 @@ def test_descriptions_come_from_the_recipes(tmp_path):
     assert texts == {"a/x": 'Plays "videos" for $1', "a/z": "New"}
     remote = index(entry("a/x-1", 1), entry("a/z-1", 1).replace("PATH", "DESC: Old\nPATH"))
     out, up, _ = bs.merge(index(entry("a/y-1", 1)), {"packages": remote}, ["packages"], texts=texts)
-    assert [bs.field(b, "DESC") for b in bs.blocks(out["packages"])[1]] == ['Plays "videos" for $1', "", "Old"]
+    assert [bs.field(b, "DESC") for b in bs.blocks(out["packages"])[1]] == ['Plays "videos" for $1', "", "New"]
     # Once there it stays as it is: the index does not change again.
     again, _, _ = bs.merge(index(), out, ["packages"], texts=texts | {"a/x": "Other"})
     assert bs.blocks(again["packages"])[1] == bs.blocks(out["packages"])[1]

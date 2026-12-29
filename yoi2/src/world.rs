@@ -17,7 +17,7 @@ pub const WORLD: &str = "var/lib/portage/world";
 pub const WORLD_SETS: &str = "var/lib/portage/world_sets";
 pub const HOLD: &str = "etc/yoi/hold";
 const SYSTEM: [&str; 2] = [
-    "var/db/repos/yoicore/profiles/yoicore/amd64/packages",
+    "usr/share/yoicore/repo/profiles/yoicore/amd64/packages",
     "etc/portage/profile/packages",
 ];
 

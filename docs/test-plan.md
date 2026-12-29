@@ -29,17 +29,7 @@
 
 | ID | What | Status |
 |---|---|---|
-| U-YOI-1 | Each verb maps to the exact `emerge`/`emaint` argv (install, remove, update, search fallback, setup) | [auto] |
-| U-YOI-2 | Global options: `--yes` drops `--ask`, `--pretend`, `--source` allows building, `--dry-run` prints without running | [auto] |
-| U-YOI-3 | `remove` refuses `@system` members with exit 2 and never calls the runner | [auto] |
-| U-YOI-4 | `update` runs sync → world → preserved-rebuild → depclean in order; `--no-sync` skips sync; stops at first failure | [auto] |
-| U-YOI-5 | Exit codes match architecture §10.2 | [auto] |
-| U-YOI-6 | CPU detection: psABI level parsed from recorded `ld.so --help` samples (glibc 2.33+ format), `v1` fallback when unparseable | [auto] |
-| U-YOI-7 | Fallback ladder: failed package read from a recorded resume list (`mtimedb`) and from `emerge.log`; `package.env` entry written; ladder stops at step 3 with exit 4; unreadable list, refused answer, failed download (binary or source) or failed installation → exit 3 without retry; an identical list left by a Ctrl-C does not stop the ladder | [auto] |
-| U-YOI-8 | **No resolver**: no module imports `_emerge.depgraph`, `_emerge.resolver`, `_emerge.create_depgraph_params` | [auto] |
-| U-YOI-9 | `--help` works for the main command and every subcommand | [auto] |
-| U-YOI-10 | `search` formats results from a fake repository index | [auto] |
-| U-YOI-11 | Binary only (C70): a package without a binary, an unknown name and no network each give their own message, as does a missing part of the binhost's list; Ctrl-C waits for emerge; `update` leaves out an `@system` package without a binary; `--source` installs the compiler first; changes need root | [auto], with a fake `Binhost` |
+| U-YOI | `yoi2/tests/cli.rs` runs every command on a made-up system and package server (`cargo test`); the parts have unit tests in `yoi2/src` | [auto] |
 
 ### 2.2 Installer
 
@@ -59,7 +49,7 @@
 |---|---|---|
 | U-PIPE-1 | `measure_report.py` summarises a recorded measurement CSV | [auto] |
 | U-PIPE-2 | `gpkg_verify.py`: a GPKG signed with a throwaway key is valid; a flipped byte in `image`/`metadata`, a missing member, a missing `.sig`, no Manifest, a wrong key and a wrong `--signer` are each rejected with exit 1; no package → exit 2 | [auto] |
-| U-PIPE-5 | `publish-recipes.sh` publishes one commit with the cache, reuses the previous cache, does nothing when nothing changed, signs again when the key is new or replaced; `seed-recipes.sh` makes a plain copy syncable with the git commands Portage runs | [auto] |
+| U-PIPE-5 | `publish-recipes.sh` publishes one commit with the cache, reuses the previous cache, does nothing when nothing changed, signs again when the key is new or replaced | [auto] |
 | U-TOOL-1 | `import_gentoo.py`: eclass `KEYWORDS` rewritten to `amd64`; license names parsed (PMS name syntax, nested groups); licenses copied (also those set by eclasses, e.g. qt6-build's FDL-1.3), missing ones reported; overlay imports with `--master` | [auto] |
 | U-TOOL-2 | `repro_check.py` compares two builds | [auto] |
 | U-TOOL-3 | `close_deps.py`: a circular dependency counts as resolved only when stage0 (`bootstrap/portage/stage0-provided.tsv`) provides one of its members and Portage asks for no USE change and reports no slot conflict (`go` needing `go`, a `USE changes are necessary` report and two versions of one slot are not resolved) | [auto] |
@@ -114,14 +104,11 @@
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
 | Pass | serial console shows `login:` within 180 s; `sudo -l -U tester` lists `(ALL : ALL) ALL`; `passwd -S root` shows `L` |
 
-### E2E-3: Reference set via `yoi`
+### E2E-3: Reference set via `yoi` (removed)
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-packages.sh` [script]; pilot list in `@yoicore-pilot` |
-| Setup | installed system from E2E-2, binhost reachable |
-| Steps | for each atom in `@yoicore-reference` not already installed: `yoi install --yes`, check `qlist -I`, `yoi remove --yes` (unless in `@system`); then the 20 pilot packages again with `--source` |
-| Pass | 100 % of atoms install; 0 signature errors; logs kept for failures |
+| Script | removed with `--source` (C101); `binhost_deps.py`, `smoke_test.py` and E2E-5 cover it |
 
 ### E2E-4: Desktop sessions
 
@@ -146,8 +133,8 @@
 |---|---|---|
 | keyboard | QEMU presses physical keys on tty1: name, password with "-" (key 6 in French), then a command with a, q, z, w, m, "-" and 1 | the command ran as typed in French; `00-keyboard.conf` and `02keyboard` say "fr" |
 | packages | `yoi install` of tree, htop and figlet, run them, `yoi remove`; `yoi install no-such-program` | programs run, then are gone; the unknown name gives exit 3 and "no package named …" |
-| signatures | `tests/vm/signature-check.sh` in the guest: the published recipes, the same in an unsigned commit; figlet without signatures, with one changed byte, and untouched | only the published commit and the untouched package are accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
-| update | `yoi update`, then power off and boot | recipes = commit of the branch `recipes`, before or after the update; no `Compiling` in `emerge.log`; login prompt and SSH after the boot |
+| signatures | `tests/vm/signature-check.sh` in the guest, with `yoi`: a package list and a downloaded package with one changed byte, then the published ones | the changed ones are refused, the published ones accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
+| update | `yoi update`, then power off and boot | login prompt and SSH after the boot |
 
 ### E2E-6: ISO file
 
@@ -186,7 +173,7 @@ Not tested yet:
 - The other cases of E2E-5: written, no CI run yet.
 - Installation on a disk that holds another
   system, on NVMe or SATA (the VMs use a virtio disk).
-- E2E-3 (the whole reference set through `yoi`, and `--source`).
+- E2E-3 (the whole reference set through `yoi`).
 - In a VM the desktops use a virtual graphics card: no AMD, Intel or NVIDIA
   driver was tried.
 

@@ -16,7 +16,7 @@ else
 	KEYWORDS="amd64"
 fi
 
-DESCRIPTION="Gentoo Cross-toolchain generator"
+DESCRIPTION="Cross-toolchain generator"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Crossdev"
 
 LICENSE="GPL-2"

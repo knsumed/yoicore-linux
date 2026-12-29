@@ -6,7 +6,7 @@ USE_RUBY="ruby32 ruby33"
 
 inherit ruby-ng
 
-DESCRIPTION="Virtual ebuild for the Ruby OpenSSL bindings"
+DESCRIPTION="Virtual package for the Ruby OpenSSL bindings"
 SLOT="0"
 KEYWORDS="amd64"
 

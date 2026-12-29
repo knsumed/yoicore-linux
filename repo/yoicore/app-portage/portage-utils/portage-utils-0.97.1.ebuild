@@ -5,7 +5,7 @@ EAPI=8
 
 inherit flag-o-matic toolchain-funcs
 
-DESCRIPTION="Small and fast Portage helper tools written in C"
+DESCRIPTION="Small and fast package database tools written in C"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Portage-utils"
 
 if [[ ${PV} == *9999 ]]; then

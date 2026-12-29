@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="Meta ebuild for the Lohit family of Indic fonts"
+DESCRIPTION="Meta package for the Lohit family of Indic fonts"
 HOMEPAGE="https://pagure.io/lohit"
 LICENSE="OFL-1.1"
 

@@ -9,7 +9,7 @@ DISTUTILS_USE_PEP517=flit
 
 inherit distutils-r1 prefix
 
-DESCRIPTION="Collection of Gentoo-specific tools for Java"
+DESCRIPTION="Collection of Tools for Java"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Java"
 SRC_URI="https://gitweb.gentoo.org/proj/${PN}.git/snapshot/${P}.tar.bz2"
 

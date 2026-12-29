@@ -17,7 +17,7 @@ else
 	KEYWORDS="amd64"
 fi
 
-DESCRIPTION="Gentoo's installer for web-based applications"
+DESCRIPTION="Installer for web-based applications"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Webapp-config"
 
 LICENSE="GPL-2"

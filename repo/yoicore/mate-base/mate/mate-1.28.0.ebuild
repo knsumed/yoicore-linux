@@ -11,7 +11,7 @@ if [[ ${MINOR} -eq 0 ]]; then
 	KEYWORDS="amd64"
 fi
 
-DESCRIPTION="Meta ebuild for MATE, a traditional desktop environment"
+DESCRIPTION="Meta package for MATE, a traditional desktop environment"
 HOMEPAGE="https://mate-desktop.org"
 
 LICENSE="metapackage"

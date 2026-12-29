@@ -99,7 +99,7 @@ listed here because it constrains one of the ADRs.
 **Layers that `yoi` adds** (see §10):
 
 - the CLI, its help and messages, and stable exit codes;
-- the default policies (binary only; local build with `--source`, C70);
+- the default policies (binary only, C101);
 - flag configuration generated from CPU detection;
 - an automatic fallback ladder when a build fails;
 - disk-cleanup hooks.
@@ -237,7 +237,6 @@ yoicore-linux/
 ├── pipeline/                          L1/L4: keys, snapshot, build, measure,
 │                                      cleanup, repro, ISO
 ├── tools/                             Gentoo import, closures, repro check
-├── yoi/                               L3: yoi-source, front-end of Portage for --source
 ├── yoi2/                              L3: yoi, the package manager in Rust (C50, C76)
 ├── installer/                         L5: curses TUI installer + tests
 ├── branding/, site/                   artwork, GRUB theme; download page
@@ -300,41 +299,12 @@ Rules:
   `NM=llvm-nm` and `RANLIB=llvm-ranlib`.
 - Some packages are built with GCC. They are listed in the profile's
   `package.bashrc`, pointing to `bashrc/gcc.bashrc`: `sys-libs/glibc`,
-  `sys-devel/gcc` itself, binutils, and those Clang refuses (C56). The
-  fallback ladder of a user's machine uses `/etc/portage/package.env` (§5.3).
+  `sys-devel/gcc` itself, binutils, and those Clang refuses (C56).
 
-### 5.2 CPU detection
+### 5.2, 5.3 (removed)
 
-`yoi setup` (also run by the installer) detects two things:
-
-1. **The x86-64 psABI level.** It parses
-   `/lib64/ld-linux-x86-64.so.2 --help`, which lists the levels as
-   "supported". The highest supported level is written as
-   `-march=x86-64-vN -mtune=generic`.
-2. **`CPU_FLAGS_X86`**, using `cpuid2cpuflags`.
-
-We use the psABI level rather than `-march=native` for three reasons: it is
-stable across CPU microcode and VM CPU models, it is reproducible, and it
-matches the published binpkg baseline (ADR-4).
-
-### 5.3 Fallback ladder (implemented by `yoi`)
-
-| Step | Setting | Applied after |
-|---|---|---|
-| 0 | detected level (e.g. `x86-64-v3`), `-O2`, Clang | — |
-| 1 | `-march=x86-64 -O2`, Clang | build failure at step 0 |
-| 2 | step 1 plus `CC=gcc CXX=g++` | build failure at step 1 |
-| 3 | stop, keep the log, report | build failure at step 2 |
-
-How a step is applied:
-
-1. `yoi` appends `cat/pkg fallback-N.conf` to
-   `/etc/portage/package.env/yoi-fallback`.
-2. It runs `emerge --resume`.
-
-The entries persist and can be listed by the user. Fixing the ebuild is
-still the real fix; the ladder exists so that an update does not stop at the
-first failure.
+The processor flags of a user's machine and the fallback ladder went away with
+`--source` (C101).
 
 ### 5.4 Published binpkgs
 
@@ -438,8 +408,8 @@ sync-openpgp-key-refresh = no     # our key is on no keyserver (WKD later)
 ```
 
 Portage clones only into an empty directory, and the ISO needs its tree before
-the first sync (the profile is in it). `pipeline/seed-recipes.sh` therefore
-makes that tree a checkout with an empty commit when the ISO is built; the
+the first sync (the profile is in it). Until C101, `pipeline/seed-recipes.sh`
+therefore made that tree a checkout with an empty commit when the ISO is built; the
 first sync replaces the files. The checkout belongs to Portage: a sync
 discards local changes in it, as rsync did. Own recipes go into an overlay.
 
@@ -575,71 +545,21 @@ The roadmap's pilot table is generated from these files.
 
 ---
 
-## 10. `yoi-source` (L3)
+## 10. The engine of the install scripts
 
-`yoi` is the Rust program of `yoi2/` (C50, C76). This is the Python front-end
-it replaced; `yoi install --source` and `yoi update --source` run it.
+`yoi` is the only package manager of an installed system (C101). Packages
+bring scripts to run before and after they are copied (EAPI 8). `yoi` runs
+them with Portage's `ebuild`, which is not a command of the system:
 
-### 10.1 Commands
-
-| Command | Runs | Notes |
-|---|---|---|
-| `yoi install ATOM…` | `emerge --verbose --ask --getbinpkg --usepkgonly --binpkg-respect-use=y ATOM…` | names the packages without a binary (C70); fallback ladder with `--source` |
-| `yoi remove ATOM…` | `emerge --depclean --with-bdeps=n --verbose --ask ATOM…` | refuses members of `@system` and whole sets; no `--unmerge` in the MVP |
-| `yoi update` | `emaint sync -a`, then `emerge --ask -uDN --rebuilt-binaries --rebuilt-binaries-timestamp=0 --keep-going @world`, then `emerge @preserved-rebuild`, both binary only, then `emerge --ask --depclean --with-bdeps=n` | `--no-sync` skips the sync; the running kernel is kept (C71) |
-| `yoi search QUERY` | Portage API `portdbapi` (read-only) | name + description match, output in `yoi`'s own format |
-| `yoi setup` | writes `/etc/portage/make.conf/50-yoi-cpu.conf` | CPU detection (§5.2) |
-| `yoi --help`, `yoi CMD --help` | — | built-in help |
-
-`install`, `remove`, `update` and `setup` need root, except with `--pretend`
-or `--dry-run`.
-
-Global options:
-
-| Option | Effect |
+| Where | What |
 |---|---|
-| `--yes` | drops `--ask` |
-| `--pretend` | passes `--pretend` to `emerge` |
-| `--source` | drops `--usepkgonly`; `install` compiles the named packages (`--usepkg-exclude`) and installs the compiler first when it is absent |
-| `--dry-run` | prints the `emerge` command instead of running it |
-| `--quiet` | drops `--verbose` |
+| `/usr/lib/yoi` | the commands of Portage; not in `PATH` |
+| `/usr/share/yoicore/engine` | its settings (`PORTAGE_CONFIGROOT`), from `app-misc/yoicore-sets` |
+| `/usr/share/yoicore/repo` | sets and profile, from the same package; no recipes |
+| `/etc/portage/binrepos.conf`, `gnupg` | the package servers and the keyring |
 
-### 10.2 Exit codes
-
-| Code | Meaning |
-|---|---|
-| 0 | success |
-| 1 | usage error |
-| 2 | refused by policy (e.g. removing `@system`) |
-| 3 | `emerge` failed |
-| 4 | build failed after the full fallback ladder |
-| 5 | sync or signature verification failed |
-
-### 10.3 Structure
-
-```
-yoi/
-├── yoi/cli.py        argparse, help, exit codes
-├── yoi/commands.py   verb → command line (pure functions, unit-tested)
-├── yoi/runner.py     subprocess wrapper (mockable)
-├── yoi/binhost.py    read-only Portage API: which packages have no binary
-├── yoi/policy.py     what `remove` refuses
-├── yoi/search.py     read-only Portage API
-├── yoi/cpu.py        psABI + CPU_FLAGS detection
-├── yoi/fallback.py   ladder, package.env writer, failure parsing
-└── tests/            pytest; no root, no real emerge needed
-```
-
-### 10.4 Known weak point
-
-The fallback ladder finds the failing package in the resume list of
-`/var/cache/edb/mtimedb`, and reads in `/var/log/emerge.log` whether that
-package was being built: a failed resolution, download or installation never
-starts the ladder. These files are not a stable API. Mitigation:
-
-- the parser is isolated in `yoi/fallback.py`;
-- it is covered by a recorded resume list and by log lines in Portage's format;
-- on a parse failure, `yoi` stops with code 3 instead of guessing.
+The build machines use the same package with `/usr/lib/yoi` in `PATH`
+(`bootstrap/lib.sh`), and the recipes.
 
 ---
 
@@ -683,7 +603,7 @@ starts the ladder. These files are not a stable API. Mitigation:
         │
   install: partition → mkfs → mount → verify and unpack the system image
            → fstab by UUID → locale, users/sudoers → rc-update (sshd off;
-           dhcpcd, or NetworkManager with advina) → yoi setup (CPU flags)
+           dhcpcd, or NetworkManager with advina)
            → desktop → grub-install → grub-mkconfig → unmount
            → reboot prompt
 ```
@@ -897,6 +817,7 @@ They can be revisited.
 | C98 | Flathub programs feel at home | Nine known Flathub programs, installed and opened on four desktops (2026-12-28), showed three faults. Chrome became the default browser of Xfce and advina by being installed: `firefox-bin` now brings `/usr/share/applications/mimeapps.list`. VS Code asked for the password of a new keyring: `gnome-keyring`, opened by the login password, quits after two minutes when the desktop does not call it (only GNOME, MATE and Unity do); ours stays. Steam warned that it may not use `/dev/uinput`: `games-util/game-device-udev-rules` (Valve's rules) is in `@yoicore-daily`, so the user of the active session may make virtual input devices, as with Fedora's `steam-devices` |
 | C99 | Going back after a bad update | The maintainer's request (2026-12-28). The installer makes a 1 GiB ext4 `/boot` and the Btrfs subvolumes `@` (the system), `@home`, `@log`, `@flatpak` and `@snapshots`; btrfs is now its default. `yoi update`, after the signature check and before the first change, keeps `@` as the writable snapshot `@snapshots/N` and the files of `/boot` in `/boot/yoi/N` (hard links between versions, never to the files in use), and writes `/boot/grub/custom.cfg`: GRUB's menu starts any of them. `yoi rollback N` makes version N the system again and keeps the current one as a new version; started from a version, `yoi rollback` keeps it, and install, update and remove refuse. Five versions at most, fewer when `/boot` or the disk is short; if none can be kept the update says so and goes on. `/` has no `subvol=` in fstab, the kernel's command line names it. Not `snapper` with `grub-btrfs`: they do not keep `/boot`, and yoi knows when an update starts. `yoi install`, `remove` and `emerge` keep no version. What is outside `/home`, `/var/log` and Flatpak goes back too, databases and containers in `/var/lib` included |
 | C100 | Administrator windows take the user's password | Found on 2026-12-28 by a USB test that hung: polkit asked for root's password, as in Gentoo, but our installer locks root, so no password was right in any desktop. `sys-auth/polkit` -r4 makes the group `wheel` its administrators, as sudo does here |
+| C101 | `yoi` alone; no `emerge`, no compiling, no recipes on an installed system | The maintainer's request (2026-12-28). Removed: `yoi --source`, `yoi setup`, `app-admin/yoi-source`, git and the 750 MB of recipes. `app-misc/yoicore-sets` brings what `yoi` reads: sets, profile, engine settings. Portage's commands are in `/usr/lib/yoi`, outside `PATH` (§10); an update of an older system leaves two small scripts for the `yoi` that is running, and the next update removes them with the recipes. Names and logos of Gentoo, and the Google and Mozilla keys issued to it, are out of 28 packages. What stays, on purpose: the authors' names in each recipe (the GPL requires them), the credits on the site's wiki page, and internal names that programs depend on (`sys-apps/portage`, `/etc/portage`, `/var/db/pkg`, `gentoo-functions`). A set or profile change now needs a new revision of `yoicore-sets` |
 
 ---
 

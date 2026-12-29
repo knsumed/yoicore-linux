@@ -2,8 +2,6 @@
 app-doc/abs-guide
 app-doc/tldp-howto
 app-doc/linux-kernel-in-a-nutshell
-app-doc/pms
-app-doc/devmanual
 app-doc/blas-docs
 app-doc/lapack-docs
 dev-qt/qt-docs

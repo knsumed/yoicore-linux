@@ -26,7 +26,6 @@ app-emacs/load-relative
 app-emacs/m-buffer
 app-emacs/noflet
 app-emacs/nxml-docbook5-schemas
-app-emacs/nxml-gentoo-schemas
 app-emacs/package-build
 app-emacs/parseclj
 app-emacs/parseedn

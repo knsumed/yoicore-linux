@@ -1,6 +1,6 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
-"""publish-recipes.sh and seed-recipes.sh on a small repository (C66, test plan U-PIPE-5)."""
+"""publish-recipes.sh on a small repository (C66, test plan U-PIPE-5)."""
 import os
 import shutil
 import subprocess
@@ -22,7 +22,7 @@ done
 
 
 @pytest.mark.skipif(shutil.which("gpg") is None, reason="gpg not installed")
-def test_publish_then_sync_a_seeded_copy(tmp_path):
+def test_publish(tmp_path):
     env = {**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}", "CACHE_SEEN": str(tmp_path / "seen"),
            "GIT_CONFIG_GLOBAL": "/dev/null", "GNUPGHOME": str(tmp_path / "gnupg")}
     env.pop("PORTAGE_SRC", None)
@@ -53,31 +53,17 @@ def test_publish_then_sync_a_seeded_copy(tmp_path):
     def files(commit="recipes", cwd=remote):
         return run("git", "ls-tree", "-r", "--name-only", commit, cwd=cwd).split()
 
-    # The system as installed: a plain copy, then seeded.
-    system = tmp_path / "system"
-    shutil.copytree(src / "repo/yoicore", system)
-    run(str(PIPELINE / "seed-recipes.sh"), str(system), f"file://{remote}")
-
     _, first = publish("one")
     assert files() == ["app-misc/hello/hello-1.ebuild", "metadata/md5-cache/app-misc/hello-1"]
     out, same = publish("nothing in repo/yoicore")
     assert "nothing changed" in out and same == first
 
     (pkg / "hello-1.ebuild").rename(pkg / "hello-2.ebuild")
-    _, second = publish("two")
+    publish("two")
     assert files() == ["app-misc/hello/hello-2.ebuild", "metadata/md5-cache/app-misc/hello-2"]
     assert "app-misc/hello-1" in (tmp_path / "seen").read_text()  # the previous cache was reused
     assert run("git", "rev-list", "--count", "recipes", cwd=remote) == "1"
     assert run("git", "status", "--porcelain", cwd=src) == ""
-
-    # What Portage's git sync runs on a checkout (lib/portage/sync/modules/git/git.py).
-    upstream = run("git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", cwd=system)
-    assert upstream == "origin/recipes"
-    run("git", "fetch", "origin", "--depth", "1", cwd=system)
-    run("git", "clean", "--force", "-d", "-x", cwd=system)
-    run("git", "reset", "--merge", f"refs/remotes/{upstream}", cwd=system)
-    assert run("git", "rev-parse", "HEAD", cwd=system) == second
-    assert sorted(str(p.relative_to(system)) for p in system.rglob("*") if p.is_file() and ".git" not in p.parts) == files()
 
     # A key that arrives after the recipes, or replaces another one, signs the same tree.
     (tmp_path / "gnupg").mkdir(mode=0o700)

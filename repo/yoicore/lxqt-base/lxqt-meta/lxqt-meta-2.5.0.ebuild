@@ -5,7 +5,7 @@ EAPI=8
 
 MY_PV="$(ver_cut 1-2)"
 
-DESCRIPTION="Meta ebuild for LXQt, the Lightweight Desktop Environment"
+DESCRIPTION="Meta package for LXQt, the Lightweight Desktop Environment"
 HOMEPAGE="https://lxqt-project.org/"
 
 if [[ ${PV} != 9999 ]]; then

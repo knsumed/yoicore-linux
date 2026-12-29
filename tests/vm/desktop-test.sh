@@ -196,6 +196,7 @@ console() { # text: tuigreet shows it on its virtual terminal
 }
 hardware() { # prints what does not work
 	local btvirt
+	[[ ${desktop} != kde ]] || monitor # before the sleep: it needs the screen
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -303,7 +304,6 @@ sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 nmcli device
 SH
-	[[ ${desktop} != kde ]] || monitor
 }
 monitor() { # KDE's system monitor has its sensors
 	guest 'bash -s' >"${out}/monitor.log" 2>&1 <<'SH' || echo "sensors of the system monitor"
@@ -531,7 +531,7 @@ guest "echo yoicore-test | sudo -S -p '' sh -c 'echo \"tester ALL=(ALL) NOPASSWD
 if [[ ${checkout} ]]; then
 	vm_msg "installing ${desktop} with this checkout's installer"
 	tar -C "${VM_TOP}/installer" -cz yoi_installer | guest "sudo tar -xzC /root --no-same-owner"
-	tar -C "${VM_TOP}/repo/yoicore" -cz sets | guest "sudo tar -xzC /var/db/repos/yoicore --no-same-owner"
+	tar -C "${VM_TOP}/repo/yoicore" -cz sets | guest "sudo tar -xzC /usr/share/yoicore/repo --no-same-owner"
 	# Its own mount namespace: nothing is left mounted at the reboot.
 	guest sudo unshare --mount bash -s "${desktop}" >"${out}/install.log" 2>&1 <<'SH' || { logs; verdict FAIL "the desktop does not install (install.log)"; }
 set -ex
@@ -569,29 +569,28 @@ if [[ ${login} ]]; then
 	exit
 fi
 
-# The recipes and the binhost list of this checkout: the ISO can be older.
-tar -C "${VM_TOP}/repo" -cz yoicore | guest "sudo rm -rf /var/db/repos/yoicore && sudo tar -xzC /var/db/repos --no-same-owner"
+# The binhost list of this checkout: the ISO can be older.
 sed 's/^verify-signature = true/verify-signature = false/' \
 	"${VM_TOP}/config/client/etc/portage/binrepos.conf/yoicore.conf" |
 	guest "sudo tee /etc/portage/binrepos.conf/yoicore.conf >/dev/null"
 vm_msg "installing ${atoms}"
 # shellcheck disable=SC2086 # a list
-root ${atoms} >"${out}/emerge.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (emerge.log)"
+root ${atoms} >"${out}/install-packages.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (install-packages.log)"
 set -e
 touch /root/before
 # A binhost index is missing for some seconds while a new one is published.
 binary() {
 	for _ in 1 2 3; do
-		emerge --getbinpkgonly --color=n "$@" && return
+		yoi --yes install "$@" && return
 		sleep 30
 	done
 	return 1
 }
 # iso-20261223: D-Bus cannot start services (elogind), its helper has LFS's group.
 if [ "$(stat -c %G /usr/libexec/dbus-daemon-launch-helper)" != messagebus ]; then
-	binary --oneshot sys-apps/dbus
+	binary --reinstall sys-apps/dbus
 fi
-binary --binpkg-respect-use=n --noreplace --update --verbose "$@"
+yoi refresh && binary "$@"
 SH
 root >"${out}/missing-libraries.log" 2>&1 <<'SH' || true
 find /usr/bin /usr/lib /usr/libexec -cnewer /root/before -type f \( -perm -u+x -o -name '*.so*' \) |

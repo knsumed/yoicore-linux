@@ -8,8 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Condvar, Mutex};
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
-use std::os::unix::process::CommandExt;
-use std::process::{Command, ExitCode, Stdio};
+use std::process::ExitCode;
 use std::time::Instant;
 use yoi2::atom::Atom;
 use yoi2::fetch::{self, Client, Job};
@@ -43,9 +42,6 @@ commands:
                     them; in one started from the boot menu: keep it)
   clean             delete the downloaded packages
   refresh           only download the package list
-  setup             detect the CPU and write Portage's compiler flags
-
-  install --source NAME...  compile on this machine, with Portage (update too)
 
 options:
   --root DIR        work on the system mounted at DIR (default /)
@@ -127,20 +123,7 @@ fn parse_args() -> Result<Opts, String> {
     Ok(o)
 }
 
-/// Compiling is Portage's work: the same command goes to its Python front-end,
-/// which wants the options last.
-fn from_source(mut args: Vec<String>) -> ExitCode {
-    args.sort_by_key(|a| a.starts_with('-'));
-    let e = Command::new("yoi-source").args(&args).exec();
-    eprintln!("error: yoi-source (package app-admin/yoi-source): {e}");
-    ExitCode::FAILURE
-}
-
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--source" || a == "-s") {
-        return from_source(args);
-    }
     let o = match parse_args() {
         Ok(o) => o,
         Err(msg) => {
@@ -173,14 +156,14 @@ fn cache_dir(o: &Opts) -> PathBuf {
     o.root.join("var/cache/yoi")
 }
 
-const COMMANDS: [&str; 16] = [
+const COMMANDS: [&str; 15] = [
     "update", "install", "remove", "search", "info", "list", "files", "owner", "check", "unneeded", "hold",
-    "unhold", "clean", "refresh", "setup", "rollback",
+    "unhold", "clean", "refresh", "rollback",
 ];
 
 fn run(o: &Opts) -> Result<(), String> {
     // Doing something to everything instead would be a surprise.
-    if !o.args.is_empty() && ["update", "list", "unneeded", "clean", "refresh", "setup"].contains(&o.command.as_str()) {
+    if !o.args.is_empty() && ["update", "list", "unneeded", "clean", "refresh"].contains(&o.command.as_str()) {
         let hint = if o.command == "update" { "; for one package: yoi install NAME" } else { "" };
         return Err(format!("yoi {} takes no names{hint}", o.command));
     }
@@ -209,12 +192,8 @@ fn run(o: &Opts) -> Result<(), String> {
             let idx = refresh(o)?;
             let before = set_members(o);
             let done = update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)));
-            // Last, as it can take minutes and the packages do not need it;
-            // after an error too: that may come from an old set.
-            if let Err(e) = recipes(o) {
-                say!("note: the recipes and sets stay as they are: {e}");
-            }
             done?;
+            tidy(o);
             before.map_or(Ok(()), |b| new_in_sets(o, &b))
         }
         "install" => install(o).or_else(|e| once_more(o, e, || install(o))),
@@ -230,7 +209,6 @@ fn run(o: &Opts) -> Result<(), String> {
         "unhold" => unhold(o),
         "clean" => clean(o),
         "rollback" => rollback(o),
-        "setup" => yoi2::setup::run(&o.root, o.dry_run),
         c => Err(match yoi2::index::nearest(c, COMMANDS.into_iter()).as_slice() {
             [] => format!("unknown command '{c}' (see yoi --help)"),
             near => format!("unknown command '{c}'. Did you mean {}?", near.join(", ")),
@@ -381,33 +359,31 @@ fn refresh(o: &Opts) -> Result<&'static Index, String> {
     Ok(keep(idx))
 }
 
-/// Brings /var/db/repos/yoicore (sets, profile, recipes) up to date.  Portage
-/// does it, as it checks the signature of the commit, but only when the branch
-/// moved: asking takes half a second, `emaint sync` much longer.
-fn recipes(o: &Opts) -> Result<(), String> {
-    let dir = o.root.join("var/db/repos/yoicore");
-    if o.root != Path::new("/") || o.dry_run || !dir.join(".git").exists() {
-        return Ok(());
+/// Systems installed before 2026-12-29 have a copy of all recipes, the settings
+/// of Portage for it, and two commands for the yoi of that time (C101).
+fn tidy(o: &Opts) {
+    let old = |f: &str| o.root.join(f);
+    if o.dry_run || !old(yoi2::sets::SETS).is_dir() {
+        return;
     }
-    let run = |c: &mut Command| -> Result<String, String> {
-        let name = c.get_program().to_string_lossy().into_owned();
-        let out = c.stdin(Stdio::null()).output().map_err(|e| format!("{name}: {e}"))?;
-        let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
-        if out.status.success() {
-            return Ok(text);
+    let repo = old("var/db/repos/yoicore");
+    if repo.join(".git").exists() {
+        say!(":: removing the recipes: yoi no longer needs them");
+        let conf = ["repos.conf/yoicore.conf", "make.conf/00-yoicore.conf", "make.conf/50-yoi-cpu.conf", "make.profile"]
+            .map(|f| old("etc/portage").join(f));
+        let done = fs::remove_dir_all(&repo).and_then(|()| {
+            conf.iter().try_for_each(|f| fs::remove_file(f).or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) }))
+        });
+        if let Err(e) = done {
+            say!("note: not removed: {e}");
         }
-        let err = String::from_utf8_lossy(&out.stderr);
-        let last = err.trim().lines().chain(text.lines()).last().unwrap_or("failed").to_string();
-        Err(format!("{name}: {last}"))
-    };
-    let git = |args: &[&str]| run(Command::new("git").args(["-c", "safe.directory=*", "-C"]).arg(&dir).args(args));
-    let here = git(&["rev-parse", "HEAD"])?;
-    let there = git(&["ls-remote", "origin", "refs/heads/recipes"])?;
-    if there.starts_with(&here) {
-        return Ok(());
     }
-    say!(":: updating the recipes (for --source and sets); the first time takes a few minutes");
-    run(Command::new("emaint").args(["sync", "--repo", "yoicore"])).map(|_| ())
+    for f in ["usr/bin/ebuild", "usr/sbin/env-update"].map(old) {
+        // Links are Portage's; the scripts are from its preinst.
+        if fs::symlink_metadata(&f).is_ok_and(|m| m.is_file()) && fs::read_to_string(&f).is_ok_and(|t| t.contains("yoi update")) {
+            let _ = fs::remove_file(f);
+        }
+    }
 }
 
 /// Whether the signatures of this binhost count.
@@ -498,7 +474,7 @@ fn install(o: &Opts) -> Result<(), String> {
     });
     let targets = words
         .iter()
-        .map(|w| r.target_atom(w).map_err(|e| no_binary(o, idx, w).unwrap_or(e)))
+        .map(|w| r.target_atom(w))
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
     for p in &plan.up_to_date {
@@ -518,24 +494,6 @@ fn install(o: &Opts) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-/// What to say about a package that has a recipe but no binary package.
-fn no_binary(o: &Opts, idx: &Index, word: &str) -> Option<String> {
-    let name = Atom::parse(word).map_or(word.to_string(), |a| if word.contains('/') { a.cp() } else { a.name });
-    let repo = o.root.join("var/db/repos/yoicore");
-    let cp = if name.contains('/') {
-        name
-    } else if !idx.cps_named(&name).is_empty() {
-        return None; // several packages with that name
-    } else {
-        // Categories only: profiles/, sets/ and the like hold no ebuilds.
-        let categories = fs::read_to_string(repo.join("profiles/categories")).ok()?;
-        format!("{}/{name}", categories.lines().find(|c| repo.join(c).join(&name).is_dir())?)
-    };
-    (repo.join(&cp).is_dir() && !idx.contains_cp(&cp)).then(|| {
-        format!("{cp} has no binary package yet. To compile it on this machine (it can take hours):\n       sudo yoi install --source {cp}")
-    })
 }
 
 fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {

@@ -195,7 +195,6 @@ dev-gap/singular
 dev-gap/sla
 dev-gap/sonata
 dev-gap/toric
-dev-go/get-ego-vendor
 dev-go/go-critic
 dev-go/go-license-detector
 dev-go/go-tour
@@ -562,7 +561,6 @@ dev-tcltk/tkpng
 dev-tex/abntex
 dev-tex/biblatex-gost
 dev-tex/dvi2gr
-dev-tex/gentoo-newage
 dev-tex/ivritex
 dev-tex/jlcode
 dev-tex/ninecolors
@@ -619,16 +617,13 @@ dev-util/egypt
 dev-util/elfshaker
 dev-util/evtest-qt
 dev-util/exercism
-dev-util/find-work
 dev-util/fj-cli
-dev-util/flatpakify
 dev-util/forgejo-runner
 dev-util/fortls
 dev-util/fortran-test-drive
 dev-util/ftnchek
 dev-util/fuzz
 dev-util/gemini-cli
-dev-util/genTree
 dev-util/gersemi
 dev-util/git-fixup
 dev-util/git-pages-cli
@@ -721,7 +716,6 @@ dev-vcs/cvs-fast-export
 dev-vcs/cvsutils
 dev-vcs/easygit
 dev-vcs/fvs2
-dev-vcs/gagit
 dev-vcs/ghorg
 dev-vcs/git-autofixup
 dev-vcs/git-extras
@@ -734,7 +728,6 @@ dev-vcs/git-sh
 dev-vcs/git-tools
 dev-vcs/gitahead
 dev-vcs/gitkay
-dev-vcs/gitolite-gentoo
 dev-vcs/gitqlient
 dev-vcs/gitstats
 dev-vcs/got

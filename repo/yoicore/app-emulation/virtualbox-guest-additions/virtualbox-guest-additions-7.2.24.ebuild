@@ -10,7 +10,7 @@ MY_PV=${PV^^}
 MY_P=${MY_PN}-${MY_PV}
 PATCHES_PV="7.2.14"
 
-DESCRIPTION="VirtualBox kernel modules and user-space tools for Gentoo guests"
+DESCRIPTION="VirtualBox kernel modules and user-space tools for guests"
 HOMEPAGE="https://www.virtualbox.org/"
 SRC_URI="https://download.virtualbox.org/virtualbox/${MY_PV}/${MY_P}.tar.bz2
 	https://gitweb.gentoo.org/proj/virtualbox-patches.git/snapshot/virtualbox-patches-${PATCHES_PV}.tar.bz2"

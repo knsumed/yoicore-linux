@@ -2,7 +2,6 @@
 dev-util/rej
 dev-util/tkdiff
 app-i18n/cstools
-app-shells/gentoo-zsh-completions
 dev-vcs/git-crypt
 dev-vcs/mr
 dev-vcs/vcsh

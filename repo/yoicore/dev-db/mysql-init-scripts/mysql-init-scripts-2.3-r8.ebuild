@@ -5,7 +5,7 @@ EAPI=8
 
 inherit systemd s6 tmpfiles
 
-DESCRIPTION="Gentoo MySQL init scripts"
+DESCRIPTION="MySQL init scripts"
 HOMEPAGE="https://wiki.gentoo.org/wiki/No_homepage"
 # Need to set S due to PMS saying we need it existing, but no SRC_URI
 S=${WORKDIR}

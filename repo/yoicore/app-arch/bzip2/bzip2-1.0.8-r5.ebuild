@@ -9,7 +9,7 @@ EAPI=7
 VERIFY_SIG_OPENPGP_KEY_PATH=/usr/share/openpgp-keys/bzip2.gpg
 inherit toolchain-funcs multilib multilib-minimal verify-sig
 
-DESCRIPTION="A high-quality data compressor used extensively by Gentoo Linux"
+DESCRIPTION="A high-quality data compressor used extensively"
 HOMEPAGE="https://sourceware.org/bzip2/"
 SRC_URI="https://sourceware.org/pub/${PN}/${P}.tar.gz"
 SRC_URI+=" verify-sig? ( https://sourceware.org/pub/${PN}/${P}.tar.gz.sig )"
