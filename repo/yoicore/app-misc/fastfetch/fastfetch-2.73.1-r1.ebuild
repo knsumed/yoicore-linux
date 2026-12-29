@@ -80,6 +80,13 @@ pkg_setup() {
 	use lua && lua-single_pkg_setup
 }
 
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: the packages are counted under the name of our package manager.
+	sed -i 's/FF_PRINT_PACKAGE(emerge)/FF_PRINT_PACKAGE_NAME(emerge, "yoi")/' src/modules/packages/packages.c || die
+	grep -q 'NAME(emerge, "yoi")' src/modules/packages/packages.c || die
+}
+
 src_configure() {
 	local fastfetch_enable_imagemagick7=no
 	local fastfetch_enable_imagemagick6=no

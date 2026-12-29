@@ -173,6 +173,13 @@ LICENSE+=" Apache-2.0 ISC LGPL-3+ MIT MPL-2.0 Unicode-3.0"
 SLOT="0"
 KEYWORDS="amd64"
 
+src_prepare() {
+	default
+	# yoiCore: the packages are counted under the name of our package manager.
+	sed -i '/has emerge /s/emerge/yoi/' neofetch || die
+	grep -q 'has yoi ' neofetch || die
+}
+
 src_install() {
 	dodir usr/bin
 	dobin "$(cargo_target_dir)"/hyfetch

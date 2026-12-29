@@ -31,6 +31,10 @@ src_prepare() {
 	fi
 
 	default
+
+	# yoiCore: the packages are counted under the name of our package manager.
+	sed -i '/has emerge /s/emerge/yoi/' neofetch || die
+	grep -q 'has yoi ' neofetch || die
 }
 
 src_install() {
