@@ -15,9 +15,9 @@ BOOTLOADERS = ("grub",)
 # Desktops the installer can add from the yoiCore binhost (architecture C51, C54, C74):
 # name -> (label, login screen of its set).  Only those that started in the VM test.
 DESKTOPS = {
-    "advina": ("advina (recommended)", "greetd"),
+    "kde": ("KDE Plasma (recommended)", "sddm"),
+    "advina": ("advina", "greetd"),
     "gnome": ("GNOME", "gdm"),
-    "kde": ("KDE Plasma", "sddm"),
     "xfce": ("XFCE", "lightdm"),
     "cinnamon": ("Cinnamon", "lightdm"),
     "mate": ("MATE", "lightdm"),
@@ -125,6 +125,7 @@ class InstallPlan:
     desktop: str = "none"
     # (name, password or None) of the network used during the installation.
     wifi: tuple[str, str | None] | None = None
+    wifi_hidden: bool = False       # it does not announce its name
     # Encrypt the root file system (LUKS2, C96) with this password, asked at each start.
     encryption_password: str | None = field(default=None, repr=False)
     luks_uuid: str = field(default_factory=lambda: str(uuid.uuid4()))

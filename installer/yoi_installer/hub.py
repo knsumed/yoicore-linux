@@ -56,6 +56,7 @@ KEYMAPS = ["us", "uk", "fr", "fr-latin9", "fr-bepo", "be-latin1", "cf", "fr_CH",
            "sv-latin1", "fi", "pl2", "cz", "sk-qwertz", "hu", "ro", "croat", "slovene", "trq",
            "jp106", "us-acentos", "dvorak"]
 AGAIN = "\n"      # "Search again": no network has this name
+HIDDEN = "\n\n"   # "Hidden network": its name is typed
 
 # Menu: (key, label); None is a blank separator line.
 MENU: list[tuple[str, str] | None] = [
@@ -102,8 +103,9 @@ class Settings:
     user_name: str | None = None
     user_password: str | None = None
     ssh: bool = False
-    desktop: str = "advina"
+    desktop: str = "kde"
     wifi: tuple[str, str | None] | None = None
+    wifi_hidden: bool = False
 
 
 @dataclass
@@ -299,13 +301,10 @@ class Hub:
             self._background("Looking for Wi-Fi networks", lambda: wifi.scan(iface, again), show)
 
         def show(networks):
-            if not networks:
-                self.message = "No Wi-Fi network found. Enter: search again."
-                return
             security.update(networks)
-            self._choose("Wi-Fi network",
+            self._choose("Wi-Fi network" if networks else "No Wi-Fi network found",
                          [(n, f"{n} (open)" if sec == "open" else n) for n, sec in networks]
-                         + [(AGAIN, "[Search again]")], None, pick)
+                         + [(HIDDEN, "[Hidden network]"), (AGAIN, "[Search again]")], None, pick)
 
         def connect(ssid, password):
             def work():
@@ -320,6 +319,7 @@ class Hub:
                         ask(ssid)
                     return
                 self.settings.wifi = (ssid, password)
+                self.settings.wifi_hidden = ssid not in security
                 self.message, self.message_style = f"Connected to {ssid}.", "ok"
                 if state != "ok":
                     self.message = f"Connected to {ssid}, but it gives no address: restart the router?"
@@ -329,15 +329,27 @@ class Hub:
 
         def ask(ssid):
             def entered(password):
+                if not password and ssid not in security:
+                    return connect(ssid, None)      # hidden and open
                 if not 8 <= len(password) <= 63:
                     return "From 8 to 63 characters."
                 connect(ssid, password)
                 return None
             self.prompt = TextInput(f"Password of {ssid}", "Wi-Fi password.", entered, secret=True)
 
+        def named(ssid):
+            if not 1 <= len(ssid.encode()) <= 32:
+                return "From 1 to 32 characters."
+            pick(ssid)
+            return None
+
         def pick(ssid):
             if ssid == AGAIN:
                 search(again=True)
+            elif ssid == HIDDEN:
+                self.prompt = TextInput("Name of the hidden network", "Exactly as in the router.", named)
+            elif ssid not in security:
+                ask(ssid)
             elif security[ssid] == "open":
                 connect(ssid, None)
             elif security[ssid] == "psk":
@@ -512,7 +524,8 @@ class Hub:
                   firmware=s.firmware,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
-                  root_password=s.root_password, desktop=self._desktop(), wifi=s.wifi)
+                  root_password=s.root_password, desktop=self._desktop(), wifi=s.wifi,
+                  wifi_hidden=s.wifi_hidden)
         if s.ssh:
             kw["services"] = InstallPlan.services + ("sshd",)
         if self.rootfs:

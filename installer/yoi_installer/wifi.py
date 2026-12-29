@@ -62,7 +62,9 @@ def scan(iface: str, again: bool = False, wait: float = 10) -> list[tuple[str, s
 
 def connect(iface: str, ssid: str, password: str | None) -> bool:
     secret = ("--passphrase", password) if password else ()
-    if not _iwctl(*secret, "station", iface, "connect", ssid)[0]:
+    # iwd refuses "connect" for a hidden name and "connect-hidden" for a visible one.
+    if not any(_iwctl(*secret, "station", iface, verb, ssid)[0]
+               for verb in ("connect", "connect-hidden")):
         return False
     return bool(re.search(r"State\s+connected\b", _iwctl("station", iface, "show")[1]))
 

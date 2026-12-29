@@ -600,8 +600,8 @@ def test_desktop_invalid():
                                 "desktop": {"name": "windows"}}, detect_firmware=lambda: "uefi")
 
 
-def test_hub_offers_advina_by_default():
-    assert hub.Settings().desktop == "advina"
+def test_hub_offers_kde_by_default():
+    assert hub.Settings().desktop == "kde"
     assert ("desktop", "Desktop") in hub.ENTRIES
 
 
@@ -613,18 +613,18 @@ def titles_dns_before(st):
 
 def test_hub_desktop_needs_network():
     h = hub.Hub(disks=[], network_status=lambda: "offline")
-    assert h.settings.desktop == "advina" and "needs Internet" in h.value("desktop")
+    assert h.settings.desktop == "kde" and "needs Internet" in h.value("desktop")
     h.settings.disk, h.settings.user_name, h.settings.user_password = "/dev/vda", "ana", "x"
     assert h.build_plan().desktop == "none"
     goto(h, "install"); keys(h, "enter")
     assert "NO DESKTOP" in " ".join(screen(h).split())
     h.network_status = lambda: "connected (eth0)"       # the cable was only slow
-    assert h.build_plan().desktop == "advina" and h.value("desktop") == "advina"
+    assert h.build_plan().desktop == "kde" and h.value("desktop") == "kde"
     h.network_status = lambda: "offline"
     h._open_desktop()
     assert "No network" in h.message
     h = hub.Hub(disks=[], network_status=lambda: "connected (eth0)")
-    assert h.settings.desktop == "advina"
+    assert h.settings.desktop == "kde"
     assert h.build_plan  # plan is built from settings
 
 
@@ -670,8 +670,20 @@ def test_wifi_from_the_menu(monkeypatch, tmp_path):
     assert "Cannot connect" in screen(h) and h.settings.wifi is None
     keys(h, *"good password", "enter")
     assert h.prompt is None and h.message == "Connected to Home 5G."
-    assert h.settings.wifi == ("Home 5G", "good password") and h.settings.desktop == "advina"
+    assert h.settings.wifi == ("Home 5G", "good password") and h.settings.desktop == "kde"
     assert "good password" not in screen(h)
+
+    # A hidden network: its name is typed; without a password it is open.
+    monkeypatch.setattr(wifi, "connect", lambda iface, ssid, pw: ssid == "Secret")
+    keys(h, "enter", "down", "down", "down")
+    assert "[Hidden network]" in screen(h)
+    keys(h, "enter", *"Secret", "enter", *"long password", "enter")
+    assert h.settings.wifi == ("Secret", "long password") and h.settings.wifi_hidden
+    found.clear()
+    keys(h, "enter")
+    assert "No Wi-Fi network found" in screen(h)
+    keys(h, "enter", *"Secret", "enter", "enter")
+    assert h.settings.wifi == ("Secret", None)
 
 
 def test_wifi_kept_on_the_installed_system():
@@ -682,6 +694,8 @@ def test_wifi_kept_on_the_installed_system():
     assert "ssid=97;59;98;\n" in nm.content and "psk=\\sp\\\\w12345\n" in nm.content and nm.mode == 0o600
     st, [iwd] = conf(desktop="none", wifi=("a", None))
     assert "/var/lib/iwd" in iwd.argv and "Enable service iwd" in [s.title for s in st]
+    assert "hidden" not in nm.content
+    assert "\nhidden=true\n" in conf(desktop="kde", wifi=("a", None), wifi_hidden=True)[1][0].content
     assert conf(desktop="kde")[1] == []
 
 

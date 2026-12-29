@@ -14,7 +14,7 @@ one maintainer.
   made, nothing is compiled on your computer.
 - **Clang/LLVM 22** as the default compiler (GCC where a package needs it),
   glibc, **OpenRC**, no systemd.
-- Default desktop: **advina**. Others can be installed from the repository.
+- Default desktop: **KDE Plasma**. advina, the maintainer's own desktop, and 44 others are in the installer.
 
 Whose work it uses, and under which licences, is in
 [Licences and credits](https://yoicore.pages.dev/wiki#credits).

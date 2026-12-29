@@ -35,7 +35,7 @@ search a list with `/`. Entries marked `*` are required.
 | Root password | locked | you administer with `sudo` |
 | User account `*` | | member of `wheel`, which may use `sudo` |
 | SSH server | disabled | |
-| Desktop | advina when connected, else none | [46 desktops](#choosing-a-desktop), downloaded during the installation (advina: about 650 MiB) |
+| Desktop | KDE Plasma when connected, else none | [46 desktops](#choosing-a-desktop), downloaded during the installation |
 
 Nothing is written before you choose Install and type `YES`. Then remove the
 medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
@@ -167,7 +167,7 @@ machine, not on real hardware.
 
 | Desktop | Set | Login screen |
 |---|---|---|
-| advina (default) | `@yoicore-desktop` | its own (greetd) |
+| advina | `@yoicore-desktop` | its own (greetd) |
 | GNOME | `@yoicore-desktop-gnome` | GDM |
 | KDE Plasma | `@yoicore-desktop-kde` | SDDM with Plasma's theme (Plasma's new login manager needs systemd) |
 | LXQt | `@yoicore-desktop-lxqt` | SDDM |

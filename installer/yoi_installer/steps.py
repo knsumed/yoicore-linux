@@ -461,7 +461,8 @@ def _wifi_steps(plan: InstallPlan, t: Path) -> list[Step]:
     ssid, password = plan.wifi
     text = ("[connection]\nid=yoicore-wifi\ntype=wifi\n\n"
             # as bytes: a name may hold any character
-            f"[wifi]\nssid={''.join(f'{b};' for b in ssid.encode())}\n")
+            f"[wifi]\nssid={''.join(f'{b};' for b in ssid.encode())}\n"
+            + ("hidden=true\n" if plan.wifi_hidden else ""))
     if password:
         psk = password.replace("\\", "\\\\")
         psk = re.sub("^ +", lambda m: "\\s" * len(m[0]), psk)
