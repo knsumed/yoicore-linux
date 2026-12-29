@@ -589,7 +589,8 @@ The build machines use the same package with `/usr/lib/yoi` in `PATH`
  boot live ISO ─▶ yoi-installer (curses hub) ── or ──  --answers file.toml
         │
   1. keymap / locale / timezone
-  2. disk       ── list block devices (lsblk --json), confirm wipe
+  2. disk       ── list block devices (lsblk --json), confirm wipe;
+                   or only its free space, beside Windows (C108)
   3. layout     ── GPT: [1 MiB bios_grub][512 MiB ESP vfat][root]
   4. filesystem ── btrfs (default; earlier versions, C99) | ext4
   5. bootloader ── GRUB (default): UEFI if /sys/firmware/efi, else BIOS
@@ -628,7 +629,7 @@ The build machines use the same package with `/usr/lib/yoi` in `PATH`
 - **Error handling:** each step is logged to `/var/log/yoi-installer.log`.
   On failure, the installer unmounts everything and shows the log. No
   automatic rollback.
-- **Not included:** dual boot, RAID/LVM,
+- **Not included:** resizing the partitions of another system, RAID/LVM,
   atomic updates.
 
 ---
@@ -822,6 +823,7 @@ They can be revisited.
 | C105 | Maintainer's answers of 2026-12-29 | KDE Plasma is the desktop the installer proposes first (advina stays in the list; `@yoicore-desktop` is unchanged). The installer joins a Wi-Fi network that hides its name. The Eye of Ra replaces the penguin of LFS everywhere. Decided, not made yet: installation beside Windows, firewall on by default (done: C106), an easier way back after a bad update, a welcome program (updates, programs, games, way back; its entry answers "yoi" in the menu), a wallpaper by default (done: the Eye of Ra on black in KDE Plasma, GNOME, Cinnamon and MATE, and a black, grey and white global theme for KDE, for who has not chosen another). The wiki of the site has several pages. Kept: installer in English, time zone chosen by hand, no notice of updates, Steam from Flathub |
 | C106 | Firewall | `ufw`, in `@yoicore-daily`; the installer enables it with every desktop. Incoming connections are dropped except SSH (nothing listens until `sshd` is started), DNS and DHCP (virtual machines, containers, shared connection), KDE Connect and LocalSend; mDNS, DHCP and ping are open in ufw's own rules, and answers to discovery (SSDP, WS-Discovery, NetBIOS) come in on ephemeral ports. Forwarding stays accepted, reverse path filtering is loose (VPNs), nothing is logged. The rules are ordinary ufw rules, `ufw delete` removes them. ufw rather than firewalld: no daemon, and it is what Plasma's firewall page was built for. Systems already installed get the package with the update, not the service. An installation without a desktop has no firewall |
 | C107 | Welcome program | `app-admin/yoi-welcome` (`welcome/`), as in the mock-up the maintainer approved: home, updates and the way back, apps, games, repair, help; black and white, English. Python and Qt widgets (PyQt6) rather than Kirigami, to look the same on every desktop. In `@yoicore-daily`; opens by itself at the first login only, not in advina, which has its own. In the menu it answers to "yoi", with its pages (desktop actions). The window runs as the user; `yoi-welcome-helper` does the work of the administrator through pkexec and takes only fixed actions: look for updates (no password for the user in front of the screen, as PackageKit does), update, install packages by name, go back, repair. Flathub's programs are installed by the user, as before. Searching looks in the list of programs, then in all of yoi without libraries. Closing the window does not stop an installation |
+| C108 | Installation beside Windows | Decided in C105. For a chosen disk, the installer offers its largest unused region besides "erase the whole disk", which stays the default; `mode = "free-space"` in an answers file. Only with UEFI, GPT, an EFI partition already there and 16 GiB in one piece; otherwise it says why not. **No partition of another system is resized, formatted or deleted, and no file is written in one:** Windows shrinks itself, and yoiCore makes a second EFI partition of its own (512 MiB), because that of Windows is often 100 MB and shared with its start files, and ours holds only GRUB (kernels are in `/boot`), so `BOOTX64.EFI` replaces nobody's. `sfdisk --append` adds the partitions with explicit start and size; right before, the SHA-256 of the table is compared with the one shown to the user, and sfdisk refuses a region that is not free. The new partitions get their unique IDs from the installer, and every later step uses `/dev/disk/by-partuuid`, never a number. After a failure those IDs, and nothing else, are deleted: the disk is as before and the same choice works again. Windows in GRUB's menu is a fixed entry (`/etc/grub.d/35_windows`, by the UUID of its EFI partition, which is mounted read-only once to look for `bootmgfw.efi`), rather than os-prober, which looks into every partition at each new kernel. Not done: a menu entry for another Linux (the computer's boot menu starts it), a choice between several regions. Eighth case of `install-test`: `windows` |
 
 ---
 

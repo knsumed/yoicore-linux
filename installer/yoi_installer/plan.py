@@ -9,6 +9,8 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from yoi_installer.disks import FreeSpace
+
 FILESYSTEMS = ("ext4", "btrfs")
 FIRMWARES = ("uefi", "bios")
 BOOTLOADERS = ("grub",)
@@ -129,6 +131,11 @@ class InstallPlan:
     # Encrypt the root file system (LUKS2, C96) with this password, asked at each start.
     encryption_password: str | None = field(default=None, repr=False)
     luks_uuid: str = field(default_factory=lambda: str(uuid.uuid4()))
+    # Install there and keep the other partitions (C108); None: erase the whole disk.
+    free: FreeSpace | None = None
+    # Names the new partitions (EFI, /boot, root) there: their numbers are only known afterwards.
+    part_uuids: tuple[str, str, str] = field(
+        default_factory=lambda: (str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())))
 
     def validate(self) -> "InstallPlan":
         if not self.disk.startswith("/dev/"):
@@ -137,6 +144,8 @@ class InstallPlan:
             raise PlanError(f"filesystem must be one of {FILESYSTEMS}, got {self.filesystem!r}")
         if self.firmware not in FIRMWARES:
             raise PlanError(f"firmware must be one of {FIRMWARES}, got {self.firmware!r}")
+        if self.free and self.firmware != "uefi":
+            raise PlanError("installing in free space needs UEFI: choose the UEFI bootloader, or erase the disk")
         if self.bootloader not in BOOTLOADERS:
             raise PlanError(f"bootloader must be one of {BOOTLOADERS}")
         if self.desktop not in DESKTOPS:
@@ -170,12 +179,25 @@ class InstallPlan:
             raise PlanError("target must be an absolute path other than /")
         return self
 
+    @property
+    def own_boot(self) -> bool:
+        """/boot is a partition of its own (disks.sfdisk_script)."""
+        return self.encryption_password is not None or self.filesystem == "btrfs"
+
     def summary(self) -> str:
         u = self.user
         lines = [
             f"Disk:        {self.disk}  (ALL DATA WILL BE ERASED)",
             "Layout:      GPT: 1 MiB BIOS boot, 512 MiB EFI system, "
             + ("1 GiB /boot, rest encrypted root" if self.encryption_password else "rest root"),
+        ] if not self.free else [
+            f"Disk:        {self.disk}  (only its free space is used)",
+            f"Kept:        {', '.join(self.free.kept)}",
+            f"Created:     in {self.free.size_gib:.1f} GiB of free space: 512 MiB EFI system, "
+            + ("1 GiB /boot, " if self.own_boot else "")
+            + ("rest encrypted root" if self.encryption_password else "rest root"),
+        ]
+        lines += [
             f"Encryption:  {'yes, password asked at each start' if self.encryption_password else 'no'}",
             f"Filesystem:  {self.filesystem}",
             f"Boot:        GRUB ({self.firmware.upper()})",

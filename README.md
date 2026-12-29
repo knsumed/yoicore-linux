@@ -38,7 +38,9 @@ Know this before you try it:
 - **Systems installed from `iso-20261223` or older** cannot run `yoi update`
   until you do the one-time step given in the
   [user guide](docs/user-guide.md#systems-installed-from-iso-20261223-or-older).
-- The installer **erases a whole disk**. It can encrypt it. It has no dual boot or RAID.
+- The installer **erases a whole disk**, or, with an ISO made after 2026-12-29, uses
+  its free space [beside Windows](docs/user-guide.md#beside-windows) (not tested with
+  a real Windows). It can encrypt its part. It has no RAID.
 - It has been tested in virtual machines, not on a range of real computers.
   Use a virtual machine or a spare computer.
 

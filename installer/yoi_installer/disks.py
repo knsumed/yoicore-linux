@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -92,6 +93,68 @@ def sfdisk_script(own_boot: bool = False) -> str:
         + (f'size=1GiB, type={GUID_BOOT}, name="boot"\n' if own_boot else "") +
         f'type={GUID_ROOT_X86_64}, name="yoicore-root"\n'
     )
+
+
+@dataclass(frozen=True)
+class FreeSpace:
+    """The largest unused region of a disk that holds another system (C108)."""
+    start: int                  # both in sectors, on 1 MiB boundaries
+    size: int
+    sector: int                 # bytes: 512 or 4096
+    table: str                  # SHA-256 of `sfdisk --json`: to see whether it changed since
+    kept: tuple[str, ...]       # the partitions of the other system, to show them
+    esps: tuple[str, ...]       # its EFI system partitions
+
+    @property
+    def size_gib(self) -> float:
+        return self.size * self.sector / 1024**3
+
+    def sfdisk_script(self, uuids: tuple[str, str, str], own_boot: bool = False) -> str:
+        """Lines for `sfdisk --append`: the layout of the whole disk without the BIOS partition."""
+        mib = 1024**2 // self.sector
+        lines, start, end = [], self.start, self.start + self.size
+        for uuid, name, guid, size in zip(uuids, ("esp", "boot", "yoicore-root"),
+                                          (GUID_ESP, GUID_BOOT, GUID_ROOT_X86_64), (512 * mib, 1024 * mib, 0)):
+            if name == "boot" and not own_boot:
+                continue
+            size = size or end - start
+            lines.append(f'start={start}, size={size}, type={guid}, uuid={uuid}, name="{name}"\n')
+            start += size
+        return "".join(lines)
+
+
+def parse_free_space(text: bytes) -> FreeSpace | str:
+    """From the output of `sfdisk --json`; a string says why nothing can be installed there."""
+    table = json.loads(text)["partitiontable"]
+    if table["label"] != "gpt":
+        return "The disk has no GPT partition table: a system that starts in BIOS mode cannot be kept."
+    parts = sorted(table.get("partitions", []), key=lambda p: p["start"])
+    esps = tuple(p["node"] for p in parts if p["type"].upper() == GUID_ESP)
+    if not esps:
+        return "The disk has no EFI system partition: no system on it starts in UEFI mode."
+    sector = table["sectorsize"]
+    mib = 1024**2 // sector
+    start = size = 0
+    used = table["firstlba"]        # the first sector after the partitions seen so far
+    for begin, end in [(p["start"], p["start"] + p["size"]) for p in parts] + [(table["lastlba"] + 1, 0)]:
+        first, last = -(-used // mib) * mib, begin // mib * mib
+        if last - first > size:
+            start, size = first, last - first
+        used = max(used, end)
+    if size * sector < MIN_DISK_BYTES:
+        return (f"The largest free space is {size * sector / 1024**3:.1f} GiB, {MIN_DISK_BYTES // 1024**3} GiB "
+                "are needed. In Windows, turn off fast startup, then make room: Disk Management > Shrink Volume.")
+    return FreeSpace(start, size, sector, hashlib.sha256(text).hexdigest(), tuple(
+        f"{p['node']} {p.get('name') or 'without a name'} ({p['size'] * sector / 1024**2:.0f} MiB)" for p in parts), esps)
+
+
+def free_space(disk: str) -> FreeSpace | str:
+    if firmware_mode() != "uefi":
+        return "This computer was started in BIOS mode: start the installation medium in UEFI mode."
+    table = subprocess.run(["sfdisk", "--json", disk], capture_output=True)
+    if table.returncode:
+        return "The disk has no partitions that can be read."
+    return parse_free_space(table.stdout)
 
 
 def firmware_mode(sys_root: Path = Path("/")) -> str:

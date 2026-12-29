@@ -36,7 +36,7 @@ from typing import Callable
 from zoneinfo import available_timezones
 
 from yoi_installer import __version__, wifi
-from yoi_installer.disks import Disk
+from yoi_installer.disks import Disk, FreeSpace
 from yoi_installer.plan import DESKTOPS, FILESYSTEMS, InstallPlan, PlanError, User
 
 PRODUCT = "yoiCore-linux"
@@ -95,6 +95,7 @@ class Settings:
     locale: str = "en_US.UTF-8"
     timezone: str = "UTC"
     disk: str | None = None
+    free: FreeSpace | None = None       # install there; None: erase the disk
     filesystem: str = "btrfs"
     encryption_password: str | None = None      # None: not encrypted
     firmware: str = "uefi"
@@ -163,6 +164,9 @@ class Hub:
     rootfs: Path | None = None
     network_status: Callable[[], str] = field(default=lambda: "unknown")
     wifi_adapter: Callable[[], str | None] = field(default=wifi.adapter)
+    # Where to install beside another system, or why it cannot be done.
+    free_space: Callable[[str], FreeSpace | str] = field(default=lambda disk: "unknown")
+    no_free_space: str = ""             # the reason, for the chosen disk
     settings: Settings = field(default_factory=Settings)
     cursor: int = 0                     # index in ENTRIES
     prompt: Choice | TextInput | None = None
@@ -393,9 +397,24 @@ class Hub:
         if not self.disks:
             self.message, self.message_style = "No suitable disk (16 GiB or more).", "warn"
             return
-        self._choose("Disk (ALL DATA ON IT WILL BE ERASED)",
-                     [(d.path, f"{d.path}  {d.label()}") for d in self.disks],
-                     self.settings.disk, self._set("disk"))
+        s = self.settings
+
+        def use(path, free):
+            s.disk, s.free = path, free
+
+        def pick(path):
+            free = self.free_space(path)
+            self.no_free_space = free if isinstance(free, str) else ""
+            if isinstance(free, str):
+                use(path, None)
+                return
+            # Esc here changes nothing: it must not turn "free space" into "erase".
+            self._choose(f"Use of {path}",
+                         [("erase", "Erase the whole disk (ALL ITS DATA IS LOST)"),
+                          ("free", f"Free space, keep the rest: {free.size_gib:.1f} GiB for yoiCore")],
+                         "free" if s.free and s.disk == path else "erase",
+                         lambda v: use(path, free if v == "free" else None))
+        self._choose("Disk", [(d.path, f"{d.path}  {d.label()}") for d in self.disks], s.disk, pick)
 
     def _open_filesystem(self):
         self._choose("Filesystem", [("btrfs", "btrfs (recommended: can undo an update)"),
@@ -506,7 +525,9 @@ class Hub:
             return None
         warning = (" NO DESKTOP: there is no Internet connection."
                    if self.settings.desktop != "none" and plan.desktop == "none" else "")
-        self.prompt = TextInput("Install", f"Type YES to ERASE {plan.disk} and install.{warning}", confirm)
+        action = (f"install in {plan.free.size_gib:.1f} GiB of free space of {plan.disk} and keep its "
+                  f"{len(plan.free.kept)} partitions" if plan.free else f"ERASE {plan.disk} and install")
+        self.prompt = TextInput("Install", f"Type YES to {action}.{warning}", confirm)
 
     # -- model ----------------------------------------------------------------------------------------
     def missing(self) -> list[str]:
@@ -521,7 +542,7 @@ class Hub:
     def build_plan(self) -> InstallPlan:
         s = self.settings
         kw = dict(disk=s.disk, filesystem=s.filesystem, encryption_password=s.encryption_password,
-                  firmware=s.firmware,
+                  firmware=s.firmware, free=s.free,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
                   root_password=s.root_password, desktop=self._desktop(), wifi=s.wifi,
@@ -539,7 +560,7 @@ class Hub:
             "keymap": s.keymap,
             "locale": s.locale,
             "timezone": s.timezone,
-            "disk": s.disk or "not set",
+            "disk": f"{s.disk} (free space)" if s.free else s.disk or "not set",
             "filesystem": s.filesystem,
             "encryption": "yes" if s.encryption_password else "no",
             "bootloader": f"GRUB ({s.firmware.upper()})",
@@ -557,8 +578,12 @@ class Hub:
             missing = self.missing()
             if missing:
                 return [("Not ready. Set first:", "warn")] + [(f"  - {m}", "warn") for m in missing]
+            try:
+                summary = self.build_plan().summary()
+            except PlanError as exc:    # BIOS bootloader chosen after the free space
+                return [(str(exc), "warn")]
             lines = [("Ready. Summary:", "ok"), ("", "text")]
-            lines += [(line, "text") for line in self.build_plan().summary().splitlines()]
+            lines += [(line, "text") for line in summary.splitlines()]
             if self._offline():
                 lines += [("", "text"), ("No Internet: NO DESKTOP will be installed, only a text console.", "warn"),
                           ("See Internet connection, the first entry.", "warn")]
@@ -570,8 +595,15 @@ class Hub:
             for d in self.disks:
                 mark = "*" if d.path == self.settings.disk else " "
                 lines.append((f"{mark} {d.path}  {d.label()}", "dim"))
-            lines += [("", "text"), ("The whole disk is used (GPT): BIOS boot,", "dim"),
-                      ("EFI system partition, root.", "dim")]
+            if self.settings.free:
+                lines += [("", "text"), ("Kept as they are:", "dim"),
+                          *((f"  {p}", "dim") for p in self.settings.free.kept)]
+            else:
+                lines += [("", "text"), ("The whole disk is ERASED and used (GPT): BIOS boot, EFI system "
+                                         "partition, root.", "dim"), ("", "text"),
+                          (f"To keep Windows instead: not possible now. {self.no_free_space}"
+                           if self.no_free_space else
+                           "To keep Windows or another system, press Enter and choose this disk.", "dim")]
         elif key == "network":
             lines.append(("Needed for the desktop only: the base system is on this medium.", "dim"))
             if self._offline():

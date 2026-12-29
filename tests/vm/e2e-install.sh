@@ -28,13 +28,15 @@
 #   --desktop NAME    another desktop of the installer (gnome, kde...): check its login screen
 #   --keymap K      console keymap of the answers (default us)
 #   --encrypt PASSWORD  encrypt the disk, then type it at the start of the installed system
+#   --windows       install in the free space of a disk that holds a stand-in for Windows
+#                   (needs sfdisk, mkfs.vfat, mtools, grub-mkstandalone); UEFI only
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 encrypt="" iso=
+fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 encrypt="" windows=0 iso=
 while (($#)); do
 	case $1 in
 	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
@@ -42,9 +44,10 @@ while (($#)); do
 	--desktop) desktop=$2; shift 2 ;;
 	--keymap) keymap=$2; shift 2 ;;
 	--encrypt) encrypt=$2; shift 2 ;;
+	--windows) windows=1; fw_list=(uefi); shift ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
-	-h | --help) sed -n '5,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '5,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) iso=$1; shift ;;
 	esac
 done
@@ -64,16 +67,62 @@ result() { # name verdict detail
 	printf '%-18s %-5s %s\n' "$1" "$2" "$3" | tee -a "${summary}"
 }
 
+# A disk as Windows leaves it (partitions of start and size in MiB), in raw image $1.
+# Its "Windows" is a GRUB that says so on the serial port and restarts.
+windows_parts=("1 100" "101 16" "117 1024" "19968 500")
+make_windows() { # raw
+	local esp=$1.esp boot=$1.efi
+	rm -f "$1" "${esp}"
+	truncate -s 20G "$1"
+	sfdisk --quiet "$1" <<-EOF
+		label: gpt
+		start=1MiB, size=100MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI system partition", attrs="GUID:63"
+		start=101MiB, size=16MiB, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, name="Microsoft reserved partition"
+		start=117MiB, size=1GiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"
+		start=19968MiB, size=500MiB, type=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC, attrs="RequiredPartition GUID:63"
+	EOF
+	printf '%s\n' 'serial --unit=0 --speed=115200' 'terminal_output serial' \
+		'echo WINDOWS-STAND-IN started' 'sleep 5' 'reboot' >"$1.cfg"
+	grub-mkstandalone --format=x86_64-efi --output="${boot}" "boot/grub/grub.cfg=$1.cfg"
+	truncate -s 100M "${esp}"
+	mkfs.vfat -F 32 -s 1 "${esp}" >/dev/null
+	mmd -i "${esp}" ::EFI ::EFI/Microsoft ::EFI/Microsoft/Boot ::EFI/Boot
+	mcopy -i "${esp}" "${boot}" ::EFI/Microsoft/Boot/bootmgfw.efi
+	mcopy -i "${esp}" "${boot}" ::EFI/Boot/bootx64.efi
+	dd if="${esp}" of="$1" bs=1M seek=1 conv=notrunc status=none
+	dd if=/dev/urandom of="$1" bs=1M seek=101 count=1040 conv=notrunc status=none
+	dd if=/dev/urandom of="$1" bs=1M seek=19968 count=500 conv=notrunc status=none
+	rm -f "${esp}" "${boot}" "$1.cfg"
+}
+# What the installation must not change: their lines in the table and their bytes.
+windows_state() { # raw
+	local part
+	sfdisk --dump "$1" | grep -E '^[^ ]+raw[1-4] :'
+	for part in "${windows_parts[@]}"; do
+		dd if="$1" bs=1M skip="${part% *}" count="${part#* }" status=none | sha256sum
+	done
+}
+
 # Run one combination; returns non-zero on the first failed check.
 run_one() { # fs fw
 	local fs=$1 fw=$2 name=install-$1-$2
 	local disk=${VM_WORK}/${name}.qcow2 answers=${VM_WORK}/${name}.toml
 	local log=${VM_WORK}/${name}.serial.log boot_log=${VM_WORK}/${name}.boot.log
-	local pidf=${VM_WORK}/${name}.pid port fwargs start out qpid
+	local pidf=${VM_WORK}/${name}.pid port fwargs start out out_menu qpid
 
 	rm -f "${disk}" "${log}" "${boot_log}"
-	qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" "${VM_DISK:-20G}"
-	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"|" \
+	local raw=${VM_WORK}/${name}.raw
+	if ((windows)); then
+		make_windows "${raw}" || return 1
+		windows_state "${raw}" >"${VM_WORK}/${name}.windows-before.log"
+		qemu-img convert -O qcow2 "${raw}" "${disk}" || return 1
+		rm "${raw}"
+	else
+		qemu-img create -q -f qcow2 -o lazy_refcounts=on "${disk}" "${VM_DISK:-20G}"
+	fi
+	local mode=erase
+	((windows)) && mode=free-space
+	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"\nmode = \"${mode}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
 	    ${encrypt:+-e "/^filesystem = /a encryption_password = \"${encrypt}\""} \
 	    -e "s|^keymap = .*|keymap = \"${keymap}\"|" \
@@ -210,6 +259,16 @@ run_one() { # fs fw
 		vm_wait_ssh "${port}" "${key}" tester "$(vm_timeout 60)" || { kill "${qpid}"; return 1; }
 		check "starts after a kernel update" "crypt" "$(guest "lsblk -sno TYPE \$(findmnt -nvo SOURCE /)")" || out=1
 	fi
+	if ((windows)); then
+		out_menu=$(guest "echo ${password} | sudo -S -p '' grep -E '^(menuentry|submenu)' /boot/grub/grub.cfg")
+		check "yoiCore in the boot menu" "menuentry 'yoiCore" "${out_menu}" || out=1
+		check "Windows in the boot menu" "menuentry 'Windows'" "${out_menu}" || out=1
+		# Windows is the last entry; the stand-in restarts the computer, into yoiCore.
+		restart menu || { kill "${qpid}" 2>/dev/null; return 1; }
+		cp "${VM_WORK}/${name}.menu.ppm" "${VM_WORK}/${name}.windows-menu.ppm"
+		check "Windows starts from the boot menu" "WINDOWS-STAND-IN started" \
+			"$(grep -ao 'WINDOWS-STAND-IN started' "${boot_log}" | head -n 1)" || out=1
+	fi
 	if [[ ${fs} == btrfs ]]; then
 		go_back >"${VM_WORK}/${name}.rollback.log" 2>&1 || true
 		check "goes back to before an update" "came back" "$(tail -1 "${VM_WORK}/${name}.rollback.log")" || out=1
@@ -228,6 +287,13 @@ run_one() { # fs fw
 	fi
 	guest "echo ${password} | sudo -S -p '' poweroff" || true
 	vm_wait_exit "${qpid}" "$(vm_timeout 120)" || out=1
+	if ((windows)); then
+		qemu-img convert -O raw "${disk}" "${raw}"
+		windows_state "${raw}" >"${VM_WORK}/${name}.windows-after.log"
+		rm "${raw}"
+		check "the partitions of Windows are unchanged" "same" \
+			"$(cmp "${VM_WORK}/${name}".windows-{before,after}.log 2>&1 && echo same)" || out=1
+	fi
 	return "${out}"
 }
 

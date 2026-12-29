@@ -42,6 +42,7 @@
 | U-INS-5 | User creation: wheel group, sudoers drop-in content, root locked by default | [auto] |
 | U-INS-6 | Executor in dry-run produces the full ordered command list without touching disks | [auto] |
 | U-INS-7 | No command is produced before the plan is confirmed | [auto] |
+| U-INS-10 | Beside Windows (C108): free regions, refusals; on a loop device with 512 and 4096-byte sectors, the partitions kept have the same bytes and table lines after the installation's disk steps and after a failure (`test_free_space.py`, needs root) | [auto] |
 
 ### 2.3 Pipeline and tools
 
@@ -98,7 +99,7 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs with BIOS and UEFI (cases `rollback` and `encrypted`): an update, a system broken on purpose (no modules, no initramfs), the earlier version started from GRUB, `yoi rollback`, restart |
+| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs with BIOS and UEFI (cases `rollback` and `encrypted`): an update, a system broken on purpose (no modules, no initramfs), the earlier version started from GRUB, `yoi rollback`, restart. Not run yet: `--windows` (case `windows`), beside a stand-in for Windows |
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
@@ -191,7 +192,7 @@ tests/vm/system-test.sh ISO              # E2E-5 (KVM, Internet)
 ```
 
 On GitHub: Actions → `install-test` → Run workflow. `tests` is a JSON list of
-`bios`, `uefi`, `advina`, `system`; `tag` is the release (empty: the newest ISO).
+`bios`, `uefi`, `encrypted`, `rollback`, `windows`, `wifi`, `advina`, `system`; `tag` is the release (empty: the newest ISO).
 
 ## 8. Checklist for a real PC
 

@@ -4,19 +4,21 @@
 #   advina       UEFI with the advina desktop from the binhost
 #   encrypted    btrfs on an encrypted disk, password typed at the start
 #   rollback     btrfs, BIOS: back to the system before an update (encrypted too)
+#   windows      beside a stand-in for Windows, in the free space of its disk:
+#                its partitions unchanged, both systems start from the menu
 #   wifi         the installer finds a simulated network and connects to it
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
 # Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
-# Manual trigger; the images workflow does not depend on it.  When all seven
+# Manual trigger; the images workflow does not depend on it.  When all eight
 # tests pass on the newest ISO, its release becomes the latest one (C103).
 name: install-test
 on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'JSON list: bios, uefi, encrypted, rollback, wifi, advina, system'
-        default: '["bios","uefi","encrypted","rollback","wifi","advina","system"]'
+        description: 'JSON list: bios, uefi, encrypted, rollback, windows, wifi, advina, system'
+        default: '["bios","uefi","encrypted","rollback","windows","wifi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the newest ISO)"
         required: false
@@ -37,7 +39,7 @@ jobs:
           # A line to the mirror that goes silent once took all of the ten minutes: give up early, try again.
           printf 'Acquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99timeout
           # A broken third-party source (403) must not skip the install.
-          { sudo timeout -k 5 150 apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-utils ovmf >/dev/null
+          { sudo timeout -k 5 150 apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-utils ovmf fdisk dosfstools mtools grub-common grub-efi-amd64-bin >/dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Download and check the ISO
@@ -59,6 +61,7 @@ jobs:
             bios | uefi) tests/vm/e2e-install.sh --fs ext4 --firmware "$TEST" work/iso/yoicore-*.iso ;;
             encrypted) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --encrypt 'yoi 2026!' work/iso/yoicore-*.iso ;;
             rollback) tests/vm/e2e-install.sh --fs btrfs --firmware bios work/iso/yoicore-*.iso ;;
+            windows) tests/vm/e2e-install.sh --fs btrfs --windows work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
             advina) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
@@ -79,7 +82,7 @@ jobs:
           if-no-files-found: ignore
   offer:
     needs: install
-    if: ${{ !inputs.tag && inputs.tests == '["bios","uefi","encrypted","rollback","wifi","advina","system"]' }}
+    if: ${{ !inputs.tag && inputs.tests == '["bios","uefi","encrypted","rollback","windows","wifi","advina","system"]' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

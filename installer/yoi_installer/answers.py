@@ -8,6 +8,7 @@ Example (see installer/examples/answers.toml):
     device = "/dev/vda"
     filesystem = "btrfs"       # btrfs | ext4
     encryption_password = ""   # empty or absent: not encrypted
+    mode = "erase"             # erase | free-space (keep the other partitions; UEFI only)
 
     [boot]
     firmware = "auto"          # auto | uefi | bios
@@ -43,11 +44,11 @@ import tomllib
 from pathlib import Path
 from typing import Callable
 
-from yoi_installer.disks import firmware_mode
+from yoi_installer.disks import FreeSpace, firmware_mode, free_space
 from yoi_installer.plan import InstallPlan, PlanError, User
 
 _ALLOWED = {
-    "disk": {"device", "filesystem", "encryption_password"},
+    "disk": {"device", "filesystem", "encryption_password", "mode"},
     "boot": {"firmware", "bootloader", "kernel_cmdline"},
     "system": {"hostname", "timezone", "locale", "keymap"},
     "user": {"name", "password", "password_hash", "sudo", "ssh_authorized_keys"},
@@ -58,7 +59,8 @@ _ALLOWED = {
 }
 
 
-def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mode) -> InstallPlan:
+def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mode,
+                   find_free: Callable[[str], FreeSpace | str] = free_space) -> InstallPlan:
     for section, values in data.items():
         if section not in _ALLOWED:
             raise PlanError(f"unknown section [{section}] in answers file")
@@ -71,6 +73,8 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
     disk = data.get("disk", {})
     if "device" not in disk:
         raise PlanError("[disk] device is required")
+    if disk.get("mode", "erase") not in ("erase", "free-space"):
+        raise PlanError(f"[disk] mode must be erase or free-space, got {disk['mode']!r}")
     boot = data.get("boot", {})
     firmware = boot.get("firmware", "auto")
     if firmware == "auto":
@@ -102,6 +106,10 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
         kwargs["rootfs"] = Path(data["source"]["rootfs"])
     if "target" in data.get("install", {}):
         kwargs["target"] = Path(data["install"]["target"])
+    if disk.get("mode") == "free-space":
+        kwargs["free"] = find_free(disk["device"])
+        if isinstance(kwargs["free"], str):
+            raise PlanError(f"{disk['device']}: {kwargs['free']}")
     return InstallPlan(**kwargs).validate()
 
 

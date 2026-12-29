@@ -14,7 +14,7 @@ from pathlib import Path
 from yoi_installer import __version__, answers, disks, hub
 from yoi_installer.executor import Executor, InstallError
 from yoi_installer.plan import PlanError
-from yoi_installer.steps import RELEASE, build_steps, run as run_step
+from yoi_installer.steps import RELEASE, REMOVE_ADDED, build_steps, run as run_step
 
 LOG = Path("/var/log/yoi-installer.log")
 
@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
 def confirm_on_terminal(summary: str, stdin=None, out=None) -> bool:
     stdin, out = stdin or sys.stdin, out or sys.stdout
     print(summary, file=out)
-    print("\nType YES to erase the disk and install: ", end="", file=out, flush=True)
+    print("\nType YES to change the disk as written above and install: ", end="", file=out, flush=True)
     return stdin.readline().strip() == "YES"
 
 
@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
                 from yoi_installer.screen import run_curses
                 runner = run_curses
             h = hub.Hub(disks.list_disks(), firmware=disks.firmware_mode(), rootfs=args.rootfs,
-                        network_status=disks.network_status)
+                        network_status=disks.network_status, free_space=disks.free_space)
             plan = hub.run(h, runner)
     except PlanError as exc:
         print(f"yoi-installer: {exc}", file=sys.stderr)
@@ -97,6 +97,9 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
         steps = build_steps(plan)
         cleanup = [run_step("Release the disk after failure", "sh", "-c", RELEASE, "sh", plan.disk,
                             plan.target)]
+        if plan.free:       # room for another try, and a disk as it was
+            cleanup.append(run_step("Remove the new partitions after failure", "sh", "-c", REMOVE_ADDED,
+                                    "sh", plan.disk, *plan.part_uuids))
         try:
             executor.execute(steps, cleanup=cleanup)
             break

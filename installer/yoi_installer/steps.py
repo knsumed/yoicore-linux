@@ -84,11 +84,14 @@ def chroot(plan: InstallPlan, title, *argv, stdin=None, secret=False, tries=1) -
 def build_steps(plan: InstallPlan) -> list[Step]:
     plan.validate()
     t = plan.target
-    esp = disks.partition(plan.disk, 2)
     encrypted = plan.encryption_password is not None
-    own_boot = encrypted or plan.filesystem == "btrfs"
-    boot = disks.partition(plan.disk, 3)
-    root = partition = disks.partition(plan.disk, 4 if own_boot else 3)
+    own_boot = plan.own_boot
+    if plan.free:
+        esp, boot, partition = (f"/dev/disk/by-partuuid/{u}" for u in plan.part_uuids)
+    else:
+        esp, boot = disks.partition(plan.disk, 2), disks.partition(plan.disk, 3)
+        partition = disks.partition(plan.disk, 4 if own_boot else 3)
+    root = partition
     if encrypted:
         root = CRYPT
     steps: list[Step] = []
@@ -97,12 +100,22 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         steps.append(run("Check that the packages can be downloaded", "yoi", "refresh", tries=3))
 
     # --- 1. disk ------------------------------------------------------------
+    steps.append(run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t))
+    if plan.free:
+        steps += [
+            run("Add partitions in the free space", "sh", "-c", ADD_PARTITIONS, "sh", plan.disk, plan.free.table,
+                stdin=plan.free.sfdisk_script(plan.part_uuids, own_boot)),
+            run("Wait for partitions", "sh", "-c", WAIT_PARTITIONS, "sh", esp, partition,
+                *((boot,) if own_boot else ())),
+        ]
+    else:
+        steps += [
+            run("Erase old signatures", "wipefs", "--all", plan.disk),
+            run("Partition the disk (GPT)", "sfdisk", "--wipe", "always",
+                "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(own_boot)),
+            run("Wait for partitions", "udevadm", "settle"),
+        ]
     steps += [
-        run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t),
-        run("Erase old signatures", "wipefs", "--all", plan.disk),
-        run("Partition the disk (GPT)", "sfdisk", "--wipe", "always",
-            "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(own_boot)),
-        run("Wait for partitions", "udevadm", "settle"),
         run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp),
     ]
     if own_boot:
@@ -274,12 +287,15 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                        "\n# Added by yoi-installer (app-misc/yoicore-branding)\n"
                        f'GRUB_THEME="{"/boot/grub" if own_boot else "/usr/share/grub"}/themes/yoicore/theme.txt"\n'
                        'GRUB_GFXMODE="1280x800,auto"\n', append=True))
+    if plan.free:
+        steps.append(run("Add Windows to the boot menu", "sh", "-c", WINDOWS_ENTRY, "sh",
+                         t / "etc/grub.d/35_windows", *plan.free.esps))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 
     if plan.firmware == "uefi":
         steps.append(run("Start yoiCore before the other boot entries", "sh", "-c", BOOT_ENTRY,
-                         "sh", plan.disk))
+                         "sh", plan.disk, plan.part_uuids[0] if plan.free else "2"))
 
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
@@ -311,14 +327,74 @@ for dev in $(lsblk --noheadings --raw --paths --output NAME "$1" | tac); do
 done 2>/dev/null
 true"""
 
+# The last look before the table is written; sfdisk itself refuses a region that is not free.
+ADD_PARTITIONS = """[ "$(sfdisk --json "$1" | sha256sum)" = "$2  -" ] || {
+	echo 'The partitions changed since you chose the disk. Nothing was written: choose it again.'
+	exit 1
+}
+exec sfdisk --append --wipe never --wipe-partitions always "$1\""""
+
+WAIT_PARTITIONS = """for i in 1 2 3 4 5 6 7 8 9 10; do
+	udevadm settle
+	ready=1
+	for dev; do [ -b "$dev" ] || ready=; done
+	[ -z "$ready" ] || exit 0
+	sleep 1
+done
+echo 'the new partitions do not appear'
+exit 1"""
+
+# number DISK UUID: the number of a partition in the table.
+PARTITION_NUMBER = r"""number() {
+	sfdisk --dump "$1" | sed -nE "s/^[^ ]*[^0-9]([0-9]+) : .*uuid=$2(,.*)?\$/\1/Ip"
+}
+"""
+
+# Without a number, sfdisk --delete would delete every partition.
+REMOVE_ADDED = PARTITION_NUMBER + """disk=$1; shift
+for uuid; do
+	n=$(number "$disk" "$uuid")
+	[ -z "$n" ] || sfdisk --delete --wipe never "$disk" "$n"
+done"""
+
+# Its EFI partition is only read.  No os-prober: it would look into every partition at each
+# new kernel, for the same entry.
+WINDOWS_ENTRY = r"""file=$1; shift
+dir=$(mktemp -d) || exit
+for esp; do
+	mount -t vfat -o ro "$esp" "$dir" || continue
+	found=; [ ! -e "$dir/EFI/Microsoft/Boot/bootmgfw.efi" ] || found=1
+	umount "$dir"
+	[ "$found" ] || continue
+	uuid=$(blkid --match-tag UUID --output value "$esp") && [ "$uuid" ] || exit 1
+	cat > "$file" <<-EOF
+		#!/bin/sh
+		# Written by yoi-installer.
+		exec tail -n +4 "\$0"
+		menuentry 'Windows' --class windows {
+			insmod part_gpt
+			insmod fat
+			insmod chain
+			search --no-floppy --fs-uuid --set=root $uuid
+			chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+		}
+	EOF
+	chmod 755 "$file"
+	break
+done
+rmdir "$dir"
+[ -e "$file" ] || echo 'no Windows found: the other system starts from the boot menu of the computer'"""
+
 # Without an entry of its own, the firmware can start the installation medium again when it is
 # still plugged in.  A firmware that refuses still finds BOOTX64.EFI: no failure.
-BOOT_ENTRY = r"""mountpoint -q /sys/firmware/efi/efivars ||
+BOOT_ENTRY = PARTITION_NUMBER + r"""part=$2
+case $part in *-*) part=$(number "$1" "$part") ;; esac
+mountpoint -q /sys/firmware/efi/efivars ||
 	mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 for n in $(efibootmgr | sed -nE 's/^Boot([0-9A-F]{4})[* ] yoiCore([[:space:]].*)?$/\1/p'); do
 	efibootmgr --quiet --bootnum "$n" --delete-bootnum
 done
-efibootmgr --quiet --create --disk "$1" --part 2 --label yoiCore \
+efibootmgr --quiet --create --disk "$1" --part "$part" --label yoiCore \
 	--loader '\EFI\BOOT\BOOTX64.EFI' || echo 'no boot entry: the firmware refused it'
 """
 

@@ -28,7 +28,7 @@ search a list with `/`. Entries marked `*` are required.
 | Entry | Default | Notes |
 |---|---|---|
 | Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the installer itself, and for the text console and the desktop of the installed system; advina's login screen uses the US one |
-| Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased** |
+| Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased**, unless you choose its [free space](#beside-windows) |
 | Filesystem | btrfs | can [go back](#going-back) after a bad update; ext4 cannot |
 | Bootloader | GRUB, for the firmware detected | |
 | Hostname | `yoicore` | |
@@ -42,6 +42,44 @@ medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
 
 If it fails, the installer unmounts the disk, prints the failed step, and
 keeps the details in `/var/log/yoi-installer.log` of the live system.
+
+### Beside Windows
+
+With an ISO made after 2026-12-29, yoiCore can use the free space of a disk and
+leave Windows as it is. **Tested with a stand-in for Windows only, not with a real
+one: save your files on another disk first.**
+
+In Windows:
+
+1. Turn off fast startup: Control Panel > Power Options > *Choose what the power
+   buttons do* > *Change settings that are currently unavailable* > untick *Turn on
+   fast startup*.
+2. If BitLocker or *Device encryption* is on, write down your recovery key
+   (<https://account.microsoft.com/devices/recoverykey>). Windows may ask for it at
+   its next start, because the order in which the systems start has changed.
+3. Make room: right-click the Start button > *Disk Management* > right-click `C:` >
+   *Shrink Volume*. Give 16 GiB at least, 60 GiB for a desktop and games. Leave the
+   new space "Unallocated": do not make a volume in it.
+4. Shut down (not "Restart" into the stick with programs open).
+
+Then:
+
+5. Turn off Secure Boot in the setup of the computer: yoiCore does not support it.
+   Start the USB stick in UEFI mode (in the boot menu, the entry that says *UEFI*).
+6. In the installer, open **Disk**, choose the disk, then **Free space, keep the
+   rest**. If this choice does not come, the panel on the right says why.
+7. Read the summary at **Install**: *Kept* lists the partitions that stay, *Created*
+   what is added. Then type `YES`.
+
+At each start a menu offers yoiCore and Windows. If Windows starts without the menu,
+choose *yoiCore* in the boot menu of the computer (often F12, F9 or Esc), or put it
+first in its setup. Windows may show a wrong hour after yoiCore has run: *Sync now*
+in its date settings corrects it. Another Linux on the disk is kept too, but has no
+entry in our menu: start it from the boot menu of the computer.
+
+The installer uses the largest free space of the disk, in one piece. To remove
+yoiCore later, delete its partitions in Disk Management, never the one of 100 to
+300 MB at the start of the disk: Windows starts from it.
 
 ### Disk encryption
 
@@ -409,7 +447,7 @@ system installed before that, there are no versions. What always works:
 | Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
-| No `sudo` any more | boot the ISO's shell entry, mount the third partition of the disk, `chroot` into it |
+| No `sudo` any more | boot the ISO's shell entry, `lsblk -f` shows the partition of yoiCore (btrfs or ext4); `mount -o subvol=@ PARTITION /mnt` (ext4: without `-o subvol=@`; encrypted: `cryptsetup open` first), then `chroot /mnt` |
 
 Exit codes of `yoi`: 0 success, 1 failure, 2 usage error.
 
