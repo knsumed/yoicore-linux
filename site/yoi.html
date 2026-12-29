@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The package manager - yoiCore-linux</title>
+<meta name="description" content="How to install, update and remove programs with yoi.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / The package manager</p>
+<h1>The package manager</h1>
+<p>yoi is the only one you need. It downloads packages that are ready to use, checks their signatures and installs them. It compiles nothing.</p>
+<pre>sudo yoi update
+sudo yoi install vlc
+sudo yoi remove vlc
+yoi search player</pre>
+<p>A set is a list of packages that go together: <code>sudo yoi install @yoicore-desktop-kde</code>. Databases and Waydroid need a first setup after the installation: <code>sudo yoi configure mariadb</code>.</p>
+<p>All commands are on the page <a href="/packages">Packages</a>, and <code>yoi --help</code> lists them.</p>
+<h2>Programs from Flathub</h2>
+<p>Steam, Discord, Spotify and others come from Flathub, which is set up with every desktop.</p>
+<pre>flatpak install flathub com.valvesoftware.Steam
+flatpak update</pre>
+<h2>When yoi complains</h2>
+<div class="wrap"><table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td>The packages were published again</td><td><code>sudo yoi refresh</code>, then the same command</td></tr>
+  <tr><td>nothing was installed, because …</td><td>a package has no good signature: do not install it, and <a href="https://github.com/knsumed/yoicore-linux/issues">tell us</a> its name</td></tr>
+  <tr><td>no such set</td><td><code>sudo yoi update</code> brings the newest sets</td></tr>
+</table></div>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

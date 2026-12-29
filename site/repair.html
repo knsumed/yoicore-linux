@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair - yoiCore-linux</title>
+<meta name="description" content="What to do when something does not work on yoiCore-linux.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / Repair</p>
+<h1>Repair</h1>
+<h2>Going back after an update</h2>
+<p>With btrfs, the installer's default, yoi keeps the system as it was before each update. If the new one does not start, choose "Earlier versions of the system" in the boot menu, then make it the current one:</p>
+<pre>sudo yoi rollback</pre>
+<p>Your files in <code>/home</code> are not changed.</p>
+<h2>Something does not work</h2>
+<div class="wrap"><table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>No graphical login</td><td><code>Ctrl + Alt + F1</code> opens a text console. Log in, then <code>rc-status</code> shows what runs</td></tr>
+  <tr><td>No network</td><td><code>sudo rc-service NetworkManager restart</code>, then <code>nmtui</code> to choose a Wi-Fi</td></tr>
+  <tr><td>No sound</td><td>look at the chosen speaker in the sound settings of the desktop, then log out and in: the sound starts with your session</td></tr>
+  <tr><td>No Bluetooth</td><td><code>sudo rc-service bluetooth restart</code></td></tr>
+  <tr><td>NVIDIA</td><td>the driver supports the GTX 16 and RTX series and later. Older cards use nouveau, the free driver, which is slower for games</td></tr>
+  <tr><td>A log is needed</td><td>they are in <code>/var/log</code></td></tr>
+</table></div>
+<p>Still broken? <a href="https://github.com/knsumed/yoicore-linux/issues">Report it</a> with the command, what it printed and the date of your ISO.</p>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

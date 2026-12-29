@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktops - yoiCore-linux</title>
+<meta name="description" content="The desktops of yoiCore-linux and how to add one.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / Desktops</p>
+<h1>Desktops</h1>
+<p>The installer offers 46 desktops and window managers. It installs the one you choose with its login screen, sound, network, Bluetooth, graphics drivers and Firefox.</p>
+<div class="wrap"><table>
+  <tr><th>Kind</th><th>Desktops</th></tr>
+  <tr><td>Complete</td><td>KDE Plasma, GNOME, advina, Cinnamon, Xfce, MATE, LXQt, COSMIC, Budgie, Pantheon, LXDE, Enlightenment, GNOME Flashback</td></tr>
+  <tr><td>Tiling, Wayland</td><td>Hyprland, niri, DankMaterialShell, sway, SwayFX, river, mango, Miracle, dwl</td></tr>
+  <tr><td>Floating, Wayland</td><td>Wayfire, labwc</td></tr>
+  <tr><td>Tiling, X11</td><td>i3, awesome, bspwm, dwm, herbstluftwm, Notion, Qtile, spectrwm, StumpWM, xmonad</td></tr>
+  <tr><td>Light, X11</td><td>Openbox, Fluxbox, IceWM, JWM, FVWM3, Window Maker, PekWM and others</td></tr>
+</table></div>
+<h2>Add one later</h2>
+<p>Each has a set. With a desktop from the installer already there, this is enough:</p>
+<pre>sudo yoi install @yoicore-desktop-xfce</pre>
+<p>Then choose it in the list of sessions on the login screen. On a system without a desktop, or to change the login screen, follow the <a href="https://github.com/knsumed/yoicore-linux/blob/main/docs/user-guide.md#adding-a-desktop-later">user guide</a>.</p>
+<h2>KDE Plasma: useful keys</h2>
+<div class="wrap"><table>
+  <tr><th>Keys</th><th>What they do</th></tr>
+  <tr><td>Super</td><td>open the menu</td></tr>
+  <tr><td>Super + Shift + S</td><td>take a picture of the screen</td></tr>
+  <tr><td>Super + Alt + R</td><td>record the screen: then click the screen to record; the same keys stop. The video is in <code>Videos/Screencasts</code></td></tr>
+</table></div>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>

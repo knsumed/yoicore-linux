@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The system - yoiCore-linux</title>
+<meta name="description" content="Where things are on yoiCore-linux, and its services.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / The system</p>
+<h1>The system</h1>
+<h2>Where things are</h2>
+<div class="wrap"><table>
+  <tr><td class="dim">Your files</td><td><code>/home</code></td></tr>
+  <tr><td class="dim">Settings of the system</td><td><code>/etc</code></td></tr>
+  <tr><td class="dim">Downloaded packages</td><td><code>/var/cache/yoi</code></td></tr>
+  <tr><td class="dim">Sets</td><td><code>/usr/share/yoicore/repo/sets</code></td></tr>
+  <tr><td class="dim">Logs</td><td><code>/var/log</code></td></tr>
+</table></div>
+<p>When an update brings a new version of a settings file that you changed, yours stays. The new one is beside it, as <code>._cfg0000_NAME</code>.</p>
+<h2>Services</h2>
+<pre>rc-status
+sudo rc-service NetworkManager restart
+sudo rc-update add sshd default</pre>
+<p>In this order: what runs, start one again, start one with the computer.</p>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>
