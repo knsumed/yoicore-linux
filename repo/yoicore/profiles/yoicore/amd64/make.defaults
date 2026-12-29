@@ -94,7 +94,7 @@ USE="acl bzip2 crypt iconv ipv6 ncurses nls pam pcre readline seccomp ssl unicod
 # Desktop (yoiCore targets a desktop; COSMIC, choice C37).  Graphics, sound,
 # session and device flags, as in Gentoo's desktop profile but narrower.
 USE="${USE} X wayland elogind dbus udev alsa pipewire opengl vulkan gtk harfbuzz truetype png jpeg svg policykit udisks upower"
-# Kernel modules (nvidia-drivers, zfs-kmod...) name the kernel they were built
+# Kernel modules (nvidia-drivers, zfs...) name the kernel they were built
 # for: an update brings both or neither (C78).
 USE="${USE} dist-kernel"
 # Flathub applications: the software centres of GNOME and KDE, the portal (C80).
