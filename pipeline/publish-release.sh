@@ -48,8 +48,13 @@ files=("${iso}" "${out}/SHA256SUMS")
 [[ -f ${out}/SHA256SUMS.asc ]] && files+=("${out}/SHA256SUMS.asc")
 if gh release view "${tag}" -R "${repo}" >/dev/null 2>&1; then
 	# Same day, new ISO: untested again, so the ISO before it is offered meanwhile.
-	previous=$(gh api "repos/${repo}/releases?per_page=100" \
-		--jq ".[] | select(.prerelease | not) | .tag_name | select(startswith(\"iso-\") and . < \"${tag}\")" | sort | tail -1)
+	# (Listing the releases lists the assets of the binhost too: GitHub times out.)
+	previous=
+	while read -r t; do
+		[[ ${t} < ${tag} && $(gh api "repos/${repo}/releases/tags/${t}" --jq .prerelease) == false ]] || continue
+		previous=${t}
+		break
+	done < <(gh api "repos/${repo}/git/matching-refs/tags/iso-" --jq '.[].ref | ltrimstr("refs/tags/")' | sort -r)
 	gh release edit "${tag}" -R "${repo}" --prerelease
 	[[ -z ${previous} ]] || gh release edit "${previous}" -R "${repo}" --latest
 	gh release upload "${tag}" -R "${repo}" --clobber "${files[@]}"

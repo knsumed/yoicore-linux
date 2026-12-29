@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p work/iso && cd work/iso
           # The newest ISO, tested or not: "latest" is only the last one that passed.
-          TAG=${TAG:-$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name | select(startswith("iso-"))' | sort | tail -n 1)}
+          TAG=${TAG:-$(gh api "repos/${{ github.repository }}/git/matching-refs/tags/iso-" --jq '.[].ref | ltrimstr("refs/tags/")' | sort | tail -n 1)}
           gh release download "$TAG" -R "${{ github.repository }}" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
           ../../tests/vm/verify-iso.sh .
       - name: Start ${{ matrix.desktop }}
