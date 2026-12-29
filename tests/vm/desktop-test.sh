@@ -196,7 +196,7 @@ console() { # text: tuigreet shows it on its virtual terminal
 }
 hardware() { # prints what does not work
 	local btvirt
-	[[ ${desktop} != kde ]] || monitor # before the sleep: it needs the screen
+	[[ ${desktop} != kde ]] || { monitor; record; } # before the sleep: they need the screen
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -319,6 +319,18 @@ for s in cpu/all/usage memory/physical/used network/all/download disk/all/used; 
 SH
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
+}
+record() { # Super+Alt+R records the screen, and stops
+	echo 'sendkey meta_l-alt-r' | vm_monitor "${VM_WORK}/monitor"
+	sleep 12
+	echo 'sendkey meta_l-alt-r' | vm_monitor "${VM_WORK}/monitor"
+	guest 'bash -s' >"${out}/record.log" 2>&1 <<'SH' || echo "screen recording"
+sleep 10
+ls /usr/lib/qt6/plugins/kwin/plugins
+find ~ -name 'Screencast*' -size +0 | tee recordings.log
+frames=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=codec_name,nb_read_packets -of csv=p=0 "$(head -1 recordings.log)" | tee /dev/stderr | cut -d, -f2)
+((frames > 1)) # a still screen gives few
+SH
 }
 flatpaks() { # prints what does not work
 	local app bad=''

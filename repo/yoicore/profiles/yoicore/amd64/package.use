@@ -39,6 +39,20 @@ media-gfx/imagemagick xml
 # card with the others; extra: pw-play and pw-record.
 media-video/pipewire sound-server bluetooth pipewire-alsa extra
 
+# Without it a Wayland desktop can neither record nor share its screen.
+kde-plasma/kwin screencast
+kde-plasma/plasma-workspace screencast
+kde-plasma/plasma-desktop screencast
+gui-wm/niri screencast
+gui-wm/umbriel screencast
+x11-wm/muffin screencast
+media-video/obs-studio screencast
+media-video/simplescreenrecorder screencast
+gui-apps/waybar screencast
+media-libs/tg_owt screencast
+net-im/telegram-desktop screencast
+net-im/forkgram screencast
+
 # Console base (C41): @system members that the desktop USE flags would turn
 # into GUI programs.  The desktop does not need these variants.
 app-crypt/pinentry -gtk -X -wayland
