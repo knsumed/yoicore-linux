@@ -132,6 +132,7 @@
 | Case | What is done | Pass |
 |---|---|---|
 | keyboard | QEMU presses physical keys on tty1: name, password with "-" (key 6 in French), then a command with a, q, z, w, m, "-" and 1 | the command ran as typed in French; `00-keyboard.conf` and `02keyboard` say "fr" |
+| settings | read the kernel settings; look for `emerge` and the recipes | the values of `60-yoicore.conf`, preemption `full` (C102); nothing of Portage in `PATH` (C101) |
 | packages | `yoi install` of tree, htop and figlet, run them, `yoi remove`; `yoi install no-such-program` | programs run, then are gone; the unknown name gives exit 3 and "no package named …" |
 | signatures | `tests/vm/signature-check.sh` in the guest, with `yoi`: a package list and a downloaded package with one changed byte, then the published ones | the changed ones are refused, the published ones accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
 | update | `yoi update`, then power off and boot | login prompt and SSH after the boot |

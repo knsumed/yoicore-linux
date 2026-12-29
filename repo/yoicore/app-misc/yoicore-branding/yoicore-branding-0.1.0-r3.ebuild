@@ -3,7 +3,9 @@
 
 EAPI=8
 
-DESCRIPTION="yoiCore-linux artwork: logo, terminal logo, GRUB theme, fastfetch config"
+inherit tmpfiles udev
+
+DESCRIPTION="yoiCore-linux artwork: logo, terminal logo, GRUB theme, fastfetch and desktop settings"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
 # Same source archive as app-admin/yoi (`make dist`, `make manifest`).
 SRC_URI="https://forge.yoicore.invalid/yoicore/yoicore-linux/archive/v${PV}.tar.gz -> yoicore-linux-${PV}.tar.gz"
@@ -31,5 +33,20 @@ src_install() {
 	insinto /usr/lib/modules-load.d
 	newins - yoicore.conf <<<binfmt_misc
 
+	# Less delay and no stalls (C102).
+	insinto /usr/lib/sysctl.d
+	doins system/60-yoicore.conf
+	udev_dorules system/60-yoicore-disk.rules
+	dotmpfiles system/yoicore-preempt.conf
+
 	dodoc README.md
+}
+
+pkg_postinst() {
+	udev_reload
+	tmpfiles_process yoicore-preempt.conf
+}
+
+pkg_postrm() {
+	udev_reload
 }

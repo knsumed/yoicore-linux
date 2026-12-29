@@ -13,7 +13,7 @@ sys-apps/systemd-utils udev tmpfiles
 dev-libs/elfutils -debuginfod -libarchive
 sys-devel/binutils -debuginfod
 # LVM/device-mapper support in grub-probe: lvm2.
-sys-boot/grub -device-mapper
+sys-boot/grub -device-mapper -branding
 # tc iptables action: iptables.
 sys-apps/iproute2 -iptables
 # qmanifest: gpgme, libb2.

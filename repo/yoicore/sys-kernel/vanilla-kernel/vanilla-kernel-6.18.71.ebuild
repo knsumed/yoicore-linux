@@ -178,5 +178,7 @@ src_prepare() {
 		"${dist_conf_path}/zboot.config"
 	)
 
+	merge_configs+=( "${FILESDIR}"/yoicore.config )
+
 	kernel-build_merge_configs "${merge_configs[@]}"
 }

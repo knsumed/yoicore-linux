@@ -1,0 +1,2 @@
+# yoiCore (C102): on a hard disk, a big copy does not hold back the others.
+ACTION=="add|change", KERNEL=="sd[a-z]*", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="1", ATTR{queue/zoned}=="none", ATTR{queue/scheduler}="bfq"

@@ -7,6 +7,8 @@
 # its own verdict (one that fails does not stop the others):
 #   keyboard    log in on tty1 with keys pressed as on a French keyboard; the
 #               layout is also set for X11 and Wayland;
+#   settings    the kernel settings of yoicore-branding (C102); no emerge, no
+#               recipes (C101);
 #   packages    yoi install, run and yoi remove three small packages; the
 #               message for an unknown name;
 #   flatpak     a program from Flathub, which is there from the start, is
@@ -81,6 +83,16 @@ clock() {
 }
 
 # shellcheck disable=SC2317 # called by run_case
+settings() {
+	local found
+	found=$(guest "cat /proc/sys/vm/{swappiness,page-cluster,dirty_bytes,max_map_count}; sudo cat /sys/kernel/debug/sched/preempt" | xargs)
+	[[ ${found} == "100 0 268435456 1048576 "*"(full)"* ]] || { why="kernel settings: ${found}"; return 1; }
+	found=$(guest "PATH=\$PATH:/usr/sbin:/sbin; for c in emerge ebuild portageq emaint; do command -v \$c; done; ls -d /var/db/repos/yoicore" || true)
+	[[ -z ${found} ]] || { why="commands or recipes that should not be there: ${found}"; return 1; }
+	why="swap, disk writes and preemption as set; yoi is the only package manager"
+}
+
+# shellcheck disable=SC2317 # called by run_case
 packages() {
 	local atoms="app-text/tree sys-process/htop app-misc/figlet" p message status=0
 	for p in tree htop figlet; do
@@ -141,6 +153,7 @@ run_case() { # function (not in a subshell: update starts another QEMU)
 }
 run_case clock
 run_case keyboard
+run_case settings
 run_case packages
 run_case flatpak
 if guest "test -e /etc/portage/make.conf/50-unsigned.conf"; then
