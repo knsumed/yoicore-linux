@@ -61,6 +61,7 @@
 *sys-apps/coreutils
 *sys-apps/diffutils
 *sys-apps/gawk
+*app-alternatives/awk
 *sys-apps/findutils
 *sys-apps/groff
 *sys-boot/grub

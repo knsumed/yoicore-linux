@@ -5,6 +5,7 @@
 
 use sha2::Digest;
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::Command;
 use yoi2::gpkg::build;
@@ -492,6 +493,18 @@ fn questions_about_installed_packages() {
     assert!(w.ok(&["owner", "hello", "/usr/friend"]).contains("/usr/friend is from app-misc/friend-1"));
     assert!(!w.yoi(&["owner", "/usr/nobody"]).0);
     assert!(w.ok(&["info", "hello"]).contains("Needed by   : app-misc/friend"));
+
+    // The first setup of a package, on the terminal.
+    assert!(w.yoi(&["configure", "hello"]).1.contains("no setup of its own"));
+    let vdb = w.root().join("var/db/pkg/app-misc/hello-1");
+    fs::write(vdb.join("DEFINED_PHASES"), "config\n").unwrap();
+    let engine = w.dir.join("engine");
+    fs::write(&engine, "#!/bin/sh\nread -r answer; echo \"${1##*/} $2 $answer\"\n").unwrap();
+    fs::set_permissions(&engine, fs::Permissions::from_mode(0o755)).unwrap();
+    let cmd = format!("echo secret | YOI_EBUILD='{}' '{}' --root '{}' configure =app-misc/hello-1",
+        engine.display(), env!("CARGO_BIN_EXE_yoi"), w.root().display());
+    let out = Command::new("sh").arg("-c").arg(cmd).output().unwrap();
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "hello-1.ebuild config secret\n");
 
     fs::write(w.root().join("etc/hello.conf"), "mine").unwrap();
     assert!(w.ok(&["check"]).contains("2 packages checked"));

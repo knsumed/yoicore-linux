@@ -594,6 +594,18 @@ impl Scripts {
         Ok(())
     }
 
+    /// The first setup some packages have (`pkg_config`: the database of
+    /// mariadb): on the terminal, as it may ask questions.
+    pub fn configure(&self, root: &Path, vdb_dir: &Path) -> Result<(), String> {
+        let ebuild = self.ebuild.as_ref().ok_or("the engine that runs the scripts is missing (sys-apps/portage)")?;
+        let pf = vdb_dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        match engine(ebuild, root).arg(vdb_dir.join(format!("{pf}.ebuild"))).arg("config").status() {
+            Ok(s) if s.success() => Ok(()),
+            Ok(s) => Err(format!("the setup of {pf} failed ({s})")),
+            Err(e) => Err(format!("{}: {e}", ebuild.display())),
+        }
+    }
+
     /// Portage's `env-update`, next to its `ebuild` or in PATH: /etc/env.d
     /// goes into /etc/profile.env and /etc/ld.so.conf.
     pub fn env_update(&self, root: &Path, later: bool, notes: &mut Notes) {
@@ -673,6 +685,13 @@ fn run_hook(hook: Hook, root: &Path) -> Result<(), String> {
 /// A command on `root`, out of reach of the terminal's Ctrl-C: yoi finishes
 /// the package, then stops.
 pub fn command(program: &Path, root: &Path) -> Command {
+    let mut cmd = engine(program, root);
+    // A background process group may not read from the terminal.
+    cmd.process_group(0).stdin(Stdio::null());
+    cmd
+}
+
+fn engine(program: &Path, root: &Path) -> Command {
     let mut root_s = root.to_string_lossy().into_owned();
     if !root_s.ends_with('/') {
         root_s.push('/');
@@ -681,8 +700,7 @@ pub fn command(program: &Path, root: &Path) -> Command {
     if Path::new(ENGINE_CONFIG).is_dir() {
         cmd.env("PORTAGE_CONFIGROOT", ENGINE_CONFIG);
     }
-    // A background process group may not read from the terminal.
-    cmd.env("ROOT", root_s).process_group(0).stdin(Stdio::null());
+    cmd.env("ROOT", root_s);
     cmd
 }
 

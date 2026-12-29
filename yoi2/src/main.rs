@@ -34,6 +34,8 @@ commands:
   list              list installed packages, and count those on GitHub
   files NAME        list the files of an installed package
   owner FILE...     tell which installed package a file or a command is from
+  configure NAME    do the first setup of a package that has one (mariadb,
+                    postgresql, waydroid)
   check [NAME...]   look for missing or damaged files of installed packages
   unneeded          list packages that nothing needs any more
   hold [NAME...]    keep packages at their version (no name: list them)
@@ -156,9 +158,9 @@ fn cache_dir(o: &Opts) -> PathBuf {
     o.root.join("var/cache/yoi")
 }
 
-const COMMANDS: [&str; 15] = [
+const COMMANDS: [&str; 16] = [
     "update", "install", "remove", "search", "info", "list", "files", "owner", "check", "unneeded", "hold",
-    "unhold", "clean", "refresh", "rollback",
+    "unhold", "clean", "refresh", "rollback", "configure",
 ];
 
 fn run(o: &Opts) -> Result<(), String> {
@@ -173,7 +175,7 @@ fn run(o: &Opts) -> Result<(), String> {
         "refresh" | "update" | "clean" | "unhold" => Some(lock(o)?),
         "install" | "remove" if !o.dry_run => Some(lock(o)?),
         "hold" if !o.args.is_empty() => Some(lock(o)?),
-        "rollback" => Some(lock(o)?),
+        "rollback" | "configure" => Some(lock(o)?),
         _ => None,
     };
     if ["update", "install", "remove"].contains(&o.command.as_str())
@@ -203,6 +205,7 @@ fn run(o: &Opts) -> Result<(), String> {
         "list" => list(o),
         "files" => files(o),
         "owner" => owner(o),
+        "configure" => configure(o),
         "check" => check(o),
         "unneeded" => unneeded(o),
         "hold" => hold(o),
@@ -1079,6 +1082,25 @@ fn files(o: &Opts) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn configure(o: &Opts) -> Result<(), String> {
+    let [word] = o.args.as_slice() else {
+        return Err("configure needs one name".into());
+    };
+    let inst = installed(o)?;
+    // The messages of packages name themselves with their version.
+    let exact = inst.iter().position(|i| i.pkg.cpv == word.trim_start_matches('='));
+    let mut found = exact.map_or_else(|| installed_matches(inst, word), |i| Ok(vec![i]))?;
+    found.retain(|&i| yoi2::scripts::defines(&inst[i].dir, "config"));
+    match found.as_slice() {
+        [] => Err(format!("{word} has no setup of its own: nothing to do")),
+        [i] => Scripts::detect().configure(&o.root, &inst[*i].dir),
+        _ => {
+            let names: Vec<String> = found.iter().map(|&i| format!("{}:{}", cp_of(&inst[i].pkg.cpv), inst[i].pkg.slot_name())).collect();
+            Err(format!("which one? {}", names.join(", ")))
+        }
+    }
 }
 
 fn owner(o: &Opts) -> Result<(), String> {
