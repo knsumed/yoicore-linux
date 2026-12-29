@@ -194,9 +194,14 @@ console() { # text: tuigreet shows it on its virtual terminal
 	done
 	return 1
 }
+close_advina_welcome() { # it covers the windows and takes the keyboard
+	[[ ${desktop} != advina ]] ||
+		guest 'mkdir -p .config/advina; touch .config/advina/welcome-done; pkill -f "advina welcome"' || true
+}
 welcome() { # opens at the first login; looks for updates without a password, installs with one
 	local i
 	screenshot welcome >&2 || true
+	close_advina_welcome
 	guest "bash -s ${desktop}" >"${out}/welcome.log" 2>&1 <<'SH' || echo "welcome program"
 . ./session-env.sh
 . ./join-session.sh
@@ -424,9 +429,7 @@ flatpaks() { # prints what does not work
 	# Nobody touches this computer: without a key now and then, it locks itself.
 	while sleep 20; do echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"; done >/dev/null 2>&1 &
 	local awake=$!
-	if [[ ${desktop} == advina ]]; then # its welcome covers the windows
-		guest 'mkdir -p .config/advina; touch .config/advina/welcome-done; pkill -f "advina welcome"' || true
-	fi
+	close_advina_welcome
 	guest 'bash -s' >"${out}/flatpak.log" 2>&1 <<'SH' || bad+="installation "
 . ./session-env.sh
 set -ex
