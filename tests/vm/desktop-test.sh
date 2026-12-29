@@ -195,35 +195,57 @@ console() { # text: tuigreet shows it on its virtual terminal
 	return 1
 }
 welcome() { # opens at the first login; looks for updates without a password, installs with one
+	local i
 	screenshot welcome >&2 || true
 	guest "bash -s ${desktop}" >"${out}/welcome.log" 2>&1 <<'SH' || echo "welcome program"
 . ./session-env.sh
+. ./join-session.sh
 set -x
 bad=0
-# Outside the session, pkexec asks for the password in the terminal.
-(sleep 4; echo yoicore-test) | timeout 200 script -qec 'pkexec /usr/libexec/yoi-welcome-helper install app-misc/tmux app-text/tree' /dev/null
-command -v tmux || bad=1
-. ./join-session.sh
 # The window managers start nothing by themselves.
-case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af '/usr/bin/yoi-welcome --first' || bad=1 ;; esac
-[[ $1 == advina ]] || ! pgrep -f yoi-welcome || [[ -e ~/.config/yoi-welcome-seen ]] || bad=1
-pkill -f /usr/bin/yoi-welcome
-yoi-welcome --first || bad=1 # a second time: nothing
+case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af 'yoi-welcome --first' || bad=1 ;; esac
+pkill -f 'yoi-welcome --first' && sleep 1
+yoi-welcome --first & # a second time: nothing
+sleep 5
+case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) ! pgrep -f 'yoi-welcome --first' || bad=1 ;; esac
+pkill -f 'yoi-welcome --first'
 timeout 90 pkexec /usr/libexec/yoi-welcome-helper check </dev/null | tee check.json
 python3 -c 'import json; a = json.load(open("check.json")); assert a["error"] == "" and a["running"] is None' || bad=1
-! timeout 5 pkexec /usr/libexec/yoi-welcome-helper update </dev/null || bad=1 # never without a password
 sudo /usr/libexec/yoi-welcome-helper repair network || bad=1
 sudo /usr/libexec/yoi-welcome-helper repair bluetooth || bad=1
-python3 -B -c 'import runpy; print(runpy.run_path("/usr/bin/yoi-welcome")["SOUND"])' >sound.sh
+# The window itself, as if two programs had been ticked.
+cat >window.py <<'PY'
+import glob, runpy, sys
+W = runpy.run_path(glob.glob("/usr/lib/python-exec/python3*/yoi-welcome")[0])
+if sys.argv[1] == "sound":
+    print(W["SOUND"])
+    sys.exit()
+class Window(W["Window"]):
+    def __init__(self):
+        super().__init__()
+        W["QTimer"].singleShot(2000, lambda: self.install(["app-misc/tmux", "app-text/tree"]))
+W["main"].__globals__["Window"] = Window
+sys.exit(W["main"](["apps"]))
+PY
+python3 -B window.py sound >sound.sh
 sh sound.sh || bad=1
-setsid -f yoi-welcome updates >welcome-window.log 2>&1 </dev/null
+setsid -f python3 -B window.py install >welcome-window.log 2>&1 </dev/null
 sleep 12
-pgrep -f 'yoi-welcome updates' || bad=1
-cat welcome-window.log
+[[ ! -e /usr/bin/tmux ]] || bad=1 # never without a password
 exit $bad
 SH
+	screenshot welcome-password >&2 || true
+	type_line y o i c o r e minus t e s t
+	for ((i = 0; i < 24; i++)); do
+		sleep 5
+		! guest 'test -e /usr/bin/tmux -a -e /usr/bin/tree' || break
+	done
+	((i < 24)) || echo "welcome program: installation"
+	sleep 5
+	screenshot welcome-installed >&2 || true
+	guest 'cat welcome-window.log; . ./session-env.sh; yoi-welcome updates & sleep 10; pgrep -af window.py' >>"${out}/welcome.log" 2>&1 || echo "welcome program: window"
 	screenshot welcome-updates >&2 || true
-	guest 'pkill -f "yoi-welcome updates"; true'
+	guest 'pkill -f "window.py|yoi-welcome updates"; true'
 }
 hardware() { # prints what does not work
 	local btvirt

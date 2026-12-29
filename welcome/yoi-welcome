@@ -25,6 +25,8 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFrame, QGri
                              QScrollArea, QStackedWidget, QStyle, QVBoxLayout, QWidget)
 
 HELPER = "/usr/libexec/yoi-welcome-helper"
+# Asks for the password where the desktop has no window for it (sway, i3...).
+AGENT = "/usr/libexec/polkit-gnome-authentication-agent-1"
 LOGO = "/usr/share/yoicore/yoicore.svg"
 SITE = "https://yoicore.pages.dev/wiki"
 ISSUES = "https://github.com/knsumed/yoicore-linux/issues"
@@ -298,6 +300,7 @@ class Window(QWidget):
         self.checking = None
         self.restart = False
         self.went_back = False
+        self.agent = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -339,6 +342,7 @@ class Window(QWidget):
 
     def open(self, key):
         self.tabs.button(self.pages[key]).setChecked(True)
+        self.tabs.button(self.pages[key]).setFocus()
 
     def show_page(self, n):
         self.stack.setCurrentIndex(n)
@@ -669,7 +673,13 @@ class Window(QWidget):
         p.finished.connect(self.finished)
         p.errorOccurred.connect(lambda e: self.finished(-1) if e == QProcess.ProcessError.FailedToStart else None)
         self.refresh_buttons()
-        p.start(command[0], command[1:])
+        if command[0] == "pkexec":
+            # Ends at once where there is one; pkexec does not wait for it.
+            self.agent = QProcess(self)
+            self.agent.start(AGENT)
+            QTimer.singleShot(1000, lambda: p.start(command[0], command[1:]))
+        else:
+            p.start(command[0], command[1:])
 
     def read(self):
         text = bytes(self.process.readAllStandardOutput()).decode(errors="replace")
@@ -689,6 +699,9 @@ class Window(QWidget):
         program = self.process.program()
         self.process.deleteLater()
         self.process = None
+        if self.agent:
+            self.agent.terminate()
+            self.agent = None
         self.results.append((program, code, self.output or f"error: {program} does not start" if code else self.output))
         # pkexec: 126, the password window was closed; 127, no administrator.
         refused = program == "pkexec" and code in (126, 127)

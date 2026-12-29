@@ -57,6 +57,8 @@ src_configure() {
 		$(use_enable libnotify notifications)
 		# these aren't run via make check, they are only for manual use
 		--disable-tests
+		# app-misc/yoicore-branding; without it, no picture
+		--with-default-backdrop-filename="${EPREFIX}"/usr/share/backgrounds/yoicore.png
 	)
 
 	econf "${myconf[@]}"

@@ -35,7 +35,7 @@ src_install() {
 	Type=Application
 	Categories=
 	NoDisplay=true
-	NotShowIn=MATE;KDE;
+	NotShowIn=MATE;KDE;LXQt;LXDE;Budgie;COSMIC;Pantheon;GNOME;GNOME-Flashback;X-Cinnamon;Enlightenment;
 	AutostartCondition=GNOME3 if-session gnome-fallback
 	EOF
 
