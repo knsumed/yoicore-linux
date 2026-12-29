@@ -198,9 +198,12 @@ welcome() { # opens at the first login; looks for updates without a password, in
 	screenshot welcome >&2 || true
 	guest "bash -s ${desktop}" >"${out}/welcome.log" 2>&1 <<'SH' || echo "welcome program"
 . ./session-env.sh
-. ./join-session.sh
 set -x
 bad=0
+# Outside the session, pkexec asks for the password in the terminal.
+(sleep 4; echo yoicore-test) | timeout 200 script -qec 'pkexec /usr/libexec/yoi-welcome-helper install app-misc/tmux app-text/tree' /dev/null
+command -v tmux || bad=1
+. ./join-session.sh
 # The window managers start nothing by themselves.
 case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af '/usr/bin/yoi-welcome --first' || bad=1 ;; esac
 [[ $1 == advina ]] || ! pgrep -f yoi-welcome || [[ -e ~/.config/yoi-welcome-seen ]] || bad=1
@@ -209,8 +212,6 @@ yoi-welcome --first || bad=1 # a second time: nothing
 timeout 90 pkexec /usr/libexec/yoi-welcome-helper check </dev/null | tee check.json
 python3 -c 'import json; a = json.load(open("check.json")); assert a["error"] == "" and a["running"] is None' || bad=1
 ! timeout 5 pkexec /usr/libexec/yoi-welcome-helper update </dev/null || bad=1 # never without a password
-(sleep 4; echo yoicore-test) | timeout 200 script -qec 'pkexec /usr/libexec/yoi-welcome-helper install app-misc/tmux app-text/tree' /dev/null
-command -v tmux || bad=1
 sudo /usr/libexec/yoi-welcome-helper repair network || bad=1
 sudo /usr/libexec/yoi-welcome-helper repair bluetooth || bad=1
 python3 -B -c 'import runpy; print(runpy.run_path("/usr/bin/yoi-welcome")["SOUND"])' >sound.sh
