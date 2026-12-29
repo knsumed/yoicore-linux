@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit tmpfiles udev
+inherit tmpfiles udev xdg
 
 DESCRIPTION="yoiCore-linux artwork: logo, terminal logo, GRUB theme, fastfetch and desktop settings"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
@@ -20,6 +20,18 @@ RESTRICT="mirror"
 src_install() {
 	insinto /usr/share/yoicore
 	doins yoi-logo.png yoi-logo-transparent.png yoi-ascii.txt yoi-ascii.ans
+	doins yoicore.svg yoicore.txt yoicore.ans
+
+	# LOGO=yoicore in os-release: "About this system" and login screens look for it.
+	insinto /usr/share/icons/hicolor/scalable/apps
+	doins yoicore.svg
+	dosym ../icons/hicolor/scalable/apps/yoicore.svg /usr/share/pixmaps/yoicore.svg
+
+	insinto /usr/share/wallpapers/yoiCore/contents/images
+	newins yoicore-wallpaper.png 3840x2160.png
+	insinto /usr/share/wallpapers/yoiCore
+	newins - metadata.json <<<'{"KPlugin": {"Id": "yoiCore", "Name": "yoiCore", "License": "CC-BY-SA-4.0"}}'
+	dosym ../wallpapers/yoiCore/contents/images/3840x2160.png /usr/share/backgrounds/yoicore.png
 
 	# GRUB theme; yoi-installer sets GRUB_THEME to it in /etc/default/grub.
 	insinto /usr/share/grub/themes/yoicore
@@ -43,10 +55,12 @@ src_install() {
 }
 
 pkg_postinst() {
+	xdg_pkg_postinst
 	udev_reload
 	tmpfiles_process yoicore-preempt.conf
 }
 
 pkg_postrm() {
+	xdg_pkg_postrm
 	udev_reload
 }

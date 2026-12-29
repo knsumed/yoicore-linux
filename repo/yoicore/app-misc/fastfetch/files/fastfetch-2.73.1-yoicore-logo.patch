@@ -1,0 +1,74 @@
+--- /dev/null
++++ b/src/logo/ascii/y/yoicore.txt
+@@ -0,0 +1,20 @@
++$1                   ▄▄▄████████▄▄
++$1               ▄▄█████████████████▄▄
++$1           ▄▄██████▀▀▀        ▀▀▀████▄
++$1    ▄▄▄▄██████▀▀       ▄▄▄▄         ▀▀██▄
++$1                ▄▄▄█████████████▄▄      ▀▀▄
++$1            ▄▄██████▀▀▀ ██████▀▀▀███▄
++$1        ▄▄████████      ██████     ▀███▄▄
++$1    ▄▄███▀▀▀▀▀▀████▄▄    ▀██▀▀ ▄▄▄▄███████▄▄▄
++$1       ▄         ▀▀████████████████▀▀▀▀▀
++$1     ▄███           ████▀█████▀
++$1      ██▀          ████▀ █████
++$1       ██▄       ▄████▀ ▄█████
++$1        ▀███▄▄█████▀    ██████
++$1          ▀▀▀▀▀▀         ▀████
++$1                          ████
++$1                          ▀███
++$1                           ███
++$1                           ██
++$1                           ██
++$1                           █
+\ No newline at end of file
+--- /dev/null
++++ b/src/logo/ascii/y/yoicore_small.txt
+@@ -0,0 +1,12 @@
++$1         ▄▄███████▄▄
++$1     ▄▄███▀▀▀   ▀▀▀▀█▄
++$1   ▀▀▀▀  ▄▄▄█████▄▄▄  ▀
++$1     ▄▄███▀▀  ███ ▀▀█▄▄
++$1   ▀▀▀▀▀▀▀█▄▄▄███▄▄███▀▀
++$1   ██      ██████▀
++$1    █▄   ▄██▀▄███
++$1     ▀▀▀▀▀▀   ███
++$1               ██
++$1               ██
++$1               █▀
++$1               ▀
+\ No newline at end of file
+--- a/src/logo/ascii/y.inc
++++ b/src/logo/ascii/y.inc
+@@ -14,6 +14,31 @@
+         },
+     },
+     #endif
++    #ifdef FASTFETCH_DATATEXT_LOGO_YOICORE
++    // yoicore: the Eye of Ra
++    {
++        .names = { "yoicore" },
++        .lines = FASTFETCH_DATATEXT_LOGO_YOICORE,
++        .colors = {
++            FF_COLOR_FG_WHITE,
++        },
++        .colorKeys = FF_COLOR_FG_WHITE,
++        .colorTitle = FF_COLOR_FG_WHITE,
++    },
++    #endif
++    #ifdef FASTFETCH_DATATEXT_LOGO_YOICORE_SMALL
++    // yoicore_small: the Eye of Ra
++    {
++        .names = { "yoicore_small" },
++        .type = FF_LOGO_LINE_TYPE_SMALL_BIT,
++        .lines = FASTFETCH_DATATEXT_LOGO_YOICORE_SMALL,
++        .colors = {
++            FF_COLOR_FG_WHITE,
++        },
++        .colorKeys = FF_COLOR_FG_WHITE,
++        .colorTitle = FF_COLOR_FG_WHITE,
++    },
++    #endif
+     // LAST
+     {},
+ };

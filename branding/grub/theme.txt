@@ -7,13 +7,13 @@ message-color: "#bcbcbc"
 message-bg-color: "#1e2024"
 terminal-font: "DejaVu Sans Mono Regular 14"
 
-# Logo: the penguin of Linux From Scratch, as in fastfetch and on the site
+# Logo: the Eye of Ra (branding/yoicore.svg), as in fastfetch and on the site
 + image {
-	left = 50%-129
+	left = 50%-124
 	top = 4%
-	width = 259
+	width = 248
 	height = 234
-	file = "lfs-logo-grub.png"
+	file = "logo.png"
 }
 
 + label {

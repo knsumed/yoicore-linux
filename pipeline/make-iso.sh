@@ -209,8 +209,8 @@ sed -i 's|^c1:.*|c1:12345:respawn:/sbin/agetty --autologin root --noclear 38400 
 	"${overlay}/etc/inittab"
 echo 's0:12345:respawn:/usr/share/yoicore/serial-getty' >> "${overlay}/etc/inittab"
 install -m 0755 "${top}/pipeline/live/serial-getty" "${overlay}/usr/share/yoicore/"
-# Terminal logo (gray), shown before the installer starts.
-install -m 0644 "${top}/branding/yoi-ascii.ans" "${overlay}/usr/share/yoicore/logo.ans"
+# Terminal logo, shown before the installer starts.
+install -m 0644 "${top}/branding/yoicore.ans" "${overlay}/usr/share/yoicore/logo.ans"
 install -m 0644 "${top}/pipeline/live/bash_profile" "${overlay}/root/.bash_profile"
 # dmsquash-live mounts the ISO at /run/initramfs/live; the installer reads
 # /run/yoicore (installer/yoi_installer/plan.py).

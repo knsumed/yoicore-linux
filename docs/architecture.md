@@ -576,12 +576,10 @@ The build machines use the same package with `/usr/lib/yoi` in `PATH`
 
 - `sys-apps/baselayout` is built with yoiCore values from
   `branding.eclass`: `os-release` (`ID=yoicore`, no `ID_LIKE`), `/etc/issue`.
-- `branding/yoi-logo.png` is the logo (the maintainer's file, never edited).
-  `branding/yoi-ascii.{txt,ans}` is the terminal logo, generated from
-  `branding/yoi-ascii-source.jpg` and drawn in gray; the live ISO prints it
-  before the installer. fastfetch shows the logo of Linux From Scratch, normal
-  and small (patch in `app-misc/fastfetch`). The artwork license is an open
-  question (§17).
+- `branding/yoicore.svg`, an Eye of Ra drawn for yoiCore, is the logo (C105):
+  boot menu, fastfetch (patch in `app-misc/fastfetch`), live ISO, site, and the
+  icon `yoicore` that `os-release` names (`LOGO`). `branding/yoi-logo.png` is the
+  maintainer's file, never edited. Artwork: CC BY-SA 4.0 (C31).
 
 ---
 
@@ -821,7 +819,7 @@ They can be revisited.
 | C102 | Kernel settings for a desktop | The maintainer's request (2026-12-29): less delay, no crash. With `yoicore-branding` -r3, on the kernel there is: full preemption, `bfq` on hard disks, small and early writes, swap settings for zram, no NMI watchdog, `max_map_count` and `split_lock_mitigate` for games. With the next kernel version (`vanilla-kernel/files/yoicore.config`): 1000 Hz instead of 300, full preemption built in. Not in a revision of 6.18.71: its modules would be exchanged under the running kernel, and those of other packages (NVIDIA, VirtualBox) are built for 300 Hz. Left out because they can break something: LTO, patched schedulers (zen, BORE), processor protections off, overclocking |
 | C103 | An ISO is offered only after its tests | The first `iso-20261229` could not install: the installer still called `env-update` from `PATH` (C101). It was the latest release before any test ran. A new ISO is now a pre-release, and `install-test` with its default seven tests makes it the latest one. `yoi-installer` -r15 and `openrc-settingsd` -r1 call `/usr/lib/yoi/env-update`. |
 | C104 | Names and messages of another distribution | Visible files of our packages carry no Gentoo name: `/etc/yoicore-release`, `/etc/ssh/*_config.d/9999999yoicore*.conf`, `/etc/bash/bashrc.d/10-{color,title}.bash`, `/etc/sddm.conf.d/01yoicore.conf`, `pipewire-launcher`; `pkg_preinst` moves the old file, so a change by the user stays. What package scripts print goes through `__yoi_messages` in the engine (`portage` -r5): a line with the name is left out, `emerge X` reads `yoi install X`. `yoi configure NAME` runs the first setup of a package (`emerge --config`: mariadb, postgresql, waydroid). `gentoo-functions`, `/etc/clang/gentoo-*.cfg` and copyright lines stay: internal, or required by the licence. A package that another one needs is never deleted from the binhost, with or without a recipe. |
-| C105 | Maintainer's answers of 2026-12-29 | KDE Plasma is the desktop the installer proposes first (advina stays in the list; `@yoicore-desktop` is unchanged). The installer joins a Wi-Fi network that hides its name. Decided, not made yet: installation beside Windows, firewall on by default, an easier way back after a bad update, a welcome program (updates, programs, games, way back; its entry answers "yoi" in the menu), yoi's own logo in place of the penguin of LFS, a wallpaper, a wiki in several pages. Kept: installer in English, time zone chosen by hand, no notice of updates, Steam from Flathub |
+| C105 | Maintainer's answers of 2026-12-29 | KDE Plasma is the desktop the installer proposes first (advina stays in the list; `@yoicore-desktop` is unchanged). The installer joins a Wi-Fi network that hides its name. The Eye of Ra replaces the penguin of LFS everywhere. Decided, not made yet: installation beside Windows, firewall on by default, an easier way back after a bad update, a welcome program (updates, programs, games, way back; its entry answers "yoi" in the menu), a wallpaper by default, a wiki in several pages. Kept: installer in English, time zone chosen by hand, no notice of updates, Steam from Flathub |
 
 ---
 

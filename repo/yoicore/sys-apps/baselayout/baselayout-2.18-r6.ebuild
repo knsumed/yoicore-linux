@@ -257,8 +257,6 @@ src_install() {
 	${BRANDING_OS_NAME} Base System release ${PV}
 	EOF
 
-	# warning: changes to os-release may require updating the Gentoo
-	# wiki captcha that uses a sha256sum of the 6th line (bug #968834)
 	insinto /usr/lib
 	grep . <<-EOF | newins - os-release
 	${BRANDING_OS_NAME:+NAME=${BRANDING_OS_NAME@Q}}
@@ -270,7 +268,8 @@ src_install() {
 	${BRANDING_OS_HOME_URL:+HOME_URL=${BRANDING_OS_HOME_URL@Q}}
 	${BRANDING_OS_SUPPORT_URL:+SUPPORT_URL=${BRANDING_OS_SUPPORT_URL@Q}}
 	${BRANDING_OS_BUG_REPORT_URL:+BUG_REPORT_URL=${BRANDING_OS_BUG_REPORT_URL@Q}}
-	ANSI_COLOR='1;32'
+	ANSI_COLOR='1;37'
+	LOGO='yoicore'
 	EOF
 
 	dosym -r /usr/lib/os-release /etc/os-release
