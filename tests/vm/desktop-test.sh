@@ -625,6 +625,8 @@ plan = InstallPlan(disk="/dev/vda", desktop=sys.argv[1], user=User("tester", pas
 steps = [s for s in _desktop_steps(plan, plan.target) if "/etc/resolv.conf" not in s.argv]
 Executor(Path("/root/steps.log")).execute(steps)
 PY
+yoi --yes update # the ISO can be older than the desktop: wallpaper, welcome program
+[[ -e /usr/share/backgrounds/yoicore.png ]]
 rc-update del dhcpcd default
 sync
 SH
