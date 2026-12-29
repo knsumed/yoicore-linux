@@ -330,7 +330,7 @@ record() { # Super+Alt+R records the screen, and stops
 	guest 'bash -s' >"${out}/record.log" 2>&1 <<'SH' || echo "screen recording"
 sleep 10
 ls /usr/lib/qt6/plugins/kwin/plugins
-find ~ -name 'Screencast*' -size +0 | tee recordings.log
+find ~ -type f -name 'Screencast*' -size +0 | tee recordings.log
 frames=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=codec_name,nb_read_packets -of csv=p=0 "$(head -1 recordings.log)" | tee /dev/stderr | cut -d, -f2)
 ((frames > 1)) # a still screen gives few
 SH
