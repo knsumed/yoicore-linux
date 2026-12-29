@@ -513,8 +513,10 @@ fn questions_about_installed_packages() {
     let (ok, text) = w.yoi(&["check"]);
     assert!(!ok && text.contains("app-misc/hello-1: /usr/bin/hello: changed")
         && text.contains("app-misc/friend-1: /usr/friend: missing"), "{text}");
+    let world = w.file("var/lib/portage/world");
     w.ok(&["--reinstall", "install", "hello", "friend"]);
     w.ok(&["check", "hello", "friend"]);
+    assert_eq!(w.file("var/lib/portage/world"), world);
     // A cache that every system makes for itself is not damaged.
     w.publish("dev-libs/glib-2", "", "", &[("giomodule.cache", Some(""), 0o644)]);
     w.ok(&["refresh"]);

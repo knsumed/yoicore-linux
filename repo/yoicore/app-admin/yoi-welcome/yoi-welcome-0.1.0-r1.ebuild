@@ -23,7 +23,7 @@ RESTRICT="mirror"
 RDEPEND="
 	${PYTHON_DEPS}
 	$(python_gen_cond_dep '
-		dev-python/pyqt6[gui,svg,widgets,${PYTHON_USEDEP}]
+		dev-python/pyqt6[gui,network,svg,widgets,${PYTHON_USEDEP}]
 	')
 	app-admin/yoi
 	app-misc/yoicore-branding

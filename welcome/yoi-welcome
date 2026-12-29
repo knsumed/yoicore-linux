@@ -10,12 +10,14 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QByteArray, QPointF, QProcess, QRectF, QSize, Qt, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPalette, QPen, QPixmap
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QSvgWidget
 from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
@@ -295,6 +297,7 @@ class Window(QWidget):
         self.checked = False    # looked for updates since the last change
         self.checking = None
         self.restart = False
+        self.went_back = False
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -339,8 +342,11 @@ class Window(QWidget):
 
     def show_page(self, n):
         self.stack.setCurrentIndex(n)
-        if PAGES[n][0] == "updates" and not self.checked and not self.process:
-            self.look_for_updates()
+        if PAGES[n][0] == "updates" and not self.checked:
+            if self.process:
+                self.update_line.what.setText("As soon as the work below has finished")
+            else:
+                self.look_for_updates()
 
     def page(self, title):
         """An empty page and the layout of what it shows."""
@@ -511,6 +517,14 @@ class Window(QWidget):
     def look_for_updates(self):
         if self.checking:
             return
+        if self.went_back:      # any other choice would undo it
+            self.checked = True
+            self.update_line.name.setText("Restart to finish going back")
+            self.update_line.what.setText("What you change before is not kept")
+            self.update_button.hide()
+            self.restart_button.show()
+            clear(self.versions)
+            return
         self.update_line.name.setText("Looking for updates…")
         self.update_line.what.setText("")
         self.update_button.setEnabled(False)
@@ -561,23 +575,23 @@ class Window(QWidget):
 
     def update_all(self):
         def after(ok):
+            _, code, text = self.results[0]
+            self.restart = self.restart or code == 0 and "everything is up to date" not in text
             self.checked = False
-            self.restart = self.restart or ok
             self.look_for_updates()
             self.show_apps()
             self.show_games()
-        self.start("Updating", [["pkexec", HELPER, "update"], ["flatpak", "update", "-y", "--noninteractive"]],
-                   after, "Updated")
+        flat = [["flatpak", "update", "-y", "--noninteractive"]] if shutil.which("flatpak") else []
+        self.start("Updating", [["pkexec", HELPER, "update"], *flat], after, "Updated")
 
     def go_back(self, number, name):
         if self.ask("Go back", f"Go back to {name}?", "Programs, settings of the system and passwords become those of "
                     "then. Your own files stay, and you can come back to today's version in the same way.", "Go back"):
             def after(ok):
-                self.checked = False
+                self.checked, self.went_back = False, ok
+                self.look_for_updates()
                 if ok and self.ask("Restart", "Restart now to finish?", "Save your work first.", "Restart"):
                     self.reboot(sure=True)
-                self.restart = self.restart or ok
-                self.look_for_updates()
             self.start("Going back", [["pkexec", HELPER, "rollback", str(number)]], after, "Restart to finish")
 
     def reboot(self, sure=False):
@@ -634,10 +648,10 @@ class Window(QWidget):
                     b.setEnabled(not busy)
 
     def start(self, doing, commands, after, finished):
-        """Runs the commands one after the other; `after` gets whether all went well."""
+        """Runs the commands one after the other, also when one fails; `after` gets whether all went well."""
         if self.process or not commands:
             return
-        self.queue, self.done = list(commands), (doing, after, finished)
+        self.queue, self.done, self.results = list(commands), (doing, after, finished), []
         self.log.clear()
         self.status.show()
         self.bar.show()
@@ -653,7 +667,7 @@ class Window(QWidget):
         p.setStandardInputFile(QProcess.nullDevice())
         p.readyReadStandardOutput.connect(self.read)
         p.finished.connect(self.finished)
-        p.errorOccurred.connect(lambda e: self.finished(1) if e == QProcess.ProcessError.FailedToStart else None)
+        p.errorOccurred.connect(lambda e: self.finished(-1) if e == QProcess.ProcessError.FailedToStart else None)
         self.refresh_buttons()
         p.start(command[0], command[1:])
 
@@ -675,25 +689,29 @@ class Window(QWidget):
         program = self.process.program()
         self.process.deleteLater()
         self.process = None
-        if code == 0 and self.queue:
+        self.results.append((program, code, self.output or f"error: {program} does not start" if code else self.output))
+        # pkexec: 126, the password window was closed; 127, no administrator.
+        refused = program == "pkexec" and code in (126, 127)
+        if self.queue and not refused:
             self.next()
             return
         doing, after, finished = self.done
+        failed = [r for r in self.results if r[1]]
+        wrong = f"{doing}: " + ("it did not work" if len(failed) == len(self.results) else "one part did not work")
         self.bar.hide()
-        # pkexec: 126, the password window was closed; 127, no administrator.
-        refused = program == "pkexec" and code in (126, 127)
-        self.status_text.setText(finished if code == 0 else "Nothing was changed" if refused else f"{doing}: it did not work")
+        self.status_text.setText(finished if not failed else "Nothing was changed" if refused else wrong)
         if self.isHidden():
-            if code == 0:
+            if not failed and doing not in ("Updating", "Going back"):  # those end with a restart
                 QApplication.quit()
                 return
             self.show()
-        if code and not refused:
-            box = QMessageBox(QMessageBox.Icon.Warning, "yoi", f"{doing}: it did not work", parent=self)
-            box.setInformativeText(why(self.output))
-            box.setDetailedText(self.output)
+        if failed and not refused:
+            box = QMessageBox(QMessageBox.Icon.Warning, "yoi", wrong, parent=self)
+            box.setInformativeText("\n".join(("Flathub: " if p == "flatpak" else "") + why(t) for p, _, t in failed))
+            box.setDetailedText("\n".join(t for _, _, t in failed))
             box.exec()
-        after(code == 0)
+        after(not failed)
+        self.show_page(self.stack.currentIndex())   # its updates may be due
         self.refresh_buttons()
 
     def ask(self, title, question, more, yes):
@@ -703,6 +721,20 @@ class Window(QWidget):
         box.setDefaultButton(box.addButton(QMessageBox.StandardButton.Cancel))
         box.exec()
         return box.clickedButton() is ok
+
+    def called(self):
+        """Opened again from the menu: this window comes back, on the page asked for."""
+        socket = self.server.nextPendingConnection()
+
+        def answer():
+            page = bytes(socket.readAll()).decode(errors="replace")
+            self.showNormal()
+            self.raise_()
+            self.activateWindow()
+            if page in self.pages:
+                self.open(page)
+        socket.readyRead.connect(answer)
+        socket.disconnected.connect(socket.deleteLater)
 
     def closeEvent(self, event):
         """Closed while something is being installed: it goes on, without the window."""
@@ -777,7 +809,20 @@ def main(args):
     app.setStyle(Style("Fusion"))
     app.setPalette(dark())
     app.setStyleSheet(STYLE)
+    # One window: a second start shows the first again, which may be at work.
+    address = os.environ.get("XDG_RUNTIME_DIR", "/tmp") + "/yoi-welcome"
+    socket = QLocalSocket()
+    socket.connectToServer(address)
+    if socket.waitForConnected(1000):
+        socket.write((names or ["-"])[0].encode())
+        socket.waitForBytesWritten(1000)
+        return 0
     window = Window()
+    QLocalServer.removeServer(address)
+    window.server = QLocalServer(window)
+    window.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+    window.server.newConnection.connect(window.called)
+    window.server.listen(address)
     window.show()
     if names:
         window.open(names[0])

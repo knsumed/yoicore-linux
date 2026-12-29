@@ -27,10 +27,13 @@ Removed, because a new package blocks them:
     assert H["updates"](":: everything is up to date\n") == []
 
 
-def test_damaged():
+def test_damaged(tmp_path):
     text = ("app-misc/a-1.2-r3: /usr/bin/a: missing\napp-misc/a-1.2-r3: /usr/bin/b: changed\n"
             "x11-libs/gtk+-3.24: /x: missing\n5 packages checked\n")
-    assert H["damaged"](text) == ["app-misc/a", "x11-libs/gtk+"]
+    slot = tmp_path / "var/db/pkg/x11-libs/gtk+-3.24/SLOT"
+    slot.parent.mkdir(parents=True)
+    slot.write_text("3/24\n")
+    assert H["damaged"](text, tmp_path) == ["app-misc/a", "x11-libs/gtk+:3"]
 
 
 def test_versions():
@@ -46,8 +49,9 @@ def test_versions():
 @pytest.fixture
 def ran(monkeypatch):
     calls = []
+    waits = ("flock", "--timeout", "600", "/var/cache/yoi/.lock", "true")
     scope = H["main"].__globals__
-    monkeypatch.setitem(scope, "run", lambda *a: calls.append(a) or 0)
+    monkeypatch.setitem(scope, "run", lambda *a: a == waits or calls.append(a) or 0)
     monkeypatch.setitem(scope, "read", lambda *a: calls.append(a) or (0, ""))
     return calls
 

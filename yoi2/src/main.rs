@@ -487,8 +487,10 @@ fn install(o: &Opts) -> Result<(), String> {
     let asked: Vec<Atom> = names.iter().filter_map(|w| r_atom(idx, inst, w)).collect();
     if apply(o, idx, inst, &plan)? {
         // Portage's record of what the user asked for, not a dependency.
+        // Repairing an installed package is not asking for it.
         let atoms: Vec<String> = asked
             .iter()
+            .filter(|a| !(o.reinstall && inst.iter().any(|i| a.matches(&i.pkg.candidate()))))
             .map(|a| a.slot.as_ref().map_or_else(|| a.cp(), |s| format!("{}:{s}", a.cp())))
             .collect();
         let sets: Vec<String> = sets.into_iter().cloned().collect();
