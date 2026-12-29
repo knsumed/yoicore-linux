@@ -36,7 +36,7 @@ QA_DESKTOP_FILE="usr/share/applications/mobi.phosh.PhoshTour.desktop"
 src_configure() {
 	local emesonargs=(
 		-Dbrand="smartphone"
-		-Dvendor="Gentoo"
+		-Dvendor="yoiCore"
 	)
 	meson_src_configure
 }

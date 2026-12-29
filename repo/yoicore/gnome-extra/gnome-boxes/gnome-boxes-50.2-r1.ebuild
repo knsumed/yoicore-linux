@@ -94,7 +94,7 @@ src_prepare() {
 
 src_configure() {
 	local emesonargs=(
-		-Ddistributor_name=Gentoo
+		-Ddistributor_name=yoiCore
 		-Ddistributor_version=${PVR}
 		-Dinstalled_tests=false
 		-Dflatpak=false

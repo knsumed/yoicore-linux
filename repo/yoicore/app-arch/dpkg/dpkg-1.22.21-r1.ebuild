@@ -67,7 +67,7 @@ src_configure() {
 	# enables static if both --disable-shared and --disable-static are set while
 	# slibtool disables both so explicitly set --enable-static until upstream
 	# supports shared libraries.
-	# https://bugs.gentoo.org/956332
+	# https://github.com/knsumed/yoicore-linux/issues956332
 	local myconf=(
 		# We don't want to override our toolchain defaults which
 		# set the same things.
@@ -104,17 +104,17 @@ src_install() {
 	default
 	strip-lto-bytecode
 
-	# https://bugs.gentoo.org/835520
+	# https://github.com/knsumed/yoicore-linux/issues835520
 	mv -v "${ED}"/usr/share/zsh/{vendor-completions,site-functions} || die
 
-	# https://bugs.gentoo.org/840320
+	# https://github.com/knsumed/yoicore-linux/issues840320
 	insinto /etc/dpkg/origins
-	newins - gentoo <<-_EOF_
-		Vendor: Gentoo
-		Vendor-URL: https://www.gentoo.org/
-		Bugs: https://bugs.gentoo.org/
+	newins - yoicore <<-_EOF_
+		Vendor: yoiCore
+		Vendor-URL: https://yoicore.pages.dev/
+		Bugs: https://github.com/knsumed/yoicore-linux/issues
 	_EOF_
-	dosym gentoo /etc/dpkg/origins/default
+	dosym yoicore /etc/dpkg/origins/default
 
 	keepdir \
 		/usr/$(get_libdir)/db/methods/{mnt,floppy,disk} \

@@ -79,7 +79,7 @@ src_configure() {
 			-DBRIDGE_APP_VERSION="${PV}+git"
 			-DBRIDGE_REPO_ROOT="${S}"
 			-DBRIDGE_TAG="NOTAG"
-			-DBRIDGE_VENDOR="Gentoo Linux"
+			-DBRIDGE_VENDOR="yoiCore-linux"
 			-DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF
 		)
 		BUILD_DIR="${WORKDIR}"/gui_build \

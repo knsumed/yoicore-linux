@@ -7,7 +7,7 @@ inherit autotools flag-o-matic readme.gentoo-r1 systemd
 
 DESCRIPTION="Graphical boot animation (splash) and logger"
 HOMEPAGE="https://gitlab.freedesktop.org/plymouth/plymouth"
-SRC_URI="https://dev.gentoo.org/~aidecoe/distfiles/${CATEGORY}/${PN}/gentoo-logo.png"
+SRC_URI=""
 
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
@@ -85,9 +85,6 @@ src_configure() {
 
 src_install() {
 	default
-
-	insinto /usr/share/plymouth
-	newins "${DISTDIR}"/gentoo-logo.png bizcom.png
 
 	if use split-usr ; then
 		# Install compatibility symlinks as some rdeps hardcode the paths

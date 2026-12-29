@@ -129,7 +129,7 @@ src_configure() {
 		--cpu=${chostarch}
 		--docdir=share/doc
 		--disable-modules=$(IFS=","; echo "${disable_modules[*]}")
-		--distribution-info="Gentoo ${PVR}"
+		--distribution-info="yoiCore ${PVR}"
 		--libdir="$(get_libdir)"
 		# Avoid collisions between slots for tools (bug #905700)
 		--program-suffix=$(ver_cut 1)

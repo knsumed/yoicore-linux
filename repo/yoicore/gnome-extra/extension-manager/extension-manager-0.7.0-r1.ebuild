@@ -43,7 +43,7 @@ DEPEND="
 src_configure() {
 	local emesonargs=(
 		-Dpackage="ebuild"
-		-Ddistributor="Gentoo GURU <guru-bugs@gentoo.org>"
+		-Ddistributor="yoiCore-linux"
 
 		# sys-libs/libbacktrace has been last-rited in ::gentoo
 		# and is thus unavailable

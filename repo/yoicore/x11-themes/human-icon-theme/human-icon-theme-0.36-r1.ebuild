@@ -8,8 +8,7 @@ inherit xdg
 DESCRIPTION="A nice and well polished icon theme"
 HOMEPAGE="https://packages.ubuntu.com/lucid/human-icon-theme"
 SRC_URI="
-	mirror://ubuntu/pool/universe/h/${PN}/${PN}_${PV}.tar.gz
-	https://www.gentoo.org/images/gentoo-logo.svg"
+	mirror://ubuntu/pool/universe/h/${PN}/${PN}_${PV}.tar.gz"
 
 LICENSE="CC-BY-SA-2.5"
 SLOT="0"
@@ -34,7 +33,6 @@ PATCHES=( "${FILESDIR}"/${PN}-0.36-fix-buildsystem.patch )
 src_prepare() {
 	xdg_src_prepare
 
-	cp "${DISTDIR}"/gentoo-logo.svg scalable/places/start-here.svg || die
 
 	local res
 	for res in 22 32 48; do

@@ -271,7 +271,7 @@ src_configure() {
 		-DROUTER_INSTALL_LOGROTATEDIR="${EPREFIX}/etc/logrotate.d"
 		-DROUTER_INSTALL_DOCDIR="share/doc/${PF}"
 
-		-DCOMPILATION_COMMENT="Gentoo Linux ${PF}"
+		-DCOMPILATION_COMMENT="yoiCore-linux ${PF}"
 		-DWITH_UNIT_TESTS=$(usex test ON OFF)
 
 		# Enables -Werror

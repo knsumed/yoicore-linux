@@ -18,7 +18,7 @@ DEPEND=">=dev-lang/go-1.27:="
 RESTRICT="strip"
 
 src_compile() {
-	ego build -mod vendor -o ${PN} -ldflags "-X main.version=${PVR}-gentoo -X main.commit="
+	ego build -mod vendor -o ${PN} -ldflags "-X main.version=${PVR}-yoicore -X main.commit="
 }
 
 src_test() {

@@ -197,7 +197,7 @@ pkg_setup() {
 
 libsoversion_check() {
 	local bugurl libzfs_sover
-	bugurl="https://bugs.gentoo.org/enter_bug.cgi?form_name=enter_bug&product=Gentoo+Linux&component=Current+packages"
+	bugurl="https://github.com/knsumed/yoicore-linux/issues"
 
 	libzfs_sover="$(grep 'libzfs_la_LDFLAGS += -version-info' lib/libzfs/Makefile.am \
 		| grep -Eo '[0-9]+:[0-9]+:[0-9]+')"
@@ -230,7 +230,7 @@ src_prepare() {
 
 	if [[ ${PV} != "9999" ]]; then
 		# Set revision number
-		sed -i "s/\(Release:\)\(.*\)1/\1\2${PR}-gentoo/" META || die "Could not set Gentoo release"
+		sed -i "s/\(Release:\)\(.*\)1/\1\2${PR}-yoicore/" META || die "Could not set the release"
 	fi
 
 	if use python; then

@@ -67,7 +67,7 @@ src_configure() {
 	local myeconfargs=(
 		--with-xmlto
 		--enable-nls
-		--with-desktop-vendor=Gentoo
+		--with-desktop-vendor=yoiCore
 		--with-udev-rules
 		--with-systemdsystemunitdir="$(systemd_get_systemunitdir)"
 	)

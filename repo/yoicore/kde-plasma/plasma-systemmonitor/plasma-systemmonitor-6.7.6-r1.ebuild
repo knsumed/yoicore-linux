@@ -46,3 +46,20 @@ CMAKE_SKIP_TESTS=(
 	# bug 977514, problem when running with translations available
 	TestPageManager
 )
+
+src_prepare() {
+	# yoiCore: the list of applications needs the control groups of systemd's
+	# user sessions: list the processes on the first page instead.
+	sed -i '/pages\/applications.page/d' src/CMakeLists.txt || die
+	sed -i 's/overview.page,applications.page,/overview.page,/' src/page/systemmonitor.kcfg || die
+	awk '
+		FNR == NR { if (/^Title.*=./) titles = titles $0 "\n"; next }
+		/^\[/ { face = /^\[Face-108592549200736\]/; done = 0 }
+		face && /^Title/ { if (!done++) printf "%s", titles; next }
+		{ gsub(/ksysguard\.applicationstable/, "ksysguard.processtable"); print }
+	' src/pages/processes.page src/pages/overview.page > overview.page || die
+	mv overview.page src/pages/ || die
+	grep -q processtable src/pages/overview.page || die
+
+	ecm_src_prepare
+}

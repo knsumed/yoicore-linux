@@ -8,8 +8,7 @@ inherit xdg
 DESCRIPTION="a derivative of the standard Tango theme, using a more orange approach"
 HOMEPAGE="https://packages.ubuntu.com/gutsy/x11/tangerine-icon-theme"
 SRC_URI="
-	mirror://ubuntu/pool/universe/t/${PN}/${PN}_${PV}.tar.gz
-	https://www.gentoo.org/images/gentoo-logo.svg"
+	mirror://ubuntu/pool/universe/t/${PN}/${PN}_${PV}.tar.gz"
 
 LICENSE="CC-BY-SA-2.5 LGPL-2.1"
 SLOT="0"
@@ -39,7 +38,6 @@ src_unpack() {
 src_prepare() {
 	xdg_src_prepare
 
-	cp "${DISTDIR}"/gentoo-logo.svg scalable/places/start-here.svg || die
 
 	local res
 	for res in 16 22 32; do

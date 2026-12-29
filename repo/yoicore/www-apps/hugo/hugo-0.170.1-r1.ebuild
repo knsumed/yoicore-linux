@@ -90,7 +90,7 @@ src_prepare() {
 
 src_compile() {
 	mkdir -pv bin || die
-	ego build -ldflags "-X github.com/gohugoio/hugo/common/hugo.vendorInfo=gentoo:${PVR}" \
+	ego build -ldflags "-X github.com/gohugoio/hugo/common/hugo.vendorInfo=yoicore:${PVR}" \
 		${MY_BUILD_FLAGS} -o "${S}/bin/hugo"
 
 	bin/hugo gen man --dir man || die

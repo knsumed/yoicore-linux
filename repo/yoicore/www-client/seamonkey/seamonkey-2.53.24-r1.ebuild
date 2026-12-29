@@ -245,9 +245,7 @@ src_prepare() {
 
 src_configure() {
 	# Google API keys (see http://www.chromium.org/developers/how-tos/api-keys)
-	# Note: These are for Gentoo Linux use ONLY. For your own distribution, please
-	# get your own set of keys.
-	_google_api_key=AIzaSyDEAOvatFo0eTgsV_ZlEzx0ObmepsMzfAc
+	# yoiCore: none. The one that was here is for Gentoo only.
 
 	######################################
 	#
@@ -368,9 +366,6 @@ src_configure() {
 	use x86 && append-ldflags "-Wl,--no-keep-memory"
 
 	# Setup api key for location services
-	printf '%s' "${_google_api_key}" > "${S}"/google-api-key
-	mozconfig_annotate '' --with-google-location-service-api-keyfile="${S}/google-api-key"
-	mozconfig_annotate '' --with-google-safebrowsing-api-keyfile="${S}/google-api-key"
 
 	mozconfig_use_enable chatzilla irc
 	mozconfig_annotate '' --enable-dominspector

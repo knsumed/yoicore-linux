@@ -1,6 +1,6 @@
 pref("browser.display.use_system_colors",   true);
 pref("general.smoothScroll",                true);
-pref("general.useragent.vendor",            "Gentoo");
+pref("general.useragent.vendor",            "yoiCore");
 pref("general.useragent.vendorSub",         "SEAMONKEY_PVR");
 pref("update_notifications.enabled",        false);
 

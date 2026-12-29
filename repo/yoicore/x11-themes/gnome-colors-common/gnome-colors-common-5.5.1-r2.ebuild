@@ -17,7 +17,7 @@ LICENSE="
 "
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="+branding"
+IUSE="branding"
 
 RDEPEND="x11-themes/adwaita-icon-theme"
 RESTRICT="binchecks strip"

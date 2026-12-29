@@ -108,7 +108,7 @@ src_prepare() {
 
 	if [[ ${PV} != 9999 ]] ; then
 		# Set module revision number
-		sed -Ei "s/(Release:.*)1/\1${PR}-gentoo/" META || die
+		sed -Ei "s/(Release:.*)1/\1${PR}-yoicore/" META || die
 	fi
 }
 

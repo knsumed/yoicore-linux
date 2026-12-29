@@ -303,37 +303,25 @@ sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 nmcli device
 SH
+	[[ ${desktop} != kde ]] || monitor
+}
+monitor() { # KDE's system monitor has its sensors
+	guest 'bash -s' >"${out}/monitor.log" 2>&1 <<'SH' || echo "sensors of the system monitor"
+. ./session-env.sh
+setsid -f plasma-systemmonitor >systemmonitor.log 2>&1 </dev/null
+sleep 15
+cat systemmonitor.log
+ls -l /proc/$(pgrep -x ksystemstats)/exe
+tr '\0' '\n' </proc/$(pgrep -x ksystemstats)/environ
+tail -50 ~/.xsession-errors ~/.local/share/sddm/*.log 2>/dev/null
+QT_QPA_PLATFORM=offscreen timeout 15 kstatsviewer --list | tee sensors.log
+for s in cpu/all/usage memory/physical/used network/all/download disk/all/used; do grep "^$s " sensors.log || exit 1; done
+SH
+	screenshot monitor >&2 || true
+	guest 'pkill plasma-systemmo; true'
 }
 flatpaks() { # prints what does not work
 	local app bad=''
-	guest 'cat > session-env.sh' <<'SH'
-# The surroundings of the program that shows the menu.
-. ./join-session.sh >/dev/null
-for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
-	pid=$(pgrep -o -u tester -x $p) && break
-done
-while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
-# A compositor does not have its own display in its first environment.
-for v in WAYLAND_DISPLAY DISPLAY XAUTHORITY; do
-	[[ -n ${!v:-} ]] || for pid in $(pgrep -u tester); do
-		x=$(tr '\0' '\n' 2>/dev/null </proc/$pid/environ | sed -n "s/^$v=//p")
-		[[ -z $x ]] || { export "$v=$x"; break; }
-	done
-done
-# "gio launch" ends before the bus has started a DBusActivatable program, which
-# then opens nothing: call it as a menu does, which stays.
-open_app() { # desktop file
-	local id=${1##*/}; id=${id%.desktop}
-	if [[ -e /usr/share/dbus-1/services/$id.service ]]; then
-		setsid -f flatpak run "$id" # GNOME has the same program: it would answer
-	elif grep -qx DBusActivatable=true "$1"; then
-		gdbus call --session --dest "$id" --object-path "/${id//./\/}" \
-			--method org.freedesktop.Application.Activate '{}'
-	else
-		setsid -f gio launch "$1"
-	fi
-}
-SH
 	# Nobody touches this computer: without a key now and then, it locks itself.
 	while sleep 20; do echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"; done >/dev/null 2>&1 &
 	local awake=$!
@@ -484,6 +472,34 @@ while IFS=: read -r _ name path; do
 			{ echo $$ | sudo tee "${root}${path}/cgroup.procs"; break; }
 	done
 done <"/proc/${leader}/cgroup"
+SH
+	guest 'cat > session-env.sh' <<'SH'
+# The surroundings of the program that shows the menu.
+. ./join-session.sh >/dev/null
+for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
+	pid=$(pgrep -o -u tester -x $p) && break
+done
+while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
+# A compositor does not have its own display in its first environment.
+for v in WAYLAND_DISPLAY DISPLAY XAUTHORITY; do
+	[[ -n ${!v:-} ]] || for pid in $(pgrep -u tester); do
+		x=$(tr '\0' '\n' 2>/dev/null </proc/$pid/environ | sed -n "s/^$v=//p")
+		[[ -z $x ]] || { export "$v=$x"; break; }
+	done
+done
+# "gio launch" ends before the bus has started a DBusActivatable program, which
+# then opens nothing: call it as a menu does, which stays.
+open_app() { # desktop file
+	local id=${1##*/}; id=${id%.desktop}
+	if [[ -e /usr/share/dbus-1/services/$id.service ]]; then
+		setsid -f flatpak run "$id" # GNOME has the same program: it would answer
+	elif grep -qx DBusActivatable=true "$1"; then
+		gdbus call --session --dest "$id" --object-path "/${id//./\/}" \
+			--method org.freedesktop.Application.Activate '{}'
+	else
+		setsid -f gio launch "$1"
+	fi
+}
 SH
 	missing=$(if [[ ${FLATPAK:-} ]]; then
 		flatpaks

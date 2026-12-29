@@ -65,7 +65,7 @@ src_configure() {
 		$(use_enable wayland)
 		$(use_enable X libsm)
 		$(use_enable X x11)
-		--with-vendor-info=Gentoo
+		--with-vendor-info=yoiCore
 	)
 
 	use vala && vala_setup
