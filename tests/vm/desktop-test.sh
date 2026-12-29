@@ -27,7 +27,8 @@
 # long after the login screen, which must not have taken that console (C89).
 #
 # FLATPAK=1 (with --login): known programs of Flathub are installed by the user,
-# without a password, and opened as the menu does (flatpak.log, app-*.png).
+# without a password, and opened as the menu does (flatpak.log, app-*.png); the
+# welcome program installs and updates one (flatpak-window.log).
 # Needs VM_DISK=60G.
 #
 # Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
@@ -443,6 +444,51 @@ flatpak list --columns=application,branch,origin
 flatpak update -y --noninteractive
 df -h /
 SH
+	# The same from the window of the welcome program: installs without a
+	# password, then updates a program put back to its version before.
+	guest 'bash -s' >"${out}/flatpak-window.log" 2>&1 <<'SH' || bad+="welcome-program "
+. ./session-env.sh
+set -x
+app=org.gnome.Mahjongg
+pkill -f 'yoi-welcome --first'
+cat >window.py <<'PY'
+import glob, runpy, sys
+W = runpy.run_path(glob.glob("/usr/lib/python-exec/python3*/yoi-welcome")[0])
+class Window(W["Window"]):
+    def __init__(self):
+        super().__init__()
+        do = self.update_all if sys.argv[1] == "update" else lambda: self.install(sys.argv[1:])
+        W["QTimer"].singleShot(2000, do)
+W["main"].__globals__["Window"] = Window
+sys.exit(W["main"](["apps"]))
+PY
+setsid -f python3 -B window.py $app >welcome-window.log 2>&1 </dev/null
+for i in $(seq 60); do ! flatpak info $app || break; sleep 5; done
+for i in $(seq 60); do pgrep -x flatpak || break; sleep 5; done
+cat welcome-window.log
+pkill -f window.py
+sleep 2
+flatpak info --show-commit $app || exit 1
+old=$(flatpak remote-info --log flathub $app | sed -n 's/^ *Commit: *//p' | sed -n 2p)
+[[ $old ]] && sudo flatpak update -y --noninteractive --commit="$old" $app || exit 1
+[[ $(flatpak info --show-commit $app) == "$old" ]] || exit 1
+echo "$old" >old-commit
+setsid -f python3 -B window.py update >welcome-window.log 2>&1 </dev/null
+sleep 12
+SH
+	screenshot flatpak-password >&2 || true
+	type_line y o i c o r e minus t e s t # for the packages of yoi, which come first
+	guest 'bash -s' >>"${out}/flatpak-window.log" 2>&1 <<'SH' || bad+="welcome-program-update "
+now() { flatpak info --show-commit org.gnome.Mahjongg; }
+for i in $(seq 120); do [[ $(now) == "$(cat old-commit)" ]] || break; sleep 5; done
+for i in $(seq 60); do pgrep -x flatpak || break; sleep 5; done
+cat welcome-window.log
+new=$(now)
+echo "${new}"
+[[ -s old-commit && ${new} && ${new} != "$(cat old-commit)" ]]
+SH
+	screenshot flatpak-updated >&2 || true
+	guest 'pkill -f "[w]indow.py"; true'
 	guest 'bash -s' >"${out}/portal.log" 2>&1 <<'SH' || bad+="portals "
 . ./session-env.sh
 set -x

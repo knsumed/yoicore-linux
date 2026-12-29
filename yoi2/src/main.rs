@@ -183,6 +183,9 @@ fn run(o: &Opts) -> Result<(), String> {
         && o.root == Path::new("/")
         && let Some(n) = snapshot::earlier()
     {
+        if snapshot::going_back() {
+            return Err("the system goes back at the next start: restart first, what changes before is lost".into());
+        }
         return Err(format!(
             "this is the earlier version {n} of the system: what changes here is lost.\n       \
              To stay on it: sudo yoi rollback. For the current system: restart."
@@ -559,13 +562,16 @@ fn rollback(o: &Opts) -> Result<(), String> {
     let (list, running) = (store.list(), snapshot::earlier());
     let id = match o.args.first() {
         Some(n) => n.parse().map_err(|_| format!("{n} is not a number"))?,
-        None => match running {
+        None => match running.filter(|_| !snapshot::going_back()) {
             Some(n) => n,
             None if list.is_empty() => {
                 say!("no earlier version yet: each yoi update keeps one");
                 return Ok(());
             }
             None => {
+                if snapshot::going_back() {
+                    say!("The system goes back at the next start: restart the computer.\n");
+                }
                 say!("Earlier versions of the system:");
                 for (id, info) in &list {
                     say!("  {id}  {info}");

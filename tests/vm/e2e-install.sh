@@ -14,7 +14,9 @@
 #      root file system type, firmware mode, hostname, `sudo -l -U tester`
 #      lists (ALL : ALL) ALL, `passwd -S root` shows L (locked);
 #      with btrfs also: an update, a system broken on purpose, the version from
-#      before the update started from GRUB's menu, "yoi rollback" to keep it;
+#      before the update started from GRUB's menu, "yoi rollback" to keep it,
+#      then the way back of the welcome program (its helper, without the window);
+#      with ext4 its helper says that there are no versions;
 #   4. delete the disk (mandatory cleanup) unless --keep.
 #
 # A signed ISO (YOI_ISO_KEY) has its signature checked; an unsigned one only
@@ -188,6 +190,9 @@ run_one() { # fs fw
 			return 1
 		fi
 	}
+	welcome() { # arguments of the helper of this checkout: a system without a desktop has none
+		guest "echo ${password} | sudo -S -p '' python3 yoi-welcome-helper $*"
+	}
 	restart() { # menu: choose the newest earlier version in GRUB
 		: >"${boot_log}"
 		guest "echo ${password} | sudo -S -p '' reboot" || true
@@ -228,6 +233,8 @@ run_one() { # fs fw
 		as_root <<-'SH' || { echo "yoi rollback failed"; return 1; }
 			set -ex
 			grep before /etc/yoi-e2e
+			python3 yoi-welcome-helper check | tee check.json
+			grep -E '"running": [0-9]+, "waiting": false' check.json
 			if yoi update --yes; then exit 1; fi
 			yoi rollback --yes
 		SH
@@ -236,6 +243,23 @@ run_one() { # fs fw
 		guest 'set -ex; findmnt -no OPTIONS / | grep "subvol=/@$"; grep before /etc/yoi-e2e; grep mine kept; ls /lib/modules/$(uname -r)/modules.dep; ls -l /boot' ||
 			{ echo "not the system from before"; return 1; }
 		guest "echo ${password} | sudo -S -p '' yoi update --yes" || { echo "no update after yoi rollback"; return 1; }
+		# Again as the welcome program does it.  Until the restart the system
+		# that runs is a version too, but the way back is already chosen.
+		as_root <<-'SH' || { echo "the welcome program does not go back"; return 1; }
+			set -ex
+			echo after > /etc/yoi-e2e
+			python3 yoi-welcome-helper check | tee check.json
+			grep '"running": null, "waiting": false, "error": ""' check.json
+			newest=$(python3 -c 'import json; print(json.load(open("check.json"))["versions"][0]["id"])')
+			python3 yoi-welcome-helper rollback "$newest"
+			python3 yoi-welcome-helper check | tee check.json
+			grep '"running": null, "waiting": true' check.json
+			if yoi install --yes app-text/tree; then exit 1; fi
+		SH
+		restart || { echo "no start after the way back of the welcome program"; return 1; }
+		guest 'set -ex; findmnt -no OPTIONS / | grep "subvol=/@$"; grep before /etc/yoi-e2e; grep mine kept' ||
+			{ echo "the welcome program did not go back"; return 1; }
+		welcome check | grep '"running": null, "waiting": false' || { echo "still going back after the restart"; return 1; }
 		echo "came back"
 	}
 	local efi=bios
@@ -269,9 +293,12 @@ run_one() { # fs fw
 		check "Windows starts from the boot menu" "WINDOWS-STAND-IN started" \
 			"$(grep -ao 'WINDOWS-STAND-IN started' "${boot_log}" | head -n 1)" || out=1
 	fi
+	guest 'cat > yoi-welcome-helper' <"${VM_TOP}/welcome/yoi-welcome-helper"
 	if [[ ${fs} == btrfs ]]; then
 		go_back >"${VM_WORK}/${name}.rollback.log" 2>&1 || true
 		check "goes back to before an update" "came back" "$(tail -1 "${VM_WORK}/${name}.rollback.log")" || out=1
+	else
+		check "no earlier versions on ${fs}" '"versions": [], "running": null, "waiting": false, "error": ""' "$(welcome check)" || out=1
 	fi
 	if [[ ${desktop} == advina ]]; then
 		check "advina compositor" "yes" "$(guest 'test -x /usr/bin/advina-compositor && echo yes')" || out=1

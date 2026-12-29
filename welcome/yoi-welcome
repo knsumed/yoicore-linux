@@ -545,6 +545,10 @@ class Window(QWidget):
             answer = json.loads(text) if code == 0 else {}
         except ValueError:
             answer = {}
+        if answer.get("waiting"):   # it went back before this window was opened
+            self.went_back = True
+            self.look_for_updates()
+            return
         names, error, running = answer.get("updates", []), answer.get("error", "No answer."), answer.get("running")
         self.checked = not error
         if self.restart:

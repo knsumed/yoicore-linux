@@ -16,6 +16,8 @@ use std::process::Command;
 
 const KEEP: usize = 5;
 const TOP: &str = "/run/yoi/btrfs";
+/// There from `yoi rollback` until the restart, which empties /run.
+const GOING_BACK: &str = "/run/yoi/going-back";
 /// Left free on /boot for the kernel of the update, and on the disk.
 const BOOT_FREE: u64 = 200 << 20;
 const DISK_FREE: u64 = 3 << 30;
@@ -37,6 +39,12 @@ fn root_of(mountinfo: &str) -> Option<(String, String)> {
 /// The number of the earlier version that runs now, if one does.
 pub fn earlier() -> Option<u32> {
     running()?.0.strip_prefix("/@snapshots/")?.parse().ok()
+}
+
+/// Whether `yoi rollback` waits for the restart: the system that runs has
+/// become a version, as if it had been started from the menu.
+pub fn going_back() -> bool {
+    Path::new(GOING_BACK).exists()
 }
 
 fn cmd(program: &str, args: &[&str]) -> Result<String, String> {
@@ -287,6 +295,8 @@ impl Store {
         self.write_menu()?;
         self.restore_boot(id)?;
         cmd("sync", &[])?;
+        // It is done, with or without this.
+        let _ = fs::write(GOING_BACK, "");
         Ok(now)
     }
 }

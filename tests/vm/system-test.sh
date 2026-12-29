@@ -15,7 +15,9 @@
 #               installed and runs in its sandbox as a plain user;
 #   signatures  tests/vm/signature-check.sh; SKIP on an unsigned system;
 #   update      yoi update; the kernel and the firmware are installed once more and
-#               make one new initramfs (C86), the system boots again.
+#               make one new initramfs (C86), the system boots again;
+#   repair      "Packages" of the welcome program: damaged files come back, one
+#               that no binhost has is reported.
 #
 # Usage: tests/vm/system-test.sh ISO      (needs Internet)
 # Output: work/vm/system/{results.txt,*.log,tty1.ppm}; exit 0 without a FAIL.
@@ -141,6 +143,39 @@ update() {
 	why="${merged} packages; one initramfs; boots again, Linux $(guest uname -r)"
 }
 
+# shellcheck disable=SC2317 # called by run_case
+repair() {
+	guest 'cat > yoi-welcome-helper' <"${VM_TOP}/welcome/yoi-welcome-helper"
+	guest "sudo bash -s" <<'SH' || { why="see repair.log"; return 1; }
+set -ex
+yoi install --yes app-text/tree dev-lang/lua:5.4 </dev/null
+[[ $(cat /var/db/pkg/dev-lang/lua-5.4*/SLOT) == 5.4 ]]
+yoi check || true # what is wrong before
+cp /var/lib/portage/world world
+rm /usr/bin/tree
+echo damaged >>/usr/bin/lua5.4
+yoi check | grep '/usr/bin/lua5.4: changed'
+python3 yoi-welcome-helper repair packages
+yoi check
+tree --version && lua5.4 -v
+cmp world /var/lib/portage/world
+# With a package that no binhost has: the others are repaired all the same.
+mkdir -p /var/db/pkg/app-misc/yoi-nothing-1
+echo 0 >/var/db/pkg/app-misc/yoi-nothing-1/SLOT
+echo 'obj /usr/share/yoi-nothing d41d8cd98f00b204e9800998ecf8427e 1' >/var/db/pkg/app-misc/yoi-nothing-1/CONTENTS
+rm /usr/bin/tree
+status=0
+python3 yoi-welcome-helper repair packages >repair.txt || status=$?
+rm -r /var/db/pkg/app-misc/yoi-nothing-1
+cat repair.txt
+[[ ${status} == 1 ]]
+grep -x 'error: still damaged: app-misc/yoi-nothing:0' repair.txt
+tree --version
+cmp world /var/lib/portage/world
+SH
+	why="files of tree and lua:5.4 are back, world as before; an unpublished package is reported"
+}
+
 run_case() { # function (not in a subshell: update starts another QEMU)
 	why=''
 	vm_msg "$1"
@@ -164,5 +199,6 @@ else
 	tail -n 30 "${out}/signatures.log"
 	result signatures FAIL "$(grep '^FAIL' "${out}/signatures.log" || echo "see signatures.log")"
 fi
-run_case update # last: the only case that changes the system for good
+run_case update # after the others: it changes the system for good
+run_case repair # updates too: nothing left to update by now
 exit "${rc}"

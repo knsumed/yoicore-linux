@@ -99,7 +99,7 @@
 
 | | |
 |---|---|
-| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs with BIOS and UEFI (cases `rollback` and `encrypted`): an update, a system broken on purpose (no modules, no initramfs), the earlier version started from GRUB, `yoi rollback`, restart. Not run yet: `--windows` (case `windows`), beside a stand-in for Windows |
+| Script | `tests/vm/e2e-install.sh` — **run** with the published `iso-20261224` in the CI (`install-test.yml`): ext4 with UEFI and BIOS without a desktop, UEFI with advina: PASS. btrfs with BIOS and UEFI (cases `rollback` and `encrypted`): an update, a system broken on purpose (no modules, no initramfs), the earlier version started from GRUB, `yoi rollback`, restart. Not run yet: `--windows` (case `windows`), beside a stand-in for Windows; the same way back with the helper of the welcome program (`check` lists the version, `rollback N`, `check` answers `waiting` until the restart, old system and user's files after it); on ext4 `check` answers no versions and no error |
 | Setup | `install` VM, 20 GB thin qcow2, booted from the ISO, serial console on a socket |
 | Matrix | {ext4, btrfs} × {BIOS (SeaBIOS), UEFI (OVMF)} = 4 runs |
 | Steps | boot ISO → `yoi-installer --answers … --yes` (answers passed through QEMU fw_cfg `opt/yoicore/answers`, result `YOICORE-INSTALL: OK` on ttyS0) → poweroff → boot from disk → checks over SSH with a throwaway key |
@@ -119,7 +119,7 @@
 | Steps | install the ISO → install the desktop from the public binhost → start its session through greetd → open a terminal → screenshots |
 | Pass | the same compositor or X session still runs, the terminal is open, no screenshot is empty |
 | Login screens | `desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, input `login`) [script]: the installer installs the desktop → reboot → type the password at GDM, SDDM, LightDM, tuigreet or advina's login screen |
-| Flatpak | `FLATPAK=1 VM_DISK=60G desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, inputs `login` and `flatpak`) [script]: the user installs nine programs from Flathub without a password and opens each as the menu does; file picker, notification, sound socket, `flatpak --user`, uninstall. The windows are on `app-*.png`: look at them. Not tested: signing in, games, a real graphics card |
+| Flatpak | `FLATPAK=1 VM_DISK=60G desktop-test.sh --login DESKTOP ISO` (`desktop-test.yml`, inputs `login` and `flatpak`) [script]: the user installs nine programs from Flathub without a password and opens each as the menu does; file picker, notification, sound socket, `flatpak --user`, uninstall; not run yet: the window of the welcome program installs a program without a password, then updates one put back to its version before (`flatpak-window.log`). The windows are on `app-*.png`: look at them. Not tested: signing in, games, a real graphics card |
 | Pass | the desktop runs as the user in the active session of seat0, still the same process after 40 s, no screenshot is empty |
 
 ### E2E-5: Use of an installed system
@@ -137,6 +137,7 @@
 | packages | `yoi install` of tree, htop and figlet, run them, `yoi remove`; `yoi install no-such-program` | programs run, then are gone; the unknown name gives exit 3 and "no package named …" |
 | signatures | `tests/vm/signature-check.sh` in the guest, with `yoi`: a package list and a downloaded package with one changed byte, then the published ones | the changed ones are refused, the published ones accepted. SKIP when `/etc/portage/make.conf/50-unsigned.conf` exists |
 | update | `yoi update`, then power off and boot | login prompt and SSH after the boot |
+| repair | a file of `tree` deleted, one of `lua:5.4` changed, then `yoi-welcome-helper repair packages`; again with a damaged package that no binhost has | the files are back, exit 0, `world` unchanged; then exit 1 and "still damaged" with that package only |
 
 ### E2E-6: ISO file
 

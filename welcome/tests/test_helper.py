@@ -29,11 +29,12 @@ Removed, because a new package blocks them:
 
 def test_damaged(tmp_path):
     text = ("app-misc/a-1.2-r3: /usr/bin/a: missing\napp-misc/a-1.2-r3: /usr/bin/b: changed\n"
-            "x11-libs/gtk+-3.24: /x: missing\n5 packages checked\n")
+            "x11-libs/gtk+-3.24: /x: missing\napp-misc/c-1: file list: Permission denied\n"
+            "error: 4 files are not as installed (yoi --reinstall install NAME repairs a package)\n")
     slot = tmp_path / "var/db/pkg/x11-libs/gtk+-3.24/SLOT"
     slot.parent.mkdir(parents=True)
     slot.write_text("3/24\n")
-    assert H["damaged"](text, tmp_path) == ["app-misc/a", "x11-libs/gtk+:3"]
+    assert H["damaged"](text, tmp_path) == ["app-misc/a", "app-misc/c", "x11-libs/gtk+:3"]
 
 
 def test_versions():
@@ -47,10 +48,11 @@ def test_versions():
 
 
 @pytest.fixture
-def ran(monkeypatch):
+def ran(monkeypatch, tmp_path):
     calls = []
     waits = ("flock", "--timeout", "600", "/var/cache/yoi/.lock", "true")
     scope = H["main"].__globals__
+    monkeypatch.setitem(scope, "LOCK", tmp_path / "lock")
     monkeypatch.setitem(scope, "run", lambda *a: a == waits or calls.append(a) or 0)
     monkeypatch.setitem(scope, "read", lambda *a: calls.append(a) or (0, ""))
     return calls
@@ -70,7 +72,43 @@ def test_only_known_actions(ran):
 def test_check_changes_nothing(ran, capsys):
     assert H["main"](["check"]) == 0
     assert all(c[:2] == ("yoi", "--dry-run") for c in ran)
-    assert json.loads(capsys.readouterr().out) == {"updates": [], "versions": [], "running": None, "error": ""}
+    assert json.loads(capsys.readouterr().out) == {"updates": [], "versions": [], "running": None, "waiting": False, "error": ""}
+
+
+def test_check_after_going_back(ran, monkeypatch, capsys):
+    """The system that runs is a version now; choosing it again would undo the choice."""
+    text = """The system goes back at the next start: restart the computer.
+
+Earlier versions of the system:
+  1  2026-12-28 21:05  before the update of 12 packages
+  2  2026-12-29 18:20  before going back to 1
+"""
+    monkeypatch.setitem(H["main"].__globals__, "read", lambda *a: (0, text if "rollback" in a else ""))
+    assert H["main"](["check"]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["waiting"] and answer["running"] is None and len(answer["versions"]) == 2
+
+
+def test_repair_packages(ran, monkeypatch, capsys):
+    """One package that cannot be installed does not keep the others damaged."""
+    broken = {"app-misc/a", "dev-lang/lua"}
+    scope = H["main"].__globals__
+
+    def run(*args):
+        ran.append(args)
+        if "install" in args and args != ("yoi", "--yes", "--reinstall", "install", "app-misc/a"):
+            return 1
+        if "install" in args:
+            broken.discard("app-misc/a")
+        return 0
+    monkeypatch.setitem(scope, "run", run)
+    monkeypatch.setitem(scope, "read", lambda *a: (1, "".join(f"{p}-1: /x: missing\n" for p in broken)))
+    assert H["main"](["repair", "packages"]) == 1
+    assert capsys.readouterr().out == "error: still damaged: dev-lang/lua\n"
+    broken.clear()
+    ran.clear()
+    assert H["main"](["repair", "packages"]) == 0
+    assert [a for a in ran if a[0] == "yoi"] == [("yoi", "--yes", "update")]
 
 
 def test_policy_asks_for_a_password_but_to_look():

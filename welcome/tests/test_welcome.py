@@ -1,6 +1,7 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
 import datetime
+import json
 import runpy
 from pathlib import Path
 
@@ -47,3 +48,36 @@ def test_every_source_is_a_package_or_a_flathub_id():
     for _, _, source in W["APPS"] + W["GAMES"]:
         for word in source.split():
             assert (published / word).is_dir() if "/" in word else word.count(".") >= 2, word
+
+
+@pytest.fixture
+def window(monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setitem(W["Window"].__init__.__globals__, "HELPER", "/nonexistent")
+    app = W["QApplication"].instance() or W["QApplication"]([])
+    yield W["Window"]()
+    app.processEvents()
+
+
+def shown(window):
+    return (window.update_line.name.text(), not window.update_button.isHidden(), not window.restart_button.isHidden(),
+            [b.text() for i in range(window.versions.count())
+             for b in window.versions.itemAt(i).widget().findChildren(W["QPushButton"])])
+
+
+def test_way_back(window):
+    kept = [{"id": 2, "date": "2026-12-29 18:20", "why": "before going back to 1"}]
+
+    def answer(**a):
+        window.show_updates(0, json.dumps({"updates": [], "versions": kept, "running": None, "waiting": False, "error": "", **a}).encode())
+        return shown(window)
+    assert answer() == ("Your computer is up to date", True, False, ["Go back here"])
+    assert answer(running=2, versions=[]) == ("You are in an earlier version of the system", False, True, ["Keep it"])
+    # ext4
+    assert answer(versions=[]) == ("Your computer is up to date", True, False, [])
+    assert "btrfs" in window.versions.itemAt(0).widget().text()
+    # Went back, closed and opened again: nothing here may undo the choice.
+    assert answer(waiting=True) == ("Restart to finish going back", False, True, [])
+    window.checked = False
+    window.look_for_updates()
+    assert shown(window)[0] == "Restart to finish going back"

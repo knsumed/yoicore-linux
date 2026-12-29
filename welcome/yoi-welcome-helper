@@ -6,6 +6,7 @@
 The actions are those of org.yoicore.welcome.policy: `check` asks for no
 password, so it takes no argument and changes nothing but the package list.
 """
+import fcntl
 import json
 import re
 import subprocess
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9+_.-]*")
+LOCK = "/run/yoi-welcome.lock"
 VERSION = re.compile(r"  (\d+)  (\S+ \S+)  (.*)")
 
 
@@ -36,7 +38,7 @@ def package(cpv):
 
 def damaged(text, root="/"):
     """The packages of `yoi check`, as cat/name:slot: cat/name-1.2: /a/file: missing."""
-    names = {line.split(": ")[0] for line in text.splitlines() if ": /" in line}
+    names = {line.split(": ")[0] for line in text.splitlines() if re.search(": (/|file list: )", line)}
     found = set()
     for name in filter(NAME.fullmatch, names):
         try:
@@ -67,15 +69,20 @@ def run(*command):
 
 def yoi(*args, do=None):
     """yoi, once the one that runs has finished: it does not wait by itself."""
-    run("flock", "--timeout", "600", "/var/cache/yoi/.lock", "true")
-    return (do or run)("yoi", *args)
+    with open(LOCK, "w") as lock:
+        # Two helpers that waited (a look for updates, an installation) would start theirs at once.
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        run("flock", "--timeout", "600", "/var/cache/yoi/.lock", "true")
+        return (do or run)("yoi", *args)
 
 
 def check():
     code, text = yoi("--dry-run", "update", do=read)
-    kept, running = versions(yoi("--dry-run", "rollback", do=read)[1])
+    back = yoi("--dry-run", "rollback", do=read)[1]
+    kept, running = versions(back)
     errors = [line for line in text.splitlines() if line.startswith("error: ")]
     print(json.dumps({"updates": updates(text), "versions": kept, "running": running,
+                      "waiting": "goes back at the next start" in back,
                       "error": (errors or [text.strip()])[-1].removeprefix("error: ") if code else ""}))
     return 0
 
