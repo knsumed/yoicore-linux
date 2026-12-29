@@ -19,7 +19,7 @@ check: test lint
 
 test:
 	cd installer && $(PYTHON) -m pytest -q
-	$(PYTHON) -m pytest -q pipeline/tests tools/tests
+	$(PYTHON) -m pytest -q pipeline/tests tools/tests welcome/tests
 
 # yoi 2, the Rust binary package manager (architecture C50); needs cargo.
 test-yoi2:
@@ -64,7 +64,7 @@ selftest:
 # the commit id), with a fixed mtime and gzip -n, so the same
 # sources always give the same bytes (and the same Manifest hashes).
 VERSION    ?= 0.1.0
-DIST_FILES := LICENSE README.md yoi2 installer \
+DIST_FILES := LICENSE README.md yoi2 installer welcome \
               repo/yoicore/sets repo/yoicore/profiles repo/yoicore/metadata/layout.conf \
               branding/README.md branding/yoi-logo.png branding/yoi-logo-transparent.png \
               branding/yoi-ascii.txt branding/yoi-ascii.ans \
@@ -80,7 +80,7 @@ dist:
 		HEAD^{tree} -- $(DIST_FILES) | gzip -n -9 > $(DIST)
 	@echo "wrote $(DIST)"
 
-DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-misc/yoicore-branding $(REPO)/app-misc/yoicore-sets
+DIST_PKGS  := $(REPO)/app-admin/yoi $(REPO)/app-admin/yoi-installer $(REPO)/app-admin/yoi-welcome $(REPO)/app-misc/yoicore-branding $(REPO)/app-misc/yoicore-sets
 
 manifest: dist
 	$(PYTHON) tools/dist_manifest.py $(DIST) $(DIST_PKGS)

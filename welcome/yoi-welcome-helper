@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""What yoi-welcome does as an administrator, started by pkexec (C107).
+
+The actions are those of org.yoicore.welcome.policy: `check` asks for no
+password, so it takes no argument and changes nothing but the package list.
+"""
+import json
+import re
+import subprocess
+import sys
+
+NAME = re.compile(r"[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9+_.-]*")
+VERSION = re.compile(r"  (\d+)  (\S+ \S+)  (.*)")
+
+
+def updates(text):
+    """The packages of `yoi --dry-run update`, without category and version."""
+    found, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("Packages ("):
+            inside = True
+        elif inside and not line.startswith("  "):
+            break
+        elif inside:
+            found.append(package(line.split()[0]).partition("/")[2])
+    return found
+
+
+def package(cpv):
+    """cat/name of cat/name-1.2-r3."""
+    return re.sub(r"-\d[^-]*(-r\d+)?$", "", cpv)
+
+
+def damaged(text):
+    """The packages of `yoi check`: cat/name-1.2: /a/file: missing."""
+    names = (line.split(": ")[0] for line in text.splitlines() if ": /" in line)
+    return sorted({package(n) for n in names if NAME.fullmatch(n)})
+
+
+def versions(text):
+    """`yoi rollback`: the earlier versions, newest first, and the one that runs, if one does."""
+    running = re.search(r"goes back to version (\d+)", text)
+    found = [m.groups() for m in map(VERSION.fullmatch, text.splitlines()) if m]
+    return ([{"id": int(i), "date": d, "why": w} for i, d, w in reversed(found)],
+            int(running[1]) if running else None)
+
+
+def read(*command):
+    p = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True, errors="replace")
+    return p.returncode, p.stdout
+
+
+def run(*command):
+    return subprocess.run(command, stdin=subprocess.DEVNULL).returncode
+
+
+def check():
+    code, text = read("yoi", "--dry-run", "update")
+    kept, running = versions(read("yoi", "--dry-run", "rollback")[1])
+    errors = [line for line in text.splitlines() if line.startswith("error: ")]
+    print(json.dumps({"updates": updates(text), "versions": kept, "running": running,
+                      "error": (errors or [text.strip()])[-1].removeprefix("error: ") if code else ""}))
+    return 0
+
+
+def repair_network():
+    run("rfkill", "unblock", "wifi")
+    code = run("rc-service", "NetworkManager", "restart")
+    run("nm-online", "--quiet", "--timeout=15")
+    run("nmcli", "networking", "on")
+    run("nmcli", "radio", "wifi", "on")
+    return code
+
+
+def repair_bluetooth():
+    run("rfkill", "unblock", "bluetooth")
+    code = run("rc-service", "bluetooth", "restart")
+    run("sleep", "3")
+    run("bluetoothctl", "power", "on")
+    return code
+
+
+def repair_packages():
+    """Finishes an update that stopped halfway, then puts damaged files back."""
+    code = run("yoi", "--yes", "update")
+    names = damaged(read("yoi", "check")[1])
+    if names and run("yoi", "--yes", "--reinstall", "install", *names):
+        # One that is not published any more must not keep the others damaged.
+        code = max([code] + [run("yoi", "--yes", "--reinstall", "install", n) for n in names])
+    return code
+
+
+REPAIRS = {"network": repair_network, "bluetooth": repair_bluetooth, "packages": repair_packages}
+
+
+def main(args):
+    match args:
+        case ["check"]:
+            return check()
+        case ["update"]:
+            return run("yoi", "--yes", "update")
+        case ["install", *names] if names and all(map(NAME.fullmatch, names)):
+            return run("yoi", "--yes", "install", *names)
+        case ["rollback", number] if number.isascii() and number.isdigit():
+            return run("yoi", "--yes", "rollback", number)
+        case ["repair", what] if what in REPAIRS:
+            return REPAIRS[what]()
+    print("usage: yoi-welcome-helper check | update | install NAME... | rollback NUMBER | repair "
+          + "|".join(REPAIRS), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

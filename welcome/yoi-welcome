@@ -1,0 +1,793 @@
+#!/usr/bin/env python3
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""yoi: welcome, updates, programs, games, repair, help (C107).
+
+Usage: yoi-welcome [--first] [home|updates|apps|games|repair|help]
+--first: only if it was never opened (the start at the first login).
+"""
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import QByteArray, QPointF, QProcess, QRectF, QSize, Qt, QTimer, QUrl
+from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPalette, QPen, QPixmap
+from PyQt6.QtSvg import QSvgRenderer
+from PyQt6.QtSvgWidgets import QSvgWidget
+from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                             QLineEdit, QMessageBox, QPlainTextEdit, QProgressBar, QProxyStyle, QPushButton,
+                             QScrollArea, QStackedWidget, QStyle, QVBoxLayout, QWidget)
+
+HELPER = "/usr/libexec/yoi-welcome-helper"
+LOGO = "/usr/share/yoicore/yoicore.svg"
+SITE = "https://yoicore.pages.dev/wiki"
+ISSUES = "https://github.com/knsumed/yoicore-linux/issues"
+
+# Name, what it is, where it comes from: a package of yoi, or a Flathub id
+# (without a "/").  Several packages: the first tells whether it is installed.
+APPS = [
+    ("Firefox", "Web browser", "www-client/firefox-bin"),
+    ("LibreOffice", "Documents and tables", "app-office/libreoffice-bin"),
+    ("VLC", "Videos and music", "media-video/vlc"),
+    ("GIMP", "Edit pictures", "media-gfx/gimp"),
+    ("Discord", "Talk with friends", "com.discordapp.Discord"),
+    ("Spotify", "Music", "com.spotify.Client"),
+    ("OBS Studio", "Record your screen", "media-video/obs-studio"),
+    ("Telegram", "Messages", "net-im/telegram-desktop-bin"),
+    ("Audacity", "Record and edit sound", "media-sound/audacity"),
+    ("Blender", "3D pictures and films", "media-gfx/blender"),
+    ("Brave", "Web browser", "com.brave.Browser"),
+    ("Calibre", "Electronic books", "app-text/calibre"),
+    ("Chrome", "Web browser of Google", "com.google.Chrome"),
+    ("darktable", "Develop photos", "media-gfx/darktable"),
+    ("digiKam", "Sort photos", "media-gfx/digikam"),
+    ("FileZilla", "Send files to a server", "net-ftp/filezilla"),
+    ("FreeCAD", "Design objects in 3D", "media-gfx/freecad"),
+    ("Godot", "Make games", "dev-games/godot"),
+    ("GParted", "Disks and partitions", "sys-block/gparted"),
+    ("HandBrake", "Convert videos", "media-video/handbrake"),
+    ("Inkscape", "Draw logos and posters", "media-gfx/inkscape"),
+    ("Kdenlive", "Edit videos", "kde-apps/kdenlive"),
+    ("KeePassXC", "Keep passwords", "app-admin/keepassxc"),
+    ("Kodi", "Films on a television", "media-tv/kodi"),
+    ("Krita", "Paint and draw", "media-gfx/krita"),
+    ("MuseScore", "Write music", "media-sound/musescore"),
+    ("Nextcloud", "Your files on your server", "net-misc/nextcloud-client"),
+    ("Obsidian", "Notes", "md.obsidian.Obsidian"),
+    ("ONLYOFFICE", "Documents of Microsoft Office", "app-office/onlyoffice-bin"),
+    ("qBittorrent", "Torrents", "net-p2p/qbittorrent"),
+    ("Remmina", "Use another computer from here", "net-misc/remmina"),
+    ("Signal", "Private messages", "org.signal.Signal"),
+    ("Slack", "Messages at work", "com.slack.Slack"),
+    ("Strawberry", "Music collection", "media-sound/strawberry"),
+    ("Thunderbird", "Mail", "mail-client/thunderbird-bin"),
+    ("Tor Browser", "Browse without being followed", "www-client/torbrowser-launcher"),
+    ("Virtual Machine Manager", "A computer in a window", "app-emulation/virt-manager"),
+    ("VS Code", "Write programs", "com.visualstudio.code"),
+    ("VSCodium", "VS Code without Microsoft", "app-editors/vscodium"),
+    ("Xournal++", "Write on PDF files", "app-text/xournalpp"),
+    ("Zoom", "Video calls", "us.zoom.Zoom"),
+]
+GAMES = [
+    ("Steam", "Game store", "com.valvesoftware.Steam"),
+    ("Lutris", "Games from everywhere", "games-util/lutris"),
+    ("Heroic", "Epic and GOG games", "games-util/heroic-bin"),
+    ("Wine", "Runs Windows programs", "app-emulation/wine-vanilla app-emulation/winetricks"),
+    ("MangoHud", "Shows your FPS", "games-util/mangohud"),
+    ("Controllers", "Xbox, PlayStation, Switch", "games-util/game-device-udev-rules"),
+]
+REPAIRS = [
+    ("sound", "Sound", "No sound, or the wrong speaker"),
+    ("network", "Network", "Wi-Fi or cable does not connect"),
+    ("bluetooth", "Bluetooth", "A device does not appear"),
+    ("packages", "Packages", "An installation or update stopped halfway"),
+]
+KEYS = [
+    ("Super", "Open the menu"),
+    ("Super + Shift + S", "Take a picture of the screen"),
+    ("Super + Alt + R", "Record the screen: click it to start, same keys to stop"),
+]
+# The chosen speaker is forgotten, everything is started again.
+SOUND = """pkill -u "$USER" -x 'pipewire|wireplumber'; sleep 1
+rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/wireplumber/default-nodes"
+export USER; setsid -f pipewire-launcher >/dev/null 2>&1 </dev/null; sleep 5
+wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl get-volume @DEFAULT_AUDIO_SINK@"""
+
+ICONS = {
+    "home": '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
+    "updates": '<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/>',
+    "apps": '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>'
+            '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.8 13.5v6.5M13.5 16.8h6.5"/>',
+    "games": '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    "repair": '<path d="M14.500 6.500a4 4 0 0 1 5-1l-3 3 .5 2 2 .5 3-3a4.500 4.500 0 0 1-6 5.500L8.500 21A2 2 0 0 1 5 18l7.500-7.500a4 4 0 0 1 2-4z"'
+              ' transform="translate(-1 -1)"/>',
+    "help": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.1.9-1.1 1.7M12 17h.01"/>',
+}
+PAGES = [("home", "Home"), ("updates", "Updates"), ("apps", "Apps"), ("games", "Games"), ("repair", "Repair"), ("help", "Help")]
+# Libraries, plugins and parts of the system say nothing to who looks for a program.
+NOT_APPS = re.compile(r"(acct|app-(alternatives|dicts|doc|eselect|vim|emacs|xemacs)|dev-|ros|sys-(libs|devel|kernel|firmware)"
+                      r"|virtual|.*-(libs|plugins|frameworks|themes))")
+
+STYLE = """
+QWidget { font-size: 15px; }
+#nav { background: #141414; border-right: 1px solid #333; }
+#nav QPushButton { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 5px; text-align: left; font-weight: 600; background: transparent; color: #fff; }
+#nav QPushButton:hover { background: #262626; }
+#nav QPushButton:focus { border-color: #fff; }
+#nav QPushButton:checked { background: #fff; color: #000; }
+#nav QPushButton:checked:focus { border-color: #888; }
+#title { font-size: 19px; font-weight: 600; padding: 15px 24px; border: 0; border-bottom: 1px solid #333; }
+#welcome { font-size: 36px; font-weight: 700; }
+#section { font-size: 16px; font-weight: 600; margin-top: 12px; }
+#name { font-size: 16px; font-weight: 600; }
+#dim { font-size: 14px; color: #bdbdbd; }
+#card { background: #161616; border: 1px solid #333; border-radius: 5px; }
+#card QLabel, #card QCheckBox { background: transparent; }
+#card QCheckBox { font-weight: 600; }
+#button { min-height: 42px; padding: 0 20px; border-radius: 5px; font-weight: 600; background: #1a1a1a; color: #fff; border: 1px solid #6b6b6b; }
+#button[white="true"] { background: #fff; color: #000; border-color: #fff; }
+#button:hover { border-color: #fff; }
+#button[white="true"]:hover { background: #ddd; }
+#button:focus { border: 2px solid #9a9a9a; }
+#button:disabled { background: #1a1a1a; color: #8a8a8a; border-color: #333; }
+#status { background: #141414; border-top: 1px solid #333; }
+QLineEdit { min-height: 42px; padding: 0 14px; background: #000; border: 1px solid #6b6b6b; border-radius: 5px; color: #fff; }
+QLineEdit:focus { border-color: #fff; }
+QPlainTextEdit { background: #000; border: 1px solid #333; font-family: monospace; font-size: 13px; }
+QScrollBar:vertical { width: 10px; background: transparent; }
+QScrollBar::handle:vertical { min-height: 40px; background: #555; border-radius: 5px; }
+QScrollBar::handle:vertical:hover { background: #888; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { height: 0; background: none; }
+QProgressBar { max-height: 6px; border: 0; border-radius: 3px; background: #333; }
+QProgressBar::chunk { background: #fff; border-radius: 3px; }
+"""
+
+
+def has(source, root="/"):
+    """Whether a package of yoi or a Flathub program is installed."""
+    first = source.split()[0]
+    if "/" not in first:
+        return any(Path(d, "app", first).exists() for d in
+                   (Path(root, "var/lib/flatpak"), Path.home() / ".local/share/flatpak"))
+    category, name = first.split("/")
+    pattern = re.compile(re.escape(name) + r"-\d[^-]*(-r\d+)?")
+    folder = Path(root, "var/db/pkg", category)
+    return folder.is_dir() and any(pattern.fullmatch(p.name) for p in folder.iterdir())
+
+
+def jobs(sources):
+    """The commands that install these; Flathub's ask for no password."""
+    words = " ".join(sources).split()
+    own = [w for w in words if "/" in w]
+    flat = [w for w in words if "/" not in w]
+    return (([["pkexec", HELPER, "install", *own]] if own else [])
+            + ([["flatpak", "install", "-y", "--noninteractive", "flathub", *flat]] if flat else []))
+
+
+def found(text, known=()):
+    """The programs in the output of `yoi search`: name, description, package."""
+    lines = text.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        if line.startswith(" ") or "/" not in line:
+            continue
+        source = line.split()[0]
+        category, name = source.split("/", 1)
+        if NOT_APPS.match(category) or source in known:
+            continue
+        what = lines[i + 1].strip() if lines[i + 1:] and lines[i + 1].startswith("    ") else ""
+        out.append((name, what, source))
+    return out
+
+
+def day(date, now=None):
+    """2026-12-29 18:20: Today, 18:20."""
+    try:
+        then = datetime.datetime.strptime(date, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return date
+    ago = ((now or datetime.datetime.now()).date() - then.date()).days
+    name = {0: "Today", 1: "Yesterday"}.get(ago) or f"{then.day} {then:%B}"
+    return f"{name}, {then:%H:%M}"
+
+
+def why(text):
+    """What a failed command says, for people."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    errors = [line for line in lines if line.lower().startswith("error")]
+    return "\n".join(errors[-1:] or lines[-3:]) or "It stopped without a message."
+
+
+def svg_icon(paths):
+    icon = QIcon()
+    for colour, state in (("#fff", QIcon.State.Off), ("#000", QIcon.State.On)):
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{colour}" '
+               f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
+        pixmap = QPixmap(60, 60)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        QSvgRenderer(QByteArray(svg.encode())).render(painter, QRectF(0, 0, 60, 60))
+        painter.end()
+        icon.addPixmap(pixmap, QIcon.Mode.Normal, state)
+    return icon
+
+
+def label(text, kind, wrap=True):
+    w = QLabel(text)
+    w.setObjectName(kind)
+    w.setTextFormat(Qt.TextFormat.PlainText)
+    w.setWordWrap(wrap)
+    return w
+
+
+def button(text, do, white=False):
+    b = QPushButton(text)
+    b.setObjectName("button")
+    b.setProperty("white", white)
+    b.setAutoDefault(False)
+    b.clicked.connect(lambda: do())
+    return b
+
+
+def clear(layout):
+    while item := layout.takeAt(0):
+        if item.widget():
+            item.widget().hide()
+            item.widget().deleteLater()
+
+
+class Line(QFrame):
+    """A card: what it is, and a button."""
+
+    def __init__(self, name, what, *buttons):
+        super().__init__(objectName="card")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(18, 14, 18, 14)
+        row.setSpacing(20)
+        words = QVBoxLayout()
+        words.setSpacing(2)
+        self.name, self.what = label(name, "name"), label(what, "dim")
+        words.addWidget(self.name)
+        words.addWidget(self.what)
+        row.addLayout(words, 1)
+        for b in buttons:
+            b.setAccessibleName(f"{b.text()}: {name}")
+            row.addWidget(b)
+
+
+class Choice(QFrame):
+    """A card with a box to tick."""
+
+    def __init__(self, name, what, source, ticked, changed):
+        super().__init__(objectName="card")
+        self.name, self.source = name, source
+        installed = has(source)
+        self.box = QCheckBox(name)
+        self.box.setAccessibleDescription(what)
+        self.box.setChecked(installed or ticked)
+        self.setEnabled(not installed)
+        self.box.toggled.connect(lambda on: changed(self, on))
+        column = QVBoxLayout(self)
+        column.setContentsMargins(16, 9, 16, 9)
+        column.setSpacing(1)
+        column.addWidget(self.box)
+        text = label("Installed" if installed else what, "dim")
+        text.setIndent(26)
+        column.addWidget(text)
+
+    def mousePressEvent(self, event):
+        self.box.toggle()
+
+
+class Window(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("yoi")
+        self.resize(900, 640)
+        self.setMinimumSize(640, 480)
+        self.process = None     # what is being done
+        self.queue, self.output, self.done = [], "", None
+        self.ticked = {}        # package or Flathub id: name
+        self.checked = False    # looked for updates since the last change
+        self.checking = None
+        self.restart = False
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        middle = QHBoxLayout()
+        middle.setSpacing(0)
+        outer.addLayout(middle, 1)
+
+        nav = QWidget(objectName="nav")
+        nav.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        nav.setFixedWidth(200)
+        column = QVBoxLayout(nav)
+        column.setContentsMargins(10, 16, 10, 16)
+        column.setSpacing(4)
+        logo = QSvgWidget(LOGO)
+        logo.setFixedSize(72, 68)
+        column.addWidget(logo, 0, Qt.AlignmentFlag.AlignHCenter)
+        column.addSpacing(10)
+        middle.addWidget(nav)
+        self.stack = QStackedWidget()
+        middle.addWidget(self.stack, 1)
+        self.tabs = QButtonGroup(self)
+        self.pages = {}
+        for n, (key, name) in enumerate(PAGES):
+            tab = QPushButton(name)
+            tab.setCheckable(True)
+            tab.setIcon(svg_icon(ICONS[key]))
+            tab.setIconSize(QSize(20, 20))
+            self.tabs.addButton(tab, n)
+            column.addWidget(tab)
+            self.stack.addWidget(getattr(self, "page_" + key)())
+            self.pages[key] = n
+        column.addStretch(1)
+        self.tabs.idToggled.connect(lambda n, on: self.show_page(n) if on else None)
+        outer.addWidget(self.status_bar())
+        self.open("home")
+
+    # Pages
+
+    def open(self, key):
+        self.tabs.button(self.pages[key]).setChecked(True)
+
+    def show_page(self, n):
+        self.stack.setCurrentIndex(n)
+        if PAGES[n][0] == "updates" and not self.checked and not self.process:
+            self.look_for_updates()
+
+    def page(self, title):
+        """An empty page and the layout of what it shows."""
+        w, body = QWidget(), QWidget()
+        column = QVBoxLayout(w)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        column.addWidget(label(title, "title"))
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setWidget(body)
+        column.addWidget(area, 1)
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(12)
+        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        return w, column, layout
+
+    def page_home(self):
+        w = QWidget()
+        column = QVBoxLayout(w)
+        column.setSpacing(26)
+        column.addStretch(1)
+        logo = QSvgWidget(LOGO)
+        logo.setFixedSize(270, 255)
+        logo.setAccessibleName("The logo of yoiCore, an Eye of Ra")
+        column.addWidget(logo, 0, Qt.AlignmentFlag.AlignHCenter)
+        text = label("Welcome to yoiCore", "welcome")
+        text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        column.addWidget(text)
+        column.addStretch(1)
+        return w
+
+    def page_updates(self):
+        w, _, layout = self.page("Updates")
+        self.update_button = button("Update", self.update_all, white=True)
+        self.restart_button = button("Restart", self.reboot, white=True)
+        self.update_line = Line("Update the computer", "", self.update_button, self.restart_button)
+        self.restart_button.hide()
+        layout.addWidget(self.update_line)
+        layout.addWidget(label("Go back", "section"))
+        layout.addWidget(label("If an update broke something, pick a day when it worked. Your own files are kept.", "dim"))
+        self.versions = QVBoxLayout()
+        self.versions.setSpacing(8)
+        layout.addLayout(self.versions)
+        return w
+
+    def install_bar(self, white):
+        bar = QWidget()
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(24, 12, 24, 16)
+        text = label("", "dim")
+        row.addWidget(text, 1)
+        b = button("Install", self.install_ticked, white)
+        row.addWidget(b)
+        self.picked.append((text, b))
+        return bar
+
+    def page_apps(self):
+        w, column, layout = self.page("Apps")
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search for an app")
+        self.search.setAccessibleName("Search for an app")
+        self.search.setClearButtonEnabled(True)
+        layout.addWidget(self.search)
+        self.no_apps = label("No app has this name.", "dim")
+        layout.addWidget(self.no_apps)
+        self.app_grid = self.grid(layout)
+        self.picked = []
+        column.addWidget(self.install_bar(True))
+        wait = QTimer(self, singleShot=True, interval=250)
+        wait.timeout.connect(self.show_apps)
+        self.search.textChanged.connect(lambda: wait.start())
+        self.show_apps()
+        return w
+
+    def page_games(self):
+        w, column, layout = self.page("Games")
+        self.pack_button = button("Install the pack", self.install_pack, white=True)
+        layout.addWidget(Line("Game pack", "Everything below, in one click", self.pack_button))
+        self.game_grid = self.grid(layout)
+        column.addWidget(self.install_bar(False))
+        self.show_games()
+        return w
+
+    def page_repair(self):
+        w, _, layout = self.page("Repair")
+        self.repair_buttons = {}
+        for key, name, what in REPAIRS:
+            b = button("Repair", lambda key=key, name=name: self.repair(key, name))
+            self.repair_buttons[key] = b
+            layout.addWidget(Line(name, what, b))
+        return w
+
+    def page_help(self):
+        w, _, layout = self.page("Help")
+        for name, what, url in (("Wiki", "How to do things, step by step", SITE),
+                                ("Report a problem", "Tell us what does not work", ISSUES)):
+            layout.addWidget(Line(name, what, button("Open", lambda url=url: QDesktopServices.openUrl(QUrl(url)))))
+        if "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+            layout.addWidget(label("Useful keys", "section"))
+            grid = QGridLayout()
+            grid.setHorizontalSpacing(30)
+            grid.setVerticalSpacing(12)
+            grid.setColumnStretch(1, 1)
+            for n, (keys, what) in enumerate(KEYS):
+                grid.addWidget(label(keys, "name", wrap=False), n, 0)
+                grid.addWidget(label(what, ""), n, 1)
+            layout.addLayout(grid)
+        return w
+
+    # Programs
+
+    def grid(self, layout):
+        grid = QGridLayout()
+        grid.setSpacing(8)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        layout.addLayout(grid)
+        return grid
+
+    def fill(self, grid, rows):
+        clear(grid)
+        for n, (name, what, source) in enumerate(rows):
+            grid.addWidget(Choice(name, what, source, source in self.ticked, self.tick), n // 2, n % 2)
+
+    def show_apps(self):
+        words = self.search.text().strip(" -").lower()
+        rows = [a for a in APPS if words in f"{a[0]} {a[1]}".lower()]
+        if len(words) > 1:      # then all that yoi has
+            try:
+                p = subprocess.run(["yoi", "search", *words.split()], capture_output=True, text=True, timeout=10)
+                rows += found(p.stdout, {a[2].split()[0] for a in APPS})[:30]
+            except (OSError, subprocess.SubprocessError):
+                pass
+        self.no_apps.setVisible(not rows)
+        self.fill(self.app_grid, rows)
+        self.refresh_buttons()
+
+    def show_games(self):
+        self.fill(self.game_grid, GAMES)
+        self.refresh_buttons()
+
+    def tick(self, choice, on):
+        if on:
+            self.ticked[choice.source] = choice.name
+        else:
+            self.ticked.pop(choice.source, None)
+        self.refresh_buttons()
+
+    def install_ticked(self):
+        self.install(list(self.ticked))
+
+    def install_pack(self):
+        self.install([g[2] for g in GAMES if not has(g[2])])
+
+    def install(self, sources):
+        def after(ok):
+            for s in [s for s in self.ticked if has(s)]:
+                del self.ticked[s]
+            self.show_apps()
+            self.show_games()
+        self.start("Installing", jobs(sources), after, "Installed")
+
+    # Updates
+
+    def look_for_updates(self):
+        if self.checking:
+            return
+        self.update_line.name.setText("Looking for updates…")
+        self.update_line.what.setText("")
+        self.update_button.setEnabled(False)
+        p = self.checking = QProcess(self)
+        p.finished.connect(lambda code: self.show_updates(code, bytes(p.readAllStandardOutput())))
+        p.errorOccurred.connect(lambda e: self.show_updates(1, b"") if e == QProcess.ProcessError.FailedToStart else None)
+        p.start("pkexec", [HELPER, "check"])
+
+    def show_updates(self, code, text):
+        if self.checking:
+            self.checking.deleteLater()
+        self.checking = None
+        try:
+            answer = json.loads(text) if code == 0 else {}
+        except ValueError:
+            answer = {}
+        names, error, running = answer.get("updates", []), answer.get("error", "No answer."), answer.get("running")
+        self.checked = not error
+        if self.restart:
+            title, what = "Your computer is up to date", "Restart when you want to finish"
+        elif running:
+            title, what = "You are in an earlier version of the system", "Keep it below, or restart to leave it"
+        elif error:
+            title, what = "Could not look for updates", error
+        elif names:
+            title = "1 update is ready" if len(names) == 1 else f"{len(names)} updates are ready"
+            what = ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
+        else:
+            title, what = "Your computer is up to date", "Nothing to do"
+        self.update_line.name.setText(title)
+        self.update_line.what.setText(what)
+        # Also with nothing new: the programs of Flathub have their own updates.
+        self.update_button.setVisible(not self.restart and not running)
+        self.restart_button.setVisible(self.restart or bool(running))
+        clear(self.versions)
+        kept = answer.get("versions", [])
+        if running:
+            self.versions.addWidget(Line("This version", "Your computer started it from the boot menu",
+                                         button("Keep it", lambda: self.go_back(running, "this version"))))
+        for v in kept:
+            name = day(v["date"])
+            self.versions.addWidget(Line(name, v["why"][:1].upper() + v["why"][1:],
+                                         button("Go back here", lambda v=v, name=name: self.go_back(v["id"], name))))
+        if not kept and not running:
+            self.versions.addWidget(label("No earlier version yet: each update keeps one, if the disk is in btrfs "
+                                          "(the choice of the installer).", "dim"))
+        self.refresh_buttons()
+
+    def update_all(self):
+        def after(ok):
+            self.checked = False
+            self.restart = self.restart or ok
+            self.look_for_updates()
+            self.show_apps()
+            self.show_games()
+        self.start("Updating", [["pkexec", HELPER, "update"], ["flatpak", "update", "-y", "--noninteractive"]],
+                   after, "Updated")
+
+    def go_back(self, number, name):
+        if self.ask("Go back", f"Go back to {name}?", "Programs, settings of the system and passwords become those of "
+                    "then. Your own files stay, and you can come back to today's version in the same way.", "Go back"):
+            def after(ok):
+                self.checked = False
+                if ok and self.ask("Restart", "Restart now to finish?", "Save your work first.", "Restart"):
+                    self.reboot(sure=True)
+                self.restart = self.restart or ok
+                self.look_for_updates()
+            self.start("Going back", [["pkexec", HELPER, "rollback", str(number)]], after, "Restart to finish")
+
+    def reboot(self, sure=False):
+        if sure or self.ask("Restart", "Restart the computer now?", "Save your work first.", "Restart"):
+            QProcess.startDetached("loginctl", ["reboot"])
+
+    def repair(self, key, name):
+        command = ["sh", "-c", SOUND] if key == "sound" else ["pkexec", HELPER, "repair", key]
+
+        def after(ok):
+            self.checked = self.checked and key != "packages"
+            self.repair_buttons[key].setText("Done" if ok else "Repair")
+        self.start(f"Repairing: {name}", [command], after, f"{name}: done")
+
+    # What is being done
+
+    def status_bar(self):
+        self.status = QFrame(objectName="status")
+        column = QVBoxLayout(self.status)
+        column.setContentsMargins(16, 10, 16, 10)
+        row = QHBoxLayout()
+        self.status_text = label("", "dim", wrap=False)
+        self.status_text.setMinimumWidth(1)
+        self.details = QPushButton("Details", checkable=True, flat=True)
+        row.addWidget(self.status_text, 1)
+        row.addWidget(self.details)
+        column.addLayout(row)
+        self.bar = QProgressBar(textVisible=False)
+        column.addWidget(self.bar)
+        self.log = QPlainTextEdit(readOnly=True, maximumBlockCount=5000)
+        self.log.setFixedHeight(150)
+        self.log.hide()
+        self.details.toggled.connect(self.log.setVisible)
+        column.addWidget(self.log)
+        self.status.hide()
+        return self.status
+
+    def refresh_buttons(self):
+        busy = self.process is not None
+        names = list(self.ticked.values())
+        for text, b in getattr(self, "picked", []):
+            text.setText(f"{len(names)} selected: {', '.join(names)}" if names else "Tick what you want")
+            b.setEnabled(bool(names) and not busy)
+        if hasattr(self, "pack_button"):
+            whole = all(has(g[2]) for g in GAMES)
+            self.pack_button.setText("Installed" if whole else "Install the pack")
+            self.pack_button.setEnabled(not whole and not busy)
+        if hasattr(self, "repair_buttons"):
+            for b in self.repair_buttons.values():
+                b.setEnabled(not busy)
+            self.update_button.setEnabled(not busy and not self.checking)
+            for i in range(self.versions.count()):
+                for b in self.versions.itemAt(i).widget().findChildren(QPushButton):
+                    b.setEnabled(not busy)
+
+    def start(self, doing, commands, after, finished):
+        """Runs the commands one after the other; `after` gets whether all went well."""
+        if self.process or not commands:
+            return
+        self.queue, self.done = list(commands), (doing, after, finished)
+        self.log.clear()
+        self.status.show()
+        self.bar.show()
+        self.next()
+
+    def next(self):
+        command = self.queue.pop(0)
+        self.output = ""
+        self.bar.setRange(0, 0)
+        self.status_text.setText(self.done[0] + "…")
+        p = self.process = QProcess(self)
+        p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        p.setStandardInputFile(QProcess.nullDevice())
+        p.readyReadStandardOutput.connect(self.read)
+        p.finished.connect(self.finished)
+        p.errorOccurred.connect(lambda e: self.finished(1) if e == QProcess.ProcessError.FailedToStart else None)
+        self.refresh_buttons()
+        p.start(command[0], command[1:])
+
+    def read(self):
+        text = bytes(self.process.readAllStandardOutput()).decode(errors="replace")
+        text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text).replace("\r", "\n")
+        self.output += text
+        self.log.moveCursor(self.log.textCursor().MoveOperation.End)
+        self.log.insertPlainText(text)
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if lines:
+            self.status_text.setText(f"{self.done[0]}: {lines[-1][:150]}")
+        if step := re.findall(r"^\((\d+)/(\d+)\)", text, re.M):
+            self.bar.setRange(0, int(step[-1][1]))
+            self.bar.setValue(int(step[-1][0]))
+
+    def finished(self, code, _status=None):
+        self.read()
+        program = self.process.program()
+        self.process.deleteLater()
+        self.process = None
+        if code == 0 and self.queue:
+            self.next()
+            return
+        doing, after, finished = self.done
+        self.bar.hide()
+        # pkexec: 126, the password window was closed; 127, no administrator.
+        refused = program == "pkexec" and code in (126, 127)
+        self.status_text.setText(finished if code == 0 else "Nothing was changed" if refused else f"{doing}: it did not work")
+        if self.isHidden():
+            if code == 0:
+                QApplication.quit()
+                return
+            self.show()
+        if code and not refused:
+            box = QMessageBox(QMessageBox.Icon.Warning, "yoi", f"{doing}: it did not work", parent=self)
+            box.setInformativeText(why(self.output))
+            box.setDetailedText(self.output)
+            box.exec()
+        after(code == 0)
+        self.refresh_buttons()
+
+    def ask(self, title, question, more, yes):
+        box = QMessageBox(QMessageBox.Icon.Question, title, question, parent=self)
+        box.setInformativeText(more)
+        ok = box.addButton(yes, QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(box.addButton(QMessageBox.StandardButton.Cancel))
+        box.exec()
+        return box.clickedButton() is ok
+
+    def closeEvent(self, event):
+        """Closed while something is being installed: it goes on, without the window."""
+        if self.process:
+            event.ignore()
+            self.hide()
+        else:
+            if self.checking:   # it may end alone
+                self.checking.blockSignals(True)
+            event.accept()
+            QApplication.quit()
+
+
+class Style(QProxyStyle):
+    """Fusion, with boxes to tick that one sees on black."""
+
+    def drawPrimitive(self, element, option, painter, widget=None):
+        if element != QStyle.PrimitiveElement.PE_IndicatorCheckBox:
+            super().drawPrimitive(element, option, painter, widget)
+            return
+        on, live = (bool(option.state & s) for s in (QStyle.StateFlag.State_On, QStyle.StateFlag.State_Enabled))
+        focus = option.state & QStyle.StateFlag.State_HasFocus
+        r = QRectF(option.rect).adjusted(1, 1, -1, -1)
+        white = QColor("#ffffff" if live else "#8a8a8a")
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(white if on or focus else QColor("#9a9a9a"), 2 if focus else 1.4))
+        painter.setBrush(white if on else QColor("#000000"))
+        painter.drawRoundedRect(r, 3, 3)
+        if on:
+            painter.setPen(QPen(QColor("#000000"), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                                Qt.PenJoinStyle.RoundJoin))
+            painter.drawPolyline([QPointF(r.x() + r.width() * x, r.y() + r.height() * y)
+                                  for x, y in ((.23, .52), (.43, .72), (.78, .3))])
+        painter.restore()
+
+    def pixelMetric(self, metric, option=None, widget=None):
+        if metric in (QStyle.PixelMetric.PM_IndicatorWidth, QStyle.PixelMetric.PM_IndicatorHeight):
+            return 20
+        return super().pixelMetric(metric, option, widget)
+
+
+def dark():
+    p = QPalette()
+    role = QPalette.ColorRole
+    for r, c in ((role.Window, "#0c0c0c"), (role.WindowText, "#ffffff"), (role.Base, "#000000"),
+                 (role.AlternateBase, "#161616"), (role.Text, "#ffffff"), (role.Button, "#1a1a1a"),
+                 (role.ButtonText, "#ffffff"), (role.BrightText, "#ffffff"), (role.Highlight, "#ffffff"),
+                 (role.HighlightedText, "#000000"), (role.PlaceholderText, "#9a9a9a"), (role.Link, "#ffffff"),
+                 (role.ToolTipBase, "#1a1a1a"), (role.ToolTipText, "#ffffff")):
+        p.setColor(r, QColor(c))
+    for r in (role.WindowText, role.Text, role.ButtonText):
+        p.setColor(QPalette.ColorGroup.Disabled, r, QColor("#9a9a9a"))
+    return p
+
+
+def main(args):
+    first = "--first" in args
+    names = [a for a in args if a != "--first"]
+    if len(names) > 1 or any(n not in dict(PAGES) for n in names):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    seen = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config", "yoi-welcome-seen")
+    if first and seen.exists():
+        return 0
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("yoi-welcome")
+    app.setApplicationDisplayName("yoi")
+    app.setDesktopFileName("yoi-welcome")
+    app.setWindowIcon(QIcon.fromTheme("yoicore", QIcon(LOGO)))
+    app.setQuitOnLastWindowClosed(False)    # it may go on without its window
+    app.setStyle(Style("Fusion"))
+    app.setPalette(dark())
+    app.setStyleSheet(STYLE)
+    window = Window()
+    window.show()
+    if names:
+        window.open(names[0])
+    try:
+        seen.parent.mkdir(parents=True, exist_ok=True)
+        seen.touch()
+    except OSError:
+        pass
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

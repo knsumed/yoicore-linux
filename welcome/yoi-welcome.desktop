@@ -1,0 +1,32 @@
+[Desktop Entry]
+Type=Application
+Name=yoi
+GenericName=Welcome to yoiCore
+Comment=Update, install programs and games, repair
+Exec=yoi-welcome
+Icon=yoicore
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
+Keywords=yoi;yoicore;welcome;update;install;apps;games;repair;help;rollback;
+Actions=updates;apps;games;repair;
+
+[Desktop Action updates]
+Name=yoi: Updates
+Icon=yoicore
+Exec=yoi-welcome updates
+
+[Desktop Action apps]
+Name=yoi: Apps
+Icon=yoicore
+Exec=yoi-welcome apps
+
+[Desktop Action games]
+Name=yoi: Games
+Icon=yoicore
+Exec=yoi-welcome games
+
+[Desktop Action repair]
+Name=yoi: Repair
+Icon=yoicore
+Exec=yoi-welcome repair

@@ -194,8 +194,39 @@ console() { # text: tuigreet shows it on its virtual terminal
 	done
 	return 1
 }
+welcome() { # opens at the first login; looks for updates without a password, installs with one
+	screenshot welcome >&2 || true
+	guest "bash -s ${desktop}" >"${out}/welcome.log" 2>&1 <<'SH' || echo "welcome program"
+. ./session-env.sh
+. ./join-session.sh
+set -x
+bad=0
+# The window managers start nothing by themselves.
+case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af '/usr/bin/yoi-welcome --first' || bad=1 ;; esac
+[[ $1 == advina ]] || ! pgrep -f yoi-welcome || [[ -e ~/.config/yoi-welcome-seen ]] || bad=1
+pkill -f /usr/bin/yoi-welcome
+yoi-welcome --first || bad=1 # a second time: nothing
+timeout 90 pkexec /usr/libexec/yoi-welcome-helper check </dev/null | tee check.json
+python3 -c 'import json; a = json.load(open("check.json")); assert a["error"] == "" and a["running"] is None' || bad=1
+! timeout 5 pkexec /usr/libexec/yoi-welcome-helper update </dev/null || bad=1 # never without a password
+(sleep 4; echo yoicore-test) | timeout 200 script -qec 'pkexec /usr/libexec/yoi-welcome-helper install app-misc/tmux app-text/tree' /dev/null
+command -v tmux || bad=1
+sudo /usr/libexec/yoi-welcome-helper repair network || bad=1
+sudo /usr/libexec/yoi-welcome-helper repair bluetooth || bad=1
+python3 -B -c 'import runpy; print(runpy.run_path("/usr/bin/yoi-welcome")["SOUND"])' >sound.sh
+sh sound.sh || bad=1
+setsid -f yoi-welcome updates >welcome-window.log 2>&1 </dev/null
+sleep 12
+pgrep -f 'yoi-welcome updates' || bad=1
+cat welcome-window.log
+exit $bad
+SH
+	screenshot welcome-updates >&2 || true
+	guest 'pkill -f "yoi-welcome updates"; true'
+}
 hardware() { # prints what does not work
 	local btvirt
+	welcome
 	[[ ${desktop} != kde ]] || { monitor; record; } # before the sleep: they need the screen
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=yoi
+Comment=Welcome to yoiCore, at the first login only
+Exec=yoi-welcome --first
+Icon=yoicore
+NoDisplay=true
+# advina has its own welcome.
+NotShowIn=advina;

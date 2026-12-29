@@ -70,6 +70,13 @@ menu: use the phone, or press Ctrl+Alt+F2, log in as `root` (no password), type
 `iwctl station wlan0 connect "NAME"`, and go back with Ctrl+Alt+F1. The desktop is
 "none" when the installer starts without a network: choose it again.
 
+## The program "yoi"
+
+It opens at the first login, and from the menu when you type `yoi`: updates and
+the way back, programs and games to tick and install, repair of sound, network,
+Bluetooth and packages. All it does can also be done with the commands below. A
+system installed with `iso-20261229` or before gets it with `sudo yoi update`.
+
 ## Packages
 
 A package is named `category/name`, for example `app-editors/nano`. The short
