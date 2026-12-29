@@ -125,6 +125,12 @@ src_prepare() {
 		lib/portage/package/ebuild/doebuild.py || die
 	grep -q usr/lib/yoi lib/portage/package/ebuild/doebuild.py || die
 
+	# yoiCore: our name for the file, and the old one goes.
+	sed -e 's/10-gentoo-env/10-yoicore-env/' \
+		-e 's|^    os.makedirs(systemd_environment_dir.*|&\n    old = os.path.join(systemd_environment_dir, "10-gentoo-env.conf")\n    if os.path.exists(old):\n        os.unlink(old)|' \
+		-i lib/portage/util/env_update.py || die
+	grep -q 'os.unlink(old)' lib/portage/util/env_update.py || die
+
 	# yoiCore: the messages of packages speak of yoi, not of another distribution.
 	cat "${FILESDIR}"/yoi-messages.sh >> bin/isolated-functions.sh || die
 	sed -i 's/^\techo -e "$@" | while read -r ; do$/\techo -e "$@" | __yoi_messages | while read -r ; do/' \
@@ -204,6 +210,8 @@ src_install() {
 	rmdir "${ED}"/usr/{bin,sbin} || die
 	find "${ED}"/usr/lib/yoi -type l -exec ln -sfn ../python-exec/python-exec2 {} \; || die
 	rm -rf "${ED}"/usr/share/{man,bash-completion} || die
+	# yoi updates the desktop caches after the last package: this would warn before.
+	rm "${ED}"/usr/lib/portage/*/postinst-qa-check.d/50xdg-utils || die
 }
 
 my_src_install() {

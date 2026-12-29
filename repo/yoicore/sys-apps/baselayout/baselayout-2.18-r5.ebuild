@@ -250,6 +250,7 @@ src_install() {
 	emake \
 		DESTDIR="${ED}" \
 		install
+	rm "${ED}"/etc/gentoo-release || die # yoiCore: see yoicore-release below
 
 	insinto /etc
 	newins - yoicore-release <<-EOF
@@ -307,8 +308,7 @@ src_install() {
 
 pkg_preinst() {
 	# yoiCore: the file had another name before.
-	[[ ! -e ${EROOT}/etc/gentoo-release ]] ||
-		mv -- "${EROOT}"/etc/{gentoo,yoicore}-release || die
+	rm -f "${EROOT}"/etc/gentoo-release || die
 
 	# We need to install directories and maybe some dev nodes when building
 	# stages, but they cannot be in CONTENTS.
