@@ -13,7 +13,8 @@ than the one it replaces: yoi 2 checks both under the signature, C75):
     another one when that release has no room for both files meanwhile;
   - a new package goes to the first shard with room;
   - remote packages the PKGDIR does not have are kept (other builds made them),
-    but those whose recipe is gone from the main branch are deleted;
+    but those whose recipe is gone from the main branch are deleted, unless a
+    package that stays needs them (it could no longer be installed);
   - an entry without a description gets the one of its recipe (DESC, for
     `yoi search`): Portage does not write it.
 
@@ -41,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binhost_flat import flatten  # noqa: E402
 from import_gentoo import _cmp_key as version_key  # noqa: E402
 
+VERSION = re.compile(r"-[0-9][^-]*(-r[0-9]+)?$")
 RECIPES = Path(__file__).resolve().parents[1] / "repo/yoicore"
 # 1000 assets per release, up to six of them Packages, Packages.asc, their
 # successors (.new), Packages.sums and Packages.tar.zst; keep a margin.
@@ -96,6 +98,16 @@ def described(block: str, texts: dict[str, str]) -> str:
     return re.sub(r"^CPV: .*", lambda m: f"{m[0]}\nDESC: {text}", block, count=1, flags=re.M)
 
 
+def needs(block: str) -> set[str]:
+    """The CPs its RDEPEND, PDEPEND and IDEPEND name, those of a choice too."""
+    out = set()
+    for atom in " ".join(field(block, k) for k in ("RDEPEND", "PDEPEND", "IDEPEND")).split():
+        if "/" in atom and atom[0] != "!":
+            cp = re.split(r"[:\[]", atom.lstrip("<>=~"))[0]
+            out.add(VERSION.sub("", cp) if atom[0] in "<>=~" else cp)
+    return out
+
+
 def same_build(a: str, b: str) -> bool:
     return all(field(a, k) == field(b, k)
                for k in ("CPV", "USE", "SLOT", "DEPEND", "RDEPEND", "PDEPEND", "PROVIDES", "REQUIRES"))
@@ -123,8 +135,15 @@ def merge(local: str, remote: dict[str, str], shards: list[str], keep_published:
     for b in local_blocks:
         cands.setdefault(key(b), []).append((int(field(b, "BUILD_TIME") or 0), 1, b, None))
     entries: dict[str, dict[tuple[str, str], str]] = {s: {} for s in shards}
-    recipes = {re.sub(r"-[0-9][^-]*(-r[0-9]+)?$", "", cpv) for cpv in current}
+    recipes = {VERSION.sub("", cpv) for cpv in current}
     gone = {k for k in cands if current and k[0] not in recipes}
+    todo = cands.keys() - gone if gone else set()
+    while todo:
+        needed = set().union(*(needs(max(cands[k], key=rank)[2]) for k in todo))
+        todo = {k for k in gone if k[0] in needed}
+        for k in sorted(todo):
+            print(f"no recipe, but still needed, so kept: {k[0]}", file=sys.stderr)
+        gone -= todo
     uploads: dict[str, list[str]] = {s: [] for s in shards}
     deletes: dict[str, list[str]] = {s: [] for s in shards}
     held = {s: {field(b, "PATH") for b in blocks(remote.get(s, ""))[1]} for s in shards}

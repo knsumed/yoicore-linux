@@ -100,6 +100,16 @@ def test_a_package_without_a_recipe_goes():
     assert len(dele["packages"]) == 1 and up["packages"] == []
 
 
+def test_a_package_without_a_recipe_stays_while_another_needs_it():
+    remote = {"packages": index(
+        entry("a/app-1", 1).rstrip("\n") + "\nRDEPEND: >=a/lib-2:0=[x] !a/block\n",
+        entry("a/lib-2-r1", 1).rstrip("\n") + "\nPDEPEND: a/deep-er\n",
+        entry("a/deep-er-3", 1), entry("a/block-1", 1))}
+    out, _, deletes = bs.merge("", remote, ["packages"], current=frozenset({"a/app-1"}))
+    assert [ln[5:] for ln in out["packages"].split("\n") if ln.startswith("CPV: ")] == ["a/app-1", "a/deep-er-3", "a/lib-2-r1"]
+    assert len(deletes["packages"]) == 1 and "block" in deletes["packages"][0]
+
+
 def test_descriptions_come_from_the_recipes(tmp_path):
     for name, text in (("x", 'DESCRIPTION="Plays\\n  \\"videos\\" for \\$1"'), ("y", 'DESCRIPTION="Virtual for ${PN}"'), ("z", "DESCRIPTION='New'")):
         (tmp_path / "a" / name).mkdir(parents=True)
