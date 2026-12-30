@@ -668,7 +668,7 @@ dev-libs/libusb-1.0.30	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-1
 app-admin/keepassxc-2.8.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-dicts/myspell-en-20260901	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-dicts/myspell-fr-7.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-app-office/libreoffice-bin-26.8.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-office/libreoffice-bin-26.8.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-text/hunspell-1.7.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 gnome-extra/gnome-calculator-50.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 gnome-extra/gnome-system-monitor-50.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
@@ -13581,7 +13581,7 @@ games-board/berserk-0.14.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12
 dev-python/ndjson-0.3.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/roll-2.6.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/sdl2-gamepad-mapper-0.0.8-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-games-util/steamtinkerlaunch-12.12-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+games-util/steamtinkerlaunch-12.12-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/uglygs-0_rc11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/umodpack-0.5_beta16-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/umu-launcher-1.4.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

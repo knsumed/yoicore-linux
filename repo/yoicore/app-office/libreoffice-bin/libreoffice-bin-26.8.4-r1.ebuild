@@ -156,6 +156,9 @@ src_install() {
 	# Convenience link
 	# bug #954332
 	dosym libreoffice${PV%*.*} /usr/bin/${PN}
+	# yoiCore: the names that file managers, converters and guides call
+	dosym libreoffice${PV%*.*} /usr/bin/libreoffice
+	dosym libreoffice${PV%*.*} /usr/bin/soffice
 
 	# prevent revdep-rebuild from attempting to rebuild all the time
 	insinto /etc/revdep-rebuild

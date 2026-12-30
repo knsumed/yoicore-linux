@@ -74,12 +74,6 @@ pkg_postinst() {
 	optfeature "installing Winetricks workarounds/verbs on Wine/Proton prefixes." app-emulation/winetricks
 	optfeature "desktop environment application integration, such as \
 			opening default browsers or text editors." x11-misc/xdg-utils
-
-	ewarn ""
-	ewarn "This is the latest stable release of this package."
-	ewarn "It has LOTS of bugs and is currently UNSUPPORTED by upstream!"
-	ewarn "Users are STRONGLY encouraged to use the -9999 version of this package."
-
 }
 
 pkg_postrm() {
