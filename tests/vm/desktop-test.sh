@@ -203,6 +203,8 @@ welcome() { # opens at the first login; looks for updates without a password, in
 	local i
 	screenshot welcome >&2 || true
 	close_advina_welcome
+	# Enlightenment's own questions of the first login cover everything.
+	[[ ${desktop} != enlightenment ]] || for ((i = 0; i < 15; i++)); do type_line; sleep 3; done
 	guest "bash -s ${desktop}" >"${out}/welcome.log" 2>&1 <<'SH' || echo "welcome program"
 . ./session-env.sh
 . ./join-session.sh
@@ -319,7 +321,9 @@ sudo /etc/cron.daily/logrotate || bad=1
 setsid -f ippeveprinter -n localhost -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
 for i in $(seq 30); do ! lpstat -e | grep Yoi || break; sleep 1; done
 printer=$(lpstat -e | grep Yoi | head -1)
-lp -d "$printer" /etc/os-release || bad=1
+# A printer that has just been announced may still be unknown to the scheduler.
+for i in 1 2 3 4 fail; do ! lp -d "$printer" /etc/os-release || break; sleep 3; done
+[[ $i != fail ]] || bad=1
 for i in $(seq 30); do ! lpstat -W completed -o | grep Yoi || exit $bad; sleep 1; done
 lpstat -t; lpstat -e; cat printer.log; exit 1
 SH
@@ -403,7 +407,10 @@ SH
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
-		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
+		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || {
+			echo "screen lock after sleep"
+			guest 'ps -eo pid,lstart,args | grep -iE "lock|idle"; sudo dmesg | grep -iE "segf|trap|killed"; tail -40 ~/.local/share/yoi/*.log ~/session.log 2>/dev/null' >>"${out}/lock.log" 2>&1 || true
+		}
 		# X waits for the virtual graphics card, which does not come back from
 		# sleep: i3lock and hyprlock were opened before it, see lock().
 		if guest 'pgrep -x swaylock' >/dev/null; then
