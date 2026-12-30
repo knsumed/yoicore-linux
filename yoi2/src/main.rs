@@ -7,6 +7,8 @@ use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Condvar, Mutex};
 use std::io::{self, BufRead, IsTerminal, Write};
+use std::os::fd::AsRawFd;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
@@ -665,86 +667,84 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             Job { pkg: p, url: format!("{}/{}", p.base, p.path), dest: cache.join(&p.path) }
         })
         .collect();
-    say!(":: downloading");
-    // Each one is checked while others are still on their way.
-    let bad = Mutex::new(Vec::new());
-    let errors = fetch::fetch_all(&Client::new(), &jobs, o.jobs, false, &|job| {
-        if let Err(e) = genuine(keys.as_ref(), job) {
-            bad.lock().unwrap().push(format!("{} {e}", job.pkg.cpv));
-        }
-    });
-    if !errors.is_empty() {
-        let hint = if errors.iter().any(|e| e.contains(": not found")) {
-            REPUBLISHED
-        } else {
-            ""
-        };
-        return Err(errors.join("\n       ") + hint);
-    }
-    let mut errors = bad.into_inner().unwrap();
-    errors.sort();
-    if let Some(first) = errors.first() {
-        let more = match errors.len() - 1 {
-            0 => String::new(),
-            n => format!(" (and {n} more packages fail this check)"),
-        };
-        return Err(format!("nothing was installed, because {first}{more}"));
-    }
-    match &keys {
-        Some(_) => say!(":: all signatures are right"),
-        None => say!(":: signatures not checked (checksums from the package list only)"),
-    }
-    if o.download_only {
-        say!("downloaded to {}", cache.display());
-        return Ok(false);
-    }
-    if o.command == "update" {
-        keep_version(o, plan.steps.len());
-    }
-    let mut owners = Owners::load(&o.root, inst).map_err(|e| e.to_string())?;
-    let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
-    owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
-    owners.restore = o.reinstall;
-    stop::catch();
     let n = plan.steps.len();
     let cpv = |k: usize| idx.pkgs[plan.steps[k].pkg].cpv.as_str();
+    let snapshot = o.command == "update" && o.root == Path::new("/") && snapshot::running().is_some();
     // Packages are unpacked ahead, in parallel (bounded), and merged in order.
     let workers = std::thread::available_parallelism().map_or(2, |w| w.get());
     // How far: a big package must not make the others wait, nor all of them
     // fill the disk twice.
     let start: Vec<u64> = jobs.iter().scan(0, |sum, j| Some(std::mem::replace(sum, *sum + j.pkg.size))).collect();
     let too_far = |k: usize, done: usize| k >= done + 2 * workers && start[k] - start[done] > 256 << 20;
-    let (next, merged, stop) = (AtomicUsize::new(0), AtomicUsize::new(0), AtomicBool::new(false));
-    let gate = (Mutex::new(()), Condvar::new());
+    let (merged, stop) = (AtomicUsize::new(0), AtomicBool::new(false));
+    // The packages that are here and right, but not unpacked yet.
+    let gate = (Mutex::new(BTreeSet::new()), Condvar::new());
     let wake = || {
         let _g = gate.0.lock().unwrap();
         gate.1.notify_all();
     };
+    // An unpacked package goes nowhere before all of them are right.
+    let ahead = |k: usize| {
+        gate.0.lock().unwrap().insert(k);
+        gate.1.notify_all();
+    };
+    let mut changed = None; // the owners, once files of the system may have changed
     let result = std::thread::scope(|sc| {
         let (tx, rx) = mpsc::channel::<(usize, Result<merge::Image, String>)>();
-        for _ in 0..workers.min(n) {
+        for _ in 0..if o.download_only { 0 } else { workers.min(n) } {
             let tx = tx.clone();
-            let (next, merged, stop, gate, jobs, too_far) = (&next, &merged, &stop, &gate, &jobs, &too_far);
+            let (merged, stop, gate, jobs, too_far) = (&merged, &stop, &gate, &jobs, &too_far);
             sc.spawn(move || loop {
-                let k = next.fetch_add(1, Ordering::Relaxed);
-                if k >= n {
-                    break;
-                }
-                let mut g = gate.0.lock().unwrap();
-                while too_far(k, merged.load(Ordering::Acquire)) && !stop.load(Ordering::Acquire) {
-                    g = gate.1.wait(g).unwrap();
-                }
-                drop(g);
-                if stop.load(Ordering::Acquire) {
-                    break;
-                }
+                let mut here = gate.0.lock().unwrap();
+                let k = loop {
+                    if stop.load(Ordering::Acquire) || merged.load(Ordering::Acquire) == n {
+                        return;
+                    }
+                    let first = here.first().copied();
+                    match first.filter(|k| !too_far(*k, merged.load(Ordering::Acquire))) {
+                        Some(k) => break k,
+                        None => here = gate.1.wait(here).unwrap(),
+                    }
+                };
+                here.remove(&k);
+                drop(here);
                 let r = merge::unpack(&o.root, &jobs[k].dest, cpv(k)).map_err(|e| trouble(cpv(k), e));
                 let _ = tx.send((k, r));
             });
         }
         drop(tx);
+        let load = (!o.download_only).then(|| sc.spawn(|| Owners::load(&o.root, inst)));
+        let download = || {
+            say!(":: downloading");
+            // Each one is checked while others are still on their way.
+            let bad = Mutex::new(Vec::new());
+            let errors = fetch::fetch_all(&Client::new(), &jobs, o.jobs, false, &|k, job| match genuine(keys.as_ref(), job) {
+                Err(e) => bad.lock().unwrap().push(format!("{} {e}", job.pkg.cpv)),
+                // Not into the version of now, which the update keeps.
+                Ok(()) if !snapshot => ahead(k),
+                Ok(()) => {}
+            });
+            if !errors.is_empty() {
+                let hint = if errors.iter().any(|e| e.contains(": not found")) { REPUBLISHED } else { "" };
+                return Err(errors.join("\n       ") + hint);
+            }
+            let mut errors = bad.into_inner().unwrap();
+            errors.sort();
+            if let Some(first) = errors.first() {
+                let more = match errors.len() - 1 {
+                    0 => String::new(),
+                    n => format!(" (and {n} more packages fail this check)"),
+                };
+                return Err(format!("nothing was installed, because {first}{more}"));
+            }
+            match &keys {
+                Some(_) => say!(":: all signatures are right"),
+                None => say!(":: signatures not checked (checksums from the package list only)"),
+            }
+            Ok(())
+        };
         let mut ready = HashMap::new();
-        let result = (|| {
+        let mut merge = |owners: &mut Owners| {
             for (k, (s, job)) in plan.steps.iter().zip(&jobs).enumerate() {
                 let r = loop {
                     if let Some(r) = ready.remove(&k) {
@@ -760,26 +760,45 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 let uninstall = |first: bool, owners: &mut Owners| {
                     s.removes.iter().filter(|r| r.1 == first).try_for_each(|r| remove_one(o, &inst[r.0], owners, &scripts))
                 };
-                uninstall(true, &mut owners)?;
+                uninstall(true, owners)?;
                 if !bar::step("installing", k + 1, n, cpv(k)) {
                     say!("({}/{n}) installing {}", k + 1, cpv(k));
                 }
                 let old = s.replaces.map(|j| &inst[j]);
-                let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, &mut owners, &scripts, Some(files))
+                let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, owners, &scripts, Some(files))
                     .map_err(|e| trouble(cpv(k), e))?;
                 for note in notes {
                     say!("  note: {note}");
                 }
-                uninstall(false, &mut owners)?;
+                uninstall(false, owners)?;
                 merged.fetch_add(1, Ordering::Release);
                 wake();
             }
             Ok::<(), String>(())
+        };
+        let result = (|| {
+            download()?;
+            if o.download_only {
+                say!("downloaded to {}", cache.display());
+                return Ok(false);
+            }
+            if o.command == "update" {
+                keep_version(o, n);
+            }
+            if snapshot {
+                (0..n).for_each(&ahead);
+            }
+            let mut owners = load.unwrap().join().unwrap_or_else(|e| std::panic::resume_unwind(e)).map_err(|e| e.to_string())?;
+            let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
+            owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
+            owners.restore = o.reinstall;
+            stop::catch();
+            let result = merge(&mut owners);
+            changed = Some(owners);
+            result.map(|_| true)
         })();
-        if result.is_err() {
-            stop.store(true, Ordering::Release);
-            wake();
-        }
+        stop.store(true, Ordering::Release);
+        wake();
         result
     });
     if result.is_err() {
@@ -787,6 +806,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             let _ = fs::remove_dir_all(merge::stage_dir(&o.root, cpv(k)));
         }
     }
+    let Some(mut owners) = changed else { return result };
     // After an error too: programs not updated yet keep their libraries.
     let cleaned = merge::drop_old_libs(&o.root, &mut owners).map_err(|e| format!("old libraries: {e}"));
     for note in cleaned.iter().flatten() {
@@ -853,10 +873,17 @@ fn finish(root: &Path, owners: &Owners, scripts: &Scripts) {
         say!("note: {note}");
     }
     unsafe extern "C" {
-        fn sync();
+        fn syncfs(fd: i32) -> i32;
     }
-    // SAFETY: no arguments, cannot fail.
-    unsafe { sync() };
+    // Not `sync`: it waits for every disk, also for a copy to a slow USB stick.
+    let mut done = HashSet::new();
+    for dir in ["", "usr", "etc", "var", "opt", "boot", "boot/efi", "efi"] {
+        let Ok(dir) = fs::File::open(root.join(dir)) else { continue };
+        if dir.metadata().is_ok_and(|m| done.insert(m.dev())) {
+            // SAFETY: an open file.
+            unsafe { syncfs(dir.as_raw_fd()) };
+        }
+    }
 }
 
 fn scripts(o: &Opts) -> Scripts {
@@ -1070,6 +1097,7 @@ fn clean(o: &Opts) -> Result<(), String> {
         say!("{} in {}", mib(size), dir.display());
         return Ok(());
     }
+    let _ = fs::remove_dir_all(merge::stage_root(&o.root)); // of a run cut short
     match fs::remove_dir_all(&dir) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.display())),
         _ => say!("deleted {} of downloaded packages", mib(size)),

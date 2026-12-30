@@ -38,6 +38,11 @@ os.write(
 __save_ebuild_env() { :; }
 fi
 __filter_readonly_variables() { cat; }
+# yoi refreshes these caches itself, once, by the files of all the packages.
+for f in xdg_{desktop_database,icon_cache,mimeinfo_database}_update \\
+	gnome2_{schemas,gdk_pixbuf,giomodule_cache}_update; do
+	eval "${f}() { :; }"
+done
 """,
 )
 keep = f"/proc/{os.getpid()}/fd/{keep}"

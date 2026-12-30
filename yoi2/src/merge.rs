@@ -519,10 +519,12 @@ pub fn install(
     let env = meta.get("environment.bz2").map(Vec::as_slice).filter(|_| preinst);
     let skipped = scripts.usual_preinst(root, env, old.is_none());
     preinst &= skipped.is_none();
+    let mut account = false; // made here, without the package's scripts
     if dest.join(vdb::UNFINISHED).exists() {
         fs::remove_dir_all(&dest)?; // left by an interrupted install
     }
-    if old.is_some() || preinst {
+    let maybe_account = preinst && old.is_none() && cpv.starts_with("acct-");
+    if old.is_some() || preinst && !maybe_account {
         scripts.wait(&mut notes);
     }
     let image = stage.join("image");
@@ -535,7 +537,15 @@ pub fn install(
             Some(files) => files,
             None => unpack(root, pkg, &cpv)?,
         };
-        if preinst {
+        if maybe_account {
+            account = scripts.account(root, env, &image)?;
+            if account {
+                files = Image::read(&image, &files)?;
+            } else {
+                scripts.wait(&mut notes);
+            }
+        }
+        if preinst && !account {
             // Portage runs an ebuild only from a repository or the vdb.
             let mut lent = None;
             if dest.exists() {
@@ -555,8 +565,6 @@ pub fn install(
                 exchange_files(&dest, files)?;
             }
             done?;
-        }
-        if preinst {
             files = Image::read(&image, &files)?;
         }
         if own_by_name(root, &stage, &files.tree)? {
@@ -653,8 +661,11 @@ pub fn install(
         scripts.env_update(root, later, &mut notes);
     }
 
+    preinst &= !account;
     let build = preinst.then_some(portage_tmp.as_path());
-    scripts.postinst(root, &dest, build, skipped, old.is_none(), &mut notes);
+    if !account {
+        scripts.postinst(root, &dest, build, skipped, old.is_none(), &mut notes);
+    }
     if preinst {
         scripts.remove(stage);
     } else {

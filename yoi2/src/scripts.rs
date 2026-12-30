@@ -16,6 +16,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, Write};
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -128,6 +129,8 @@ struct Reader<'a> {
     /// ROOT without its last slash, and whether nothing is replaced.
     root: &'a str,
     fresh: bool,
+    /// How many functions deep.
+    depth: u8,
     /// Functions defined in the script itself.
     functions: Vec<(&'a str, Usual)>,
     found: Usual,
@@ -136,16 +139,28 @@ struct Reader<'a> {
 /// The hooks and messages that stand for `phase`; `None` when it does
 /// anything else.  `env` is the saved build environment, as bash prints it.
 fn usual(env: &str, phase: &str, root: &str, fresh: bool) -> Option<Usual> {
-    let head = format!("pkg_{phase} ()");
-    let mut lines = env.lines().skip_while(|l| l.trim_end() != head).skip(1).map(str::trim);
-    if lines.next()? != "{" {
-        return None;
-    }
-    let mut r = Reader { env, root: root.trim_end_matches('/'), fresh, functions: Vec::new(), found: Usual::default() };
-    (r.block(&mut lines, true)? == "}").then_some(r.found)
+    let mut r = Reader { env, root: root.trim_end_matches('/'), fresh, depth: 0, functions: Vec::new(), found: Usual::default() };
+    r.function(&format!("pkg_{phase}"))?;
+    Some(r.found)
+}
+
+/// The lines of a function, after its `{`.
+fn body<'a>(env: &'a str, name: &str) -> Option<impl Iterator<Item = &'a str>> {
+    let head = format!("{name} ()");
+    let mut lines = env.lines().skip_while(move |l| l.trim_end() != head).skip(1).map(str::trim);
+    (lines.next()? == "{").then_some(lines)
 }
 
 impl<'a> Reader<'a> {
+    /// A function of the saved environment.
+    fn function(&mut self, name: &str) -> Option<()> {
+        let mut lines = body(self.env, name).filter(|_| self.depth < 8)?;
+        self.depth += 1;
+        let end = self.block(&mut lines, true)?;
+        self.depth -= 1;
+        (end == "}").then_some(())
+    }
+
     /// The words of a command. Of the expansions only `${NAME}` in quotes, for
     /// a variable with plain text; `None` if there is anything else.
     fn words(&self, s: &str) -> Option<Vec<String>> {
@@ -222,7 +237,7 @@ impl<'a> Reader<'a> {
             }
             let Some(cond) = l.strip_prefix("if ") else {
                 // A block that bash prints on several lines, or their end.
-                if l.ends_with("do") || l.ends_with('{') || l.starts_with("case ") || l.contains("<<") {
+                if l == "do" || l.ends_with(" do") || l.ends_with('{') || l.starts_with("case ") || l.contains("<<") {
                     return None;
                 }
                 if run {
@@ -290,7 +305,7 @@ impl<'a> Reader<'a> {
                     return None;
                 }
             }
-            ":" => {}
+            ":" | "debug-print-function ${FUNCNAME}" => {}
             _ if call.strip_prefix("local ").is_some_and(|v| v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')) => {}
             call => {
                 if let Some((_, body)) = self.functions.iter().rev().find(|f| f.0 == call) {
@@ -304,6 +319,10 @@ impl<'a> Reader<'a> {
                     self.found.hooks.extend(hooks);
                     return Some(());
                 }
+                // The script of an eclass that only calls others.
+                if call.contains("_pkg_") && !call.contains(' ') {
+                    return self.function(call);
+                }
                 let mut w = self.words(call)?.into_iter();
                 match w.next()?.as_str() {
                     "elog" | "einfo" | "ewarn" => self.found.says.push(Say::Text(w.collect::<Vec<_>>().join(" "))),
@@ -315,6 +334,58 @@ impl<'a> Reader<'a> {
         }
         Some(())
     }
+}
+
+/// The group or user that a package makes, as its eclass does.
+#[derive(Debug, PartialEq)]
+struct Account {
+    db: &'static str,
+    program: &'static str,
+    name: String,
+    args: Vec<String>,
+    /// The option and the number it should have, if that is free.
+    id: Option<(&'static str, String)>,
+    /// Its home, relative to the image, with the mode and the group.
+    home: Option<(String, u32, String)>,
+}
+
+fn account(env: &str) -> Option<Account> {
+    let r = Reader { env, root: "", fresh: true, depth: 0, functions: Vec::new(), found: Usual::default() };
+    // The eclass's script and nothing else.
+    let only = |phase: &str, call: &str| {
+        body(env, &format!("pkg_{phase}")).is_some_and(|l| l.take_while(|l| *l != "}").eq([format!("{call}_pkg_{phase} \"$@\"")]))
+    };
+    let get = |name: &str| r.variable(name).filter(|v| !v.starts_with('-') || *v == "-1");
+    let id = |v: &str| (v != "-1").then(|| v.to_string());
+    if only("preinst", "acct-group") && body(env, "pkg_postinst").is_none() {
+        return Some(Account {
+            db: "group",
+            program: "groupadd",
+            name: get("ACCT_GROUP_NAME").filter(|n| !n.is_empty())?.into(),
+            args: vec!["--system".into()],
+            id: id(get("_ACCT_GROUP_ID")?).map(|i| ("--gid", i)),
+            home: None,
+        });
+    }
+    if !only("preinst", "acct-user") || !only("postinst", "acct-user") || get("_ACCT_USER_HOME_OWNER") != Some("") {
+        return None;
+    }
+    let groups: Vec<&str> = get("_ACCT_USER_GROUPS")?.split_whitespace().collect();
+    let (first, more) = groups.split_first()?;
+    let home = get("_ACCT_USER_HOME").filter(|h| h.starts_with('/') && !h.contains(".."))?;
+    let mode = u32::from_str_radix(get("_ACCT_USER_HOME_PERMS")?, 8).ok()?;
+    let args = [
+        "--system", "--no-create-home", "--no-user-group", "--comment", get("_ACCT_USER_COMMENT")?, "--home-dir", home,
+        "--shell", get("_ACCT_USER_SHELL")?, "--gid", first, "--groups", &more.join(","),
+    ];
+    Some(Account {
+        db: "passwd",
+        program: "useradd",
+        name: get("ACCT_USER_NAME").filter(|n| !n.is_empty())?.into(),
+        args: args.map(str::to_string).into(),
+        id: id(get("_ACCT_USER_ID")?).map(|i| ("--uid", i)),
+        home: (home != "/dev/null").then(|| (home[1..].to_string(), mode, first.to_string())),
+    })
 }
 
 /// What of the usual there is in a script that Portage has to run.  When a
@@ -401,6 +472,43 @@ impl Scripts {
         }
     }
 
+    /// Creates the group or user of a package of acct-group or acct-user, with
+    /// the commands of its eclass; `image` gets the owner of the home. False
+    /// if its scripts have to run: they do more, or there is one already.
+    pub fn account(&self, root: &Path, env: Option<&[u8]>, image: &Path) -> io::Result<bool> {
+        if self.ebuild.is_none() || root != Path::new("/") {
+            return Ok(false);
+        }
+        let Some(a) = env.and_then(unpacked).and_then(|env| account(&env)) else { return Ok(false) };
+        let known = |db: &str, key: &str| Command::new("getent").args([db, key]).stdout(Stdio::null()).status().map(|s| s.code());
+        // 2: no such key; anything else is not ours to judge.
+        if known(a.db, &a.name)? != Some(2) || a.home.as_ref().is_some_and(|h| !image.join(&h.0).is_dir()) {
+            return Ok(false);
+        }
+        let mut cmd = command(Path::new(a.program), root);
+        cmd.args(&a.args);
+        if let Some((option, id)) = &a.id
+            && known(a.db, id)? == Some(2)
+        {
+            cmd.args([*option, id.as_str()]);
+        }
+        let status = cmd.arg(&a.name).status()?;
+        if !status.success() {
+            return Err(io::Error::other(format!("{} {} failed ({status}), not installed", a.program, a.name)));
+        }
+        crate::say!(" * Added the system {} {}", if a.db == "group" { "group" } else { "user" }, a.name);
+        if let Some((home, mode, group)) = &a.home {
+            let home = image.join(home);
+            let owner = format!("{}:{group}", a.name);
+            let done = Command::new("chown").arg(&owner).arg(&home).status()?.success();
+            if !done {
+                return Err(io::Error::other(format!("chown {owner} {} failed", home.display())));
+            }
+            fs::set_permissions(&home, fs::Permissions::from_mode(*mode))?;
+        }
+        Ok(true)
+    }
+
     /// What the package's preinst notes for its postinst, if it does nothing
     /// else: it need not run, `postinst` then does what it asks for.
     pub fn usual_preinst(&self, root: &Path, env: Option<&[u8]>, fresh: bool) -> Option<Usual> {
@@ -452,6 +560,10 @@ impl Scripts {
             let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
             let env = [(LATER.0, OsStr::new(LATER.1))];
             self.run(root, vdb_dir, "postinst", if later { &env } else { &[] }, &mut notes);
+        }
+        if self.ebuild.is_some() {
+            // What Portage leaves of each script.
+            let _ = fs::remove_dir_all(root.join("var/tmp/portage"));
         }
         notes.extend(std::thread::scope(|s| {
             let all: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
@@ -522,7 +634,7 @@ impl Scripts {
         if env.contains("\nkernel-install_install_all ()") {
             return Some(Initramfs::Kernel);
         }
-        let r = Reader { env: &env, root: "", fresh: false, functions: Vec::new(), found: Usual::default() };
+        let r = Reader { env: &env, root: "", fresh: false, depth: 0, functions: Vec::new(), found: Usual::default() };
         let used = |flag: &str| r.holds(&format!("use {flag}")) == Some(true);
         let script = env.lines().skip_while(|l| l.trim_end() != "pkg_postinst ()").take_while(|l| *l != "}");
         let all = script.into_iter().any(|l| l.contains("dist-kernel_reinstall_initramfs ") && l.contains(" --all"));
@@ -735,6 +847,13 @@ mod tests {
         assert_eq!(hooks("    xdg_pkg_postinst \"$@\"", ""), set(XDG));
         assert_eq!(hooks("    xdg_icon_cache_update;\n    udev_reload", ""), set(&[Hook::Icons, Hook::Udev]));
         assert_eq!(hooks("    multilib_foreach_abi xdg_icon_cache_update", ""), set(&[Hook::Icons]));
+        assert_eq!(hooks("    optfeature \"x\" app-admin/sudo;\n    udev_reload", ""), set(&[Hook::Udev]));
+        // The script of an eclass that only calls others; not one that calls itself.
+        let eclass = |l: &str| format!("a-r2_pkg_postinst () \n{{ \n    debug-print-function ${{FUNCNAME}} \"$@\";\n    {l}\n}}");
+        assert_eq!(hooks("    a-r2_pkg_postinst \"$@\"", &eclass("xdg_pkg_postinst")), set(XDG));
+        for l in ["x", "a-r2_pkg_postinst", "b_pkg_postinst"] {
+            assert_eq!(hooks("    a-r2_pkg_postinst \"$@\"", &eclass(l)), None, "{l}");
+        }
         // One line more, and it is Portage's.
         assert_eq!(hooks("    xdg_pkg_postinst;\n    ldconfig", ""), None);
         assert_eq!(hooks("    xorg-3_pkg_postinst \"$@\"", "declare -- PN=\"libX11\""), set(&[]));
@@ -778,6 +897,27 @@ mod tests {
         assert_eq!(hooks("    elog one > /etc/passwd", ""), None);
         let odd = "pkg_postrm () \n{ \n    rm x;\n    use gui && xdg_icon_cache_update\n}\nf () \n{ \n    udev_reload\n}\n";
         assert_eq!(Some(hooks_in(odd, "postrm")), set(&[Hook::Icons]));
+    }
+
+    #[test]
+    fn users_and_groups() {
+        let call = |kind: &str, phase: &str| format!("pkg_{phase} () \n{{ \n    acct-{kind}_pkg_{phase} \"$@\"\n}}\n");
+        let group = format!("declare -- ACCT_GROUP_NAME=\"seat\"\ndeclare -- _ACCT_GROUP_ID=\"-1\"\n{}", call("group", "preinst"));
+        let a = account(&group).unwrap();
+        assert_eq!((a.program, a.name.as_str(), a.args, a.id), ("groupadd", "seat", vec!["--system".to_string()], None));
+        assert_eq!(account(&(group.clone() + &call("group", "postinst"))), None);
+        let user = "declare -- ACCT_USER_NAME=\"greetd\"\ndeclare -- _ACCT_USER_ID=\"396\"\ndeclare -- _ACCT_USER_GROUPS=\"greetd video tty\"\n\
+                    declare -- _ACCT_USER_HOME=\"/var/lib/greetd\"\ndeclare -- _ACCT_USER_HOME_OWNER=\"\"\ndeclare -- _ACCT_USER_HOME_PERMS=\"0755\"\n\
+                    declare -- _ACCT_USER_COMMENT=\"User for x\"\ndeclare -- _ACCT_USER_SHELL=\"/sbin/nologin\"\n";
+        let user = user.to_string() + &call("user", "preinst") + &call("user", "postinst");
+        let a = account(&user).unwrap();
+        assert_eq!(a.args.join(" "), "--system --no-create-home --no-user-group --comment User for x --home-dir /var/lib/greetd --shell /sbin/nologin --gid greetd --groups video,tty");
+        assert_eq!((a.id, a.home), (Some(("--uid", "396".into())), Some(("var/lib/greetd".into(), 0o755, "greetd".into()))));
+        assert_eq!(account(&user.replace("\"/dev", "\"").replace("/var/lib/greetd", "/dev/null")).unwrap().home, None);
+        // Anything out of the ordinary is Portage's.
+        for (from, to) in [("OWNER=\"\"", "OWNER=\"root:root\""), ("acct-user_pkg_preinst", "x; acct-user_pkg_preinst"), ("0755", ""), ("\"greetd\"", "\"$(x)\"")] {
+            assert_eq!(account(&user.replace(from, to)), None, "{to}");
+        }
     }
 
     /// libgnomekbd has schemas and no script; pacman's hooks go by the files too.

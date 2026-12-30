@@ -313,8 +313,8 @@ pub struct Job<'a> {
 
 /// Downloads and checks every job, `jobs` at a time. Packages already in
 /// the cache with the right checksum are not downloaded again. `then` gets each
-/// job whose file is there, in the thread that fetched it.
-pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: &(dyn Fn(&Job) + Sync)) -> Vec<String> {
+/// job (its place in `list`) whose file is there, in the thread that fetched it.
+pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: &(dyn Fn(usize, &Job) + Sync)) -> Vec<String> {
     // The biggest first: at the end nobody waits for one that started late.
     let mut order: Vec<usize> = (0..list.len()).collect();
     order.sort_by_key(|&i| std::cmp::Reverse(list[i].pkg.size));
@@ -330,11 +330,12 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                     *n += 1;
                     *n - 1
                 };
-                let Some(job) = order.get(i).map(|&i| &list[i]) else { break };
+                let Some(&i) = order.get(i) else { break };
+                let job = &list[i];
                 if job.dest.exists() && verify(&job.dest, job.pkg).is_ok() {
                     done.fetch_add(1, Ordering::Relaxed);
                     crate::bar::add(job.pkg.size);
-                    then(job);
+                    then(i, job);
                     continue;
                 }
                 let r = retry(&job.url, || {
@@ -346,7 +347,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                         if !quiet && !crate::bar::shown() {
                             crate::say!("  ({n}/{}) downloaded {}", list.len(), job.pkg.cpv);
                         }
-                        then(job);
+                        then(i, job);
                     }
                     Err(e) => {
                         let _ = fs::remove_file(&job.dest);
@@ -486,21 +487,21 @@ mod tests {
         p.set("SIZE", "7");
         p.set("SHA1", &hash_file::<sha1::Sha1>(&src).unwrap());
         let jobs = [Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join("cache/a") }];
-        assert!(fetch_all(&Client::new(), &jobs, 4, true, &|_| ()).is_empty());
+        assert!(fetch_all(&Client::new(), &jobs, 4, true, &|_, _| ()).is_empty());
         assert_eq!(fs::read(dir.join("cache/a")).unwrap(), b"payload");
         // What stops one download stops them all, and is said once.
         let offline = |n| Job { pkg: &p, url: "http://127.0.0.1:1/x".into(), dest: dir.join(format!("cache/{n}")) };
-        let errs = fetch_all(&Client::direct(), &[offline(1), offline(2), offline(3)], 2, true, &|_| ());
+        let errs = fetch_all(&Client::direct(), &[offline(1), offline(2), offline(3)], 2, true, &|_, _| ());
         assert!(errs.len() == 1 && errs[0].starts_with("no connection to 127.0.0.1:1 ("), "{errs:?}");
         let full = |n| Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join(format!("cache/{n}")) };
         for n in 1..4 {
             std::os::unix::fs::symlink("/dev/full", dir.join(format!("cache/{n}.part"))).unwrap();
         }
-        let errs = fetch_all(&Client::new(), &[full(1), full(2), full(3)], 2, true, &|_| ());
+        let errs = fetch_all(&Client::new(), &[full(1), full(2), full(3)], 2, true, &|_, _| ());
         assert!(errs.len() == 1 && errs[0].starts_with("the disk is full"), "{errs:?}");
         p.set("SHA1", "00");
         let jobs = [Job { pkg: &p, url: format!("file://{}", src.display()), dest: dir.join("cache/b") }];
-        let errs = fetch_all(&Client::new(), &jobs, 4, true, &|_| ());
+        let errs = fetch_all(&Client::new(), &jobs, 4, true, &|_, _| ());
         assert!(errs[0].contains("SHA1 mismatch"), "{errs:?}");
         assert!(!dir.join("cache/b").exists());
         p.set("SIZE", "8");
