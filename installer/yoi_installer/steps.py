@@ -286,7 +286,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     steps.append(write("Use the yoiCore GRUB theme", t / "etc/default/grub",
                        "\n# Added by yoi-installer (app-misc/yoicore-branding)\n"
                        f'GRUB_THEME="{"/boot/grub" if own_boot else "/usr/share/grub"}/themes/yoicore/theme.txt"\n'
-                       'GRUB_GFXMODE="1280x800,auto"\n', append=True))
+                       'GRUB_GFXMODE="1280x800,auto"\n'
+                       # Else a line for each entry of the firmware: network cards, shell...
+                       'GRUB_DISABLE_BOOTNEXT="true"\n', append=True))
     if plan.free:
         steps.append(run("Add Windows to the boot menu", "sh", "-c", WINDOWS_ENTRY, "sh",
                          t / "etc/grub.d/35_windows", *plan.free.esps))

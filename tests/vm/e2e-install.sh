@@ -287,6 +287,7 @@ run_one() { # fs fw
 		out_menu=$(guest "echo ${password} | sudo -S -p '' grep -E '^(menuentry|submenu)' /boot/grub/grub.cfg")
 		check "yoiCore in the boot menu" "menuentry 'yoiCore" "${out_menu}" || out=1
 		check "Windows in the boot menu" "menuentry 'Windows'" "${out_menu}" || out=1
+		check "no lines of the firmware in the boot menu" "0" "$(grep -c BootNext <<<"${out_menu}")" || out=1
 		# Windows is the last entry; the stand-in restarts the computer, into yoiCore.
 		restart menu || { kill "${qpid}" 2>/dev/null; return 1; }
 		cp "${VM_WORK}/${name}.menu.ppm" "${VM_WORK}/${name}.windows-menu.ppm"
