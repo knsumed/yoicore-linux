@@ -41,9 +41,16 @@ src_install() {
 		"${ED}"/usr/share/xsessions/bspwm.desktop || die
 	exeinto /etc/xdg/bspwm
 	doexe examples/bspwmrc
-	cat >> "${ED}"/etc/xdg/bspwm/bspwmrc <<-EOF || die
+	cat >> "${ED}"/etc/xdg/bspwm/bspwmrc <<-'EOF' || die
 
-		command -v polybar > /dev/null && { pgrep -x polybar > /dev/null || polybar & }
+		# polybar shows the volume only if sound runs before it: wait up to 10 seconds
+		command -v polybar > /dev/null && ! pgrep -x polybar > /dev/null && {
+			for i in 1 2 3 4 5 6 7 8 9 10; do
+				[ -S "$XDG_RUNTIME_DIR/pulse/native" ] && break
+				sleep 1
+			done
+			exec polybar
+		} &
 	EOF
 
 	insinto /etc/xdg/sxhkd

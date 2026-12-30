@@ -30,6 +30,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# yoiCore: cwm knows no panels: leave the 30 pixels of tint2 free and draw no frame around it
+	sed -i -e '/c->wmname = xstrdup("CWM");/a\	conf_ignore(c, "tint2");\n\tc->gap.bottom = 30;' conf.c || die
+	grep -q '^	c->gap.bottom = 30;' conf.c || die
+}
+
 src_compile() {
 	emake CFLAGS="${CFLAGS} -D_GNU_SOURCE" CC="$(tc-getCC)" PKG_CONFIG="$(tc-getPKG_CONFIG)"
 }

@@ -1,0 +1,40 @@
+yoiCore: notifications go away after 10 seconds, only critical ones (such as an
+empty battery) stay: a beginner does not know that a click closes them.
+--- a/config.c
++++ b/config.c
+@@ -51,6 +51,15 @@
+ 	new_criteria->style.spec.format = true;
+ 	new_criteria->raw_string = strdup("(default hidden)");
+ 
++	// Critical notifications stay until they are clicked.
++	new_criteria = create_criteria(config);
++	init_empty_style(&new_criteria->style);
++	new_criteria->urgency = MAKO_NOTIFICATION_URGENCY_CRITICAL;
++	new_criteria->spec.urgency = true;
++	new_criteria->style.default_timeout = 0;
++	new_criteria->style.spec.default_timeout = true;
++	new_criteria->raw_string = strdup("(default urgency=critical)");
++
+ 	init_empty_style(&config->superstyle);
+ 
+ 	config->max_history = 5;
+@@ -108,7 +117,7 @@
+ 	style->text_alignment = PANGO_ALIGN_LEFT;
+ 
+ 	style->actions = true;
+-	style->default_timeout = 0;
++	style->default_timeout = 10000;
+ 	style->ignore_timeout = false;
+ 
+ 	style->colors.background = 0x285577FF;
+--- a/doc/mako.5.scd
++++ b/doc/mako.5.scd
+@@ -266,7 +266,7 @@
+ 	Set the default timeout to _timeout_ in milliseconds. To disable the
+ 	timeout, set it to zero.
+ 
+-	Default: 0
++	Default: 10000, and 0 for critical notifications
+ 
+ *ignore-timeout*=0|1
+ 	If set, mako will ignore the expire timeout sent by notifications and use

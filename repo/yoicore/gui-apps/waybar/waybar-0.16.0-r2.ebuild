@@ -78,6 +78,21 @@ DEPEND="${RDEPEND}
 	test? ( dev-cpp/catch:0 )
 "
 
+src_prepare() {
+	default
+	# yoiCore: the menu of the power button, for OpenRC and a normal user; there is no hibernation
+	sed -i -e 's|"\$HOME/.config/waybar/power_menu.xml"|"/etc/xdg/waybar/power_menu.xml"|' \
+		-e 's|"shutdown": "shutdown"|"shutdown": "loginctl poweroff"|' \
+		-e 's|"reboot": "reboot"|"reboot": "loginctl reboot"|' \
+		-e 's|"suspend": "systemctl suspend",|"suspend": "loginctl suspend"|' \
+		-e '/"hibernate": /d' resources/config.jsonc || die
+	[[ $(grep -cE '"(loginctl (poweroff|reboot|suspend)|/etc/xdg/waybar/power_menu.xml)"' \
+		resources/config.jsonc) == 4 ]] || die
+	sed -i -e '/id="suspend"/,/id="shutdown"/{/id="hibernate"/,/<child>/d}' \
+		resources/custom_modules/power_menu.xml || die
+	! grep -rqE 'systemctl|[Hh]ibernate' resources/config.jsonc resources/custom_modules/power_menu.xml || die
+}
+
 src_configure() {
 	local cxx_stdlib=$(tc-get-cxx-stdlib)
 	einfo "C++ standard library: ${cxx_stdlib:-unknown}"
@@ -114,6 +129,12 @@ src_configure() {
 		$(meson_use niri) # communicates by socket with gui-wm/niri::guru
 	)
 	meson_src_configure
+}
+
+src_install() {
+	meson_src_install
+	insinto /etc/xdg/waybar
+	doins resources/custom_modules/power_menu.xml
 }
 
 pkg_postinst() {

@@ -75,7 +75,7 @@ src_prepare() {
 	# yoiCore: an empty layout means XKB_DEFAULT_LAYOUT, the one of the installer
 	sed -i -e 's|kb_layout  = "us"|kb_layout  = ""|' example/hyprland.lua || die
 	grep -q 'kb_layout  = ""' example/hyprland.lua || die
-	cat >> example/hyprland.lua <<-EOF || die
+	cat >> example/hyprland.lua <<-'EOF' || die
 
 		-- yoiCore: programs started with the session
 		hl.on("hyprland.start", function ()
@@ -86,6 +86,9 @@ src_prepare() {
 
 		-- yoiCore: lock the screen
 		hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+
+		-- yoiCore: Print: choose a part of the screen with the mouse, then paste it anywhere
+		hl.bind("Print", hl.dsp.exec_cmd([[area=$(slurp) && grim -g "$area" - | wl-copy]]))
 	EOF
 	cmake_src_prepare
 }

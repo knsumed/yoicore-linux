@@ -73,6 +73,13 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# yoiCore: the keys for brightness, media and pictures of the screen
+	local config
+	for config in etc/config etc/config.keycodes; do
+		sed -i -e "/^bindsym XF86AudioMicMute /r ${FILESDIR}/yoicore-keys" ${config} || die
+		grep -q '^bindsym Print ' ${config} || die
+	done
+
 	cat > "${T}"/i3wm <<- EOF || die
 		#!/bin/sh
 		exec /usr/bin/i3
