@@ -211,7 +211,12 @@ src_install() {
 	find "${ED}"/usr/lib/yoi -type l -exec ln -sfn ../python-exec/python-exec2 {} \; || die
 	rm -rf "${ED}"/usr/share/{man,bash-completion} || die
 	# yoi updates the desktop caches after the last package: this would warn before.
-	rm "${ED}"/usr/lib/portage/*/postinst-qa-check.d/50xdg-utils || die
+	# An empty file and not none: the caller reports an error for an empty directory.
+	local check
+	for check in "${ED}"/usr/lib/portage/*/postinst-qa-check.d/50xdg-utils; do
+		: > "${check}" || die
+	done
+	[[ -f ${check} ]] || die
 }
 
 my_src_install() {
