@@ -257,7 +257,12 @@ SH
 hardware() { # prints what does not work
 	local btvirt
 	welcome
-	[[ ${desktop} != kde ]] || { monitor; record; lock; } # before the sleep: they need the screen
+	# Before the sleep: they need the screen.
+	case ${desktop} in
+	kde) monitor; record; lock ;;
+	awesome | blackbox | bspwm | cwm | dwm | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | spectrwm | windowmaker | \
+		xmonad | i3 | hyprland) lock ;;
+	esac
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -398,12 +403,11 @@ SH
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
-		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
+		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
 		echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor" # the screen is still off
 		sleep 5
-		screenshot lock >&2 || true
 		type_line y o i c o r e minus t e s t
-		guest "sleep 5; ! pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "unlocking"
+		guest "sleep 5; ! pgrep -a '^(swaylock|i3lock|hyprlock)' || { ps -eo pid,stat,wchan:30,comm | grep -iE 'Xorg|lock|hypr|kworker.*(gpu|commit)'; sudo sh -c 'cat /proc/\$(pgrep -xo \"Xorg|X|Hyprland\")/stack; dmesg | tail -15'; false; }" >>"${out}/lock.log" 2>&1 || echo "unlocking after sleep"
 		;;
 	esac
 }
@@ -422,13 +426,19 @@ SH
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
 }
-lock() { # Super+L locks, the password opens; a link opens a program
-	echo 'sendkey meta_l-l' | vm_monitor "${VM_WORK}/monitor"
-	guest 'sleep 6; pgrep -af kscreenlocker_greet' >"${out}/lock.log" 2>&1 || echo "screen lock"
+lock() { # Super+L locks in KDE, the password opens; a link opens a program
+	local locker='kscreenlocker_greet|i3lock|hyprlock'
+	if [[ ${desktop} == kde ]]; then
+		echo 'sendkey meta_l-l' | vm_monitor "${VM_WORK}/monitor"
+	else
+		guest 'sudo loginctl lock-sessions' || true
+	fi
+	guest "sleep 6; pgrep -af '${locker}'" >"${out}/lock.log" 2>&1 || echo "screen lock"
 	screenshot lock >&2 || true
 	type_line y o i c o r e minus t e s t
-	guest 'sleep 5; ! pgrep -af kscreenlocker_greet && command -v kde-open kioclient5' >>"${out}/lock.log" 2>&1 ||
-		echo "unlocking, or kde-open"
+	guest "sleep 5; ! pgrep -af '${locker}'" >>"${out}/lock.log" 2>&1 || echo "unlocking"
+	screenshot unlocked >&2 || true
+	[[ ${desktop} != kde ]] || guest 'command -v kde-open kioclient5' >>"${out}/lock.log" 2>&1 || echo "kde-open"
 	guest 'sudo loginctl unlock-sessions'
 }
 record() { # Super+Alt+R records the screen, and stops
