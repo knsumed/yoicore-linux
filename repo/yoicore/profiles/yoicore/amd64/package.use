@@ -1250,3 +1250,8 @@ xfce-base/tumbler pdf
 
 # Control from the phone, and qbittorrent-nox for a computer without a screen.
 net-p2p/qbittorrent webui
+# OpenMP with GCC, the first compiler of a new system: without it, a program that
+# asks for it does not find omp.h
+sys-devel/gcc openmp
+# The keyring of the desktop keeps the passwords of git (credential.helper libsecret)
+dev-vcs/git keyring

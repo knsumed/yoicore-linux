@@ -5,6 +5,7 @@
 app-accessibility/at-spi2-core
 app-admin/gkrellm
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/l3afpad
 gnome-base/dconf
 gnome-base/gnome-keyring

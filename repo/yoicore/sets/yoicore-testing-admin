@@ -256,7 +256,6 @@ dev-dotnet/dotnet-runtime-nugets
 dev-dotnet/pe-format
 dev-embedded/avarice
 dev-embedded/cpik
-dev-embedded/freaklabs-boards
 games-action/0verkill
 games-action/abuse
 games-action/atanks

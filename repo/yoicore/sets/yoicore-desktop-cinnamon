@@ -3,6 +3,7 @@
 app-accessibility/orca
 app-admin/system-config-printer
 app-arch/file-roller
+app-crypt/pinentry-gnome3
 app-editors/xed
 app-text/xreader
 gnome-base/gnome-keyring

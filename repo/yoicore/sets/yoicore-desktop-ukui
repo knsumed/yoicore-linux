@@ -2,6 +2,7 @@
 # compositor): panel, start menu, search, side bar, settings, files, screen lock
 @yoicore-session-wayland
 app-arch/engrampa
+app-crypt/pinentry-gnome3
 app-editors/pluma
 app-text/atril
 gnome-base/gnome-keyring

@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit alternatives flag-o-matic toolchain-funcs multilib multiprocessing
+inherit alternatives flag-o-matic toolchain-funcs multilib multiprocessing stored-cc
 
 PATCH_VER=2
 CROSS_VER=1.6.4
@@ -818,6 +818,13 @@ src_install() {
 		einfo "Removing ${D} from ${i}..."
 		sed -i -e "s:${D}::" "${i}" || die "Sed failed"
 	done
+
+	# yoiCore: modules from CPAN with C code are built with what is stored here.
+	stored-cc_replace "${ED}${ARCH_LIB}"/Config{.pm,_heavy.pl}
+	# Modules choose their flags by this version.
+	sed -i "s/^gccversion='Clang .*'/gccversion='$(cc -dumpfullversion)'/" \
+		"${ED}${ARCH_LIB}"/Config_heavy.pl || die
+	grep -q "^gccversion='[0-9]" "${ED}${ARCH_LIB}"/Config_heavy.pl || die
 
 	dodoc Changes* README AUTHORS
 

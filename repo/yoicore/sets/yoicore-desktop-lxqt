@@ -2,6 +2,7 @@
 # screen SDDM; openbox manages the windows of the X11 session, labwc those of the
 # Wayland one, and xscreensaver and swaylock lock the screen
 @yoicore-session-base
+app-crypt/pinentry-gnome3
 app-editors/featherpad
 dev-qt/qtimageformats
 gnome-base/gnome-keyring

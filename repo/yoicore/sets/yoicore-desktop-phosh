@@ -3,6 +3,7 @@
 # GNOME programs that fit a small screen, calls included.  gnome-extra/iio-sensor-proxy
 # turns the screen (rc-update add iio-sensor-proxy default).
 app-accessibility/at-spi2-core
+app-crypt/pinentry-gnome3
 app-editors/gnome-text-editor
 app-text/papers
 dev-libs/feedbackd

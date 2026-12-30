@@ -3,6 +3,7 @@
 # pictures, archives, interface builder; dock applications for sound, network,
 # battery and tray; Bluetooth, locker, screenshots, notifications
 app-accessibility/at-spi2-core
+app-crypt/pinentry-gnome3
 gnome-base/dconf
 gnome-base/gnome-keyring
 gnome-base/gsettings-desktop-schemas

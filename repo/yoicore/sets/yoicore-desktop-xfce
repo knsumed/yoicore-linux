@@ -2,6 +2,7 @@
 # editor, pictures, video, locker, screenshots, network, sound and Bluetooth
 @yoicore-session-x11
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/mousepad
 gnome-base/gnome-keyring
 gnome-extra/nm-applet

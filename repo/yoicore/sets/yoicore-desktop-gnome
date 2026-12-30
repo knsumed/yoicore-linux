@@ -2,6 +2,7 @@
 @yoicore-session-base
 app-accessibility/orca
 app-arch/file-roller
+app-crypt/pinentry-gnome3
 gnome-base/gdm
 gnome-base/gnome
 gnome-base/gnome-control-center

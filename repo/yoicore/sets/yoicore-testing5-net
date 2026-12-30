@@ -201,7 +201,6 @@ net-irc/srain
 net-irc/znc-igloo-push
 net-irc/znc-playback
 net-libs/cvm
-net-libs/freaklabs-chibiarduino
 net-libs/gloox
 net-libs/google-cloud-cpp
 net-libs/ixwebsocket

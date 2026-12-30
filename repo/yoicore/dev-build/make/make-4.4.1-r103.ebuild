@@ -87,7 +87,10 @@ src_configure() {
 		$(use_with guile)
 		$(use_enable nls)
 	)
-	econf "${myeconfargs[@]}"
+	# yoiCore: make keeps this name as its default $(CXX); the build has Clang, a
+	# system has it only when asked (node-gyp and plain Makefiles stopped here).
+	econf CXX=c++ "${myeconfargs[@]}"
+	grep -qx '#define MAKE_CXX "c++"' src/config.h || die
 }
 
 src_compile() {

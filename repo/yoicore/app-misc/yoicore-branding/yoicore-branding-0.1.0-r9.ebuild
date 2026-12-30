@@ -65,9 +65,14 @@ src_install() {
 	insinto /etc/xdg/fastfetch
 	doins fastfetch/config.jsonc
 
-	# procfs loads this module itself, with a warning at each boot.
+	# procfs loads binfmt_misc itself, with a warning at each boot. ntsync makes
+	# Windows games faster in Wine and Proton, which do not load it themselves.
 	insinto /usr/lib/modules-load.d
-	newins - yoicore.conf <<<binfmt_misc
+	newins - yoicore.conf <<<$'binfmt_misc\nntsync'
+
+	# Only the hard limit: programs with select() need the soft one as it is.
+	insinto /etc/security/limits.d
+	newins system/limits.conf 50-yoicore.conf
 
 	# Less delay and no stalls (C102).
 	insinto /usr/lib/sysctl.d
@@ -77,7 +82,7 @@ src_install() {
 
 	# LightDM, SDDM and greetd read /etc/profile before they start a session.
 	insinto /etc/profile.d
-	doins system/yoicore-ssh-agent.sh
+	doins system/yoicore-{path,ssh-agent}.sh
 
 	dodoc README.md
 }

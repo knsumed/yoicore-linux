@@ -3,6 +3,7 @@
 # password window (polkit agent), keyring, theme settings, media and light keys.
 # x11-misc/dex starts the programs of /etc/xdg/autostart, sound included.
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/mousepad
 app-misc/brightnessctl
 gnome-base/gnome-keyring
