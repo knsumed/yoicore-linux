@@ -438,18 +438,26 @@ SH
 		;;
 	esac
 }
-monitor() { # KDE's system monitor has its sensors
+monitor() { # KDE's system monitor has its sensors, also at the second start
 	guest 'bash -s' >"${out}/monitor.log" 2>&1 <<'SH' || echo "sensors of the system monitor"
 . ./session-env.sh
+# A copy of the page as older versions left it: it must not hide the page.
+mkdir -p .local/share/plasma-systemmonitor
+sed 's/processtable/applicationstable/' /usr/share/plasma-systemmonitor/overview.page >.local/share/plasma-systemmonitor/overview.page
 setsid -f plasma-systemmonitor >systemmonitor.log 2>&1 </dev/null
 sleep 15
 cat systemmonitor.log
-ls -l /proc/$(pgrep -x ksystemstats)/exe
-tr '\0' '\n' </proc/$(pgrep -x ksystemstats)/environ
-tail -50 ~/.xsession-errors ~/.local/share/sddm/*.log 2>/dev/null
 QT_QPA_PLATFORM=offscreen timeout 15 kstatsviewer --list | tee sensors.log
-for s in cpu/all/usage memory/physical/used network/all/download disk/all/used; do grep "^$s " sensors.log || exit 1; done
+rc=0
+for s in network/all/download $(grep -oE '"[a-z]+/[a-z/]+"' /usr/share/plasma-systemmonitor/overview.page | tr -d '"' | sort -u); do
+	grep "^$s " sensors.log || { echo "missing: $s"; rc=1; }
+done
+exit $rc
 SH
+	echo 'sendkey alt-f4' | vm_monitor "${VM_WORK}/monitor" # closing writes the page
+	guest '. ./session-env.sh; sleep 5; ! pgrep plasma-systemmo || exit 1
+		cat .local/share/plasma-systemmonitor/overview.page; ! grep -r applicationstable --include=*.page .local/share/plasma-systemmonitor || exit 1
+		setsid -f plasma-systemmonitor >>systemmonitor.log 2>&1 </dev/null; sleep 15' >>"${out}/monitor.log" 2>&1 || echo "second start of the system monitor"
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
 }

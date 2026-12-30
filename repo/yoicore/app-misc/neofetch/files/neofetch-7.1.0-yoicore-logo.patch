@@ -1,0 +1,55 @@
+--- a/neofetch
++++ b/neofetch
+@@ -5297,6 +5297,52 @@
+     #
+     # $ascii_distro is the same as $distro.
+     case $(trim "$ascii_distro") in
++        [Yy]"oi"[Cc]"ore_small"*)
++            set_colors 7
++            read -rd '' ascii_data <<'EOF'
++${c1}          _q@@@@@@@p_
++     __p@@@WP""``"PPW@p_
++  "PPPPP` __pqq@ppp__  "b,
++      _p@@@WP"`@@@PPM@p_
++ __ppWWMMW@p_  WWP___p@@@p__
++   qp,     P@@@@@@WPP"`
++   '@`     q@@P@@@
++    "@p__q@@P d@@@
++      ````     d@@
++                @@
++                q@
++                qP
++                Y
++EOF
++        ;;
++
++        [Yy]"oi"[Cc]"ore"*)
++            set_colors 7
++            read -rd '' ascii_data <<'EOF'
++${c1}                 __q@@@@@@@@@p__
++             __q@@@@@@@@@@@@@@@@@p_
++         __q@@@@@WPP'`       `PPW@@@_
++  "=q@@@@@@@WP"`   __________      PM@p_
++              __q@@@@@@@@@@@@@@pq_    `Pb_
++          __q@@@@@WP"` @@@@@p`"M@@@p_     `
++       _q@@@@@@@@_     @@@@@8    'M@@@p_
++ ,,ppWWPPP""""PW@@@p___ PPP"_pq@@@@@@@@@@pq
++     _pq_        PM@@@@@@@@@@@@WPP"`
++     8@@P         _@@@@P@@@@
++      8@         _@@@@` @@@@
++      '@@p_   _p@@@@P q@@@@@p
++        PW@@@@@@PP`    "@@@@p
++                        d@@@b
++                         @@@P
++                         d@@P
++                          @@
++                          @8
++                          @`
++                         qP
++                         '
++EOF
++        ;;
++
+         "AIX"*)
+             set_colors 2 7
+             read -rd '' ascii_data <<'EOF'

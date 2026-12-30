@@ -1,0 +1,42 @@
+yoiCore: closing the window writes the pages with tables to the user's folder.
+Such a copy, made before the list of applications left our pages, would hide
+the corrected page for ever: it is kept beside it, renamed.
+Also open the first page when the page to start with is gone.
+--- a/src/page/PageManager.cpp
++++ b/src/page/PageManager.cpp
+@@ -7,6 +7,7 @@
+ #include <ranges>
+ 
+ #include <QDir>
++#include <QFile>
+ #include <QHash>
+ #include <QStandardPaths>
+ 
+@@ -118,6 +119,16 @@
+         for (const auto &entry : fs::directory_iterator(dirPath)) {
+             if (entry.path().extension() != PageExtension) {
+                 continue;
++            }
++
++            const auto name = entry.path().filename();
++            if (dirPath == writeablePagePath() && (name == "overview.page" || name == "applications.page")) {
++                QFile file(QString::fromStdString(entry.path()));
++                if (file.open(QFile::ReadOnly) && file.readAll().contains("=org.kde.ksysguard.applicationstable")) {
++                    std::error_code error;
++                    fs::rename(entry.path(), entry.path().string() + ".old", error);
++                    continue;
++                }
+             }
+ 
+             PageController *controller = new PageController{this};
+--- a/src/Main.qml
++++ b/src/Main.qml
+@@ -240,6 +240,8 @@
+                     commandLinePage.trigger();
+                 } else if (startPage) {
+                     startPage.trigger();
++                } else if (pagesInstantiator.count > 0) {
++                    pagesInstantiator.objectAt(0).trigger();
+                 }
+             }
+         }

@@ -20,6 +20,7 @@ SLOT="0"
 
 PATCHES=(
 	"${FILESDIR}"/${P}-fix-arm-riscv-loongarch-cpu-model-detection.patch
+	"${FILESDIR}"/${P}-yoicore-logo.patch
 )
 
 src_prepare() {

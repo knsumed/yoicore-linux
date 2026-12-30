@@ -42,6 +42,8 @@ RDEPEND="${DEPEND}
 	>=kde-plasma/ksystemstats-${KDE_CATV}:6
 "
 
+PATCHES=( "${FILESDIR}/${P}-old-pages.patch" )
+
 CMAKE_SKIP_TESTS=(
 	# bug 977514, problem when running with translations available
 	TestPageManager
