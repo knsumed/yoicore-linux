@@ -54,6 +54,8 @@ PATCHES=(
 	# yoiCore: quick logins stopped the services of the user
 	"${FILESDIR}"/${P}-pam-count-logins.patch
 	"${FILESDIR}"/${P}-quiet-modules.patch
+	# the order of the services follows /etc/fstab and the runlevels (display-manager)
+	"${FILESDIR}"/${P}-depconfig.patch
 )
 
 src_configure() {

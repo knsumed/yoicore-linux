@@ -11,7 +11,11 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="gui-libs/greetd"
+# display-manager-setup waits for the graphics driver.
+RDEPEND="
+	gui-libs/greetd
+	>=gui-libs/display-manager-init-1.1.2-r4
+"
 
 src_install() {
 	newinitd "${FILESDIR}/greetd.initd" greetd

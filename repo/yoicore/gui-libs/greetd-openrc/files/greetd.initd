@@ -8,7 +8,17 @@ command="/usr/bin/greetd"
 command_args="--config /etc/greetd/config.toml"
 
 depend() {
-	need localmount
+	need localmount display-manager-setup
 	use seatd dbus
-	after bootmisc seatd dbus
+	after bootmisc seatd dbus logger cosmic-greeter-daemon
+
+	# Network, Bluetooth and printers start behind the login screen, unless
+	# the users or their files may come from the network (as in display-manager).
+	config /etc/fstab /etc/runlevels/default
+	if fstabinfo -q -t "$(echo $net_fs_list $extra_net_fs_list | tr ' ' ,)" || grep -q '^[^#]*_netdev' /etc/fstab ||
+		ls /etc/runlevels/default | grep -Eqx 'ypbind|autofs|openvpn|sssd'; then
+		after netmount
+	else
+		before net ufw avahi-daemon bluetooth chronyd cronie cupsd
+	fi
 }
