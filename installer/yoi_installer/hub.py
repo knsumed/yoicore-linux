@@ -173,6 +173,7 @@ class Hub:
     message: str = ""
     message_style: str = "dim"
     done: bool = False
+    failed: bool = False                # an installation was tried from this menu
     plan: InstallPlan | None = None
     # A slow action in the background: (text, start, result, what to do with it).
     job: tuple[str, float, list, Callable] | None = None
@@ -589,6 +590,8 @@ class Hub:
                           ("See Internet connection, the first entry.", "warn")]
             return lines
         if key == "abort":
+            if self.failed:
+                return [("Leave the installer. The last attempt may already have changed the disk.", "warn")]
             return [("Leave the installer. Nothing has been written to disk.", "text")]
         lines = [(f"{label}: {self.value(key)}", "text"), ("", "text")]
         if key == "disk":

@@ -600,7 +600,7 @@ The build machines use the same package with `/usr/lib/yoi` in `PATH`
   9. desktop    ── KDE Plasma, from the binhost (default when online) | 45 others | none
  10. summary    ── explicit confirmation, nothing is written before this
         │
-  install: partition → mkfs → mount → verify and unpack the system image
+  install: verify the system image → partition → mkfs → mount → unpack it
            → fstab by UUID → locale, users/sudoers → rc-update (sshd off;
            dhcpcd, or NetworkManager with a desktop)
            → desktop → grub-install → grub-mkconfig → unmount

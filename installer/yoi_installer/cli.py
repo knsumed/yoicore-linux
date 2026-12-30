@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
     except PlanError as exc:
         print(f"yoi-installer: {exc}", file=sys.stderr)
         return 2
-    except hub.Cancelled:
+    except (KeyboardInterrupt, hub.Cancelled):
         print("Cancelled; nothing was changed.", file=out)
         return 1
 
@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
                 if stdin is None and sys.stdin.isatty():    # an Enter from before would hide all this
                     termios.tcflush(sys.stdin, termios.TCIFLUSH)
                 (stdin or sys.stdin).readline()
-                h.done = False
+                h.done, h.failed = False, True
                 plan = hub.run(h, runner)
             except (KeyboardInterrupt, hub.Cancelled):
                 print(file=out)

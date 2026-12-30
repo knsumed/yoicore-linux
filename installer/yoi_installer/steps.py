@@ -98,9 +98,20 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         root = CRYPT
     steps: list[Step] = []
 
-    if plan.desktop != "none":      # before anything is erased: back to the menu soon
+    # --- 0. what can fail before anything is erased -----------------------------
+    if plan.desktop != "none":
         steps.append(run("Check that the packages can be downloaded", "yoi", "refresh", tries=3,
                          network_wait=0))
+    rootfs = Path(plan.rootfs)
+    # Unsigned builds (no maintainer key, make-iso.sh) have no SHA256SUMS.asc.
+    if (rootfs.parent / "SHA256SUMS.asc").exists():
+        # The live system's own keyring: root has none.  The clock of an old computer may be
+        # before the date of the key, which gpg refuses.
+        steps.append(run("Verify signature of the system image", "gpg", "--homedir",
+                         "/etc/portage/gnupg", "--batch", "--ignore-time-conflict", "--verify",
+                         "SHA256SUMS.asc", "SHA256SUMS", cwd=str(rootfs.parent)))
+    steps.append(run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
+                     "SHA256SUMS", cwd=str(rootfs.parent)))
 
     # --- 1. disk ------------------------------------------------------------
     steps.append(run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t))
@@ -141,7 +152,6 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         ]
 
     # --- 2. mount and unpack ------------------------------------------------------
-    rootfs = Path(plan.rootfs)
     btrfs = plan.filesystem == "btrfs"
     fs_opts = "noatime,compress=zstd" if btrfs else "noatime"
     steps += [
@@ -153,15 +163,6 @@ def build_steps(plan: InstallPlan) -> list[Step]:
            run("Mount /boot", "mount", boot, t / "boot")] if own_boot else ()),
         run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
         run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
-    ]
-    # Unsigned builds (no maintainer key, make-iso.sh) have no SHA256SUMS.asc.
-    if (rootfs.parent / "SHA256SUMS.asc").exists():
-        # The live system's own keyring: root has none.
-        steps.append(run("Verify signature of the system image", "gpg", "--homedir",
-                         "/etc/portage/gnupg", "--batch", "--verify", "SHA256SUMS.asc", "SHA256SUMS", cwd=str(rootfs.parent)))
-    steps += [
-        run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
-            "SHA256SUMS", cwd=str(rootfs.parent)),
         # The medium's own squashfs (C54): the live system boots from it too.
         run("Unpack the system", "unsquashfs", "-force", "-no-progress", "-dest", t, rootfs),
     ]

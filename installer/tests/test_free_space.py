@@ -69,6 +69,13 @@ def test_refusals(text, why):
     assert why in disks.parse_free_space(text)
 
 
+def test_space_held_by_an_earlier_yoicore():
+    text = json.loads(table(ESP, (disks.GUID_ROOT_X86_64, GIB, 100 * GIB - 1024**2)))
+    text["partitiontable"]["partitions"][1]["name"] = "yoicore-root"
+    why = disks.parse_free_space(json.dumps(text).encode())
+    assert "earlier yoiCore" in why and "/dev/nvme0n1p2 (99 GiB)" in why and "Shrink" not in why
+
+
 def test_bios_and_unreadable_disk_refused(monkeypatch):
     monkeypatch.setattr(disks, "firmware_mode", lambda: "bios")
     assert "UEFI" in disks.free_space("/dev/null")
@@ -215,7 +222,8 @@ def test_windows_is_untouched(windows, tmp_path, filesystem, password):
     # Not here: device mapper and the vfat driver, which this test does not ask for.
     stop = "Open the encrypted disk" if password else "Mount EFI system partition"
     ex = executor(tmp_path)
-    ex.execute(st[:[s.title for s in st].index(stop)])
+    titles = [s.title for s in st]
+    ex.execute(st[titles.index("Release the disk"):titles.index(stop)])     # no medium to verify here
     assert state(windows) == before
     new = json.loads(sh("sfdisk", "--json", windows))["partitiontable"]["partitions"][4:]
     assert [p["name"] for p in new] == (["esp", "yoicore-root"] if filesystem == "ext4" else ["esp", "boot", "yoicore-root"])
@@ -253,11 +261,13 @@ def test_nothing_is_written_when_the_table_changed_or_overlaps(windows, tmp_path
 def test_failure_puts_the_disk_back(windows, tmp_path, monkeypatch):
     """Through the program itself, with an answers file."""
     before, dump = state(windows), sh("sfdisk", "--dump", windows)
+    (tmp_path / "x.squashfs").write_text("no system")
+    (tmp_path / "SHA256SUMS").write_text(f"{hashlib.sha256(b'no system').hexdigest()}  x.squashfs\n")
     file = tmp_path / "a.toml"
     file.write_text(f'[disk]\ndevice = "{windows}"\nmode = "free-space"\nfilesystem = "ext4"\n[boot]\nfirmware = "uefi"\n'
                     f'[user]\nname = "tester"\npassword_hash = "{HASH}"\n[install]\ntarget = "{tmp_path}/target"\n'
-                    f'[source]\nrootfs = "{tmp_path}/missing/x.squashfs"\n')
-    # Fails at the vfat driver or at the missing system: after the formatting in both cases.
+                    f'[source]\nrootfs = "{tmp_path}/x.squashfs"\n')
+    # Fails at the vfat driver or at the damaged system: after the formatting in both cases.
     assert cli.main(["--answers", str(file), "--yes", "--log", str(tmp_path / "log")], out=io.StringIO()) == 3
     log = (tmp_path / "log").read_text()
     assert "Format root (ext4)" in log and "cleanup:" not in log
