@@ -8,6 +8,7 @@ import argparse
 import os
 import subprocess
 import sys
+import termios
 import time
 from pathlib import Path
 
@@ -112,6 +113,8 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
             print("Enter: back to the menu, your choices are kept.  Ctrl-C: leave. ", end="",
                   file=out, flush=True)
             try:
+                if stdin is None and sys.stdin.isatty():    # an Enter from before would hide all this
+                    termios.tcflush(sys.stdin, termios.TCIFLUSH)
                 (stdin or sys.stdin).readline()
                 h.done = False
                 plan = hub.run(h, runner)

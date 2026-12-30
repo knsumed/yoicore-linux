@@ -387,6 +387,15 @@ def test_cli_interactive_install_dry_run(monkeypatch):
     assert "secret1" not in out.getvalue()
 
 
+def test_every_language_has_its_charmap(tmp_path):
+    lines = {"aa_ER UTF-8", "ca_ES.UTF-8@valencia UTF-8", "be_BY@latin UTF-8", "vi_VN UTF-8"}
+    supported = tmp_path / "SUPPORTED"
+    supported.write_text("\n".join([*lines, "fr_FR ISO-8859-1"]))
+    found = [name for name in hub.locales(supported) if name not in hub.LOCALES]
+    assert {f"{name} {steps._charset(name)}" for name in found} == lines
+    assert steps._charset("en_US.UTF-8") == "UTF-8"
+
+
 def test_restart_after_the_countdown_or_not(monkeypatch):
     ran, slept = [], []
     monkeypatch.setattr("subprocess.run", lambda argv, **k: ran.append(argv))
@@ -834,13 +843,25 @@ def test_wifi_scan_does_not_wait_when_the_list_is_there(monkeypatch):
 
 def test_executor_shows_steps_retries_and_logs(tmp_path, monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
+    lookups = []
+
+    def lookup(*a):
+        lookups.append(a)
+        if len(lookups) < 3:
+            raise OSError
+    monkeypatch.setattr("socket.getaddrinfo", lookup)
     out, log = io.StringIO(), tmp_path / "log"
+    out.isatty = lambda: True
     ex = Executor(log_path=log, out=out)
     flag = tmp_path / "flag"
     ex.execute([steps.run("Download", "sh", "-c", f"cat; echo no; [ -e {flag} ] || {{ touch {flag}; exit 1; }}",
                           stdin="typed ", tries=3)])
     assert "[1/1] Download" in out.getvalue() and "typed no" in log.read_text()
     assert "trying again" in log.read_text()
+    assert len(lookups) == 3 and "waiting for the network" in out.getvalue()
+    with pytest.raises(InstallError):
+        ex.execute([steps.run("Check", "false", tries=3, network_wait=0)])
+    assert len(lookups) == 3
     with pytest.raises(InstallError):
         ex.execute([steps.run("Bad", "sh", "-c", "echo why; exit 1")])
     assert "why" in ex.tail(12)
@@ -862,3 +883,12 @@ def test_failure_goes_back_to_the_menu(monkeypatch, tmp_path):
     monkeypatch.setattr(InstallPlan, "target", tmp_path / "t")
     rc = cli.main([], runner=runner, executor=ex, stdin=io.StringIO("\n"), out=io.StringIO())
     assert rc == 0 and seen == ["alice", "alice"]
+
+    # On a terminal, an Enter from before the failure is not the answer.
+    seen.clear()
+    terminal, flushed = io.StringIO("\n"), []
+    terminal.isatty = lambda: True
+    monkeypatch.setattr("sys.stdin", terminal)
+    monkeypatch.setattr("termios.tcflush", lambda fd, queue: flushed.append(terminal.tell()))
+    assert cli.main([], runner=runner, executor=ex, out=io.StringIO()) == 0
+    assert flushed == [0] and terminal.tell() == 1

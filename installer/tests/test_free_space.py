@@ -128,7 +128,7 @@ def test_steps_name_the_new_partitions_only(password):
     assert [a[-1] for a in argvs(st) if a[0].startswith("mkfs")] == \
         ([esp, boot, steps.CRYPT] if password else [esp, root])
     # The disk's own partitions: only given to the step that reads the EFI partition.
-    assert [s.title for s in st if any("/dev/nvme0n1p" in a for a in s.argv)] == ["Add Windows to the boot menu"]
+    assert [s.title for s in st if any("/dev/nvme0n1p" in a for a in s.argv)] == ["Look for Windows, for the boot menu"]
 
 
 # --- a real disk: a loop device ---------------------------------------------------------------------
@@ -272,13 +272,41 @@ def test_windows_entry(windows, tmp_path):
         (tmp_path / "bin" / name).chmod(0o755)
     file = tmp_path / "35_windows"
     before = state(windows, (2, 3, 4))
-    executor(tmp_path).execute([steps.run("entry", "sh", "-c", steps.WINDOWS_ENTRY, "sh", file, f"{windows}p1")])
+    executor(tmp_path).execute([steps.run("entry", "sh", "-c", steps.WINDOWS_ENTRY, "sh", file, windows, f"{windows}p1")])
     assert state(windows, (2, 3, 4)) == before
     entry = sh(file, text=True)
     assert entry.startswith("menuentry 'Windows'") and "chainloader /EFI/Microsoft/Boot/bootmgfw.efi" in entry
     assert sh("blkid", "-o", "value", "-s", "UUID", f"{windows}p1", text=True).strip() in entry
     if shutil.which("grub-script-check"):
         sh("grub-script-check", input=entry, text=True)
+
+
+def test_windows_on_another_disk(tmp_path):
+    """Only an internal disk that is neither the target nor the medium; never a failure."""
+    for name, body in (
+            ("findmnt", "echo /dev/sdc1"),
+            ("lsblk", """case "$*" in
+    *--inverse*) printf '/dev/sdc1\n/dev/sdc\n' ;;
+    *RM,TRAN*sdd) echo '1 ' ;;
+    *RM,TRAN*sde) echo '0 usb' ;;
+    *RM,TRAN*) echo '0 sata' ;;
+    *) printf '/dev/%s\n' sda sdb sdc sdd sde sdf ;;
+esac"""),
+            ("sfdisk", f"""printf '%s1 : start=1, size=1, type={disks.GUID_ESP}, uuid=A
+%s2 : start=2, size=1, type={MSR}\n' $2 $2"""),
+            ("mount", f'echo "$5" >> {tmp_path}/looked; mkdir -p "$6/EFI/Microsoft/Boot"; touch "$6/EFI/Microsoft/Boot/bootmgfw.efi"'),
+            ("umount", 'rm -r "$1/EFI"'),
+            ("blkid", 'case $5 in /dev/sdf1) echo AB-CD ;; *) exit 2 ;; esac')):
+        (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    file = tmp_path / "35_windows"
+    plan = make_plan(disk="/dev/sda", firmware="uefi")
+    step = next(a for a in argvs(steps.build_steps(plan)) if steps.WINDOWS_ENTRY in a)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    subprocess.run([*step[:4], file, *step[5:]], check=True, env=env)
+    assert (tmp_path / "looked").read_text().split() == ["/dev/sdb1", "/dev/sdf1"]
+    assert "--set=root AB-CD" in file.read_text()       # sdb1 has no UUID
+    assert not any(steps.WINDOWS_ENTRY in a for a in argvs(steps.build_steps(make_plan(firmware="bios"))))
 
 
 def test_partition_number(windows, tmp_path):

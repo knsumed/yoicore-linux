@@ -31,11 +31,13 @@ class Step:
     mode: int = 0o644
     append: bool = False             # for write: append instead of replace
     tries: int = 1                   # downloads: Wi-Fi may drop for a moment
+    network_wait: int = 600          # seconds at most, before another try
     fstab: tuple[tuple[str, str, str, str, int], ...] = field(default=())
 
 
-def run(title, *argv, stdin=None, secret=False, cwd=None, tries=1) -> Step:
-    return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd, tries=tries)
+def run(title, *argv, stdin=None, secret=False, cwd=None, tries=1, network_wait=600) -> Step:
+    return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd, tries=tries,
+                network_wait=network_wait)
 
 
 def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
@@ -96,8 +98,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         root = CRYPT
     steps: list[Step] = []
 
-    if plan.desktop != "none":      # before anything is erased
-        steps.append(run("Check that the packages can be downloaded", "yoi", "refresh", tries=3))
+    if plan.desktop != "none":      # before anything is erased: back to the menu soon
+        steps.append(run("Check that the packages can be downloaded", "yoi", "refresh", tries=3,
+                         network_wait=0))
 
     # --- 1. disk ------------------------------------------------------------
     steps.append(run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t))
@@ -289,9 +292,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                        'GRUB_GFXMODE="1280x800,auto"\n'
                        # Else a line for each entry of the firmware: network cards, shell...
                        'GRUB_DISABLE_BOOTNEXT="true"\n', append=True))
-    if plan.free:
-        steps.append(run("Add Windows to the boot menu", "sh", "-c", WINDOWS_ENTRY, "sh",
-                         t / "etc/grub.d/35_windows", *plan.free.esps))
+    if plan.firmware == "uefi":
+        steps.append(run("Look for Windows, for the boot menu", "sh", "-c", WINDOWS_ENTRY, "sh",
+                         t / "etc/grub.d/35_windows", plan.disk, *(plan.free.esps if plan.free else ())))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 
@@ -359,16 +362,24 @@ for uuid; do
 	[ -z "$n" ] || sfdisk --delete --wipe never "$disk" "$n"
 done"""
 
-# Its EFI partition is only read.  No os-prober: it would look into every partition at each
-# new kernel, for the same entry.
-WINDOWS_ENTRY = r"""file=$1; shift
-dir=$(mktemp -d) || exit
+# FILE DISK ESP...: the EFI partitions to look into before those of the other disks.  They are
+# only read.  No os-prober: it would look into every partition at each new kernel, for the same
+# entry.  Never a failure: the disk is changed already, and it is only a menu entry.
+WINDOWS_ENTRY = rf"""file=$1 target=$2; shift 2
+medium=$(findmnt --noheadings --output SOURCE /run/initramfs/live)
+[ -z "$medium" ] || medium=$(lsblk --inverse --noheadings --raw --paths --output NAME "$medium" | tr '\n' ' ')
+for disk in $(lsblk --nodeps --noheadings --raw --paths --output NAME); do
+	case " $target $medium " in *" $disk "*) continue ;; esac
+	case $(lsblk --nodeps --noheadings --raw --output RM,TRAN "$disk") in 1*|*usb) continue ;; esac
+	set -- "$@" $(sfdisk --dump "$disk" | sed -nE 's/^([^ ]+) : .*type={disks.GUID_ESP}.*/\1/Ip')
+done
+""" + r"""dir=$(mktemp -d) || exit 0
 for esp; do
 	mount -t vfat -o ro "$esp" "$dir" || continue
 	found=; [ ! -e "$dir/EFI/Microsoft/Boot/bootmgfw.efi" ] || found=1
 	umount "$dir"
 	[ "$found" ] || continue
-	uuid=$(blkid --match-tag UUID --output value "$esp") && [ "$uuid" ] || exit 1
+	uuid=$(blkid --match-tag UUID --output value "$esp") && [ "$uuid" ] || continue
 	cat > "$file" <<-EOF
 		#!/bin/sh
 		# Written by yoi-installer.
@@ -385,7 +396,7 @@ for esp; do
 	break
 done
 rmdir "$dir"
-[ -e "$file" ] || echo 'no Windows found: the other system starts from the boot menu of the computer'"""
+[ -e "$file" ] || echo 'no Windows found: another system starts from the boot menu of the computer'"""
 
 # Without an entry of its own, the firmware can start the installation medium again when it is
 # still plugged in.  A firmware that refuses still finds BOOTX64.EFI: no failure.
@@ -447,6 +458,10 @@ user = "cosmic-greeter"
 
 # SDDM offers the session used last, else the first of the Wayland ones: for LXQt, labwc.
 CHROOT_CHECK = "etc/kernel/preinst.d/05-check-chroot.install"
+# Of @yoicore-hardware; the window "yoi" enables them too (yoi-welcome-helper).
+HARDWARE_SERVICES = ("switcheroo-control", "iio-sensor-proxy")
+# rc-update fails for a service that is not there.
+ENABLE_IF_INSTALLED = '[ ! -e "/etc/init.d/$1" ] || rc-update add "$1" default'
 # Session files that do not have the name of the desktop.
 SESSIONS = {"budgie": "budgie-desktop", "dms": "niri-dms", "e16": "e16-session",
             "gnome-flashback": "gnome-flashback-metacity", "icewm": "icewm-session",
@@ -531,7 +546,9 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     if plan.desktop != "advina":     # advina: D-Bus starts it at the first login
         steps.append(chroot(plan, "Enable service elogind", "rc-update", "add", "elogind", "boot"))
     return steps + [chroot(plan, f"Enable service {svc}", "rc-update", "add", svc, "default")
-                    for svc in services]
+                    for svc in services] + [
+        chroot(plan, f"Enable service {svc}", "sh", "-c", ENABLE_IF_INSTALLED, "sh", svc)
+        for svc in HARDWARE_SERVICES]
 
 
 def _wifi_steps(plan: InstallPlan, t: Path) -> list[Step]:
@@ -554,7 +571,7 @@ def _wifi_steps(plan: InstallPlan, t: Path) -> list[Step]:
 
 
 def _charset(locale: str) -> str:
-    return locale.split(".", 1)[1].split("@")[0] if "." in locale else "ISO-8859-1"
+    return locale.split(".", 1)[1].split("@")[0] if "." in locale else "UTF-8"   # vi_VN
 
 
 def render_fstab(entries, uuid_of) -> str:
