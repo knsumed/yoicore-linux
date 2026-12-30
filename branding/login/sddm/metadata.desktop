@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=yoiCore
+Description=The login screen of yoiCore, in black and white
+Author=yoiCore-linux contributors
+License=CC-BY-SA-4.0
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=yoicore
+Theme-API=2.0
+QtVersion=6

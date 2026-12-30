@@ -15,6 +15,7 @@
 | `fastfetch/config.jsonc` | fastfetch config, grey text; the logo, normal and small (`fastfetch --logo small`), built into our `app-misc/fastfetch` | see `mockups.md` |
 | `kde/` | the global theme "yoiCore" of KDE Plasma: colours (Breeze Dark in black, grey and white, LGPL-2.0-or-later), wallpaper | the default look for who has not chosen one |
 | `gnome/` | the wallpaper of GNOME, Cinnamon and MATE | default, same rule |
+| `login/` | the login screen of SDDM for desktops without one of their own (LXQt), the picture and the dark look of LightDM (Cinnamon, MATE, XFCE, Budgie) | a user's files in `/etc` win over them |
 | `mockups.md`, `mockups/*.png` | mockups of GRUB and fastfetch | GRUB images are real GRUB-in-QEMU renders; fastfetch is a mockup |
 
 The live ISO prints `yoicore.ans` before the installer starts

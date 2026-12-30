@@ -48,6 +48,14 @@ src_install() {
 	insinto /usr/share/glib-2.0/schemas
 	doins gnome/50_yoicore.gschema.override
 
+	# Login screens: SDDM (KDE Plasma has its own) and LightDM.
+	insinto /usr/share/sddm/themes/yoicore
+	doins login/sddm/{Main.qml,metadata.desktop,theme.conf}
+	insinto /usr/lib/sddm/sddm.conf.d
+	newins login/sddm.conf 50-yoicore.conf
+	insinto /usr/share/lightdm/lightdm-gtk-greeter.conf.d
+	newins login/lightdm-gtk-greeter.conf 50-yoicore.conf
+
 	# GRUB theme; yoi-installer sets GRUB_THEME to it in /etc/default/grub.
 	insinto /usr/share/grub/themes/yoicore
 	doins grub/theme.txt grub/*.png grub/*.pf2
