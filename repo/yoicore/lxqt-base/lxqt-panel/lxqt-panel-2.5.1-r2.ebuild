@@ -80,6 +80,13 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	# yoiCore: no empty box "Drop application icons here" in the first panel
+	sed -i '/^plugins=/s/quicklaunch,//' panel/resources/panel.conf || die
+	grep -q '^plugins=fancymenu,desktopswitch,taskbar' panel/resources/panel.conf || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		# Plugins

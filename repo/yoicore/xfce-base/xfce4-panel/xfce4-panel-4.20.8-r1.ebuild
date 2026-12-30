@@ -56,6 +56,9 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+# yoiCore: volume, battery and notifications in the first panel
+PATCHES=( "${FILESDIR}/${P}-default-plugins.patch" )
+
 src_configure() {
 	local myconf=(
 		$(use_enable introspection)
