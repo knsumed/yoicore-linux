@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issues - yoiCore-linux</title>
+<meta name="description" content="Known problems of yoiCore-linux, and how to report one.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / Issues</p>
+<h1>Issues</h1>
+<p>Something does not work? Look at <a href="/repair">Repair</a> first, then at the list below. If your problem is not there, tell us:</p>
+<p><a class="button" href="https://github.com/knsumed/yoicore-linux/issues/new">Report a problem</a></p>
+<p>It opens GitHub, which needs a free account. Everybody can read what you write there: no passwords, no private data. Please say:</p>
+<ul>
+  <li>what you did, and what happened instead</li>
+  <li>the exact message, or a photo of the screen</li>
+  <li>your computer, your desktop, and the date of your ISO or last update</li>
+</ul>
+<h2>Open problems</h2>
+<ul id="list"><li>They are on <a href="https://github.com/knsumed/yoicore-linux/issues">GitHub</a>.</li></ul>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+<script>
+// The open issues. Without JavaScript or the GitHub API, the link above stays.
+// Anybody can write a title: it is only ever set as text.
+fetch("https://api.github.com/repos/knsumed/yoicore-linux/issues?state=open&per_page=100")
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(all => {
+    const issues = all.filter(i => !i.pull_request);
+    document.getElementById("list").replaceChildren(...issues.map(i => {
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = "https://github.com/knsumed/yoicore-linux/issues/" + Number(i.number);
+      a.textContent = i.title;
+      li.append(a, ` (${i.created_at.slice(0, 10)})`);
+      return li;
+    }));
+    if (!issues.length) document.getElementById("list").textContent = "None at the moment.";
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
