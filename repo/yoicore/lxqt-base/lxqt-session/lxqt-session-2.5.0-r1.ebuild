@@ -43,6 +43,13 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: with KWin installed too, the first login asked which to take.
+	find . -name session.conf -exec sed -i '/^\[General\]/a window_manager=openbox' {} + || die
+	grep -rq '^window_manager=openbox' --include=session.conf . || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DWITH_LIBUDEV=$(usex udev)

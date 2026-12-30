@@ -1197,6 +1197,8 @@ sys-apps/roccat-tools lua_single_target_lua5-1 input_devices_roccat_arvo input_d
 cosmic-base/cosmic-settings bluetooth
 gui-apps/sfwbar pulseaudio
 gui-apps/swaync pulseaudio
+# KWin brings most of KDE Plasma: openbox and labwc manage the windows.
+lxqt-base/lxqt-meta -window-manager
 lxqt-base/lxqt-panel pulseaudio
 mate-base/mate-settings-daemon pulseaudio
 media-libs/libmatemixer pulseaudio

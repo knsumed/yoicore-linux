@@ -406,7 +406,7 @@ SH
 		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
 		# X waits for the virtual graphics card, which does not come back from
 		# sleep: i3lock and hyprlock were opened before it, see lock().
-		if guest 'pgrep -x swaylock'; then
+		if guest 'pgrep -x swaylock' >/dev/null; then
 			type_line y o i c o r e minus t e s t
 			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || echo "unlocking after sleep"
 		fi
