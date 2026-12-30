@@ -273,8 +273,8 @@ impl<'a> Reader<'a> {
                     return None;
                 }
                 let body = std::mem::replace(&mut self.found, before);
-                if run && self.done {
-                    return None;
+                if self.done {
+                    return None; // its `return` is not the script's
                 }
                 self.functions.push((name, body));
                 continue;
@@ -1014,6 +1014,8 @@ mod tests {
         }
         let back = "[[ -n ${REPLACING_VERSIONS} ]] && return;\nrm x";
         assert_eq!((with(back, "1"), with(back, "")), (set(&[]), None));
+        let inner = "if [[ -z ${REPLACING_VERSIONS} ]]; then\nfunction f () \n{ \nreturn\n};\nfi;\nrm x";
+        assert_eq!(with(inner, "1"), None, "a function that is not used does not end the script");
         assert_eq!(with("if ver_test 1 -lt 2; then\nx;\nfi", "1"), None);
         assert_eq!(with("if [[ -z ${REPLACED_BY_VERSION} ]]; then\nx;\nfi", "1"), None, "of the other scripts");
         let gone = "pkg_postrm () \n{ \nif [[ -z ${REPLACED_BY_VERSION} ]]; then\nrm x;\nfi\n}\n";
