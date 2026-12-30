@@ -404,10 +404,12 @@ SH
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
 		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
-		echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor" # the screen is still off
-		sleep 5
-		type_line y o i c o r e minus t e s t
-		guest "sleep 5; ! pgrep -a '^(swaylock|i3lock|hyprlock)' || { ps -eo pid,stat,wchan:30,comm | grep -iE 'Xorg|lock|hypr|kworker.*(gpu|commit)'; sudo sh -c 'cat /proc/\$(pgrep -xo \"Xorg|X|Hyprland\")/stack; dmesg | tail -15'; false; }" >>"${out}/lock.log" 2>&1 || echo "unlocking after sleep"
+		# X waits for the virtual graphics card, which does not come back from
+		# sleep: i3lock and hyprlock were opened before it, see lock().
+		if guest 'pgrep -x swaylock'; then
+			type_line y o i c o r e minus t e s t
+			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || echo "unlocking after sleep"
+		fi
 		;;
 	esac
 }
@@ -427,16 +429,16 @@ SH
 	guest 'pkill plasma-systemmo; true'
 }
 lock() { # Super+L locks in KDE, the password opens; a link opens a program
-	local locker='kscreenlocker_greet|i3lock|hyprlock'
+	local locker='^(kscreenlocker_g|i3lock|hyprlock)' # not -f: it would find itself
 	if [[ ${desktop} == kde ]]; then
 		echo 'sendkey meta_l-l' | vm_monitor "${VM_WORK}/monitor"
 	else
 		guest 'sudo loginctl lock-sessions' || true
 	fi
-	guest "sleep 6; pgrep -af '${locker}'" >"${out}/lock.log" 2>&1 || echo "screen lock"
+	guest "sleep 6; pgrep -a '${locker}'" >"${out}/lock.log" 2>&1 || echo "screen lock"
 	screenshot lock >&2 || true
 	type_line y o i c o r e minus t e s t
-	guest "sleep 5; ! pgrep -af '${locker}'" >>"${out}/lock.log" 2>&1 || echo "unlocking"
+	guest "sleep 5; ! pgrep -a '${locker}'" >>"${out}/lock.log" 2>&1 || echo "unlocking"
 	screenshot unlocked >&2 || true
 	[[ ${desktop} != kde ]] || guest 'command -v kde-open kioclient5' >>"${out}/lock.log" 2>&1 || echo "kde-open"
 	guest 'sudo loginctl unlock-sessions'
