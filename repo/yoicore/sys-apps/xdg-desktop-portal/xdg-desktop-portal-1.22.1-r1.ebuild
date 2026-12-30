@@ -3,8 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11..14} )
-
+PYTHON_COMPAT=( python3_{12..15} )
 inherit meson python-any-r1 systemd
 
 DESCRIPTION="Desktop integration portal"
@@ -22,31 +21,31 @@ RESTRICT="!test? ( test ) gstreamer? ( test )"
 PROPERTIES="gstreamer? ( test_privileged )"
 
 DEPEND="
-	>=dev-libs/glib-2.72:2
+	>=dev-libs/glib-2.76:2
 	dev-libs/json-glib
 	>=media-video/pipewire-0.3:=
 	>=sys-fs/fuse-3.10.0:3=[suid]
 	x11-libs/gdk-pixbuf
+	flatpak? ( sys-apps/flatpak )
 	geolocation? ( >=app-misc/geoclue-2.5.3:2.0 )
 	gstreamer? (
 		media-libs/gst-plugins-base:1.0
 		sys-apps/bubblewrap
 	)
-	flatpak? ( sys-apps/flatpak )
 	seccomp? ( sys-apps/bubblewrap )
 	systemd? ( sys-apps/systemd )
 	udev? ( dev-libs/libgudev )
 "
-RDEPEND="
-	${DEPEND}
+RDEPEND="${DEPEND}
 	sys-apps/dbus
 "
-BDEPEND="
-	${PYTHON_DEPS}
-	>=dev-util/gdbus-codegen-2.80.5-r1
+BDEPEND="${PYTHON_DEPS}
 	dev-python/docutils
+	>=dev-util/gdbus-codegen-2.80.5-r1
 	sys-devel/gettext
 	virtual/pkgconfig
+	gstreamer? ( sys-apps/bubblewrap )
+	seccomp? ( sys-apps/bubblewrap )
 	test? (
 		dev-util/umockdev
 		media-libs/gstreamer
@@ -64,6 +63,8 @@ PATCHES=(
 	"${FILESDIR}/${PN}-1.20.4-optional-gstreamer.patch"
 	# These tests require connections to pipewire, internet, /dev/fuse
 	"${FILESDIR}/${PN}-1.20.0-sandbox-disable-failing-tests.patch"
+	# Pending upstream issue: https://github.com/flatpak/xdg-desktop-portal/pull/2027
+	"${FILESDIR}/${P}-fix-dbus-service-startup.patch" # bug 985834
 )
 
 python_check_deps() {

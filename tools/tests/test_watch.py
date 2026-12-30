@@ -56,11 +56,31 @@ def test_report(tmp_path, capsys):
     (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
     rc, text = _run(tmp_path, capsys)
     assert rc == 1
-    assert "6 recipes compared: 1 urgent, 2 behind, 1 renamed, 1 removed upstream." in text
+    assert "6 recipes compared: 1 urgent, 2 behind, 0 newer in testing, 1 renamed, 1 removed upstream." in text
     assert "- app-misc/hole 1.5: security advisory [202601-01]" in text
     assert "- app-misc/old 1: 2\n- app-misc/slots 1.2: 1.10\n" in text
     assert "- app-misc/lost 1\n" in text
     assert "## Renamed upstream (1)\n\n- app-misc/name 1: `move app-misc/name app-misc/last` (" in text
+
+
+def test_newer_versions_that_gentoo_still_tests(tmp_path, capsys):
+    ours, gentoo = tmp_path / "repo", tmp_path / "gentoo"
+    for cpv in ("net-misc/curl-8.23.0-r1", "app-misc/tool-1", "app-misc/fresh-3"):
+        _ebuild(ours, cpv)
+        _ebuild(gentoo, cpv)
+    _ebuild(gentoo, "net-misc/curl-8.24.0", "~amd64")
+    _ebuild(gentoo, "app-misc/tool-2", "~amd64")
+    _ebuild(gentoo, "app-misc/tool-3", "~amd64", slot="3")
+    _ebuild(gentoo, "app-misc/fresh-2", "~amd64")
+    (ours / "IMPORTS").write_text("app-misc/tool-1\tgentoo@abc\t2026-12-24\napp-misc/fresh-3\tgentoo@abc\t2026-12-24\n")
+    _glsa(gentoo, "202601-01", "app-misc/other", "")
+    (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 0 and "## Newer, still testing in Gentoo (1)\n\n- app-misc/tool 1: 2\n" in text
+    with (ours / "IMPORTS").open("a") as f:
+        f.write("net-misc/curl-8.23.0-r1\tgentoo@abc\t2026-12-24\n")
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 1 and "## Urgent (1)\n\n- net-misc/curl 8.23.0-r1: 8.24.0\n" in text
 
 
 def test_kernel():
@@ -93,6 +113,28 @@ def test_packages_compared_with_their_authors(tmp_path, capsys, monkeypatch):
     pages["documentfoundation"] += b'<a href="26.8.4/">26.8.4/</a>'
     rc, text = _run(tmp_path, capsys)
     assert rc == 1 and "- app-office/libreoffice-bin 25.8.7-r1: 26.8.4\n" in text
+
+
+def test_version_repaired_here_does_not_fail_the_run(tmp_path, capsys, monkeypatch):
+    _ebuild(tmp_path / "repo", "app-text/calibre-8.15.0-r1")
+    (tmp_path / "repo/IMPORTS").write_text("")
+    _glsa(tmp_path / "gentoo", "202601-01", "app-misc/other", "")
+    (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
+    monkeypatch.setattr(watch.urllib.request, "urlopen",
+                        lambda url, timeout: io.BytesIO(b"1 refs/tags/v8.15.0\n1 refs/tags/v9.21.0\n1 refs/tags/v9.21.0^{}\n"))
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 0 and "- app-text/calibre 8.15.0-r1: 9.21.0\n" in text
+    (tmp_path / "repo/app-text/calibre/calibre-8.15.0-r1.ebuild").rename(tmp_path / "repo/app-text/calibre/calibre-9.20.0.ebuild")
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 1 and "- app-text/calibre 9.20.0: 9.21.0\n" in text
+
+
+def test_long_term_branches_stay_on_their_branch(monkeypatch):
+    page = b'<a href="blender-4.5.9.tar.xz">x</a><a href="blender-4.5.18.tar.xz">x</a><a href="blender-5.3.0.tar.xz">x</a>'
+    monkeypatch.setattr(watch.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(page))
+    assert watch.newest_of_authors("media-gfx/blender") == "4.5.18"
+    page = b"1 refs/tags/openssl-3.5.10\n1 refs/tags/openssl-3.5.9\n1 refs/tags/openssl-4.1.1\n"
+    assert watch.newest_of_authors("dev-libs/openssl") == "3.5.10"
 
 
 def test_repairs_of_the_c_library(tmp_path):
