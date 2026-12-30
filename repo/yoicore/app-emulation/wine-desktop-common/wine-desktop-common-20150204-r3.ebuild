@@ -33,4 +33,23 @@ QA_DESKTOP_FILE="
 
 src_install() {
 	emake install DESTDIR="${D}" EPREFIX="${EPREFIX}"
+
+	# yoiCore: env.d is read at login only; with these Wine works at once.
+	local name
+	for name in wine wineserver winecfg wineboot regedit msiexec notepad; do
+		dosym -r /etc/eselect/wine/bin/${name} /usr/bin/${name}
+	done
+	# A file, not a link: Wine is installed later, and the list of file types
+	# is made now.
+	insinto /usr/share/applications
+	newins - wine.desktop <<-EOF
+		[Desktop Entry]
+		Type=Application
+		Name=Wine Windows Program Loader
+		Exec=wine start /unix %f
+		MimeType=application/x-ms-dos-executable;application/x-msi;application/x-ms-shortcut;application/x-bat;application/x-mswinurl;
+		Icon=wine
+		NoDisplay=true
+		StartupNotify=true
+	EOF
 }

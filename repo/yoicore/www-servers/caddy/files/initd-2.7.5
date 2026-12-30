@@ -26,17 +26,19 @@ depend() {
 }
 
 checkconfig() {
+    # yoiCore: the check runs as the server's user: a log file made by root would stop the server.
+    checkpath --directory --mode 755 --owner "${command_user}" "${logfile%/*}"
+    checkpath --file --mode 640 --owner "${command_user}" "${logfile}"
     if [ ! -f "${caddy_config}" ] ; then
         ewarn "${caddy_config} does not exist."
         return 1
     fi
-    "${command}" validate --config "${caddy_config}" >> "${logfile}" 2>&1
+    su -s /bin/sh -c "${command} validate --config '${caddy_config}'" "${command_user%:*}" >> "${logfile}" 2>&1
 }
 
 start() {
-    checkconfig || { eerror "Invalid configuration file !" && return 1; }
+    checkconfig || { eerror "Invalid configuration file, see ${logfile}"; return 1; }
 	checkpath --directory --mode 755 --owner root "${pidfile%/*}"
-	checkpath --directory --mode 755 --owner "${command_user}" "${logfile%/*}"
 	default_start
 }
 
@@ -45,7 +47,7 @@ reload() {
         eerror "${SVCNAME} isn't running"
         return 1
     fi
-    checkconfig || { eerror "Invalid configuration file !" && return 1; }
+    checkconfig || { eerror "Invalid configuration file, see ${logfile}"; return 1; }
 
     ebegin "Reloading ${SVCNAME}"
     "${command}" reload --force --config "${caddy_config}" > /dev/null 2>&1
