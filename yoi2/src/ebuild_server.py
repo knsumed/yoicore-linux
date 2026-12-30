@@ -7,6 +7,7 @@ one line, SCRIPT NUL ARGS... NUL NUL KEY=VALUE..., and the answer its wait
 status.  Each request runs in a fork, so it starts from a clean Portage.
 """
 import atexit
+import bz2
 import functools
 import gc
 import io
@@ -21,11 +22,15 @@ ebuild = sys.argv[1]
 main = runpy.run_path(ebuild, run_name="yoi")["main"]
 import portage
 import portage.package.ebuild.doebuild as doebuild
+from portage.util.locale import check_locale, split_LC_ALL
 
 # Portage's checks after a script.  They are for the build machine: yoi does
 # without them for the many packages whose usual scripts it runs itself (C79).
 doebuild._post_phase_cmds.pop("preinst", None)
 doebuild._post_phase_cmds.pop("postinst", None)
+# It unpacks the whole environment for fields that no file of the package has:
+# all of them (USER_PATCHES, MD5, REQUIRED_USE) matter only for building.
+portage.dbapi.vartree.vardbapi._aux_env_search = lambda self, cpv, wants: {}
 
 # Portage saves all variables and functions of the script twice afterwards:
 # for the next phase, which only preinst has here, and in the installed
@@ -71,22 +76,41 @@ def pattern(eapi, emerge_from):
     return re.compile(b"^(" + b"|".join([*out.split()[1:], rb"\d.*", rb".*\W.*"]) + b")$")
 
 
+def filtered(settings, lines):
+    out = io.BytesIO()
+    bash_filter["filter_bash_environment"](pattern(settings["EAPI"], settings.get("EMERGE_FROM", "")), lines, out)
+    return out.getvalue()
+
+
+ready = None  # a saved environment that needs no filter any more
+
+
+def extract(self):
+    """BinpkgEnvExtractor with no bash and bzip2 of its own."""
+    global ready
+    ready = self._get_dest_env_path()
+    with bz2.open(self._get_saved_env_path()) as f:
+        lines = f.readlines()
+    with open(ready, "wb") as f:
+        f.write(filtered(self.settings, lines))
+    self.returncode = os.EX_OK
+    self._async_wait()
+
+
+doebuild.BinpkgEnvExtractor._start = extract
+
+
 def spawn_phase(phase, settings, *args, spawn=doebuild._spawn_phase, **kwargs):
     settings.pop("PORTAGE_UPDATE_ENV", None)
     files = settings.get("PORTAGE_BASHRC_FILES", "")
     ours = f"{keep}\n{later}" if os.environ.get("YOI_INITRAMFS") == "later" else keep
     settings["PORTAGE_BASHRC_FILES"] = f"{files}\n{ours}".strip()
     saved = os.path.join(settings["T"], "environment")
-    if os.path.exists(saved):
-        out = io.BytesIO()
+    if saved != ready and os.path.exists(saved):  # what preinst left
         with open(saved, "rb") as f:
-            bash_filter["filter_bash_environment"](
-                pattern(settings["EAPI"], settings.get("EMERGE_FROM", "")), f, out
-            )
+            lines = f.readlines()
         with open(saved, "wb") as f:
-            f.write(out.getvalue())
-        if os.path.exists(saved + ".raw"):
-            os.unlink(saved + ".raw")
+            f.write(filtered(settings, lines))
     # Portage looked in the vdb, where the new version is by now: the scripts
     # took it for the one that is replaced.
     if phase in ("preinst", "postinst") and "YOI_REPLACING" in os.environ:
@@ -111,6 +135,14 @@ def configured():
         return None
 
 
+def warm():
+    """What every fork would find out again."""
+    settings = portage.config(clone=portage.portdb.doebuild_settings)  # locale: set for each script
+    split_LC_ALL(settings)
+    check_locale(silent=True, env=dict(settings.items()))
+    portage.locks._get_lock_fn()
+
+
 def run(args, env):
     for key, value in env:
         os.environ[key] = value
@@ -119,17 +151,18 @@ def run(args, env):
         os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
         runpy.run_path(args[0], run_name="__main__")
         return
-    portage.settings.unlock()
-    for key, value in env:
-        portage.settings[key] = value
-        portage.settings.backup_changes(key)
+    for settings in portage.settings, portage.portdb.doebuild_settings:
+        settings.unlock()
+        for key, value in env:
+            settings[key] = value
+            settings.backup_changes(key)
     portage.settings.lock()
     main()
 
 
 loaded = ()
 for eapi in "7", "8", "9":
-    pattern(eapi, "ebuild")
+    pattern(eapi, "")
 gc.freeze()  # shared with the forks as it is
 requests = os.fdopen(os.dup(0), "rb")
 answers = os.dup(0)
@@ -146,6 +179,7 @@ for line in requests:
     if args[0] == ebuild and loaded != (now := configured()):
         portage._reset_legacy_globals()
         portage.settings.lock()  # reads the configuration
+        warm()
         loaded = now
     pid = os.fork()
     if not pid:

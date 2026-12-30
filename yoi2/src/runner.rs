@@ -238,9 +238,21 @@ mod tests {
         let module = dir.join("portage/package/ebuild");
         std::fs::create_dir_all(&module).unwrap();
         // As much of Portage as the server touches.
-        std::fs::write(module.join("doebuild.py"), "_post_phase_cmds = {'postinst': 1}\n_spawn_phase = lambda phase, s: open(s['T'] + '/seen', 'a').write(open(s['T'] + '/environment').read())\n").unwrap();
+        let doebuild = "class BinpkgEnvExtractor:\n    _get_saved_env_path = lambda s: s.settings['T'] + '/environment.bz2'\n    \
+            _get_dest_env_path = lambda s: s.settings['T'] + '/environment'\n    _async_wait = lambda s: 0\n\
+            _post_phase_cmds = {'postinst': 1}\n_spawn_phase = lambda phase, s: open(s['T'] + '/seen', 'a').write(open(s['T'] + '/environment').read())\n";
+        std::fs::write(module.join("doebuild.py"), doebuild).unwrap();
+        for (file, text) in [
+            ("util/locale.py", "split_LC_ALL = check_locale = lambda *a, **k: 0\n"),
+            ("dbapi/vartree.py", "class vardbapi: pass\n"),
+            ("locks.py", "_get_lock_fn = lambda: 0\n"),
+        ] {
+            let file = dir.join("portage").join(file);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        }
         let portage = format!(
-            "from . import const\nclass Settings(dict):\n    lock = unlock = lambda self: 0\n    backup_changes = lambda self, key: 0\nsettings = Settings(T={dir:?}, EAPI='8')\n_reset_legacy_globals = lambda: 0\n"
+            "from . import const, locks\nimport portage.dbapi.vartree\nclass Settings(dict):\n    lock = unlock = lambda self: 0\n    backup_changes = lambda self, key: 0\nsettings = Settings(T={dir:?}, EAPI='8')\nconfig = lambda clone: clone\nclass portdb:\n    doebuild_settings = settings\n_reset_legacy_globals = lambda: 0\n"
         );
         std::fs::write(dir.join("portage/__init__.py"), portage).unwrap();
         std::fs::write(dir.join("portage/const.py"), format!("PORTAGE_BIN_PATH = {dir:?}\n")).unwrap();
@@ -253,7 +265,7 @@ mod tests {
         let say = "open(os.environ['LOG'], 'a').write(f'{os.getppid() == START} {sys.argv[1:]} {os.environ.get(\"X\")}\\n')";
         let script = dir.join("ebuild");
         let ebuild = format!(
-            "import os, sys\nsys.path.insert(0, {dir:?})\nSTART = os.getpid()\ndef main():\n    {say}\n    import portage\n    portage.package.ebuild.doebuild._spawn_phase('postinst', portage.settings)\n    sys.exit(sys.argv[2] == 'bad')\n"
+            "import os, sys\nsys.path.insert(0, {dir:?})\nSTART = os.getpid()\ndef main():\n    {say}\n    import portage\n    d = portage.package.ebuild.doebuild\n    if sys.argv[1] == 'c':\n        e = d.BinpkgEnvExtractor()\n        e.settings = portage.settings\n        e._start()\n    d._spawn_phase('postinst', portage.settings)\n    sys.exit(sys.argv[2] == 'bad')\n"
         );
         std::fs::write(&script, ebuild).unwrap();
         std::fs::write(dir.join("env-update"), "import os, sys\nSTART = os.getppid()\n".to_string() + say).unwrap();
@@ -267,11 +279,13 @@ mod tests {
         assert_eq!(run("/usr/bin/ebuild", &["a b", "postinst"], Some("1")), Some(0));
         assert_eq!(run("/usr/bin/env-update", &[], None), Some(0));
         assert!(!dir.join("environment").exists(), "left for the next script");
-        environment();
+        // The one of the package, packed: `extract`.
+        let pack = "import bz2, sys; open(sys.argv[1], 'wb').write(bz2.compress(b'ROOT=x\\nTZ=y\\n1=z\\n'))";
+        assert!(std::process::Command::new("python3").args(["-c", pack]).arg(dir.join("environment.bz2")).status().unwrap().success());
         assert_eq!(run("/usr/bin/ebuild", &["c", "bad"], None), Some(1));
         let expect = "True ['a b', 'postinst'] 1\nTrue [] None\nTrue ['c', 'bad'] None\n";
         assert_eq!(std::fs::read_to_string(&log).unwrap(), expect);
-        assert_eq!(std::fs::read_to_string(dir.join("seen")).unwrap(), "TT=y\nTT=y\n");
+        assert_eq!(std::fs::read_to_string(dir.join("seen")).unwrap(), "TT=y\nTZ=y\n");
         // yoi ended before the server was ready.
         let (ours, theirs) = UnixStream::pair().unwrap();
         drop(ours);

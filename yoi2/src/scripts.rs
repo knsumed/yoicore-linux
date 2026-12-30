@@ -12,6 +12,7 @@
 
 use crate::merge::Notes;
 use crate::runner::{Job, Runner};
+use crate::version::Version;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
@@ -87,6 +88,8 @@ impl Hook {
     }
 }
 
+const TMPFILES: &str = "systemd-tmpfiles";
+
 const XDG: &[Hook] = &[Hook::Desktop, Hook::Icons, Hook::Mime];
 const GNOME: &[Hook] = &[Hook::Desktop, Hook::Icons, Hook::Mime, Hook::Schemas, Hook::Pixbuf, Hook::Gio];
 
@@ -116,6 +119,8 @@ fn usual_call(call: &str) -> Option<&'static [Hook]> {
 pub struct Usual {
     hooks: BTreeSet<Hook>,
     says: Vec<Say>,
+    /// `tmpfiles_process`: the files it names.
+    tmpfiles: Vec<String>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -130,9 +135,12 @@ enum Say {
 /// Reads scripts as bash prints them: one command a line, and `if` blocks.
 struct Reader<'a> {
     env: &'a str,
-    /// ROOT without its last slash, and whether nothing is replaced.
+    /// ROOT without its last slash.
     root: &'a str,
-    fresh: bool,
+    /// REPLACING_VERSIONS, or REPLACED_BY_VERSION when a package goes.
+    version: (&'static str, &'a str),
+    /// After `return`.
+    done: bool,
     /// How many functions deep.
     depth: u8,
     /// Functions defined in the script itself.
@@ -141,9 +149,11 @@ struct Reader<'a> {
 }
 
 /// The hooks and messages that stand for `phase`; `None` when it does
-/// anything else.  `env` is the saved build environment, as bash prints it.
-fn usual(env: &str, phase: &str, root: &str, fresh: bool) -> Option<Usual> {
-    let mut r = Reader { env, root: root.trim_end_matches('/'), fresh, depth: 0, functions: Vec::new(), found: Usual::default() };
+/// anything else.  `env` is the saved build environment, as bash prints it;
+/// `other` the version that is replaced or, for *rm, the one that comes.
+fn usual(env: &str, phase: &str, root: &str, other: &str) -> Option<Usual> {
+    let name = if phase.ends_with("rm") { "REPLACED_BY_VERSION" } else { "REPLACING_VERSIONS" };
+    let mut r = Reader::new(env, root.trim_end_matches('/'), (name, other));
     r.function(&format!("pkg_{phase}"))?;
     Some(r.found)
 }
@@ -155,13 +165,38 @@ fn body<'a>(env: &'a str, name: &str) -> Option<impl Iterator<Item = &'a str>> {
     (lines.next()? == "{").then_some(lines)
 }
 
+/// Whether no quote or `$(` is open at the end of a line.
+fn closed(l: &str) -> bool {
+    let (mut quote, mut chars) = (None, l.chars());
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (Some('\''), '\\') => {}
+            (_, '\\') => drop(chars.next()),
+            (Some(q), c) if c == q => quote = None,
+            (None, '"' | '\'') => quote = Some(c),
+            _ => {}
+        }
+    }
+    quote.is_none() && l.matches('(').count() == l.matches(')').count()
+}
+
 impl<'a> Reader<'a> {
+    fn new(env: &'a str, root: &'a str, version: (&'static str, &'a str)) -> Self {
+        Reader { env, root, version, done: false, depth: 0, functions: Vec::new(), found: Usual::default() }
+    }
+
+    /// The version that is replaced: "" for none, `None` when a package goes.
+    fn replaced(&self) -> Option<&'a str> {
+        (self.version.0 == "REPLACING_VERSIONS").then_some(self.version.1)
+    }
+
     /// A function of the saved environment.
     fn function(&mut self, name: &str) -> Option<()> {
         let mut lines = body(self.env, name).filter(|_| self.depth < 8)?;
         self.depth += 1;
         let end = self.block(&mut lines, true)?;
         self.depth -= 1;
+        self.done = false;
         (end == "}").then_some(())
     }
 
@@ -208,7 +243,7 @@ impl<'a> Reader<'a> {
             "ROOT" | "EROOT" => return Some(self.root),
             "EPREFIX" => return Some(""),
             // Of the build, not of this system.
-            "D" | "ED" | "T" | "S" | "WORKDIR" | "FILESDIR" | "REPLACING_VERSIONS" => return None,
+            "D" | "ED" | "T" | "S" | "WORKDIR" | "FILESDIR" | "REPLACING_VERSIONS" | "REPLACED_BY_VERSION" => return None,
             _ => {}
         }
         let of = |l: &'a str| l.strip_prefix("declare -")?.split_once(' ')?.1.strip_prefix(name)?.strip_prefix("=\"")?.strip_suffix('"');
@@ -219,12 +254,14 @@ impl<'a> Reader<'a> {
     /// false its commands do not count: that branch is not taken.
     fn block(&mut self, lines: &mut dyn Iterator<Item = &'a str>, run: bool) -> Option<&'a str> {
         while let Some(l) = lines.next() {
+            let run = run && !self.done;
             let l = l.trim_end_matches(';');
             if matches!(l, "}" | "fi" | "else" | "done") || l.starts_with("elif ") {
                 return Some(l);
             }
-            // Over nothing.
-            if self.fresh && l.starts_with("for ") && l.ends_with(" in ${REPLACING_VERSIONS}") {
+            // Not taken, or over nothing.
+            let none = self.replaced() == Some("") && l.ends_with(" in ${REPLACING_VERSIONS}");
+            if (none || !run) && l.starts_with("for ") {
                 if lines.next()? != "do" || self.block(lines, false)? != "done" {
                     return None;
                 }
@@ -236,6 +273,9 @@ impl<'a> Reader<'a> {
                     return None;
                 }
                 let body = std::mem::replace(&mut self.found, before);
+                if self.done {
+                    return None; // its `return` is not the script's
+                }
                 self.functions.push((name, body));
                 continue;
             }
@@ -246,6 +286,8 @@ impl<'a> Reader<'a> {
                 }
                 if run {
                     self.command(l)?;
+                } else if !closed(l) {
+                    return None;
                 }
                 continue;
             };
@@ -274,13 +316,37 @@ impl<'a> Reader<'a> {
         if let Some(c) = cond.strip_prefix("! ") {
             return self.holds(c).map(|yes| !yes);
         }
-        match cond {
-            "[[ -n ${REPLACING_VERSIONS} ]]" | "[[ -n \"${REPLACING_VERSIONS}\" ]]" if self.fresh => return Some(false),
-            "[[ -z ${REPLACING_VERSIONS} ]]" | "[[ -z \"${REPLACING_VERSIONS}\" ]]" if self.fresh => return Some(true),
-            "[[ -n ${ROOT} ]]" | "[[ -n \"${ROOT}\" ]]" => return Some(!self.root.is_empty()),
-            "[[ -z ${ROOT} ]]" | "[[ -z \"${ROOT}\" ]]" => return Some(self.root.is_empty()),
-            _ if self.fresh && cond.starts_with("ver_replacing ") => return Some(false),
-            _ => {}
+        if let Some((op, name)) = cond.strip_prefix("[[ -").and_then(|c| c.strip_suffix(" ]]")?.split_once(' ')) {
+            let value = match name.trim_matches('"').strip_prefix("${")?.strip_suffix('}')? {
+                "ROOT" => self.root,
+                name if name == self.version.0 => self.version.1,
+                _ => return None,
+            };
+            return match op {
+                "n" => Some(!value.is_empty()),
+                "z" => Some(value.is_empty()),
+                _ => None,
+            };
+        }
+        if let Some(test) = cond.strip_prefix("ver_replacing ") {
+            let old = self.replaced()?;
+            if old.is_empty() {
+                return Some(false);
+            }
+            let [op, than] = <[String; 2]>::try_from(self.words(test)?).ok()?;
+            let ord = Version::parse(old)?.cmp(&Version::parse(&than)?);
+            return match op.as_str() {
+                "-lt" => Some(ord.is_lt()),
+                "-le" => Some(ord.is_le()),
+                "-gt" => Some(ord.is_gt()),
+                "-ge" => Some(ord.is_ge()),
+                "-eq" => Some(ord.is_eq()),
+                "-ne" => Some(ord.is_ne()),
+                _ => None,
+            };
+        }
+        if cond == "systemd_is_booted" {
+            return Some(Path::new("/run/systemd/system").is_dir());
         }
         if let Some(atom) = cond.strip_prefix("has_version ") {
             let atom = self.words(atom).filter(|w| w.len() == 1 && w[0].contains('/'))?.remove(0);
@@ -294,7 +360,7 @@ impl<'a> Reader<'a> {
     }
 
     fn command(&mut self, l: &str) -> Option<()> {
-        if l.starts_with("use ") || l.starts_with("! use ") {
+        if ["use ", "! use ", "[["].iter().any(|c| l.starts_with(c)) {
             let (cond, then) = l.split_once(" && ")?;
             return if self.holds(cond)? { self.command(then) } else if then.contains(" || ") { None } else { Some(()) };
         }
@@ -310,10 +376,13 @@ impl<'a> Reader<'a> {
                 }
             }
             ":" | "debug-print-function ${FUNCNAME}" => {}
+            "return" | "return 0" => self.done = true,
+            // Only for a package that is new.
+            "readme.gentoo_print_elog" if self.replaced().is_some_and(|v| !v.is_empty()) && !self.env.contains("FORCE_PRINT_ELOG=") => {}
             _ if call.strip_prefix("local ").is_some_and(|v| v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')) => {}
             call => {
                 if let Some((_, body)) = self.functions.iter().rev().find(|f| f.0 == call) {
-                    if !body.says.is_empty() {
+                    if !body.says.is_empty() || !body.tmpfiles.is_empty() {
                         return None;
                     }
                     self.found.hooks.extend(body.hooks.iter().copied());
@@ -329,7 +398,16 @@ impl<'a> Reader<'a> {
                 }
                 let mut w = self.words(call)?.into_iter();
                 match w.next()?.as_str() {
-                    "elog" | "einfo" | "ewarn" => self.found.says.push(Say::Text(w.collect::<Vec<_>>().join(" "))),
+                    "elog" | "einfo" | "ewarn" => {
+                        let text = w.collect::<Vec<_>>().join(" ");
+                        // `echo -e` and `__yoi_messages` of Portage change these.
+                        if text.contains('\\') || text.contains("emerge ") {
+                            return None;
+                        }
+                        self.found.says.push(Say::Text(text));
+                    }
+                    "tmpfiles_process" if self.root.is_empty() && find_in_path(TMPFILES).is_some() => self.found.tmpfiles.extend(w),
+                    "systemd_reenable" if find_in_path("systemctl").is_none() => {}
                     "optfeature_header" => self.found.says.extend(w.next().map(Say::Header)),
                     "optfeature" => self.found.says.push(Say::Optional(w.next()?, w.collect())),
                     _ => return None,
@@ -354,7 +432,7 @@ struct Account {
 }
 
 fn account(env: &str) -> Option<Account> {
-    let r = Reader { env, root: "", fresh: true, depth: 0, functions: Vec::new(), found: Usual::default() };
+    let r = Reader::new(env, "", ("REPLACING_VERSIONS", ""));
     // The eclass's script and nothing else.
     let only = |phase: &str, call: &str| {
         body(env, &format!("pkg_{phase}")).is_some_and(|l| l.take_while(|l| *l != "}").eq([format!("{call}_pkg_{phase} \"$@\"")]))
@@ -418,6 +496,8 @@ fn show(root: &Path, says: &[Say]) {
     let mut header = Some("Install additional packages for optional runtime features:");
     for s in says {
         match s {
+            // As `__yoi_messages` of Portage (C104).
+            Say::Text(t) if t.to_lowercase().contains("gentoo") => {}
             Say::Text(t) => crate::say!(" * {t}"),
             Say::Header(h) => header = Some(h),
             Say::Optional(what, any) if !any.iter().any(|all| all.split(' ').all(|a| installed(root, a))) => {
@@ -515,33 +595,39 @@ impl Scripts {
 
     /// What the package's preinst notes for its postinst, if it does nothing
     /// else: it need not run, `postinst` then does what it asks for.
-    pub fn usual_preinst(&self, root: &Path, env: Option<&[u8]>, fresh: bool) -> Option<Usual> {
+    pub fn usual_preinst(&self, root: &Path, env: Option<&[u8]>, old: Option<&str>) -> Option<Usual> {
         let env = self.ebuild.as_ref().and(env).and_then(unpacked)?;
-        usual(&env, "preinst", &root.to_string_lossy(), fresh)
+        usual(&env, "preinst", &root.to_string_lossy(), old.unwrap_or_default())
     }
 
     fn note(&self, root: &Path, vdb_dir: &Path, found: Usual) {
         let files = fs::read(vdb_dir.join("CONTENTS")).unwrap_or_default();
         let files = String::from_utf8_lossy(&files);
         show(root, &found.says);
+        if let Some(program) = find_in_path(TMPFILES).filter(|_| !found.tmpfiles.is_empty()) {
+            // In order with the scripts: they may make the users it needs.
+            let args = ["--create".into()].into_iter().chain(found.tmpfiles.iter().map(Into::into)).collect();
+            let what = format!("{TMPFILES} --create {}", found.tmpfiles.join(" "));
+            self.runner.later(Job { program, args, env: Vec::new(), root: root.into(), quiet: false }, what);
+        }
         self.hooks.lock().unwrap().extend(found.hooks.into_iter().filter(|h| files.contains(h.dir())));
     }
 
     /// The caches of the files it has: not every recipe asks for them.
     fn note_files(&self, root: &Path, vdb_dir: &Path) {
         if self.ebuild.is_some() {
-            self.note(root, vdb_dir, Usual { hooks: GNOME.iter().copied().collect(), says: Vec::new() });
+            self.note(root, vdb_dir, Usual { hooks: GNOME.iter().copied().collect(), ..Default::default() });
         }
     }
 
     /// Whether the script is one of the usual ones: noted, for `finish`.
-    fn is_usual(&self, root: &Path, vdb_dir: &Path, phase: &str, fresh: bool) -> bool {
+    fn is_usual(&self, root: &Path, vdb_dir: &Path, phase: &str, other: &str) -> bool {
         let env = fs::read(vdb_dir.join("environment.bz2")).ok().filter(|_| self.ebuild.is_some());
         let Some(env) = env.and_then(|e| unpacked(&e)) else { return false };
-        let found = usual(&env, phase, &root.to_string_lossy(), fresh);
+        let found = usual(&env, phase, &root.to_string_lossy(), other);
         let known = found.is_some();
         if known || phase.ends_with("rm") {
-            self.note(root, vdb_dir, found.unwrap_or_else(|| Usual { hooks: hooks_in(&env, phase), says: Vec::new() }));
+            self.note(root, vdb_dir, found.unwrap_or_else(|| Usual { hooks: hooks_in(&env, phase), ..Default::default() }));
         }
         known
     }
@@ -555,30 +641,31 @@ impl Scripts {
         if hooks.remove(&Hook::Env) {
             self.env_update(root, false, &mut notes);
         }
-        // After env-update: their scripts use the PATH of the new packages.
-        // Only in memory: after a power cut before this, the next update
-        // installs these packages again (`world::Unfinished`).
-        let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
-        held.sort_by_key(|h| h.0);
-        let last = held.last().map(|h| h.0);
-        for (i, (kind, vdb_dir, old)) in held.iter().enumerate() {
-            // Never if only modules are left: not all of them make one.
-            let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
-            let env = [(REPLACING, OsStr::new(old)), (LATER.0, OsStr::new(LATER.1))];
-            if let Err(e) = self.call(root, vdb_dir, "postinst", if later { &env } else { &env[..1] }, false, &mut notes) {
-                let cpv = vdb_dir.strip_prefix(root.join(crate::vdb::VDB)).unwrap_or(vdb_dir).display().to_string();
-                notes.push(format!("{e}; yoi update installs {cpv} again until it works"));
-                failed.push(cpv);
+        // At the same time: no kernel or initramfs has these caches in it.
+        std::thread::scope(|s| {
+            let caches: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
+            // After env-update: their scripts use the PATH of the new packages.
+            // Only in memory: after a power cut before this, the next update
+            // installs these packages again (`world::Unfinished`).
+            let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
+            held.sort_by_key(|h| h.0);
+            let last = held.last().map(|h| h.0);
+            for (i, (kind, vdb_dir, old)) in held.iter().enumerate() {
+                // Never if only modules are left: not all of them make one.
+                let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
+                let env = [(REPLACING, OsStr::new(old)), (LATER.0, OsStr::new(LATER.1))];
+                if let Err(e) = self.call(root, vdb_dir, "postinst", if later { &env } else { &env[..1] }, false, &mut notes) {
+                    let cpv = vdb_dir.strip_prefix(root.join(crate::vdb::VDB)).unwrap_or(vdb_dir).display().to_string();
+                    notes.push(format!("{e}; yoi update installs {cpv} again until it works"));
+                    failed.push(cpv);
+                }
             }
-        }
+            notes.extend(caches.into_iter().filter_map(|h| h.join().unwrap_or_else(|_| Err("a cache was not refreshed".into())).err()));
+        });
         if self.ebuild.is_some() {
             // What Portage leaves of each script.
             let _ = fs::remove_dir_all(root.join("var/tmp/portage"));
         }
-        notes.extend(std::thread::scope(|s| {
-            let all: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
-            all.into_iter().filter_map(|h| h.join().unwrap_or_else(|_| Err("a cache was not refreshed".into())).err()).collect::<Notes>()
-        }));
         (notes, failed)
     }
 
@@ -618,7 +705,7 @@ impl Scripts {
         if let Some(found) = skipped {
             self.note(root, vdb_dir, found);
         }
-        if defines(vdb_dir, "postinst") && self.is_usual(root, vdb_dir, "postinst", old.is_none()) {
+        if defines(vdb_dir, "postinst") && self.is_usual(root, vdb_dir, "postinst", old.unwrap_or_default()) {
             return;
         }
         if let Some(kind) = self.initramfs(vdb_dir) {
@@ -645,7 +732,7 @@ impl Scripts {
         if env.contains("\nkernel-install_install_all ()") {
             return Some(Initramfs::Kernel);
         }
-        let r = Reader { env: &env, root: "", fresh: false, depth: 0, functions: Vec::new(), found: Usual::default() };
+        let r = Reader::new(&env, "", ("REPLACING_VERSIONS", ""));
         let used = |flag: &str| r.holds(&format!("use {flag}")) == Some(true);
         let script = env.lines().skip_while(|l| l.trim_end() != "pkg_postinst ()").take_while(|l| *l != "}");
         let all = script.into_iter().any(|l| l.contains("dist-kernel_reinstall_initramfs ") && l.contains(" --all"));
@@ -682,7 +769,8 @@ impl Scripts {
         if !defines(vdb_dir, phase) {
             return Ok(());
         }
-        if phase.ends_with("rm") && self.is_usual(root, vdb_dir, phase, false) {
+        let new = env.iter().find(|e| e.0 == "REPLACED_BY_VERSION").and_then(|e| e.1.to_str());
+        if phase.ends_with("rm") && self.is_usual(root, vdb_dir, phase, new.unwrap_or_default()) {
             return Ok(());
         }
         let pf = vdb_dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -793,15 +881,20 @@ fn run_hook(hook: Hook, root: &Path) -> Result<(), String> {
             fs::write(&tmp, list).and_then(|_| fs::rename(&tmp, dir.join("loaders.cache"))).map_err(|e| format!("{}: {e}", tmp.display()))
         }
         Hook::Icons => {
-            let mut failed = Ok(());
+            let mut themes = Vec::new();
             for theme in fs::read_dir(root.join("usr/share/icons")).into_iter().flatten().flatten().map(|e| e.path()) {
                 if theme.join("index.theme").is_file() {
-                    failed = failed.and(run("gtk-update-icon-cache", &[OsStr::new("-qf"), theme.as_os_str()]).map(|_| ()));
+                    themes.push(theme);
                 } else if fs::read_dir(&theme).is_ok_and(|mut d| d.all(|e| e.is_ok_and(|e| e.file_name() == "icon-theme.cache"))) {
                     let _ = fs::remove_dir_all(&theme); // an uninstalled theme
                 }
             }
-            failed
+            let update = |theme: PathBuf| run("gtk-update-icon-cache", &[OsStr::new("-qf"), theme.as_os_str()]).map(|_| ());
+            // Each in its own directory; two large ones take most of the time.
+            std::thread::scope(|s| {
+                let all: Vec<_> = themes.into_iter().map(|t| s.spawn(|| update(t))).collect();
+                all.into_iter().map(|t| t.join().unwrap_or_else(|_| Err("a cache was not refreshed".into()))).fold(Ok(()), Result::and)
+            })
         }
     }
 }
@@ -852,7 +945,7 @@ mod tests {
     fn usual_scripts() {
         let env = "declare -x IUSE=\"gtk qt\"\ndeclare -x USE=\"abi gtk\"";
         let read = |body: &str, before: &str| {
-            usual(&format!("{before}\npkg_postinst () \n{{ \n{body}\n}}\npkg_postrm () \n{{ \n    :\n}}\n"), "postinst", "/", true)
+            usual(&format!("{before}\npkg_postinst () \n{{ \n{body}\n}}\npkg_postrm () \n{{ \n    :\n}}\n"), "postinst", "/", "")
         };
         let hooks = |body: &str, before: &str| read(body, before).map(|u| u.hooks);
         let set = |h: &[Hook]| Some(h.iter().copied().collect::<BTreeSet<_>>());
@@ -870,8 +963,8 @@ mod tests {
         assert_eq!(hooks("    xdg_pkg_postinst;\n    ldconfig", ""), None);
         assert_eq!(hooks("    xorg-3_pkg_postinst \"$@\"", "declare -- PN=\"libX11\""), set(&[]));
         assert_eq!(hooks("    xorg-3_pkg_postinst \"$@\"", "declare -- FONT=\"yes\""), None);
-        assert_eq!(usual("nothing here", "postinst", "/", true), None);
-        assert_eq!(usual("pkg_postinst () \n{ \n    xdg_pkg_postinst", "postinst", "/", true), None, "cut short");
+        assert_eq!(usual("nothing here", "postinst", "/", ""), None);
+        assert_eq!(usual("pkg_postinst () \n{ \n    xdg_pkg_postinst", "postinst", "/", ""), None, "cut short");
         // USE flags.
         assert_eq!(hooks("    use gtk && xdg_icon_cache_update", env), set(&[Hook::Icons]));
         assert_eq!(hooks("    use qt && anything --at \"$all\"", env), set(&[]));
@@ -893,20 +986,40 @@ mod tests {
         assert_eq!(says, [Say::Text("It's \"new\"".into()), Say::Optional("a b".into(), vec!["c/d".into(), "e/f g/h".into()])]);
         let vars = "declare -- SLOT=\"5\"\ndeclare -- ODD=\"a\\\"b\"";
         let text = |body, before| read(body, before).map(|u| u.says);
-        assert_eq!(text("    elog \"${EROOT}/etc/x${SLOT} \\n\"", vars), Some(vec![Say::Text("/etc/x5 \\n".into())]));
-        for body in ["elog \"${ODD}\"", "elog \"${NONE}\"", "elog \"${SLOT:-1}\"", "elog ${SLOT}", "elog \"$(ls)\"", "elog \"${T}\""] {
+        assert_eq!(text("    elog \"${EROOT}/etc/x${SLOT}\"", vars), Some(vec![Say::Text("/etc/x5".into())]));
+        for body in ["elog \"x\\n\"", "elog \"emerge x\"", "elog \"${ODD}\"", "elog \"${NONE}\"", "elog \"${SLOT:-1}\"", "elog ${SLOT}", "elog \"$(ls)\"", "elog \"${T}\""] {
             assert_eq!(text(body, vars), None, "{body}");
         }
         // Nothing replaced, and functions of the script.
         let body = "local v;\nfor v in ${REPLACING_VERSIONS};\ndo\nif x; then\nrm y;\nfi;\ndone;\nif ver_replacing -lt 2; then\nz;\nfi;\nudev_reload";
         assert_eq!(hooks(body, ""), set(&[Hook::Udev]));
         let old = format!("pkg_postinst () \n{{ \n{body}\n}}\n");
-        assert_eq!(usual(&old, "postinst", "/", false), None);
+        assert_eq!(usual(&old, "postinst", "/", "1"), None);
         let body = "function f () \n{ \ngnome2_giomodule_cache_update || die \"no (${ABI})\"\n};\nmultilib_foreach_abi f";
         assert_eq!(hooks(body, ""), set(&[Hook::Gio]));
         assert_eq!(hooks(&body.replace("gnome2_gio", "gio"), ""), None);
         assert_eq!(hooks("if [[ -n \"${ROOT}\" ]]; then\nx;\nelse\nudev_reload;\nfi", ""), set(&[Hook::Udev]));
         assert_eq!(hooks("    elog one > /etc/passwd", ""), None);
+        // An update: what is replaced is known, and what a script leaves out for it.
+        let with = |body: &str, old: &str| usual(&format!("pkg_postinst () \n{{ \n{body}\n}}\n"), "postinst", "/", old).map(|u| u.hooks);
+        for (cond, yes) in [("-lt 2", false), ("-lt \"2.0-r2\"", true), ("-ge 2", true), ("-eq 2.0-r1", true), ("-le 1.9_rc1", false)] {
+            let body = format!("if ver_replacing {cond}; then\nudev_reload;\nfi");
+            assert_eq!(with(&body, "2.0-r1"), set(if yes { &[Hook::Udev] } else { &[] }), "{cond}");
+        }
+        let new_only = "if [[ -z ${REPLACING_VERSIONS} ]]; then\nlocal d;\nfor d in a b;\ndo\nrm $d;\ndone;\nfi;\nudev_reload";
+        assert_eq!(with(new_only, "1"), set(&[Hook::Udev]));
+        assert_eq!(with(new_only, ""), None);
+        for open in ["echo \"a", "a=$(b;"] {
+            assert_eq!(with(&new_only.replace("rm $d", open), "1"), None, "a text on several lines may look like code");
+        }
+        let back = "[[ -n ${REPLACING_VERSIONS} ]] && return;\nrm x";
+        assert_eq!((with(back, "1"), with(back, "")), (set(&[]), None));
+        let inner = "if [[ -z ${REPLACING_VERSIONS} ]]; then\nfunction f () \n{ \nreturn\n};\nfi;\nrm x";
+        assert_eq!(with(inner, "1"), None, "a function that is not used does not end the script");
+        assert_eq!(with("if ver_test 1 -lt 2; then\nx;\nfi", "1"), None);
+        assert_eq!(with("if [[ -z ${REPLACED_BY_VERSION} ]]; then\nx;\nfi", "1"), None, "of the other scripts");
+        let gone = "pkg_postrm () \n{ \nif [[ -z ${REPLACED_BY_VERSION} ]]; then\nrm x;\nfi\n}\n";
+        assert!(usual(gone, "postrm", "/", "2").is_some() && usual(gone, "postrm", "/", "").is_none());
         let odd = "pkg_postrm () \n{ \n    rm x;\n    use gui && xdg_icon_cache_update\n}\nf () \n{ \n    udev_reload\n}\n";
         assert_eq!(Some(hooks_in(odd, "postrm")), set(&[Hook::Icons]));
     }

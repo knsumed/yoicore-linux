@@ -12,6 +12,8 @@ KEYWORDS="amd64"
 
 RDEPEND="app-admin/eselect"
 
+PATCHES=( "${FILESDIR}"/${P}-one-realpath.patch )
+
 src_install() {
 	insinto /usr/share/eselect/modules
 	doins postgresql.eselect
