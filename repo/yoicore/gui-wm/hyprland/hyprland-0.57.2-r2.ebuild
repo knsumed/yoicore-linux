@@ -70,15 +70,22 @@ src_prepare() {
 	# yoiCore: the default configuration, copied to the user's home at the first
 	# start, names programs we do not install with it and starts nothing: name those
 	# of @yoicore-desktop-hyprland, start the bar and the programs of
-	# /etc/xdg/autostart (sound, network, passwords).
+	# /etc/xdg/autostart (sound, network, passwords), and lock the screen.
 	sed -i -e 's|"dolphin"|"thunar"|' -e 's|"hyprlauncher"|"fuzzel"|' example/hyprland.lua || die
+	# yoiCore: an empty layout means XKB_DEFAULT_LAYOUT, the one of the installer
+	sed -i -e 's|kb_layout  = "us"|kb_layout  = ""|' example/hyprland.lua || die
+	grep -q 'kb_layout  = ""' example/hyprland.lua || die
 	cat >> example/hyprland.lua <<-EOF || die
 
 		-- yoiCore: programs started with the session
 		hl.on("hyprland.start", function ()
 		    hl.exec_cmd("waybar")
+		    hl.exec_cmd("hypridle")
 		    hl.exec_cmd("dex --autostart --environment Hyprland")
 		end)
+
+		-- yoiCore: lock the screen
+		hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 	EOF
 	cmake_src_prepare
 }
@@ -95,6 +102,7 @@ src_configure() {
 }
 
 pkg_postinst() {
+	optfeature "screen lock" "gui-apps/hypridle gui-apps/hyprlock"
 	optfeature "screen sharing" gui-libs/xdg-desktop-portal-hyprland
 	optfeature "dialogs of Hyprland" gui-apps/hyprland-guiutils
 	optfeature "the terminal of the default configuration" x11-terms/kitty

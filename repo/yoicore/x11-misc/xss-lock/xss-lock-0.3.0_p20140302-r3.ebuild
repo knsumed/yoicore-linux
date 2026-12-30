@@ -28,4 +28,9 @@ src_install() {
 
 	dodoc -r "${ED}"/usr/share/doc/${PN}/.
 	rm -r "${ED}"/usr/share/doc/${PN} || die
+
+	# yoiCore: the window managers that start no screen lock themselves; i3 and
+	# wm-session do
+	insinto /etc/xdg/autostart
+	doins "${FILESDIR}"/xss-lock.desktop
 }

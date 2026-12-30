@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screen lock
+Comment=Lock the screen before sleep and after 10 minutes without use
+Exec=swayidle -w timeout 600 "swaylock -f -c 000000" before-sleep "swaylock -f -c 000000"
+TryExec=swaylock
+NoDisplay=true
+OnlyShowIn=dwl;mango;miracle-wm;niri;river;scroll;sway;

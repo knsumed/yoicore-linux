@@ -36,3 +36,18 @@ BDEPEND="
 	dev-util/wayland-scanner
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	# yoiCore: the name of the layout in use, not "en" for each one
+	sed -i -e 's/\$LAYOUT\[en,ru\]/$LAYOUT/' assets/example.conf || die
+	grep -q 'text = $LAYOUT$' assets/example.conf || die
+	cmake_src_prepare
+}
+
+src_install() {
+	cmake_src_install
+
+	# yoiCore: hyprlock stops without a configuration
+	insinto /etc/xdg/hypr
+	newins assets/example.conf hyprlock.conf
+}

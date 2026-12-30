@@ -112,6 +112,20 @@ src_install() {
 
 	# yoiCore: a panel for openbox alone (LXQt starts openbox without this file)
 	echo 'command -v tint2 > /dev/null && tint2 &' >> "${ED}"/etc/xdg/openbox/autostart || die
+	# yoiCore: a menu and keys for the programs we have; LXQt can read these files
+	# too, so they start only what is installed
+	insinto /etc/xdg/openbox
+	doins "${FILESDIR}"/menu.xml
+	sed -i -e '/<name>Konqueror<\/name>/d' \
+		-e "s|kfmclient openProfile filemanagement|sh -c 'xdg-open \"\$HOME\"'|" \
+		-e '/<!-- Keybindings for running applications -->/a \
+  <keybind key="W-space">\
+    <action name="Execute">\
+      <command>sh -c '\''command -v rofi \&amp;\&amp; exec rofi -show drun'\''</command>\
+    </action>\
+  </keybind>' "${ED}"/etc/xdg/openbox/rc.xml || die
+	grep -q 'xdg-open' "${ED}"/etc/xdg/openbox/rc.xml || die
+	grep -q 'rofi -show drun' "${ED}"/etc/xdg/openbox/rc.xml || die
 	sed -i -e '$aDesktopNames=OPENBOX' "${ED}"/usr/share/xsessions/openbox.desktop || die
 	if use branding; then
 		insinto /usr/share/themes

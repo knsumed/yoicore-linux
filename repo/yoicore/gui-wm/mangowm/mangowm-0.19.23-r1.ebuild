@@ -73,6 +73,9 @@ src_prepare() {
 	default
 	# yoiCore: OpenRC starts no user D-Bus, so the session brings its own
 	sed -i -e 's|^Exec=|Exec=dbus-run-session |' assets/mango.desktop || die
+	# yoiCore: without a layout it takes XKB_DEFAULT_LAYOUT, the one of the installer
+	sed -i -e '/^xkb_rules_layout=us$/d' assets/config.conf || die
+	! grep -q '^xkb_rules_layout' assets/config.conf || die
 	# yoiCore: a panel and the programs of /etc/xdg/autostart (sound, network, passwords)
 	cat >> assets/config.conf <<-EOF || die
 

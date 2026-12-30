@@ -266,6 +266,13 @@ src_prepare() {
 	default
 	rmdir dux-qml-common || die
 	mv ../dux-qml-common-${COMMON_COMMIT} dux-qml-common || die
+
+	# yoiCore: lock the screen before sleep and after 10 minutes without use
+	local spec=quickshell/Common/settings/SettingsSpec.js
+	sed -i -e '/^    \(ac\|battery\)LockTimeout: {$/,/^    }/s/def: 0$/def: 600/' \
+		-e '/^    lockBeforeSuspend: {$/,/^    }/s/def: false$/def: true/' ${spec} || die
+	[[ $(grep -A1 -E '^    (acLockTimeout|batteryLockTimeout|lockBeforeSuspend): ' ${spec} |
+		grep -cE 'def: (600|true)$') == 3 ]] || die
 }
 
 src_compile() {
@@ -292,7 +299,8 @@ src_install() {
 		# next to the one of niri; copied for new users at the first start
 		cd core/internal/config/embedded || die
 		sed -i -e 's/{{TERMINAL_COMMAND}}/alacritty/' niri.kdl niri-binds.kdl || die
-		echo 'spawn-at-startup "dex" "--autostart" "--environment" "niri"' >> niri.kdl || die
+		# "dms", not "niri": this shell locks the screen itself, without swayidle
+		echo 'spawn-at-startup "dex" "--autostart" "--environment" "dms"' >> niri.kdl || die
 		insinto /usr/share/dms/niri
 		newins niri.kdl dms.kdl
 		insinto /usr/share/dms/niri/dms

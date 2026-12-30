@@ -41,6 +41,8 @@ if [[ ${PV} != 9999 ]]; then
 	VERIFY_SIG_OPENPGP_KEY_PATH="/usr/share/openpgp-keys/emersion.asc"
 fi
 
+PATCHES=( "${FILESDIR}"/${PN}-1.9.1-no-idle-protocol.patch )
+
 src_configure() {
 	local emesonargs=(
 		-Dman-pages=enabled
@@ -57,4 +59,13 @@ src_configure() {
 	fi
 
 	meson_src_configure
+}
+
+src_install() {
+	meson_src_install
+
+	# yoiCore: the compositors that start no screen lock themselves; labwc and
+	# Wayfire do
+	insinto /etc/xdg/autostart
+	doins "${FILESDIR}"/swayidle.desktop
 }
