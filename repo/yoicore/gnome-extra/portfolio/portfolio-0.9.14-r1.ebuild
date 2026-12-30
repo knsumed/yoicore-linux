@@ -21,8 +21,12 @@ RESTRICT="test"
 
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
+# yoiCore: with pygobject, which it imports
 RDEPEND="
 	${PYTHON_DEPS}
+	$(python_gen_cond_dep '
+		dev-python/pygobject:3[${PYTHON_USEDEP}]
+	')
 	gui-libs/libhandy
 	x11-libs/gtk+
 "

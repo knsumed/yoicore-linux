@@ -13,9 +13,17 @@ LICENSE="Apache-2.0"
 SLOT="0"
 KEYWORDS="amd64"
 
-DEPEND="
-	virtual/jre
-"
+# yoiCore: it needs Java to run, 11 at least
+RDEPEND=">=virtual/jre-17:*"
+
+src_prepare() {
+	default
+
+	# yoiCore: Java 17 and later refuse to let it save its settings without this
+	sed -i 's|^DEFAULT_JVM_OPTS=""$|DEFAULT_JVM_OPTS="--add-opens=java.desktop/java.awt=ALL-UNNAMED"|' \
+		${PN}/bin/${PN} || die
+	grep -q '^DEFAULT_JVM_OPTS="--add-opens' ${PN}/bin/${PN} || die
+}
 
 src_install() {
 	local apphome="/opt/${PN}"

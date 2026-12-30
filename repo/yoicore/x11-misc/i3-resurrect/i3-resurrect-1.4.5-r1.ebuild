@@ -20,9 +20,12 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
+# yoiCore: with click and psutil, which it imports
 RDEPEND="
+	dev-python/click[${PYTHON_USEDEP}]
 	dev-python/i3ipc[${PYTHON_USEDEP}]
 	dev-python/natsort[${PYTHON_USEDEP}]
+	dev-python/psutil[${PYTHON_USEDEP}]
 	x11-wm/i3
 "
 

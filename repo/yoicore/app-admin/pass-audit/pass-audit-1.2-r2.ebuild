@@ -20,7 +20,12 @@ KEYWORDS="amd64"
 RESTRICT="test"
 
 DEPEND="app-admin/pass"
-RDEPEND="${DEPEND}"
+# yoiCore: it imports them
+RDEPEND="
+	${DEPEND}
+	dev-python/requests[${PYTHON_USEDEP}]
+	dev-python/zxcvbn[${PYTHON_USEDEP}]
+"
 
 src_prepare() {
 	# Wrokaround for #921706

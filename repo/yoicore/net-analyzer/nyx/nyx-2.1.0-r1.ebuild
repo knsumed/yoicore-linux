@@ -16,6 +16,15 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	dev-python/stem[${PYTHON_USEDEP}]
 	sys-process/lsof
 	sys-process/procps
 "
+
+src_prepare() {
+	distutils-r1_src_prepare
+
+	# yoiCore: Python 3.11 removed getargspec: the first key that is pressed would stop nyx
+	sed -i 's/inspect\.getargspec(/inspect.getfullargspec(/' nyx/panel/__init__.py || die
+	grep -q 'inspect\.getfullargspec(' nyx/panel/__init__.py || die
+}

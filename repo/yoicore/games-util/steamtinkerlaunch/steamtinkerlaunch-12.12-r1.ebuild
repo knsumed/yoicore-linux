@@ -18,7 +18,8 @@ LICENSE="GPL-3"
 SLOT="0"
 RESTRICT="test"
 
-BDEPEND="
+# yoiCore: the script calls them and stops when one is missing
+RDEPEND="
 	app-alternatives/awk
 	app-shells/bash
 	dev-vcs/git
@@ -27,7 +28,8 @@ BDEPEND="
 	x11-misc/xdotool
 	x11-apps/xprop
 	x11-apps/xrandr
-	|| ( app-editors/vim-core dev-util/xxd )
+	dev-util/xxd
+	sys-process/procps
 	x11-apps/xwininfo
 	>=gnome-extra/yad-7.2
 "

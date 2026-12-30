@@ -20,6 +20,7 @@ KEYWORDS="amd64"
 IUSE="+gtk" # qt5
 
 RDEPEND="dev-python/dbus-python[${PYTHON_USEDEP}]
+	dev-python/packaging[${PYTHON_USEDEP}]
 	dev-python/pyinotify[${PYTHON_USEDEP}]
 	dev-python/python-xlib[${PYTHON_USEDEP}]
 	dev-python/pyhamcrest[${PYTHON_USEDEP}]
@@ -32,6 +33,7 @@ RDEPEND="dev-python/dbus-python[${PYTHON_USEDEP}]
 		gnome-extra/zenity
 		dev-libs/libayatana-appindicator
 		x11-libs/gtksourceview:3.0
+		x11-libs/libnotify[introspection]
 	)
 "
 # 	qt5? (
@@ -49,7 +51,8 @@ BDEPEND="
 src_compile() {
 	eapply "${FILESDIR}"/0001-scripting-Remove-dependency-on-imghdr.patch
 
-	if in_iuse qt5 && ! use qt5; then
+	# yoiCore: without the qt5 option too: we have no PyQt5
+	if ! in_iuse qt5 || ! use qt5; then
 		rm --verbose --force --recursive "${S}/lib/autokey/qtui"
 		rm --verbose --force --recursive "${S}/lib/autokey/qtapp.py"
 		rm --verbose --force --recursive "${S}/lib/autokey/scripting/clipboard_qt.py"

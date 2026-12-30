@@ -15,12 +15,14 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
+# yoiCore: with requests, which it imports
 DEPEND="
 		dev-python/urwid[${PYTHON_USEDEP}]
 		dev-python/wcwidth[${PYTHON_USEDEP}]
 		dev-python/beautifulsoup4[${PYTHON_USEDEP}]
 		dev-python/click[${PYTHON_USEDEP}]
 		dev-python/python-dateutil[${PYTHON_USEDEP}]
+		dev-python/requests[${PYTHON_USEDEP}]
 		dev-python/tomlkit[${PYTHON_USEDEP}]
 		test? ( dev-python/psycopg:2[${PYTHON_USEDEP}] )
 "
