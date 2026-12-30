@@ -129,6 +129,8 @@ PATCHES=(
 	"${FILESDIR}/${PN}-7.0.0-jxr-test.patch"
 	"${FILESDIR}/${PN}-8.9.0-piper.patch"
 	"${FILESDIR}/${PN}-ffmpeg9.patch"
+	# yoiCore: a book could run Python code or write outside its folder (CVE-2026-53511 and others)
+	"${FILESDIR}/${PN}-8.15.0-security.patch"
 )
 
 src_prepare() {

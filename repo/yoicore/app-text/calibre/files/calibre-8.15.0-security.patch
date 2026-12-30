@@ -1,0 +1,499 @@
+Security fixes of calibre 9.2 to 9.12, ported by hand to 8.15.0.
+
+A book could run Python code when its metadata is read:
+  CVE-2026-53511  712f4e1ff5c1, in the final form of dec55beda8d3
+  CVE-2026-73248  dac999045837
+A book could write or read files outside its folder when it is converted:
+  CVE-2026-25635  9739232fcb02, 35368bf27764 (CHM)
+  CVE-2026-25636  267bfd34020a (EPUB)
+  CVE-2026-26064  e1b5f9b45a5e, 4eabb3842799 (ODT)
+  CVE-2026-26065  b6da1c3878c0 (PDB; os.getcwd() because CurrentDir gives the old folder)
+  CVE-2026-30853  0f8dc639337d (RB)
+  CVE-2026-33206  c43f347837db (TXT)
+yoiCore: deepcopy_metadata() also copies the permission for Python templates.
+
+--- a/src/calibre/db/cache.py
++++ b/src/calibre/db/cache.py
+@@ -341,7 +341,8 @@
+         return self.backend.field_metadata
+ 
+     def _get_metadata(self, book_id, get_user_categories=True):  # {{{
+-        mi = Metadata(None, template_cache=self.formatter_template_cache)
++        from calibre.ebooks.metadata.book.formatter import SafeFormat
++        mi = Metadata(None, template_cache=self.formatter_template_cache, formatter=SafeFormat())
+ 
+         mi._proxy_metadata = ProxyMetadata(self, book_id, formatter=mi.formatter)
+ 
+--- a/src/calibre/db/lazy.py
++++ b/src/calibre/db/lazy.py
+@@ -333,7 +333,10 @@
+ 
+     def __init__(self, db, book_id, formatter=None):
+         sa(self, 'template_cache', db.formatter_template_cache)
+-        sa(self, 'formatter', SafeFormat() if formatter is None else formatter)
++        if formatter is None:
++            formatter = SafeFormat()
++            formatter.allow_python_templates = True
++        sa(self, 'formatter', formatter)
+         sa(self, '_db', weakref.ref(db))
+         sa(self, '_book_id', book_id)
+         sa(self, '_cache', {'cover_data':(None,None), 'device_collections':[]})
+--- a/src/calibre/db/tests/reading.py
++++ b/src/calibre/db/tests/reading.py
+@@ -953,4 +953,69 @@
+                                   'TEMPLATE ERROR', mi)
+         unload_user_template_functions('aaaaa')
+         self.assertEqual(set(v.split(',')), {'Tag One', 'News', 'Tag Two', 'one argument'})
++
++        # test that recursive template() calls inherit the python template policy
++        # The outer GPM calls template() with a python template string argument.
++        # The single-quoted string spans a newline; re.DOTALL allows this.
++        recursive_python = "program: template('python:\ndef evaluate(book, ctx): return \"recursive_ran\"')"
++
++        # with allow_python_templates=True, the recursive template should succeed
++        formatter2 = SafeFormat()
++        formatter2.allow_python_templates = True
++        v = formatter2.safe_format(recursive_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertEqual(v, 'recursive_ran')
++
++        # with allow_python_templates=False, the recursive template should be blocked.
++        # The inner safe_format (called inside template()) returns the disallow error
++        # prefixed with its own error_value 'TEMPLATE'; the outer formatter returns
++        # that string as a normal result rather than its own 'TEMPLATE ERROR' prefix.
++        formatter3 = SafeFormat()
++        formatter3.allow_python_templates = False
++        v = formatter3.safe_format(recursive_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertNotEqual(v, 'recursive_ran')
++        self.assertTrue(v.startswith('TEMPLATE'))
++
++        # test that eval() inherits the python template policy.
++        # eval() uses EvalFormatter with book=None, so the python template must
++        # not access ctx.db.
++        eval_python = "program: eval('python:\ndef evaluate(book, ctx): return \"eval_ran\"')"
++
++        formatter4 = SafeFormat()
++        formatter4.allow_python_templates = True
++        v = formatter4.safe_format(eval_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertEqual(v, 'eval_ran')
++
++        formatter5 = SafeFormat()
++        formatter5.allow_python_templates = False
++        v = formatter5.safe_format(eval_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertNotEqual(v, 'eval_ran')
++        self.assertTrue(v.startswith('EVAL'))
++
++        # test that re_group() inherits the python template policy.
++        # The template substitution arg to re_group() is evaluated by EvalFormatter
++        # with book=None, so the python template must not access ctx.db.
++        re_group_python = "program: re_group('hello', '(hello)', 'python:\ndef evaluate(book, ctx): return \"re_group_ran\"')"
++
++        formatter6 = SafeFormat()
++        formatter6.allow_python_templates = True
++        v = formatter6.safe_format(re_group_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertEqual(v, 're_group_ran')
++
++        formatter7 = SafeFormat()
++        formatter7.allow_python_templates = False
++        v = formatter7.safe_format(re_group_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertNotEqual(v, 're_group_ran')
++
++        # test that list_re_group() inherits the python template policy.
++        list_re_group_python = "program: list_re_group('hello', ',', 'hello', '(hello)', 'python:\ndef evaluate(book, ctx): return \"list_re_group_ran\"')"
++
++        formatter8 = SafeFormat()
++        formatter8.allow_python_templates = True
++        v = formatter8.safe_format(list_re_group_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertEqual(v, 'list_re_group_ran')
++
++        formatter9 = SafeFormat()
++        formatter9.allow_python_templates = False
++        v = formatter9.safe_format(list_re_group_python, {}, 'TEMPLATE ERROR', mi)
++        self.assertNotEqual(v, 'list_re_group_ran')
+     # }}}
+--- a/src/calibre/ebooks/chm/reader.py
++++ b/src/calibre/ebooks/chm/reader.py
+@@ -15,6 +15,7 @@
+ from calibre.ebooks.BeautifulSoup import BeautifulSoup, NavigableString
+ from calibre.ebooks.chardet import xml_to_unicode
+ from calibre.ebooks.metadata.toc import TOC
++from calibre.utils.filenames import make_long_path_useable
+ from polyglot.builtins import as_unicode
+ 
+ 
+@@ -181,37 +182,35 @@
+ 
+     def ExtractFiles(self, output_dir=os.getcwd(), debug_dump=False):
+         html_files = set()
++        base = output_dir = os.path.abspath(output_dir)
++        if not base.endswith(os.sep):
++            base += os.sep
+         for path in self.Contents():
+-            fpath = path
+-            lpath = os.path.join(output_dir, fpath)
+-            self._ensure_dir(lpath)
++            fpath = path.partition(';')[0]  # fix file names with ";<junk>" at the end, see _reformat()
++            fpath = fpath.replace('/', os.sep)
++            lpath = os.path.abspath(os.path.join(output_dir, fpath))
++            if os.path.commonprefix((lpath, base)) != base:
++                self.log.warn(f'{path!r} outside container, skipping')
++                continue
+             try:
+                 data = self.GetFile(path)
+             except Exception:
+                 self.log.exception(f'Failed to extract {path} from CHM, ignoring')
+                 continue
+-            if lpath.find(';') != -1:
+-                # fix file names with ";<junk>" at the end, see _reformat()
+-                lpath = lpath.split(';')[0]
++            self._ensure_dir(lpath)
++            with open(make_long_path_useable(lpath), 'wb') as f:
++                f.write(data)
+             try:
+-                with open(lpath, 'wb') as f:
+-                    f.write(data)
+-                try:
+-                    if 'html' in guess_mimetype(path)[0]:
+-                        html_files.add(lpath)
+-                except Exception:
+-                    pass
++                if 'html' in guess_mimetype(os.path.basename(lpath))[0]:
++                    html_files.add(lpath)
+             except Exception:
+-                if iswindows and len(lpath) > 250:
+-                    self.log.warn(f'{path!r} filename too long, skipping')
+-                    continue
+-                raise
++                pass
+ 
+         if debug_dump:
+             import shutil
+             shutil.copytree(output_dir, os.path.join(debug_dump, 'debug_dump'))
+         for lpath in html_files:
+-            with open(lpath, 'r+b') as f:
++            with open(make_long_path_useable(lpath), 'r+b') as f:
+                 data = f.read()
+                 data = self._reformat(data, lpath)
+                 if isinstance(data, str):
+@@ -355,8 +354,7 @@
+ 
+     def _ensure_dir(self, path):
+         dir = os.path.dirname(path)
+-        if not os.path.isdir(dir):
+-            os.makedirs(dir)
++        os.makedirs(make_long_path_useable(dir), exist_ok=True)
+ 
+     def extract_content(self, output_dir=os.getcwd(), debug_dump=False):
+         self.ExtractFiles(output_dir=output_dir, debug_dump=debug_dump)
+--- a/src/calibre/ebooks/conversion/plugins/epub_input.py
++++ b/src/calibre/ebooks/conversion/plugins/epub_input.py
+@@ -44,6 +44,8 @@
+         import uuid
+ 
+         from lxml import etree
++
++        from calibre.utils.filenames import is_existing_subpath
+         idpf_key = opf.raw_unique_identifier
+         if idpf_key:
+             idpf_key = re.sub(r'[ \t\r\n]', '', idpf_key)
+@@ -74,7 +76,7 @@
+                 uri = cr.get('URI')
+                 path = os.path.abspath(os.path.join(os.path.dirname(encfile), '..', *uri.split('/')))
+                 tkey = (key if algorithm == ADOBE_OBFUSCATION else idpf_key)
+-                if (tkey and os.path.exists(path)):
++                if (tkey and is_existing_subpath(path, os.getcwd())):
+                     self._encrypted_font_uris.append(uri)
+                     decrypt_font(tkey, path, algorithm)
+             return True
+--- a/src/calibre/ebooks/conversion/plugins/txt_input.py
++++ b/src/calibre/ebooks/conversion/plugins/txt_input.py
+@@ -112,7 +112,7 @@
+             src = img.get('src')
+             prefix = src.split(':', 1)[0].lower()
+             if src and prefix not in ('file', 'http', 'https', 'ftp') and not os.path.isabs(src):
+-                src = os.path.join(base_dir, src)
++                src = os.path.abspath(os.path.join(base_dir, src))
+                 if os.path.normcase(src).startswith(base_dir) and os.path.isfile(src) and os.access(src, os.R_OK):
+                     with open(src, 'rb') as f:
+                         data = f.read()
+--- a/src/calibre/ebooks/metadata/book/base.py
++++ b/src/calibre/ebooks/metadata/book/base.py
+@@ -103,8 +103,15 @@
+                 # List of strings or []
+                 self.author = list(authors) if authors else []  # Needed for backward compatibility
+                 self.authors = list(authors) if authors else []
+-        from calibre.ebooks.metadata.book.formatter import SafeFormat
+-        self.formatter = SafeFormat() if formatter is None else formatter
++        if formatter is None:
++            from calibre.ebooks.metadata.book.formatter import SafeFormat
++            # Metadata objects are constructed from ebooks when reading
++            # metadata. These are untrusted and thus python templates must be
++            # disallowed
++            self.formatter = SafeFormat()
++            self.formatter.allow_python_templates = False
++        else:
++            self.formatter = formatter
+         self.template_cache = template_cache
+ 
+     def is_null(self, field):
+@@ -229,6 +236,8 @@
+         # We don't need to evaluate all the composites here because we
+         # are returning a "real" Metadata instance that has __get_attribute__.
+         m = Metadata(None)
++        # yoiCore: a copy of a book of the library keeps the Python columns of the user
++        m.formatter.allow_python_templates = self.formatter.allow_python_templates
+         object.__setattr__(m, '_data', copy.deepcopy(object.__getattribute__(self, '_data')))
+         # Also copy these two top-level attributes as they can appear in templates.
+         with suppress(AttributeError):
+--- a/src/calibre/ebooks/odt/input.py
++++ b/src/calibre/ebooks/odt/input.py
+@@ -28,10 +28,16 @@
+     def extract_pictures(self, zf):
+         if not os.path.exists('Pictures'):
+             os.makedirs('Pictures')
++        base = os.path.abspath(os.getcwd())
++        if not base.endswith(os.sep):
++            base += os.sep
+         for name in zf.namelist():
+             if name.startswith('Pictures') and name not in {'Pictures', 'Pictures/'}:
++                dest = os.path.abspath(os.path.join(base, name))
++                if os.path.commonprefix([base, dest]) != base:
++                    continue
+                 data = zf.read(name)
+-                with open(name, 'wb') as f:
++                with open(dest, 'wb') as f:
+                     f.write(data)
+ 
+     def apply_list_starts(self, root, log):
+--- a/src/calibre/ebooks/pdb/ereader/reader132.py
++++ b/src/calibre/ebooks/pdb/ereader/reader132.py
+@@ -90,6 +90,15 @@
+         img = data[62:]
+         return name, img
+ 
++    def image_dest(self, name, cwd):
++        base = os.path.abspath(cwd)
++        if not base.endswith(os.sep):
++            base += os.sep
++        ans = os.path.abspath(os.path.join(base, name))
++        if os.path.commonprefix([ans, base]) != base:
++            ans = ''
++        return ans
++
+     def get_text_page(self, number):
+         '''
+         Only palmdoc and zlib compressed are supported. The text is
+@@ -159,10 +168,11 @@
+         with CurrentDir(os.path.join(output_dir, 'images/')):
+             for i in range(self.header_record.num_image_pages):
+                 name, img = self.get_image(self.header_record.image_data_offset + i)
+-                images.append(name)
+-                with open(name, 'wb') as imgf:
+-                    self.log.debug(f'Writing image {name} to images/')
+-                    imgf.write(img)
++                if dest := self.image_dest(name, os.getcwd()):
++                    images.append(name)
++                    with open(dest, 'wb') as imgf:
++                        self.log.debug(f'Writing image {name} to images/')
++                        imgf.write(img)
+ 
+         opf_path = self.create_opf(output_dir, images, toc)
+ 
+@@ -212,5 +222,6 @@
+         with CurrentDir(output_dir):
+             for i in range(self.header_record.num_image_pages):
+                 name, img = self.get_image(self.header_record.image_data_offset + i)
+-                with open(name, 'wb') as imgf:
+-                    imgf.write(img)
++                if dest := self.image_dest(name, os.getcwd()):
++                    with open(dest, 'wb') as imgf:
++                        imgf.write(img)
+--- a/src/calibre/ebooks/pdb/ereader/reader202.py
++++ b/src/calibre/ebooks/pdb/ereader/reader202.py
+@@ -111,10 +111,10 @@
+         with CurrentDir(os.path.join(output_dir, 'images/')):
+             for i in range(self.header_record.non_text_offset, len(self.sections)):
+                 name, img = self.get_image(i)
+-                if name:
+-                    name = as_unicode(name)
++                name = as_unicode(name or b'')
++                if name and (dest := self.image_dest(name, os.getcwd())):
+                     images.append(name)
+-                    with open(name, 'wb') as imgf:
++                    with open(dest, 'wb') as imgf:
+                         self.log.debug(f'Writing image {name} to images/')
+                         imgf.write(img)
+ 
+@@ -150,6 +150,15 @@
+ 
+         return pml
+ 
++    def image_dest(self, name, cwd):
++        base = os.path.abspath(cwd)
++        if not base.endswith(os.sep):
++            base += os.sep
++        ans = os.path.abspath(os.path.join(base, name))
++        if os.path.commonprefix([ans, base]) != base:
++            ans = ''
++        return ans
++
+     def dump_images(self, output_dir):
+         '''
+         This is primarily used for debugging and 3rd party tools to
+@@ -161,5 +170,7 @@
+         with CurrentDir(output_dir):
+             for i in range(self.header_record.num_image_pages):
+                 name, img = self.get_image(self.header_record.image_data_offset + i)
+-                with open(name, 'wb') as imgf:
+-                    imgf.write(img)
++                name = as_unicode(name or b'')
++                if name and (dest := self.image_dest(name, os.getcwd())):
++                    with open(dest, 'wb') as imgf:
++                        imgf.write(img)
+--- a/src/calibre/ebooks/rb/reader.py
++++ b/src/calibre/ebooks/rb/reader.py
+@@ -67,6 +67,15 @@
+ 
+         return toc
+ 
++    def get_safe_path(self, output_dir, name):
++        base = os.path.abspath(output_dir)
++        if not base.endswith(os.sep):
++            base += os.sep
++        ans = os.path.abspath(os.path.join(base, name))
++        if os.path.commonprefix([ans, base]) != base:
++            ans = ''
++        return ans
++
+     def get_text(self, toc_item, output_dir):
+         if toc_item.flags in (1, 2):
+             return
+@@ -87,8 +96,9 @@
+         else:
+             output += self.stream.read(toc_item.size).decode('cp1252' if self.encoding is None else self.encoding, 'replace')
+ 
+-        with open(os.path.join(output_dir, toc_item.name.decode('utf-8')), 'wb') as html:
+-            html.write(output.replace('<TITLE>', '<TITLE> ').encode('utf-8'))
++        if path := self.get_safe_path(output_dir, toc_item.name.decode('utf-8')):
++            with open(path, 'wb') as html:
++                html.write(output.replace('<TITLE>', '<TITLE> ').encode('utf-8'))
+ 
+     def get_image(self, toc_item, output_dir):
+         if toc_item.flags != 0:
+@@ -97,8 +107,9 @@
+         self.stream.seek(toc_item.offset)
+         data = self.stream.read(toc_item.size)
+ 
+-        with open(os.path.join(output_dir, toc_item.name.decode('utf-8')), 'wb') as img:
+-            img.write(data)
++        if path := self.get_safe_path(output_dir, toc_item.name.decode('utf-8')):
++            with open(path, 'wb') as img:
++                img.write(data)
+ 
+     def extract_content(self, output_dir):
+         self.log.debug('Extracting content from file...')
+--- a/src/calibre/utils/filenames.py
++++ b/src/calibre/utils/filenames.py
+@@ -641,6 +641,20 @@
+                 filecopyfunc(src, df)
+ 
+ 
++def is_existing_subpath(child: str, parent: str) -> bool:
++    ' Check if child is under parent. If either child or parent dont exist, returns False. '
++    try:
++        parent = os.path.realpath(parent, strict=True)  # resolve symlinks
++        child = os.path.realpath(child, strict=True)
++    except OSError:
++        return False
++    parent = os.path.abspath(parent)
++    child = os.path.abspath(child)
++    if not parent.endswith(os.sep):
++        parent += os.sep
++    return child.startswith(parent)
++
++
+ rmtree = shutil.rmtree
+ 
+ 
+--- a/src/calibre/utils/formatter.py
++++ b/src/calibre/utils/formatter.py
+@@ -1717,6 +1717,7 @@
+         self._caller = None
+         self.python_context_object = None
+         self.database = None
++        self.allow_python_templates = None
+ 
+     def _do_format(self, val, fmt):
+         if not fmt or not val:
+@@ -1854,6 +1855,9 @@
+         return rslt
+ 
+     def compile_python_template(self, template):
++        if self.allow_python_templates is not None and not self.allow_python_templates:
++            raise ValueError(_('Python templates disallowed by policy for this formatter'))
++
+         def replace_func(mo):
+             return mo.group().replace('\t', '    ')
+ 
+--- a/src/calibre/utils/formatter_functions.py
++++ b/src/calibre/utils/formatter_functions.py
+@@ -600,7 +600,9 @@
+ 
+     def evaluate(self, formatter, kwargs, mi, locals, template):
+         template = template.replace('[[', '{').replace(']]', '}')
+-        return formatter.__class__().safe_format(template, kwargs, 'TEMPLATE', mi)
++        new_formatter = formatter.__class__()
++        new_formatter.allow_python_templates = formatter.allow_python_templates
++        return new_formatter.safe_format(template, kwargs, 'TEMPLATE', mi)
+ 
+ 
+ class BuiltinEval(BuiltinFormatterFunction):
+@@ -624,7 +626,9 @@
+     def evaluate(self, formatter, kwargs, mi, locals, template):
+         from calibre.utils.formatter import EvalFormatter
+         template = template.replace('[[', '{').replace(']]', '}')
+-        return EvalFormatter().safe_format(template, locals, 'EVAL', None)
++        new_formatter = EvalFormatter()
++        new_formatter.allow_python_templates = formatter.allow_python_templates
++        return new_formatter.safe_format(template, locals, 'EVAL', None)
+ 
+ 
+ class BuiltinAssign(BuiltinFormatterFunction):
+@@ -1072,6 +1076,8 @@
+     def evaluate(self, formatter, kwargs, mi, locals, val, pattern, *args):
+         from calibre.utils.formatter import EvalFormatter
+ 
++        allow_python = formatter.allow_python_templates
++
+         def repl(mo):
+             res = ''
+             if mo and mo.lastindex:
+@@ -1081,7 +1087,9 @@
+                         continue
+                     if len(args) > dex:
+                         template = args[dex].replace('[[', '{').replace(']]', '}')
+-                        res += EvalFormatter().safe_format(template, {'$': gv},
++                        new_formatter = EvalFormatter()
++                        new_formatter.allow_python_templates = allow_python
++                        res += new_formatter.safe_format(template, {'$': gv},
+                                            'EVAL', None, strip_results=False)
+                     else:
+                         res += gv
+@@ -2201,6 +2209,7 @@
+                  search_re, *args):
+         from calibre.utils.formatter import EvalFormatter
+ 
++        allow_python = formatter.allow_python_templates
+         l = [l.strip() for l in src_list.split(separator) if l.strip()]
+         res = []
+         for item in l:
+@@ -2213,7 +2222,9 @@
+                             continue
+                         if len(args) > dex:
+                             template = args[dex].replace('[[', '{').replace(']]', '}')
+-                            newval += EvalFormatter().safe_format(template, {'$': gv},
++                            new_formatter = EvalFormatter()
++                            new_formatter.allow_python_templates = allow_python
++                            newval += new_formatter.safe_format(template, {'$': gv},
+                                               'EVAL', None, strip_results=False)
+                         else:
+                             newval += gv

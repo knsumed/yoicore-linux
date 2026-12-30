@@ -34,20 +34,30 @@ LIBC = "sys-libs/glibc"
 # Exposed to the network or to other users' files on every system.
 URGENT = {
     "app-admin/sudo", "app-arch/xz-utils", "app-crypt/gnupg", "app-misc/ca-certificates",
-    "dev-libs/expat", "dev-libs/libxml2", "dev-libs/openssl", "dev-vcs/git", "media-libs/gstreamer",
+    "dev-libs/expat", "dev-libs/libxml2", "dev-vcs/git", "media-libs/gstreamer",
     "net-libs/gnutls",
     "net-misc/curl", "net-misc/openssh", "net-misc/rsync", "net-wireless/wpa_supplicant",
     "sys-libs/glibc", "sys-libs/pam", "www-client/firefox-bin",
 }
 # They open files and pages of strangers, and Gentoo and GURU update them late: where
-# their authors list the versions, and how one looks there.  Always urgent.
+# their authors list the versions, and how one looks there.  Urgent, except REPAIRED_HERE.
 AUTHORS = {
+    "app-text/calibre": ("https://github.com/kovidgoyal/calibre/info/refs?service=git-upload-pack",
+                         r"refs/tags/v(\d[\d.]*)\n"),
+    # Only its long-term branch, repaired until April 2030: Gentoo tests OpenSSL 4 in the same slot.
+    "dev-libs/openssl": ("https://github.com/openssl/openssl/info/refs?service=git-upload-pack",
+                         r"refs/tags/openssl-(3\.5\.\d+)\n"),
+    # Only its long-term branch, which is repaired until July 2027.
+    "media-gfx/blender": ("https://download.blender.org/source/", r'href="[^"]*blender-(4\.5\.\d+)\.tar\.xz"'),
     "app-office/libreoffice-bin": ("https://download.documentfoundation.org/libreoffice/stable/", r'href="(\d[\d.]*)/"'),
     "www-client/waterfox-bin": ("https://github.com/BrowserWorks/waterfox/info/refs?service=git-upload-pack",
                                 r"refs/tags/(\d[\d.]*)\n"),
     "www-client/zen-bin": ("https://github.com/zen-browser/desktop/info/refs?service=git-upload-pack",
                            r"refs/tags/(\d[\d.]*b)\n"),
 }
+# Versions of AUTHORS that carry the security repairs themselves, because the new version needs
+# other packages first: listed, but the run does not fail.  Our next version is urgent again.
+REPAIRED_HERE = {("app-text/calibre", "8.15.0")}
 # Advisories read by hand that do not concern our version.
 NOT_CONCERNED = {
     ("dev-php/composer", "202508-06"),  # says every version: Gentoo dropped the package
@@ -77,10 +87,10 @@ def no_revision(ver: str) -> str:
     return re.sub(r"-r\d+$", "", ver)
 
 
-def newest(pkgdir: Path, slot: str | None, eclasses: list[Path]) -> str | None:
-    """The newest version for amd64 in that slot, stable ones first (C45)."""
+def newest(pkgdir: Path, slot: str | None, eclasses: list[Path], arch: str = "amd64") -> str | None:
+    """The newest version for amd64 in that slot, stable ones first (C45); "~amd64": the testing ones only."""
     try:
-        return ig.choose_version(pkgdir, allow_testing=True, slot=slot, eclass_dirs=eclasses)[0]
+        return ig.choose_version(pkgdir, arch, allow_testing=True, slot=slot, eclass_dirs=eclasses)[0]
     except (SystemExit, ValueError):
         return None
 
@@ -174,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     eclasses = [a.gentoo / "eclass", a.guru / "eclass"]
     source = upstream_of((a.repo / "IMPORTS").read_text())
     moves = moved([a.gentoo, a.guru])
-    urgent, behind, renamed, gone, compared = [], [], [], [], 0
+    urgent, behind, testing, renamed, gone, compared = [], [], [], [], [], 0
     for asc in sorted((a.repo / "sec-keys/openpgp-keys-yoicore/files").glob("*.asc"))[-1:]:
         urgent += expiring(subprocess.run(["gpg", "--batch", "--show-keys", "--with-colons", asc], check=True,
                                           capture_output=True, text=True).stdout, time.time())
@@ -192,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         if cp in AUTHORS:
             compared += 1
             if ig.vercmp(new := newest_of_authors(cp), no_revision(ver)) > 0:
-                urgent.append(f"{cp} {ver}: {new}")
+                (behind if (cp, no_revision(ver)) in REPAIRED_HERE else urgent).append(f"{cp} {ver}: {new}")
             continue
         tree = upstreams.get(source.get(f"{cp}-{ver}", ""))
         if tree is None:
@@ -210,10 +220,15 @@ def main(argv: list[str] | None = None) -> int:
         # A revision of the same version is a repair of the recipe: ours has its own.
         if new and ig.vercmp(no_revision(new), no_revision(ver)) > 0:
             (urgent if cp in URGENT and cp != LIBC else behind).append(f"{cp} {ver}: {new}")
+        # A security repair can wait for weeks before Gentoo calls it stable.
+        elif (new := newest(tree / cp, slot, eclasses, "~amd64")) and ig.vercmp(no_revision(new), no_revision(ver)) > 0:
+            (urgent if cp in URGENT and cp != LIBC else testing).append(f"{cp} {ver}: {new}")
 
     print(f"# Watch\n\n{compared} recipes compared: {len(urgent)} urgent, {len(behind)} behind, "
+          f"{len(testing)} newer in testing, "
           f"{len(renamed)} renamed, {len(gone)} removed upstream.")
     for title, items in (("Urgent", urgent), ("Newer version upstream", behind),
+                         ("Newer, still testing in Gentoo", testing),
                          ("Renamed upstream", renamed), ("Removed upstream", gone)):
         print(f"\n## {title} ({len(items)})\n")
         print("\n".join(f"- {i}" for i in items) or "Nothing.")
