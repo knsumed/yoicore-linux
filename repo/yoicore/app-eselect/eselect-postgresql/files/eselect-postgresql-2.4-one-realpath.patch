@@ -1,0 +1,42 @@
+One realpath for all links of a directory, not one for each: 16 s before, 3 s after.
+
+--- a/postgresql.eselect
++++ b/postgresql.eselect
+@@ -315,7 +315,7 @@
+ 		fi
+ 	done
+ 
+-	local l path
++	local i l links path targets
+ 	for path in "${paths[@]}" ; do
+ 		# If $path is a link that belongs to the active slot, it can be removed
+ 		# without invoking find.
+@@ -325,13 +325,26 @@
+ 		fi
+ 
+ 		# If path is a real directory, symlinks need to be found within it.
+-		for l in $(find "${path}" -mindepth 1 -maxdepth 1 -type l) ; do
++		# All at once: a process for each link of /usr/bin took 15 seconds.
++		mapfile -t links < <(find "${path}" -mindepth 1 -maxdepth 1 -type l)
++		[[ ${#links[@]} -eq 0 ]] && continue
++		mapfile -t targets < <(canonicalise -m "${links[@]}")
++		# It leaves out a link that it cannot follow.
++		if [[ ${#targets[@]} -ne ${#links[@]} ]] ; then
++			targets=()
++			for l in "${links[@]}" ; do
++				targets+=( "$(canonicalise -m "${l}")" )
++			done
++		fi
++
++		for i in "${!links[@]}" ; do
++			l=${links[i]}
+ 			# Skip the slot specific links (e.g., psql96) in /usr/bin and
+ 			# /usr/share/man as they're managed by their ebuilds
+ 			[[ ${l} == ${USR_PATH}/bin/*${slot/.} ]] && continue
+ 			[[ ${l} == ${USR_PATH}/share/man/man?/*${slot/.}* ]] && continue
+ 
+-			if is_active_slot_link "${l}" ; then
++			if [[ ${targets[i]} == *postgresql-${slot}* ]] ; then
+ 				rm "${l}" || write_warning_msg "Couldn't remove: ${l}"
+ 			fi
+ 		done

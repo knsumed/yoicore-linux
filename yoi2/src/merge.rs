@@ -522,7 +522,8 @@ pub fn install(
     let tmp = cat_dir.join(format!("-MERGING-{pf}"));
     let mut preinst = text("DEFINED_PHASES").split_whitespace().any(|p| p == "preinst");
     let env = meta.get("environment.bz2").map(Vec::as_slice).filter(|_| preinst);
-    let skipped = scripts.usual_preinst(root, env, old.is_none());
+    let old_version = old.map(|o| o.pkg.cpv().version.to_string());
+    let skipped = scripts.usual_preinst(root, env, old_version.as_deref());
     preinst &= skipped.is_none();
     let mut account = false; // made here, without the package's scripts
     if dest.join(vdb::UNFINISHED).exists() {
@@ -536,7 +537,6 @@ pub fn install(
     let portage_tmp = stage.join("portage-tmp");
     let version = entry.cpv().version.to_string();
     let replaced = [("REPLACED_BY_VERSION", OsStr::new(&version))];
-    let old_version = old.map(|o| o.pkg.cpv().version.to_string());
     let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
     let result = (|| -> io::Result<Vec<Entry>> {
         let mut files = match unpacked {
