@@ -5,7 +5,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{mpsc, Condvar, Mutex};
+use std::sync::{mpsc, Condvar, Mutex, OnceLock};
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
@@ -23,7 +23,8 @@ use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
 use yoi2::snapshot::{self, Store};
-use yoi2::{bar, resolve, say, world};
+use yoi2::world::Unfinished;
+use yoi2::{bar, kernels, resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
 
@@ -421,7 +422,18 @@ fn load_index(o: &Opts) -> Result<&'static Index, String> {
 }
 
 fn installed(o: &Opts) -> Result<&'static [Installed], String> {
-    vdb::read_all(&o.root).map(|v| keep(v).as_slice()).map_err(|e| format!("installed packages: {e}"))
+    let mut all = vdb::read_all(&o.root).map_err(|e| format!("installed packages: {e}"))?;
+    if let Some(u) = unfinished(o)? {
+        // An entry that a power cut emptied.
+        for p in all.iter_mut().map(|i| &mut i.pkg).filter(|p| p.slot.is_empty()) {
+            p.slot = u.packages.get(&p.cpv).cloned().unwrap_or_default();
+        }
+    }
+    Ok(keep(all).as_slice())
+}
+
+fn unfinished(o: &Opts) -> Result<Option<Unfinished>, String> {
+    Unfinished::read(&o.root).map_err(|e| e.to_string())
 }
 
 fn confirm(o: &Opts, question: &str) -> bool {
@@ -444,7 +456,7 @@ fn mib(n: u64) -> String {
 
 const REPUBLISHED: &str = "\n       The packages were published again: sudo yoi refresh, then the same command.";
 
-/// A file of our list may be gone from the binhost, replaced by a newer build:
+/// A file of our list may be gone from the binhost, or replaced by a newer build:
 /// nothing is installed yet, so start again with the new list.
 fn once_more(o: &Opts, e: String, run: impl Fn() -> Result<(), String>) -> Result<(), String> {
     if !e.ends_with(REPUBLISHED) {
@@ -490,6 +502,13 @@ fn install(o: &Opts) -> Result<(), String> {
     }
     let (sets, names): (Vec<&String>, Vec<&String>) = o.args.iter().partition(|w| w.starts_with('@'));
     let asked: Vec<Atom> = names.iter().filter_map(|w| r_atom(idx, inst, w)).collect();
+    let sets: Vec<String> = sets.into_iter().cloned().collect();
+    // A system from before this list gets it from `yoi update`, which must
+    // still name what its older sets gained.
+    let known = o.root.join(world::OFFERED).exists()
+        || world::lines(&o.root, world::WORLD_SETS).map_err(|e| e.to_string())?.is_empty();
+    // Before the installation, which may bring newer sets.
+    let members = if known { yoi2::sets::expand(&o.root, &sets)? } else { Vec::new() };
     if apply(o, idx, inst, &plan)? {
         // Portage's record of what the user asked for, not a dependency.
         // Repairing an installed package is not asking for it.
@@ -498,10 +517,12 @@ fn install(o: &Opts) -> Result<(), String> {
             .filter(|a| !(o.reinstall && inst.iter().any(|i| a.matches(&i.pkg.candidate()))))
             .map(|a| a.slot.as_ref().map_or_else(|| a.cp(), |s| format!("{}:{s}", a.cp())))
             .collect();
-        let sets: Vec<String> = sets.into_iter().cloned().collect();
-        for (file, add) in [(world::WORLD, atoms), (world::WORLD_SETS, sets)] {
+        for (file, add) in [(world::WORLD, atoms), (world::WORLD_SETS, sets), (world::OFFERED, members)] {
             world::edit(&o.root, file, &add, &|_| false).map_err(|e| format!("{file}: {e}"))?;
         }
+    }
+    if unfinished(o)?.is_some() {
+        say!("note: an earlier update was interrupted: sudo yoi update finishes it");
     }
     Ok(())
 }
@@ -510,6 +531,7 @@ fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resol
     let mut r = Resolver::new(idx, inst);
     r.held = held(o)?;
     r.reinstall = o.reinstall;
+    r.unfinished = unfinished(o)?.into_iter().flat_map(|u| u.packages.into_keys()).collect();
     r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
     r.roots = roots_without(o, &[]).unwrap_or_else(|e| {
         say!("note: {e}; every installed package counts as asked for");
@@ -527,14 +549,34 @@ fn held(o: &Opts) -> Result<HashSet<String>, String> {
 }
 
 fn update(o: &Opts, idx: &Index) -> Result<(), String> {
+    let cut = unfinished(o)?.is_some();
+    if cut {
+        say!(":: the last update was interrupted: this one finishes it");
+    }
     let inst = installed(o)?;
     let plan = resolver(o, idx, inst)?.update_all().map_err(|e| e.join("\n       "))?;
-    apply(o, idx, inst, &plan)?;
-    if plan.steps.is_empty() {
+    let done = apply(o, idx, inst, &plan)?;
+    if cut && done {
+        let mut left = unfinished(o)?.unwrap_or_default();
+        // A script failed again; the others cannot be had any more: the plan
+        // said so.
+        left.packages.retain(|p, _| plan.steps.iter().any(|s| idx.pkgs[s.pkg].cpv == *p));
+        if left.packages.is_empty() {
+            left.version = None;
+        }
+        if std::mem::take(&mut left.flush) {
+            snapshot::flush_on_commit(&o.root, false); // with nothing to install
+        }
+        left.write(&o.root).map_err(|e| e.to_string())?;
+    }
+    if plan.steps.is_empty() && (done || !cut) {
         say!("everything is up to date");
     }
     if !o.dry_run && !o.download_only {
-        let n = not_needed(o, installed(o)?).map_or(0, |list| list.len());
+        let inst = installed(o)?;
+        // The next update removes old kernels itself.
+        let other = |i: &&usize| cp_of(&inst[**i].pkg.cpv) != kernels::KERNEL;
+        let n = not_needed(o, inst).map_or(0, |list| list.iter().filter(other).count());
         if n > 0 {
             say!("note: nothing needs {n} of the installed packages any more: sudo yoi remove --unneeded");
         }
@@ -543,17 +585,25 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
 }
 
 /// Before the first change of an update; an update without it is still better
-/// than none.
-fn keep_version(o: &Opts, n: usize) {
-    static ONCE: AtomicBool = AtomicBool::new(false);
-    if o.root != Path::new("/") || snapshot::running().is_none() || ONCE.swap(true, Ordering::Relaxed) {
-        return;
+/// than none. `before`: the version kept by one that was interrupted; another
+/// would push out the last good one, a try at a time.
+fn keep_version(o: &Opts, n: usize, before: Option<u32>) -> Option<u32> {
+    static KEPT: OnceLock<Option<u32>> = OnceLock::new();
+    if o.root != Path::new("/") || snapshot::running().is_none() {
+        return None;
     }
     let s = if n == 1 { "" } else { "s" };
-    match Store::open().and_then(|store| store.take(&format!("before the update of {n} package{s}"))) {
-        Ok(id) => say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)"),
-        Err(e) => say!("note: no way back from this update: {e}"),
-    }
+    let keep = || {
+        let store = Store::open()?;
+        if let Some(id) = before.filter(|id| store.list().iter().any(|v| v.0 == *id)) {
+            say!(":: the system from before the interrupted update is still kept: version {id} (sudo yoi rollback)");
+            return Ok(id);
+        }
+        let id = store.take(&format!("before the update of {n} package{s}"))?;
+        say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)");
+        Ok(id)
+    };
+    *KEPT.get_or_init(|| keep().map_err(|e: String| say!("note: no way back from this update: {e}")).ok())
 }
 
 fn rollback(o: &Opts) -> Result<(), String> {
@@ -601,24 +651,75 @@ fn set_members(o: &Opts) -> Result<Vec<String>, String> {
     yoi2::sets::expand(&o.root, &sets)
 }
 
-/// Offers what the new recipes added to the user's sets.  Only that: a
-/// package of a set that the user removed does not come back.
+/// Offers what the user's sets gained, once: a package of a set that the user
+/// removed does not come back. `before`: the members when this run started.
 fn new_in_sets(o: &Opts, before: &[String]) -> Result<(), String> {
     let mut words = set_members(o)?;
-    words.retain(|w| !before.contains(w));
-    if words.is_empty() {
+    let offered = world::lines(&o.root, world::OFFERED).map_err(|e| e.to_string())?;
+    let mut once = HashSet::new(); // several sets can have it
+    words.retain(|w| !offered.contains(w) && once.insert(w.clone()));
+    if words.is_empty() || o.download_only {
         return Ok(());
     }
     let (idx, inst) = (load_index(o)?, installed(o)?);
     let r = resolver(o, idx, inst)?;
-    let mut new = words.iter().map(|w| Atom::parse(w)).collect::<Result<Vec<Atom>, String>>()?;
-    new.retain(|a| idx.contains_cp(&a.cp()) && !r.is_provided(a) && !inst.iter().any(|i| cp_of(&i.pkg.cpv) == a.cp()));
-    if new.is_empty() {
+    let atoms = words.iter().map(|w| Atom::parse(w)).collect::<Result<Vec<Atom>, String>>()?;
+    let here = |a: &Atom| r.is_provided(a) || inst.iter().any(|i| cp_of(&i.pkg.cpv) == a.cp());
+    // What the repository does not have yet is offered when it does.
+    let (mut seen, mut new): (Vec<String>, Vec<Atom>) = (Vec::new(), Vec::new());
+    for (w, a) in words.into_iter().zip(atoms) {
+        let here = here(&a);
+        if here || idx.contains_cp(&a.cp()) {
+            seen.push(w);
+        }
+        if !here && idx.contains_cp(&a.cp()) {
+            new.push(a);
+        }
+    }
+    let known = o.root.join(world::OFFERED).exists();
+    if r.install(&new).is_err() {
+        // One that cannot be installed must not keep the others away.
+        let mut fit = Vec::new();
+        for a in new {
+            fit.push(a);
+            if let Err(e) = resolver(o, idx, inst)?.install(&fit) {
+                let a = fit.pop().unwrap();
+                say!("note: {} of your sets cannot be installed now: {}", a.name, e.join("\n      "));
+                // Without a list the user may have removed it: never by itself.
+                seen.retain(|w| !known || *w != a.to_string());
+            }
+        }
+        new = fit;
+    }
+    let names = |list: &[Atom], sep: &str| list.iter().map(|a| a.name.as_str()).collect::<Vec<_>>().join(sep);
+    // A system from before this list: new, or removed by the user? Only the
+    // user knows, and with --yes nobody asks.
+    let mut unsure = Vec::new();
+    let asks = !o.yes && !o.dry_run;
+    if !known && !asks {
+        (unsure, new) = new.into_iter().partition(|a| before.contains(&a.to_string()));
+    }
+    let mut answered = true;
+    if !new.is_empty() {
+        if known || !asks {
+            say!("\n:: new in the sets you installed: {}", names(&new, ", "));
+        } else {
+            say!("\n:: your sets have these packages, but they are not installed (new, or removed by you): {}", names(&new, ", "));
+            say!("   Asked only once. For some of them: answer n, then sudo yoi install NAME");
+        }
+        let plan = resolver(o, idx, inst)?.install(&new).map_err(|e| e.join("\n       "))?;
+        answered = apply(o, idx, inst, &plan)? || io::stdin().is_terminal();
+    }
+    if !unsure.is_empty() {
+        say!("note: not installed, though your sets have them: {}", names(&unsure, ", "));
+        say!("      To install them: sudo yoi install {}", names(&unsure, " "));
+        say!("      To be asked once instead: sudo yoi update");
         return Ok(());
     }
-    say!("\n:: new in the sets you installed: {}", new.iter().map(|a| a.name.as_str()).collect::<Vec<_>>().join(", "));
-    let plan = r.install(&new).map_err(|e| e.join("\n       "))?;
-    apply(o, idx, inst, &plan).map(|_| ())
+    if o.dry_run || !answered {
+        return Ok(());
+    }
+    world::edit(&o.root, world::OFFERED, &seen, &|_| false).map_err(|e| format!("{}: {e}", world::OFFERED))
 }
 
 /// Shows the plan and carries it out; false: the user did not want it.
@@ -646,7 +747,14 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             }
         }
     }
-    for w in &plan.warnings {
+    let old = if o.command == "update" && !o.download_only { old_kernels(o, inst, plan)? } else { Vec::new() };
+    if !old.is_empty() {
+        say!("\nRemoved, because newer kernels are there:");
+        old.iter().for_each(|&j| say!("  {}", inst[j].pkg.cpv));
+    }
+    // "not in the repository, kept"
+    let leaves = |w: &str| old.iter().any(|&j| w.strip_prefix(inst[j].pkg.cpv.as_str()).is_some_and(|w| w.starts_with(':')));
+    for w in plan.warnings.iter().filter(|w| !leaves(w)) {
         say!("note: {w}");
     }
     say!("\nDownload size: {}", mib(size));
@@ -688,6 +796,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         gate.0.lock().unwrap().insert(k);
         gate.1.notify_all();
     };
+    let mut left = unfinished(o)?.unwrap_or_default();
+    // By name: a newer version may take the place of the one that was cut.
+    let cut: HashSet<String> = left.packages.keys().map(|p| cp_of(p).to_string()).collect();
     let mut changed = None; // the owners, once files of the system may have changed
     let result = std::thread::scope(|sc| {
         let (tx, rx) = mpsc::channel::<(usize, Result<merge::Image, String>)>();
@@ -725,7 +836,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 Ok(()) => {}
             });
             if !errors.is_empty() {
-                let hint = if errors.iter().any(|e| e.contains(": not found")) { REPUBLISHED } else { "" };
+                let hint = if errors.iter().any(|e| fetch::outdated(e)) { REPUBLISHED } else { "" };
                 return Err(errors.join("\n       ") + hint);
             }
             let mut errors = bad.into_inner().unwrap();
@@ -765,6 +876,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                     say!("({}/{n}) installing {}", k + 1, cpv(k));
                 }
                 let old = s.replaces.map(|j| &inst[j]);
+                owners.cut = cut.contains(cp_of(cpv(k)));
                 let notes = merge::install(&o.root, &job.dest, &idx.pkgs[s.pkg], old, owners, &scripts, Some(files))
                     .map_err(|e| trouble(cpv(k), e))?;
                 for note in notes {
@@ -782,13 +894,31 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 say!("downloaded to {}", cache.display());
                 return Ok(false);
             }
+            let mut owners = load.unwrap().join().unwrap_or_else(|e| std::panic::resume_unwind(e)).map_err(|e| e.to_string())?;
             if o.command == "update" {
-                keep_version(o, n);
+                // First: /boot needs room for the version to keep and the new kernel.
+                let mut stay: Vec<&Installed> = inst.iter().collect();
+                for &j in &old {
+                    match remove_one(o, &inst[j], &mut owners, &scripts) {
+                        Ok(()) => stay.retain(|p| p.dir != inst[j].dir),
+                        Err(e) => say!("note: {e}"),
+                    }
+                }
+                clean_boot(o, stay.into_iter());
+                left.version = keep_version(o, n, left.version);
+            }
+            left.packages.extend(plan.steps.iter().map(|s| &idx.pkgs[s.pkg]).map(|p| (p.cpv.clone(), p.slot_name().to_string())));
+            // Also what a killed yoi left on.
+            left.flush |= snapshot::flush_on_commit(&o.root, true);
+            if let Err(e) = left.write(&o.root) {
+                if left.flush {
+                    snapshot::flush_on_commit(&o.root, false);
+                }
+                return Err(format!("nothing was installed: var/lib/yoi: {e}"));
             }
             if snapshot {
                 (0..n).for_each(&ahead);
             }
-            let mut owners = load.unwrap().join().unwrap_or_else(|e| std::panic::resume_unwind(e)).map_err(|e| e.to_string())?;
             let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
             owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
             owners.restore = o.reinstall;
@@ -812,11 +942,56 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     for note in cleaned.iter().flatten() {
         say!("note: {note}");
     }
-    finish(&o.root, &owners, &scripts);
+    let failed = finish(&o.root, &owners, &scripts);
+    let ok = result.is_ok() && cleaned.is_ok();
+    // These are whole, and on the disk; the others count only if they are there.
+    let whole: HashSet<&str> = (0..merged.into_inner()).map(cpv).collect();
+    left.packages.retain(|p, _| (failed.contains(p) || !whole.contains(p.as_str())) && o.root.join(vdb::VDB).join(p).exists());
+    if ok && o.command == "update" && left.packages.is_empty() {
+        left.version = None;
+    }
+    if std::mem::take(&mut left.flush) {
+        snapshot::flush_on_commit(&o.root, false);
+    }
+    if let Err(e) = left.write(&o.root) {
+        say!("note: var/lib/yoi: {e}");
+    }
+    if ok {
+        for j in &jobs {
+            let _ = fs::remove_file(&j.dest);
+        }
+    }
     if result.is_ok() {
         say!(":: {n} package{} installed", if n == 1 { "" } else { "s" });
     }
     result.and(cleaned.map(|_| true))
+}
+
+/// The kernels that an update removes (C114).
+fn old_kernels(o: &Opts, inst: &[Installed], plan: &Plan) -> Result<Vec<usize>, String> {
+    let mut old = kernels::sort(&o.root, inst).1;
+    // Without a list of what the user asked for, none.
+    if old.is_empty() || held(o)?.contains(kernels::KERNEL) {
+        return Ok(Vec::new());
+    }
+    let Ok(roots) = roots_without(o, &[]) else { return Ok(Vec::new()) };
+    let asked = best_matching(inst, &roots);
+    let planned = |j| plan.steps.iter().any(|s| s.replaces == Some(j) || s.removes.iter().any(|r| r.0 == j));
+    let mut gone = HashSet::new();
+    old.retain(|&j| {
+        gone.insert(j);
+        let goes = !asked.contains(&j) && !planned(j) && resolve::broken_without(inst, &gone).is_empty();
+        goes || !gone.remove(&j)
+    });
+    Ok(old)
+}
+
+fn clean_boot<'a>(o: &Opts, inst: impl Iterator<Item = &'a Installed>) {
+    match kernels::clean_boot(&o.root, inst) {
+        Ok(0) => {}
+        Ok(n) => say!(":: /boot: the files of {n} old kernel{} are deleted", if n == 1 { "" } else { "s" }),
+        Err(e) => say!("note: old kernels in /boot: {e}"),
+    }
 }
 
 fn remove_one(o: &Opts, p: &Installed, owners: &mut Owners, scripts: &Scripts) -> Result<(), String> {
@@ -864,14 +1039,21 @@ mod stop {
     }
 }
 
-/// After the files changed: the caches, and all of it on the disk.
-fn finish(root: &Path, owners: &Owners, scripts: &Scripts) {
+/// After the files changed: the caches, and all of it on the disk. The
+/// packages whose last script failed.
+fn finish(root: &Path, owners: &Owners, scripts: &Scripts) -> Vec<String> {
     if owners.libs_changed {
         ldconfig(root);
     }
-    for note in scripts.finish(root) {
+    let (notes, failed) = scripts.finish(root);
+    for note in notes {
         say!("note: {note}");
     }
+    sync_disks(root);
+    failed
+}
+
+fn sync_disks(root: &Path) {
     unsafe extern "C" {
         fn syncfs(fd: i32) -> i32;
     }
@@ -980,7 +1162,7 @@ fn remove(o: &Opts) -> Result<(), String> {
         }
         // Every other package stays with what it needs, asked for or not.
         let mut keep = best_matching(inst, &roots_without(o, &sets)?);
-        keep.extend(running_kernel(o, inst));
+        keep.extend(kernels::sort(&o.root, inst).0);
         keep.extend((0..inst.len()).filter(|i| !extra.contains(i)));
         keep.retain(|i| !doomed.contains(i));
         let needed = resolve::needed(inst, keep, &doomed)?;
@@ -1030,7 +1212,12 @@ fn remove(o: &Opts) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     if result.is_ok() {
         world::edit(&o.root, world::WORLD_SETS, &[], &|l| sets.iter().any(|s| *s == l)).map_err(|e| e.to_string())?;
+        // Another set may gain one of them later.
+        if !sets.is_empty() && let Ok(left) = set_members(o) {
+            world::edit(&o.root, world::OFFERED, &[], &|l| !left.iter().any(|m| m == l)).map_err(|e| e.to_string())?;
+        }
     }
+    clean_boot(o, inst.iter().enumerate().filter(|(i, _)| !gone.contains(i)).map(|(_, p)| p));
     finish(&o.root, &owners, &scripts);
     result
 }
@@ -1055,16 +1242,9 @@ fn unneeded(o: &Opts) -> Result<(), String> {
 
 fn not_needed(o: &Opts, inst: &[Installed]) -> Result<Vec<usize>, String> {
     let mut keep = best_matching(inst, &roots_without(o, &[])?);
-    keep.extend(running_kernel(o, inst));
+    keep.extend(kernels::sort(&o.root, inst).0);
     let needed = resolve::needed(inst, keep, &BTreeSet::new())?;
     Ok((0..inst.len()).filter(|i| !needed.contains(i)).collect())
-}
-
-/// The kernel in use: the way back when a new one does not start.
-fn running_kernel(o: &Opts, inst: &[Installed]) -> Option<usize> {
-    let release = fs::read_to_string(o.root.join("proc/sys/kernel/osrelease")).ok()?;
-    let version = release.trim().split('-').next()?.to_string();
-    inst.iter().position(|i| cp_of(&i.pkg.cpv) == "sys-kernel/vanilla-kernel" && i.pkg.cpv().version.to_string() == version)
 }
 
 fn hold(o: &Opts) -> Result<(), String> {
@@ -1092,16 +1272,25 @@ fn unhold(o: &Opts) -> Result<(), String> {
 
 fn clean(o: &Opts) -> Result<(), String> {
     let dir = cache_dir(o).join("pkgs");
-    let size: u64 = fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| Some(e.metadata().ok()?.len())).sum();
     if o.dry_run {
+        let size: u64 = fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| Some(e.metadata().ok()?.len())).sum();
         say!("{} in {}", mib(size), dir.display());
         return Ok(());
     }
     let _ = fs::remove_dir_all(merge::stage_root(&o.root)); // of a run cut short
+    // Not the size of the files: a snapshot can still hold them.
+    sync_disks(&o.root);
+    let before = snapshot::free(&cache_dir(o))?;
     match fs::remove_dir_all(&dir) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.display())),
-        _ => say!("deleted {} of downloaded packages", mib(size)),
+        _ => {}
     }
+    if o.root == Path::new("/") && snapshot::running().is_some() {
+        Store::open()?.drop_downloads();
+    }
+    sync_disks(&o.root);
+    let freed = snapshot::free(&cache_dir(o))?.saturating_sub(before);
+    say!("the downloaded packages are deleted: {} freed", mib(freed));
     Ok(())
 }
 
@@ -1201,6 +1390,10 @@ fn check(o: &Opts) -> Result<(), String> {
                 let mut real = merge::Real::new(&o.root);
                 while let Some(&i) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let cpv = &inst[i].pkg.cpv;
+                    // Never empty but after a power cut, as its other files then.
+                    if fs::metadata(inst[i].dir.join("SLOT")).is_ok_and(|m| m.len() == 0) {
+                        bad.lock().unwrap().insert(format!("{cpv}: file list: lost in a power cut"));
+                    }
                     let entries = inst[i].contents().unwrap_or_else(|e| {
                         bad.lock().unwrap().insert(format!("{cpv}: file list: {e}"));
                         Vec::new()

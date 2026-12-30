@@ -542,16 +542,18 @@ impl Scripts {
         known
     }
 
-    /// Once, after the last package: what the usual scripts asked for.
-    pub fn finish(&self, root: &Path) -> Notes {
+    /// Once, after the last package: what the usual scripts asked for. Also the
+    /// packages whose initramfs could not be made.
+    pub fn finish(&self, root: &Path) -> (Notes, Vec<String>) {
+        let mut failed = Vec::new();
         let mut notes = self.runner.wait();
         let mut hooks = std::mem::take(&mut *self.hooks.lock().unwrap());
         if hooks.remove(&Hook::Env) {
             self.env_update(root, false, &mut notes);
         }
         // After env-update: their scripts use the PATH of the new packages.
-        // shortcut: only in memory; a power cut before this leaves a new kernel
-        // out of /boot (the old one still starts). Save the list if that hurts.
+        // Only in memory: after a power cut before this, the next update
+        // installs these packages again (`world::Unfinished`).
         let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
         held.sort_by_key(|h| h.0);
         let last = held.last().map(|h| h.0);
@@ -559,7 +561,11 @@ impl Scripts {
             // Never if only modules are left: not all of them make one.
             let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
             let env = [(LATER.0, OsStr::new(LATER.1))];
-            self.run(root, vdb_dir, "postinst", if later { &env } else { &[] }, &mut notes);
+            if let Err(e) = self.call(root, vdb_dir, "postinst", if later { &env } else { &[] }, false, &mut notes) {
+                let cpv = vdb_dir.strip_prefix(root.join(crate::vdb::VDB)).unwrap_or(vdb_dir).display().to_string();
+                notes.push(format!("{e}; yoi update installs {cpv} again until it works"));
+                failed.push(cpv);
+            }
         }
         if self.ebuild.is_some() {
             // What Portage leaves of each script.
@@ -569,7 +575,7 @@ impl Scripts {
             let all: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
             all.into_iter().filter_map(|h| h.join().unwrap_or_else(|_| Err("a cache was not refreshed".into())).err()).collect::<Notes>()
         }));
-        notes
+        (notes, failed)
     }
 
     /// Until the postinsts so far are done: before files are replaced or

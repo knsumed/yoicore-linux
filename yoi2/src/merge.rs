@@ -78,6 +78,9 @@ pub struct Owners {
     pub leaving: HashSet<String>,
     /// Bring back configuration files the user deleted (`--reinstall`).
     pub restore: bool,
+    /// The package to install next was in an update that was cut short: an
+    /// empty configuration file is damage, not the user's.
+    pub cut: bool,
     /// Libraries of replaced versions, by package, with their [`Real`] names:
     /// they stay until the programs that use them are replaced too.
     old_libs: Vec<(String, Vec<(String, Entry)>)>,
@@ -101,6 +104,7 @@ impl Owners {
             dirs: HashMap::new(),
             leaving: HashSet::new(),
             restore: false,
+            cut: false,
             old_libs: Vec::new(),
             libs_changed: false,
             // As the profile has it; packages add to both in /etc/env.d, the
@@ -868,6 +872,8 @@ fn check_collisions(
             Some(_) if other(&path).is_none() => {}
             Some(o) => collisions.push(format!("{rel}: belongs to {o}")),
             None if m.is_dir() || owners.protected(rel) => {}
+            // Its list of files was lost in a power cut.
+            None if old.is_empty() && owners.leaving.contains(cpv) => {}
             None => notes.push(format!("{cpv}: replaced the unowned file {rel}")),
         }
         if m.is_dir() {
@@ -945,7 +951,12 @@ fn merge_files(
         if owners.protected(rel) {
             let old = old.get(rel.as_str());
             let there = fs::symlink_metadata(&target).is_ok();
-            let mine = match there {
+            let emptied = owners.cut && m.is_file() && m.len() > 0
+                && fs::symlink_metadata(&target).is_ok_and(|m| m.is_file() && m.len() == 0);
+            if emptied {
+                notes.push(format!("{rel} was empty after the interrupted update: it is installed again"));
+            }
+            let mine = !emptied && match there {
                 true => !same(new, &target)? && !old.map_or(Ok(false), |o| same(o, &target))?,
                 false => old.is_some() && !owners.restore,
             };
@@ -1440,7 +1451,7 @@ mod tests {
             scripts.postinst(&env.root, &dir, None, None, false, &mut Notes::new());
         };
         let made = || {
-            assert!(scripts.finish(&env.root).is_empty());
+            assert!(scripts.finish(&env.root).0.is_empty());
             let text = fs::read_to_string(&log).unwrap_or_default();
             let _ = fs::remove_file(&log);
             text.lines().filter(|l| *l != "postinst").map(str::to_string).collect::<Vec<_>>()

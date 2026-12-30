@@ -16,6 +16,12 @@ KEYWORDS="amd64"
 DEPEND="dev-libs/icu:="
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	# ICU and all the rest use libstdc++
+	sed -i -e 's/ -stdlib=libc++//' CMakeLists.txt || die
+	cmake_src_prepare
+}
+
 src_install() {
 	cmake_src_install
 	insinto /usr/share/${PN}

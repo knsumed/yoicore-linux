@@ -8,13 +8,15 @@
 use crate::atom::Atom;
 use crate::sets;
 use crate::version::Cpv;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::Path;
 
 pub const WORLD: &str = "var/lib/portage/world";
 pub const WORLD_SETS: &str = "var/lib/portage/world_sets";
+/// The members of the user's sets that were offered or installed (C114).
+pub const OFFERED: &str = "var/lib/yoi/set-members";
 pub const HOLD: &str = "etc/yoi/hold";
 const SYSTEM: [&str; 2] = [
     "usr/share/yoicore/repo/profiles/yoicore/amd64/packages",
@@ -57,6 +59,8 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
     }
     let tmp = path.with_extension("yoi-new");
     fs::write(&tmp, text)?;
+    // Else a power cut can leave the name with nothing in it.
+    fs::File::open(&tmp)?.sync_all()?;
     if let Ok(m) = fs::metadata(&path) {
         // Portage's group must still be able to write it.
         use std::os::unix::fs::MetadataExt;
@@ -64,6 +68,58 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
         let _ = std::os::unix::fs::chown(&tmp, Some(m.uid()), Some(m.gid()));
     }
     fs::rename(tmp, path)
+}
+
+const UNFINISHED: &str = "var/lib/yoi/unfinished";
+
+/// There while packages change (C112): after a power cut their files can be
+/// empty, and their last scripts did not run.
+#[derive(Default, Debug, PartialEq)]
+pub struct Unfinished {
+    /// The version of the system from before.
+    pub version: Option<u32>,
+    /// yoi turned `flushoncommit` on, not the user.
+    pub flush: bool,
+    /// `category/name-version` and slot: a damaged entry no longer knows it.
+    pub packages: BTreeMap<String, String>,
+}
+
+impl Unfinished {
+    pub fn read(root: &Path) -> io::Result<Option<Unfinished>> {
+        if !root.join(UNFINISHED).exists() {
+            return Ok(None);
+        }
+        let lines = lines(root, UNFINISHED)?;
+        Ok(Some(Unfinished {
+            version: lines.iter().find_map(|l| l.strip_prefix("version ")?.parse().ok()),
+            flush: lines.contains("flush"),
+            packages: lines.iter().filter_map(|l| l.split_once(':')).map(|(p, slot)| (p.into(), slot.into())).collect(),
+        }))
+    }
+
+    /// On the disk when it returns; with nothing in it, the file goes.
+    pub fn write(&self, root: &Path) -> io::Result<()> {
+        let path = root.join(UNFINISHED);
+        let dir = path.parent().unwrap();
+        if *self == Unfinished::default() {
+            return match fs::remove_file(&path) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+                r => r.and_then(|()| fs::File::open(dir)?.sync_all()),
+            };
+        }
+        let new_dir = !dir.exists();
+        fs::create_dir_all(dir)?;
+        let mut text = self.version.map_or(String::new(), |v| format!("version {v}\n"));
+        text += if self.flush { "flush\n" } else { "" };
+        self.packages.iter().for_each(|(p, slot)| text += &format!("{p}:{slot}\n"));
+        let tmp = path.with_extension("yoi-new");
+        let mut f = fs::File::create(&tmp)?;
+        f.write_all(text.as_bytes())?;
+        f.sync_all()?;
+        fs::rename(tmp, &path)?;
+        fs::File::open(dir)?.sync_all()?;
+        if new_dir { fs::File::open(dir.parent().unwrap())?.sync_all() } else { Ok(()) }
+    }
 }
 
 /// Packages the user says are there without Portage or yoi
@@ -119,6 +175,23 @@ pub fn roots(root: &Path, sets: BTreeSet<String>) -> Result<Vec<Atom>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_an_update_left_unfinished() {
+        let root = std::env::temp_dir().join(format!("yoi2-unfinished-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        assert_eq!(Unfinished::read(&root).unwrap(), None);
+        Unfinished::default().write(&root).unwrap();
+        let some = Unfinished { version: Some(7), flush: true, packages: [("sys-kernel/k-6.1-r2".into(), "6.1".into())].into() };
+        some.write(&root).unwrap();
+        assert_eq!(Unfinished::read(&root).unwrap(), Some(some));
+        // Cut while it was written on a file system that lost the text.
+        fs::write(root.join(UNFINISHED), "").unwrap();
+        assert_eq!(Unfinished::read(&root).unwrap(), Some(Unfinished::default()));
+        Unfinished::default().write(&root).unwrap();
+        assert_eq!(Unfinished::read(&root).unwrap(), None);
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn world_edits_keep_the_rest() {

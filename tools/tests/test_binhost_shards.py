@@ -1,5 +1,6 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
+import shutil
 import sys
 from pathlib import Path
 
@@ -122,6 +123,41 @@ def test_descriptions_come_from_the_recipes(tmp_path):
     # The index changes only when a recipe does.
     again, _, _ = bs.merge(index(), out, ["packages"], texts=texts)
     assert bs.blocks(again["packages"])[1] == bs.blocks(out["packages"])[1]
+
+
+def test_another_file_under_a_published_name_gets_its_own(tmp_path):
+    def build(d, sha, name="a/y/y-1-1.gpkg.tar"):
+        (d / name).parent.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(sha)
+        block = f"BUILD_ID: 1\nBUILD_TIME: 5\nCPV: a/y-1\nMD5: m\nSHA1: {sha * 40}\nSIZE: 1\nSLOT: 0\nPATH: {name}"
+        (d / "Packages").write_text(index(block))
+
+    def publish(pkgdir):
+        out = tmp_path / "out"
+        shutil.rmtree(out, ignore_errors=True)
+        assert bs.main(["", str(pkgdir), str(tmp_path / "remote"), str(out), "packages", "packages-2"]) == 0
+        text = (out / "packages/Packages").read_text()
+        files = {f.name: f.read_text() for f in (out / "packages").glob("*.tar")}
+        assert list(files) == [bs.field(bs.blocks(text)[1][0], "PATH")]
+        return text, files, (out / "packages.delete").read_text()
+
+    remote = tmp_path / "remote/packages"
+    build(remote, "a", "a__y__y-1-1.gpkg.tar")
+    local = tmp_path / "pkgdir"
+    build(local, "a")
+    assert publish(local)[1:] == ({"a__y__y-1-1.gpkg.tar": "a"}, "")
+    build(local, "b")
+    text, files, deletes = publish(local)
+    assert files == {"a__y__y-1-1.bbbbbbbbbbbb.gpkg.tar": "b"} and deletes == "a__y__y-1-1.gpkg.tar\n"
+    # The next publication of this PKGDIR changes nothing.
+    (remote / "Packages").write_text(text)
+    assert publish(local)[1:] == (files, "")
+    # The next build may have the plain name again; signed files keep their ending.
+    build(local, "c")
+    assert publish(local)[1:] == ({"a__y__y-1-1.gpkg.tar": "c"}, "a__y__y-1-1.bbbbbbbbbbbb.gpkg.tar\n")
+    build(remote, "a", "y-1.signed.gpkg.tar")
+    build(local, "b", "y-1.signed.gpkg.tar")
+    assert list(publish(local)[1]) == ["y-1.bbbbbbbbbbbb.signed.gpkg.tar"]
 
 
 def test_a_file_that_github_refuses_is_left_out(capsys):

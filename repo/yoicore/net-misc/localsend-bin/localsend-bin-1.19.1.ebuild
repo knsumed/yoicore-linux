@@ -46,7 +46,15 @@ src_install() {
 	dosym -r /opt/localsend/localsend_app /usr/bin/localsend_app
 	dosym localsend_app /usr/bin/localsend
 
-	domenu usr/share/applications/org.localsend.localsend_app.desktop
-	insinto /usr/share/icons
-	doins -r usr/share/icons/hicolor
+	newicon -s 256 data/flutter_assets/assets/img/logo-256.png localsend.png
+	# The name is the program's own, so its window gets the icon.
+	newmenu - org.localsend.localsend_app.desktop <<-EOF
+		[Desktop Entry]
+		Type=Application
+		Name=LocalSend
+		Comment=Send files to nearby devices
+		Exec=localsend_app %U
+		Icon=localsend
+		Categories=Network;FileTransfer;
+	EOF
 }

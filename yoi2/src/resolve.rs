@@ -117,6 +117,9 @@ pub struct Resolver<'a> {
     pub reinstall: bool,
     /// `category/name` of the packages the user keeps at their version.
     pub held: HashSet<String>,
+    /// Installed by an update that was interrupted: they are installed again,
+    /// `category/name-version`.
+    pub unfinished: HashSet<String>,
     /// What the user asked for and the base system: never removed for a
     /// blocker, and updated to new slots.
     pub roots: Vec<Atom>,
@@ -143,6 +146,7 @@ impl<'a> Resolver<'a> {
             targets: Vec::new(),
             reinstall: false,
             held: HashSet::new(),
+            unfinished: HashSet::new(),
             roots: Vec::new(),
             provided: Vec::new(),
         }
@@ -185,12 +189,16 @@ impl<'a> Resolver<'a> {
             };
             let p = &self.index.pkgs[i];
             match self.installed_same_slot(p) {
-                Some(j) if !self.reinstall && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
+                Some(j) if !self.reinstall && !self.unfinished.contains(&p.cpv)
+                    && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
                 }
-                Some(j) if self.held.contains(cp_of(&p.cpv)) => errors.push(self.held_text(i, j, "the command line")),
-                _ => self.targets.push(i),
+                // The same version once more does not break the hold.
+                _ => match self.over_held(i).filter(|&j| !self.unfinished.contains(&p.cpv) || self.installed[j].pkg.cpv != p.cpv) {
+                    Some(j) => errors.push(self.held_text(i, j, "the command line")),
+                    None => self.targets.push(i),
+                },
             }
         }
         if !errors.is_empty() {
@@ -212,9 +220,11 @@ impl<'a> Resolver<'a> {
             let mut same_slot = self.in_slot(cur).map(|i| &self.index.pkgs[i]).peekable();
             if same_slot.peek().is_none() && state.stays(j) {
                 plan.warnings.push(format!("{}: not in the repository, kept", cur.cpv));
+            } else if self.unfinished.contains(&cur.cpv) && state.stays(j) && !self.in_slot(cur).any(|i| self.index.pkgs[i].cpv == cur.cpv) {
+                plan.warnings.push(format!("{} is not installed again: this version is no longer in the repository", cur.cpv));
             }
             if self.held.contains(cp_of(&cur.cpv))
-                && let Some(p) = same_slot.find(|p| p.updates(cur)) {
+                && let Some(p) = same_slot.find(|p| p.updates(cur)).or_else(|| self.newer_kernel(j)) {
                     plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
                 }
         }
@@ -249,6 +259,11 @@ impl<'a> Resolver<'a> {
             // the slot; `yoi hold` does.
             if self.index.pkgs[i].cpv().version > *have && !out.iter().any(|&o| self.key(o) == self.key(i)) {
                 out.push(i);
+            }
+        }
+        for p in self.installed.iter().map(|i| &i.pkg).filter(|p| self.unfinished.contains(&p.cpv)) {
+            if !out.iter().any(|&o| self.key(o) == (cp_of(&p.cpv), p.slot_name())) {
+                out.extend(self.in_slot(p).filter(usable).find(|&i| self.index.pkgs[i].cpv == p.cpv));
             }
         }
         out
@@ -373,7 +388,9 @@ impl<'a> Resolver<'a> {
     }
 
     fn installed_same_slot(&self, p: &Pkg) -> Option<usize> {
-        self.old_ones(cp_of(&p.cpv)).find(|&j| self.installed[j].pkg.slot_name() == p.slot_name())
+        // A cut can leave two versions there: the other one has to go.
+        let same = self.old_ones(cp_of(&p.cpv)).filter(|&j| self.installed[j].pkg.slot_name() == p.slot_name());
+        same.max_by_key(|&j| self.installed[j].pkg.cpv != p.cpv)
     }
 
     /// Versions of the index in the slot of `p`, best first.
@@ -382,10 +399,22 @@ impl<'a> Resolver<'a> {
         ids.filter(|&i| self.index.pkgs[i].slot_name() == p.slot_name())
     }
 
-    /// Whether planning `i` would replace a package the user holds.
+    /// Whether planning `i` would replace a package the user holds. Kernels
+    /// have a slot for each version: a new one takes the place of the best.
     fn over_held(&self, i: usize) -> Option<usize> {
         let p = &self.index.pkgs[i];
-        self.installed_same_slot(p).filter(|_| self.held.contains(cp_of(&p.cpv)))
+        let cp = Some(cp_of(&p.cpv)).filter(|cp| self.held.contains(*cp))?;
+        self.installed_same_slot(p).or_else(|| {
+            let own_slot = p.slot_name() == p.cpv().version.without_revision();
+            self.old_ones(cp).filter(|_| own_slot).max_by_key(|&j| &self.installed[j].pkg.cpv().version)
+        })
+    }
+
+    /// For a held package whose versions each have their own slot.
+    fn newer_kernel(&self, j: usize) -> Option<&Pkg> {
+        let cur = &self.installed[j].pkg;
+        let i = self.index.version_ids(cp_of(&cur.cpv)).find(|&i| self.over_held(i) == Some(j))?;
+        Some(&self.index.pkgs[i]).filter(|p| p.cpv().version > cur.cpv().version)
     }
 
     fn held_text(&self, i: usize, j: usize, parent: &str) -> String {
@@ -1228,6 +1257,32 @@ mod tests {
     }
 
     #[test]
+    fn an_interrupted_update_is_done_again() {
+        let update = |list: &[(&str, &str)], inst: &[(&str, &str)], hold: &str| {
+            let (idx, inst) = (repo(list), system(inst));
+            let mut r = Resolver::new(&idx, &inst);
+            r.held.insert(hold.into());
+            r.unfinished = ["a/lib-2", "a/app-2", "a/gone-2"].map(String::from).into();
+            let plan = r.update_all().unwrap();
+            (done(&idx, &inst, &plan), plan.warnings.join("; "))
+        };
+        // Only what is installed, each once, a newer one instead.
+        let inst = [("a/app-2", "a/lib"), ("a/lib-2", ""), ("a/other-1", "")];
+        let (steps, notes) = update(&[("a/app-3", "a/lib"), ("a/lib-2", ""), ("a/other-1", ""), ("a/gone-2", "")], &inst, "a/lib");
+        assert_eq!((steps, notes.as_str()), (vec!["a/lib-2".to_string(), "a/app-3".into()], ""));
+        // The newer one does not fit, or this one is gone: the others go on.
+        let (steps, notes) = update(&[("a/app-3", "a/nowhere"), ("a/app-2", "a/lib"), ("a/lib-1", ""), ("a/other-1", "")], &inst, "");
+        assert_eq!(steps, ["a/app-2"]);
+        assert!(notes.contains("a/lib-2 is not installed again: this version is no longer in the repository"), "{notes}");
+        // Asked for by name, held at this very version.
+        let (idx, inst) = (repo(&[("a/lib-2", ""), ("a/new-1", "")]), system(&[("a/lib-2", "")]));
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/lib".into());
+        r.unfinished.insert("a/lib-2".into());
+        assert_eq!(names(&idx, &r.install(&atoms(&["a/lib", "a/new"])).unwrap()), ["a/lib-2", "a/new-1"]);
+    }
+
+    #[test]
     fn dependencies_an_interrupted_install_left_out_are_added() {
         let idx = repo(&[("a/pw-1", ";a/plumber"), ("a/plumber-1", ""), ("a/fox-1", "a/pw")]);
         let inst = system(&[("a/pw-1", ";a/plumber")]);
@@ -1263,6 +1318,15 @@ mod tests {
         let mut r = Resolver::new(&idx, &inst);
         r.held.insert("a/lib".into());
         assert_eq!(done(&idx, &inst, &r.update_all().unwrap()), ["a/b-2"]);
+    }
+
+    #[test]
+    fn a_held_package_lets_other_slots_in() {
+        let idx = index(&[("a/py-3.2", "3", ""), ("a/py-4.1", "4", ""), ("a/app-1", "0", "a/py:4")]);
+        let inst = system(&[("a/py-3.1", "")]);
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/py".into());
+        assert_eq!(names(&idx, &r.install(&atoms(&["a/app"])).unwrap()), ["a/py-4.1", "a/app-1"]);
     }
 
     #[test]

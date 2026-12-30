@@ -129,7 +129,7 @@ impl Client {
     fn open(&self, uri: &str, size: u64, tag: Option<&str>) -> io::Result<Option<(Box<dyn Read>, String)>> {
         if let Some(path) = uri.strip_prefix("file://") {
             let f = fs::File::open(path).map_err(|e| match e.kind() {
-                io::ErrorKind::NotFound => io::Error::new(e.kind(), format!("{uri}: not found")),
+                io::ErrorKind::NotFound => io::Error::new(e.kind(), format!("{uri}{NOT_FOUND}")),
                 k => io::Error::new(k, format!("{uri}: {e}")),
             })?;
             return Ok(Some((Box::new(f), String::new())));
@@ -150,7 +150,7 @@ impl Client {
                 req = req.header("If-None-Match", t);
             }
             req.call().map_err(|e| match e {
-                ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}: not found")),
+                ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}{NOT_FOUND}")),
                 e if no_line(&e) => {
                     let host = uri.split('/').nth(2).unwrap_or(uri);
                     io::Error::new(io::ErrorKind::NotConnected, format!("no connection to {host} ({e})"))
@@ -262,12 +262,21 @@ fn retry<T>(uri: &str, get: impl Fn() -> io::Result<T>) -> io::Result<T> {
     r
 }
 
+const NOT_FOUND: &str = ": not found";
+const DAMAGED: &str = ", download damaged";
+
+/// Whether an error of [`fetch_all`] can come from a list that is too old: the
+/// file is gone, or there is another one under its name.
+pub fn outdated(error: &str) -> bool {
+    [NOT_FOUND, DAMAGED].iter().any(|e| error.ends_with(e))
+}
+
 /// Checks size and the strongest checksum the index gives.
 pub fn verify(path: &Path, p: &Pkg) -> io::Result<()> {
     let meta = fs::metadata(path)?;
     if p.size != 0 && meta.len() != p.size {
         return Err(io::Error::other(format!(
-            "{}: size {} instead of {}",
+            "{}: size {} instead of {}{DAMAGED}",
             p.cpv,
             meta.len(),
             p.size
@@ -285,7 +294,7 @@ pub fn verify(path: &Path, p: &Pkg) -> io::Result<()> {
         return Err(io::Error::other(format!("{}: the index gives no checksum", p.cpv)));
     };
     if !got.eq_ignore_ascii_case(want) {
-        return Err(io::Error::other(format!("{}: {name} mismatch, download damaged", p.cpv)));
+        return Err(io::Error::other(format!("{}: {name} mismatch{DAMAGED}", p.cpv)));
     }
     Ok(())
 }
