@@ -77,6 +77,11 @@ first in its setup. Windows may show a wrong hour after yoiCore has run: *Sync n
 in its date settings corrects it. Another Linux on the disk is kept too, but has no
 entry in our menu: start it from the boot menu of the computer.
 
+Windows on another disk of the computer gets its line in the menu too, also when
+yoiCore erases a whole disk for itself (UEFI mode, ISO made after 2026-12-30; not for
+a USB disk). **Not yet tried with two real disks.** Without the line, start Windows
+from the boot menu of the computer.
+
 The installer uses the largest free space of the disk, in one piece. To remove
 yoiCore later, delete its partitions in Disk Management, never the one of 100 to
 300 MB at the start of the disk: Windows starts from it.
@@ -236,8 +241,9 @@ every desktop needs:
 ```sh
 sudo yoi install @yoicore-desktop-xfce @yoicore-hardware sys-apps/flatpak
 sudo rc-update add elogind boot
-for s in dbus NetworkManager bluetooth power-profiles-daemon ufw avahi-daemon cupsd \
-  ipp-usb zram-init cronie; do sudo rc-update add $s default; done
+for s in dbus NetworkManager bluetooth power-profiles-daemon switcheroo-control \
+  iio-sensor-proxy ufw avahi-daemon cupsd ipp-usb zram-init cronie; do
+  sudo rc-update add $s default; done
 sudo rc-update del dhcpcd default      # NetworkManager replaces it
 sudo rc-update del iwd default         # and this one, if you installed over Wi-Fi
 sudo usermod -aG plugdev,lpadmin,scanner "$USER"   # networks, printers, scanners

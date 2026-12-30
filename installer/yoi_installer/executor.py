@@ -8,6 +8,7 @@ import os
 import re
 import shlex
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -102,6 +103,17 @@ class Executor:
         text = f"{self.current}  {seconds // 60}:{seconds % 60:02d}  {''.join(last).strip()}"
         print(f"\r\033[K{text[:width]}", end="", file=self.out, flush=True)
 
+    def _wait_for_network(self, limit: int) -> None:
+        """A name tells: the default route stays while the router restarts."""
+        start = time.monotonic()
+        while (waited := int(time.monotonic() - start)) < limit:
+            self._show(waited, ["waiting for the network"])
+            try:
+                socket.getaddrinfo("github.com", 443)
+                return
+            except OSError:
+                time.sleep(5)
+
     def _apply(self, step: Step) -> None:
         if step.kind == "run":
             for left in reversed(range(step.tries)):
@@ -110,6 +122,7 @@ class Executor:
                     break
                 self.log(f"failed (exit {rc}), trying again")
                 time.sleep(5)
+                self._wait_for_network(step.network_wait)
             if rc != 0:
                 raise InstallError(f"{step.title} failed (exit {rc}): {self.describe(step)}")
         elif step.kind == "write":
