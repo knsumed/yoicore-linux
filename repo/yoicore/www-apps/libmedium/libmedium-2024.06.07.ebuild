@@ -12,15 +12,16 @@ CRATES="
 	actix-http@3.7.0
 	actix-macros@0.2.4
 	actix-router@0.5.3
-	actix-rt@2.10.0
+	actix-rt@2.9.0
 	actix-server@2.3.0
 	actix-service@2.0.2
 	actix-utils@3.0.1
-	actix-web@4.7.0
-	actix-web-codegen@4.3.0
+	actix-web@4.6.0
+	actix-web-codegen@4.2.2
 	actix-web-codegen-const-routes@0.2.0
 	addr2line@0.22.0
 	adler@1.0.2
+	ahash@0.7.8
 	ahash@0.8.11
 	aho-corasick@1.1.3
 	alloc-no-stdlib@2.0.4
@@ -31,6 +32,7 @@ CRATES="
 	async-trait@0.1.80
 	autocfg@1.3.0
 	backtrace@0.3.72
+	base64@0.13.1
 	base64@0.21.7
 	base64@0.22.1
 	bincode@1.3.3
@@ -47,11 +49,8 @@ CRATES="
 	cfg-if@1.0.0
 	chrono@0.4.38
 	combine@3.8.1
-	config@0.14.0
-	const-random@0.1.18
-	const-random-macro@0.1.16
+	config@0.13.4
 	convert_case@0.4.0
-	convert_case@0.6.0
 	cookie@0.16.2
 	core-foundation@0.9.4
 	core-foundation-sys@0.8.6
@@ -59,13 +58,11 @@ CRATES="
 	crc32fast@1.4.2
 	crossbeam-epoch@0.9.18
 	crossbeam-utils@0.8.20
-	crunchy@0.2.2
 	crypto-common@0.1.6
 	deranged@0.3.11
 	derive_more@0.99.17
 	digest@0.10.7
-	displaydoc@0.2.4
-	dlv-list@0.5.2
+	dlv-list@0.3.0
 	either@1.12.0
 	encoding_rs@0.8.34
 	env_logger@0.10.2
@@ -98,7 +95,7 @@ CRATES="
 	graphql_client_codegen@0.14.0
 	graphql_query_derive@0.14.0
 	h2@0.3.26
-	hashbrown@0.13.2
+	hashbrown@0.12.3
 	hashbrown@0.14.5
 	heck@0.4.1
 	hermit-abi@0.3.9
@@ -113,17 +110,7 @@ CRATES="
 	hyper-tls@0.5.0
 	iana-time-zone@0.1.60
 	iana-time-zone-haiku@0.1.2
-	icu_collections@1.5.0
-	icu_locid@1.5.0
-	icu_locid_transform@1.5.0
-	icu_locid_transform_data@1.5.0
-	icu_normalizer@1.5.0
-	icu_normalizer_data@1.5.0
-	icu_properties@1.5.0
-	icu_properties_data@1.5.0
-	icu_provider@1.5.0
-	icu_provider_macros@1.5.0
-	idna@1.0.0
+	idna@0.5.0
 	indexmap@2.2.6
 	instant@0.1.13
 	ipnet@2.9.0
@@ -139,7 +126,6 @@ CRATES="
 	line-wrap@0.2.0
 	linked-hash-map@0.5.6
 	linux-raw-sys@0.4.14
-	litemap@0.7.3
 	local-channel@0.1.5
 	local-waker@0.1.4
 	lock_api@0.4.12
@@ -162,7 +148,7 @@ CRATES="
 	openssl-macros@0.1.1
 	openssl-probe@0.1.5
 	openssl-sys@0.9.102
-	ordered-multimap@0.6.0
+	ordered-multimap@0.4.3
 	parking_lot@0.11.2
 	parking_lot@0.12.3
 	parking_lot_core@0.8.6
@@ -195,8 +181,8 @@ CRATES="
 	regex-lite@0.1.5
 	regex-syntax@0.8.3
 	reqwest@0.11.27
-	ron@0.8.1
-	rust-ini@0.19.0
+	ron@0.7.1
+	rust-ini@0.18.0
 	rustc-demangle@0.1.24
 	rustc_version@0.4.0
 	rustix@0.38.34
@@ -224,11 +210,9 @@ CRATES="
 	sled@0.34.7
 	smallvec@1.13.2
 	socket2@0.5.7
-	stable_deref_trait@1.2.0
 	syn@1.0.109
 	syn@2.0.66
 	sync_wrapper@0.1.2
-	synstructure@0.13.1
 	syntect@5.2.0
 	system-configuration@0.5.1
 	system-configuration-sys@0.5.0
@@ -239,11 +223,12 @@ CRATES="
 	time@0.3.36
 	time-core@0.1.2
 	time-macros@0.2.18
-	tiny-keccak@2.0.2
-	tinystr@0.7.6
+	tinyvec@1.6.0
+	tinyvec_macros@0.1.1
 	tokio@1.38.0
 	tokio-native-tls@0.3.1
 	tokio-util@0.7.11
+	toml@0.5.11
 	toml@0.8.14
 	toml_datetime@0.6.6
 	toml_edit@0.22.14
@@ -253,12 +238,11 @@ CRATES="
 	try-lock@0.2.5
 	typenum@1.17.0
 	ucd-trie@0.1.6
+	unicode-bidi@0.3.15
 	unicode-ident@1.0.12
-	unicode-segmentation@1.11.0
+	unicode-normalization@0.1.23
 	unreachable@1.0.0
-	url@2.5.1
-	utf16_iter@1.0.5
-	utf8_iter@1.0.4
+	url@2.5.0
 	vcpkg@0.2.15
 	version_check@0.9.4
 	void@1.0.2
@@ -298,17 +282,9 @@ CRATES="
 	windows_x86_64_msvc@0.52.5
 	winnow@0.6.11
 	winreg@0.50.0
-	write16@1.0.0
-	writeable@0.5.5
 	yaml-rust@0.4.5
-	yoke@0.7.4
-	yoke-derive@0.7.4
 	zerocopy@0.7.34
 	zerocopy-derive@0.7.34
-	zerofrom@0.1.4
-	zerofrom-derive@0.1.4
-	zerovec@0.10.2
-	zerovec-derive@0.10.2
 	zstd@0.13.1
 	zstd-safe@7.1.0
 	zstd-sys@2.0.10+zstd.1.5.6
@@ -320,11 +296,11 @@ DESCRIPTION="Alternative private front-end to Medium"
 # Double check the homepage as the cargo_metadata crate
 # does not provide this value so instead repository is used
 HOMEPAGE="https://libmedium.batsense.net/"
-# 2024-06-10
-SHA="2ca90b1d3fc508e513e2d3574f7fb75df5dfb8a3"
-SRC_URI="https://git.batsense.net/realaravinth/libmedium/archive/${SHA}.tar.gz -> libmedium-${PV}.tar.gz"
+# 2024-06-07, the head of the GitHub mirror of the author
+SHA="95616fef4a781053c4047e9e068db7de6ce3001d"
+SRC_URI="https://github.com/realaravinth/libmedium/archive/${SHA}.tar.gz -> libmedium-${PV}.tar.gz"
 SRC_URI+=" ${CARGO_CRATE_URIS}"
-S="${WORKDIR}/${PN}"
+S="${WORKDIR}/${PN}-${SHA}"
 
 # License set may be more restrictive as OR is not respected
 # use cargo-license for a more accurate license picture
