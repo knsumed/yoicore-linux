@@ -1,5 +1,9 @@
 # /etc/conf.d/qbittorrent: config file for /etc/init.d/qbittorrent
 
+# yoiCore: the service has no window. Open http://localhost:8080 as user "admin".
+# Until you set your own password there, every start writes a new one to
+# qbittorrent-nox.log in QBITTORRENT_DIRECTORY (read it as root).
+
 # umask used to create files
 umask=0022
 
