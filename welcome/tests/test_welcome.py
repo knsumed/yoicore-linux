@@ -28,6 +28,13 @@ def test_jobs():
 def test_found():
     text = "media-gfx/gimp 3.2.8\n    Editor\ndev-libs/x 1\n    Library\ngames-misc/y 2 [installed]\nmedia-sound/z 1\n    Z\n"
     assert W["found"](text, {"media-gfx/gimp"}) == [("y", "", "games-misc/y"), ("z", "Z", "media-sound/z")]
+    text = "acct-group/git 0\napp-text/git-x 1\ndev-db/dbeaver-bin 2\ndev-python/thonny 1\ndev-ruby/git 3\n" \
+           "dev-util/geany 2\ndev-util/geany-plugins 2\ndev-vcs/git 2\n"
+    names = lambda *words: [source for _, _, source in W["found"](text, (), words)]
+    assert names("geany") == ["dev-util/geany", "app-text/git-x"]
+    assert names("git") == ["dev-vcs/git", "app-text/git-x"]
+    assert names("thonny") == ["dev-python/thonny", "app-text/git-x"]
+    assert names("dbeaver") == names("dbeaver-bin") == ["dev-db/dbeaver-bin", "app-text/git-x"]
 
 
 def test_day():
@@ -191,7 +198,7 @@ def test_search(window, monkeypatch, tmp_path):
         names = [window.app_grid.itemAt(i).widget().source for i in range(window.app_grid.count())]
         return names, "" if window.no_apps.isHidden() else window.no_apps.text()
     assert search("steam", "echo games-util/steamtinkerlaunch 1") == (["com.valvesoftware.Steam", "games-util/steamtinkerlaunch"], "")
-    assert search("lutris", "echo games-util/lutris 1") == (["games-util/lutris"], "")
+    assert search("mangohud", "echo games-util/mangohud 1") == (["games-util/mangohud"], "")
     assert search("zzz", "echo error: broken list >&2; exit 1")[1].startswith("The list of programs cannot be read")
     nothing = "error: no package has zzz in its name or description"
     assert search("zzz", f"echo {nothing} >&2; exit 1") == ([], "No app has this name.")

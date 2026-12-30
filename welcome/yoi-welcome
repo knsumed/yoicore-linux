@@ -135,6 +135,8 @@ PAGES = [("home", "Home"), ("updates", "Updates"), ("apps", "Apps"), ("games", "
 # Libraries, plugins and parts of the system say nothing to who looks for a program.
 NOT_APPS = re.compile(r"(acct|app-(alternatives|dicts|doc|eselect|vim|emacs|xemacs)|dev-|ros|sys-(libs|devel|kernel|firmware)"
                       r"|virtual|.*-(libs|plugins|frameworks|themes))")
+# As main_ones() of yoi: git is dev-vcs/git, not the library dev-ruby/git.
+LIBRARY = re.compile(r"dev-(?!(build|db|debug|lang|util|vcs)/)")
 
 STYLE = """
 QWidget { font-size: 15px; }
@@ -213,20 +215,22 @@ def gl_drivers(root="/"):
     return ":".join([f"nvidia-{v.replace('.', '-')}" for v in (*new, old)] + ["default", "host"])
 
 
-def found(text, known=()):
-    """The programs in the output of `yoi search`: name, description, package."""
+def found(text, known=(), words=()):
+    """The programs in the output of `yoi search`: name, description, package. The one named like the
+    words comes first, also from dev-*, where Geany and Qt Creator are."""
     lines = text.splitlines()
-    out = []
+    exact, out = [], []
     for i, line in enumerate(lines):
         if line.startswith(" ") or "/" not in line:
             continue
         source = line.split()[0]
         category, name = source.split("/", 1)
-        if NOT_APPS.match(category) or source in known:
+        same = name.lower().removesuffix("-bin") == "-".join(words).removesuffix("-bin")
+        if source in known or NOT_APPS.match(category) and not (same and category.startswith("dev-")):
             continue
         what = lines[i + 1].strip() if lines[i + 1:] and lines[i + 1].startswith("    ") else ""
-        out.append((name, what, source))
-    return out
+        (exact if same else out).append((name, what, source))
+    return ([e for e in exact if not LIBRARY.match(e[2])] or exact) + out
 
 
 def day(date, now=None):
@@ -663,7 +667,7 @@ class Window(QWidget):
         if len(words) > 1:      # then all that yoi has
             try:
                 p = subprocess.run(["yoi", "search", *words.split()], capture_output=True, text=True, timeout=10)
-                rows += found(p.stdout, {a[2].split()[0] for a in listed})[:30]
+                rows += found(p.stdout, {a[2].split()[0] for a in listed}, words.split())[:30]
                 failed = p.returncode != 0 and "no package has" not in p.stderr
             except (OSError, subprocess.SubprocessError):
                 failed = True

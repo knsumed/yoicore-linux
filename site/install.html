@@ -22,7 +22,7 @@
 <p><strong>The installer erases the whole disk</strong>, unless you choose its free space, <a href="https://github.com/knsumed/yoicore-linux/blob/main/docs/user-guide.md#beside-windows">beside Windows</a> (not tested with a real Windows yet: save your files first). It can encrypt its part. It is tested in virtual machines and on two real computers, so use a spare computer first.</p>
 <h2>You need</h2>
 <ul>
-  <li>a 64-bit x86 computer, 2009 or newer</li>
+  <li>a 64-bit x86 computer from 2013 or newer. Many from 2009 on work too: the processor needs SSE4.2 (all Intel Core i3, i5 and i7 have it; AMD Athlon II, Phenom II, Intel Core 2 and older Atom do not)</li>
   <li>2 GB of memory, 4 GB for a desktop</li>
   <li>a disk of 16 GiB or more</li>
   <li>an Internet connection, best a wired one: the desktop is downloaded</li>
@@ -46,7 +46,7 @@
   <li>If the stick is refused, turn off Secure Boot in the setup of the computer (often F2 or Del): yoiCore does not support it. If you keep Windows, write down its BitLocker recovery key before: Windows may ask for it.</li>
 </ol>
 <h2>4. Install</h2>
-<p>The installer opens by itself. Choose a disk, a user and a desktop, then Install. Nothing is written before you type <code>YES</code>. At the end, remove the stick and restart.</p>
+<p>The installer opens by itself. Choose your keyboard layout first, because the passwords are typed with it, then your language, time zone, disk, user and desktop, then Install. Nothing is written before you type <code>YES</code>. At the end, remove the stick and restart.</p>
 <p>To keep Windows on the same disk, read <a href="https://github.com/knsumed/yoicore-linux/blob/main/docs/user-guide.md#beside-windows">Beside Windows</a> first. Then: <a href="/start">first steps</a>.</p>
 <h2>Or try it in QEMU</h2>
 <pre>qemu-img create -f qcow2 yoicore.qcow2 30G
