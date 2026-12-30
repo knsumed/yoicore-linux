@@ -106,8 +106,8 @@ src_prepare() {
 	fi
 
 	# yoiCore: in the default configuration, copied to the user's home at the first
-	# start: the programs of /etc/xdg/autostart (sound, network, passwords)
-	sed -i '/^spawn-at-startup "waybar"$/a spawn-at-startup "dex" "--autostart" "--environment" "niri"' \
+	# start: the programs of /etc/xdg/autostart (sound, network, passwords), the wallpaper
+	sed -i '/^spawn-at-startup "waybar"$/a spawn-at-startup "dex" "--autostart" "--environment" "niri"\nspawn-at-startup "swaybg" "-i" "/usr/share/backgrounds/yoicore.png" "-m" "fill"' \
 		resources/default-config.kdl || die
 	grep -q '^spawn-at-startup "dex"' resources/default-config.kdl || die
 

@@ -42,6 +42,14 @@ RDEPEND="${DEPEND}
 	=lxqt-base/lxqt-menu-data-${MY_PV}*
 "
 
+src_install() {
+	cmake_src_install
+	# yoiCore: the wallpaper of a new user
+	sed -i -e 's|^Wallpaper=.*|Wallpaper=/usr/share/backgrounds/yoicore.png|' -e 's|^WallpaperMode=.*|WallpaperMode=zoom|' \
+		"${ED}"/usr/share/pcmanfm-qt/lxqt/settings.conf || die
+	grep -q '^Wallpaper=.*yoicore' "${ED}"/usr/share/pcmanfm-qt/lxqt/settings.conf || die
+}
+
 pkg_postinst() {
 	xdg_desktop_database_update
 	xdg_icon_cache_update
