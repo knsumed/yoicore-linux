@@ -203,6 +203,27 @@ def test_search(window, monkeypatch, tmp_path):
     assert window.app_grid.count() == len(W["APPS"])
 
 
+def test_no_description_is_cut(window):
+    """Two columns, or one in a narrow window (half of the screen of a tiling desktop)."""
+    window.ticked = {W["APPS"][0][2]: W["APPS"][0][0]}
+    window.show_apps()
+    window.open("apps")
+    window.show()
+    app = W["QApplication"].instance()
+    for width, columns in ((900, 2), (749, 1), (640, 1), (750, 2)):
+        window.resize(width, 640)
+        for _ in range(3):
+            app.processEvents()
+        cards = [window.app_grid.itemAt(n).widget() for n in range(window.app_grid.count())]
+        assert [c.source for c in cards] == [a[2] for a in W["APPS"]]
+        assert window.app_grid.itemAtPosition(0, 1) is (None if columns == 1 else window.app_grid.itemAt(1))
+        assert cards[0].box.isChecked()
+        for text in (t for c in cards for t in c.findChildren(W["QLabel"])):
+            assert text.height() >= text.heightForWidth(text.width()), (width, text.text())
+        area = cards[0].parent().parent().parent()
+        assert area.horizontalScrollBar().maximum() == 0, width
+
+
 def test_no_restart_during_an_installation(window):
     for busy in (object(), None):
         window.process = busy

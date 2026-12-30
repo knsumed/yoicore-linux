@@ -1,5 +1,6 @@
 # yoiCore desktop: COSMIC, complete: session, panel, settings, files, terminal
 @yoicore-session-wayland
+app-accessibility/orca
 app-arch/file-roller
 cosmic-base/cosmic-greeter
 cosmic-base/cosmic-meta

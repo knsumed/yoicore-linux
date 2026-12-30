@@ -3,6 +3,7 @@
 | File | What | Notes |
 |---|---|---|
 | `yoicore.svg` | **the logo** since 2026-12-29: the Eye of Ra | drawn for yoiCore at the maintainer's request, not traced from a picture; `fill` sets its colour |
+| `yoicore-app.svg` | the logo on a dark rounded square | the icon `yoicore` of menus, panels and password windows: visible in light themes too |
 | `yoicore-icon.png` | the logo in white on a black square, 512 × 512 | for the README and other pages |
 | `yoicore-wallpaper.png` | the logo on black, 3840 × 2160 | in the wallpaper list of KDE Plasma and GNOME |
 | `yoicore.txt`, `yoicore.ans` | the logo for a terminal, in ASCII characters (`.ans`: white) | the live ISO prints it; the same drawing is in our `app-misc/fastfetch` |

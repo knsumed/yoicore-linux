@@ -1242,3 +1242,8 @@ mail-client/thunderbird-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n
 
 # The panel of bspwm shows the network.
 x11-misc/polybar network
+# Pictures of phones and of the web, and previews of PDF files, in GNOME and the
+# GTK desktops as in KDE Plasma: HEIC, AVIF, JPEG XL
+media-libs/glycin-loaders heif jpegxl
+media-libs/libheif gdk-pixbuf
+xfce-base/tumbler pdf

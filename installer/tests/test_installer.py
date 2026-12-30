@@ -581,6 +581,8 @@ def test_desktop_sets_and_login_screens(name):
     assert "@yoicore-daily" in (SETS / "yoicore-hardware").read_text()
     assert {"net-misc/networkmanager", "net-wireless/bluez", "sys-auth/elogind",
             "sys-power/power-profiles-daemon"} <= atoms
+    # Members of "input" read all that is typed: only login screens, never the user.
+    assert {s.argv[-1] for s in st if "usermod" in s.argv and "input" in s.argv[-2]} <= {"greetd", "cosmic-greeter"}
     login = DESKTOPS[name][1]
     package = {"greetd": "gui-libs/greetd-openrc", "gdm": "gnome-base/gdm",
                "sddm": "gui-apps/sddm", "lightdm": "x11-misc/lightdm",

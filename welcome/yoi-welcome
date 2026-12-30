@@ -394,6 +394,7 @@ class Window(QWidget):
         self.process = None     # what is being done
         self.queue, self.output, self.done = [], "", None
         self.ticked = {}        # package or Flathub id: name
+        self.columns = 2        # of the cards of programs
         self.checked = False    # looked for updates since the last change
         self.checking = None
         self.restart = False
@@ -637,8 +638,22 @@ class Window(QWidget):
 
     def fill(self, grid, rows):
         clear(grid)
-        for n, (name, what, source) in enumerate(rows):
-            grid.addWidget(Choice(name, what, source, source in self.ticked, self.tick), n // 2, n % 2)
+        self.place(grid, [Choice(name, what, source, source in self.ticked, self.tick) for name, what, source in rows])
+
+    def place(self, grid, cards):
+        while grid.takeAt(0):
+            pass
+        grid.setColumnStretch(1, self.columns - 1)
+        for n, card in enumerate(cards):
+            grid.addWidget(card, *divmod(n, self.columns))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        columns = 2 if self.width() >= 750 else 1   # two would cut the descriptions
+        if columns != self.columns:
+            self.columns = columns
+            for grid in (self.app_grid, self.game_grid):
+                self.place(grid, [grid.itemAt(n).widget() for n in range(grid.count())])
 
     def show_apps(self):
         words = self.search.text().strip(" -").lower()

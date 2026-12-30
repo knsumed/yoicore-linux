@@ -325,10 +325,15 @@ user = "greetd"
 ```
 
 ```sh
-sudo usermod -aG seat,video,input "$USER"
+sudo usermod -aG seat,video "$USER"
 sudo rc-update add seatd default
 sudo rc-update add greetd default
 ```
+
+Until December 2026 yoiCore also added you to the group `input` for these
+desktops. They do not need it, and it lets every program read what you type,
+passwords too. Leave the group, then log out, unless a program such as a key
+remapper needs it: `sudo gpasswd -d "$USER" input`.
 
 If advina is already installed, this file holds its login screen: keep a copy
 to come back to it. To start a session by hand, log in on a text console and run:

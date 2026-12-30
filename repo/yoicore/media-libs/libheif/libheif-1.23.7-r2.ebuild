@@ -167,6 +167,17 @@ multilib_src_install() {
 	fi
 
 	cmake_src_install
+
+	# yoiCore: MATE's file manager shows previews only for types with such a file.
+	if multilib_native_use gdk-pixbuf; then
+		insinto /usr/share/thumbnailers
+		newins - heif.thumbnailer <<-EOF
+			[Thumbnailer Entry]
+			TryExec=gdk-pixbuf-thumbnailer
+			Exec=gdk-pixbuf-thumbnailer -s %s %u %o
+			MimeType=image/heif;image/heic;image/avif;
+		EOF
+	fi
 }
 
 pkg_postinst() {

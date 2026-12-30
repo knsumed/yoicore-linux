@@ -812,9 +812,9 @@ exec $start $exec_
 EOS
 sed -i '1a exec >/var/tmp/session.log 2>\&1' /usr/local/bin/test-session
 chmod 755 /usr/local/bin/test-session
-for u in tester greetd; do
-	for g in seat video input; do ! getent group $g || usermod --append --groups $g $u; done
-done
+# As the installer does: "input" for the login screen only, not for the user.
+for g in seat video; do ! getent group $g || usermod --append --groups $g tester; done
+for g in seat video input; do ! getent group $g || usermod --append --groups $g greetd; done
 for s in dbus seatd; do
 	[ ! -e /etc/init.d/$s ] || { rc-update add $s default; rc-service $s start; }
 done

@@ -1,5 +1,6 @@
 # yoiCore desktop: MATE, complete
 @yoicore-session-x11
+app-accessibility/orca
 gnome-base/gnome-keyring
 gnome-extra/nm-applet
 mate-base/mate

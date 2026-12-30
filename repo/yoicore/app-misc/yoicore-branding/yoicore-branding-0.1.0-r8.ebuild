@@ -24,8 +24,9 @@ src_install() {
 	doins yoicore.svg yoicore.txt yoicore.ans
 
 	# LOGO=yoicore in os-release: "About this system" and login screens look for it.
+	# On a dark square: the light logo alone cannot be seen on a light panel.
 	insinto /usr/share/icons/hicolor/scalable/apps
-	doins yoicore.svg
+	newins yoicore-app.svg yoicore.svg
 	dosym ../icons/hicolor/scalable/apps/yoicore.svg /usr/share/pixmaps/yoicore.svg
 
 	insinto /usr/share/wallpapers/yoiCore/contents/images
@@ -73,6 +74,10 @@ src_install() {
 	doins system/60-yoicore.conf
 	udev_dorules system/60-yoicore-disk.rules
 	dotmpfiles system/yoicore-preempt.conf
+
+	# LightDM, SDDM and greetd read /etc/profile before they start a session.
+	insinto /etc/profile.d
+	doins system/yoicore-ssh-agent.sh
 
 	dodoc README.md
 }
