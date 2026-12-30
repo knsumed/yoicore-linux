@@ -264,9 +264,10 @@ run_one() { # fs fw
 	}
 	change_desktop() { # the button "Use it" of the window "yoi"; the last line is the verdict
 		local to screen
-		# The brackets: pgrep must not find the shell that runs it.
+		# The brackets: pgrep must not find the shell that runs it.  Without 3D, as here,
+		# advina's compositor stops and agreety, a text login, takes its place.
 		for to in 'kde:[s]ddm-greeter' 'gnome:[g]nome-shell' 'xfce:[l]ightdm.*greeter' 'cosmic:[c]osmic-comp' \
-			'sway:[t]uigreet' 'advina:[a]dvina-compositor.*greeter'; do
+			'sway:[t]uigreet' 'advina:[a]dvina-compositor.*greeter|[a]greety'; do
 			screen=${to#*:} to=${to%%:*}
 			as_root <<<"PKEXEC_UID=\$(id -u tester) /usr/libexec/yoi-welcome-helper desktop ${to}; e=\$?; df -h /; exit \$e" ||
 				{ echo "${to} was not installed"; return 1; }

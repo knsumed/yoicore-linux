@@ -142,6 +142,10 @@ def test_desktops_are_those_of_the_window_and_the_installer(monkeypatch):
     for name, (login, session) in H["DESKTOPS"].items():
         assert plan.DESKTOPS[name][1] == {"advina": "greetd", "tuigreet": "greetd"}.get(login, login)
         assert login == "gdm" or session == "plasma" or session == steps.SESSIONS.get(name, name)
+    lines = lambda text: [line for line in text.splitlines() if line and line[0] != "#"]  # noqa: E731
+    for login, text in (("advina", steps.GREETD_CONFIG), ("tuigreet", steps.TUIGREET_CONFIG), ("cosmic-greeter", steps.COSMIC_CONFIG)):
+        more, command, user = H["GREETERS"][login]
+        assert lines(H["GREETD"].format(more=more, command=command, user=user)) == lines(text)
 
 
 def test_policy_asks_for_a_password_but_to_look():
