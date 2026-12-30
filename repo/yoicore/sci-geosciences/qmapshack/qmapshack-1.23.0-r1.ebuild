@@ -37,7 +37,11 @@ RDEPEND="
 	>=sci-libs/proj-9.4.0:=
 "
 DEPEND="${RDEPEND}"
-BDEPEND="dev-qt/qttools:6[linguist]"
+# cmake stops without git, though nothing is fetched
+BDEPEND="
+	dev-qt/qttools:6[linguist]
+	dev-vcs/git
+"
 
 src_configure() {
 	grep -qe "ASMJIT_GIT_TAG.*${ASMJIT_GIT_TAG}" "${S}/CMakeLists.txt" || die
