@@ -412,6 +412,103 @@ fn no_answer_is_no() {
     let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["remove", "hello"])
         .stdin(std::process::Stdio::null()).output().unwrap();
     assert!(w.file("hello").is_some(), "{}", String::from_utf8_lossy(&out.stdout));
+    let error = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && error.contains("no answer: nothing was changed"), "{error}");
+    assert!(!w.terminal("n\n", "remove hello").contains("error") && w.file("hello").is_some());
+}
+
+#[test]
+fn help_is_also_a_word() {
+    let mut w = World::new("help");
+    w.publish("app-misc/viewer-1", "", "Shows help files", &[("v", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    assert!(w.ok(&["search", "help"]).contains("app-misc/viewer 1"));
+    assert!(w.ok(&["help"]).starts_with("usage:") && w.ok(&["search", "--help"]).starts_with("usage:"));
+}
+
+#[test]
+fn a_collision_tells_what_to_do() {
+    let mut w = World::new("advice");
+    w.publish("app-misc/old-1", "", "", &[("tool", Some("old"), 0o755)]);
+    for p in ["b", "c"] {
+        w.publish(&format!("app-misc/{p}-1"), "", "", &[(p, Some("1"), 0o644)]);
+    }
+    w.ok(&["refresh"]);
+    w.ok(&["install", "old", "b", "c"]);
+    w.publish("app-misc/b-2", "", "", &[("b", Some("2"), 0o644), ("tool", Some("b"), 0o755)]);
+    w.publish("app-misc/c-2", "", "", &[("c", Some("2"), 0o644)]);
+    let (ok, text) = w.yoi(&["update"]);
+    assert!(!ok && text.contains("sudo yoi remove app-misc/old\n") && text.contains("sudo yoi hold app-misc/b "), "{text}");
+    w.ok(&["hold", "app-misc/b"]);
+    w.ok(&["update"]);
+    assert_eq!((w.file("b").as_deref(), w.file("c").as_deref()), (Some("1"), Some("2")));
+}
+
+#[test]
+fn a_damaged_entry_is_named_and_repaired() {
+    let mut w = World::new("damaged");
+    w.publish("app-misc/lib-1", "", "", &[("lib", Some("1"), 0o644)]);
+    w.publish("app-misc/a-1", "app-misc/lib", "", &[("a", Some("1"), 0o644)]);
+    w.publish("app-misc/b-1", "", "", &[("b", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "a", "b"]);
+    let entry = w.root().join("var/db/pkg/app-misc/a-1");
+    // Not text any more, and zeros.
+    for bytes in [&b"\xff\xfe\x80"[..], &[0; 20]] {
+        for file in ["RDEPEND", "SLOT"] {
+            fs::write(entry.join(file), bytes).unwrap();
+            // The cache goes by the directory.
+            fs::rename(entry.join(file), entry.join("x")).and_then(|_| fs::rename(entry.join("x"), entry.join(file))).unwrap();
+            for command in [&["remove", "lib"][..], &["remove", "b"], &["update"], &["install", "b"]] {
+                let (ok, text) = w.yoi(command);
+                assert!(!ok && text.contains("app-misc/a-1") && text.contains("sudo yoi --reinstall install app-misc/a"), "{file} {bytes:?} {command:?} {text}");
+            }
+            assert!(w.file("lib").is_some() && w.file("b").is_some());
+            let (ok, text) = w.yoi(&["check"]);
+            assert!(!ok && text.contains("app-misc/a-1: file list: its entry in /var/db/pkg is damaged\n"), "{text}");
+            w.ok(&["--reinstall", "install", "app-misc/a"]);
+            w.ok(&["check"]);
+            assert!(w.yoi(&["remove", "lib"]).1.contains("app-misc/a-1 needs"));
+        }
+        // The list of files: the others can go on.
+        fs::write(entry.join("CONTENTS"), bytes).unwrap();
+        w.ok(&["owner", "/b"]);
+        w.ok(&["--reinstall", "install", "b"]);
+        assert!(w.yoi(&["check"]).1.contains("app-misc/a-1: file list: "));
+        w.ok(&["--reinstall", "install", "a"]);
+        w.ok(&["check"]);
+    }
+    // Everything gone.
+    for f in fs::read_dir(&entry).unwrap() {
+        fs::remove_file(f.unwrap().path()).unwrap();
+    }
+    assert!(w.yoi(&["check"]).1.contains("app-misc/a-1: file list: lost"));
+    w.ok(&["--reinstall", "install", "a"]);
+    w.ok(&["check"]);
+}
+
+#[test]
+fn files_that_only_root_can_read_are_not_damaged() {
+    use std::os::unix::{fs::MetadataExt, process::CommandExt};
+    let mut w = World::new("unread");
+    w.publish("app-misc/a-1", "", "", &[("secret", Some("1"), 0o600), ("open", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "a"]);
+    fs::set_permissions(w.root().join("secret"), fs::Permissions::from_mode(0o0)).unwrap();
+    let yoi = w.dir.join("yoi"); // where another user can reach it
+    fs::copy(env!("CARGO_BIN_EXE_yoi"), &yoi).unwrap();
+    let check = || {
+        let mut c = Command::new(&yoi);
+        if fs::metadata(&w.dir).unwrap().uid() == 0 {
+            c.uid(65534).gid(65534);
+        }
+        let out = c.current_dir("/").arg("--root").arg(w.root()).arg("check").output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
+    };
+    assert_eq!(check(), (true, "1 packages checked; 1 files can only be read by root: sudo yoi check\n".into()));
+    fs::write(w.root().join("open"), "broken").unwrap();
+    let (ok, text) = check();
+    assert!(!ok && text.contains("a-1: /open: changed\n") && text.contains("error: 1 files") && text.contains("read by root"), "{text}");
 }
 
 #[test]
@@ -1349,4 +1446,34 @@ fn an_old_system_loses_its_recipes() {
     assert_eq!(files.map(|f| old(f).exists()), [false, false, false, true]);
     assert!(!old("var/db/repos/yoicore").exists());
     assert!(!w.ok(&["update"]).contains("recipes"));
+}
+
+#[test]
+fn a_repair_and_an_advice_name_the_slot() {
+    let mut w = World::new("slots-named");
+    let publish = |w: &mut World, version: &str, slot: &str, file: &str| {
+        w.publish_as(&format!("app-misc/p-{version}"), &format!("SLOT: {slot}"), &[(file, Some(version), 0o644)], &|m| m.to_vec());
+        w.ok(&["refresh"]);
+    };
+    publish(&mut w, "1", "1/7", "p1");
+    publish(&mut w, "2", "2", "p2");
+    w.ok(&["install", "app-misc/p:1", "app-misc/p:2"]);
+    let repair = |w: &World| {
+        let entry = w.root().join("var/db/pkg/app-misc/p-1");
+        fs::write(entry.join("x"), [0; 4]).and_then(|_| fs::rename(entry.join("x"), entry.join("SLOT"))).unwrap();
+        let text = w.yoi(&["update"]).1;
+        assert!(text.contains("app-misc/p-1\n") && text.ends_with("install app-misc/p:1\n"), "{text}");
+        w.ok(&["--reinstall", "install", "app-misc/p:1"]);
+        w.ok(&["check"]);
+    };
+    repair(&w);
+    // The list has only a later version of that slot.
+    w.entries.remove(0);
+    publish(&mut w, "1.1", "1/8", "p1");
+    repair(&w);
+    assert!(!w.root().join("var/db/pkg/app-misc/p-1").exists());
+    assert_eq!((w.file("p1").as_deref(), w.file("p2").as_deref()), (Some("1.1"), Some("2")));
+    publish(&mut w, "2.1", "2", "p1");
+    let text = w.yoi(&["update"]).1;
+    assert!(text.contains("sudo yoi remove app-misc/p:1\n"), "{text}");
 }

@@ -32,12 +32,17 @@ Removed, because a new package blocks them:
 
 def test_damaged(tmp_path):
     text = ("app-misc/a-1.2-r3: /usr/bin/a: missing\napp-misc/a-1.2-r3: /usr/bin/b: changed\n"
-            "x11-libs/gtk+-3.24: /x: missing\napp-misc/c-1: file list: Permission denied\n"
-            "error: 4 files are not as installed (yoi --reinstall install NAME repairs a package)\n")
+            "x11-libs/gtk+-3.24: /x: missing\napp-misc/c-1: file list: its entry in /var/db/pkg is damaged\n"
+            "9 packages checked; 2 files can only be read by root: sudo yoi check\n"
+            "error: 4 files are not as installed (sudo yoi --reinstall install NAME repairs a package)\n")
     slot = tmp_path / "var/db/pkg/x11-libs/gtk+-3.24/SLOT"
     slot.parent.mkdir(parents=True)
     slot.write_text("3/24\n")
-    assert H["damaged"](text, tmp_path) == ["app-misc/a", "app-misc/c", "x11-libs/gtk+:3"]
+    broken = tmp_path / "var/db/pkg/app-misc/c-1/SLOT"
+    broken.parent.mkdir(parents=True)
+    for garbage in b"\xff\xfe", bytes(4):      # zeros cannot be in a command
+        broken.write_bytes(garbage)
+        assert H["damaged"](text, tmp_path) == ["app-misc/a", "app-misc/c", "x11-libs/gtk+:3"]
 
 
 def test_versions():

@@ -158,7 +158,7 @@ impl Client {
                     let host = uri.split('/').nth(2).unwrap_or(uri);
                     io::Error::new(io::ErrorKind::NotConnected, format!("no connection to {host} ({e})"))
                 }
-                e => io::Error::other(format!("{uri}: {e}")),
+                e => io::Error::other(format!("{uri}: {e}{}", clock(&e.to_string()))),
             })
         };
         let header = |r: &ureq::http::Response<ureq::Body>, name| {
@@ -236,6 +236,12 @@ impl Read for Named<'_> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         self.0.read(buf).map_err(|e| io::Error::other(format!("{}: {e}", self.1)))
     }
+}
+
+/// What can be behind a certificate that is not valid now.
+fn clock(error: &str) -> &'static str {
+    let dates = ["not valid yet", "certificate expired"];
+    if dates.iter().any(|d| error.contains(d)) { " (is the clock of this computer right?)" } else { "" }
 }
 
 /// No network, as far as this machine can tell.
@@ -405,6 +411,12 @@ mod tests {
             parse_binrepos(&format!("[a]\nsync-uri = file:///x\n{line}\n"), &mut repos);
             assert_eq!(repos[0].verify_signature, want, "{line}");
         }
+    }
+
+    #[test]
+    fn a_wrong_clock_is_named() {
+        assert!(clock("io: invalid peer certificate: certificate not valid yet: verification time 1").contains("clock"));
+        assert_eq!(clock("invalid peer certificate: UnknownIssuer"), "");
     }
 
     #[test]

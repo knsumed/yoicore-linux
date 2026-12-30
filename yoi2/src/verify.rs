@@ -20,6 +20,9 @@ use std::fs;
 use std::io::Read;
 use std::path::Path;
 
+/// Why a signature is refused that another clock would accept.
+pub const FUTURE: &str = "it was signed in the future: is the clock of this computer right?";
+
 /// The keys packages must be signed with.
 pub struct Keyring {
     certs: Vec<Cert>,
@@ -91,6 +94,8 @@ impl VerificationHelper for Helper {
                     Some(VerificationError::BadKey { error, .. } | VerificationError::UnboundKey { error, .. }) => {
                         format!("its key is expired, revoked or not valid ({error})")
                     }
+                    Some(VerificationError::BadSignature { error, .. })
+                        if matches!(error.downcast_ref(), Some(openpgp::Error::NotYetLive(_))) => FUTURE.into(),
                     Some(VerificationError::BadSignature { .. }) => "the signed text was altered".into(),
                     Some(e) => e.to_string(),
                     None => "there is none".into(),
@@ -204,7 +209,11 @@ pub mod testkey {
     }
 
     pub fn detached(cert: &Cert, data: &[u8]) -> Vec<u8> {
-        sign(cert, data, std::time::SystemTime::now(), |s| s.detached())
+        detached_at(cert, data, std::time::SystemTime::now())
+    }
+
+    pub fn detached_at(cert: &Cert, data: &[u8], time: std::time::SystemTime) -> Vec<u8> {
+        sign(cert, data, time, |s| s.detached())
     }
 
     fn sign(cert: &Cert, text: &[u8], time: std::time::SystemTime, kind: fn(Signer) -> Signer) -> Vec<u8> {

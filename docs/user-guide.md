@@ -144,7 +144,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | List installed packages, and count those on GitHub | `sudo yoi list` | `pacman -Q` |
 | Files of a package | `yoi files NAME` | `pacman -Ql` |
 | Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
-| Check installed files | `yoi check NAME` | `pacman -Qkk` |
+| Check installed files | `sudo yoi check NAME` | `pacman -Qkk` |
 | Delete the downloaded packages (`yoi` keeps them only after an error or `--download-only`) | `sudo yoi clean` | `pacman -Scc` |
 | Go back to the system before an update (btrfs) | `sudo yoi rollback` | - |
 

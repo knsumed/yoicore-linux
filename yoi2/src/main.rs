@@ -115,7 +115,8 @@ fn parse_args() -> Result<Opts, String> {
                     .filter(|n| *n > 0)
                     .ok_or("--jobs needs a number")?
             }
-            "-h" | "--help" | "help" => return Err(USAGE.into()),
+            "-h" | "--help" => return Err(USAGE.into()),
+            "help" if o.command.is_empty() => return Err(USAGE.into()),
             "--version" => return Err(format!("yoi {}", env!("CARGO_PKG_VERSION"))),
             s if s.starts_with('-') => return Err(format!("unknown option {s}\n\n{USAGE}")),
             s if o.command.is_empty() => o.command = s.to_string(),
@@ -480,6 +481,27 @@ fn rename_lists(o: &Opts, idx: &Index) -> Result<(), String> {
 
 fn read_installed(o: &Opts) -> Result<Vec<Installed>, String> {
     let mut all = vdb::read_all(&o.root).map_err(|e| format!("installed packages: {e}"))?;
+    let damaged: Vec<usize> = (0..all.len()).filter(|&i| all[i].is_damaged()).collect();
+    if o.command != "check" && !damaged.is_empty() {
+        // The garbage would hide which package it is.
+        all.iter_mut().filter(|i| vdb::is_damaged(&i.pkg.slot)).for_each(|i| i.pkg.slot.clear());
+        if let Ok(idx) = load_index(o) {
+            find_slots(idx, &mut all, &damaged);
+        }
+        // What they need is not known: `remove` would take it away.
+        if !(o.command == "install" && o.reinstall) {
+            let name = |p: &yoi2::index::Pkg| match p.slot_name() {
+                "0" => cp_of(&p.cpv).to_string(),
+                slot => format!("{}:{slot}", cp_of(&p.cpv)),
+            };
+            let list = |f: &dyn Fn(&yoi2::index::Pkg) -> String, sep: &str| damaged.iter().map(|&i| f(&all[i].pkg)).collect::<Vec<_>>().join(sep);
+            return Err(format!(
+                "damaged in /var/db/pkg, the list of installed packages: {}\n       To repair: sudo yoi --reinstall install {}",
+                list(&|p| p.cpv.clone(), ", "),
+                list(&name, " ")
+            ));
+        }
+    }
     if let Some(u) = unfinished(o)? {
         // An entry that a power cut emptied.
         for p in all.iter_mut().map(|i| &mut i.pkg).filter(|p| p.slot.is_empty()) {
@@ -489,22 +511,39 @@ fn read_installed(o: &Opts) -> Result<Vec<Installed>, String> {
     Ok(all)
 }
 
+/// The slot of a damaged entry that lost it, else its repair would install another
+/// one beside it: that of the same version in the list, or of the next later
+/// one that no other installed version has.
+fn find_slots(idx: &Index, all: &mut [Installed], damaged: &[usize]) {
+    for &i in damaged.iter().filter(|&&i| all[i].pkg.slot.is_empty()).collect::<Vec<_>>() {
+        let (p, cp) = (&all[i].pkg, cp_of(&all[i].pkg.cpv));
+        let taken: Vec<&str> = all.iter().filter(|j| cp_of(&j.pkg.cpv) == cp && !j.pkg.slot.is_empty()).map(|j| j.pkg.slot_name()).collect();
+        let ids = || idx.version_ids(cp).map(|k| &idx.pkgs[k]);
+        let later = |q: &&yoi2::index::Pkg| q.cpv().version > p.cpv().version && !taken.contains(&q.slot_name());
+        if let Some(q) = ids().find(|q| q.cpv == p.cpv).or_else(|| ids().rev().find(later)) {
+            all[i].pkg.slot = q.slot_name().into();
+        }
+    }
+}
+
 fn unfinished(o: &Opts) -> Result<Option<Unfinished>, String> {
     Unfinished::read(&o.root).map_err(|e| e.to_string())
 }
 
-fn confirm(o: &Opts, question: &str) -> bool {
+const NO_ANSWER: &str = "no answer: nothing was changed (--yes answers yes)";
+
+fn confirm(o: &Opts, question: &str) -> Result<bool, String> {
     if o.yes {
-        return true;
+        return Ok(true);
     }
     print!("{question} [Y/n] ");
     let _ = io::stdout().flush();
     let mut line = String::new();
     // End of input (cron, </dev/null) is not a yes.
     if !io::stdin().lock().read_line(&mut line).is_ok_and(|n| n > 0) {
-        return false;
+        return Err(NO_ANSWER.into());
     }
-    matches!(line.trim().to_lowercase().as_str(), "" | "y" | "yes")
+    Ok(matches!(line.trim().to_lowercase().as_str(), "" | "y" | "yes"))
 }
 
 fn mib(n: u64) -> String {
@@ -670,17 +709,28 @@ fn keep_version(o: &Opts, n: usize, before: Option<u32>) -> Option<u32> {
         return None;
     }
     let s = if n == 1 { "" } else { "s" };
+    let lost = |e: String| format!("no way back from this update: {e}");
     let keep = || {
-        let store = Store::open()?;
+        let store = Store::open().map_err(lost)?;
         if let Some(id) = before.filter(|id| store.list().iter().any(|v| v.0 == *id)) {
             say!(":: the system from before the interrupted update is still kept: version {id} (sudo yoi rollback)");
             return Ok(id);
         }
-        let id = store.take(&format!("before the update of {n} package{s}"))?;
+        let versions = || store.list().iter().map(|v| v.0.to_string()).collect::<Vec<_>>();
+        let had = versions();
+        let id = store.take(&format!("before the update of {n} package{s}")).map_err(|e| {
+            let left = versions();
+            let gone: Vec<String> = had.into_iter().filter(|v| !left.contains(v)).collect();
+            let gone = if gone.is_empty() { String::new() } else { format!("\n      Deleted to make room: version {}", gone.join(", ")) };
+            match left.is_empty() {
+                true => lost(e) + &gone,
+                false => format!("the system as it is now is not kept: {e}{gone}\n      Still there: version {} (sudo yoi rollback)", left.join(", ")),
+            }
+        })?;
         say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)");
         Ok(id)
     };
-    *KEPT.get_or_init(|| keep().map_err(|e: String| say!("note: no way back from this update: {e}")).ok())
+    *KEPT.get_or_init(|| keep().map_err(|e: String| say!("note: {e}")).ok())
 }
 
 fn rollback(o: &Opts) -> Result<(), String> {
@@ -714,9 +764,11 @@ fn rollback(o: &Opts) -> Result<(), String> {
     say!("The system goes back to version {id}: {info}");
     say!("Programs, settings of the system and passwords become those of then. Your files");
     say!("in /home and your Flatpak programs stay. The system of now is kept too.");
-    if o.dry_run || !confirm(o, "\nProceed?") {
+    if o.dry_run || !confirm(o, "\nProceed?")? {
         return Ok(());
     }
+    say!(":: going back: do not switch the computer off");
+    stop::catch(); // stopped halfway, /boot would not fit the system
     let now = store.go_back(id, running)?;
     say!(":: done: restart the computer. (The system of now is version {now}.)");
     Ok(())
@@ -786,7 +838,9 @@ fn new_in_sets(o: &Opts, before: &[String]) -> Result<(), String> {
             say!("   Asked only once. For some of them: answer n, then sudo yoi install NAME");
         }
         let plan = resolver(o, idx, inst)?.install(&new).map_err(|e| e.join("\n       "))?;
-        answered = apply(o, idx, inst, &plan)? || io::stdin().is_terminal();
+        answered = apply(o, idx, inst, &plan)
+            // The update before it was made.
+            .map_err(|e| if e == NO_ANSWER { "no answer: these were not installed".into() } else { e })? || io::stdin().is_terminal();
     }
     if !unsure.is_empty() {
         say!("note: not installed, though your sets have them: {}", names(&unsure, ", "));
@@ -836,7 +890,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         say!("note: {w}");
     }
     say!("\nDownload size: {}", mib(size));
-    if o.dry_run || !confirm(o, "\nProceed?") {
+    if o.dry_run || !confirm(o, "\nProceed?")? {
         return Ok(false);
     }
     let scripts = scripts(o);
@@ -1263,7 +1317,7 @@ fn remove(o: &Opts) -> Result<(), String> {
     } else {
         say!("nothing to remove");
     }
-    if o.dry_run || (!doomed.is_empty() && !confirm(o, "\nRemove them?")) {
+    if o.dry_run || (!doomed.is_empty() && !confirm(o, "\nRemove them?")?) {
         return Ok(());
     }
     let scripts = scripts(o);
@@ -1461,7 +1515,7 @@ fn check(o: &Opts) -> Result<(), String> {
     // An empty list of packages: only the rules on configuration files.
     let rules = Owners::load(&o.root, &[]).map_err(|e| e.to_string())?;
     let next = AtomicUsize::new(0);
-    let bad = Mutex::new(BTreeSet::new());
+    let (bad, unread) = (Mutex::new(BTreeSet::new()), AtomicUsize::new(0));
     std::thread::scope(|s| {
         for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()) {
             s.spawn(|| {
@@ -1469,8 +1523,10 @@ fn check(o: &Opts) -> Result<(), String> {
                 while let Some(&i) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let cpv = &inst[i].pkg.cpv;
                     // Never empty but after a power cut, as its other files then.
-                    if fs::metadata(inst[i].dir.join("SLOT")).is_ok_and(|m| m.len() == 0) {
-                        bad.lock().unwrap().insert(format!("{cpv}: file list: lost in a power cut"));
+                    if fs::metadata(inst[i].dir.join("SLOT")).map_or(true, |m| m.len() == 0) {
+                        bad.lock().unwrap().insert(format!("{cpv}: file list: lost in a power cut or by a disk error"));
+                    } else if inst[i].is_damaged() || inst[i].contents_damaged().unwrap_or(false) {
+                        bad.lock().unwrap().insert(format!("{cpv}: file list: its entry in /var/db/pkg is damaged"));
                     }
                     let entries = inst[i].contents().unwrap_or_else(|e| {
                         bad.lock().unwrap().insert(format!("{cpv}: file list: {e}"));
@@ -1485,6 +1541,10 @@ fn check(o: &Opts) -> Result<(), String> {
                             Ok(false) if fs::symlink_metadata(&file).is_err() => "missing".to_string(),
                             Ok(false) if CACHES.iter().any(|c| is_cache(e.path(), c)) => continue,
                             Ok(false) => "changed".to_string(),
+                            Err(e) if e.kind() == io::ErrorKind::PermissionDenied && !yoi2::gpkg::is_root() => {
+                                unread.fetch_add(1, Ordering::Relaxed);
+                                continue;
+                            }
                             Err(e) => e.to_string(),
                         };
                         bad.lock().unwrap().insert(format!("{cpv}: {}: {state}", e.path()));
@@ -1497,11 +1557,17 @@ fn check(o: &Opts) -> Result<(), String> {
     for b in &bad {
         say!("{b}");
     }
+    let unread = unread.into_inner();
+    if unread > 0 {
+        say!("{} packages checked; {unread} files can only be read by root: sudo yoi check", list.len());
+    }
     if bad.is_empty() {
-        say!("{} packages checked, all files are right", list.len());
+        if unread == 0 {
+            say!("{} packages checked, all files are right", list.len());
+        }
         Ok(())
     } else {
-        Err(format!("{} files are not as installed (yoi --reinstall install NAME repairs a package)", bad.len()))
+        Err(format!("{} files are not as installed (sudo yoi --reinstall install NAME repairs a package)", bad.len()))
     }
 }
 
