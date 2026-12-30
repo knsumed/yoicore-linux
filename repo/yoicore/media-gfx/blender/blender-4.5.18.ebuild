@@ -210,8 +210,10 @@ RDEPEND="${PYTHON_DEPS}
 	)
 "
 
+# yoiCore: the headers of OpenImageIO include those of libfmt
 DEPEND="${RDEPEND}
 	dev-cpp/eigen:=
+	dev-libs/libfmt
 	test? (
 		$(python_gen_cond_dep '
 			media-libs/openimageio[jpeg2k,python,${PYTHON_SINGLE_USEDEP},tools]
