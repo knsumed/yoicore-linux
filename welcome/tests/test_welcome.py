@@ -28,6 +28,11 @@ def test_jobs():
 def test_found():
     text = "media-gfx/gimp 3.2.8\n    Editor\ndev-libs/x 1\n    Library\ngames-misc/y 2 [installed]\nmedia-sound/z 1\n    Z\n"
     assert W["found"](text, {"media-gfx/gimp"}) == [("y", "", "games-misc/y"), ("z", "Z", "media-sound/z")]
+    text = "acct-group/git 0\napp-text/git-x 1\ndev-db/dbeaver-bin 2\ndev-util/geany 2\ndev-util/geany-plugins 2\ndev-vcs/git 2\n"
+    names = lambda *words: [source for _, _, source in W["found"](text, (), words)]
+    assert names("geany") == ["dev-util/geany", "app-text/git-x"]
+    assert names("git") == ["dev-vcs/git", "app-text/git-x"]
+    assert names("dbeaver") == ["dev-db/dbeaver-bin", "app-text/git-x"]
 
 
 def test_day():
