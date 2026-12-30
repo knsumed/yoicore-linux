@@ -7,7 +7,8 @@ x11:* | wayland:*)
 		command -v ssh-agent >/dev/null; then
 		if [ ! -S "${XDG_RUNTIME_DIR}/ssh-agent.sock" ]; then
 			# The socket goes with the last session, the agent of that time may still run.
-			pkill -u "$(id -u)" -xf "ssh-agent -a ${XDG_RUNTIME_DIR}/ssh-agent.sock"
+			# KILL: with TERM it would remove the socket of the new agent while it ends.
+			pkill -KILL -u "$(id -u)" -xf "ssh-agent -a ${XDG_RUNTIME_DIR}/ssh-agent.sock"
 			ssh-agent -a "${XDG_RUNTIME_DIR}/ssh-agent.sock" >/dev/null
 		fi
 		[ ! -S "${XDG_RUNTIME_DIR}/ssh-agent.sock" ] || export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.sock"
