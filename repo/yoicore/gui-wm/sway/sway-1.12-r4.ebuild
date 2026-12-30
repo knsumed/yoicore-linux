@@ -115,6 +115,9 @@ src_install() {
 	doins "${FILESDIR}/sway-portals.conf"
 	insinto /etc/sway/config.d
 	doins "${FILESDIR}/50-yoicore.conf"
+	# yoiCore: the wallpaper of the other desktops
+	sed -i 's|^output \* bg .* fill|output * bg /usr/share/backgrounds/yoicore.png fill|' "${ED}"/etc/sway/config || die
+	grep -q backgrounds/yoicore "${ED}"/etc/sway/config || die
 	# yoiCore: OpenRC starts no session bus
 	sed -i -e 's|^Exec=|Exec=dbus-run-session |' "${ED}"/usr/share/wayland-sessions/sway.desktop || die
 }

@@ -39,6 +39,9 @@ PATCHES=(
 src_prepare() {
 	sed -i -e '/LICENSE.md/d' linux/Makefile || die
 	default
+	# yoiCore: xlock is not there, and the bar said so.
+	sed -i 's/^#program\[lock\].*xlock.*/program[lock]		= i3lock/' spectrwm.conf || die
+	grep -q '^program.lock.*i3lock' spectrwm.conf || die
 }
 
 src_compile() {

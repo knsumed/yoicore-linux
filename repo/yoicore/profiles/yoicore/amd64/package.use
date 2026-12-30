@@ -305,6 +305,7 @@ gui-libs/wlroots x11-backend
 gui-wm/sway x11-backend
 # the default configuration of sway names its wallpaper
 gui-wm/sway wallpapers
+gui-wm/swayfx tray wallpapers
 gui-apps/swaybg gdk-pixbuf
 # wf-shell uses gtk4-layer-shell through GObject introspection
 gui-libs/gtk4-layer-shell introspection

@@ -96,6 +96,9 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# yoiCore: a window at the first login that took the keyboard
+	sed -i "/dialog_ok Menu generation complete/d" scripts/e_gen_menu* || die
+	! grep -q "generation complete" scripts/e_gen_menu* || die
 
 	eautoreconf
 }
