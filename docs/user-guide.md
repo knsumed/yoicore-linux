@@ -67,7 +67,9 @@ Then:
 5. Turn off Secure Boot in the setup of the computer: yoiCore does not support it.
    Start the USB stick in UEFI mode (in the boot menu, the entry that says *UEFI*).
 6. In the installer, open **Disk**, choose the disk, then **Free space, keep the
-   rest**. If this choice does not come, the panel on the right says why.
+   rest**. If this choice does not come, the panel on the right says why. If the power
+   went off during an earlier try, it names the partition that holds the space: delete
+   it in Disk Management first.
 7. Read the summary at **Install**: *Kept* lists the partitions that stay, *Created*
    what is added. Then type `YES`.
 

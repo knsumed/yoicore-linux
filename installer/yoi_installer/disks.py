@@ -142,6 +142,11 @@ def parse_free_space(text: bytes) -> FreeSpace | str:
             start, size = first, last - first
         used = max(used, end)
     if size * sector < MIN_DISK_BYTES:
+        # Left by a power cut, or a working yoiCore: only the user can tell.
+        ours = [p["node"] for p in parts if p.get("name") == "yoicore-root"]
+        if ours:
+            return (f"An earlier yoiCore installation, perhaps unfinished, holds the space: {', '.join(ours)}. "
+                    "To install again there, delete this partition first (its files are lost).")
         return (f"The largest free space is {size * sector / 1024**3:.1f} GiB, {MIN_DISK_BYTES // 1024**3} GiB "
                 "are needed. In Windows, turn off fast startup, then make room: Disk Management > Shrink Volume.")
     return FreeSpace(start, size, sector, hashlib.sha256(text).hexdigest(), tuple(

@@ -374,6 +374,15 @@ def test_cli_interactive_cancel_runs_nothing(monkeypatch):
     assert rc == 1 and calls == []
 
 
+def test_ctrl_c_in_the_menu_leaves(monkeypatch):
+    monkeypatch.setattr("yoi_installer.disks.list_disks", lambda: DISKS)
+
+    def runner(h):
+        raise KeyboardInterrupt
+    out = io.StringIO()
+    assert cli.main([], runner=runner, out=out) == 1 and "nothing was changed" in out.getvalue()
+
+
 def test_cli_interactive_install_dry_run(monkeypatch):
     monkeypatch.setattr("yoi_installer.disks.list_disks", lambda: DISKS)
     monkeypatch.setattr("yoi_installer.disks.firmware_mode", lambda: "bios")
@@ -765,6 +774,13 @@ def test_signature_checked_only_when_signed(tmp_path):
     assert "/etc/portage/gnupg" in step.argv
 
 
+def test_the_medium_is_verified_before_the_disk_changes(tmp_path):
+    (tmp_path / "SHA256SUMS.asc").write_text("x")
+    titles = _titles(make_plan(desktop="kde", rootfs=tmp_path / "yoicore-rootfs.squashfs"))
+    last = max(i for i, title in enumerate(titles) if title.startswith("Verify"))
+    assert sum(t.startswith("Verify") for t in titles) == 2 and last < titles.index("Release the disk")
+
+
 def test_layout_used_at_once_and_on_the_desktop(monkeypatch):
     calls = []
     monkeypatch.setattr(hub.subprocess, "run",
@@ -892,6 +908,8 @@ def test_failure_goes_back_to_the_menu(monkeypatch, tmp_path):
         if not seen:
             configure(h)
         seen.append(h.settings.user_name)
+        goto(h, "abort")
+        assert ("Nothing has been written" in screen(h)) == (len(seen) == 1)
         goto(h, "install"); keys(h, "enter", "YES", "enter")
     ex = Executor(log_path=tmp_path / "log", out=io.StringIO(), uuid_of=lambda d: "u",
                   runner=lambda step: len(seen) == 1 and step.argv[0] == "sfdisk")
