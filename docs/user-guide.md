@@ -248,6 +248,13 @@ sudo sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="lightdm"/' /etc/conf.d/display
 sudo rc-update add display-manager default
 ```
 
+For KDE Plasma, give SDDM its look (without this it is blue):
+
+```sh
+sudo mkdir -p /etc/sddm.conf.d
+printf '[Theme]\nCurrent=breeze\n' | sudo tee /etc/sddm.conf.d/50-yoicore.conf
+```
+
 Choose the session on the login screen the first time. For LXQt, take "LXQt
 Desktop": its Wayland session works only partly.
 

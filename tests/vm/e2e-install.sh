@@ -272,6 +272,8 @@ run_one() { # fs fw
 			sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="sddm"/' /etc/conf.d/display-manager
 			grep -x 'DISPLAYMANAGER="sddm"' /etc/conf.d/display-manager
 			rc-update add display-manager default
+			mkdir -p /etc/sddm.conf.d
+			printf '[Theme]\nCurrent=breeze\n' >/etc/sddm.conf.d/50-yoicore.conf
 			df -h /
 		SH
 		restart || { echo "no start with SDDM"; return 1; }
@@ -283,7 +285,7 @@ run_one() { # fs fw
 		restart || { echo "no start into Plasma"; return 1; }
 		# shellcheck disable=SC2016
 		guest 'for i in $(seq 24); do ! pgrep -x plasmashell || exit 0; sleep 5; done; exit 1' || { echo "Plasma does not start"; return 1; }
-		sleep 20
+		sleep 60
 		echo "screendump ${VM_WORK}/${name}.plasma.ppm" | vm_monitor "${monitor}"
 		as_root <<-'SH' || { echo "greetd was not enabled again"; return 1; }
 			set -ex
