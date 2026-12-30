@@ -195,7 +195,8 @@ def login_screen(name, root="/"):
         if login == "tuigreet":
             write(root, "var/cache/tuigreet/lastsession-path", f"/usr/share/wayland-sessions/{session}.desktop", "greetd")
         for who in {runs_as, user} - {"root"}:
-            run("usermod", "--append", "--groups", "seat,video,input", who)
+            # Not "input" for the user: every program could read what is typed.
+            run("usermod", "--append", "--groups", "seat,video" + ",input" * (who == runs_as), who)
         on = ["seatd", "greetd"] + ["cosmic-greeter-daemon"] * (login == "cosmic-greeter")
     else:
         write(root, "etc/conf.d/display-manager", f'# Written by yoi.\nCHECKVT=7\nDISPLAYMANAGER="{login}"\n')

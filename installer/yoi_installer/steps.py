@@ -544,12 +544,13 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
             else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware", "sys-apps/flatpak"))
     typing, typing_steps = _input_method(plan, t)
     sets += typing
-    # greetd's compositors reach the display through seatd, the others through elogind.
+    # greetd's compositors reach the display and the keyboard through seatd, the others
+    # through elogind. Not the group "input": every program could read what is typed.
     # plugdev: NetworkManager lets its members add networks without a password.
     greetd = {"greetd": ("seatd", "greetd"),
               "cosmic-greeter": ("seatd", "cosmic-greeter-daemon", "greetd")}.get(login)
     # lpadmin, scanner: add printers, use a scanner.
-    groups = ("seat,video,input," if greetd else "") + "plugdev,lpadmin,scanner"
+    groups = ("seat,video," if greetd else "") + "plugdev,lpadmin,scanner"
     services = ["dbus", *(greetd or ("display-manager",)),
                 "NetworkManager", "bluetooth", "power-profiles-daemon",
                 # @yoicore-daily (C95): firewall, printers, swap in memory, weekly jobs

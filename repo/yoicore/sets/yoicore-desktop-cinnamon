@@ -1,7 +1,10 @@
 # yoiCore desktop: Cinnamon, complete, with the programs of its default panel
 @yoicore-session-x11
+app-accessibility/orca
 app-admin/system-config-printer
 app-arch/file-roller
+app-editors/xed
+app-text/xreader
 gnome-base/gnome-keyring
 gnome-extra/cinnamon
 gnome-extra/gnome-calculator

@@ -1,5 +1,6 @@
 # yoiCore desktop: GNOME, complete, with its login screen GDM
 @yoicore-session-base
+app-accessibility/orca
 app-arch/file-roller
 gnome-base/gdm
 gnome-base/gnome

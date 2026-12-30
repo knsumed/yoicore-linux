@@ -68,7 +68,7 @@ DIST_FILES := LICENSE README.md yoi2 installer welcome \
               repo/yoicore/sets repo/yoicore/profiles repo/yoicore/metadata/layout.conf config/client/etc/portage/binrepos.conf \
               branding/README.md branding/yoi-logo.png branding/yoi-logo-transparent.png \
               branding/yoi-ascii.txt branding/yoi-ascii.ans \
-              branding/yoicore.svg branding/yoicore-wallpaper.png branding/yoicore.txt branding/yoicore.ans branding/grub branding/fastfetch branding/kde branding/gnome branding/login branding/system
+              branding/yoicore.svg branding/yoicore-app.svg branding/yoicore-wallpaper.png branding/yoicore.txt branding/yoicore.ans branding/grub branding/fastfetch branding/kde branding/gnome branding/login branding/system
 DIST       := work/dist/yoicore-linux-$(VERSION).tar.gz
 DIST_MTIME ?= 2026-01-01T00:00:00Z
 GIT        ?= git

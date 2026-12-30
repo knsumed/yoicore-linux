@@ -1,16 +1,20 @@
 # yoiCore: what every graphical session needs, whatever the desktop (used by the
 # @yoicore-desktop-* sets): message bus and seats, sound, network, Bluetooth,
-# disks, battery, portals, fonts, icons, sounds, and a browser.
+# disks, battery, portals, fonts, icons, sounds, a browser, WebP and HEIC pictures
+# in GTK programs, and previews of videos.
 app-accessibility/at-spi2-core
 gnome-base/dconf
 gnome-base/gsettings-desktop-schemas
 gnome-base/gvfs
+gui-libs/gdk-pixbuf-loader-webp
 media-fonts/dejavu
 media-fonts/noto
 media-fonts/noto-emoji
 media-libs/libcanberra
+media-libs/libheif
 media-libs/libpulse
 media-sound/alsa-utils
+media-video/ffmpegthumbnailer
 media-video/pipewire
 media-video/wireplumber
 net-misc/networkmanager

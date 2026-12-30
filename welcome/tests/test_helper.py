@@ -159,7 +159,10 @@ def test_desktop(ran, monkeypatch, tmp_path):
     """Its login screen replaces the other, and nothing changes if it was not installed."""
     monkeypatch.setitem(H["login_screen"].__globals__, "run", lambda *a: ran.append(a) or 0)
     greetd = tmp_path / "etc/greetd/config.toml"
+    monkeypatch.setenv("PKEXEC_UID", "1")    # some user
     assert H["login_screen"]("sway", tmp_path) == 0
+    groups = {a[-1]: a[-2] for a in ran if a[0] == "usermod"}
+    assert groups.pop("greetd") == "seat,video,input" and list(groups.values()) == ["seat,video"]
     assert 'command = "tuigreet ' in greetd.read_text()
     assert ("rc-update", "add", "greetd", "default") in ran and ("rc-update", "del", "display-manager", "default") in ran
     assert H["login_screen"]("advina", tmp_path) == 0

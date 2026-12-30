@@ -27,6 +27,7 @@ gui-apps/wdisplays
 gui-apps/wl-clipboard
 gui-apps/wlopm
 gui-libs/display-manager-init
+gui-libs/gdk-pixbuf-loader-webp
 gui-libs/xdg-desktop-portal-wlr
 gui-wm/labwc
 media-fonts/dejavu
@@ -35,9 +36,11 @@ media-fonts/noto-emoji
 media-gfx/eog
 media-gfx/simple-scan
 media-libs/libcanberra
+media-libs/libheif
 media-libs/libpulse
 media-sound/alsa-utils
 media-sound/pavucontrol
+media-video/ffmpegthumbnailer
 media-video/pipewire
 media-video/wireplumber
 net-misc/networkmanager

@@ -3,6 +3,7 @@
 # Wayland one, and xscreensaver and swaylock lock the screen
 @yoicore-session-base
 app-editors/featherpad
+dev-qt/qtimageformats
 gnome-base/gnome-keyring
 gnome-extra/nm-applet
 gui-apps/sddm
@@ -13,6 +14,7 @@ gui-apps/wlopm
 gui-apps/wlr-randr
 gui-libs/display-manager-init
 gui-wm/labwc
+kde-frameworks/kimageformats
 lxqt-base/lxqt-meta
 lxqt-base/lxqt-powermanagement
 media-gfx/simple-scan
