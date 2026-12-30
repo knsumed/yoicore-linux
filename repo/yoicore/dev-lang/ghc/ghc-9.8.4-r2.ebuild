@@ -853,6 +853,21 @@ src_install() {
 	emake DESTDIR="${D}" install
 	popd
 
+	# yoiCore: ghc calls these programs to link every program. A system has
+	# GCC's, but not always Clang; GCC refuses the flags that were for Clang.
+	local settings="${ED}/usr/$(get_libdir)/$(cross)${GHC_P}/lib/settings"
+	sed -E -i \
+		-e '/^[[,]\("C(\+\+)? compiler (link )?flags"/s/, ".*"/, ""/' \
+		-e '/"Haskell CPP flags"/s/ -Wno-[a-z-]+//g' \
+		-e '/"LLVM clang command"/!s/, "clang(\+\+)?"/, "c\1"/' \
+		-e 's/, "c"/, "cc"/' \
+		-e 's/, "ld\.lld"/, "ld"/' \
+		-e 's/, "llvm-(ar|ranlib)"/, "\1"/' \
+		-e '/"ar supports -L"/s/YES/NO/' \
+		"${settings}" || die
+	grep -Fxq '[("C compiler command", "cc")' "${settings}" || die
+	! grep -v '"LLVM ' "${settings}" | grep -E 'clang|lld|llvm-|--target|-Qunused|-Wno-' || die "Clang is still in ghc's settings"
+
 	# Skip for cross-targets as they all share target location:
 	# /usr/share/doc/ghc-9999/
 	if ! is_crosscompile; then
