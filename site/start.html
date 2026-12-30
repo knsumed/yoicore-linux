@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps - yoiCore-linux</title>
+<meta name="description" content="The first things to know on yoiCore-linux, for someone who comes from Windows.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="/">yoiCore-linux</a>
+  <a href="/install">Install</a>
+  <a href="/packages">Packages</a>
+  <a href="/benchmarks">Benchmarks</a>
+  <a href="/wiki" aria-current="page">Wiki</a>
+  <a href="/about">About</a>
+</nav>
+<main>
+<p class="dim"><a href="/wiki">Wiki</a> / First steps</p>
+<h1>First steps</h1>
+<p>You need no commands for daily use. The program <strong>yoi</strong> opens at the first login. Later, open the menu and type <code>yoi</code>.</p>
+<div class="wrap"><table>
+  <tr><th>You want to</th><th>Do this</th></tr>
+  <tr><td>Update the computer</td><td>yoi, then Updates. Once a week is enough. It never happens without you</td></tr>
+  <tr><td>Install a program</td><td>yoi, then Apps: tick what you want, then Install</td></tr>
+  <tr><td>Play</td><td>yoi, then Games. In Steam, most Windows games work, but some online games refuse Linux</td></tr>
+  <tr><td>Try another desktop</td><td>yoi, then Desktop, then "Use it". Your files stay</td></tr>
+  <tr><td>Repair the sound, Wi-Fi or Bluetooth</td><td>yoi, then Repair</td></tr>
+  <tr><td>Undo a bad update</td><td>yoi, then Updates, then "Go back here" (with btrfs, the default); or see <a href="/repair">Repair</a> if the computer does not start</td></tr>
+</table></div>
+<h2>If you come from Windows</h2>
+<div class="wrap"><table>
+  <tr><th>Windows</th><th>yoiCore</th></tr>
+  <tr><td>A <code>.exe</code> from a web site</td><td>does not open here. Look for the program in yoi first: many exist for Linux too</td></tr>
+  <tr><td>Microsoft Office</td><td>LibreOffice or ONLYOFFICE open its files</td></tr>
+  <tr><td><code>C:\Users\you</code></td><td><code>/home/you</code></td></tr>
+  <tr><td>Antivirus</td><td>none is installed. The firewall is on, and packages are signed</td></tr>
+  <tr><td>Drivers</td><td>they come with the system and its updates</td></tr>
+  <tr><td>Administrator</td><td>your own password, asked when the system is changed</td></tr>
+</table></div>
+<h2>If a page gives you a command</h2>
+<p>Open the terminal (Konsole in KDE Plasma), paste with <code>Ctrl + Shift + V</code>, press Enter. After <code>sudo</code> it asks for your password: nothing appears while you type it, this is normal.</p>
+<p>Commands made for another Linux, with <code>apt</code>, <code>dnf</code> or <code>pacman</code>, do not work here. Use <a href="/yoi">yoi</a>.</p>
+</main>
+<footer>
+  A personal prototype. <a href="https://github.com/knsumed/yoicore-linux">Source code</a>, GPL-2.0.
+</footer>
+</body>
+</html>
