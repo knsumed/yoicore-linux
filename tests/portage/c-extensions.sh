@@ -101,7 +101,11 @@ lang_ghc() {
 foreign import ccall "answer" answer :: IO Int
 main :: IO ()
 main = answer >>= \x -> if x == ANSWER then pure () else error "wrong"' >m.hs
-	ghc -O m.hs s.c -o m && ./m && ghc -dynamic -fforce-recomp m.hs s.c -o d && ./d
+	echo '#include <errno.h>
+main :: IO ()
+main = print (#{const EINTR} :: Int)' >h.hsc
+	ghc -O m.hs s.c -o m && ./m && ghc -dynamic -fforce-recomp m.hs s.c -o d && ./d &&
+		hsc2hs h.hsc && ghc h.hs -o h && ./h | grep -qx 4
 }
 
 [ $# -gt 0 ] || set -- go python node ruby perl r ocaml ghc

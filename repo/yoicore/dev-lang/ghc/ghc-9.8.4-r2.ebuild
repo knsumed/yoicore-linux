@@ -867,6 +867,10 @@ src_install() {
 		"${settings}" || die
 	grep -Fxq '[("C compiler command", "cc")' "${settings}" || die
 	! grep -v '"LLVM ' "${settings}" | grep -E 'clang|lld|llvm-|--target|-Qunused|-Wno-' || die "Clang is still in ghc's settings"
+	# hsc2hs (network, unix, zlib...) has its own copy of Clang's flags.
+	local hsc2hs="${ED}/usr/bin/$(cross)hsc2hs-${GHC_P}"
+	sed -E -i 's/^(HSC2HS_[CL])=".*"$/\1=""/' "${hsc2hs}" || die
+	[[ $(grep -Ec '^HSC2HS_[CL]=""$' "${hsc2hs}") == 2 ]] || die "Clang is still in ${hsc2hs}"
 
 	# Skip for cross-targets as they all share target location:
 	# /usr/share/doc/ghc-9999/
