@@ -878,6 +878,13 @@ src_install() {
 		dodoc "distrib/README" "LICENSE" "VERSION"
 	fi
 
+	# yoiCore: about 970 published packages are tied to these hashes. Other ones
+	# would break them all: then build them again and write a new list.
+	if ! is_crosscompile; then
+		sed -n -E 's/^(id|abi): +//p' "${package_confdir}"/*.conf | paste -d' ' - - | LC_ALL=C sort > "${T}"/abi || die
+		diff "${FILESDIR}/${P}.abi" "${T}"/abi || die "the libraries of ghc have another ABI than the published ones"
+	fi
+
 	# rename ghc-shipped files to avoid collision
 	# of external packages. Motivating example:
 	#  user had installed:

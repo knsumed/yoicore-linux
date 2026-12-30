@@ -318,6 +318,10 @@ printf 'yoicore-test\0' | /usr/sbin/unix_chkpwd tester nullok || bad=1
 # A double click on a film or a song finds a program.
 for t in video/mp4 video/x-matroska audio/mpeg audio/flac; do gio mime $t | grep '\.desktop' || bad=1; done
 sudo /etc/cron.daily/logrotate || bad=1
+# Lutris and Proton need many open files; pipx and uv install in ~/.local/bin.
+. ./session-env.sh
+cat /proc/"$(pgrep -u tester -x 'dbus-daemon|dbus-broker-la' | head -1)"/limits | grep -E 'open files +[0-9]+ +524288' || bad=1
+[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || { echo "PATH=$PATH"; bad=1; }
 # A printer of the network appears by itself and prints.
 setsid -f ippeveprinter -n localhost -c /bin/true -p 8631 "Yoi printer" >printer.log 2>&1 </dev/null
 for i in $(seq 30); do ! lpstat -e | grep Yoi || break; sleep 1; done
