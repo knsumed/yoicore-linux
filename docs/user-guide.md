@@ -507,6 +507,7 @@ system installed before that, there are no versions. What always works:
 | Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
+| `yoi update`: "its key is expired" or an unknown key | the computer missed the change of our key. Download [our public key](https://github.com/knsumed/yoicore-linux/tree/main/repo/yoicore/sec-keys/openpgp-keys-yoicore/files) (the newest), check that `gpg --show-keys FILE` prints `3022F7B2AA988975D6DED69862AA530BB3678F63` first, then `sudo cp FILE /usr/share/openpgp-keys/yoicore.asc` |
 | Forgotten password | the steps of the next line, then `passwd YOURNAME`, `exit` and `reboot`. A lost password of the disk encryption cannot be replaced |
 | No `sudo` any more | boot the ISO's shell entry, `lsblk -f` shows the partition of yoiCore (btrfs or ext4); `mount -o subvol=@ PARTITION /mnt` (ext4: without `-o subvol=@`; encrypted: `cryptsetup open` first), then `chroot /mnt` |
 

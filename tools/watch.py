@@ -19,7 +19,9 @@ import argparse
 import functools
 import json
 import re
+import subprocess
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -115,6 +117,13 @@ def affected(ver: str, slot: str | None, package: ET.Element) -> bool:
     return hit("vulnerable") and not hit("unaffected")
 
 
+def expiring(colons: str, now: float) -> list[str]:
+    """The signing subkeys to extend now: a computer needs months to get the new key with an update."""
+    fields = [line.split(":") for line in colons.splitlines()]
+    return [f"signing key {f[4]}: extend it before {time.strftime('%Y-%m-%d', time.gmtime(int(f[6])))} (docs/signing.md, 4)"
+            for f in fields if f[0] == "sub" and f[6] and int(f[6]) - now < 180 * 86400]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gentoo", type=Path)
@@ -135,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     eclasses = [a.gentoo / "eclass", a.guru / "eclass"]
     source = upstream_of((a.repo / "IMPORTS").read_text())
     urgent, behind, gone, compared = [], [], [], 0
+    for asc in sorted((a.repo / "sec-keys/openpgp-keys-yoicore/files").glob("*.asc"))[-1:]:
+        urgent += expiring(subprocess.run(["gpg", "--batch", "--show-keys", "--with-colons", asc], check=True,
+                                          capture_output=True, text=True).stdout, time.time())
     for eb in sorted(a.repo.glob("*/*/*.ebuild")):
         cp = f"{eb.parent.parent.name}/{eb.parent.name}"
         ver = ig.ebuild_version(eb.parent.name, eb)

@@ -92,10 +92,17 @@ the master key.
 
 ## 4. Every year
 
-The subkeys expire after one year. With the master key (offline):
+The subkeys expire after one year: these on 2027-12-24. **Do it six months before**,
+and publish `openpgp-keys-yoicore` the same day: a computer gets the new key with an
+update, and refuses all updates when the old one expires first. The daily watch fails
+from that day on. With the master key (offline):
 extend them (`gpg --quick-set-expire <master> 1y <subkey>`), export the public
 key again (step 2) and update the secret (step 3).
 If a subkey leaks: revoke it with the master key, create a new one, steps 2-3.
+Installed systems do not know the new subkey, so they refuse the lists it signs, the
+one that brings it included: their users must fetch it by hand (user guide,
+Troubleshooting). A spare signing subkey, made now and published before it is needed,
+would avoid that.
 
 ## Not tested yet
 
