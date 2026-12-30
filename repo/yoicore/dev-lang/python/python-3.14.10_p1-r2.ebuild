@@ -8,7 +8,7 @@ WANT_LIBTOOL="none"
 
 inherit autotools check-reqs flag-o-matic linux-info
 inherit multiprocessing pax-utils python-utils-r1 toolchain-funcs
-inherit verify-sig
+inherit stored-cc verify-sig
 
 MY_PV=${PV}
 MY_P="Python-${MY_PV%_p*}"
@@ -534,6 +534,11 @@ src_install() {
 
 	# -j1 hack for now for bug #843458
 	emake -j1 DESTDIR="${D}" TEST_MODULES=no altinstall
+
+	# yoiCore: pip and setuptools compile extensions with what is stored here.
+	stored-cc_replace "${libdir}"/{_sysconfigdata_*.py,_sysconfig_vars_*.json,config-*/Makefile}
+	LD_LIBRARY_PATH=. ./python -m compileall -q -f -o 0 -o 1 -o 2 -d "/usr/lib/python${PYVER}" \
+		"${libdir}"/_sysconfigdata_*.py || die
 
 	# Fix collisions between different slots of Python.
 	rm "${ED}/usr/$(get_libdir)/libpython3.so" || die
