@@ -89,7 +89,8 @@ vm_wait_exit() { # pid timeout
 vm_ssh() { # port key user cmd...
 	local port=$1 key=$2 user=$3
 	shift 3
-	ssh -p "${port}" -i "${key}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+	# A command or a machine that hangs ends the test, not the whole job.
+	timeout "${VM_SSH_TIMEOUT:-0}" ssh -p "${port}" -i "${key}" -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
 		-o LogLevel=ERROR -o ConnectTimeout=10 -o BatchMode=yes \
 		-o ControlMaster=auto -o ControlPersist=yes -o ControlPath="${VM_SSH_CONTROL:-none}" "${user}@127.0.0.1" "$@"
 }

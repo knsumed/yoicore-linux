@@ -151,6 +151,7 @@ trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
 # One login for all commands: pam_openrc 0.64 loses count of logins that follow
 # each other within a second, then stops the user's services (GNOME) at a logout.
 VM_SSH_CONTROL=$(mktemp -u)
+VM_SSH_TIMEOUT=2400
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 root() { guest sudo bash -s "$@"; } # script on stdin
 greetd_config() { # as the installer writes it; agreety replaces advina's when absent
@@ -402,7 +403,11 @@ loginctl suspend
 sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
-sudo loginctl unlock-sessions # KDE asks for the password now; Miracle unlocks too
+timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
+	ps -eo pid,user,stat,wchan:30,args --forest | grep -v '\[k'
+	sudo sh -c 'for p in $(pgrep "elogind|dbus-daemon|loginctl|sudo"); do cat /proc/$p/comm /proc/$p/task/*/stack; ls -l /proc/$p/fd; done; dmesg | tail -40; tail -40 /var/log/messages'
+	exit 1
+}
 nmcli device
 SH
 	case ${desktop} in
