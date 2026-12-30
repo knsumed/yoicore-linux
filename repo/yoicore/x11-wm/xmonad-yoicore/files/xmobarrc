@@ -3,9 +3,9 @@ Config { font = "Sans 10"
        , bgColor = "#000000"
        , fgColor = "#c5c8c6"
        , position = TopSize L 90 24
-       , commands = [ Run UnsafeXMonadLog
+       , commands = [ Run XMonadLog
                     , Run ComX "wpctl" ["get-volume", "@DEFAULT_AUDIO_SINK@"] "" "volume" 20
                     , Run Date "%a %d %b  %H:%M" "date" 50
                     ]
-       , template = " %UnsafeXMonadLog% }{ <action=`pavucontrol`>%volume%</action>   %date% "
+       , template = " %XMonadLog% }{ <action=`pavucontrol`>%volume%</action>   %date% "
        }
