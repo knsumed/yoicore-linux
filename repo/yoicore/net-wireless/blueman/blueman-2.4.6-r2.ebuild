@@ -109,6 +109,9 @@ pkg_setup() {
 PATCHES=( "${FILESDIR}"/${P}-no-adapter-is-not-off.patch )
 
 src_prepare() {
+	# yoiCore: Dank Material Shell (dms) has its own Bluetooth icon
+	sed -i -e '/^Exec=blueman-applet$/a NotShowIn=dms;' data/blueman.desktop.in || die
+	grep -q '^NotShowIn=dms;$' data/blueman.desktop.in || die
 	# Run else fails on newer automake: https://bugs.gentoo.org/936065
 	eautoreconf
 	distutils-r1_src_prepare

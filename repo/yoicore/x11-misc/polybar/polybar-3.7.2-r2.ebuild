@@ -49,6 +49,13 @@ PATCHES=(
 	"${FILESDIR}/${PN}-3.7.2-fontconfig.patch"
 )
 
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: the default panel shows the icons of the network and Bluetooth programs
+	sed -i -e '/^modules-right = /s/$/ systray/' doc/config.ini || die
+	grep -q '^modules-right = .* date systray$' doc/config.ini || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DENABLE_ALSA="$(usex alsa)"

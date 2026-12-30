@@ -46,6 +46,9 @@ if [[ ${PV} != 9999 ]]; then
 	VERIFY_SIG_OPENPGP_KEY_PATH="/usr/share/openpgp-keys/emersion.asc"
 fi
 
+# yoiCore: notifications go away after 10 seconds, only critical ones stay
+PATCHES=( "${FILESDIR}"/${P}-default-timeout.patch )
+
 src_configure() {
 	local emesonargs=(
 		-Dicons=$(usex icons enabled disabled)

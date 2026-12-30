@@ -1,9 +1,17 @@
 #!/bin/sh
 # session-autostart COMMAND [ARGUMENTS]: start the programs of /etc/xdg/autostart
-# (sound, password window, applets), then the window manager COMMAND.
+# (sound, password window, applets), a panel if the window manager has none, then
+# the window manager COMMAND.
 export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION##*/}}"
 dbus-update-activation-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
 # FVWM3 gives two names (FVWM3:FVWM); dex takes one.
 desktop=${XDG_CURRENT_DESKTOP%%:*}
 dex --autostart --environment "${desktop:-none}" &
+case ${DESKTOP_SESSION##*/} in
+	cwm|herbstluftwm|pekwm)
+		command -v tint2 > /dev/null && tint2 & ;;
+	xmonad)
+		# xmonad with its panel; it starts the configuration of the user if there is one
+		[ ! -x /usr/libexec/xmonad-yoicore/xmonad ] || set -- /usr/libexec/xmonad-yoicore/xmonad ;;
+esac
 exec "$@"

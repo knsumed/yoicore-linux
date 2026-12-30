@@ -9,6 +9,7 @@ gnome-extra/nm-applet
 gnome-extra/polkit-gnome
 lxde-base/lxappearance
 media-fonts/fontawesome
+media-fonts/symbols-nerd-font
 media-gfx/ristretto
 media-sound/pavucontrol
 media-sound/playerctl

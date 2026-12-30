@@ -39,6 +39,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	default
+	# yoiCore: COSMIC and Dank Material Shell (dms) have their own network icon
+	sed -i -e 's/^NotShowIn=KDE;GNOME;$/&COSMIC;dms;/' nm-applet.desktop.in || die
+	grep -q '^NotShowIn=.*;COSMIC;dms;$' nm-applet.desktop.in || die
+}
+
 src_configure() {
 	# Workaround for LLD (bug #947147)
 	# https://gitlab.gnome.org/GNOME/network-manager-applet/-/work_items/197

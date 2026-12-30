@@ -1,14 +1,14 @@
-# yoiCore desktop: dwl, dwm for Wayland, with a bar, a launcher and a terminal
+# yoiCore desktop: dwl, dwm for Wayland, with the waybar panel, a launcher and a terminal
 @yoicore-session-wayland
 @yoicore-session-wm
 gui-apps/grim
 gui-apps/kanshi
 gui-apps/mako
 gui-apps/slurp
-gui-apps/somebar
 gui-apps/swaybg
 gui-apps/swayidle
 gui-apps/swaylock
+gui-apps/waybar
 gui-apps/wdisplays
 gui-apps/wmenu
 gui-libs/xdg-desktop-portal-wlr
