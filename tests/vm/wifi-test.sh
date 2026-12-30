@@ -23,6 +23,10 @@ script=$(base64 -w0 <<'SH'
 modprobe mac80211_hwsim radios=2
 sleep 3
 ls /sys/class/net
+# iwd can miss a card; the installer then starts it again, which would end our access point.
+for i in 1 2 3; do
+	! { iwctl device wlan0 show; iwctl device wlan1 show; } | grep "not found" || { rc-service iwd restart; sleep 3; }
+done
 iwctl device wlan1 set-property Mode ap
 iwctl ap wlan1 start yoitest yoicore-test
 PYTHONPATH=$(python3 -c 'import yoi_installer, os; print(os.path.dirname(os.path.dirname(yoi_installer.__file__)))') python3 - <<'PY'
