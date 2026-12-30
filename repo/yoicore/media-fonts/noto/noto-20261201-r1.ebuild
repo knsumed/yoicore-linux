@@ -15,9 +15,8 @@ S="${WORKDIR}/notofonts.github.io-${COMMIT}"
 LICENSE="OFL-1.1"
 SLOT="0"
 KEYWORDS="amd64"
-# Extra allows to optionally reduce disk usage even returning to tofu
-# issue as described in https://fonts.google.com/noto
-IUSE="+extra"
+# yoiCore: off, as in Arch. 1550 of 2171 files, but no language: Regular and Bold stay.
+IUSE="extra"
 
 RESTRICT="binchecks strip"
 
@@ -33,9 +32,10 @@ src_install() {
 	mkdir install-hinted || die
 	mv fonts/*/hinted/ttf/*.tt[fc] install-hinted/. || die
 
-	FONT_S="${S}/install-hinted/" font_src_install
-
 	# Allow to drop some fonts optionally for people that want to save
 	# disk space. Following ArchLinux options.
-	use extra || rm -rf "${ED}"/usr/share/fonts/noto/Noto*{Condensed,SemiBold,Extra}*.tt[f,c]
+	# yoiCore: before fonts.dir is made, which would list them.
+	use extra || rm install-hinted/Noto*{Condensed,SemiBold,Extra}*.ttf || die
+
+	FONT_S="${S}/install-hinted/" font_src_install
 }

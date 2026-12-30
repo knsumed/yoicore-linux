@@ -22,6 +22,8 @@ FONT_CONF=( "${FILESDIR}/70-noto-cjk.conf" ) # From ArchLinux
 FONT_SUFFIX="ttc"
 
 src_install() {
+	# yoiCore: in every desktop, so Regular and Bold only: 88 of 294 MiB.
+	find . -name '*.ttc' ! -name '*-Regular.ttc' ! -name '*-Bold.ttc' -delete || die
 	font_src_install
 	# yoiCore: enabled, or Japanese and Chinese get the Korean shapes. Before
 	# 65-nonlatin.conf, which puts the Korean font first.
