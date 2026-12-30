@@ -1,0 +1,28 @@
+Mir (miracle-wm) has no ext-idle-notify protocol: without it still run the
+before-sleep command, so that the screen is locked when the lid is closed.
+
+--- a/main.c
++++ b/main.c
+@@ -579,6 +579,9 @@
+ 		int timeout, bool obey_inhibitors) {
+ 	destroy_cmd_timer(cmd);
+ 
++	if (idle_notifier == NULL) {
++		return;
++	}
+ 	if (timeout < 0) {
+ 		swayidle_log(LOG_DEBUG, "Not registering idle timeout");
+ 		return;
+@@ -1107,8 +1110,10 @@
+ 
+ 	if (idle_notifier == NULL) {
+ 		swayidle_log(LOG_ERROR, "Compositor doesn't support idle protocol");
+-		swayidle_finish();
+-		return -4;
++		if (state.before_sleep_cmd == NULL) {
++			swayidle_finish();
++			return -4;
++		}
+ 	}
+ 	if (seat == NULL) {
+ 		if (state.seat_name != NULL) {

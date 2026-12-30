@@ -35,3 +35,12 @@ src_prepare() {
 	sed -i -e '/systemd/d' CMakeLists.txt || die
 	cmake_src_prepare
 }
+
+src_install() {
+	cmake_src_install
+
+	# yoiCore: hypridle stops without a configuration; its example suspends with
+	# systemctl
+	insinto /etc/xdg/hypr
+	doins "${FILESDIR}"/hypridle.conf
+}

@@ -111,6 +111,10 @@ src_prepare() {
 		resources/default-config.kdl || die
 	grep -q '^spawn-at-startup "dex"' resources/default-config.kdl || die
 
+	# yoiCore: the file chooser of xdg-desktop-portal-gnome needs Nautilus
+	! grep -q FileChooser resources/niri-portals.conf || die
+	echo 'org.freedesktop.impl.portal.FileChooser=gtk;' >> resources/niri-portals.conf || die
+
 	# bug #979547
 	pushd "${ECARGO_VENDOR}/smithay" >/dev/null || die
 	eapply "${FILESDIR}/${PN}-26.04_vendor_smithay-0.7.0_32bit-time.patch"

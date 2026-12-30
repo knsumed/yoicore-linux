@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screen lock
+Comment=Lock the screen before sleep and after 10 minutes without use
+# On Wayland (Qtile has both) i3lock would only cover the X11 windows.
+Exec=sh -c "printenv WAYLAND_DISPLAY || exec xss-lock --transfer-sleep-lock -- i3lock --nofork -c 000000"
+TryExec=i3lock
+NoDisplay=true
+OnlyShowIn=awesome;blackbox;bspwm;cwm;dwm;e16;e16-session;Fluxbox;FVWM3;fvwm3;herbstluftwm;ICEWM;jwm;OPENBOX;pekwm;qtile;spectrwm;wmaker;xmonad;

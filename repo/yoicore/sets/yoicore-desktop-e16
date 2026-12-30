@@ -46,6 +46,7 @@ x11-apps/xset
 x11-base/xorg-server
 x11-drivers/xf86-input-libinput
 x11-misc/dunst
+x11-misc/i3lock
 x11-misc/lightdm
 x11-misc/lightdm-gtk-greeter
 x11-misc/pcmanfm
@@ -55,6 +56,7 @@ x11-misc/xdg-user-dirs
 x11-misc/xdg-utils
 x11-misc/xscreensaver
 x11-misc/xsession-dbus
+x11-misc/xss-lock
 x11-plugins/e16-epplets
 x11-themes/adwaita-icon-theme
 x11-themes/hicolor-icon-theme

@@ -117,6 +117,11 @@ src_prepare() {
 		-e 's/light -A 5$/brightnessctl set 5%+/' -e 's/light -U 5$/brightnessctl set 5%-/' \
 		wayfire.ini || die
 
+	# yoiCore: an empty layout means XKB_DEFAULT_LAYOUT, the one of the installer
+	sed -i -e '/<option name="xkb_layout"/,/<\/option>/s|<default>us</default>|<default></default>|' \
+		metadata/input.xml || die
+	! grep -q '<default>us</default>' metadata/input.xml || die
+
 	local dbusrunsession=$(usev dbus dbus-run-session)
 	sed -e "s:@EPREFIX@:${EPREFIX}:g" -e "s:@DBUS_RUN_SESSION@:${dbusrunsession}:" \
 		"${FILESDIR}"/wayfire-session-2 > "${T}"/wayfire-session || die
