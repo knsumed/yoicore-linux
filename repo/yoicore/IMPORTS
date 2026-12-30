@@ -19975,7 +19975,7 @@ net-proxy/lyrebird-0.10.2	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-1
 net-proxy/privoxy-4.2.0-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 net-proxy/3proxy-1.0.6	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 net-proxy/tayga-0.9.6	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
-net-dns/avahi-0.9_rc5	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
+net-dns/avahi-0.9_rc5-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 net-dns/coredns-1.15.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 net-dns/doggo-1.5.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 net-dns/knot-3.6.3	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing

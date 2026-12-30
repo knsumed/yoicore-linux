@@ -466,7 +466,8 @@ app-text/sword icu curl
 # for app-text/llpp
 dev-ml/lablgl glut
 # for games-puzzle/skladnik
-net-dns/avahi mdnsresponder-compat
+# (no gtk: nothing uses it, and GTK with printers needs CUPS, which needs avahi)
+net-dns/avahi mdnsresponder-compat -gtk
 # for app-backup/deja-dup
 gnome-base/gvfs fuse
 # for app-containers/lxc
