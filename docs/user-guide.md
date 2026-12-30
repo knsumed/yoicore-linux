@@ -446,6 +446,48 @@ sudo usermod -aG lpadmin,scanner "$USER"
 sudo reboot
 ```
 
+### Printers
+
+Turn the printer on, connect it, then look in the printer settings of your desktop.
+If it is not there, choose "Add printer". We ran these drivers on a computer; we do
+not have the printers themselves.
+
+- **Network printers with AirPrint, and recent USB printers**: no driver to choose.
+- **HP** (most Deskjet, Officejet, PSC, Photosmart and LaserJet), **Epson** (EcoTank
+  such as L3110, Stylus, XP, WF), laser printers of **Brother** and **Samsung**, inkjet
+  printers of **Canon**: drivers for many models are installed. The scanner of older HP
+  devices on USB has its driver too.
+- **HP LaserJet Pro P1102, P1566, P1606**: choose the driver with `foo2zjs` in its
+  name, not the one that says "requires proprietary plugin".
+
+**HP models that need HP's own plugin**, for example LaserJet Pro M125 to M128 and M26,
+LaserJet M1132, Deskjet 2800 and 4200. Their driver is in the list with the words
+"requires proprietary plugin", but it prints nothing without this plugin, and we may
+not ship it. If the printer has Wi-Fi or a network socket and knows AirPrint (see its
+manual), connect it to your network instead of USB: it then needs no driver. The
+command `hp-plugin` is there to get the plugin from HP; we have not tested it.
+For the LaserJet CP1025nw there is also a free driver: choose the one with `foo2zjs`
+in its name.
+
+**HP LaserJet 1000, 1005, 1018, 1020, P1005 to P1008 and P1505** forget their firmware
+each time they are switched off. We found no permission from HP to ship this file. Once
+you have it, yoiCore sends it to the printer each time the printer is switched on. In the
+list of drivers, choose the one with `foo2zjs` or `foo2xqx` in its name.
+
+| Printer | File | Folder |
+|---|---|---|
+| 1000, 1005, 1018, 1020 | `sihp1000.dl`, `sihp1005.dl`, `sihp1018.dl`, `sihp1020.dl` | `/usr/share/foo2zjs/firmware/` |
+| P1005 and P1007 | `sihpP1005.dl` | `/usr/share/foo2xqx/firmware/` |
+| P1006 and P1008 | `sihpP1006.dl` | `/usr/share/foo2xqx/firmware/` |
+| P1505 | `sihpP1505.dl` | `/usr/share/foo2xqx/firmware/` |
+
+The source archive of the driver foo2zjs has these files with the ending `.img`.
+Change such a file into the right form like this, then switch the printer off and on:
+
+```sh
+arm2hpdl sihp1020.img | sudo tee /usr/share/foo2zjs/firmware/sihp1020.dl > /dev/null
+```
+
 ## Firewall
 
 With a desktop, `ufw` runs from the installation on: nothing from the network

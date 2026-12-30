@@ -1,0 +1,3 @@
+# yoiCore: Arduino, ESP32 and other boards on USB: the user in front of the screen
+# may open their serial port, without joining the group dialout.
+SUBSYSTEM=="tty", KERNEL=="ttyACM[0-9]*|ttyUSB[0-9]*", TAG+="uaccess"
