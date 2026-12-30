@@ -876,7 +876,10 @@ fn check_collisions(
             Some(_) if other(&path).is_none() => {}
             Some(o) => {
                 collisions.push(format!("{rel}: belongs to {o}"));
-                others.insert(cp_of(o));
+                // Its other slots can stay.
+                let slot = fs::read_to_string(root.join(vdb::VDB).join(o).join("SLOT")).unwrap_or_default();
+                let slot = slot.trim().split('/').next().filter(|s| !s.is_empty() && *s != "0");
+                others.insert(cp_of(o).to_string() + &slot.map_or(String::new(), |s| format!(":{s}")));
             }
             None if m.is_dir() || owners.protected(rel) => {}
             // Its list of files was lost in a power cut.

@@ -1447,3 +1447,33 @@ fn an_old_system_loses_its_recipes() {
     assert!(!old("var/db/repos/yoicore").exists());
     assert!(!w.ok(&["update"]).contains("recipes"));
 }
+
+#[test]
+fn a_repair_and_an_advice_name_the_slot() {
+    let mut w = World::new("slots-named");
+    let publish = |w: &mut World, version: &str, slot: &str, file: &str| {
+        w.publish_as(&format!("app-misc/p-{version}"), &format!("SLOT: {slot}"), &[(file, Some(version), 0o644)], &|m| m.to_vec());
+        w.ok(&["refresh"]);
+    };
+    publish(&mut w, "1", "1/7", "p1");
+    publish(&mut w, "2", "2", "p2");
+    w.ok(&["install", "app-misc/p:1", "app-misc/p:2"]);
+    let repair = |w: &World| {
+        let entry = w.root().join("var/db/pkg/app-misc/p-1");
+        fs::write(entry.join("x"), [0; 4]).and_then(|_| fs::rename(entry.join("x"), entry.join("SLOT"))).unwrap();
+        let text = w.yoi(&["update"]).1;
+        assert!(text.contains("app-misc/p-1\n") && text.ends_with("install app-misc/p:1\n"), "{text}");
+        w.ok(&["--reinstall", "install", "app-misc/p:1"]);
+        w.ok(&["check"]);
+    };
+    repair(&w);
+    // The list has only a later version of that slot.
+    w.entries.remove(0);
+    publish(&mut w, "1.1", "1/8", "p1");
+    repair(&w);
+    assert!(!w.root().join("var/db/pkg/app-misc/p-1").exists());
+    assert_eq!((w.file("p1").as_deref(), w.file("p2").as_deref()), (Some("1.1"), Some("2")));
+    publish(&mut w, "2.1", "2", "p1");
+    let text = w.yoi(&["update"]).1;
+    assert!(text.contains("sudo yoi remove app-misc/p:1\n"), "{text}");
+}

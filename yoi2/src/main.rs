@@ -481,23 +481,26 @@ fn rename_lists(o: &Opts, idx: &Index) -> Result<(), String> {
 
 fn read_installed(o: &Opts) -> Result<Vec<Installed>, String> {
     let mut all = vdb::read_all(&o.root).map_err(|e| format!("installed packages: {e}"))?;
-    let repair = o.command == "install" && o.reinstall;
-    let damaged: Vec<&mut Installed> = all.iter_mut().filter(|i| i.is_damaged()).collect();
-    if repair {
-        // As good as none; the garbage would hide which package it is.
-        damaged.into_iter().filter(|i| vdb::is_damaged(&i.pkg.slot)).for_each(|i| i.pkg.slot.clear());
-    } else if o.command != "check" && !damaged.is_empty() {
+    let damaged: Vec<usize> = (0..all.len()).filter(|&i| all[i].is_damaged()).collect();
+    if o.command != "check" && !damaged.is_empty() {
+        // The garbage would hide which package it is.
+        all.iter_mut().filter(|i| vdb::is_damaged(&i.pkg.slot)).for_each(|i| i.pkg.slot.clear());
+        if let Ok(idx) = load_index(o) {
+            find_slots(idx, &mut all, &damaged);
+        }
         // What they need is not known: `remove` would take it away.
-        let name = |p: &yoi2::index::Pkg| match vdb::is_damaged(&p.slot) || p.slot.is_empty() {
-            true => cp_of(&p.cpv).to_string(),
-            false => format!("{}:{}", cp_of(&p.cpv), p.slot_name()),
-        };
-        let list = |f: &dyn Fn(&yoi2::index::Pkg) -> String, sep: &str| damaged.iter().map(|i| f(&i.pkg)).collect::<Vec<_>>().join(sep);
-        return Err(format!(
-            "damaged in /var/db/pkg, the list of installed packages: {}\n       To repair: sudo yoi --reinstall install {}",
-            list(&|p| p.cpv.clone(), ", "),
-            list(&name, " ")
-        ));
+        if !(o.command == "install" && o.reinstall) {
+            let name = |p: &yoi2::index::Pkg| match p.slot_name() {
+                "0" => cp_of(&p.cpv).to_string(),
+                slot => format!("{}:{slot}", cp_of(&p.cpv)),
+            };
+            let list = |f: &dyn Fn(&yoi2::index::Pkg) -> String, sep: &str| damaged.iter().map(|&i| f(&all[i].pkg)).collect::<Vec<_>>().join(sep);
+            return Err(format!(
+                "damaged in /var/db/pkg, the list of installed packages: {}\n       To repair: sudo yoi --reinstall install {}",
+                list(&|p| p.cpv.clone(), ", "),
+                list(&name, " ")
+            ));
+        }
     }
     if let Some(u) = unfinished(o)? {
         // An entry that a power cut emptied.
@@ -506,6 +509,21 @@ fn read_installed(o: &Opts) -> Result<Vec<Installed>, String> {
         }
     }
     Ok(all)
+}
+
+/// The slot of a damaged entry that lost it, else its repair would install another
+/// one beside it: that of the same version in the list, or of the next later
+/// one that no other installed version has.
+fn find_slots(idx: &Index, all: &mut [Installed], damaged: &[usize]) {
+    for &i in damaged.iter().filter(|&&i| all[i].pkg.slot.is_empty()).collect::<Vec<_>>() {
+        let (p, cp) = (&all[i].pkg, cp_of(&all[i].pkg.cpv));
+        let taken: Vec<&str> = all.iter().filter(|j| cp_of(&j.pkg.cpv) == cp && !j.pkg.slot.is_empty()).map(|j| j.pkg.slot_name()).collect();
+        let ids = || idx.version_ids(cp).map(|k| &idx.pkgs[k]);
+        let later = |q: &&yoi2::index::Pkg| q.cpv().version > p.cpv().version && !taken.contains(&q.slot_name());
+        if let Some(q) = ids().find(|q| q.cpv == p.cpv).or_else(|| ids().rev().find(later)) {
+            all[i].pkg.slot = q.slot_name().into();
+        }
+    }
 }
 
 fn unfinished(o: &Opts) -> Result<Option<Unfinished>, String> {

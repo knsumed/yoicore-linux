@@ -40,8 +40,9 @@ def test_damaged(tmp_path):
     slot.write_text("3/24\n")
     broken = tmp_path / "var/db/pkg/app-misc/c-1/SLOT"
     broken.parent.mkdir(parents=True)
-    broken.write_bytes(b"\xff\xfe")
-    assert H["damaged"](text, tmp_path) == ["app-misc/a", "app-misc/c", "x11-libs/gtk+:3"]
+    for garbage in b"\xff\xfe", bytes(4):      # zeros cannot be in a command
+        broken.write_bytes(garbage)
+        assert H["damaged"](text, tmp_path) == ["app-misc/a", "app-misc/c", "x11-libs/gtk+:3"]
 
 
 def test_versions():

@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9+_.-]*")
+SLOT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9+_.-]*")
 LOCK = "/run/yoi-welcome.lock"
 # Name of the set: its login screen and session, as in the installer (plan.py, steps.py).
 DESKTOPS = {
@@ -80,7 +81,7 @@ def damaged(text, root="/"):
             slot = Path(root, "var/db/pkg", name, "SLOT").read_text().strip().partition("/")[0]
         except (OSError, UnicodeDecodeError):    # gone, or damaged
             slot = ""
-        found.add(package(name) + (":" + slot if slot else ""))
+        found.add(package(name) + (":" + slot if SLOT.fullmatch(slot) else ""))
     return sorted(found)
 
 
