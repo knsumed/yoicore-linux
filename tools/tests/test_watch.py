@@ -33,7 +33,7 @@ def _run(tmp_path, capsys):
 
 def test_report(tmp_path, capsys):
     ours, gentoo, guru = tmp_path / "repo", tmp_path / "gentoo", tmp_path / "guru"
-    for cpv in ("app-misc/same-1-r1", "app-misc/old-1", "app-misc/lost-1", "app-misc/hole-1.5"):
+    for cpv in ("app-misc/same-1-r1", "app-misc/old-1", "app-misc/lost-1", "app-misc/name-1", "app-misc/hole-1.5"):
         _ebuild(ours, cpv)
     _ebuild(ours, "app-misc/slots-1.2", slot="1")
     _ebuild(ours, "sys-kernel/own-1")  # not imported: nothing to compare with
@@ -46,16 +46,20 @@ def test_report(tmp_path, capsys):
     source = {"slots-1.2": "guru"}
     (ours / "IMPORTS").write_text("# header\n" + "".join(
         f"app-misc/{p}\t{source.get(p, 'gentoo')}@abc\t2026-12-24\n"
-        for p in ("same-1-r1", "old-1", "lost-1", "hole-1.5", "slots-1.2")))
+        for p in ("same-1-r1", "old-1", "lost-1", "name-1", "hole-1.5", "slots-1.2")))
+    (gentoo / "profiles/updates").mkdir(parents=True)
+    (gentoo / "profiles/updates/1Q-2026").write_text("move app-misc/other app-misc/last\n")
+    (gentoo / "profiles/updates/4Q-2025").write_text("slotmove app-misc/lost 0 1\nmove app-misc/name app-misc/other\n")
     _glsa(gentoo, "202601-01", "app-misc/hole", '<unaffected range="ge">1.6</unaffected><vulnerable range="lt">1.6</vulnerable>')
     _glsa(gentoo, "202601-02", "app-misc/old", '<vulnerable range="lt">1</vulnerable>')
     (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
     rc, text = _run(tmp_path, capsys)
     assert rc == 1
-    assert "5 recipes compared: 1 urgent, 2 behind, 1 removed upstream." in text
+    assert "6 recipes compared: 1 urgent, 2 behind, 1 renamed, 1 removed upstream." in text
     assert "- app-misc/hole 1.5: security advisory [202601-01]" in text
     assert "- app-misc/old 1: 2\n- app-misc/slots 1.2: 1.10\n" in text
     assert "- app-misc/lost 1\n" in text
+    assert "## Renamed upstream (1)\n\n- app-misc/name 1: `move app-misc/name app-misc/last` (" in text
 
 
 def test_kernel():

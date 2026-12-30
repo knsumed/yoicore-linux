@@ -836,6 +836,123 @@ fn a_library_changes_under_its_users() {
 }
 
 #[test]
+fn an_update_that_waits_names_the_culprit() {
+    let mut w = World::new("waits");
+    let icu = |w: &mut World, v: &str| w.publish_as(&format!("dev-libs/icu-{v}"), &format!("SLOT: 0/{v}"), &[("icu", Some(v), 0o644)], &|m| m.to_vec());
+    icu(&mut w, "78");
+    w.publish("app-misc/torrent-1", "dev-libs/icu:0/78=", "", &[("torrent", Some("1"), 0o644)]);
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "torrent", "a"]);
+    // The repository dropped it, and an unrelated update comes at the same time.
+    icu(&mut w, "79");
+    w.publish("app-misc/a-2", "", "", &[("a", Some("2"), 0o644)]);
+    w.entries.retain(|e| !e.contains("torrent-1") && !e.contains("icu-78"));
+    w.publish("app-misc/new-1", "", "", &[("new", Some("1"), 0o644)]);
+    let line = "\n1 update has to wait: app-misc/torrent is no longer in the repository (sudo yoi remove app-misc/torrent)\n";
+    let text = w.ok(&["--dry-run", "update"]);
+    assert!(text.contains("Packages (1)") && text.contains(line), "{text}");
+    for left in ["1 package installed", ""] {
+        let text = w.ok(&["update"]);
+        assert!(text.contains(line) && text.contains(left) && !text.contains("up to date"), "{text}");
+    }
+    // What `update` cannot do is not announced as an update.
+    assert!(!w.ok(&["install", "new"]).contains("waiting"));
+    w.ok(&["remove", "app-misc/torrent"]);
+    let text = w.ok(&["update"]);
+    assert!(text.contains("dev-libs/icu-79") && !text.contains("to wait"), "{text}");
+
+    // Still there, but not built again.
+    let mut w2 = World::new("waits2");
+    icu(&mut w2, "78");
+    w2.publish("app-misc/video-1", "dev-libs/icu:0/78=", "", &[("video", Some("1"), 0o644)]);
+    w2.ok(&["refresh"]);
+    w2.ok(&["install", "video"]);
+    w2.entries.retain(|e| e.contains("video-1"));
+    icu(&mut w2, "79");
+    let text = w2.ok(&["update"]);
+    assert!(text.contains("\n1 update has to wait: app-misc/video has no new build yet (try again in some days)\n"), "{text}");
+    w2.publish("app-misc/video-2", "dev-libs/icu:0/79=", "", &[("video", Some("2"), 0o644)]);
+    w2.ok(&["hold", "video"]);
+    let text = w2.ok(&["update"]);
+    assert!(text.contains("to wait: app-misc/video is held (sudo yoi unhold app-misc/video)"), "{text}");
+}
+
+#[test]
+fn an_installation_tells_of_updates() {
+    let mut w = World::new("tells");
+    w.publish("dev-libs/qt-1", "", "", &[("qt", Some("1"), 0o644)]);
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    assert!(!w.ok(&["install", "qt", "a"]).contains("waiting"));
+    w.publish("dev-libs/qt-2", "", "", &[("qt", Some("2"), 0o644)]);
+    w.publish("app-misc/a-2", "", "", &[("a", Some("2"), 0o644)]);
+    for p in ["new", "other", "last"] {
+        w.publish(&format!("app-misc/{p}-1"), "dev-libs/qt", "", &[(p, Some("1"), 0o644)]);
+    }
+    w.ok(&["refresh"]);
+    let text = w.ok(&["install", "new"]);
+    assert!(text.ends_with("note: 2 updates are waiting; a new program may need them: sudo yoi update\n"), "{text}");
+    // One of them is this installation.
+    let text = w.ok(&["install", "other", "a"]);
+    assert!(text.contains("note: 1 update is waiting; a new program may need it: sudo yoi update\n"), "{text}");
+    w.ok(&["update"]);
+    assert!(!w.ok(&["install", "last"]).contains("waiting"));
+}
+
+#[test]
+fn a_package_gets_another_name() {
+    let mut w = World::new("moves");
+    w.publish("x11-terms/term-1", "", "", &[("term", Some("1"), 0o755)]);
+    w.publish("app-misc/user-1", "x11-terms/term", "", &[("user", Some("1"), 0o644)]);
+    w.publish("app-misc/kept-1", "x11-terms/term", "", &[("kept", Some("1"), 0o644)]);
+    w.publish("app-misc/zzz-1", "", "", &[("zzz", Some("1"), 0o644)]);
+    let profiles = w.root().join("usr/share/yoicore/repo/profiles");
+    fs::create_dir_all(profiles.join("yoicore/amd64")).unwrap();
+    fs::write(profiles.join("yoicore/amd64/packages"), "*app-misc/zzz\n").unwrap();
+    fs::write(profiles.join("moves"), "# comment\nmove x11-terms/term gui-terms/term\n").unwrap();
+    let set = w.root().join("etc/portage/sets/mine");
+    fs::create_dir_all(set.parent().unwrap()).unwrap();
+    fs::write(&set, "x11-terms/term\n").unwrap();
+    w.ok(&["refresh"]);
+    // Not renamed yet: the line does nothing.
+    w.ok(&["install", "@mine", "x11-terms/term", "user", "kept", "zzz"]);
+    assert!(w.ok(&["update"]).contains("everything is up to date"));
+    assert_eq!(w.ok(&["list"]).lines().last(), Some("x11-terms/term 1"));
+
+    // The same version under the new name; `kept` is not built again.
+    w.entries.retain(|e| e.contains("kept-1"));
+    w.publish("gui-terms/term-1", "", "", &[("term", Some("new"), 0o755)]);
+    w.publish("app-misc/user-2", "gui-terms/term", "", &[("user", Some("2"), 0o644)]);
+    w.publish("app-misc/zzz-2", "", "", &[("zzz", Some("2"), 0o644)]);
+    w.ok(&["hold", "term"]);
+    assert!(w.ok(&["update"]).contains("app-misc/zzz-2"));
+    assert_eq!(w.file("term").as_deref(), Some("1"), "held");
+    assert!(w.file("var/lib/portage/world").unwrap().contains("x11-terms/term") && w.file("etc/yoi/hold").as_deref() == Some("x11-terms/term\n"));
+    assert_eq!(w.ok(&["unneeded"]), "");
+    w.ok(&["unhold", "term"]);
+    let text = w.ok(&["update"]);
+    assert!(text.contains("gui-terms/term-1  (was 1)") && !text.contains("lacks"), "{text}");
+    assert_eq!(w.file("term").as_deref(), Some("new"));
+    assert_eq!(w.ok(&["list"]), "app-misc/kept 1\napp-misc/user 2\napp-misc/zzz 2\ngui-terms/term 1\n");
+    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("app-misc/user\napp-misc/kept\napp-misc/zzz\ngui-terms/term\n"));
+    assert_eq!(w.file("var/lib/yoi/set-members").as_deref(), Some("gui-terms/term\n"));
+    let text = w.ok(&["update"]);
+    assert!(text.contains("everything is up to date") && !text.contains("note"), "{text}");
+    // `kept` asks for the old name, and so does the user's set.
+    let (ok, text) = w.yoi(&["remove", "term"]);
+    assert!(!ok && text.contains("app-misc/kept-1 needs gui-terms/term"), "{text}");
+    fs::write(w.root().join("var/lib/portage/world"), "app-misc/zzz\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "app-misc/kept-1\napp-misc/user-2\n");
+    w.ok(&["remove", "kept", "user"]);
+    assert_eq!(w.ok(&["unneeded"]), "");
+    // By its old name.
+    w.ok(&["remove", "--force", "term"]);
+    w.ok(&["install", "x11-terms/term"]);
+    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("app-misc/zzz\ngui-terms/term\n"));
+}
+
+#[test]
 fn a_new_kernel_waits_for_the_driver() {
     let mut w = World::new("kernel");
     let kernel = |w: &mut World, v: &str| {

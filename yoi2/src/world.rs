@@ -6,6 +6,7 @@
 //! packages the user holds at their version.
 
 use crate::atom::Atom;
+use crate::moves;
 use crate::sets;
 use crate::version::Cpv;
 use std::collections::{BTreeMap, BTreeSet};
@@ -169,6 +170,11 @@ pub fn roots(root: &Path, sets: BTreeSet<String>) -> Result<Vec<Atom>, String> {
     for w in sets::expand(root, &words)? {
         out.push(Atom::parse(&w)?);
     }
+    // By its old names and by the new ones: a set of the user can have either.
+    let moves = moves::read(root).map_err(|e| e.to_string())?;
+    let new = out.iter().flat_map(|a| moves::later(&a.to_string(), &moves)).map(|w| Atom::parse(&w));
+    let new = new.collect::<Result<Vec<Atom>, String>>()?;
+    out.extend(new);
     Ok(out)
 }
 

@@ -85,13 +85,37 @@ def test_only_known_actions(ran):
     assert ran == []
     assert H["main"](["install", "media-video/vlc", "x11-libs/gtk+"]) == 0
     assert H["main"](["rollback", "3"]) == 0
-    assert ran == [("yoi", "--yes", "install", "media-video/vlc", "x11-libs/gtk+"), ("yoi", "--yes", "rollback", "3")]
+    assert ran == [("yoi", "--yes", "update"), ("yoi", "--yes", "install", "media-video/vlc", "x11-libs/gtk+"),
+                   ("yoi", "--yes", "rollback", "3")]
+
+
+def test_install(ran, monkeypatch):
+    """Nothing is installed on a system that could not be updated; virtual machines need their service."""
+    update, install = ("yoi", "--yes", "update"), ("yoi", "--yes", "install", "app-emulation/virt-manager", "a/b")
+    assert H["main"](["install", *install[3:]]) == 0
+    assert ran == [update, install, ("rc-update", "add", "libvirtd", "default"), ("rc-service", "libvirtd", "start")]
+    for fails, left in (("update", [update]), ("install", [update, install])):
+        ran.clear()
+        monkeypatch.setitem(H["main"].__globals__, "show", lambda *a: ran.append(a) or int(fails in a))
+        assert H["main"](["install", *install[3:]]) == 1
+        assert ran == left
 
 
 def test_check_changes_nothing(ran, capsys):
     assert H["main"](["check"]) == 0
     assert all(c[:2] == ("yoi", "--dry-run") for c in ran)
-    assert json.loads(capsys.readouterr().out) == {"updates": [], "versions": [], "running": None, "waiting": False, "error": ""}
+    assert json.loads(capsys.readouterr().out) == {
+        "updates": [], "left_out": "", "versions": [], "running": None, "waiting": False, "error": ""}
+
+
+@pytest.mark.parametrize("steps", ["", "\nPackages (1):\n  app-misc/a-2  (was 1)\n"])
+def test_check_says_what_is_left_out(ran, monkeypatch, capsys, steps):
+    line = "2 updates have to wait: net-p2p/x is no longer in the repository (sudo yoi remove net-p2p/x)"
+    text = f"{steps}note: dev-libs/icu-79 is left out: why\n{line}\nnote: nothing needs 3 of the installed packages any more\n"
+    monkeypatch.setitem(H["main"].__globals__, "read", lambda *a: (0, "" if "rollback" in a else text))
+    assert H["main"](["check"]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["left_out"] == line and answer["error"] == "" and answer["updates"] == ["a"] * bool(steps)
 
 
 def test_check_after_going_back(ran, monkeypatch, capsys):

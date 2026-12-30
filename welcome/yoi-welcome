@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QByteArray, QPointF, QProcess, QRectF, QSize, Qt, QTimer, QUrl
+from PyQt6.QtCore import QByteArray, QPointF, QProcess, QProcessEnvironment, QRectF, QSize, Qt, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPalette, QPen, QPixmap
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtSvg import QSvgRenderer
@@ -30,6 +30,8 @@ AGENT = "/usr/libexec/polkit-gnome-authentication-agent-1"
 LOGO = "/usr/share/yoicore/yoicore.svg"
 SITE = "https://yoicore.pages.dev/wiki"
 ISSUES = "https://github.com/knsumed/yoicore-linux/issues"
+FLATPAK_UPDATE = ["flatpak", "update", "-y", "--noninteractive"]
+FIRST = "The computer comes up to date first."
 
 # Name, what it is, where it comes from: a package of yoi, or a Flathub id
 # (without a "/").  Several packages: the first tells whether it is installed.
@@ -188,6 +190,27 @@ def jobs(sources):
     flat = [w for w in words if "/" not in w]
     return (([["pkexec", HELPER, "install", *own]] if own else [])
             + ([["flatpak", "install", "-y", "--noninteractive", "flathub", *flat]] if flat else []))
+
+
+def updated(text):
+    """Whether `yoi update` installed something: the first of its last words, before what the
+    sets gained and what `yoi install` says after it."""
+    end = re.search(r"^(?:(:: \d+ packages? installed)$|everything is up to date$|\d+ updates? (?:has|have) to wait: )", text, re.M)
+    return bool(end and end[1])
+
+
+def gl_drivers(root="/"):
+    """FLATPAK_GL_DRIVERS until the restart after an update of the NVIDIA driver: Flatpak looks only at the
+    driver that runs, and would not fetch what the new one needs. The old one stays, for what is open."""
+    try:
+        old = Path(root, "sys/module/nvidia/version").read_text().strip()
+    except OSError:
+        return None
+    new = [re.sub(r"-r\d+$", "", p.name.removeprefix("nvidia-drivers-"))
+           for p in Path(root, "var/db/pkg/x11-drivers").glob("nvidia-drivers-[0-9]*")]
+    if not new or old in new:
+        return None
+    return ":".join([f"nvidia-{v.replace('.', '-')}" for v in (*new, old)] + ["default", "host"])
 
 
 def found(text, known=()):
@@ -509,7 +532,7 @@ class Window(QWidget):
     def page_games(self):
         w, column, layout = self.page("Games")
         self.pack_button = button("Install the pack", self.install_pack, white=True)
-        layout.addWidget(Line("Game pack", "Everything below, in one click", self.pack_button))
+        layout.addWidget(Line("Game pack", f"Everything below, in one click. {FIRST}", self.pack_button))
         self.game_grid = self.grid(layout)
         column.addWidget(self.install_bar(False))
         self.show_games()
@@ -657,6 +680,12 @@ class Window(QWidget):
                 del self.ticked[s]
             self.show_apps()
             self.show_games()
+            self.checked = False
+            if any(updated(text) for _, _, text in self.results):
+                self.restart = True
+                if self.ask("Restart", "The computer is up to date too. Restart now?", "Save your work first. What you "
+                            "installed may need the restart.", "Restart"):
+                    self.reboot(sure=True)
         self.start("Installing", jobs(sources), after, "Installed")
 
     # Updates
@@ -693,9 +722,11 @@ class Window(QWidget):
             self.look_for_updates()
             return
         names, error, running = answer.get("updates", []), answer.get("error", "No answer."), answer.get("running")
+        left_out = answer.get("left_out", "")
         self.checked = not error
         if self.restart:
-            title, what = "Your computer is up to date", "Restart when you want to finish"
+            title = "The updates are installed" if left_out else "Your computer is up to date"
+            what = "Restart when you want to finish"
         elif running:
             title, what = "You are in an earlier version of the system", "Keep it below, or restart to leave it"
         elif error:
@@ -704,7 +735,9 @@ class Window(QWidget):
             title = "1 update is ready" if len(names) == 1 else f"{len(names)} updates are ready"
             what = ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
         else:
-            title, what = "Your computer is up to date", "Nothing to do"
+            title, what = ("Not all is up to date", "") if left_out else ("Your computer is up to date", "Nothing to do")
+        if left_out and not running:
+            what = f"{what}\n{left_out}".strip()
         self.update_line.name.setText(title)
         self.update_line.what.setText(what)
         # Also with nothing new: the programs of Flathub have their own updates.
@@ -726,13 +759,12 @@ class Window(QWidget):
 
     def update_all(self):
         def after(ok):
-            _, code, text = self.results[0]
-            self.restart = self.restart or code == 0 and "everything is up to date" not in text
+            self.restart = self.restart or updated(self.results[0][2])
             self.checked = False
             self.look_for_updates()
             self.show_apps()
             self.show_games()
-        flat = [["flatpak", "update", "-y", "--noninteractive"]] if shutil.which("flatpak") else []
+        flat = [FLATPAK_UPDATE] if shutil.which("flatpak") else []
         self.start("Updating", [["pkexec", HELPER, "update"], *flat], after, "Updated")
 
     def go_back(self, number, name):
@@ -784,7 +816,8 @@ class Window(QWidget):
         busy = self.process is not None
         names = list(self.ticked.values())
         for text, b in getattr(self, "picked", []):
-            text.setText(f"{len(names)} selected: {', '.join(names)}" if names else "Tick what you want")
+            first = "\n" + FIRST if any("/" in source for source in self.ticked) else ""
+            text.setText(f"{len(names)} selected: {', '.join(names)}{first}" if names else "Tick what you want")
             b.setEnabled(bool(names) and not busy)
         if hasattr(self, "pack_button"):
             whole = all(has(g[2]) for g in GAMES)
@@ -818,6 +851,10 @@ class Window(QWidget):
         p = self.process = QProcess(self)
         p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         p.setStandardInputFile(QProcess.nullDevice())
+        if command[0] == "flatpak" and (drivers := gl_drivers()):
+            env = QProcessEnvironment.systemEnvironment()
+            env.insert("FLATPAK_GL_DRIVERS", drivers)
+            p.setProcessEnvironment(env)
         p.readyReadStandardOutput.connect(self.read)
         p.finished.connect(self.finished)
         p.errorOccurred.connect(lambda e: self.finished(-1) if e == QProcess.ProcessError.FailedToStart else None)
@@ -854,6 +891,9 @@ class Window(QWidget):
         self.results.append((program, code, self.output or f"error: {program} does not start" if code else self.output))
         # pkexec: 126, the password window was closed; 127, no administrator.
         refused = program == "pkexec" and code in (126, 127)
+        # It brought a new driver: Flathub's programs need theirs before the restart.
+        if self.done[0] == "Installing" and updated(self.output) and gl_drivers() and shutil.which("flatpak"):
+            self.queue.append(FLATPAK_UPDATE)
         if self.queue and not refused:
             self.next()
             return
@@ -863,7 +903,8 @@ class Window(QWidget):
         self.bar.hide()
         self.status_text.setText(finished if not failed else "Nothing was changed" if refused else wrong)
         if self.isHidden():
-            if not failed and not doing.startswith(("Updating", "Going back", "Changing")):  # those end with a restart
+            ends_with_restart = doing.startswith(("Updating", "Going back", "Changing")) or any(updated(r[2]) for r in self.results)
+            if not failed and not ends_with_restart:
                 QApplication.quit()
                 return
             self.show()

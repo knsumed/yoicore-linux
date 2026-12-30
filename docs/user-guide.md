@@ -155,6 +155,9 @@ not installed).
 `yoi remove` refuses packages of the base system, and stops when another
 package still needs the one you named (`--force` skips both).
 
+Update before you install something new: programs are built for the libraries of
+now. `yoi install` says when updates are waiting; the "yoi" window updates first.
+
 ### Nothing is compiled here
 
 Every package comes ready made. If the one you want is missing, look for it on
@@ -179,6 +182,26 @@ itself: its window takes a few minutes. Without a
 desktop from the installer: `sudo yoi install flatpak`. To do without Flathub:
 `sudo flatpak remote-modify --disable flathub`.
 
+### Games
+
+Steam comes from Flathub, so it does not see the MangoHud of `yoi`, which shows
+the FPS in the games of Lutris and Heroic. For the games of Steam **(not tested)**:
+
+```sh
+flatpak install flathub org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
+flatpak override --user --env=MANGOHUD=1 com.valvesoftware.Steam
+```
+
+### Virtual machines
+
+The "yoi" window also starts the service that Virtual Machine Manager needs. After
+`sudo yoi install app-emulation/virt-manager` in a terminal:
+
+```sh
+sudo rc-update add libvirtd default
+sudo rc-service libvirtd start
+```
+
 ## Updating
 
 ```sh
@@ -190,6 +213,10 @@ This downloads the package list, then updates every package. Nothing is compiled
 If the power fails or an error stops it, run `sudo yoi update` again: it says
 that it finishes the interrupted update, and installs again what may be damaged.
 It does the same when the start files of a new kernel could not be made.
+
+"updates have to wait" names the package that stops them. If it is no longer in the
+repository, remove it with the command shown; if it has no new build yet, try
+again in some days.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO
@@ -471,6 +498,8 @@ kernel.
 - The modules fit one kernel. Update kernel and driver together, and check
   after installing: `ls /lib/modules/*/video/nvidia.ko` must list the
   kernel that `uname -r` shows after a reboot.
+- After an update of the driver and a restart, run `flatpak update` once, or Steam and
+  other Flatpak programs do not find the card. The "yoi" window does it for you.
 
 ## Services
 

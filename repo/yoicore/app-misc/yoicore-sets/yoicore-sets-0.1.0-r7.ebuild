@@ -23,7 +23,7 @@ src_install() {
 	insinto /usr/share/yoicore/repo/metadata
 	doins metadata/layout.conf
 	insinto /usr/share/yoicore/repo/profiles
-	doins -r profiles/{arch.list,categories,profiles.desc,repo_name,yoicore}
+	doins -r profiles/{arch.list,categories,moves,profiles.desc,repo_name,yoicore}
 
 	# What runs the install scripts for yoi reads these settings.
 	insinto /usr/share/yoicore/engine/etc/portage

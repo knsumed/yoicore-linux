@@ -10,6 +10,7 @@ pub mod index;
 pub mod kernels;
 pub mod lists;
 pub mod merge;
+pub mod moves;
 pub mod resolve;
 pub mod runner;
 pub mod scripts;
