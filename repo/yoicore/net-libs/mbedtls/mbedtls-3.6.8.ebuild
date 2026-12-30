@@ -30,11 +30,11 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}/mbedtls-3.6.2-allow-install-headers-to-different-location.patch"
-	"${FILESDIR}/mbedtls-3.6.5-add-version-suffix-for-all-installable-targets.patch"
+	"${FILESDIR}/mbedtls-3.6.8-library-permissions.patch"
+	"${FILESDIR}/mbedtls-3.6.8-add-version-suffix-for-all-installable-targets.patch"
 	"${FILESDIR}/mbedtls-3.6.2-add-version-suffix-for-pkg-config-files.patch"
 	"${FILESDIR}/mbedtls-3.6.2-exclude-static-3dparty.patch"
-	"${FILESDIR}/mbedtls-3.6.5-slotted-version.patch"
+	"${FILESDIR}/mbedtls-3.6.8-slotted-version.patch"
 )
 
 enable_mbedtls_option() {

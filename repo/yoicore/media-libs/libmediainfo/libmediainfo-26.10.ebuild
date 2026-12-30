@@ -38,10 +38,6 @@ BDEPEND="
 	doc? ( app-text/doxygen )
 "
 
-PATCHES=(
-	"${FILESDIR}"/${PN}-24.11-gcc17.patch
-)
-
 src_prepare() {
 	default
 

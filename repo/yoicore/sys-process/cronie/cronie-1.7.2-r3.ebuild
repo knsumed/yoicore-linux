@@ -109,6 +109,9 @@ src_install() {
 pkg_postinst() {
 	cron_pkg_postinst
 
+	# yoiCore: an installed system keeps the old 0750, which stops "crontab -e" of a normal user
+	chmod 0751 "${EROOT}"/var/spool/cron || die
+
 	if [[ -n "${REPLACING_VERSIONS}" ]] ; then
 		ewarn "You should restart ${PN} daemon or else you might experience segfaults"
 		ewarn "or ${PN} not working reliably anymore."

@@ -45,7 +45,6 @@ BDEPEND="
 	virtual/pkgconfig
 	test? (
 		dev-lang/tcl:0=
-		ssl? ( <dev-tcltk/tls-2 )
 	)
 "
 
@@ -168,10 +167,11 @@ src_test() {
 		)
 	fi
 
-	if use ssl; then
-		edo ./utils/gen-test-certs.sh
-		runtestargs+=( --tls )
-	fi
+	# Dropped for now as needs old dev-tcltk/tls
+	#if use ssl; then
+	#	edo ./utils/gen-test-certs.sh
+	#	runtestargs+=( --tls )
+	#fi
 
 	edo ./runtest "${runtestargs[@]}"
 }

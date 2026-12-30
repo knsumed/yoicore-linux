@@ -117,7 +117,7 @@ RDEPEND="
 		)
 		mbedtls? (
 			app-misc/ca-certificates
-			net-libs/mbedtls:3=[${MULTILIB_USEDEP}]
+			>=net-libs/mbedtls-3.2.0:3=[${MULTILIB_USEDEP}]
 		)
 		openssl? (
 			ech? ( >=dev-libs/openssl-4.0.0_beta1:=[static-libs?,${MULTILIB_USEDEP}] )
@@ -170,7 +170,6 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 PATCHES=(
 	"${FILESDIR}/${PN}-prefix-6.patch"
 	"${FILESDIR}/${PN}-respect-cflags-3.patch"
-	"${FILESDIR}/${PN}-8.23.0-alive-checks.patch"
 	"${FILESDIR}/${PN}-mbedtls-pkgconfig.patch"
 )
 
@@ -306,7 +305,6 @@ multilib_src_configure() {
 		--enable-mime
 		--enable-negotiate-auth
 		--enable-netrc
-		--disable-ntlm # To be removed late 2026
 		--enable-progress-meter
 		--enable-proxy
 		--enable-rt

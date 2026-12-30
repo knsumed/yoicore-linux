@@ -7,7 +7,7 @@ inherit go-module linux-info
 
 # update on bump, look for commit ID on release tag.
 # https://github.com/opencontainers/runc
-RUNC_COMMIT=46365c62967c76a765a5e347f48f0c7b3b571fe9
+RUNC_COMMIT=396869f8ff34a6f357d6fd0b43494825620c726d
 
 DESCRIPTION="CLI tool for spawning and running containers"
 HOMEPAGE="https://github.com/opencontainers/runc/"

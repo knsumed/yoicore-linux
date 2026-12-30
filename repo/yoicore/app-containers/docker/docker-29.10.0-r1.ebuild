@@ -43,6 +43,9 @@ RDEPEND="
 	selinux? ( sec-policy/selinux-docker )
 "
 
+# yoiCore: the command "docker" is a package of its own, and people expect it here
+PDEPEND=">=app-containers/docker-cli-${PV}"
+
 # https://github.com/docker/docker/blob/master/project/PACKAGERS.md#build-dependencies
 BDEPEND="
 	dev-go/go-md2man
@@ -320,6 +323,9 @@ pkg_postinst() {
 	elog
 	elog "To use Docker as a non-root user, add yourself to the 'docker' group:"
 	elog '  usermod -aG docker <youruser>'
+	elog
+	# yoiCore: packages of their own as well
+	elog "For 'docker build' and 'docker compose', also install docker-buildx and docker-compose."
 	elog
 
 	if has_version sys-fs/zfs; then

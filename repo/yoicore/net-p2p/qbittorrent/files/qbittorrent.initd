@@ -12,6 +12,9 @@ command="/usr/bin/qbittorrent-nox"
 command_args="${QBITTORRENT_OPTS}"
 pidfile="/run/${RC_SVCNAME}.pid"
 command_background="yes"
+# yoiCore: the first start prints the password of the web interface
+output_log="${QBITTORRENT_DIRECTORY}/qbittorrent-nox.log"
+error_log="${output_log}"
 command_user="${QBITTORRENT_USER}:${QBITTORRENT_GROUP}"
 
 depend() {

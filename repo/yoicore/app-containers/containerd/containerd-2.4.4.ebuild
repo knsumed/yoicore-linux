@@ -5,7 +5,7 @@ EAPI=8
 
 inherit go-env go-module systemd toolchain-funcs
 
-GIT_REVISION=4c315d1b6e22360ebab31214e9e4302f503988df
+GIT_REVISION=575b6ec1f834632945ce544c157809932e75af95
 
 DESCRIPTION="A daemon to control runC"
 HOMEPAGE="https://containerd.io/"

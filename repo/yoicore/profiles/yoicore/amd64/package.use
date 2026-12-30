@@ -1247,3 +1247,6 @@ x11-misc/polybar network
 media-libs/glycin-loaders heif jpegxl
 media-libs/libheif gdk-pixbuf
 xfce-base/tumbler pdf
+
+# Control from the phone, and qbittorrent-nox for a computer without a screen.
+net-p2p/qbittorrent webui
