@@ -535,6 +535,7 @@ pub fn install(
     let portage_tmp = stage.join("portage-tmp");
     let version = entry.cpv().version.to_string();
     let replaced = [("REPLACED_BY_VERSION", OsStr::new(&version))];
+    let old_version = old.map(|o| o.pkg.cpv().version.to_string());
     let mut early = false; // vdb entry made only so Portage finds the ebuild for preinst
     let result = (|| -> io::Result<Vec<Entry>> {
         let mut files = match unpacked {
@@ -564,7 +565,7 @@ pub fn install(
                     fs::write(dest.join(k), v)?;
                 }
             }
-            let done = scripts.preinst(root, &dest, &image, &portage_tmp, &mut notes);
+            let done = scripts.preinst(root, &dest, &image, &portage_tmp, old_version.as_deref(), &mut notes);
             if let Some(files) = lent {
                 exchange_files(&dest, files)?;
             }
@@ -668,7 +669,7 @@ pub fn install(
     preinst &= !account;
     let build = preinst.then_some(portage_tmp.as_path());
     if !account {
-        scripts.postinst(root, &dest, build, skipped, old.is_none(), &mut notes);
+        scripts.postinst(root, &dest, build, skipped, old_version.as_deref(), &mut notes);
     }
     if preinst {
         scripts.remove(stage);
@@ -1411,8 +1412,8 @@ mod tests {
         let env = Env::new("script-env");
         // ${T} is under PORTAGE_TMPDIR; the group of the process is its own.
         let (scripts, log) = fake_scripts(&env, r#"case $2 in
-            preinst) echo kept > "$PORTAGE_TMPDIR/t" ;;
-            postinst) cat "$PORTAGE_TMPDIR/t" >> "$log" ;;
+            preinst) echo "kept, not $YOI_REPLACING" > "$PORTAGE_TMPDIR/t" ;;
+            postinst) cat "$PORTAGE_TMPDIR/t" >> "$log"; echo "for $YOI_REPLACING" >> "$log" ;;
             prerm|postrm) echo "by $REPLACED_BY_VERSION" >> "$log" ;;
             esac
             [ "$(cut -d' ' -f5 /proc/$$/stat)" = $$ ] || echo "in the group of yoi" >> "$log""#);
@@ -1423,9 +1424,9 @@ mod tests {
         };
         let update = format!("env-update {}/", env.root.display());
         with_scripts(&env, "a/foo-1", "", &[("etc/env.d/50foo", Some("PATH=/opt\n"))], &scripts).unwrap();
-        assert_eq!(take(), ["preinst", &update, "postinst", "kept"]);
+        assert_eq!(take(), ["preinst", &update, "postinst", "kept, not ", "for "]);
         with_scripts(&env, "a/foo-2", "", &[("usr/foo", Some("x"))], &scripts).unwrap();
-        assert_eq!(take(), ["preinst", "prerm", "by 2", "postrm", "by 2", &update, "postinst", "kept"]);
+        assert_eq!(take(), ["preinst", "prerm", "by 2", "postrm", "by 2", &update, "postinst", "kept, not 1", "for 1"]);
         let mut owners = Owners::load(&env.root, &env.installed()).unwrap();
         remove(&env.root, &env.find("a/foo-2"), &mut owners, &scripts).unwrap();
         assert_eq!(take(), ["prerm", "by ", "postrm", "by "]);
@@ -1448,7 +1449,7 @@ mod tests {
                                  ("DEFINED_PHASES", b"postinst\n".to_vec()), (&format!("{pf}.ebuild"), Vec::new())] {
                 fs::write(dir.join(name), text).unwrap();
             }
-            scripts.postinst(&env.root, &dir, None, None, false, &mut Notes::new());
+            scripts.postinst(&env.root, &dir, None, None, Some("0"), &mut Notes::new());
         };
         let made = || {
             assert!(scripts.finish(&env.root).0.is_empty());

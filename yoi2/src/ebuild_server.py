@@ -87,6 +87,10 @@ def spawn_phase(phase, settings, *args, spawn=doebuild._spawn_phase, **kwargs):
             f.write(out.getvalue())
         if os.path.exists(saved + ".raw"):
             os.unlink(saved + ".raw")
+    # Portage looked in the vdb, where the new version is by now: the scripts
+    # took it for the one that is replaced.
+    if phase in ("preinst", "postinst") and "YOI_REPLACING" in os.environ:
+        settings["REPLACING_VERSIONS"] = os.environ["YOI_REPLACING"]
     try:
         return spawn(phase, settings, *args, **kwargs)
     finally:

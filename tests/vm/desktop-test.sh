@@ -399,6 +399,8 @@ SH
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
 		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
+		echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor" # the screen is still off
+		sleep 5
 		screenshot lock >&2 || true
 		type_line y o i c o r e minus t e s t
 		guest "sleep 5; ! pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "unlocking"

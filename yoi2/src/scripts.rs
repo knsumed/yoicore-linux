@@ -33,7 +33,7 @@ pub struct Scripts {
     /// What the scripts that were recognised ask for, for `finish`.
     hooks: Mutex<BTreeSet<Hook>>,
     /// Postinsts that make an initramfs: `finish` runs them, in this order.
-    initramfs: Mutex<Vec<(Initramfs, PathBuf)>>,
+    initramfs: Mutex<Vec<(Initramfs, PathBuf, String)>>,
     runner: Runner,
 }
 
@@ -47,6 +47,10 @@ enum Initramfs {
     /// The kernel itself, which its script puts into /boot.
     Kernel,
 }
+
+/// The version that is replaced, for ebuild_server.py: Portage would look in
+/// the vdb, where the new one is by then.
+const REPLACING: &str = "YOI_REPLACING";
 
 /// Tells `ebuild_server.py` that a later script makes the initramfs.
 const LATER: (&str, &str) = ("YOI_INITRAMFS", "later");
@@ -557,11 +561,11 @@ impl Scripts {
         let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
         held.sort_by_key(|h| h.0);
         let last = held.last().map(|h| h.0);
-        for (i, (kind, vdb_dir)) in held.iter().enumerate() {
+        for (i, (kind, vdb_dir, old)) in held.iter().enumerate() {
             // Never if only modules are left: not all of them make one.
             let later = *kind != Initramfs::Kernel && i + 1 < held.len() && last > Some(Initramfs::Module);
-            let env = [(LATER.0, OsStr::new(LATER.1))];
-            if let Err(e) = self.call(root, vdb_dir, "postinst", if later { &env } else { &[] }, false, &mut notes) {
+            let env = [(REPLACING, OsStr::new(old)), (LATER.0, OsStr::new(LATER.1))];
+            if let Err(e) = self.call(root, vdb_dir, "postinst", if later { &env } else { &env[..1] }, false, &mut notes) {
                 let cpv = vdb_dir.strip_prefix(root.join(crate::vdb::VDB)).unwrap_or(vdb_dir).display().to_string();
                 notes.push(format!("{e}; yoi update installs {cpv} again until it works"));
                 failed.push(cpv);
@@ -608,22 +612,23 @@ impl Scripts {
     }
 
     /// pkg_postinst, after a preinst in `build` or one that is skipped.  The
-    /// caller does not wait for it if the package is `fresh`: it replaces none.
-    pub fn postinst(&self, root: &Path, vdb_dir: &Path, build: Option<&Path>, skipped: Option<Usual>, fresh: bool, notes: &mut Notes) {
+    /// caller does not wait for it if the package replaces no `old` version.
+    pub fn postinst(&self, root: &Path, vdb_dir: &Path, build: Option<&Path>, skipped: Option<Usual>, old: Option<&str>, notes: &mut Notes) {
         self.note_files(root, vdb_dir);
         if let Some(found) = skipped {
             self.note(root, vdb_dir, found);
         }
-        if defines(vdb_dir, "postinst") && self.is_usual(root, vdb_dir, "postinst", fresh) {
+        if defines(vdb_dir, "postinst") && self.is_usual(root, vdb_dir, "postinst", old.is_none()) {
             return;
         }
         if let Some(kind) = self.initramfs(vdb_dir) {
-            self.initramfs.lock().unwrap().push((kind, vdb_dir.into()));
+            self.initramfs.lock().unwrap().push((kind, vdb_dir.into(), old.unwrap_or_default().into()));
             return;
         }
         // The same build dir: some scripts keep files in ${T} between.
-        let env: Vec<_> = build.map(|b| ("PORTAGE_TMPDIR", b.as_os_str())).into_iter().collect();
-        if let Err(e) = self.call(root, vdb_dir, "postinst", &env, fresh, notes) {
+        let replacing = (REPLACING, OsStr::new(old.unwrap_or_default()));
+        let env: Vec<_> = build.map(|b| ("PORTAGE_TMPDIR", b.as_os_str())).into_iter().chain([replacing]).collect();
+        if let Err(e) = self.call(root, vdb_dir, "postinst", &env, old.is_none(), notes) {
             notes.push(e);
         }
     }
@@ -654,7 +659,7 @@ impl Scripts {
     /// pkg_preinst on the unpacked `image` before it is merged, as Portage
     /// does: its build dir, under `tmp`, gets `image` as `${D}`. An error if
     /// the script fails: that is how a package refuses to be installed.
-    pub fn preinst(&self, root: &Path, vdb_dir: &Path, image: &Path, tmp: &Path, notes: &mut Notes) -> io::Result<()> {
+    pub fn preinst(&self, root: &Path, vdb_dir: &Path, image: &Path, tmp: &Path, old: Option<&str>, notes: &mut Notes) -> io::Result<()> {
         let build = vdb_dir
             .parent()
             .and_then(Path::file_name)
@@ -667,7 +672,8 @@ impl Scripts {
             notes.push(format!("{}: pkg_preinst not run (no build dir in {})", vdb_dir.display(), tmp.display()));
             return Ok(());
         }
-        self.call(root, vdb_dir, "preinst", &[("PORTAGE_TMPDIR", tmp.as_os_str())], false, notes)
+        let env = [("PORTAGE_TMPDIR", tmp.as_os_str()), (REPLACING, OsStr::new(old.unwrap_or_default()))];
+        self.call(root, vdb_dir, "preinst", &env, false, notes)
             .map_err(|e| io::Error::other(format!("{e}, not installed")))
     }
 
@@ -935,7 +941,7 @@ mod tests {
         for phase in ["postinst", "postrm"] {
             let (scripts, notes) = (Scripts::with("ebuild".into()), &mut Notes::new());
             match phase {
-                "postinst" => scripts.postinst(&root, &root, None, None, true, notes),
+                "postinst" => scripts.postinst(&root, &root, None, None, None, notes),
                 _ => scripts.run(&root, &root, phase, &[], notes),
             }
             assert_eq!(*scripts.hooks.lock().unwrap(), BTreeSet::from([Hook::Schemas]), "{phase}");
