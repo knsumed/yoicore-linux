@@ -16,11 +16,8 @@ KEYWORDS="amd64"
 
 IUSE="+commons"
 
-DEPEND="
-	virtual/jre
-	dev-java/maven-bin
-	net-libs/nodejs
-"
+# yoiCore: it needs Java to run; 21 is the newest that upstream supports
+RDEPEND="virtual/jre:21"
 BDEPEND="commons? ( app-arch/unzip )"
 
 src_install() {

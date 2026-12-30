@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Makes and removes swap files as memory needs them"
+supervisor="supervise-daemon"
+command="/usr/sbin/swapspace"
+command_args="-s /var/lib/swapspace"
+
+depend() {
+	need localmount
+	after swap
+}
+
+start_pre() {
+	checkpath -d -m 0700 -o root:root /var/lib/swapspace
+}

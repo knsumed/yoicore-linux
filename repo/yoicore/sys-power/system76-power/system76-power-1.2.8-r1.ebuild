@@ -284,11 +284,13 @@ src_configure() {
 src_install(){
 	cargo_src_install
 	emake DESTDIR="${D}" prefix="${EPREFIX}/usr" install
-	elog "Enable the service: 'systemctl enable --now com.system76.PowerDaemon.service'"
-}
 
-pkg_postinst(){
-	if ! has_version sys-apps/systemd; then
-		ewarn "${PN} is not functional without sys-apps/systemd at this point."
-	fi
+	# yoiCore: no systemd: D-Bus starts the daemon at the first call.
+	insinto /usr/share/dbus-1/system-services
+	newins - com.system76.PowerDaemon.service <<-EOF
+		[D-BUS Service]
+		Name=com.system76.PowerDaemon
+		Exec=/usr/bin/system76-power daemon
+		User=root
+	EOF
 }

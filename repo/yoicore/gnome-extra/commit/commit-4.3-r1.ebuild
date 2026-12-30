@@ -21,8 +21,10 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
+# yoiCore: gjs runs the program, it is not only for the build
 RDEPEND="
 	app-text/libspelling
+	dev-libs/gjs
 	gui-libs/gtk:4
 	gui-libs/libadwaita:1
 "

@@ -16,6 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	dev-python/stem[${PYTHON_USEDEP}]
 	sys-process/lsof
 	sys-process/procps
 "

@@ -1,0 +1,5 @@
+# Settings of the noip-duc service. Remove the "#" and write your own values
+# between the quotes. All settings: noip-duc --help
+#NOIP_USERNAME=''
+#NOIP_PASSWORD=''
+#NOIP_HOSTNAMES=''

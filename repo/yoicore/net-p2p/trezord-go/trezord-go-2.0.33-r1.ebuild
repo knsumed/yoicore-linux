@@ -47,6 +47,8 @@ DEPEND="
 	acct-user/trezord
 	acct-group/plugdev
 "
+# yoiCore: the service runs as this account
+RDEPEND="${DEPEND}"
 
 PATCHES=(
 	"${FILESDIR}/${P}_libusb.patch"

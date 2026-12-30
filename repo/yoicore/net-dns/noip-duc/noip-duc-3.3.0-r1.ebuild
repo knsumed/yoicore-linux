@@ -175,7 +175,14 @@ src_install() {
 
 	sed -i "s/ auditd.service//g" "${S}/debian/service" || die
 	systemd_newunit "${S}/debian/service" "noip-duc.service"
-	dodir /etc/default
-	touch "${ED}"/etc/default/noip-duc || die
-	chmod 0644 "${ED}"/etc/default/noip-duc || die
+	newinitd "${FILESDIR}"/noip-duc.initd noip-duc
+	# yoiCore: it holds a password
+	insinto /etc/default
+	insopts -m0600
+	newins "${FILESDIR}"/noip-duc.default noip-duc
+}
+
+pkg_postinst() {
+	elog "Write your No-IP user name, password and host names in /etc/default/noip-duc,"
+	elog "then start the service with the computer: rc-update add noip-duc default"
 }

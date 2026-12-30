@@ -63,6 +63,7 @@ src_install() {
 	einstalldocs
 
 	systemd_dounit fan2go.service
+	newinitd "${FILESDIR}"/fan2go.initd fan2go
 
 	insinto /etc/fan2go
 	doins fan2go.yaml
@@ -70,4 +71,10 @@ src_install() {
 	newbashcomp "${PN}.bash" "${PN}"
 	dofishcomp "${PN}.fish"
 	newzshcomp "${PN}.zsh" "_${PN}"
+}
+
+pkg_postinst() {
+	elog "/etc/fan2go/fan2go.yaml is only an example. First write your own fans in it"
+	elog "('fan2go detect' lists them) and check it: fan2go -c /etc/fan2go/fan2go.yaml config validate"
+	elog "Then start the service with the computer: rc-update add fan2go default"
 }

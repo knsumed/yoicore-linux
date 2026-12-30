@@ -26,11 +26,13 @@ LICENSE="MIT"
 SLOT="0"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
+# yoiCore: with certifi, which it imports
 RDEPEND="
 	virtual/wine
 	app-emulation/winetricks
 	${PYTHON_DEPS}
 	$(python_gen_cond_dep '
+		dev-python/certifi[${PYTHON_USEDEP}]
 		dev-python/urllib3[${PYTHON_USEDEP}]
 		dev-python/pyside:6[${PYTHON_USEDEP}]
 	')

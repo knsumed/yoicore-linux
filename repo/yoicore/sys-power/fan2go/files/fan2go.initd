@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Controls the speed of the fans"
+supervisor="supervise-daemon"
+command="/usr/bin/fan2go"
+command_args="-c /etc/fan2go/fan2go.yaml --no-style"
+required_files="/etc/fan2go/fan2go.yaml"
+
+depend() {
+	need localmount
+	after modules lm_sensors
+}

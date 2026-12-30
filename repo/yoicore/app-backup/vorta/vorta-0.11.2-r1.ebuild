@@ -18,10 +18,12 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="test"
 
-DEPEND="
+# yoiCore: upstream's recipe has these for the build only
+RDEPEND="
 	x11-themes/hicolor-icon-theme
 	$(python_gen_cond_dep '
 		app-backup/borgbackup[${PYTHON_USEDEP}]
+		dev-python/packaging[${PYTHON_USEDEP}]
 		dev-python/peewee[${PYTHON_USEDEP}]
 		<dev-python/platformdirs-5.0.0[${PYTHON_USEDEP}]
 		dev-python/psutil[${PYTHON_USEDEP}]

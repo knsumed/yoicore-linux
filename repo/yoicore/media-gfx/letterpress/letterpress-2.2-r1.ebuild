@@ -27,6 +27,7 @@ DEPEND="
 RDEPEND="
 	${DEPEND}
 	$(python_gen_cond_dep '
+		dev-python/pillow[${PYTHON_USEDEP}]
 		dev-python/pygobject:3[${PYTHON_USEDEP}]
 	')
 	${PYTHON_DEPS}

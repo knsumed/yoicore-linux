@@ -19,9 +19,11 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64"
 
+# yoiCore: with pyyaml, which it imports
 RDEPEND="
 	dev-python/libvirt-python[${PYTHON_USEDEP}]
 	dev-python/pygobject:3[${PYTHON_USEDEP}]
+	dev-python/pyyaml[${PYTHON_USEDEP}]
 	dev-python/textual[${PYTHON_USEDEP}]
 	sys-libs/libosinfo[introspection]
 	app-emulation/libvirt

@@ -16,9 +16,11 @@ KEYWORDS="amd64"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 IUSE="${PYTHON_IUSE}"
 
+# yoiCore: with libportal, which it imports
 RDEPEND="
 	${PYTHON_DEPS}
 	>=dev-libs/glib-2.76.0:2
+	dev-libs/libportal[gtk,introspection]
 	>=gui-libs/gtk-4.10.0:4
 	>=gui-libs/libadwaita-1.9.1:1
 	$(python_gen_cond_dep '

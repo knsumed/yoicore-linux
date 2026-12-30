@@ -20,6 +20,7 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="test"
 
+# yoiCore: with pygobject, which it imports
 RDEPEND="
 	dev-libs/glib:2
 	dev-libs/libportal
@@ -39,6 +40,7 @@ RDEPEND="
 		dev-python/loguru[${PYTHON_USEDEP}]
 		dev-python/posthog[${PYTHON_USEDEP}]
 		dev-python/py-nanoid[${PYTHON_USEDEP}]
+		dev-python/pygobject:3[${PYTHON_USEDEP}]
 		dev-python/pytesseract[${PYTHON_USEDEP}]
 		dev-python/pyzbar[${PYTHON_USEDEP}]
 	')

@@ -31,4 +31,9 @@ src_install() {
 
 	doman doc/swapspace.8
 	systemd_dounit "${FILESDIR}"/swapspace.service
+	newinitd "${FILESDIR}"/swapspace.initd swapspace
+}
+
+pkg_postinst() {
+	elog "To start it with the computer: rc-update add swapspace default"
 }
