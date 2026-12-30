@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit meson
+inherit desktop meson xdg
 
 DESCRIPTION="Quake 1 port with Vulkan rendering"
 HOMEPAGE="https://github.com/Novum/vkquake"
@@ -41,9 +41,12 @@ src_configure() {
 
 src_install() {
 	dobin "${BUILD_DIR}"/vkquake
+	domenu Misc/vkquake.desktop
+	newicon -s 256 Misc/vkQuake_256.png vkquake.png
 	einstalldocs
 }
 
 pkg_postinst() {
+	xdg_pkg_postinst
 	elog "Put the id1 directory of Quake in ~/.vkquake"
 }

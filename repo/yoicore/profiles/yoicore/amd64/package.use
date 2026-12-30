@@ -46,7 +46,7 @@ kde-plasma/plasma-desktop screencast sdl input_devices_wacom
 gui-wm/niri screencast
 gui-wm/umbriel screencast
 x11-wm/muffin screencast
-media-video/obs-studio screencast
+media-video/obs-studio screencast nvenc pulseaudio v4l
 media-video/simplescreenrecorder screencast
 gui-apps/waybar screencast
 media-libs/tg_owt screencast
@@ -477,7 +477,7 @@ sys-fs/squashfs-tools lzma
 # for media-sound/easyeffects
 dev-libs/libportal qt6
 # for media-sound/elisa
-kde-frameworks/kfilemetadata taglib
+kde-frameworks/kfilemetadata exif ffmpeg pdf taglib
 # for media-sound/paprefs
 media-video/pipewire gsettings
 # for media-sound/sound-juicer
@@ -1215,3 +1215,25 @@ gnome-base/gvfs mtp samba gphoto2
 kde-apps/ark zip
 # starts with the session and tells where it opened a USB stick (@yoicore-advina)
 sys-fs/udiskie autostart libnotify
+
+# What the everyday programs were missing (C119): video formats of the graphics
+# card, MP3 and films in Audacity, pictures of the web and of phones, a webcam
+# in the camera portal, printers in GTK programs, details of files in Dolphin.
+media-video/ffmpeg nvenc svt-av1 vidstab x265
+media-libs/mlt rubberband vidstab
+media-video/pipewire v4l
+media-video/handbrake gui nvenc vaapi x265
+gui-libs/gtk cups gstreamer
+x11-libs/gtk+:3 cups
+media-sound/audacity ffmpeg id3tag mpg123 opus wavpack
+media-gfx/gimp heif jpeg2k jpegxl openexr postscript webp
+media-gfx/krita color-management gif heif jpegxl openexr pdf webp
+media-gfx/darktable heif openexr webp
+media-gfx/digikam video
+app-admin/keepassxc browser
+kde-apps/dolphin semantic-desktop
+kde-misc/kdeconnect pulseaudio
+# They follow the language of the system.
+app-office/libreoffice-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW
+www-client/firefox-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW
+mail-client/thunderbird-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW

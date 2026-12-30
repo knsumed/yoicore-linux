@@ -1,0 +1,6 @@
+#!/sbin/openrc-run
+
+pidfile="/run/prowlarr.pid"
+command="/usr/bin/prowlarr"
+command_user="prowlarr:prowlarr"
+command_background=true

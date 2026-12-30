@@ -244,6 +244,9 @@ create_config_dropins() {
 
 	# Send COLORTERM to match TERM (bug #658540)
 	SendEnv COLORTERM
+
+	# yoiCore: a passphrase is typed once per session, when an agent runs.
+	AddKeysToAgent yes
 	EOF
 
 	cat <<-EOF > "${WORKDIR}"/etc/ssh/ssh_config.d/9999999yoicore-security.conf || die

@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+
+supervisor=supervise-daemon
+command="/usr/bin/AdGuardHome"
+command_args="--no-check-update --work-dir /var/lib/AdGuardHome"
+
+depend() {
+	need net
+}
+
+start_pre() {
+	checkpath --directory --mode 0700 /var/lib/AdGuardHome
+}

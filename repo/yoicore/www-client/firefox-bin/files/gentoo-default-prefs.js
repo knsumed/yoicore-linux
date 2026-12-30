@@ -12,3 +12,5 @@ pref("app.normandy.enabled",               false);
 /* Disable remote-settings from permissions manager by default but don't lock it
    so corporations can easily turn it back on if there's demand for that */
 pref("permissions.manager.remote.enabled", false);
+/* The spelling dictionaries of the system */
+pref("spellchecker.dictionary_path",       "/usr/share/hunspell");

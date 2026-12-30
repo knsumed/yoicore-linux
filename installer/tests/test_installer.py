@@ -539,6 +539,19 @@ def test_desktop_advina_steps():
     assert "advina-compositor --greeter" in cfg.content
 
 
+@pytest.mark.parametrize("locale, desktop, package, file", [
+    ("ja_JP.UTF-8", "kde", "app-i18n/fcitx-anthy", "etc/xdg/kwinrc"),
+    ("zh_CN.UTF-8", "sway", "app-i18n/fcitx-chinese-addons", "etc/profile.d/input-method.sh"),
+    ("ko_KR.UTF-8", "gnome", "app-i18n/ibus-hangul", None),
+    ("fr_FR.UTF-8", "kde", None, None)])
+def test_input_method_of_the_language(locale, desktop, package, file):
+    st = steps.build_steps(make_plan(desktop=desktop, locale=locale))
+    install = next(s.argv for s in st if s.title.startswith("Install the desktop"))
+    assert [a for a in install if a.startswith("app-i18n/")][-1:] == ([package] if package else [])
+    paths = [str(s.path) for s in st if s.path]
+    assert any(p.endswith(file) for p in paths) if file else not any("input-method" in p for p in paths)
+
+
 SETS = HERE.parents[1] / "repo/yoicore/sets"
 
 

@@ -69,6 +69,13 @@ DEPEND="
 	${RDEPEND}
 "
 
+src_prepare() {
+	default
+	# yoiCore: elogind has loginctl, not systemctl.
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		config/bar.json || die
+}
+
 src_compile() {
 	emake build
 }

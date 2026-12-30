@@ -1,6 +1,7 @@
 # yoiCore desktop: KDE Plasma 6, complete (Wayland and X11 sessions), with its
 # login screen SDDM and the usual KDE programs; nothing here needs qtwebengine
 @yoicore-session-base
+app-accessibility/orca
 app-pda/usbmuxd
 gui-apps/sddm
 gui-apps/wl-clipboard
@@ -16,6 +17,7 @@ kde-apps/konsole
 kde-apps/kwalletmanager
 kde-apps/kwrite
 kde-apps/okular
+kde-misc/kdeconnect
 kde-misc/skanlite
 kde-frameworks/breeze-icons
 kde-frameworks/kimageformats
@@ -32,7 +34,9 @@ kde-plasma/kwallet-pam
 kde-plasma/kwin
 kde-plasma/kwin-x11
 kde-plasma/ocean-sound-theme
+kde-plasma/ksshaskpass
 kde-plasma/plasma-desktop
+kde-plasma/plasma-keyboard
 kde-plasma/plasma-login-sessions
 kde-plasma/plasma-nm
 kde-plasma/plasma-pa

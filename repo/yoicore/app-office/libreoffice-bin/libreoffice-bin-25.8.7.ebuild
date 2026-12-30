@@ -20,12 +20,12 @@ S="${WORKDIR}"
 LICENSE="LGPL-3"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="java offlinehelp python"
+IUSE="java python"
 
 # "en:en-US" for mapping from Gentoo "en" to upstream "en-US" etc.
 LANGUAGES_HELP=(
-	am ar ast bg bn-IN bn bo bs ca-valencia ca cs da de dz el en-GB en:en-US en-ZA
-	eo es et eu fi fr gl gu he hi hr hu id is it ja ka km ko lo lt lv mk nb ne nl
+	am ar ast bg bn-IN bn bo bs ca-valencia ca cs da de dz el en-GB en:en-US
+	eo es et eu fi fr gl gu he hi hr hu id is it ja ka km ko lt lv mk nb ne nl
 	nn om pl pt-BR pt ro ru si sid sk sl sq sv ta tg tr ug uk vi zh-CN zh-TW
 )
 LANGUAGES=(
@@ -35,15 +35,8 @@ LANGUAGES=(
 )
 
 handle_lang() {
-	local lang helppack langpack
+	local lang langpack
 
-	for lang in ${LANGUAGES_HELP[@]}; do
-		SRC_URI+=" l10n_${lang%:*}? (
-			offlinehelp? (
-				${BASE_SRC_URI}/x86_64/LibreOffice_${PV}_Linux_x86-64_deb_helppack_${lang#*:}.tar.gz
-			)
-		)"
-	done
 	for lang in ${LANGUAGES[@]}; do
 		if [[ ${lang%:*} != en ]]; then
 			SRC_URI+=" l10n_${lang%:*}? (

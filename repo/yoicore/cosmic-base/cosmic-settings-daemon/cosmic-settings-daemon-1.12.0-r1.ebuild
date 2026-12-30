@@ -23,6 +23,13 @@ RDEPEND+="
 	>=x11-themes/adw-gtk3-6.2
 "
 
+src_prepare() {
+	cosmic-de-r2_src_prepare
+	# yoiCore: elogind has loginctl; COSMIC never went to sleep by itself.
+	sed -i 's/systemctl suspend/loginctl suspend/' data/system_actions.ron || die
+	grep -q 'loginctl suspend' data/system_actions.ron || die
+}
+
 src_install() {
 	dobin "$(cosmic-common_target_dir)/$PN"
 

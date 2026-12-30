@@ -72,6 +72,13 @@ DOCS=(
 
 PATCHES=( "${FILESDIR}/${P}-fix-cflags.patch" )
 
+src_prepare() {
+	default
+	# yoiCore: elogind has loginctl, not systemctl.
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		layout || die
+}
+
 src_configure() {
 	local emesonargs=( -Dman-pages=enabled )
 	meson_src_configure

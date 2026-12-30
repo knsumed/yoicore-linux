@@ -334,6 +334,9 @@ QA_FLAGS_IGNORED="usr/bin/.*"
 
 src_prepare() {
 	default
+	# yoiCore: elogind has loginctl, not systemctl.
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		layout.json || die
 	# scdoc wants tabs, and no backquote at the start of a line
 	sed -i -E -e 's/^ {4}([A-Za-z])/\t\1/' -e 's/^`([^`])/\\`\1/' man/*.scd || die
 }

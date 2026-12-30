@@ -1,0 +1,6 @@
+#!/sbin/openrc-run
+
+pidfile="/run/radarr.pid"
+command="/usr/bin/radarr"
+command_user="radarr:radarr"
+command_background=true

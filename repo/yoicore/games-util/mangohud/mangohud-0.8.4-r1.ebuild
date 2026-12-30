@@ -124,7 +124,8 @@ multilib_src_configure() {
 		-Dappend_libdir_mangohud=false
 		-Dinclude_doc=false
 		-Duse_system_spdlog=enabled
-		$(meson_feature video_cards_nvidia with_nvml)
+		# yoiCore: read at run time, with its own header: no driver needed.
+		-Dwith_nvml=enabled
 		$(meson_feature xnvctrl with_xnvctrl)
 		$(meson_feature X with_x11)
 		$(meson_feature wayland with_wayland)

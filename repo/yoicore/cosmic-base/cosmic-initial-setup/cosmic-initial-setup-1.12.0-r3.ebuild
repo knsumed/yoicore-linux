@@ -29,6 +29,11 @@ src_prepare() {
 	# yoiCore: it turned the screen reader on for everybody at the first login.
 	sed -i 's/return cosmic::Task::done(Message::ScreenReaderEnabled(true).into());/return cosmic::Task::none();/' \
 		src/page/a11y.rs || die
+	# timedatectl is systemd's: its question to D-Bus, which openrc-settingsd answers.
+	sed -i -e 's/Command::new("timedatectl")/Command::new("gdbus")/' \
+		-e 's|\.args(\["set-timezone", &timezone\])|.args(["call", "--system", "--dest", "org.freedesktop.timedate1", "--object-path", "/org/freedesktop/timedate1", "--method", "org.freedesktop.timedate1.SetTimezone", \&timezone, "true"])|' \
+		src/page/location.rs || die
+	grep -q 'timedate1.SetTimezone", &timezone' src/page/location.rs || die
 	grep -q 'ScreenReaderEnabled(true)' src/page/a11y.rs && die "screen reader still turned on"
 }
 

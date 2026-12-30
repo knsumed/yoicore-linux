@@ -27,6 +27,13 @@ RDEPEND="
 
 DEPEND="${RDEPEND}"
 
+python_prepare_all() {
+	# yoiCore: elogind has loginctl, not systemctl.
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		nwg-hello-default.json sway-config nwg_hello/main.py || die
+	distutils-r1_python_prepare_all
+}
+
 python_install_all() {
 	# dodir /etc/nwg-hello
 	insinto /etc/nwg-hello

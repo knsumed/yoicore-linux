@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit go-module
+inherit desktop go-module xdg
 
 DESCRIPTION="Encrypted file sharing between computers, compatible with Magic Wormhole"
 HOMEPAGE="https://rymdport.github.io"
@@ -149,5 +149,7 @@ src_compile() {
 
 src_install() {
 	dobin bin/*
+	domenu internal/assets/unix/io.github.jacalz.rymdport.desktop
+	newicon -s scalable internal/assets/svg/icon.svg io.github.jacalz.rymdport.svg
 	einstalldocs
 }

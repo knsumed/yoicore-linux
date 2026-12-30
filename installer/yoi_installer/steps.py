@@ -512,12 +512,38 @@ def _login_steps(plan: InstallPlan, t: Path, login: str) -> list[Step]:
     return steps
 
 
+# Typing Japanese, Chinese or Korean: the engine of each language (C119). GNOME and
+# Cinnamon know IBus themselves; elsewhere Fcitx picks the engine of the locale.
+INPUT_ENGINES = {"ja": ("anthy", "anthy"), "ko": ("hangul", "hangul"),
+                 "zh_CN": ("chinese-addons", "libpinyin"), "zh_SG": ("chinese-addons", "libpinyin")}
+
+
+def _input_method(plan: InstallPlan, t: Path) -> tuple[tuple[str, ...], list[Step]]:
+    """The packages and the settings of the input method of the language, if it needs one."""
+    engine = INPUT_ENGINES.get(plan.locale[:2]) or INPUT_ENGINES.get(plan.locale[:5])
+    if not engine:
+        return (), []
+    if plan.desktop in ("gnome", "gnome-flashback", "cinnamon", "budgie", "pantheon"):
+        return ("app-i18n/ibus", f"app-i18n/ibus-{engine[1]}"), []
+    packages = tuple(f"app-i18n/fcitx{part}" for part in ("", "-qt", "-gtk", "-configtool", f"-{engine[0]}"))
+    if plan.desktop == "kde":
+        # KWin starts Fcitx itself; the variable is for X11 programs.
+        return packages, [
+            write("Let KWin start the input method", t / "etc/xdg/kwinrc",
+                  "[Wayland]\nInputMethod=/usr/share/applications/fcitx5-wayland-launcher.desktop\n"),
+            write("Set the input method", t / "etc/profile.d/input-method.sh", "export XMODIFIERS=@im=fcitx\n")]
+    return packages, [write("Set the input method", t / "etc/profile.d/input-method.sh",
+                            "export XMODIFIERS=@im=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx\n")]
+
+
 def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     """The desktop's set from the yoiCore binhost (C54), its login screen and services."""
     login = DESKTOPS[plan.desktop][1]
     # @yoicore-desktop is advina with @yoicore-hardware (drivers) and flatpak.
     sets = (("@yoicore-desktop",) if plan.desktop == "advina"
             else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware", "sys-apps/flatpak"))
+    typing, typing_steps = _input_method(plan, t)
+    sets += typing
     # greetd's compositors reach the display through seatd, the others through elogind.
     # plugdev: NetworkManager lets its members add networks without a password.
     greetd = {"greetd": ("seatd", "greetd"),
@@ -540,6 +566,7 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
                "install", *sets, tries=3),
         run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
+        *typing_steps,
         chroot(plan, f"Let {plan.user.name} use the display, Wi-Fi and printers", "usermod", "--append",
                "--groups", groups, plan.user.name),
     ]

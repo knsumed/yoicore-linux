@@ -37,6 +37,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+python_prepare_all() {
+	# yoiCore: elogind has loginctl, not systemctl.
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		nwg_panel/{main,config,modules/menu_start}.py nwg_panel/config/config || die
+	distutils-r1_python_prepare_all
+}
+
 python_install_all() {
 	distutils-r1_python_install_all
 	domenu nwg-panel-config.desktop

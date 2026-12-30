@@ -35,8 +35,8 @@ PATCHES=(
 )
 
 DOC_CONTENTS="\n
-User is advised to not run binary directly instead use systemd service\n\n
-Defaults for systemd service:\n
+Start it as a service: rc-update add AdGuardHome default; rc-service AdGuardHome start\n\n
+Defaults of the service:\n
 Web UI: 0.0.0.0:3000\n
 Data directory: /var/lib/${PN}\n
 Default config: /var/lib/${PN}/${PN}.yaml
@@ -122,6 +122,7 @@ src_install() {
 	einstalldocs
 	readme.gentoo_create_doc
 
+	newinitd "${FILESDIR}"/AdGuardHome.init AdGuardHome
 	systemd_newunit "${FILESDIR}"/AdGuardHome-0.107.63.service "${PN}".service
 }
 

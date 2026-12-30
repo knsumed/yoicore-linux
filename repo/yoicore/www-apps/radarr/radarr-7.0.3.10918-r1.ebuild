@@ -244,4 +244,5 @@ src_install() {
 	doins "package_info"
 
 	systemd_newunit "${FILESDIR}/radarr.service" "radarr.service"
+	newinitd "${FILESDIR}/radarr.init" radarr
 }

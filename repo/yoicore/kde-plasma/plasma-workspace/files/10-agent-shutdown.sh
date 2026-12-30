@@ -12,6 +12,6 @@
 # >=gnupg-2.1.x
 #gpgconf --kill gpg-agent >/dev/null 2>&1
 
-#if [ -n "${SSH_AGENT_PID}" ]; then
-#	eval "$(ssh-agent -s -k)"
-#fi
+if [ -n "${SSH_AGENT_PID}" ]; then
+	eval "$(ssh-agent -s -k)"
+fi

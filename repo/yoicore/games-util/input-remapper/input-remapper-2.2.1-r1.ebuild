@@ -77,6 +77,14 @@ src_install() {
 	insinto /usr/share/dbus-1/system.d
 	newins data/inputremapper.Control.conf inputremapper.Control.conf
 
+	# yoiCore: no systemd: D-Bus starts it for the autostart entry after a login.
+	insinto /usr/share/dbus-1/system-services
+	newins - inputremapper.Control.service <<-EOF
+		[D-BUS Service]
+		Name=inputremapper.Control
+		Exec=/usr/bin/input-remapper-service
+		User=root
+	EOF
 	# Install polkit policy
 	insinto /usr/share/polkit-1/actions
 	newins data/input-remapper.policy input-remapper.policy

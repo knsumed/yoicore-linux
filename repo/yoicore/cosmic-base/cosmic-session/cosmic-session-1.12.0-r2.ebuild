@@ -65,11 +65,12 @@ src_configure() {
 	# but we should still keep this aligned to xdg-desktop-portal-cosmic
 	export XDP_COSMIC="/usr/libexec/xdg-desktop-portal-cosmic"
 	if use elogind; then
+		# yoiCore: logind asks before the power button switches off.
 		# Features autostart enables XDG autostart support for non-systemd systems
 		# Based on the original PR, this could be enabled without harm also for systemd systems,
 		# because it does auto-detection, but since we already have a conditional for this, lets just add it
 		# https://github.com/pop-os/cosmic-session/pull/109
-		cosmic-de-r2_src_configure --no-default-features --features autostart
+		cosmic-de-r2_src_configure --no-default-features --features autostart,logind
 	else
 		cosmic-de-r2_src_configure
 	fi

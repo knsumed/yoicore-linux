@@ -255,4 +255,5 @@ src_install() {
 	doins "package_info"
 
 	systemd_newunit "${FILESDIR}/prowlarr.service" "prowlarr.service"
+	newinitd "${FILESDIR}/prowlarr.init" prowlarr
 }

@@ -371,7 +371,9 @@ Then choose it in the settings of the desktop, and log out and in. `grep UTF-8
 
 ### Typing Chinese, Japanese or Korean
 
-Install Fcitx with the engine of your language: `app-i18n/fcitx-chinese-addons`,
+When the language chosen in the installer is Japanese, Korean or simplified Chinese,
+it is there already. For another language, or on an older installation, install Fcitx
+with the engine of your language: `app-i18n/fcitx-chinese-addons`,
 `app-i18n/fcitx-anthy` (Japanese) or `app-i18n/fcitx-hangul` (Korean):
 
 ```sh
