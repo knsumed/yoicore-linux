@@ -4,13 +4,14 @@
 """What is out of date in ::yoicore: a report in Markdown (architecture C77).
 
 Compares every ebuild with the newest one of the same slot in Gentoo and GURU,
-the kernel with kernel.org, and the versions with Gentoo's security advisories
+the kernel with kernel.org, the packages of AUTHORS with their authors, and the
+versions with Gentoo's security advisories
 (GLSA).  Changes nothing: tools/import_gentoo.py imports the new version.
 
 Usage: tools/watch.py GENTOO GURU [--repo DIR] [--kernels releases.json]
   GENTOO  checkout of github.com/gentoo-mirror/gentoo (it has metadata/glsa)
 Exit status: 1 when something urgent is out of date (a security advisory, the
-kernel, or a package of URGENT), so that GitHub sends the maintainer an email.
+kernel, or a package of URGENT or AUTHORS), so that GitHub sends the maintainer an email.
 """
 
 from __future__ import annotations
@@ -33,9 +34,19 @@ LIBC = "sys-libs/glibc"
 # Exposed to the network or to other users' files on every system.
 URGENT = {
     "app-admin/sudo", "app-arch/xz-utils", "app-crypt/gnupg", "app-misc/ca-certificates",
-    "dev-libs/expat", "dev-libs/libxml2", "dev-libs/openssl", "dev-vcs/git", "net-libs/gnutls",
+    "dev-libs/expat", "dev-libs/libxml2", "dev-libs/openssl", "dev-vcs/git", "media-libs/gstreamer",
+    "net-libs/gnutls",
     "net-misc/curl", "net-misc/openssh", "net-misc/rsync", "net-wireless/wpa_supplicant",
     "sys-libs/glibc", "sys-libs/pam", "www-client/firefox-bin",
+}
+# They open files and pages of strangers, and Gentoo and GURU update them late: where
+# their authors list the versions, and how one looks there.  Always urgent.
+AUTHORS = {
+    "app-office/libreoffice-bin": ("https://download.documentfoundation.org/libreoffice/stable/", r'href="(\d[\d.]*)/"'),
+    "www-client/waterfox-bin": ("https://github.com/BrowserWorks/waterfox/info/refs?service=git-upload-pack",
+                                r"refs/tags/(\d[\d.]*)\n"),
+    "www-client/zen-bin": ("https://github.com/zen-browser/desktop/info/refs?service=git-upload-pack",
+                           r"refs/tags/(\d[\d.]*b)\n"),
 }
 # Advisories read by hand that do not concern our version.
 NOT_CONCERNED = {
@@ -72,6 +83,13 @@ def newest(pkgdir: Path, slot: str | None, eclasses: list[Path]) -> str | None:
         return ig.choose_version(pkgdir, allow_testing=True, slot=slot, eclass_dirs=eclasses)[0]
     except (SystemExit, ValueError):
         return None
+
+
+def newest_of_authors(cp: str) -> str:
+    """The newest version that the authors of a package of AUTHORS list."""
+    url, version = AUTHORS[cp]
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return max(re.findall(version, r.read().decode()), key=functools.cmp_to_key(ig.vercmp))
 
 
 def repairs(pkgdir: Path, ver: str) -> str | None:
@@ -169,6 +187,11 @@ def main(argv: list[str] | None = None) -> int:
                 urgent.append(f"{cp} {ver}: security advisory [{glsa}](https://security.gentoo.org/glsa/{glsa}), {title}")
         if cp == KERNEL:
             if new := kernel(no_revision(ver), releases):
+                urgent.append(f"{cp} {ver}: {new}")
+            continue
+        if cp in AUTHORS:
+            compared += 1
+            if ig.vercmp(new := newest_of_authors(cp), no_revision(ver)) > 0:
                 urgent.append(f"{cp} {ver}: {new}")
             continue
         tree = upstreams.get(source.get(f"{cp}-{ver}", ""))

@@ -22,7 +22,6 @@ media-plugins/gst-plugins-resindvd
 media-plugins/gst-plugins-rtmp
 media-plugins/gst-plugins-smoothstreaming
 media-plugins/gst-plugins-v4l2
-media-plugins/gst-plugins-vaapi
 media-plugins/gst-plugins-vpx
 media-plugins/gst-plugins-webp
 media-plugins/gst-plugins-webrtc

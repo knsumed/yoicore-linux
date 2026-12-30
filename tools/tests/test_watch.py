@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Unit tests for tools/watch.py."""
 
+import io
 import json
 import sys
 from pathlib import Path
@@ -70,6 +71,28 @@ def test_kernel():
     assert watch.kernel("6.18.71", releases("6.18.71")) is None
     assert "no longer maintained" in watch.kernel("6.18.71", releases("6.18.71", True))
     assert "no longer listed" in watch.kernel("6.18.71", releases("6.1.180"))
+
+
+def test_packages_compared_with_their_authors(tmp_path, capsys, monkeypatch):
+    _ebuild(tmp_path / "repo", "app-office/libreoffice-bin-25.8.7-r1")
+    (tmp_path / "repo/app-office/libreoffice").rename(tmp_path / "repo/app-office/libreoffice-bin")
+    (tmp_path / "repo/IMPORTS").write_text("app-office/libreoffice-bin-25.8.7-r1\tgentoo@abc\t2026-12-24\n")
+    _glsa(tmp_path / "gentoo", "202601-01", "app-misc/other", "")
+    (tmp_path / "releases.json").write_text(json.dumps({"releases": []}))
+    pages = {
+        "documentfoundation": b'<a href="/libreoffice/">Up</a><a href="9.8.7/">9.8.7/</a><a href="25.8.7/">25.8.7/</a>',
+        "waterfox": b"1 refs/tags/2020.10-current\n1 refs/tags/6.7.9\n1 refs/tags/6.7.11\n1 refs/tags/6.8.0-beta.1\n",
+        "zen": b"1 refs/tags/1.9.1b\n1 refs/tags/1.28b\n1 refs/tags/1.28b^{}\n1 refs/tags/twilight-1\n",
+    }
+    monkeypatch.setattr(watch.urllib.request, "urlopen",
+                        lambda url, timeout: io.BytesIO(next(page for name, page in pages.items() if name in url)))
+    assert watch.newest_of_authors("www-client/waterfox-bin") == "6.7.11"
+    assert watch.newest_of_authors("www-client/zen-bin") == "1.28b"
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 0 and "1 recipes compared: 0 urgent" in text
+    pages["documentfoundation"] += b'<a href="26.8.4/">26.8.4/</a>'
+    rc, text = _run(tmp_path, capsys)
+    assert rc == 1 and "- app-office/libreoffice-bin 25.8.7-r1: 26.8.4\n" in text
 
 
 def test_repairs_of_the_c_library(tmp_path):
