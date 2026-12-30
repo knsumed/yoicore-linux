@@ -262,6 +262,39 @@ run_one() { # fs fw
 		welcome check | grep '"running": null, "waiting": false' || { echo "still going back after the restart"; return 1; }
 		echo "came back"
 	}
+	change_desktop() { # the commands of the user guide, "Adding a desktop later"; its last line is the verdict
+		as_root <<-'SH' || { echo "Plasma was not installed"; return 1; }
+			set -ex
+			yoi --yes update
+			yoi --yes install @yoicore-desktop-kde
+			rc-update add elogind boot
+			rc-update del greetd default
+			sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="sddm"/' /etc/conf.d/display-manager
+			grep -x 'DISPLAYMANAGER="sddm"' /etc/conf.d/display-manager
+			rc-update add display-manager default
+			df -h /
+		SH
+		restart || { echo "no start with SDDM"; return 1; }
+		# shellcheck disable=SC2016 # expanded in the guest
+		guest 'for i in $(seq 24); do ! pgrep -f sddm-greeter || exit 0; sleep 5; done; exit 1' || { echo "no login screen of SDDM"; return 1; }
+		echo "screendump ${VM_WORK}/${name}.sddm.ppm" | vm_monitor "${monitor}"
+		# The session itself: SDDM logs the user in.
+		as_root <<<'mkdir -p /etc/sddm.conf.d; printf "[Autologin]\nUser=tester\nSession=plasma\n" >/etc/sddm.conf.d/e2e.conf'
+		restart || { echo "no start into Plasma"; return 1; }
+		# shellcheck disable=SC2016
+		guest 'for i in $(seq 24); do ! pgrep -x plasmashell || exit 0; sleep 5; done; exit 1' || { echo "Plasma does not start"; return 1; }
+		sleep 20
+		echo "screendump ${VM_WORK}/${name}.plasma.ppm" | vm_monitor "${monitor}"
+		as_root <<-'SH' || { echo "greetd was not enabled again"; return 1; }
+			set -ex
+			rc-update del display-manager default
+			rc-update add greetd default
+		SH
+		restart || { echo "no start with greetd"; return 1; }
+		# shellcheck disable=SC2016
+		guest 'for i in $(seq 24); do ! pgrep -x greetd || exit 0; sleep 5; done; exit 1' || { echo "greetd does not start again"; return 1; }
+		echo "both start"
+	}
 	local efi=bios
 	guest test -d /sys/firmware/efi && efi=uefi
 	out=0
@@ -307,6 +340,8 @@ run_one() { # fs fw
 		check "services in default" "dbus seatd greetd" \
 			"$(guest 'for s in dbus seatd greetd; do [ -e /etc/runlevels/default/$s ] && printf "%s " $s; done')" || out=1
 		check "greetd running" "started" "$(guest 'rc-service greetd status' 2>&1)" || out=1
+		change_desktop >"${VM_WORK}/${name}.plasma.log" 2>&1 || true
+		check "KDE Plasma added later, and back to advina" "both start" "$(tail -1 "${VM_WORK}/${name}.plasma.log")" || out=1
 	elif [[ ${desktop} != none ]]; then
 		# shellcheck disable=SC2016 # expanded in the guest
 		check "a login screen runs" "yes" \

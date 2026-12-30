@@ -1,7 +1,7 @@
 # Installs a published ISO in QEMU/KVM on the runner and checks the
 # installed system (test plan §5).  Tests:
 #   bios, uefi   ext4 without a desktop (tests/vm/e2e-install.sh, E2E-2)
-#   advina       UEFI with the advina desktop from the binhost
+#   advina       UEFI with the advina desktop from the binhost; KDE Plasma added later
 #   encrypted    btrfs on an encrypted disk, password typed at the start
 #   rollback     btrfs, BIOS: back to the system before an update (encrypted too)
 #   windows      beside a stand-in for Windows, in the free space of its disk:
@@ -63,7 +63,7 @@ jobs:
             rollback) tests/vm/e2e-install.sh --fs btrfs --firmware bios work/iso/yoicore-*.iso ;;
             windows) tests/vm/e2e-install.sh --fs btrfs --windows work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
-            advina) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
+            advina) VM_DISK=40G tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
             *) echo "unknown test $TEST"; exit 1 ;;
           esac
