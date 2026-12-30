@@ -324,6 +324,9 @@ A wired connection needs nothing. Only one program may manage the network:
   sudo reboot
   ```
 
+A VPN is added in the network settings of the desktop. WireGuard and OpenVPN are
+there; for others, install `net-vpn/networkmanager-openconnect`, `-l2tp` or `-vpnc`.
+
 To change to NetworkManager (a desktop added later, or advina installed with an ISO of
 2026-12-23 or before, which enabled `dhcpcd`):
 
@@ -352,6 +355,24 @@ sudo locale-gen
 
 Then choose it in the settings of the desktop, and log out and in. `grep UTF-8
 /usr/share/i18n/SUPPORTED` lists the names; copy the whole line.
+
+### Typing Chinese, Japanese or Korean
+
+Install Fcitx with the engine of your language: `app-i18n/fcitx-chinese-addons`,
+`app-i18n/fcitx-anthy` (Japanese) or `app-i18n/fcitx-hangul` (Korean):
+
+```sh
+sudo yoi install app-i18n/fcitx app-i18n/fcitx-qt app-i18n/fcitx-gtk \
+  app-i18n/fcitx-configtool app-i18n/fcitx-anthy
+```
+
+In KDE Plasma, choose Fcitx in System Settings, *Virtual Keyboard*, log out and in,
+and add the engine in its settings. **Not yet tried by us.**
+
+### Spelling
+
+Dictionaries for English, French, German, Spanish, Italian and Brazilian Portuguese
+come with every desktop. `yoi search myspell` lists the others.
 
 ## Private files
 

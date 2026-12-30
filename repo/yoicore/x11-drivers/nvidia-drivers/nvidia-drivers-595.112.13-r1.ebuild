@@ -301,31 +301,8 @@ src_install() {
 
 	local DISABLE_AUTOFORMATTING=yes
 	local DOC_CONTENTS="\
-Trusted users should be in the 'video' group to use NVIDIA devices.
-You can add yourself by using: gpasswd -a my-user video\
-$(usev modules "
-
-Like all out-of-tree kernel modules, it is necessary to rebuild
-${PN} after upgrading or rebuilding the Linux kernel
-by for example running \`emerge @module-rebuild\`. Alternatively,
-if using a distribution kernel (sys-kernel/gentoo-kernel{,-bin}),
-this can be automated by setting USE=dist-kernel globally.
-
-Loaded kernel modules also must not mismatch with the installed
-${PN} version (excluding -r revision), meaning should
-ensure \`eselect kernel list\` points to the kernel that will be
-booted before building and preferably reboot after upgrading
-${PN} (the ebuild will emit a warning if mismatching).
-
-See '${EPREFIX}/etc/modprobe.d/nvidia.conf' for modules options.")\
-$(use amd64 && usev !abi_x86_32 "
-
-Note that without USE=abi_x86_32 on ${PN}, 32bit applications
-(typically using wine / steam) will not be able to use GPU acceleration.")
-
-For additional information or for troubleshooting issues, please see
-https://wiki.gentoo.org/wiki/NVIDIA/nvidia-drivers and NVIDIA's own
-documentation that is installed alongside this README."
+See '${EPREFIX}/etc/modprobe.d/nvidia.conf' for modules options, and NVIDIA's
+own documentation that is installed alongside this file."
 	readme.gentoo_create_doc
 
 	if use modules; then
@@ -342,8 +319,8 @@ documentation that is installed alongside this README."
 	fi
 
 	emake "${NV_ARGS[@]}" -C nvidia-modprobe install
-	fowners :video /usr/bin/nvidia-modprobe #505092
-	fperms 4710 /usr/bin/nvidia-modprobe
+	# yoiCore: every account may use the card, NVIDIA's own default (files/nvidia-595.conf)
+	fperms 4755 /usr/bin/nvidia-modprobe
 
 	if use persistenced; then
 		emake "${NV_ARGS[@]}" -C nvidia-persistenced install
@@ -482,11 +459,7 @@ documentation that is installed alongside this README."
 pkg_preinst() {
 	use modules || return
 
-	# set video group id based on live system (bug #491414)
-	local g=$(egetent group video | cut -d: -f3)
-	[[ ${g} =~ ^[0-9]+$ ]] || die "Failed to determine video group id (got '${g}')"
-	sed -i "s/@VIDEOGID@/${g}/" "${ED}"/etc/modprobe.d/nvidia.conf || die
-
+	local g
 	# try to find driver mismatches using temporary supported-gpus.json
 	for g in $(grep -l 0x10de /sys/bus/pci/devices/*/vendor 2>/dev/null); do
 		g=$(grep -io "\"devid\":\"$(<${g%vendor}device)\"[^}]*branch\":\"[0-9]*" \
@@ -523,38 +496,12 @@ pkg_postinst() {
 	if [[ $(</proc/cmdline) == *slub_debug=[!-]* ]]; then
 		ewarn "\nDetected that the current kernel command line is using 'slub_debug=',"
 		ewarn "this may lead to system instability/freezes with this version of"
-		ewarn "${PN}. Bug: https://bugs.gentoo.org/796329"
+		ewarn "${PN}."
 	fi
 
 	if [[ -v NV_LEGACY_MASK ]]; then
-		ewarn "\n***WARNING***"
-		ewarn "\nYou are installing a version of ${PN} known not to work"
-		ewarn "with a GPU of the current system. If unwanted, add the mask:"
-		if [[ -d ${EROOT}/etc/portage/package.mask ]]; then
-			ewarn "\n  echo '${NV_LEGACY_MASK}' > ${EROOT}/etc/portage/package.mask/${PN}"
-		else
-			ewarn "\n  echo '${NV_LEGACY_MASK}' >> ${EROOT}/etc/portage/package.mask"
-		fi
-		ewarn "\n...then downgrade to a legacy[1] branch if possible (not all old versions"
-		ewarn "are available or fully functional, may need to consider nouveau[2])."
-		ewarn "\n[1] https://www.nvidia.com/object/IO_32667.html"
-		ewarn "[2] https://wiki.gentoo.org/wiki/Nouveau"
-	fi
-
-	if ver_replacing -lt 595; then
-		elog "\n>=${PN}-595 has changes that may or may not need attention:"
-		elog "1. USE=kernel-open was removed and is now always enabled. If for some"
-		elog "   reason you really need the closed variant (e.g. Runtime D3 on Turing"
-		elog "   GPUs), please use LTS 580.xx instead as Gentoo has no intention to"
-		elog "   support both variants anymore going forward"
-		elog "2. systemd/elogind sleep services (nvidia-sleep.sh) were tentatively"
-		elog "   removed and replaced by setting NVreg_UseKernelSuspendNotifiers=1 in"
-		elog "   ${EROOT}/etc/modprobe.d/nvidia.conf. If using a non-default custom"
-		elog "   nvidia.conf, please ensure the option is set. Also, systemd users"
-		elog "   may want to ensure that they do not have old sleep/suspend/resume"
-		elog "   *nvidia* files in ${EROOT}/etc/systemd to avoid potential issues."
-		elog "3. nvidia-drm.modeset=1 was removed from nvidia.conf because it is now"
-		elog "   default enabled regardless (new NVIDIA default)"
+		ewarn "This driver does not support the NVIDIA card of this computer (GTX 10 or older):"
+		ewarn "nouveau, the free driver, is used for it."
 	fi
 }
 

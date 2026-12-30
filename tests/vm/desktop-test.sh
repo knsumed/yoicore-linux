@@ -257,7 +257,7 @@ SH
 hardware() { # prints what does not work
 	local btvirt
 	welcome
-	[[ ${desktop} != kde ]] || { monitor; record; } # before the sleep: they need the screen
+	[[ ${desktop} != kde ]] || { monitor; record; lock; } # before the sleep: they need the screen
 	guest 'bash -s' >"${out}/sound.log" 2>&1 <<'SH' || echo sound
 set -ex
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -392,6 +392,7 @@ sudo rtcwake -m no -s 25
 loginctl suspend
 sleep 30
 sudo dmesg | grep 'PM: suspend exit'
+sudo loginctl unlock-sessions # KDE asks for the password now
 nmcli device
 SH
 }
@@ -409,6 +410,15 @@ for s in cpu/all/usage memory/physical/used network/all/download disk/all/used; 
 SH
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
+}
+lock() { # Super+L locks, the password opens; a link opens a program
+	echo 'sendkey meta_l-l' | vm_monitor "${VM_WORK}/monitor"
+	guest 'sleep 6; pgrep -af kscreenlocker_greet' >"${out}/lock.log" 2>&1 || echo "screen lock"
+	screenshot lock >&2 || true
+	type_line y o i c o r e minus t e s t
+	guest 'sleep 5; ! pgrep -af kscreenlocker_greet && command -v kde-open kioclient5' >>"${out}/lock.log" 2>&1 ||
+		echo "unlocking, or kde-open"
+	guest 'sudo loginctl unlock-sessions'
 }
 record() { # Super+Alt+R records the screen, and stops
 	echo 'sendkey meta_l-alt-r' | vm_monitor "${VM_WORK}/monitor"

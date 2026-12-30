@@ -15,8 +15,8 @@
              m_comment = true;
          }
 -        localegen.write(locale.toUtf8() + ".UTF-8 UTF-8\n"_ba);
-+        const bool bare = supported.contains('\n' + locale.toUtf8() + " UTF-8");
-+        localegen.write(locale.toUtf8() + (bare ? " UTF-8\n"_ba : ".UTF-8 UTF-8\n"_ba));
++        const QByteArray bareName = '\n' + locale.toUtf8() + " UTF-8";
++        localegen.write(locale.toUtf8() + (supported.contains(bareName) ? " UTF-8\n"_ba : ".UTF-8 UTF-8\n"_ba));
      }
  
      QString localeGenPath = QStandardPaths::findExecutable(QStringLiteral("locale-gen"));

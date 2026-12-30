@@ -14,6 +14,7 @@ media-sound/alsa-utils
 media-video/pipewire
 media-video/wireplumber
 net-misc/networkmanager
+net-vpn/networkmanager-openvpn
 net-wireless/bluez
 sys-apps/dbus
 sys-apps/xdg-desktop-portal

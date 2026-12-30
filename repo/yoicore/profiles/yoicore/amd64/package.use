@@ -40,7 +40,7 @@ media-gfx/imagemagick xml
 media-video/pipewire sound-server bluetooth pipewire-alsa extra
 
 # Without it a Wayland desktop can neither record nor share its screen.
-kde-plasma/kwin screencast
+kde-plasma/kwin lock screencast
 kde-plasma/plasma-workspace screencast
 kde-plasma/plasma-desktop screencast sdl input_devices_wacom
 gui-wm/niri screencast
@@ -518,7 +518,10 @@ dev-libs/appstream qt6
 # for kde-plasma/krdp
 net-misc/freerdp server
 # for kde-plasma/kscreen
-kde-frameworks/kimageformats avif
+kde-frameworks/kimageformats avif heif jpegxl raw
+media-libs/libheif x265
+kde-apps/thumbnailers pdf raw
+kde-frameworks/solid ios
 # for kde-plasma/kwin
 x11-base/xwayland libei
 # for kde-plasma/plasma-integration
@@ -1205,7 +1208,7 @@ x11-wm/enlightenment pulseaudio
 # For every day (@yoicore-daily, C95): printers of the network, Android phones
 # and Windows shares in the file managers, zip files in Ark
 net-print/cups zeroconf
-kde-apps/kio-extras mtp samba
+kde-apps/kio-extras ios mtp samba
 gnome-base/gvfs mtp samba gphoto2
 kde-apps/ark zip
 # starts with the session and tells where it opened a USB stick (@yoicore-advina)

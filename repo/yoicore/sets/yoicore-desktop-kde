@@ -1,6 +1,7 @@
 # yoiCore desktop: KDE Plasma 6, complete (Wayland and X11 sessions), with its
 # login screen SDDM and the usual KDE programs; nothing here needs qtwebengine
 @yoicore-session-base
+app-pda/usbmuxd
 gui-apps/sddm
 gui-apps/wl-clipboard
 gui-libs/display-manager-init
@@ -9,6 +10,7 @@ kde-apps/dolphin
 kde-apps/ffmpegthumbs
 kde-apps/filelight
 kde-apps/gwenview
+kde-apps/kamera
 kde-apps/kcalc
 kde-apps/konsole
 kde-apps/kwalletmanager

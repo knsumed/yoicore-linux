@@ -43,6 +43,13 @@ app-arch/zip
 # Fonts: Chinese, Japanese, Korean, and those that Office files ask for
 media-fonts/noto-cjk
 media-fonts/liberation-fonts
+# Spelling, in the languages of the installer's short list
+app-dicts/myspell-de
+app-dicts/myspell-en
+app-dicts/myspell-es
+app-dicts/myspell-fr
+app-dicts/myspell-it
+app-dicts/myspell-pt-br
 # Terminal
 app-shells/bash-completion
 net-misc/wget

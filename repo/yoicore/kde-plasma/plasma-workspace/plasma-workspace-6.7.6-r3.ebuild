@@ -136,6 +136,7 @@ RDEPEND="${COMMON_DEPEND}
 	>=kde-frameworks/kirigami-${KFMIN}:6
 	>=kde-frameworks/kquickcharts-${KFMIN}:6
 	>=kde-plasma/kactivitymanagerd-${KDE_CATV}:6
+	>=kde-plasma/kde-cli-tools-${KDE_CATV}:6
 	>=kde-plasma/kdesu-gui-${KDE_CATV}:*
 	>=kde-plasma/milou-${KDE_CATV}:6
 	>=kde-plasma/plasma-integration-${KDE_CATV}:6
