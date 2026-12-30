@@ -16,6 +16,7 @@ use std::io::{self, Read};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -117,7 +118,8 @@ fn sizes(files: &[PathBuf]) -> u64 {
 }
 
 fn cmd(program: &str, args: &[&str]) -> Result<String, String> {
-    let out = Command::new(program).args(args).output().map_err(|e| format!("{program}: {e}"))?;
+    // A group of its own: Ctrl-C does not reach it, yoi decides when to stop.
+    let out = Command::new(program).args(args).process_group(0).output().map_err(|e| format!("{program}: {e}"))?;
     if !out.status.success() {
         return Err(format!("{program} {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim()));
     }
@@ -341,7 +343,8 @@ impl Store {
     }
 
     /// Deletes what a cut left behind, then the oldest versions until `keep`
-    /// remain and there is room: on /boot, and on the disk.
+    /// remain and there is room: on /boot, and on the disk. The last one stays
+    /// when only the disk is full: it holds almost nothing of its own.
     fn make_room(&self, keep: usize, spare: &[u32], boot: &dyn Fn() -> Result<u64, String>, disk: u64) -> Result<(), String> {
         let whole: Vec<u32> = self.list().iter().map(|v| v.0).collect();
         for id in self.numbers().into_iter().filter(|n| !whole.contains(n)) {
@@ -358,6 +361,9 @@ impl Store {
         for id in may_go {
             if left <= keep && room()? {
                 return Ok(());
+            }
+            if left == 1 && free(&self.top)? < disk {
+                return Err(format!("the disk is nearly full ({} GiB must be free)", disk >> 30));
             }
             self.delete(id)?;
             // The space comes back later otherwise; waiting takes up to half a minute.
@@ -465,6 +471,20 @@ mod tests {
         s.drop_downloads();
         assert!(cache(s.subvolume(1)).join("yoi").exists() && !cache(s.subvolume(1)).join("yoi/pkgs").exists());
         assert!(cache(dir.join("running")).join("yoi/pkgs/a").exists());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_full_disk_leaves_the_last_version() {
+        let dir = std::env::temp_dir().join(format!("yoi-fulldisk-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let s = Store { top: dir.join("top"), boot: dir.join("boot") };
+        fs::create_dir_all(s.boot.join("grub")).unwrap();
+        fs::write(s.boot.join("grub/grub.cfg"), CFG).unwrap();
+        fs::create_dir_all(s.subvolume(3)).unwrap();
+        s.save_boot(3, "before an update").unwrap();
+        let e = s.make_room(KEEP - 1, &[], &|| Ok(0), u64::MAX).unwrap_err();
+        assert!(e.contains("the disk is nearly full") && s.list().len() == 1, "{e}");
         fs::remove_dir_all(&dir).unwrap();
     }
 

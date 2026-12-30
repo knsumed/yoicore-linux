@@ -5,6 +5,7 @@
 //! under /etc (`._cfg0000_` copies), CONTENTS and vdb entries written last.
 
 use crate::gpkg;
+use crate::index::cp_of;
 use crate::scripts::Scripts;
 use crate::vdb::{self, Entry, Installed};
 use md5::{Digest, Md5};
@@ -763,6 +764,7 @@ pub fn drop_old_libs(root: &Path, owners: &mut Owners) -> io::Result<Notes> {
         return Ok(notes);
     }
     let installed = vdb::read_all(root)?;
+    let unsure = installed.iter().any(|i| i.is_damaged());
     let all = |file: &str| installed.iter().flat_map(|i| i.libs(file)).collect::<HashSet<String>>();
     let provided = all("PROVIDES");
     let name = |p: &str| p.rsplit(['/', ':']).next().unwrap_or(p).to_string();
@@ -771,7 +773,7 @@ pub fn drop_old_libs(root: &Path, owners: &mut Owners) -> io::Result<Notes> {
         // libfoo.so.1 -> libfoo.so.1.2 needs both.
         let mut kept: HashSet<String> = HashSet::new();
         while let Some((p, e)) = files.iter().find(|(p, e)| {
-            !matches!(e, Entry::Dir(_)) && !kept.contains(p) && wanted.contains(&name(p)) && owners.owner(p).is_none()
+            !matches!(e, Entry::Dir(_)) && !kept.contains(p) && (unsure || wanted.contains(&name(p))) && owners.owner(p).is_none()
         }) {
             if let Entry::Sym { target, .. } = e {
                 wanted.insert(name(target));
@@ -840,6 +842,7 @@ fn check_collisions(
 ) -> io::Result<Vec<String>> {
     let mut real = Real::new(root);
     let mut collisions = Vec::new();
+    let mut others = BTreeSet::new();
     let mut obstacles = Vec::new();
     let mut seen: HashMap<String, &Entry> = HashMap::new();
     let other = |path: &str| {
@@ -871,7 +874,10 @@ fn check_collisions(
         }
         match owners.owner(&path) {
             Some(_) if other(&path).is_none() => {}
-            Some(o) => collisions.push(format!("{rel}: belongs to {o}")),
+            Some(o) => {
+                collisions.push(format!("{rel}: belongs to {o}"));
+                others.insert(cp_of(o));
+            }
             None if m.is_dir() || owners.protected(rel) => {}
             // Its list of files was lost in a power cut.
             None if old.is_empty() && owners.leaving.contains(cpv) => {}
@@ -886,7 +892,15 @@ fn check_collisions(
     }
     let n = collisions.len();
     collisions.truncate(10);
-    Err(err(format!("{cpv}: {n} file collision(s), not installed:\n  {}", collisions.join("\n  "))))
+    let mut ways: Vec<String> = others.iter().map(|o| format!("sudo yoi remove {o}")).collect();
+    if !old.is_empty() {
+        ways.push(format!("sudo yoi hold {}  (keeps the version you have)", cp_of(cpv)));
+    }
+    let advice = match ways.is_empty() {
+        true => String::new(),
+        false => format!("\n  What comes after it waits too. Do one of these, then the same command again:\n    {}", ways.join("\n    ")),
+    };
+    Err(err(format!("{cpv}: {n} file collision(s), not installed:\n  {}{advice}", collisions.join("\n  "))))
 }
 
 /// Takes the obstacles away: deleted if they are the replaced version's (`old`)
@@ -1217,6 +1231,7 @@ mod tests {
         let b = env.pkg("app-misc/b-1", &[("usr", D, 0), ("usr/bin", D, 0), ("usr/bin/tool", Some("b"), 0o755)]);
         let e = env.install(&b, "app-misc/b-1", None).unwrap_err().to_string();
         assert!(e.contains("/usr/bin/tool: belongs to app-misc/a-1"), "{e}");
+        assert!(e.contains("sudo yoi remove app-misc/a") && !e.contains("yoi hold"), "{e}");
         assert_eq!(fs::read_to_string(env.root.join("usr/bin/tool")).unwrap(), "a");
         assert_eq!(env.installed().len(), 1);
         // The wrong package for the index entry is refused too.

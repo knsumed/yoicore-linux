@@ -86,7 +86,33 @@ pub struct Installed {
     pub dir: PathBuf,
 }
 
+/// A disk error leaves bytes that are no text, or zeros.
+pub fn is_damaged(text: &str) -> bool {
+    text.contains(char::REPLACEMENT_CHARACTER) || text.contains('\0')
+}
+
+/// What is no text becomes U+FFFD: one bad file must not block everything.
+/// `None`: there is no such file.
+fn read_text(path: &Path) -> io::Result<Option<String>> {
+    match fs::read(path) {
+        Ok(data) => Ok(Some(String::from_utf8(data).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()))),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(io::Error::new(e.kind(), format!("{}: {e}", path.display()))),
+    }
+}
+
 impl Installed {
+    /// Whether what yoi knows of it (its dependencies...) cannot be believed.
+    pub fn is_damaged(&self) -> bool {
+        FILES.iter().any(|(_, key)| is_damaged(&self.pkg.field(key)))
+    }
+
+    /// Whether its list of files has a line that is none.
+    pub fn contents_damaged(&self) -> io::Result<bool> {
+        let text = read_text(&self.dir.join("CONTENTS"))?.unwrap_or_default();
+        Ok(is_damaged(&text) || text.lines().any(|l| Entry::parse(l).is_none()))
+    }
+
     pub fn contents(&self) -> io::Result<Vec<Entry>> {
         read_contents(&self.dir.join("CONTENTS"), None)
     }
@@ -125,13 +151,12 @@ fn read_contents(path: &Path, names: Option<&HashSet<&str>>) -> io::Result<Vec<E
         };
         path.is_some_and(|p| names.contains(p.rsplit('/').next().unwrap_or(p)))
     };
-    match fs::read_to_string(path) {
-        // Quicker than line by line, for a few names.
-        Ok(text) if names.is_some_and(|n| n.len() < 4 && !n.iter().any(|n| text.contains(n))) => Ok(Vec::new()),
-        Ok(text) => Ok(text.lines().filter(|l| names.is_none_or(|n| named(l, n))).filter_map(Entry::parse).collect()),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Vec::new()),
-        Err(e) => Err(e),
+    let text = read_text(path)?.unwrap_or_default();
+    // Quicker than line by line, for a few names.
+    if names.is_some_and(|n| n.len() < 4 && !n.iter().any(|n| text.contains(n))) {
+        return Ok(Vec::new());
     }
+    Ok(text.lines().filter(|l| names.is_none_or(|n| named(l, n))).filter_map(Entry::parse).collect())
 }
 
 /// Runs `f` on parts of `all`, one for each processor, and returns the
@@ -261,10 +286,9 @@ fn read_entry(dir: &Path, cpv: &str, files: &[(&str, &str)]) -> io::Result<Pkg> 
     let mut p = Pkg::default();
     p.set("CPV", cpv);
     for (file, key) in files {
-        match fs::read_to_string(dir.join(file)) {
-            Ok(v) => p.set(key, v.trim_end()),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
+        if let Some(v) = read_text(&dir.join(file))? {
+            // `set` makes a space of a control character.
+            p.set(key, &v.trim_end().replace('\0', "\u{FFFD}"));
         }
     }
     Ok(p)

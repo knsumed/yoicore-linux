@@ -7,7 +7,7 @@
 use crate::fetch::{Client, MAX_LIST};
 use crate::index::Index;
 use crate::merge::hex;
-use crate::verify::Keyring;
+use crate::verify::{Keyring, FUTURE};
 use sha2::Digest;
 use std::collections::HashMap;
 use std::fs;
@@ -198,6 +198,8 @@ fn believe(
         }
         match bad {
             _ if good => {}
+            // To ask again would not help.
+            Some(e) if e.ends_with(FUTURE) => return Err(io::Error::other(format!("it {e}"))),
             Some(e) => return Err(refuse(format!("it {e}"))),
             None if before.is_some() => return Err(refuse("it is not signed, but an earlier one was".into())),
             None => return Err(refuse("it is not signed".into())),
@@ -335,6 +337,12 @@ mod tests {
             let got = try_it(text, sig, before);
             assert!(got.contains(why), "{got} instead of {why}");
         }
+        // Not the kind that is asked for again.
+        let tomorrow = std::time::SystemTime::now() + Duration::from_secs(86400);
+        let check = Check { keys: &keys, accepted: &Accepted::new() };
+        let late = testkey::detached_at(&key, text.as_bytes(), tomorrow);
+        let r = believe(&uri, text.into(), String::new(), Some(&check), |_| Ok(late.clone()));
+        assert!(r.is_err_and(|e| e.kind() == io::ErrorKind::Other && e.to_string().contains("clock")));
         // The signed list of another release would hide this one's packages.
         for (header, why) in [("TIMESTAMP: 5\nYOI_RELEASE: packages-3", "it is the list of packages-3"),
             ("TIMESTAMP: 5", "the list of no release"), ("YOI_RELEASE: packages-2", "it has no date")] {

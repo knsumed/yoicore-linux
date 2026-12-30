@@ -78,7 +78,7 @@ def damaged(text, root="/"):
     for name in filter(NAME.fullmatch, names):
         try:
             slot = Path(root, "var/db/pkg", name, "SLOT").read_text().strip().partition("/")[0]
-        except OSError:
+        except (OSError, UnicodeDecodeError):    # gone, or damaged
             slot = ""
         found.add(package(name) + (":" + slot if slot else ""))
     return sorted(found)
