@@ -17,6 +17,8 @@
 # a sound plays on the card, the user joins a WPA network, the Bluetooth
 # controller is on.  The devices are virtual (QEMU's sound card, the kernel's
 # mac80211_hwsim and hci_vhci with BlueZ' btvirt): firmware is not tested.
+# start.log: seconds from the kernel's start to the login screen, which comes
+# before network, Bluetooth and printers; these must be up without any help.
 #
 # With --login --checkout the ISO installs only the base system, and the desktop
 # steps of this checkout's installer run on it: for a desktop that the ISO's
@@ -624,8 +626,26 @@ SH
 	kill "${awake}" || true
 	[[ -z ${bad} ]] || echo "Flatpak: ${bad}"
 }
+start_times() { # the login screen comes first, the services behind it follow by themselves
+	guest "bash -s ${greeter}" <<'SH'
+since() { awk -v n="$1" '{ printf "%s %.1f\n", n, $22 / 100 }' "/proc/$(pgrep -o -x "$1")/stat"; }
+bad=0
+echo "seconds from the start of the kernel to the start of:"
+screen=$(since "$(ps -o comm= -p "$(pgrep -o -x 'sddm|gdm|lightdm|greetd')")")
+echo "${screen}"
+since "$1"
+for p in NetworkManager bluetoothd cupsd avahi-daemon; do
+	for ((i = 0; i < 60; i++)); do ! pgrep -x "$p" >/dev/null || break; sleep 1; done
+	t=$(since "$p") && echo "$t" || { echo "$p does not run"; bad=1; continue; }
+	awk -v a="${screen#* }" -v b="${t#* }" 'BEGIN { exit a > b }' || { echo "the login screen waited for $p"; bad=1; }
+done
+nm-online -q -t 60 || { echo "no network"; bad=1; }
+for s in NetworkManager bluetooth cupsd; do rc-service "$s" status || bad=1; done
+exit $bad
+SH
+}
 login_test() {
-	local pid="" now session missing attempt i
+	local pid="" now session missing attempt i late=""
 	fail() {
 		logs
 		guest "sudo sh -c 'tail -n 200 /var/log/lightdm/*.log /var/log/sddm.log /var/log/gdm/* /home/tester/.xsession-errors /home/tester/.local/share/sddm/*.log; cat /etc/greetd/config.toml /etc/conf.d/display-manager; rc-status -a; fgconsole; cat /dev/vcs1 /dev/vcs7; dmesg | grep -iE \"drm|fb\"'" >"${out}/login.log" 2>&1 || true
@@ -633,6 +653,9 @@ login_test() {
 	}
 	wait_process "" "${greeter}" >/dev/null ||
 		fail "the login screen, ${greeter}, does not start (login.log)"
+	start_times >"${out}/start.log" 2>&1 || late=1
+	cat "${out}/start.log"
+	[[ -z ${late} ]] || fail "the login screen is not first, or a service behind it does not start (start.log)"
 	if [[ ${greeter} == tuigreet ]]; then
 		console "Username" || fail "tuigreet does not ask for a name"
 		for ((i = 0; i < 20; i++)); do ! MIN_COLOURS=2 screenshot login || break; sleep 1; done
