@@ -14,7 +14,7 @@ use crate::atom::{Atom, Blocker, Dep};
 use crate::index::{cp_of, main_ones, Index, Pkg};
 use crate::vdb::Installed;
 use crate::version::Cpv;
-use std::cell::{Cell, OnceCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 /// One package to install, in order: dependencies come first.
@@ -35,6 +35,8 @@ pub struct Plan {
     /// Targets already installed at the best version.
     pub up_to_date: Vec<String>,
     pub warnings: Vec<String>,
+    /// How many updates are left out, and because of which packages.
+    pub waiting: Option<String>,
 }
 
 /// What a package needs, parsed once.
@@ -114,12 +116,17 @@ pub struct Resolver<'a> {
     /// Installed packages by the names in their dependencies.
     users: OnceCell<HashMap<String, Vec<usize>>>,
     targets: Vec<usize>,
+    /// Packages of the index that could not come, each with the installed one
+    /// that has no newer build for them.
+    culprits: RefCell<BTreeSet<(usize, usize)>>,
     pub reinstall: bool,
     /// `category/name` of the packages the user keeps at their version.
     pub held: HashSet<String>,
     /// Installed by an update that was interrupted: they are installed again,
     /// `category/name-version`.
     pub unfinished: HashSet<String>,
+    /// Installed under an old name: they are installed again (C118).
+    pub moved: HashSet<usize>,
     /// What the user asked for and the base system: never removed for a
     /// blocker, and updated to new slots.
     pub roots: Vec<Atom>,
@@ -144,12 +151,20 @@ impl<'a> Resolver<'a> {
             old_deps: installed.iter().map(|_| OnceCell::new()).collect(),
             users: OnceCell::new(),
             targets: Vec::new(),
+            culprits: RefCell::default(),
             reinstall: false,
             held: HashSet::new(),
             unfinished: HashSet::new(),
+            moved: HashSet::new(),
             roots: Vec::new(),
             provided: Vec::new(),
         }
+    }
+
+    /// Whether [`Resolver::update_all`] has anything to look at: a quick answer
+    /// for the usual case.
+    pub fn any_update(&self) -> bool {
+        !self.updates(&Ruled::new()).is_empty()
     }
 
     /// Turns a word typed by the user into an atom: `firefox-bin`,
@@ -177,7 +192,7 @@ impl<'a> Resolver<'a> {
     }
 
     /// Plans the installation of the given targets.
-    pub fn install(mut self, targets: &[Atom]) -> Result<Plan, Vec<String>> {
+    pub fn install(&mut self, targets: &[Atom]) -> Result<Plan, Vec<String>> {
         let mut plan = Plan::default();
         let mut errors = Vec::new();
         let mut current = Vec::new();
@@ -189,7 +204,7 @@ impl<'a> Resolver<'a> {
             };
             let p = &self.index.pkgs[i];
             match self.installed_same_slot(p) {
-                Some(j) if !self.reinstall && !self.unfinished.contains(&p.cpv)
+                Some(j) if !self.reinstall && !self.unfinished.contains(&p.cpv) && !self.moved.contains(&j)
                     && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
@@ -205,7 +220,9 @@ impl<'a> Resolver<'a> {
             return Err(errors);
         }
         let state = self.solve(&|_| (self.targets.clone(), current.clone()), Ruled::new(), &Cell::new(ATTEMPTS))?;
-        Ok(self.finish(state, plan))
+        let plan = self.finish(state, plan);
+        self.targets.clear(); // for `update_all` after it
+        Ok(plan)
     }
 
     /// Plans the update of every installed package to the best version in
@@ -228,25 +245,51 @@ impl<'a> Resolver<'a> {
                     plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
                 }
         }
+        let mut left = 0;
         for i in self.updates(&Ruled::new()) {
             if let Some(why) = state.ruled.get(&i) {
                 let note = format!("{} is left out: {why}", self.index.pkgs[i].cpv);
                 if !plan.warnings.contains(&note) {
                     plan.warnings.push(note);
+                    left += 1;
                 }
             }
         }
+        plan.waiting = (left > 0).then(|| self.waiting(&state, left));
         Ok(self.finish(state, plan))
+    }
+
+    /// One line for the user: `n` updates are left out, and what to do.
+    fn waiting(&self, s: &State, n: usize) -> String {
+        let culprits = self.culprits.borrow();
+        let why: BTreeSet<String> = culprits
+            .iter()
+            .filter(|(i, _)| s.ruled.contains_key(i))
+            .map(|&(_, j)| {
+                let p = &self.installed[j].pkg;
+                let cp = cp_of(&p.cpv);
+                if self.held.contains(cp) {
+                    format!("{cp} is held (sudo yoi unhold {cp})")
+                } else if self.in_slot(p).next().is_some() {
+                    format!("{cp} has no new build yet (try again in some days)")
+                } else {
+                    let name = if self.index.contains_cp(cp) { format!("{cp}:{}", p.slot_name()) } else { cp.into() };
+                    format!("{name} is no longer in the repository (sudo yoi remove {name})")
+                }
+            })
+            .collect();
+        let why = if why.is_empty() { "they do not fit what is installed".into() } else { Vec::from_iter(why).join("; ") };
+        format!("{n} {} to wait: {why}", if n == 1 { "update has" } else { "updates have" })
     }
 
     /// What `update_all` starts from.
     fn updates(&self, ruled: &Ruled) -> Vec<usize> {
         let usable = |i: &usize| !ruled.contains_key(i);
         let mut out: Vec<usize> = Vec::new();
-        for inst in self.installed.iter().filter(|i| !self.held.contains(cp_of(&i.pkg.cpv))) {
+        for (j, inst) in self.installed.iter().enumerate().filter(|(_, i)| !self.held.contains(cp_of(&i.pkg.cpv))) {
             out.extend(self.in_slot(&inst.pkg).filter(usable).find(|&i| {
                 let p = &self.index.pkgs[i];
-                if self.reinstall { p.newer_than(&inst.pkg) } else { p.updates(&inst.pkg) }
+                self.moved.contains(&j) || if self.reinstall { p.newer_than(&inst.pkg) } else { p.updates(&inst.pkg) }
             }));
         }
         for a in self.roots.iter().filter(|a| a.slot.is_none() && !self.held.contains(&a.cp())) {
@@ -390,7 +433,7 @@ impl<'a> Resolver<'a> {
     fn installed_same_slot(&self, p: &Pkg) -> Option<usize> {
         // A cut can leave two versions there: the other one has to go.
         let same = self.old_ones(cp_of(&p.cpv)).filter(|&j| self.installed[j].pkg.slot_name() == p.slot_name());
-        same.max_by_key(|&j| self.installed[j].pkg.cpv != p.cpv)
+        same.max_by_key(|j| (self.moved.contains(j), self.installed[*j].pkg.cpv != p.cpv))
     }
 
     /// Versions of the index in the slot of `p`, best first.
@@ -612,6 +655,9 @@ impl<'a> Resolver<'a> {
                     false => format!("{new} would break the installed {}, which needs {}", p.cpv, show(d)),
                 }));
             }
+        }
+        if !self.in_slot(p).any(|i| self.index.pkgs[i].newer_than(p) && self.over_held(i).is_none()) {
+            self.culprits.borrow_mut().extend(choices.iter().map(|c| (c.0, j)));
         }
         Err(self.one_of(s, choices))
     }

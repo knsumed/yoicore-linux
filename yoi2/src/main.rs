@@ -24,7 +24,7 @@ use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
 use yoi2::snapshot::{self, Store};
 use yoi2::world::Unfinished;
-use yoi2::{bar, kernels, resolve, say, world};
+use yoi2::{bar, kernels, moves, resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
 
@@ -422,6 +422,63 @@ fn load_index(o: &Opts) -> Result<&'static Index, String> {
 }
 
 fn installed(o: &Opts) -> Result<&'static [Installed], String> {
+    let mut all = read_installed(o)?;
+    rename_deps(o, &mut all)?;
+    Ok(keep(all).as_slice())
+}
+
+/// [`installed`], with the names that the packages have in `idx`: a new name
+/// is an update of the old one (C118).
+fn installed_as(o: &Opts, idx: &Index) -> Result<&'static [Installed], String> {
+    let mut all = read_installed(o)?;
+    rename_deps(o, &mut all)?;
+    moves::rename(&mut all, &moved(o, idx)?);
+    Ok(keep(all).as_slice())
+}
+
+fn moves(o: &Opts) -> Result<moves::Moves, String> {
+    moves::read(&o.root).map_err(|e| e.to_string())
+}
+
+/// The packages that `idx` has under a new name only.
+fn moved(o: &Opts, idx: &Index) -> Result<moves::Moves, String> {
+    Ok(moves::made(&moves(o)?, &|name| idx.contains_cp(name)))
+}
+
+/// A package that was not built again since still asks for the old names.
+fn rename_deps(o: &Opts, all: &mut [Installed]) -> Result<(), String> {
+    let moves = moves(o)?;
+    if !moves.is_empty() {
+        let made = {
+            let here: HashSet<&str> = all.iter().map(|i| cp_of(&i.pkg.cpv)).collect();
+            moves::made(&moves, &|name| here.contains(name))
+        };
+        moves::rename(all, &made);
+    }
+    Ok(())
+}
+
+/// The new names, in the lists of what the user asked for, holds and was
+/// offered.
+fn rename_lists(o: &Opts, idx: &Index) -> Result<(), String> {
+    let made = moved(o, idx)?;
+    if made.is_empty() || o.dry_run || o.download_only {
+        return Ok(());
+    }
+    let names = vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))?;
+    // One that could not be replaced keeps its lines.
+    let mut done = made.clone();
+    done.retain(|(old, _)| !names.iter().any(|cpv| cp_of(cpv) == old));
+    for (file, made) in [(world::WORLD, &done), (world::HOLD, &done), (world::OFFERED, &made)] {
+        let old = |l: &str| moves::renamed(l, made) != l;
+        let lines = world::lines(&o.root, file).map_err(|e| e.to_string())?;
+        let new: Vec<String> = lines.iter().filter(|l| old(l)).map(|l| moves::renamed(l, made)).collect();
+        world::edit(&o.root, file, &new, &old).map_err(|e| format!("{file}: {e}"))?;
+    }
+    Ok(())
+}
+
+fn read_installed(o: &Opts) -> Result<Vec<Installed>, String> {
     let mut all = vdb::read_all(&o.root).map_err(|e| format!("installed packages: {e}"))?;
     if let Some(u) = unfinished(o)? {
         // An entry that a power cut emptied.
@@ -429,7 +486,7 @@ fn installed(o: &Opts) -> Result<&'static [Installed], String> {
             p.slot = u.packages.get(&p.cpv).cloned().unwrap_or_default();
         }
     }
-    Ok(keep(all).as_slice())
+    Ok(all)
 }
 
 fn unfinished(o: &Opts) -> Result<Option<Unfinished>, String> {
@@ -473,9 +530,12 @@ fn install(o: &Opts) -> Result<(), String> {
     }
     // No list yet, or one that another version of yoi wrote.
     let idx = load_index(o).or_else(|e| if o.dry_run { Err(e) } else { refresh(o) })?;
-    let inst = installed(o)?;
-    let r = resolver(o, idx, inst)?;
-    let mut words = yoi2::sets::expand(&o.root, &o.args)?;
+    let inst = installed_as(o, idx)?;
+    let moved = moved(o, idx)?;
+    let args: Vec<String> = o.args.iter().map(|w| moves::renamed(w, &moved)).collect();
+    let mut r = resolver(o, idx, inst)?;
+    let mut words = yoi2::sets::expand(&o.root, &args)?;
+    words.iter_mut().for_each(|w| *w = moves::renamed(w, &moved));
     // Installed from the system image but not on the binhost (the base
     // system): nothing to do for it.
     words.retain(|w| {
@@ -497,10 +557,12 @@ fn install(o: &Opts) -> Result<(), String> {
         .map(|w| r.target_atom(w))
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
+    // Worked out while the packages come: nobody waits for it.
+    let updates = (!plan.steps.is_empty() && !o.reinstall && !o.dry_run).then(|| std::thread::spawn(|| if r.any_update() { r.update_all().ok() } else { None }));
     for p in &plan.up_to_date {
         say!("{p} is up to date");
     }
-    let (sets, names): (Vec<&String>, Vec<&String>) = o.args.iter().partition(|w| w.starts_with('@'));
+    let (sets, names): (Vec<&String>, Vec<&String>) = args.iter().partition(|w| w.starts_with('@'));
     let asked: Vec<Atom> = names.iter().filter_map(|w| r_atom(idx, inst, w)).collect();
     let sets: Vec<String> = sets.into_iter().cloned().collect();
     // A system from before this list gets it from `yoi update`, which must
@@ -521,8 +583,16 @@ fn install(o: &Opts) -> Result<(), String> {
             world::edit(&o.root, file, &add, &|_| false).map_err(|e| format!("{file}: {e}"))?;
         }
     }
+    rename_lists(o, idx)?;
     if unfinished(o)?.is_some() {
         say!("note: an earlier update was interrupted: sudo yoi update finishes it");
+    } else if let Some(Ok(Some(all))) = updates.map(|t| t.join()) {
+        let n = all.steps.iter().filter(|s| !plan.steps.iter().any(|done| done.pkg == s.pkg)).count();
+        match n {
+            0 => {}
+            1 => say!("note: 1 update is waiting; a new program may need it: sudo yoi update"),
+            n => say!("note: {n} updates are waiting; a new program may need them: sudo yoi update"),
+        }
     }
     Ok(())
 }
@@ -530,6 +600,10 @@ fn install(o: &Opts) -> Result<(), String> {
 fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resolver<'a>, String> {
     let mut r = Resolver::new(idx, inst);
     r.held = held(o)?;
+    let moves = moves(o)?;
+    let new: Vec<String> = r.held.iter().flat_map(|h| moves::later(h, &moves)).collect();
+    r.held.extend(new);
+    r.moved = (0..inst.len()).filter(|&j| !inst[j].dir.ends_with(&inst[j].pkg.cpv)).collect();
     r.reinstall = o.reinstall;
     r.unfinished = unfinished(o)?.into_iter().flat_map(|u| u.packages.into_keys()).collect();
     r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
@@ -553,9 +627,10 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
     if cut {
         say!(":: the last update was interrupted: this one finishes it");
     }
-    let inst = installed(o)?;
+    let inst = installed_as(o, idx)?;
     let plan = resolver(o, idx, inst)?.update_all().map_err(|e| e.join("\n       "))?;
     let done = apply(o, idx, inst, &plan)?;
+    rename_lists(o, idx)?;
     if cut && done {
         let mut left = unfinished(o)?.unwrap_or_default();
         // A script failed again; the others cannot be had any more: the plan
@@ -569,7 +644,9 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
         }
         left.write(&o.root).map_err(|e| e.to_string())?;
     }
-    if plan.steps.is_empty() && (done || !cut) {
+    if let Some(waiting) = &plan.waiting {
+        say!("{waiting}");
+    } else if plan.steps.is_empty() && (done || !cut) {
         say!("everything is up to date");
     }
     if !o.dry_run && !o.download_only {
@@ -661,8 +738,9 @@ fn new_in_sets(o: &Opts, before: &[String]) -> Result<(), String> {
     if words.is_empty() || o.download_only {
         return Ok(());
     }
-    let (idx, inst) = (load_index(o)?, installed(o)?);
-    let r = resolver(o, idx, inst)?;
+    let idx = load_index(o)?;
+    let inst = installed_as(o, idx)?;
+    let mut r = resolver(o, idx, inst)?;
     let atoms = words.iter().map(|w| Atom::parse(w)).collect::<Result<Vec<Atom>, String>>()?;
     let here = |a: &Atom| r.is_provided(a) || inst.iter().any(|i| cp_of(&i.pkg.cpv) == a.cp());
     // What the repository does not have yet is offered when it does.

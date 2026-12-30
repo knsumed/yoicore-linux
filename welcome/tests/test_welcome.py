@@ -102,6 +102,82 @@ def test_way_back(window):
     assert shown(window)[0] == "Restart to finish going back"
 
 
+def test_updates_that_wait(window):
+    line = "2 updates have to wait: a/b has no new build yet (try again in some days)"
+
+    def answer(**a):
+        window.show_updates(0, json.dumps({"updates": [], "left_out": line, "versions": [], "running": None, "error": "", **a}).encode())
+        return shown(window)[0], window.update_line.what.text()
+    assert answer() == ("Not all is up to date", line)
+    assert answer(updates=["x"]) == ("1 update is ready", f"x\n{line}")
+    window.restart = True
+    assert answer() == ("The updates are installed", f"Restart when you want to finish\n{line}")
+    assert answer(left_out="") == ("Your computer is up to date", "Restart when you want to finish")
+
+
+def test_updated():
+    installed, nothing, waits = ":: 2 packages installed\n", "everything is up to date\n", "1 update has to wait: x\n"
+    assert W["updated"](installed) and W["updated"](installed + waits) and W["updated"](":: 1 package installed\n")
+    # What comes after is from the sets or from `yoi install`.
+    assert not W["updated"](nothing + installed) and not W["updated"](waits + installed) and not W["updated"]("error: x\n")
+
+
+def test_restart_after_an_installation(window, monkeypatch):
+    """Only when the update before it installed something."""
+    asked = []
+    monkeypatch.setattr(window, "ask", lambda *a: asked.append(a) and False)
+    monkeypatch.setattr(window, "start", lambda doing, commands, after, finished: after(True))
+    for text, restart in (("everything is up to date\n:: 1 package installed\n", False),
+                          (":: 3 packages installed\n:: 1 package installed\n", True)):
+        window.results = [("pkexec", 0, text)]
+        window.install(["a/b"])
+        assert window.restart == restart and len(asked) == int(restart)
+    window.restart = False
+    window.results = [("pkexec", 0, "1 update has to wait: x\n"), ("flatpak", 0, "")]
+    window.update_all()
+    assert not window.restart
+
+
+def test_the_window_says_that_it_updates_first(window):
+    def says(ticked):
+        window.ticked = ticked
+        window.refresh_buttons()
+        return window.picked[0][0].text()
+    assert says({"a/b": "B"}) == "1 selected: B\nThe computer comes up to date first."
+    assert says({"org.x.Y": "Y"}) == "1 selected: Y"
+
+
+def test_flatpak_after_a_new_driver(window, monkeypatch, tmp_path):
+    assert W["gl_drivers"](tmp_path) is None
+    module = tmp_path / "sys/module/nvidia/version"
+    module.parent.mkdir(parents=True)
+    module.write_text("595.71.05\n")
+    assert W["gl_drivers"](tmp_path) is None
+    driver = tmp_path / "var/db/pkg/x11-drivers/nvidia-drivers-595.71.05-r3"
+    driver.mkdir(parents=True)
+    assert W["gl_drivers"](tmp_path) is None
+    driver.rename(driver.with_name("nvidia-drivers-595.112.07-r1"))
+    want = "nvidia-595-112-07:nvidia-595-71-05:default:host"
+    assert W["gl_drivers"](tmp_path) == want
+
+    # Known only when its turn comes: the update before it brings the driver.
+    flatpak = tmp_path / "flatpak"
+    flatpak.write_text(f'#!/bin/sh\necho "$1 $FLATPAK_GL_DRIVERS" >> {tmp_path}/ran\n')
+    flatpak.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
+    scope = W["gl_drivers"].__globals__
+    before = window.start
+    drivers = iter([want, want])
+    monkeypatch.setitem(scope, "gl_drivers", lambda: next(drivers))
+    before("Installing", [["echo", ":: 1 package installed"]], lambda ok: None, "")
+    for _ in range(500):
+        W["QApplication"].instance().processEvents()
+        if window.process is None:
+            break
+        window.process.waitForFinished(20)
+    assert (tmp_path / "ran").read_text() == f"update {want}\n"
+
+
 def test_search(window, monkeypatch, tmp_path):
     """Games too, and a search that fails does not say that there is no such program."""
     yoi = tmp_path / "yoi"

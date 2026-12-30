@@ -50,6 +50,18 @@ def upstream_of(imports: str) -> dict[str, str]:
     return {f[0]: f[1].split("@")[0] for f in lines}
 
 
+def moved(trees: list[Path]) -> dict[str, str]:
+    """Old cat/pkg -> its name of now, from the profiles/updates (1Q-2026, 2Q-2026...) of these trees."""
+    out: dict[str, str] = {}
+    for tree in trees:
+        for f in sorted((tree / "profiles/updates").glob("?Q-*"), key=lambda f: (f.name[3:], f.name)):
+            for line in f.read_text().splitlines():
+                if line.startswith("move "):
+                    _, old, new = line.split()
+                    out = {k: new if v == old else v for k, v in out.items()} | {old: new}
+    return out
+
+
 def no_revision(ver: str) -> str:
     return re.sub(r"-r\d+$", "", ver)
 
@@ -143,7 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     upstreams = {"gentoo": a.gentoo, "guru": a.guru}
     eclasses = [a.gentoo / "eclass", a.guru / "eclass"]
     source = upstream_of((a.repo / "IMPORTS").read_text())
-    urgent, behind, gone, compared = [], [], [], 0
+    moves = moved([a.gentoo, a.guru])
+    urgent, behind, renamed, gone, compared = [], [], [], [], 0
     for asc in sorted((a.repo / "sec-keys/openpgp-keys-yoicore/files").glob("*.asc"))[-1:]:
         urgent += expiring(subprocess.run(["gpg", "--batch", "--show-keys", "--with-colons", asc], check=True,
                                           capture_output=True, text=True).stdout, time.time())
@@ -163,7 +176,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         compared += 1
         if not (tree / cp).is_dir():
-            gone.append(f"{cp} {ver}")
+            if cp in moves:
+                renamed.append(f"{cp} {ver}: `move {cp} {moves[cp]}` (repo/yoicore/profiles/moves)")
+            else:
+                gone.append(f"{cp} {ver}")
             continue
         new = newest(tree / cp, slot, eclasses)
         if cp == LIBC and (new_rev := repairs(tree / cp, ver)):
@@ -173,8 +189,9 @@ def main(argv: list[str] | None = None) -> int:
             (urgent if cp in URGENT and cp != LIBC else behind).append(f"{cp} {ver}: {new}")
 
     print(f"# Watch\n\n{compared} recipes compared: {len(urgent)} urgent, {len(behind)} behind, "
-          f"{len(gone)} removed upstream.")
-    for title, items in (("Urgent", urgent), ("Newer version upstream", behind), ("Removed upstream", gone)):
+          f"{len(renamed)} renamed, {len(gone)} removed upstream.")
+    for title, items in (("Urgent", urgent), ("Newer version upstream", behind),
+                         ("Renamed upstream", renamed), ("Removed upstream", gone)):
         print(f"\n## {title} ({len(items)})\n")
         print("\n".join(f"- {i}" for i in items) or "Nothing.")
     return 1 if urgent else 0

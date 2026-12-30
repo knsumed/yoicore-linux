@@ -1,0 +1,9 @@
+# Packages that got another category or name: yoi replaces the installed old
+# one, and renames it in the lists of the user (C118).
+#
+#   move OLD-CATEGORY/OLD-NAME NEW-CATEGORY/NEW-NAME
+#
+# Add new lines at the end, and never delete one: a computer may be a year
+# behind. A new line needs a new revision of app-misc/yoicore-sets, and must be
+# published before the renamed package: yoi reads the installed file. Until the
+# package list has only the new name, a line does nothing.
