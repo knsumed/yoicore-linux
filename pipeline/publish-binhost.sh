@@ -97,16 +97,18 @@ lock_sha=$(printf '%s %s\n%s %s\n' "${GITHUB_RUN_ID:-local}" "${GITHUB_JOB:-}" "
 	git -C "${top}" hash-object -w --stdin)
 holder() { git ls-remote "${remote}" "${lock}" 2>/dev/null | cut -f1; } # empty: no lock
 move_lock() { # FROM TO (empty: no ref)
-	git -C "${top}" push -q --force-with-lease="${lock}:$1" "${remote}" "$2:${lock}" 2>/dev/null
+	# The checkout holds no token: gh hands GH_TOKEN to this push alone.
+	git -C "${top}" -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+		push -q --force-with-lease="${lock}:$1" "${remote}" "$2:${lock}" 2>"${work}/push.err"
 }
 unlock() {
-	rm -rf "${work}"
 	local n
 	for n in 1 2 3 4 5; do
-		! move_lock "${lock_sha}" "" || return 0
-		[[ $(holder) == "${lock_sha}" ]] || return 0
+		! move_lock "${lock_sha}" "" || break
+		[[ $(holder) == "${lock_sha}" ]] || break
 		sleep $((n * 10))
 	done
+	rm -rf "${work}"
 }
 # "RUN JOB" of the lock SHA; until 2026-12-24 locks were tag objects.
 owner() {
@@ -124,7 +126,7 @@ over() {
 		$(gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=100" 2>/dev/null |
 			jq --arg job "${job}" '[.jobs[] | select(.name == $job or (.name | startswith($job + " ("))) | .status] | length > 0 and all(. == "completed")') == true ]]
 }
-locked=0
+locked=0 free=0
 for ((i = 0; i < 900; i++)); do # five hours: the jobs that call this end after 350 minutes
 	if move_lock "" "${lock_sha}"; then
 		locked=1
@@ -139,7 +141,13 @@ for ((i = 0; i < 900; i++)); do # five hours: the jobs that call this end after 
 			move_lock "${h}" "" || true
 			continue
 		fi
-		msg "waiting for the publisher of run ${run:-?}"
+		if [[ -z ${h} ]]; then # nobody holds it: the push itself fails
+			msg "cannot take the lock: $(cat "${work}/push.err")"
+			((++free < 4)) || die "nobody holds the binhost lock, but this job cannot take it"
+		else
+			free=0
+			msg "waiting for the publisher of run ${run:-?}"
+		fi
 	fi
 	sleep 20
 done
