@@ -395,6 +395,15 @@ sudo dmesg | grep 'PM: suspend exit'
 sudo loginctl unlock-sessions # KDE asks for the password now
 nmcli device
 SH
+	case ${desktop} in
+	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
+		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
+		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >"${out}/lock.log" 2>&1 || echo "screen lock after sleep"
+		screenshot lock >&2 || true
+		type_line y o i c o r e minus t e s t
+		guest "sleep 5; ! pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || echo "unlocking"
+		;;
+	esac
 }
 monitor() { # KDE's system monitor has its sensors
 	guest 'bash -s' >"${out}/monitor.log" 2>&1 <<'SH' || echo "sensors of the system monitor"
