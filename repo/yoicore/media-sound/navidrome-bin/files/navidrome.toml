@@ -1,0 +1,8 @@
+# All the options: https://www.navidrome.org/docs/usage/configuration-options/
+DataFolder = "/var/lib/navidrome"
+# The user "navidrome" must be able to read it
+MusicFolder = "/srv/music"
+# Only this computer; "0.0.0.0" for the whole network
+Address = "127.0.0.1"
+Port = 4533
+EnableInsightsCollector = false

@@ -4,6 +4,8 @@ import ast
 import json
 import re
 import runpy
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -55,8 +57,23 @@ def ran(monkeypatch, tmp_path):
     scope = H["main"].__globals__
     monkeypatch.setitem(scope, "LOCK", tmp_path / "lock")
     monkeypatch.setitem(scope, "run", lambda *a: a == waits or calls.append(a) or 0)
+    monkeypatch.setitem(scope, "show", lambda *a: calls.append(a) or 0)
     monkeypatch.setitem(scope, "read", lambda *a: calls.append(a) or (0, ""))
     return calls
+
+
+@pytest.mark.parametrize("window", [True, False])
+def test_yoi_goes_on_without_the_window(tmp_path, window):
+    """Nor does a program that an install script left running keep the helper waiting."""
+    script = f"sleep 20 & for i in 1 2 3; do echo $i; sleep .1; done; touch {tmp_path}/done; exit 3"
+    code = f"import runpy, sys; sys.exit(runpy.run_path({str(HERE / 'yoi-welcome-helper')!r})['show']('sh', '-c', {script!r}))"
+    with subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE) as p:
+        if window:
+            assert p.stdout.read() == b"1\n2\n3\n"
+        else:
+            p.stdout.close()
+        assert p.wait(timeout=10) == 3
+    assert (tmp_path / "done").exists()
 
 
 def test_only_known_actions(ran):
@@ -104,6 +121,7 @@ def test_repair_packages(ran, monkeypatch, capsys):
             broken.discard("app-misc/a")
         return 0
     monkeypatch.setitem(scope, "run", run)
+    monkeypatch.setitem(scope, "show", run)
     monkeypatch.setitem(scope, "read", lambda *a: (1, "".join(f"{p}-1: /x: missing\n" for p in broken)))
     assert H["main"](["repair", "packages"]) == 1
     assert capsys.readouterr().out == "error: still damaged: dev-lang/lua\n"
@@ -128,7 +146,7 @@ def test_desktop(ran, monkeypatch, tmp_path):
     assert "wayland-sessions/plasma" in (tmp_path / "var/lib/sddm/state.conf").read_text()
     assert ("rc-update", "del", "greetd", "default") in ran and ("rc-update", "add", "display-manager", "default") in ran
     ran.clear()
-    monkeypatch.setitem(H["main"].__globals__, "run", lambda *a: ran.append(a) or int("install" in a))
+    monkeypatch.setitem(H["main"].__globals__, "show", lambda *a: ran.append(a) or int("install" in a))
     assert H["main"](["desktop", "gnome"]) == 1
     assert [a for a in ran if a[0] != "flock"] == [("yoi", "--yes", "update"), ("yoi", "--yes", "install",
                                                     "@yoicore-desktop-gnome", "@yoicore-hardware", "sys-apps/flatpak")]
@@ -142,6 +160,7 @@ def test_desktops_are_those_of_the_window_and_the_installer(monkeypatch):
     for name, (login, session) in H["DESKTOPS"].items():
         assert plan.DESKTOPS[name][1] == {"advina": "greetd", "tuigreet": "greetd"}.get(login, login)
         assert login == "gdm" or session == "plasma" or session == steps.SESSIONS.get(name, name)
+    assert H["HARDWARE_SERVICES"] == steps.HARDWARE_SERVICES
     lines = lambda text: [line for line in text.splitlines() if line and line[0] != "#"]  # noqa: E731
     for login, text in (("advina", steps.GREETD_CONFIG), ("tuigreet", steps.TUIGREET_CONFIG), ("cosmic-greeter", steps.COSMIC_CONFIG)):
         more, command, user = H["GREETERS"][login]

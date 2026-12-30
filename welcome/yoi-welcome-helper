@@ -11,6 +11,7 @@ import json
 import os
 import pwd
 import re
+import select
 import subprocess
 import sys
 from pathlib import Path
@@ -46,6 +47,8 @@ GREETERS = {
     "cosmic-greeter": ('\n[general]\nservice = "cosmic-greeter"\n',
                        "sh -c 'cosmic-greeter-start || exec agreety --cmd /bin/sh'", "cosmic-greeter"),
 }
+# Of @yoicore-hardware, as in the installer (steps.py).
+HARDWARE_SERVICES = ("switcheroo-control", "iio-sensor-proxy")
 VERSION = re.compile(r"  (\d+)  (\S+ \S+)  (.*)")
 
 
@@ -98,13 +101,33 @@ def run(*command):
     return subprocess.run(command, stdin=subprocess.DEVNULL).returncode
 
 
+def show(*command):
+    """run(), but the command does not notice when the window ends: the first line that an install
+    script prints would kill it."""
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as p:
+        while True:
+            ended = p.poll() is not None
+            if select.select([p.stdout], [], [], 0 if ended else 1)[0]:
+                text = p.stdout.read1()
+                if not text:
+                    break
+                try:
+                    sys.stdout.buffer.write(text)
+                    sys.stdout.buffer.flush()
+                except OSError:
+                    os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            elif ended:     # a program that a script left running keeps the pipe open
+                break
+    return p.returncode
+
+
 def yoi(*args, do=None):
     """yoi, once the one that runs has finished: it does not wait by itself."""
     with open(LOCK, "w") as lock:
         # Two helpers that waited (a look for updates, an installation) would start theirs at once.
         fcntl.flock(lock, fcntl.LOCK_EX)
         run("flock", "--timeout", "600", "/var/cache/yoi/.lock", "true")
-        return (do or run)("yoi", *args)
+        return (do or show)("yoi", *args)
 
 
 def check():
@@ -190,6 +213,8 @@ def login_screen(name, root="/"):
              f"/org/freedesktop/Accounts/User{os.environ.get('PKEXEC_UID', 0)}",
              f"org.freedesktop.Accounts.User.{method}", f"string:{session}")
     run("rc-update", "add", "elogind", "boot")
+    for service in HARDWARE_SERVICES:   # a system from before them; the desktop works without
+        read("rc-update", "add", service, "default")
     for service in {"greetd", "display-manager", "cosmic-greeter-daemon"} - set(on):
         read("rc-update", "del", service, "default")    # it says so when it was not there
     return max(run("rc-update", "add", service, "default") for service in on)

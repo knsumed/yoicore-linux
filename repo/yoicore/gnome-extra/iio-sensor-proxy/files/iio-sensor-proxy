@@ -7,3 +7,10 @@ pidfile=/run/iio-sensor-proxy.pid
 depend() {
    need dbus localmount
 }
+
+start() {
+	# Without a sensor the program ends at once, and rc-status would say "crashed".
+	set -- /sys/bus/iio/devices/iio:device*
+	[ -e "$1" ] || { veinfo "no sensors on this computer"; return 0; }
+	default_start
+}

@@ -4,11 +4,18 @@
 net-print/cups
 net-print/cups-filters
 net-print/gutenprint
+net-print/hplip
+net-print/brlaser
+net-print/splix
 net-print/ipp-usb
 net-dns/avahi
 sys-auth/nss-mdns
 media-gfx/sane-backends
 media-gfx/sane-airscan
+# USB Wi-Fi and 4G sticks that first show themselves as a CD
+sys-apps/usb_modeswitch
+# Sharing the connection (Wi-Fi hotspot): NetworkManager starts it itself
+net-dns/dnsmasq
 # Firewall: what comes in is closed, but for the services in its rules (C106)
 net-firewall/ufw
 # Welcome: updates, programs, games, repair (C107)

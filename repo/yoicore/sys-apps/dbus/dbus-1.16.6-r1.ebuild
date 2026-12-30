@@ -196,6 +196,10 @@ pkg_postinst() {
 	# for DBUS_MACHINE_UUID_FILE (see tools/dbus-launch.c) and reverse
 	# dependencies with hardcoded paths (although the known ones got fixed already)
 	# TODO: should be safe to remove at least the ln because of the above tmpfiles_process?
+	# yoiCore: the ISOs up to 2026-12-30 gave every computer this same one.
+	if [[ $(<"${EROOT}"/etc/machine-id) == 0d51d170e9da3e52ae9753ce6b26a6be ]] 2>/dev/null; then
+		rm "${EROOT}"/etc/machine-id || die
+	fi
 	dbus-uuidgen --ensure="${EROOT}"/etc/machine-id
 	ln -sf "${EPREFIX}"/etc/machine-id "${EROOT}"/var/lib/dbus/machine-id
 

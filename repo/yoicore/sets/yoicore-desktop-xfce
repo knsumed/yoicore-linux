@@ -7,6 +7,7 @@ gnome-base/gnome-keyring
 gnome-extra/nm-applet
 gnome-extra/polkit-gnome
 media-gfx/ristretto
+media-gfx/simple-scan
 media-sound/pavucontrol
 media-video/parole
 net-wireless/blueman

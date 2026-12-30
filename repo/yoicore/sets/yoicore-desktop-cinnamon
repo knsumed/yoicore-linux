@@ -11,6 +11,7 @@ gnome-extra/gucharmap
 gnome-extra/nemo-fileroller
 media-gfx/eog
 media-gfx/gnome-screenshot
+media-gfx/simple-scan
 media-sound/pavucontrol
 net-wireless/blueman
 sys-apps/inxi

@@ -619,13 +619,17 @@ class Window(QWidget):
 
     def show_apps(self):
         words = self.search.text().strip(" -").lower()
-        rows = [a for a in APPS if words in f"{a[0]} {a[1]}".lower()]
+        listed = APPS + (GAMES if words else [])
+        rows = [a for a in listed if words in f"{a[0]} {a[1]}".lower()]
+        failed = False
         if len(words) > 1:      # then all that yoi has
             try:
                 p = subprocess.run(["yoi", "search", *words.split()], capture_output=True, text=True, timeout=10)
-                rows += found(p.stdout, {a[2].split()[0] for a in APPS})[:30]
+                rows += found(p.stdout, {a[2].split()[0] for a in listed})[:30]
+                failed = p.returncode != 0 and "no package has" not in p.stderr
             except (OSError, subprocess.SubprocessError):
-                pass
+                failed = True
+        self.no_apps.setText("The list of programs cannot be read: open Updates once." if failed else "No app has this name.")
         self.no_apps.setVisible(not rows)
         self.fill(self.app_grid, rows)
         self.refresh_buttons()
@@ -790,6 +794,7 @@ class Window(QWidget):
             for b in self.repair_buttons.values():
                 b.setEnabled(not busy)
             self.update_button.setEnabled(not busy and not self.checking)
+            self.restart_button.setEnabled(not busy)
             for rows in (self.versions, self.desktops):
                 for i in range(rows.count()):
                     for b in rows.itemAt(i).widget().findChildren(QPushButton):

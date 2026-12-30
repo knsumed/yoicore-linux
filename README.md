@@ -19,15 +19,15 @@ one maintainer.
 Whose work it uses, and under which licences, is in
 [Licences and credits](https://yoicore.pages.dev/wiki#credits).
 
-## Status (2026-12-25)
+## Status (2026-12-30)
 
 | Area | State |
 |---|---|
 | Live ISO | published; boot-tested in QEMU with BIOS and UEFI |
 | Installation | tested in QEMU/KVM on btrfs and ext4: BIOS and UEFI, and UEFI with advina |
-| Packages | about 19,600 binary packages published, all signed |
+| Packages | more than 21,000 binary packages published, all signed |
 | advina | installed and its login service started in a test; the session itself is not checked automatically |
-| Other desktops | The installer offers 46 desktops and window managers and installs each with its login screen. Each was logged into in a virtual machine, except the newest changes (see the [roadmap](docs/roadmap.md)); on real hardware, only the text console has been tried |
+| Other desktops | The installer offers 46 desktops and window managers and installs each with its login screen. Each was logged into in a virtual machine, except the newest changes (see the [roadmap](docs/roadmap.md)), and few on a real computer |
 | `yoi` | package manager in Rust ([`yoi2/`](yoi2)), binary packages only. On the ISO since `iso-20261225` |
 
 Know this before you try it:
@@ -35,9 +35,8 @@ Know this before you try it:
 - **Signed since `iso-20261225`:** the ISO, all binary packages, the package
   lists and the recipes. Older ISOs, and the systems they install, rely on HTTPS
   and SHA-256 checksums only.
-- **Systems installed from `iso-20261223` or older** cannot run `yoi update`
-  until you do the one-time step given in the
-  [user guide](docs/user-guide.md#systems-installed-from-iso-20261223-or-older).
+- **Systems installed from `iso-20261223` or older** cannot be
+  updated: keep your files and install from a newer ISO.
 - The installer **erases a whole disk**, or, with an ISO made after 2026-12-29, uses
   its free space [beside Windows](docs/user-guide.md#beside-windows) (not tested with
   a real Windows). It can encrypt its part. It has no RAID.

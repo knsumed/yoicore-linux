@@ -77,6 +77,11 @@ first in its setup. Windows may show a wrong hour after yoiCore has run: *Sync n
 in its date settings corrects it. Another Linux on the disk is kept too, but has no
 entry in our menu: start it from the boot menu of the computer.
 
+Windows on another disk of the computer gets its line in the menu too, also when
+yoiCore erases a whole disk for itself (UEFI mode, ISO made after 2026-12-30; not for
+a USB disk). **Not yet tried with two real disks.** Without the line, start Windows
+from the boot menu of the computer.
+
 The installer uses the largest free space of the disk, in one piece. To remove
 yoiCore later, delete its partitions in Disk Management, never the one of 100 to
 300 MB at the start of the disk: Windows starts from it.
@@ -226,26 +231,32 @@ machine, not on real hardware.
 | X11 window managers: i3, awesome, bspwm, dwm, Qtile, xmonad, Openbox, Fluxbox, IceWM… | `@yoicore-desktop-i3`… | LightDM |
 
 A few more have a set that the installer does not offer, because they do not
-build or were never started: see `ls /var/db/repos/yoicore/sets`.
+build or were never started: see `ls /usr/share/yoicore/repo/sets`.
 
 ### Adding a desktop later
 
 The easy way: open **yoi**, choose **Desktop**, and press **Use it** next to the one
 you want. It is installed next to yours, with its login screen. By hand:
 
-If a set is unknown, [refresh the recipes](#updating) first. Install the set and
-enable what every desktop needs:
+If a set is unknown, run `sudo yoi update` first. Install the set and enable what
+every desktop needs:
 
 ```sh
 sudo yoi install @yoicore-desktop-xfce @yoicore-hardware sys-apps/flatpak
 sudo rc-update add elogind boot
-for s in dbus NetworkManager bluetooth power-profiles-daemon; do sudo rc-update add $s default; done
+for s in dbus NetworkManager bluetooth power-profiles-daemon switcheroo-control \
+  iio-sensor-proxy ufw avahi-daemon cupsd ipp-usb zram-init cronie; do
+  sudo rc-update add $s default; done
 sudo rc-update del dhcpcd default      # NetworkManager replaces it
-sudo usermod -aG plugdev "$USER"       # add networks without a password
+sudo rc-update del iwd default         # and this one, if you installed over Wi-Fi
+sudo usermod -aG plugdev,lpadmin,scanner "$USER"   # networks, printers, scanners
 ```
 
-Then enable **one** login screen and reboot. If greetd is enabled and you want
-another one, run `sudo rc-update del greetd default` first.
+Choose your Wi-Fi again in the new desktop, or with `nmtui`.
+
+Then enable **one** login screen and reboot. If another one is enabled, turn it off
+first: `sudo rc-update del greetd default`, or `sudo rc-update del display-manager
+default` for GDM, SDDM and LightDM.
 
 **GDM, SDDM or LightDM** (`gdm`, `sddm` or `lightdm` in the first line):
 
@@ -254,7 +265,7 @@ sudo sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="lightdm"/' /etc/conf.d/display
 sudo rc-update add display-manager default
 ```
 
-For KDE Plasma, give SDDM its look (without this it is blue):
+For KDE Plasma, give SDDM its look:
 
 ```sh
 sudo mkdir -p /etc/sddm.conf.d
@@ -331,6 +342,24 @@ sudo chown root:messagebus /usr/libexec/dbus-daemon-launch-helper
 sudo chmod 4110 /usr/libexec/dbus-daemon-launch-helper
 sudo reboot
 ```
+
+## Language
+
+KDE Plasma installs the language you choose in its settings (Region & Language).
+On another desktop, or if the language is missing, for French:
+
+```sh
+echo 'fr_FR.UTF-8 UTF-8' | sudo tee -a /etc/locale.gen
+sudo locale-gen
+```
+
+Then choose it in the settings of the desktop, and log out and in. `grep UTF-8
+/usr/share/i18n/SUPPORTED` lists the names; copy the whole line.
+
+## Private files
+
+Since the ISO after `iso-20261230`, other accounts of the computer cannot open your
+home folder. On an older installation, once: `chmod 700 ~`
 
 ## Printers, phones, USB sticks, swap
 
@@ -460,6 +489,7 @@ system installed before that, there are no versions. What always works:
 | Services stop when one of several quick SSH logins ends | fixed in `sys-apps/openrc` 0.64.4-r1: update |
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
+| Forgotten password | the steps of the next line, then `passwd YOURNAME`, `exit` and `reboot`. A lost password of the disk encryption cannot be replaced |
 | No `sudo` any more | boot the ISO's shell entry, `lsblk -f` shows the partition of yoiCore (btrfs or ext4); `mount -o subvol=@ PARTITION /mnt` (ext4: without `-o subvol=@`; encrypted: `cryptsetup open` first), then `chroot /mnt` |
 
 Exit codes of `yoi`: 0 success, 1 failure, 2 usage error.

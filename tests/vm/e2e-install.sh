@@ -295,6 +295,8 @@ run_one() { # fs fw
 	check "root file system" "${fs}" "$(guest findmnt -no FSTYPE /)" || out=1
 	check "firmware mode" "${fw}" "${efi}" || out=1
 	check "hostname" "yoicore-e2e" "$(guest hostname)" || out=1
+	# One that came with the image is older than the installation.
+	check "a machine-id of its own" "new" "$(guest '[ /etc/machine-id -nt /etc/fstab ] && echo new')" || out=1
 	check "sudo -l -U tester" "(ALL : ALL) ALL" \
 		"$(guest "echo ${password} | sudo -S -p '' -l -U tester")" || out=1
 	check "passwd -S root" "root L" \

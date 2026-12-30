@@ -121,7 +121,13 @@ src_install() {
 
 	{ use passwdqc || use pwquality; } && readme.gentoo_create_doc
 
+	# yoiCore: a right password clears the count of wrong ones here too, since
+	# screen lockers never reach the account phase; ten in a row lock for a minute.
+	sed -i '/pam_faillock.so authfail/a auth\t\trequired\tpam_faillock.so authsucc' stack/system-auth || die
+	grep -q 'pam_faillock.so authsucc' stack/system-auth || die
 	dopamd -r stack/.
+	insinto /etc/security
+	newins - faillock.conf <<<$'deny = 10\nunlock_time = 60'
 }
 
 pkg_postinst() {
