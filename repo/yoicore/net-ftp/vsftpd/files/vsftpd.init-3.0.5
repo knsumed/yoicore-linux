@@ -8,9 +8,12 @@ instance=${RC_SVCNAME#*.}
 command_background=true
 
 if [ "${instance}" = "${RC_SVCNAME}" ]; then
+	# yoiCore: without a configuration it lets anybody in
+	: ${required_files=/etc/vsftpd.conf}
 	: ${pidfile=/run/vsftpd.pid}
 else
 	: ${command_args=/etc/vsftpd/${instance}.conf}
+	: ${required_files=/etc/vsftpd/${instance}.conf}
 	: ${pidfile=/run/vsftpd.${instance}.pid}
 fi
 

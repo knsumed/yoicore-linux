@@ -110,6 +110,10 @@ src_install() {
 
 	keepdir /usr/share/empty
 
+	# yoiCore: the built-in defaults let anybody in and refuse the users of the computer
+	insinto /etc
+	doins "${FILESDIR}"/vsftpd.conf
+
 	dodoc vsftpd.conf
 	dodoc -r EXAMPLE SECURITY
 

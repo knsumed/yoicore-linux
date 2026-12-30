@@ -13,6 +13,16 @@ depend() {
 DAEMONNAME="${SVCNAME##samba.}"
 [ "${DAEMONNAME}" != "samba" ] && daemon_list=${DAEMONNAME}
 
+# yoiCore: smbd does not say that its configuration is missing
+start_pre() {
+	[ -f /etc/samba/smb.conf ] && return 0
+	eerror "/etc/samba/smb.conf is missing. First run these commands as root:"
+	eerror "  cp /etc/samba/smb.conf.default /etc/samba/smb.conf"
+	eerror "  smbpasswd -a YOURNAME"
+	eerror "  ufw allow CIFS"
+	return 1
+}
+
 signal_do() {
 	local signal="$1"
 	[ -z "${signal}" ] && return 0
