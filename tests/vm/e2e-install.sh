@@ -262,6 +262,38 @@ run_one() { # fs fw
 		welcome check | grep '"running": null, "waiting": false' || { echo "still going back after the restart"; return 1; }
 		echo "came back"
 	}
+	old_kernels() { # two made from the real one: the older one goes; the last line is the verdict
+		as_root <<-'SH' || { echo "the old kernel was not removed cleanly"; return 1; }
+			set -ex
+			yoi update --yes # yoi itself first
+			v=$(uname -r) v=${v%-dist}
+			cd /var/db/pkg/sys-kernel
+			now=$(echo vanilla-kernel-"$v"*)
+			for n in 6.1.1 6.1.2; do
+				cp -al "/lib/modules/$v-dist" "/lib/modules/$n-dist"
+				for f in vmlinuz-$v-dist initramfs-$v-dist.img; do cp "/boot/$f" "/boot/${f/$v/$n}"; done
+				cp -a "$now" "vanilla-kernel-$n"
+				mv "vanilla-kernel-$n/$now.ebuild" "vanilla-kernel-$n/vanilla-kernel-$n.ebuild"
+				bunzip2 "vanilla-kernel-$n/environment.bz2"
+				grep -rlIF "$v" "vanilla-kernel-$n" | xargs sed -i "s/${v//./\\.}/$n/g"
+				bzip2 "vanilla-kernel-$n/environment"
+			done
+			grub-mkconfig -o /boot/grub/grub.cfg
+			grep -c 6.1.1-dist /boot/grub/grub.cfg
+			mv /var/db/pkg/sys-process/htop-[0-9]* /var/db/pkg/sys-process/htop-0.1 # something to update
+			yoi update --yes | tee update.log
+			grep 'vanilla-kernel-6.1.1' update.log
+			ls -l /boot /lib/modules
+			! ls -d /boot/*6.1.1-dist* /lib/modules/6.1.1-dist vanilla-kernel-6.1.1
+			! grep 6.1.1-dist /boot/grub/grub.cfg
+			ls "/boot/vmlinuz-$v-dist" "/boot/initramfs-$v-dist.img" /boot/vmlinuz-6.1.2-dist
+			yoi remove --yes sys-kernel/vanilla-kernel:6.1.2 || yoi remove --yes =sys-kernel/vanilla-kernel-6.1.2
+			! ls /boot/*6.1.2-dist*
+			! grep 6.1.2-dist /boot/grub/grub.cfg
+		SH
+		restart || { echo "no start after old kernels went"; return 1; }
+		echo "old one gone"
+	}
 	change_desktop() { # the button "Use it" of the window "yoi"; the last line is the verdict
 		local to screen
 		# The brackets: pgrep must not find the shell that runs it.  Without 3D, as here,
@@ -327,6 +359,8 @@ run_one() { # fs fw
 	if [[ ${fs} == btrfs ]]; then
 		go_back >"${VM_WORK}/${name}.rollback.log" 2>&1 || true
 		check "goes back to before an update" "came back" "$(tail -1 "${VM_WORK}/${name}.rollback.log")" || out=1
+		old_kernels >"${VM_WORK}/${name}.kernels.log" 2>&1 || true
+		check "an update removes the oldest kernel" "old one gone" "$(tail -1 "${VM_WORK}/${name}.kernels.log")" || out=1
 	else
 		check "no earlier versions on ${fs}" '"versions": [], "running": null, "waiting": false, "error": ""' "$(welcome check)" || out=1
 	fi
