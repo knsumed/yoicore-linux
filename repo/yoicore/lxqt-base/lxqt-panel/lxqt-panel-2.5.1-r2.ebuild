@@ -38,6 +38,7 @@ REQUIRED_USE="
 BDEPEND="
 	>=dev-qt/qttools-6.6:6[linguist]
 	>=dev-util/lxqt-build-tools-2.5.0
+	dev-util/wayland-scanner
 	virtual/pkgconfig
 "
 DEPEND="
