@@ -32,6 +32,10 @@ src_prepare() {
 
 	eautoreconf
 	default
+
+	# CUPS reads one line at a time: with more, every page was blank.
+	grep -q '^#define CUPS_READ_LINE' src/wrapper.c || die
+	sed -i 's/^#define CUPS_READ_LINE.*/#define CUPS_READ_LINE 1/' src/wrapper.c || die
 }
 
 src_configure() {

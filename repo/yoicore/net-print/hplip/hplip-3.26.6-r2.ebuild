@@ -128,6 +128,9 @@ src_prepare() {
 	sed -i -e "s|/etc/udev|${udevdir}|g" \
 		$(find . -type f -exec grep -l /etc/udev {} +) || die
 
+	# It starts a program for each printer that is plugged in.
+	sed -i -e '/RUN+=/d' data/rules/56-hpmud.rules || die
+
 	# Force recognition of Gentoo distro by hp-check
 	sed -i \
 		-e "s:file('/etc/issue', 'r').read():'Gentoo':" \

@@ -7,6 +7,8 @@ net-print/gutenprint
 net-print/hplip
 net-print/brlaser
 net-print/splix
+net-print/foo2zjs
+net-print/epson-inkjet-printer-escpr
 net-print/ipp-usb
 net-dns/avahi
 sys-auth/nss-mdns

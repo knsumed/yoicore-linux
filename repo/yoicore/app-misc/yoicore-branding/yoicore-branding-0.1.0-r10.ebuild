@@ -78,6 +78,7 @@ src_install() {
 	insinto /usr/lib/sysctl.d
 	doins system/60-yoicore.conf
 	udev_dorules system/60-yoicore-disk.rules
+	udev_dorules system/70-yoicore-serial.rules
 	dotmpfiles system/yoicore-preempt.conf
 
 	# LightDM, SDDM and greetd read /etc/profile before they start a session.

@@ -170,8 +170,9 @@ x11-misc/gammastep -gtk
 app-accessibility/orca -braille
 
 # --- print set ---
-# hplip: CLI/driver only, no Qt toolbox (avoids avahi python and python gdbm)
-net-print/hplip minimal
+# hplip: the drivers and the scanner of older HP devices on USB, no window.
+# snmp would need net-snmp and avahi for Python, X a second scan program.
+net-print/hplip -minimal scanner -snmp -X
 net-print/gutenprint cups
 
 # --- studio set ---
@@ -1213,7 +1214,7 @@ x11-wm/enlightenment pulseaudio
 # and Windows shares in the file managers, zip files in Ark
 net-print/cups zeroconf
 kde-apps/kio-extras ios mtp samba
-gnome-base/gvfs mtp samba gphoto2
+gnome-base/gvfs mtp samba gphoto2 ios
 kde-apps/ark zip
 # starts with the session and tells where it opened a USB stick (@yoicore-advina)
 sys-fs/udiskie autostart libnotify
@@ -1221,9 +1222,10 @@ sys-fs/udiskie autostart libnotify
 # What the everyday programs were missing (C119): video formats of the graphics
 # card, MP3 and films in Audacity, pictures of the web and of phones, a webcam
 # in the camera portal, printers in GTK programs, details of files in Dolphin.
+# libcamera: the built-in camera of newer laptops with Intel IPU6 or IPU7.
 media-video/ffmpeg nvenc svt-av1 vidstab x265
 media-libs/mlt rubberband vidstab
-media-video/pipewire v4l
+media-video/pipewire v4l libcamera
 media-video/handbrake gui nvenc vaapi x265
 gui-libs/gtk cups gstreamer
 x11-libs/gtk+:3 cups
