@@ -227,6 +227,9 @@ build or were never started: see `ls /var/db/repos/yoicore/sets`.
 
 ### Adding a desktop later
 
+The easy way: open **yoi**, choose **Desktop**, and press **Use it** next to the one
+you want. It is installed next to yours, with its login screen. By hand:
+
 If a set is unknown, [refresh the recipes](#updating) first. Install the set and
 enable what every desktop needs:
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
-"""yoi: welcome, updates, programs, games, repair, help (C107).
+"""yoi: welcome, updates, programs, games, desktops, this PC, repair, help (C107, C110).
 
-Usage: yoi-welcome [--first] [home|updates|apps|games|repair|help]
+Usage: yoi-welcome [--first] [home|updates|apps|games|desktop|pc|repair|help]
 --first: only if it was never opened (the start at the first login).
 """
 import datetime
@@ -84,6 +84,21 @@ GAMES = [
     ("MangoHud", "Shows your FPS", "games-util/mangohud"),
     ("Controllers", "Xbox, PlayStation, Switch", "games-util/game-device-udev-rules"),
 ]
+# The name of the set (yoi-welcome-helper has their login screens), for people, what it is, and its session.
+DESKTOPS = [
+    ("kde", "KDE Plasma", "Complete and easy to change, like Windows", "plasma"),
+    ("gnome", "GNOME", "Simple and calm, like macOS", "gnome"),
+    ("cosmic", "COSMIC", "New and fast, windows side by side if you want", "cosmic"),
+    ("cinnamon", "Cinnamon", "Classic, with a menu and a bar", "cinnamon"),
+    ("xfce", "XFCE", "Light, for older computers", "xfce"),
+    ("mate", "MATE", "Classic and light", "mate"),
+    ("lxqt", "LXQt", "Very light", "lxqt"),
+    ("budgie", "Budgie", "Modern, with a side panel", "budgie-desktop"),
+    ("advina", "advina", "The desktop made for yoiCore", "advina"),
+    ("hyprland", "Hyprland", "Used with the keyboard, with animations", "hyprland"),
+    ("niri", "niri", "Used with the keyboard, windows in a row", "niri"),
+    ("sway", "sway", "Used with the keyboard, light", "sway"),
+]
 REPAIRS = [
     ("sound", "Sound", "No sound, or the wrong speaker"),
     ("network", "Network", "Wi-Fi or cable does not connect"),
@@ -107,11 +122,14 @@ ICONS = {
     "apps": '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>'
             '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.8 13.5v6.5M13.5 16.8h6.5"/>',
     "games": '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    "desktop": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',
+    "pc": '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.500h3M3 14.500h3M18 9.500h3M18 14.500h3"/>',
     "repair": '<path d="M14.500 6.500a4 4 0 0 1 5-1l-3 3 .5 2 2 .5 3-3a4.500 4.500 0 0 1-6 5.500L8.500 21A2 2 0 0 1 5 18l7.500-7.500a4 4 0 0 1 2-4z"'
               ' transform="translate(-1 -1)"/>',
     "help": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.1.9-1.1 1.7M12 17h.01"/>',
 }
-PAGES = [("home", "Home"), ("updates", "Updates"), ("apps", "Apps"), ("games", "Games"), ("repair", "Repair"), ("help", "Help")]
+PAGES = [("home", "Home"), ("updates", "Updates"), ("apps", "Apps"), ("games", "Games"),
+         ("desktop", "Desktop"), ("pc", "This PC"), ("repair", "Repair"), ("help", "Help")]
 # Libraries, plugins and parts of the system say nothing to who looks for a program.
 NOT_APPS = re.compile(r"(acct|app-(alternatives|dicts|doc|eselect|vim|emacs|xemacs)|dev-|ros|sys-(libs|devel|kernel|firmware)"
                       r"|virtual|.*-(libs|plugins|frameworks|themes))")
@@ -206,6 +224,63 @@ def why(text):
     return "\n".join(errors[-1:] or lines[-3:]) or "It stopped without a message."
 
 
+def current_desktop(env=os.environ):
+    """The desktop that runs: Budgie says Budgie:GNOME, Cinnamon X-Cinnamon."""
+    says = " ".join(env.get(v, "") for v in ("XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION")).lower()
+    first = says.partition(":")[0].split()[:1]
+    keys = [d[0] for d in DESKTOPS]
+    return next((k for k in keys if k in first), None) or next((k for k in keys if k in says), None)
+
+
+def cards(text, root="/"):
+    """The graphics cards in the output of `lspci -vmmk`, each with its driver."""
+    found = []
+    for block in text.split("\n\n"):
+        is_ = dict(line.split(":\t", 1) for line in block.splitlines() if ":\t" in line)
+        if not re.match("VGA|3D|Display", is_.get("Class", "")):
+            continue
+        maker = re.sub(r".*\[(.*)\]$|,? (Corporation|Inc\.?)$", r"\1", is_.get("Vendor", ""))
+        # GA104 [GeForce RTX 3070]: the name on the box is in the brackets.
+        name = re.sub(r".*\[(.*)\]$", r"\1", is_.get("Device", "?"))
+        driver = is_.get("Driver")
+        try:
+            driver += " " + Path(root, "sys/module", driver, "version").read_text().strip()
+        except (OSError, TypeError):
+            pass
+        found.append((f"{maker} {name}".strip(), f"Driver: {driver}" if driver else "No driver: only a simple picture"))
+    return found
+
+
+def size(n):
+    return f"{n / 1e12:.1f} TB" if n >= 1e12 else f"{n / 1e9:.0f} GB"
+
+
+def about_pc():
+    """What this computer is; no name, address or serial number, because people send it to others."""
+    def line(file, pattern):
+        try:
+            return re.search(pattern, Path(file).read_text(), re.M)[1].strip()
+        except (OSError, TypeError):
+            return "Unknown"
+    try:
+        pci = subprocess.run(["lspci", "-vmmk"], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        pci = ""
+    disk = shutil.disk_usage("/")
+    memory = line("/proc/meminfo", r"^MemTotal:\s+(\d+)")
+    desktop = next((d[1] for d in DESKTOPS if d[0] == current_desktop()), os.environ.get("XDG_CURRENT_DESKTOP") or "Unknown")
+    screen = {"wayland": " (Wayland)", "x11": " (X11)"}.get(os.environ.get("XDG_SESSION_TYPE"), "")
+    return [
+        ("Processor", line("/proc/cpuinfo", r"^model name\s*:(.*)"), f"{os.cpu_count()} threads"),
+        *(("Graphics card", *card) for card in cards(pci) or [("Unknown", "")]),
+        ("Memory", f"{int(memory) * 1024 / 2**30:.1f} GB" if memory.isdigit() else memory, ""),
+        ("Disk", f"{size(disk.free)} free of {size(disk.total)}",
+         "Nearly full: remove what you do not need" if disk.free < disk.total / 10 else ""),
+        ("System", line("/etc/os-release", r"^PRETTY_NAME=['\"]?([^'\"\n]*)"), f"Linux {os.uname().release}"),
+        ("Desktop", desktop + screen, ""),
+    ]
+
+
 def svg_icon(paths):
     icon = QIcon()
     for colour, state in (("#fff", QIcon.State.Off), ("#000", QIcon.State.On)):
@@ -292,7 +367,7 @@ class Window(QWidget):
         super().__init__()
         self.setWindowTitle("yoi")
         self.resize(900, 640)
-        self.setMinimumSize(640, 480)
+        self.setMinimumSize(640, 540)
         self.process = None     # what is being done
         self.queue, self.output, self.done = [], "", None
         self.ticked = {}        # package or Flathub id: name
@@ -300,6 +375,7 @@ class Window(QWidget):
         self.checking = None
         self.restart = False
         self.went_back = False
+        self.next_desktop = None    # chosen, for the next start
         self.agent = None
 
         outer = QVBoxLayout(self)
@@ -346,6 +422,8 @@ class Window(QWidget):
 
     def show_page(self, n):
         self.stack.setCurrentIndex(n)
+        if PAGES[n][0] == "pc":
+            self.show_pc()
         if PAGES[n][0] == "updates" and not self.checked:
             if self.process:
                 self.update_line.what.setText("As soon as the work below has finished")
@@ -436,6 +514,67 @@ class Window(QWidget):
         column.addWidget(self.install_bar(False))
         self.show_games()
         return w
+
+    def page_desktop(self):
+        w, _, layout = self.page("Desktop")
+        layout.addWidget(label("The desktop is what you see: the bar, the menu, the windows. A new one comes next to yours: "
+                               "nothing is removed, your files stay, and you can change again.", "dim"))
+        self.desktops = QVBoxLayout()
+        self.desktops.setSpacing(8)
+        layout.addLayout(self.desktops)
+        self.show_desktops()
+        return w
+
+    def show_desktops(self):
+        clear(self.desktops)
+        now = current_desktop()
+        for key, name, what, session in DESKTOPS:
+            if key == self.next_desktop or key == now and not self.next_desktop:
+                self.desktops.addWidget(Line(name, "After a restart" if self.next_desktop else "You are using it"))
+            else:
+                self.desktops.addWidget(Line(name, what, button(
+                    "Use it", lambda key=key, name=name, session=session: self.change_desktop(key, name, session))))
+
+    def change_desktop(self, key, name, session):
+        if not self.ask("Desktop", f"Change to {name}?", "The computer comes up to date first, then the desktop is installed. "
+                        "This can take a while.", f"Use {name}"):
+            return
+
+        def after(ok):
+            self.checked = False
+            if ok:
+                self.next_desktop = key
+                # Where LightDM looks for the session that the user had last.
+                try:
+                    (Path.home() / ".dmrc").write_text(f"[Desktop]\nSession={session}\n")
+                except OSError:
+                    pass
+            self.show_desktops()
+            if ok and self.ask("Restart", f"{name} is ready. Restart now?", "Save your work first. If the login screen shows "
+                               f"another desktop, choose {name} there.", "Restart"):
+                self.reboot(sure=True)
+        self.start(f"Changing to {name}", [["pkexec", HELPER, "desktop", key]], after, f"{name}: ready after a restart")
+
+    def page_pc(self):
+        w, _, layout = self.page("This PC")
+        self.pc = QVBoxLayout()
+        self.pc.setSpacing(8)
+        layout.addLayout(self.pc)
+        self.copy_button = button("Copy", self.copy_pc)
+        layout.addWidget(Line("Ask for help", "Copy all this, and paste it where you ask", self.copy_button))
+        return w
+
+    def show_pc(self):
+        clear(self.pc)
+        self.copy_button.setText("Copy")
+        self.about = about_pc()
+        for what, value, more in self.about:
+            self.pc.addWidget(Line(value, f"{what} · {more}" if more else what))
+
+    def copy_pc(self):
+        QApplication.clipboard().setText("\n".join(f"{what}: {value}" + (f" ({more})" if more else "")
+                                                   for what, value, more in self.about))
+        self.copy_button.setText("Copied")
 
     def page_repair(self):
         w, _, layout = self.page("Repair")
@@ -651,9 +790,10 @@ class Window(QWidget):
             for b in self.repair_buttons.values():
                 b.setEnabled(not busy)
             self.update_button.setEnabled(not busy and not self.checking)
-            for i in range(self.versions.count()):
-                for b in self.versions.itemAt(i).widget().findChildren(QPushButton):
-                    b.setEnabled(not busy)
+            for rows in (self.versions, self.desktops):
+                for i in range(rows.count()):
+                    for b in rows.itemAt(i).widget().findChildren(QPushButton):
+                        b.setEnabled(not busy)
 
     def start(self, doing, commands, after, finished):
         """Runs the commands one after the other, also when one fails; `after` gets whether all went well."""
@@ -718,7 +858,7 @@ class Window(QWidget):
         self.bar.hide()
         self.status_text.setText(finished if not failed else "Nothing was changed" if refused else wrong)
         if self.isHidden():
-            if not failed and doing not in ("Updating", "Going back"):  # those end with a restart
+            if not failed and not doing.startswith(("Updating", "Going back", "Changing")):  # those end with a restart
                 QApplication.quit()
                 return
             self.show()

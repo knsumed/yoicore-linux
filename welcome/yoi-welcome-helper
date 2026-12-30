@@ -8,6 +8,8 @@ password, so it takes no argument and changes nothing but the package list.
 """
 import fcntl
 import json
+import os
+import pwd
 import re
 import subprocess
 import sys
@@ -15,6 +17,35 @@ from pathlib import Path
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9+_.-]*")
 LOCK = "/run/yoi-welcome.lock"
+# Name of the set: its login screen and session, as in the installer (plan.py, steps.py).
+DESKTOPS = {
+    "kde": ("sddm", "plasma"),
+    "gnome": ("gdm", "gnome"),
+    "cinnamon": ("lightdm", "cinnamon"),
+    "xfce": ("lightdm", "xfce"),
+    "mate": ("lightdm", "mate"),
+    "budgie": ("lightdm", "budgie-desktop"),
+    "lxqt": ("sddm", "lxqt"),
+    "cosmic": ("cosmic-greeter", "cosmic"),
+    "advina": ("advina", "advina"),
+    "hyprland": ("tuigreet", "hyprland"),
+    "niri": ("tuigreet", "niri"),
+    "sway": ("tuigreet", "sway"),
+}
+GREETD = """# Written by yoi. If it cannot start, greetd's text login (agreety) comes instead.
+[terminal]
+vt = 7
+{more}
+[default_session]
+command = "{command}"
+user = "{user}"
+"""
+GREETERS = {
+    "advina": ("", "sh -c '/usr/bin/advina-compositor --greeter || exec agreety --cmd /bin/sh'", "greetd"),
+    "tuigreet": ("", "tuigreet --time --remember --remember-session", "greetd"),
+    "cosmic-greeter": ('\n[general]\nservice = "cosmic-greeter"\n',
+                       "sh -c 'cosmic-greeter-start || exec agreety --cmd /bin/sh'", "cosmic-greeter"),
+}
 VERSION = re.compile(r"  (\d+)  (\S+ \S+)  (.*)")
 
 
@@ -119,6 +150,57 @@ def repair_packages():
     return code
 
 
+def write(root, name, text, owner=None):
+    file = Path(root, name)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    if name == "etc/greetd/config.toml" and file.exists() and file.read_text() != text:
+        file.replace(file.with_suffix(".toml.old"))     # it may be the user's
+    file.write_text(text)
+    if owner:
+        run("chown", f"{owner}:{owner}", str(file))
+
+
+def login_screen(name, root="/"):
+    """Starts the login screen of this desktop from the next start on, with its session chosen."""
+    login, session = DESKTOPS[name]
+    user = pwd.getpwuid(int(os.environ.get("PKEXEC_UID", 0))).pw_name
+    if login in GREETERS:
+        more, command, runs_as = GREETERS[login]
+        write(root, "etc/greetd/config.toml", GREETD.format(more=more, command=command, user=runs_as))
+        if login == "tuigreet":
+            write(root, "var/cache/tuigreet/lastsession-path", f"/usr/share/wayland-sessions/{session}.desktop", "greetd")
+        for who in {runs_as, user} - {"root"}:
+            run("usermod", "--append", "--groups", "seat,video,input", who)
+        on = ["seatd", "greetd"] + ["cosmic-greeter-daemon"] * (login == "cosmic-greeter")
+    else:
+        write(root, "etc/conf.d/display-manager", f'# Written by yoi.\nCHECKVT=7\nDISPLAYMANAGER="{login}"\n')
+        if login == "lightdm":
+            write(root, "etc/lightdm/lightdm.conf.d/50-yoicore.conf", f"[Seat:*]\nuser-session={session}\n")
+        if login == "sddm":
+            kind = "wayland-sessions" if name == "kde" else "xsessions"
+            write(root, "var/lib/sddm/state.conf", f"[Last]\nSession=/usr/share/{kind}/{session}.desktop\n", "sddm")
+        if name == "kde":   # without it SDDM is blue
+            write(root, "etc/sddm.conf.d/50-yoicore.conf", "[Theme]\nCurrent=breeze\n")
+            write(root, "usr/share/sddm/themes/breeze/theme.conf.user",
+                  "[General]\ntype=image\nbackground=/usr/share/backgrounds/yoicore.png\n")
+        on = ["display-manager"]
+    # GDM and LightDM take the session that the user had last, if AccountsService knows one.
+    for method in ("SetSession", "SetXSession"):
+        read("dbus-send", "--system", "--print-reply", "--dest=org.freedesktop.Accounts",
+             f"/org/freedesktop/Accounts/User{os.environ.get('PKEXEC_UID', 0)}",
+             f"org.freedesktop.Accounts.User.{method}", f"string:{session}")
+    run("rc-update", "add", "elogind", "boot")
+    for service in {"greetd", "display-manager", "cosmic-greeter-daemon"} - set(on):
+        read("rc-update", "del", service, "default")    # it says so when it was not there
+    return max(run("rc-update", "add", service, "default") for service in on)
+
+
+def desktop(name):
+    """Installs a desktop next to the others; the system comes up to date first (and keeps a version to go back to)."""
+    sets = ["@yoicore-desktop"] if name == "advina" else [f"@yoicore-desktop-{name}", "@yoicore-hardware", "sys-apps/flatpak"]
+    return yoi("--yes", "update") or yoi("--yes", "install", *sets) or login_screen(name)
+
+
 REPAIRS = {"network": repair_network, "bluetooth": repair_bluetooth, "packages": repair_packages}
 
 
@@ -132,10 +214,12 @@ def main(args):
             return yoi("--yes", "install", *names)
         case ["rollback", number] if number.isascii() and number.isdigit():
             return yoi("--yes", "rollback", number)
+        case ["desktop", name] if name in DESKTOPS:
+            return desktop(name)
         case ["repair", what] if what in REPAIRS:
             return REPAIRS[what]()
     print("usage: yoi-welcome-helper check | update | install NAME... | rollback NUMBER | repair "
-          + "|".join(REPAIRS), file=sys.stderr)
+          + "|".join(REPAIRS) + " | desktop " + "|".join(DESKTOPS), file=sys.stderr)
     return 2
 
 

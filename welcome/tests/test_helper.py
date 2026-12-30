@@ -1,5 +1,6 @@
 # Copyright 2026 yoiCore-linux contributors
 # SPDX-License-Identifier: GPL-2.0-only
+import ast
 import json
 import re
 import runpy
@@ -61,7 +62,8 @@ def ran(monkeypatch, tmp_path):
 def test_only_known_actions(ran):
     for bad in ([], ["check", "x"], ["update", "--root=/tmp"], ["install"], ["install", "--unverified"],
                 ["install", "a/b", "--root"], ["install", "@set"], ["install", "../x"], ["install", "a/b\n"],
-                ["rollback"], ["rollback", "-1"], ["rollback", "x"], ["rollback", "²"], ["repair", "sound"], ["sh"]):
+                ["rollback"], ["rollback", "-1"], ["rollback", "x"], ["rollback", "²"], ["repair", "sound"], ["desktop"],
+                ["desktop", "x"], ["desktop", "kde", "x"], ["sh"]):
         assert H["main"](bad) == 2, bad
     assert ran == []
     assert H["main"](["install", "media-video/vlc", "x11-libs/gtk+"]) == 0
@@ -111,9 +113,40 @@ def test_repair_packages(ran, monkeypatch, capsys):
     assert [a for a in ran if a[0] == "yoi"] == [("yoi", "--yes", "update")]
 
 
+def test_desktop(ran, monkeypatch, tmp_path):
+    """Its login screen replaces the other, and nothing changes if it was not installed."""
+    monkeypatch.setitem(H["login_screen"].__globals__, "run", lambda *a: ran.append(a) or 0)
+    greetd = tmp_path / "etc/greetd/config.toml"
+    assert H["login_screen"]("sway", tmp_path) == 0
+    assert 'command = "tuigreet ' in greetd.read_text()
+    assert ("rc-update", "add", "greetd", "default") in ran and ("rc-update", "del", "display-manager", "default") in ran
+    assert H["login_screen"]("advina", tmp_path) == 0
+    assert "advina-compositor" in greetd.read_text() and "tuigreet" in greetd.with_name("config.toml.old").read_text()
+    ran.clear()
+    assert H["login_screen"]("kde", tmp_path) == 0
+    assert 'DISPLAYMANAGER="sddm"' in (tmp_path / "etc/conf.d/display-manager").read_text()
+    assert "wayland-sessions/plasma" in (tmp_path / "var/lib/sddm/state.conf").read_text()
+    assert ("rc-update", "del", "greetd", "default") in ran and ("rc-update", "add", "display-manager", "default") in ran
+    ran.clear()
+    monkeypatch.setitem(H["main"].__globals__, "run", lambda *a: ran.append(a) or int("install" in a))
+    assert H["main"](["desktop", "gnome"]) == 1
+    assert [a for a in ran if a[0] != "flock"] == [("yoi", "--yes", "update"), ("yoi", "--yes", "install",
+                                                    "@yoicore-desktop-gnome", "@yoicore-hardware", "sys-apps/flatpak")]
+
+
+def test_desktops_are_those_of_the_window_and_the_installer(monkeypatch):
+    window = re.search(r"^DESKTOPS = (\[.*?^\])", (HERE / "yoi-welcome").read_text(), re.S | re.M)
+    assert {d[0]: d[3] for d in ast.literal_eval(window[1])} == {k: s for k, (_, s) in H["DESKTOPS"].items()}
+    monkeypatch.syspath_prepend(str(HERE.parent / "installer"))
+    from yoi_installer import plan, steps
+    for name, (login, session) in H["DESKTOPS"].items():
+        assert plan.DESKTOPS[name][1] == {"advina": "greetd", "tuigreet": "greetd"}.get(login, login)
+        assert login == "gdm" or session == "plasma" or session == steps.SESSIONS.get(name, name)
+
+
 def test_policy_asks_for_a_password_but_to_look():
     text = (HERE / "org.yoicore.welcome.policy").read_text()
     actions = re.findall(r'<action id="org\.yoicore\.welcome\.(\w+)">.*?<allow_active>(\w+)<.*?argv1">(\w+)<', text, re.S)
     assert all(a == c for a, _, c in actions)
     assert {a for a, allow, _ in actions if allow == "yes"} == {"check"}
-    assert {a for a, _, _ in actions} == {"check", "update", "install", "rollback", "repair"}
+    assert {a for a, _, _ in actions} == {"check", "update", "install", "rollback", "repair", "desktop"}

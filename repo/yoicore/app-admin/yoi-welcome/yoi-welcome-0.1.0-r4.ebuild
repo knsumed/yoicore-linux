@@ -28,6 +28,7 @@ RDEPEND="
 	app-admin/yoi
 	app-misc/yoicore-branding
 	gnome-extra/polkit-gnome
+	sys-apps/pciutils
 	sys-auth/polkit
 "
 BDEPEND="${PYTHON_DEPS}"

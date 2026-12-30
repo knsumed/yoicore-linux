@@ -8,8 +8,8 @@ Icon=yoicore
 Terminal=false
 StartupNotify=true
 Categories=System;Settings;
-Keywords=yoi;yoicore;welcome;update;install;apps;games;repair;help;rollback;
-Actions=updates;apps;games;repair;
+Keywords=yoi;yoicore;welcome;update;install;apps;games;desktop;computer;repair;help;rollback;
+Actions=updates;apps;games;desktop;repair;
 
 [Desktop Action updates]
 Name=yoi: Updates
@@ -25,6 +25,11 @@ Exec=yoi-welcome apps
 Name=yoi: Games
 Icon=yoicore
 Exec=yoi-welcome games
+
+[Desktop Action desktop]
+Name=yoi: Desktop
+Icon=yoicore
+Exec=yoi-welcome desktop
 
 [Desktop Action repair]
 Name=yoi: Repair

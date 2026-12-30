@@ -262,40 +262,28 @@ run_one() { # fs fw
 		welcome check | grep '"running": null, "waiting": false' || { echo "still going back after the restart"; return 1; }
 		echo "came back"
 	}
-	change_desktop() { # the commands of the user guide, "Adding a desktop later"; its last line is the verdict
-		as_root <<-'SH' || { echo "Plasma was not installed"; return 1; }
-			set -ex
-			yoi --yes update
-			yoi --yes install @yoicore-desktop-kde
-			rc-update add elogind boot
-			rc-update del greetd default
-			sed -i 's/^DISPLAYMANAGER=.*/DISPLAYMANAGER="sddm"/' /etc/conf.d/display-manager
-			grep -x 'DISPLAYMANAGER="sddm"' /etc/conf.d/display-manager
-			rc-update add display-manager default
-			mkdir -p /etc/sddm.conf.d
-			printf '[Theme]\nCurrent=breeze\n' >/etc/sddm.conf.d/50-yoicore.conf
-			df -h /
-		SH
-		restart || { echo "no start with SDDM"; return 1; }
-		# shellcheck disable=SC2016 # expanded in the guest
-		guest 'for i in $(seq 24); do ! pgrep -f sddm-greeter || exit 0; sleep 5; done; exit 1' || { echo "no login screen of SDDM"; return 1; }
-		echo "screendump ${VM_WORK}/${name}.sddm.ppm" | vm_monitor "${monitor}"
-		# The session itself: SDDM logs the user in.
-		as_root <<<'mkdir -p /etc/sddm.conf.d; printf "[Autologin]\nUser=tester\nSession=plasma\n" >/etc/sddm.conf.d/e2e.conf'
-		restart || { echo "no start into Plasma"; return 1; }
-		# shellcheck disable=SC2016
-		guest 'for i in $(seq 24); do ! pgrep -x plasmashell || exit 0; sleep 5; done; exit 1' || { echo "Plasma does not start"; return 1; }
-		sleep 60
-		echo "screendump ${VM_WORK}/${name}.plasma.ppm" | vm_monitor "${monitor}"
-		as_root <<-'SH' || { echo "greetd was not enabled again"; return 1; }
-			set -ex
-			rc-update del display-manager default
-			rc-update add greetd default
-		SH
-		restart || { echo "no start with greetd"; return 1; }
-		# shellcheck disable=SC2016
-		guest 'for i in $(seq 24); do ! pgrep -x greetd || exit 0; sleep 5; done; exit 1' || { echo "greetd does not start again"; return 1; }
-		echo "both start"
+	change_desktop() { # the button "Use it" of the window "yoi"; the last line is the verdict
+		local to screen
+		# The brackets: pgrep must not find the shell that runs it.
+		for to in 'kde:[s]ddm-greeter' 'gnome:[g]nome-shell' 'xfce:[l]ightdm.*greeter' 'cosmic:[c]osmic-comp' \
+			'sway:[t]uigreet' 'advina:[a]dvina-compositor.*greeter'; do
+			screen=${to#*:} to=${to%%:*}
+			as_root <<<"PKEXEC_UID=\$(id -u tester) /usr/libexec/yoi-welcome-helper desktop ${to}; e=\$?; df -h /; exit \$e" ||
+				{ echo "${to} was not installed"; return 1; }
+			restart || { echo "no start with ${to}"; return 1; }
+			guest "for i in \$(seq 24); do ! pgrep -f '${screen}' || exit 0; sleep 5; done; exit 1" || { echo "no login screen of ${to}"; return 1; }
+			sleep 20
+			echo "screendump ${VM_WORK}/${name}.to-${to}.ppm" | vm_monitor "${monitor}"
+			[[ ${to} == kde ]] || continue
+			# The session itself: SDDM logs the user in.
+			as_root <<<'mkdir -p /etc/sddm.conf.d; printf "[Autologin]\nUser=tester\nSession=plasma\n" >/etc/sddm.conf.d/e2e.conf'
+			restart || { echo "no start into Plasma"; return 1; }
+			# shellcheck disable=SC2016 # expanded in the guest
+			guest 'for i in $(seq 24); do ! pgrep -x plasmashell || exit 0; sleep 5; done; exit 1' || { echo "Plasma does not start"; return 1; }
+			sleep 60
+			echo "screendump ${VM_WORK}/${name}.plasma.ppm" | vm_monitor "${monitor}"
+		done
+		echo "all start"
 	}
 	local efi=bios
 	guest test -d /sys/firmware/efi && efi=uefi
@@ -343,7 +331,7 @@ run_one() { # fs fw
 			"$(guest 'for s in dbus seatd greetd; do [ -e /etc/runlevels/default/$s ] && printf "%s " $s; done')" || out=1
 		check "greetd running" "started" "$(guest 'rc-service greetd status' 2>&1)" || out=1
 		change_desktop >"${VM_WORK}/${name}.plasma.log" 2>&1 || true
-		check "KDE Plasma added later, and back to advina" "both start" "$(tail -1 "${VM_WORK}/${name}.plasma.log")" || out=1
+		check "KDE, GNOME, XFCE, COSMIC and sway added later, and back to advina" "all start" "$(tail -1 "${VM_WORK}/${name}.plasma.log")" || out=1
 	elif [[ ${desktop} != none ]]; then
 		# shellcheck disable=SC2016 # expanded in the guest
 		check "a login screen runs" "yes" \

@@ -38,6 +38,25 @@ def test_day():
     assert W["day"]("?", now) == "?"
 
 
+def test_this_pc(tmp_path):
+    text = ("Slot:\t00:02.0\nClass:\tVGA compatible controller\nVendor:\tIntel Corporation\nDevice:\tUHD Graphics 620\nDriver:\ti915\n\n"
+            "Slot:\t00:1f.3\nClass:\tAudio device\nVendor:\tIntel Corporation\nDevice:\tX\n\n"
+            "Slot:\t01:00.0\nClass:\t3D controller\nVendor:\tNVIDIA Corporation\nDevice:\tGA104 [GeForce RTX 3070]\nDriver:\tnvidia\n\n"
+            "Slot:\t02:00.0\nClass:\tDisplay controller\nVendor:\tAdvanced Micro Devices, Inc. [AMD/ATI]\nDevice:\tNavi 10\n")
+    module = tmp_path / "sys/module/nvidia"
+    module.mkdir(parents=True)
+    (module / "version").write_text("580.1\n")
+    assert W["cards"](text, tmp_path) == [
+        ("Intel UHD Graphics 620", "Driver: i915"), ("NVIDIA GeForce RTX 3070", "Driver: nvidia 580.1"),
+        ("AMD/ATI Navi 10", "No driver: only a simple picture")]
+    assert len(W["about_pc"]()) >= 6
+
+
+def test_current_desktop():
+    for says, key in (("KDE", "kde"), ("Budgie:GNOME", "budgie"), ("X-Cinnamon", "cinnamon"), ("GNOME", "gnome"), ("x", None)):
+        assert W["current_desktop"]({"XDG_CURRENT_DESKTOP": says}) == key
+
+
 def test_why():
     assert W["why"]("(1/2) x\nerror: no network\n") == "error: no network"
     assert W["why"]("") == "It stopped without a message."
