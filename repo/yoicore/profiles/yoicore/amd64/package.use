@@ -42,7 +42,7 @@ media-video/pipewire sound-server bluetooth pipewire-alsa extra
 # Without it a Wayland desktop can neither record nor share its screen.
 kde-plasma/kwin screencast
 kde-plasma/plasma-workspace screencast
-kde-plasma/plasma-desktop screencast
+kde-plasma/plasma-desktop screencast sdl input_devices_wacom
 gui-wm/niri screencast
 gui-wm/umbriel screencast
 x11-wm/muffin screencast
@@ -172,6 +172,7 @@ app-accessibility/orca -braille
 # --- print set ---
 # hplip: CLI/driver only, no Qt toolbox (avoids avahi python and python gdbm)
 net-print/hplip minimal
+net-print/gutenprint cups
 
 # --- studio set ---
 # PipeWire provides the JACK API for ardour, qjackctl, qsynth, rosegarden

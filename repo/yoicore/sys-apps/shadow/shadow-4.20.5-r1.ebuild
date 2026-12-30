@@ -107,6 +107,7 @@ src_configure() {
 	econf "${myeconfargs[@]}"
 
 	set_login_opt CREATE_HOME yes
+	set_login_opt HOME_MODE 0700
 	if use pam; then
 		# Comment out login.defs options that pam hates
 		local opts=(

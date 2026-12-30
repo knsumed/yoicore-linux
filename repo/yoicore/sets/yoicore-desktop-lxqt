@@ -15,6 +15,7 @@ gui-libs/display-manager-init
 gui-wm/labwc
 lxqt-base/lxqt-meta
 lxqt-base/lxqt-powermanagement
+media-gfx/simple-scan
 media-sound/pavucontrol-qt
 net-wireless/blueman
 x11-apps/setxkbmap

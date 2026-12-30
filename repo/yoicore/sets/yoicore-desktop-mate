@@ -5,6 +5,7 @@ gnome-extra/nm-applet
 mate-base/mate
 mate-extra/mate-indicator-applet
 mate-extra/mate-polkit
+media-gfx/simple-scan
 media-sound/pavucontrol
 net-wireless/blueman
 x11-misc/mate-notification-daemon

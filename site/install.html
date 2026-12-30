@@ -29,10 +29,10 @@
   <li>a USB stick of 4 GB or more, which will be erased</li>
 </ul>
 <h2>1. Check the download</h2>
-<p>Put <a href="https://github.com/knsumed/yoicore-linux/releases/latest">the ISO and <code>SHA256SUMS</code></a> in one directory.</p>
+<p>Put <a href="https://github.com/knsumed/yoicore-linux/releases/latest">the ISO and <code>SHA256SUMS</code></a> in one directory. Open a terminal in that directory (on Windows 11: right-click in the folder, "Open in Terminal"), and replace DATE with the number in the name of your file.</p>
 <p>On Linux:</p>
 <pre>sha256sum --check SHA256SUMS</pre>
-<p>On Windows, in the Terminal. The long number must be the one written in <code>SHA256SUMS</code>:</p>
+<p>On Windows. The long number must be the one written in <code>SHA256SUMS</code>:</p>
 <pre>certutil -hashfile yoicore-DATE-x86_64.iso SHA256</pre>
 <h2>2. Write it to a USB stick</h2>
 <p>Everything on the stick is lost.</p>

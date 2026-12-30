@@ -165,6 +165,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-6.7.3-optional-nm.patch" # in 6.8
 	"${FILESDIR}/${PN}-6.7.5-libcxx23-missing-header.patch" # in 6.8
 	"${FILESDIR}/${P}-qtbase-6.12.1.patch" # in 6.8; KDE-bug 526210, bug 987226
+	"${FILESDIR}/${P}-locale-gen-names.patch" # yoiCore
 	"${FILESDIR}/${P}-devicenotifier-crash.patch" # in 6.7.7; KDE-bug 526537
 )
 
@@ -200,8 +201,9 @@ src_configure() {
 		-DWITH_X11=$(usex X) # remember to submit patches with bugs
 		-DWITH_X11_SESSION=$(usex X)
 		-DCMAKE_DISABLE_FIND_PACKAGE_PackageKitQt6=ON # not packaged
-		-DGLIBC_LOCALE_GEN=OFF
-		-DGLIBC_LOCALE_PREGENERATED=$(usex elibc_glibc)
+		# yoiCore: the page Region & Language makes the language it is asked for
+		-DGLIBC_LOCALE_GEN=ON
+		-DGLIBC_LOCALE_PREGENERATED=OFF
 		$(cmake_use_find_package appstream AppStreamQt)
 		$(cmake_use_find_package fontconfig Fontconfig)
 		$(cmake_use_find_package fontconfig Freetype)

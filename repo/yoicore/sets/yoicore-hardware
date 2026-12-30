@@ -13,3 +13,9 @@ media-libs/nvidia-vaapi-driver
 media-libs/libva-intel-media-driver
 media-libs/libva-intel-driver
 media-libs/vulkan-loader
+# Laptops: fingerprint reader, screen that turns, programs on the second graphics card
+sys-auth/fprintd
+gnome-extra/iio-sensor-proxy
+sys-power/switcheroo-control
+# Firmware updates of computers that read them only at start-up
+sys-apps/fwupd-efi
