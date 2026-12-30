@@ -451,8 +451,9 @@ not have the printers themselves.
 
 - **Network printers with AirPrint, and recent USB printers**: no driver to choose.
 - **HP** (most Deskjet, Officejet, PSC, Photosmart and LaserJet), **Epson** (EcoTank
-  such as L3110, Stylus, XP, WF), **Brother**, **Samsung**, **Canon**: the drivers are
-  installed. Older HP devices on USB can also scan.
+  such as L3110, Stylus, XP, WF), laser printers of **Brother** and **Samsung**, inkjet
+  printers of **Canon**: drivers for many models are installed. The scanner of older HP
+  devices on USB has its driver too.
 - **HP LaserJet Pro P1102, P1566, P1606**: choose the driver with `foo2zjs` in its
   name, not the one that says "requires proprietary plugin".
 
@@ -466,8 +467,9 @@ For the LaserJet CP1025nw there is also a free driver: choose the one with `foo2
 in its name.
 
 **HP LaserJet 1000, 1005, 1018, 1020, P1005 to P1008 and P1505** forget their firmware
-each time they are switched off. HP does not allow us to ship this file. Once you have
-it, yoiCore sends it to the printer each time the printer is switched on:
+each time they are switched off. We found no permission from HP to ship this file. Once
+you have it, yoiCore sends it to the printer each time the printer is switched on. In the
+list of drivers, choose the one with `foo2zjs` or `foo2xqx` in its name.
 
 | Printer | File | Folder |
 |---|---|---|

@@ -46,6 +46,10 @@ src_prepare() {
 		-i foo2qpdl-wrapper.in || die
 	grep -q 'COLORMODE=10;; esac' foo2qpdl-wrapper.in || die
 
+	# CUPS cannot open these two: the last block of options is there twice.
+	sed -e '0,/^\*ParamCustomcayb/b' -e '/^\*OpenUI \*cayb/,/^\*ParamCustomcayb/d' \
+		-i PPD/Samsung-CLP-{365,620}.ppd || die
+
 	# The script only loads the firmware: no rules of others removed, no
 	# printer open to everybody, one line in the log when there is no file.
 	sed -e '/^rm -f /d' -e '/chmod 0666/d' -e '/run .\/getweb/d' -i hplj1000 || die
