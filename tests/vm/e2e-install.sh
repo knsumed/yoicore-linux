@@ -266,8 +266,11 @@ run_one() { # fs fw
 		local to screen
 		# The brackets: pgrep must not find the shell that runs it.  Without 3D, as here,
 		# advina's compositor stops and agreety, a text login, takes its place.
-		for to in 'kde:[s]ddm-greeter' 'gnome:[g]nome-shell' 'xfce:[l]ightdm.*greeter' 'cosmic:[c]osmic-comp' \
-			'sway:[t]uigreet' 'advina:[a]dvina-compositor.*greeter|[a]greety'; do
+		local -a all=('kde:[s]ddm-greeter' 'gnome:[g]nome-shell' 'xfce:[l]ightdm.*greeter' 'cosmic:[c]osmic-comp'
+			'sway:[t]uigreet' 'advina:[a]dvina-compositor.*greeter|[a]greety')
+		[[ -z ${OTHER_DESKTOPS:-} ]] || all=('cinnamon:[l]ightdm.*greeter' 'mate:[l]ightdm.*greeter'
+			'lxqt:[s]ddm-greeter' 'budgie:[l]ightdm.*greeter' 'hyprland:[t]uigreet' 'niri:[t]uigreet')
+		for to in "${all[@]}"; do
 			screen=${to#*:} to=${to%%:*}
 			as_root <<<"PKEXEC_UID=\$(id -u tester) /usr/libexec/yoi-welcome-helper desktop ${to}; e=\$?; df -h /; exit \$e" ||
 				{ echo "${to} was not installed"; return 1; }
@@ -332,7 +335,7 @@ run_one() { # fs fw
 			"$(guest 'for s in dbus seatd greetd; do [ -e /etc/runlevels/default/$s ] && printf "%s " $s; done')" || out=1
 		check "greetd running" "started" "$(guest 'rc-service greetd status' 2>&1)" || out=1
 		change_desktop >"${VM_WORK}/${name}.plasma.log" 2>&1 || true
-		check "KDE, GNOME, XFCE, COSMIC and sway added later, and back to advina" "all start" "$(tail -1 "${VM_WORK}/${name}.plasma.log")" || out=1
+		check "other desktops added later" "all start" "$(tail -1 "${VM_WORK}/${name}.plasma.log")" || out=1
 	elif [[ ${desktop} != none ]]; then
 		# shellcheck disable=SC2016 # expanded in the guest
 		check "a login screen runs" "yes" \

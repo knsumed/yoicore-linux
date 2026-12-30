@@ -2,6 +2,7 @@
 # installed system (test plan §5).  Tests:
 #   bios, uefi   ext4 without a desktop (tests/vm/e2e-install.sh, E2E-2)
 #   advina       UEFI with the advina desktop from the binhost; KDE Plasma added later
+#   desktops     the same, with the six other desktops of the window "yoi" (only when asked)
 #   encrypted    btrfs on an encrypted disk, password typed at the start
 #   rollback     btrfs, BIOS: back to the system before an update (encrypted too)
 #   windows      beside a stand-in for Windows, in the free space of its disk:
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'JSON list: bios, uefi, encrypted, rollback, windows, wifi, advina, system'
+        description: 'JSON list: bios, uefi, encrypted, rollback, windows, wifi, advina, desktops, system'
         default: '["bios","uefi","encrypted","rollback","windows","wifi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the newest ISO)"
@@ -64,6 +65,7 @@ jobs:
             windows) tests/vm/e2e-install.sh --fs btrfs --windows work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
             advina) VM_DISK=40G tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
+            desktops) OTHER_DESKTOPS=1 VM_DISK=60G tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             system) tests/vm/system-test.sh work/iso/yoicore-*.iso ;;
             *) echo "unknown test $TEST"; exit 1 ;;
           esac
