@@ -33,8 +33,11 @@ pub fn binrepos(root: &Path) -> io::Result<Vec<Repo>> {
     let mut files = Vec::new();
     if base.is_dir() {
         for e in fs::read_dir(&base)? {
-            let p = e?.path();
-            if p.extension().is_some_and(|x| x == "conf") {
+            let e = e?;
+            let p = e.path();
+            // "._cfg0000_x.conf" waits for the user's decision: not in use.
+            let waits = e.file_name().to_string_lossy().starts_with('.');
+            if !waits && p.extension().is_some_and(|x| x == "conf") {
                 files.push(p);
             }
         }
@@ -402,6 +405,19 @@ mod tests {
             parse_binrepos(&format!("[a]\nsync-uri = file:///x\n{line}\n"), &mut repos);
             assert_eq!(repos[0].verify_signature, want, "{line}");
         }
+    }
+
+    #[test]
+    fn a_new_version_that_waits_is_not_read() {
+        let root = std::env::temp_dir().join(format!("yoi-binrepos-{}", std::process::id()));
+        let dir = root.join("etc/portage/binrepos.conf");
+        fs::create_dir_all(&dir).unwrap();
+        for (file, name) in [("a.conf", "mine"), ("._cfg0000_a.conf", "new")] {
+            fs::write(dir.join(file), format!("[{name}]\nsync-uri = file:///{name}\n")).unwrap();
+        }
+        let names: Vec<_> = binrepos(&root).unwrap().into_iter().map(|r| r.name).collect();
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(names, ["mine"]);
     }
 
     #[test]
