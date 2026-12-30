@@ -598,7 +598,7 @@ src_configure() {
 		)
 	else
 		mycmakeargs+=(
-			-DWITH_BUILDINFO="yes"
+			-DWITH_BUILDINFO="no"
 			-DWITH_EXPERIMENTAL_FEATURES="OFF"
 			-DWITH_PYTHON_SAFETY="OFF"
 		)

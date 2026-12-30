@@ -1,8 +1,9 @@
 The volume plugin also handles the volume keys: without it in the first panel they
 do nothing. The battery and the notifications belong there too.
+configure makes default.xml from this file.
 
---- a/migrate/default.xml
-+++ b/migrate/default.xml
+--- a/migrate/default.xml.in
++++ b/migrate/default.xml.in
 @@ -19,6 +19,9 @@
          <value type="int" value="4"/>
          <value type="int" value="5"/>
