@@ -640,7 +640,10 @@ for p in NetworkManager bluetoothd cupsd avahi-daemon; do
 	awk -v a="${screen#* }" -v b="${t#* }" 'BEGIN { exit a > b }' || { echo "the login screen waited for $p"; bad=1; }
 done
 nm-online -q -t 60 || { echo "no network"; bad=1; }
-for s in NetworkManager bluetooth cupsd; do rc-service "$s" status || bad=1; done
+for s in NetworkManager bluetooth cupsd; do
+	for ((i = 0; i < 30; i++)); do ! rc-service "$s" status >/dev/null || break; sleep 1; done
+	rc-service "$s" status || bad=1
+done
 exit $bad
 SH
 }

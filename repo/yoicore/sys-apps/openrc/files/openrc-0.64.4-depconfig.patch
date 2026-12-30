@@ -1,0 +1,34 @@
+The files that a service names with "config" were never looked at: config_list()
+drops every line without "=". The order of the services stayed old after a change
+of /etc/fstab or of a runlevel.
+--- a/src/librc/librc-depend.c
++++ b/src/librc/librc-depend.c
+@@ -688,8 +688,9 @@
+ {
+ 	bool newer = false;
+ 	const int *dirfds;
+-	RC_STRINGLIST *config;
+-	RC_STRING *s;
++	char *line = NULL;
++	size_t size = 0;
++	FILE *fp;
+ 	struct stat buf;
+ 	time_t mtime;
+ 
+@@ -725,10 +726,12 @@
+ 
+ 	/* Some init scripts dependencies change depending on config files
+ 	 * outside of baselayout, like syslog-ng, so we check those too. */
+-	config = config_list(rc_dirfd(RC_DIR_SVCDIR), "depconfig");
+-	TAILQ_FOREACH(s, config, entries)
+-		newer |= !deep_mtime_check(AT_FDCWD, s->value, true, &mtime, file);
+-	rc_stringlist_free(config);
++	if ((fp = do_fopenat(rc_dirfd(RC_DIR_SVCDIR), "depconfig", O_RDONLY))) {
++		while (xgetline(&line, &size, fp) != -1)
++			newer |= !deep_mtime_check(AT_FDCWD, line, true, &mtime, file);
++		free(line);
++		fclose(fp);
++	}
+ 
+ 	/* Return newest file time, if requested */
+ 	if ((newer) && (newest != NULL)) {
