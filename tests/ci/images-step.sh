@@ -127,6 +127,8 @@ BINPKG_GPG_SIGNING_GPG_HOME=\"${KEYRUN}/gnupg\""
 	# maintainer's subkeys were given (secrets), else a test build.
 	FEATURES="\${FEATURES} -getbinpkg -binpkg-request-signature ${sign} buildpkg"
 	${key}
+	# Users download them many times: 10 to 30 % smaller than -3, little slower to unpack.
+	BINPKG_COMPRESS_FLAGS_ZSTD="-19"
 	MAKEOPTS="-j${YOI_JOBS}"
 	EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --usepkg --jobs=1 --load-average=${YOI_JOBS}"
 	EOF
