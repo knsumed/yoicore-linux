@@ -79,10 +79,24 @@ RDEPEND="
 	zlib? ( virtual/zlib:= )
 "
 DEPEND="${RDEPEND}"
+# yoiCore: the names of the cores and the icons of the menu.
+RDEPEND+="
+	games-emulation/libretro-info
+	games-emulation/retroarch-assets
+"
 BDEPEND="
 	virtual/pkgconfig
 	wayland? ( dev-util/wayland-scanner )
 "
+
+src_prepare() {
+	default
+	# yoiCore: where the libretro-* packages install the cores and their descriptions.
+	sed -i retroarch.cfg \
+		-e "s:^# libretro_directory =.*:libretro_directory = \"${EPREFIX}/usr/$(get_libdir)/libretro\":" \
+		-e "s:^# libretro_info_path =.*:libretro_info_path = \"${EPREFIX}/usr/share/libretro/info\":" || die
+	[[ $(grep -cE '^libretro_(directory|info_path) = "/' retroarch.cfg) == 2 ]] || die
+}
 
 src_configure() {
 	if use cg; then

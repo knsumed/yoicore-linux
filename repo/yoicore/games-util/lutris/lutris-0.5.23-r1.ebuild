@@ -71,6 +71,15 @@ BDEPEND="
 
 DOCS=( AUTHORS README.rst docs/installers.rst docs/steam.rst )
 
+src_prepare() {
+	default
+	# yoiCore: there are no 32-bit libraries; the 64-bit Vulkan alone is enough
+	# for DXVK (upstream pull request 7135).
+	sed -i 's/return not LINUX_SYSTEM.get_missing_lib_arch("VULKAN") and vkquery/return vkquery/' \
+		lutris/util/linux.py || die
+	grep -q '^        return vkquery.is_vulkan_supported()$' lutris/util/linux.py || die
+}
+
 src_test() {
 	meson_src_test
 	virtx nose2 || die "Tests failed with ${EPYTHON}"

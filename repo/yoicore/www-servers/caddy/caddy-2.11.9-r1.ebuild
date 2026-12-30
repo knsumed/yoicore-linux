@@ -12,10 +12,11 @@ if [[ "${PV}" == 9999* ]]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/caddyserver/caddy.git"
 else
+	# yoiCore: ${P}, not ${PF}: our revisions have no release there.
 	SRC_URI="
 		https://github.com/caddyserver/caddy/archive/v${PV}.tar.gz -> ${P}.tar.gz
-		https://github.com/rahilarious/gentoo-distfiles/releases/download/${PF}/deps.tar.xz -> ${PF}-deps.tar.xz
-		https://github.com/rahilarious/gentoo-distfiles/releases/download/${PF}/go-mod-sum.patch -> ${PF}-go-mod-sum.patch
+		https://github.com/rahilarious/gentoo-distfiles/releases/download/${P}/deps.tar.xz -> ${P}-deps.tar.xz
+		https://github.com/rahilarious/gentoo-distfiles/releases/download/${P}/go-mod-sum.patch -> ${P}-go-mod-sum.patch
 		https://github.com/caddyserver/dist/archive/refs/tags/v${PV}.tar.gz -> ${P}-docs.tar.gz
 "
 	KEYWORDS="amd64"
@@ -113,7 +114,7 @@ src_prepare() {
 	sed -i -e "s|User=caddy|User=http|g;s|Group=caddy|Group=http|g;" ../dist-*/init/*service || die
 
 	if [[ "${PV}" != 9999* ]]; then
-		eapply "${DISTDIR}/${PF}"-go-mod-sum.patch
+		eapply "${DISTDIR}/${P}"-go-mod-sum.patch
 
 		for moo in ${MY_MODULES}; do
 			add_custom_module "${moo}"

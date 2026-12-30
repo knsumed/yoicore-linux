@@ -184,12 +184,13 @@ desktop from the installer: `sudo yoi install flatpak`. To do without Flathub:
 
 ### Games
 
-Steam comes from Flathub, so it does not see the MangoHud of `yoi`, which shows
-the FPS in the games of Lutris and Heroic. For the games of Steam **(not tested)**:
+Steam and Lutris come from Flathub, so they do not see the MangoHud of `yoi`, which
+shows the FPS in the games of Heroic. For the games of Steam and Lutris **(not tested)**:
 
 ```sh
 flatpak install flathub org.freedesktop.Platform.VulkanLayer.MangoHud//26.08
 flatpak override --user --env=MANGOHUD=1 com.valvesoftware.Steam
+flatpak override --user --env=MANGOHUD=1 net.lutris.Lutris
 ```
 
 ### Virtual machines

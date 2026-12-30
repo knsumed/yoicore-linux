@@ -26,6 +26,9 @@ depend() {
 }
 
 checkconfig() {
+    # yoiCore: the check runs as root and writes here: the server must own the file.
+    checkpath --directory --mode 755 --owner "${command_user}" "${logfile%/*}"
+    checkpath --file --mode 640 --owner "${command_user}" "${logfile}"
     if [ ! -f "${caddy_config}" ] ; then
         ewarn "${caddy_config} does not exist."
         return 1
@@ -34,9 +37,8 @@ checkconfig() {
 }
 
 start() {
-    checkconfig || { eerror "Invalid configuration file !" && return 1; }
+    checkconfig || { eerror "Invalid configuration file, see ${logfile}"; return 1; }
 	checkpath --directory --mode 755 --owner root "${pidfile%/*}"
-	checkpath --directory --mode 755 --owner "${command_user}" "${logfile%/*}"
 	default_start
 }
 
@@ -45,7 +47,7 @@ reload() {
         eerror "${SVCNAME} isn't running"
         return 1
     fi
-    checkconfig || { eerror "Invalid configuration file !" && return 1; }
+    checkconfig || { eerror "Invalid configuration file, see ${logfile}"; return 1; }
 
     ebegin "Reloading ${SVCNAME}"
     "${command}" reload --force --config "${caddy_config}" > /dev/null 2>&1

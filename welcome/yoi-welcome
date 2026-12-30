@@ -80,7 +80,7 @@ APPS = [
 ]
 GAMES = [
     ("Steam", "Game store", "com.valvesoftware.Steam"),
-    ("Lutris", "Games from everywhere", "games-util/lutris"),
+    ("Lutris", "Games from everywhere", "net.lutris.Lutris"),
     ("Heroic", "Epic and GOG games", "games-util/heroic-bin"),
     ("Wine", "Runs Windows programs", "app-emulation/wine-vanilla app-emulation/winetricks"),
     ("MangoHud", "Shows your FPS", "games-util/mangohud"),
