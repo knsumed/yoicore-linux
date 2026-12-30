@@ -153,36 +153,6 @@ for ((i = 0; i < 900; i++)); do # five hours: the jobs that call this end after 
 done
 ((locked)) || die "the binhost lock is still held (tag binhost-lock)"
 
-for s in "${shards[@]}"; do
-	mkdir -p "${work}/remote/${s}"
-	# A shard that does not exist yet (404) is empty; any other error would lose its index.
-	code=$(curl -sSL --retry 5 --retry-all-errors -w '%{http_code}' -o "${work}/remote/${s}/Packages" \
-		"https://github.com/${repo}/releases/download/${s}/Packages") || die "cannot read the index of ${s}"
-	case ${code} in
-		200) ;;
-		404) # empty, unless a publisher died while it swapped the index (below)
-			curl -fsSL --retry 5 -o "${work}/remote/${s}/Packages" \
-				"https://github.com/${repo}/releases/download/${s}/Packages.new" 2>/dev/null ||
-				rm -f "${work}/remote/${s}/Packages" ;;
-		*) die "HTTP ${code} for the index of ${s}" ;;
-	esac
-	curl -fsSL --retry 5 -o "${work}/remote/${s}/Packages.asc" \
-		"https://github.com/${repo}/releases/download/${s}/Packages.asc" 2>/dev/null ||
-		rm -f "${work}/remote/${s}/Packages.asc"
-done
-# The recipes of now, not those this job was started with.
-git -C "${top}" fetch -q --depth=1 "${remote}" main || die "cannot read the main branch"
-git -C "${top}" ls-tree -r --name-only FETCH_HEAD repo/yoicore/ |
-	sed -n 's|^repo/yoicore/\([^/]*\)/[^/]*/\([^/]*\)\.ebuild$|\1/\2|p' > "${work}/current"
-python3 "${top}/tools/binhost_shards.py" --current="${work}/current" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
-signed=()
-if [[ -n ${YOI_SUBKEYS:-} ]]; then
-	sign_indexes
-	signed=(Packages.asc)
-	msg "indexes signed"
-fi
-unset YOI_SUBKEYS YOI_KEY_PASSPHRASE
-
 create() {
 	gh release view "$1" -R "${repo}" >/dev/null 2>&1 ||
 		gh release create "$1" -R "${repo}" --title "Binary packages (binhost, $1)" --latest=false \
@@ -198,6 +168,54 @@ assets_of() {
 	gh api "repos/${repo}/releases/tags/$1" \
 		--jq '.assets[] | "\(.id) \(.state) \(.name) \(.digest // "")"' > "${work}/$1.assets"
 }
+# fetch SHARD ASSET FILE: that asset as the release has it now, or status 1 if it
+# has none.  The download address can give the version before for some minutes:
+# a publisher that took it for the index of now deleted the files of the one
+# before it (30 December).  The API gives an asset by its number.
+fetch() {
+	local n id digest
+	read -r id digest < <(awk -v n="$2" '$3 == n && $2 == "uploaded" {print $1, $4}' "${work}/$1.assets") || return 1
+	for ((n = 0; n < 5; n++)); do
+		if ((n == 0)); then
+			curl -fsSL --retry 5 -o "$3" "https://github.com/${repo}/releases/download/$1/$2" 2>/dev/null || true
+		else
+			quota
+			gh api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${id}" > "$3" || sleep $((n * 10))
+		fi
+		[[ ! -f $3 || ${digest} != "sha256:$(sha256sum < "$3" | cut -d' ' -f1)" ]] || return 0
+	done
+	die "cannot read $2 of $1 as it is now"
+}
+for s in "${shards[@]}"; do
+	mkdir -p "${work}/remote/${s}"
+	index=${work}/remote/${s}/Packages
+	retry load "${s}"
+	# A shard without an index is empty, unless a publisher died while it swapped it (below).
+	fetch "${s}" Packages "${index}" || fetch "${s}" Packages.new "${index}" || continue
+	fetch "${s}" Packages.asc "${index}.asc" || true
+	# What the index lists and the release does not have can be published again.
+	sed -n 's/^PATH: //p' "${index}" |
+		grep -vxFf <(awk '$2 == "uploaded" {print $3}' "${work}/${s}.assets") > "${work}/${s}.missing" || continue
+	(($(wc -l < "${work}/${s}.missing") <= 50)) || die "too many files of ${s} are missing: nothing changed"
+	msg "${s}: the index lists files that are not there: $(tr '\n' ' ' < "${work}/${s}.missing")"
+	awk -v RS= -v ORS='\n\n' -v FS='\n' 'NR == FNR {for (i = 1; i <= NF; i++) gone[$i]; next}
+		{for (i = 1; i <= NF; i++) if ($i ~ /^PATH: / && substr($i, 7) in gone) next; print}' \
+		"${work}/${s}.missing" "${index}" > "${work}/index"
+	mv "${work}/index" "${index}"
+done
+# The recipes of now, not those this job was started with.
+git -C "${top}" fetch -q --depth=1 "${remote}" main || die "cannot read the main branch"
+git -C "${top}" ls-tree -r --name-only FETCH_HEAD repo/yoicore/ |
+	sed -n 's|^repo/yoicore/\([^/]*\)/[^/]*/\([^/]*\)\.ebuild$|\1/\2|p' > "${work}/current"
+python3 "${top}/tools/binhost_shards.py" --current="${work}/current" ${KEEP_PUBLISHED:+--keep-published} "${pkgdir}" "${work}/remote" "${work}/out" "${shards[@]}"
+signed=()
+if [[ -n ${YOI_SUBKEYS:-} ]]; then
+	sign_indexes
+	signed=(Packages.asc)
+	msg "indexes signed"
+fi
+unset YOI_SUBKEYS YOI_KEY_PASSPHRASE
+
 # drop NAME ID: delete an asset.  One that is gone already (404) is no failure:
 # five attempts for each once blocked the lock for an hour.
 drop() {
@@ -220,7 +238,6 @@ upload() {
 	return 1
 }
 for s in "${shards[@]}"; do
-	retry load "${s}"
 	# Upload what is new or differs: a rebuild can reuse a binpkg name with other bytes.
 	awk '$2 == "uploaded" {print $3, $4}' "${work}/${s}.assets" | sort > "${work}/${s}.have"
 	# Files that neither the current nor the new index lists (a publisher died
@@ -273,7 +290,7 @@ sums() {
 }
 replaced=0
 for s in "${shards[@]}"; do
-	if [[ -f ${work}/remote/${s}/Packages ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
+	if [[ -f ${work}/remote/${s}/Packages && ! -s ${work}/${s}.missing ]] && awk '$1 == "Packages" {f = 1} END {exit !f}' "${work}/${s}.have" &&
 		same_index "${work}/remote/${s}/Packages" "${work}/out/${s}/Packages"; then
 		# An index and its signature are always replaced together: a client whose
 		# index did not change need not ask for the signature.

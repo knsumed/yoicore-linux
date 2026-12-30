@@ -75,6 +75,9 @@ if m := re.search(r"releases/tags/(.*)", url):
 elif m := re.search(r"releases/assets/(\d+)", url):
     rel, f = by_id(m[1])
     have = ids(rel)
+    if "Accept: application/octet-stream" in a:
+        sys.stdout.buffer.write((fake / rel / f).read_bytes())
+        sys.exit()
     n = have.pop(f)
     if "DELETE" in a:
         (fake / rel / f).unlink()
@@ -100,6 +103,7 @@ while (($#)); do
 	shift
 done
 file=$FAKE/${url##*/releases/download/}
+[[ ! -f ${file/github/stale} ]] || file=${file/github/stale}
 if [[ -f $file ]]; then cp "$file" "$out"; ((!code)) || printf 200; exit 0; fi
 if ((code)); then echo 'Not Found' > "$out"; printf 404; exit 0; fi
 exit 22
@@ -306,6 +310,33 @@ def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):
     subprocess.run(["sha256sum", "--quiet", "--check"], check=True, cwd=h.fake, text=True,
                    input="".join(ln + "/Packages\n" for ln in h.sums().splitlines()))
     h.bundle()
+
+
+def test_an_old_index_from_the_cache(tmp_path, key):
+    """The download address may still give the index before the last one."""
+    h = Host(tmp_path, key)
+    h.publish("1", signed=True)
+    shutil.copytree(h.fake / "packages", tmp_path / "stale/packages")
+    h.publish("2", signed=True)
+    file = h.fake / "packages/a__x__x-2-1.gpkg.tar"
+    assert "upload" not in h.publish("2", signed=True) and file.exists()
+
+
+def test_a_listed_file_that_is_missing(tmp_path, key):
+    h = Host(tmp_path, key)
+
+    def lose():
+        (h.fake / "packages/a__x__x-1-1.gpkg.tar").unlink()
+        have = json.loads((h.fake / "packages.ids").read_text())
+        del have["a__x__x-1-1.gpkg.tar"]
+        (h.fake / "packages.ids").write_text(json.dumps(have))
+    h.publish("1", signed=True)
+    lose()
+    h.publish("1", signed=True)
+    assert (h.fake / "packages/a__x__x-1-1.gpkg.tar").exists() and h.good("packages")
+    lose()
+    h.publish("2", signed=True)
+    assert "x-1-1" not in (h.fake / "packages/Packages").read_text()
 
 
 def test_a_key_that_is_not_the_published_one(tmp_path, key):
