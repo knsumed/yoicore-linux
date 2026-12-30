@@ -401,13 +401,14 @@ sudo rtcwake -m no -s 25
 loginctl suspend
 sleep 30
 sudo dmesg | grep 'PM: suspend exit'
-sudo loginctl unlock-sessions # KDE asks for the password now
+pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
+sudo loginctl unlock-sessions # KDE asks for the password now; Miracle unlocks too
 nmcli device
 SH
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
-		guest "pgrep -a '^(swaylock|i3lock|hyprlock)'" >>"${out}/lock.log" 2>&1 || {
+		guest '[ -s locked.log ] && cat locked.log' >>"${out}/lock.log" 2>&1 || {
 			echo "screen lock after sleep"
 			guest 'ps -eo pid,lstart,args | grep -iE "lock|idle"; sudo dmesg | grep -iE "segf|trap|killed"; tail -40 ~/.local/share/yoi/*.log ~/session.log 2>/dev/null' >>"${out}/lock.log" 2>&1 || true
 		}
