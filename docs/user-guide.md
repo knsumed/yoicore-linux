@@ -68,8 +68,9 @@ Then:
    Start the USB stick in UEFI mode (in the boot menu, the entry that says *UEFI*).
 6. In the installer, open **Disk**, choose the disk, then **Free space, keep the
    rest**. If this choice does not come, the panel on the right says why. If the power
-   went off during an earlier try, it names the partition that holds the space: delete
-   it in Disk Management first.
+   went off during an earlier try, a partition of that try still holds the space.
+   Delete it first in Disk Management: it has no letter, and nearly the size of the
+   space you made in step 3.
 7. Read the summary at **Install**: *Kept* lists the partitions that stay, *Created*
    what is added. Then type `YES`.
 

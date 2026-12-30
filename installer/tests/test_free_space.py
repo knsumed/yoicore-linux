@@ -73,7 +73,7 @@ def test_space_held_by_an_earlier_yoicore():
     text = json.loads(table(ESP, (disks.GUID_ROOT_X86_64, GIB, 100 * GIB - 1024**2)))
     text["partitiontable"]["partitions"][1]["name"] = "yoicore-root"
     why = disks.parse_free_space(json.dumps(text).encode())
-    assert "earlier yoiCore" in why and "/dev/nvme0n1p2" in why and "Shrink" not in why
+    assert "earlier yoiCore" in why and "/dev/nvme0n1p2 (99 GiB)" in why and "Shrink" not in why
 
 
 def test_bios_and_unreadable_disk_refused(monkeypatch):
