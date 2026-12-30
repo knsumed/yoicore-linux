@@ -66,3 +66,12 @@ def test_kernel():
     assert watch.kernel("6.18.71", releases("6.18.71")) is None
     assert "no longer maintained" in watch.kernel("6.18.71", releases("6.18.71", True))
     assert "no longer listed" in watch.kernel("6.18.71", releases("6.1.180"))
+
+
+def test_repairs_of_the_c_library(tmp_path):
+    for ver in ("2.43-r8", "2.43-r9", "2.44-r1"):
+        _ebuild(tmp_path, f"sys-libs/glibc-{ver}")
+    glibc = tmp_path / "sys-libs/glibc"
+    assert watch.repairs(glibc, "2.43-r8") == "2.43-r9"
+    assert watch.repairs(glibc, "2.43-r9") is None
+    assert "no longer" in watch.repairs(glibc, "2.42-r1")

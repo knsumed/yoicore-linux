@@ -16,6 +16,7 @@ kernel, or a package of URGENT), so that GitHub sends the maintainer an email.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import sys
@@ -26,6 +27,7 @@ from pathlib import Path
 import import_gentoo as ig
 
 KERNEL = "sys-kernel/vanilla-kernel"
+LIBC = "sys-libs/glibc"
 # Exposed to the network or to other users' files on every system.
 URGENT = {
     "app-admin/sudo", "app-arch/xz-utils", "app-crypt/gnupg", "app-misc/ca-certificates",
@@ -56,6 +58,17 @@ def newest(pkgdir: Path, slot: str | None, eclasses: list[Path]) -> str | None:
         return ig.choose_version(pkgdir, allow_testing=True, slot=slot, eclass_dirs=eclasses)[0]
     except (SystemExit, ValueError):
         return None
+
+
+def repairs(pkgdir: Path, ver: str) -> str | None:
+    """A newer revision of our version, or what is wrong with it: the C library stays on its
+    version, whose revisions bring the security repairs, until a rebuild moves it (C111)."""
+    revs = [v for v in (ig.ebuild_version(pkgdir.name, e) for e in pkgdir.glob("*.ebuild"))
+            if no_revision(v) == no_revision(ver)]
+    if not revs:
+        return f"{no_revision(ver)} is no longer repaired"
+    best = max(revs, key=functools.cmp_to_key(ig.vercmp))
+    return best if ig.vercmp(best, ver) > 0 else None
 
 
 def kernel(ours: str, releases: dict) -> str | None:
@@ -141,9 +154,11 @@ def main(argv: list[str] | None = None) -> int:
             gone.append(f"{cp} {ver}")
             continue
         new = newest(tree / cp, slot, eclasses)
+        if cp == LIBC and (new_rev := repairs(tree / cp, ver)):
+            urgent.append(f"{cp} {ver}: {new_rev}")
         # A revision of the same version is a repair of the recipe: ours has its own.
         if new and ig.vercmp(no_revision(new), no_revision(ver)) > 0:
-            (urgent if cp in URGENT else behind).append(f"{cp} {ver}: {new}")
+            (urgent if cp in URGENT and cp != LIBC else behind).append(f"{cp} {ver}: {new}")
 
     print(f"# Watch\n\n{compared} recipes compared: {len(urgent)} urgent, {len(behind)} behind, "
           f"{len(gone)} removed upstream.")
