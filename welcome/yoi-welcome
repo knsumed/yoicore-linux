@@ -135,6 +135,8 @@ PAGES = [("home", "Home"), ("updates", "Updates"), ("apps", "Apps"), ("games", "
 # Libraries, plugins and parts of the system say nothing to who looks for a program.
 NOT_APPS = re.compile(r"(acct|app-(alternatives|dicts|doc|eselect|vim|emacs|xemacs)|dev-|ros|sys-(libs|devel|kernel|firmware)"
                       r"|virtual|.*-(libs|plugins|frameworks|themes))")
+# As main_ones() of yoi: git is dev-vcs/git, not the library dev-ruby/git.
+LIBRARY = re.compile(r"dev-(?!(build|db|debug|lang|util|vcs)/)")
 
 STYLE = """
 QWidget { font-size: 15px; }
@@ -223,12 +225,12 @@ def found(text, known=(), words=()):
             continue
         source = line.split()[0]
         category, name = source.split("/", 1)
-        same = name.lower().removesuffix("-bin") == "-".join(words)
+        same = name.lower().removesuffix("-bin") == "-".join(words).removesuffix("-bin")
         if source in known or NOT_APPS.match(category) and not (same and category.startswith("dev-")):
             continue
         what = lines[i + 1].strip() if lines[i + 1:] and lines[i + 1].startswith("    ") else ""
         (exact if same else out).append((name, what, source))
-    return exact + out
+    return ([e for e in exact if not LIBRARY.match(e[2])] or exact) + out
 
 
 def day(date, now=None):
