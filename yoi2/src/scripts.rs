@@ -550,8 +550,8 @@ impl Scripts {
             self.env_update(root, false, &mut notes);
         }
         // After env-update: their scripts use the PATH of the new packages.
-        // shortcut: only in memory; a power cut before this leaves a new kernel
-        // out of /boot (the old one still starts). Save the list if that hurts.
+        // Only in memory: after a power cut before this, the next update
+        // installs these packages again (`world::Unfinished`).
         let mut held = std::mem::take(&mut *self.initramfs.lock().unwrap());
         held.sort_by_key(|h| h.0);
         let last = held.last().map(|h| h.0);

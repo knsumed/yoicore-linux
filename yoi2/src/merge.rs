@@ -868,6 +868,8 @@ fn check_collisions(
             Some(_) if other(&path).is_none() => {}
             Some(o) => collisions.push(format!("{rel}: belongs to {o}")),
             None if m.is_dir() || owners.protected(rel) => {}
+            // Its list of files was lost in a power cut.
+            None if old.is_empty() && owners.leaving.contains(cpv) => {}
             None => notes.push(format!("{cpv}: replaced the unowned file {rel}")),
         }
         if m.is_dir() {

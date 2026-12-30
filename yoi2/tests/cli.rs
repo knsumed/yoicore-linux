@@ -586,6 +586,124 @@ fn hold_download_and_clean() {
 }
 
 #[test]
+fn a_run_deletes_its_downloads() {
+    let mut w = World::new("downloads");
+    w.publish("app-misc/a-1", "", "", &[("a", Some("a"), 0o644)]);
+    w.publish("app-misc/b-1", "", "", &[("a", Some("b"), 0o644)]);
+    w.ok(&["refresh"]);
+    let here = |cpv: &str| w.root().join(format!("var/cache/yoi/pkgs/app-misc__{cpv}-1.gpkg.tar")).exists();
+    w.ok(&["--download-only", "install", "b"]);
+    w.ok(&["install", "a"]);
+    assert_eq!((here("a-1"), here("b-1")), (false, true), "only its own");
+    // Kept for the next try.
+    assert!(!w.yoi(&["install", "b"]).0 && here("b-1"));
+    assert!(w.ok(&["clean"]).contains("the downloaded packages are deleted") && !here("b-1"));
+}
+
+const UNFINISHED: &str = "var/lib/yoi/unfinished";
+
+#[test]
+fn an_update_cut_short_is_finished() {
+    let mut w = World::new("cut");
+    let file = |name: &'static str, v: &'static str| vec![(name, Some(v), 0o644)];
+    let kernel = "SLOT: 6.1\nDEFINED_PHASES: postinst\nk-2.ebuild: EAPI=8";
+    w.publish("app-misc/a-1", "", "", &file("a", "1"));
+    w.publish_as("sys-kernel/k-1", kernel, &file("k", "1"), &|m| m.to_vec());
+    w.publish("app-misc/z-1", "sys-kernel/k", "", &file("z", "1"));
+    w.ok(&["refresh"]);
+    w.ok(&["install", "a", "z"]);
+    assert_eq!(w.file(UNFINISHED), None);
+    w.entries.clear();
+    w.publish("app-misc/a-2", "", "", &file("a", "2"));
+    w.publish_as("sys-kernel/k-2", kernel, &file("k", "2"), &|m| m.to_vec());
+    w.publish("app-misc/z-2", "sys-kernel/k", "", &file("z", "2"));
+
+    // Killed while the script of k-2 runs, as by a power cut.
+    let (engine, log) = (w.dir.join("engine"), w.dir.join("log"));
+    let script = |then: &str| {
+        fs::write(&engine, format!("#!/bin/sh\necho \"$2 ${{1##*/}}\" >> '{}'\n{then}\n", log.display())).unwrap();
+        fs::set_permissions(&engine, fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let run = |w: &World, args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(w.root()).args(["--yes", "--unverified"]).args(args)
+            .env("YOI_BINHOST", format!("file://{}", w.dir.join("binhost").display())).env("YOI_EBUILD", &engine).output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
+    };
+    script("kill -9 $PPID");
+    let (ok, text) = run(&w, &["update"]);
+    assert!(!ok && w.file("k").as_deref() == Some("2"), "{text}");
+    let left = w.file(UNFINISHED).unwrap();
+    assert!(left.contains("sys-kernel/k-2:6.1\n") && left.contains("app-misc/z-2:0\n"), "{left}");
+    // What reached the disk only by name.
+    let vdb = w.root().join("var/db/pkg/sys-kernel/k-2");
+    for f in fs::read_dir(&vdb).unwrap() {
+        fs::write(f.unwrap().path(), "").unwrap();
+    }
+    fs::write(w.root().join("k"), "").unwrap();
+    let (ok, text) = w.yoi(&["check"]);
+    assert!(!ok && text.contains("sys-kernel/k-2: file list: lost in a power cut"), "{text}");
+
+    // Looking changes nothing.
+    let text = w.ok(&["--dry-run", "update"]);
+    assert!(text.contains("was interrupted") && text.contains("sys-kernel/k-2  (was 2)") && w.file(UNFINISHED).is_some(), "{text}");
+    // Another installation does not end it.
+    w.publish("app-misc/new-1", "", "", &file("new", "1"));
+    w.ok(&["refresh"]);
+    let text = w.ok(&["install", "new"]);
+    assert!(text.contains("sudo yoi update finishes it"), "{text}");
+    let left = w.file(UNFINISHED).unwrap();
+    assert!(left.contains("k-2:6.1") && !left.contains("new-1"), "{left}");
+
+    script("");
+    fs::remove_file(&log).unwrap();
+    let (ok, text) = run(&w, &["update"]);
+    assert!(ok && text.contains(":: the last update was interrupted: this one finishes it"), "{text}");
+    assert!(!text.contains("up to date") && !text.contains("unowned"), "{text}");
+    assert_eq!(["a", "k", "z"].map(|f| w.file(f).unwrap()), ["2", "2", "2"]);
+    assert_eq!(fs::read_to_string(&log).unwrap(), "postinst k-2.ebuild\n");
+    assert_eq!(w.file("var/db/pkg/sys-kernel/k-2/SLOT").unwrap().trim(), "6.1");
+    assert_eq!(w.file(UNFINISHED), None);
+    w.ok(&["check"]);
+    let text = w.ok(&["update"]);
+    assert!(text.contains("everything is up to date") && !text.contains("interrupted"), "{text}");
+}
+
+#[test]
+fn an_unfinished_update_ends_when_nothing_can_be_done() {
+    let mut w = World::new("ends");
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "a"]);
+    w.entries.clear();
+    w.publish("app-misc/other-1", "", "", &[("other", Some("1"), 0o644)]);
+    let record = w.root().join(UNFINISHED);
+    fs::create_dir_all(record.parent().unwrap()).unwrap();
+    // One is no longer offered, one no longer installed.
+    fs::write(&record, "app-misc/a-1:0\napp-misc/removed-1:0\n").unwrap();
+    let text = w.ok(&["--dry-run", "update"]);
+    assert!(text.contains("interrupted") && !text.contains("up to date") && record.exists(), "{text}");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("app-misc/a-1: not in the repository, kept") && text.contains("everything is up to date"), "{text}");
+    assert!(!record.exists() && !w.ok(&["update"]).contains("interrupted"));
+}
+
+#[test]
+fn what_a_failed_update_installed_stays() {
+    let mut w = World::new("fails");
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.publish("app-misc/b-1", "app-misc/a", "", &[("b", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "b"]);
+    w.publish("app-misc/a-2", "", "", &[("a", Some("2"), 0o644)]);
+    w.publish("app-misc/b-2", "app-misc/a", "", &[("a", Some("b"), 0o644)]);
+    // a-2 is whole and on the disk: not once more with each try.
+    for steps in ["Packages (2)", "Packages (1)"] {
+        let (ok, text) = w.yoi(&["update"]);
+        assert!(!ok && text.contains(steps) && text.contains("belongs to app-misc/a-2"), "{text}");
+    }
+}
+
+#[test]
 fn a_library_changes_under_its_users() {
     let mut w = World::new("abi");
     let add = |w: &mut World, cpv: &str, fields: &str, file: &str, text: &str| {

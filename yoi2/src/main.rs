@@ -5,7 +5,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{mpsc, Condvar, Mutex};
+use std::sync::{mpsc, Condvar, Mutex, OnceLock};
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
@@ -23,6 +23,7 @@ use yoi2::scripts::Scripts;
 use yoi2::vdb::{self, Installed};
 use yoi2::verify::{verify_gpkg, Keyring};
 use yoi2::snapshot::{self, Store};
+use yoi2::world::Unfinished;
 use yoi2::{bar, resolve, say, world};
 
 const USAGE: &str = "usage: yoi [options] <command> [names...]
@@ -421,7 +422,18 @@ fn load_index(o: &Opts) -> Result<&'static Index, String> {
 }
 
 fn installed(o: &Opts) -> Result<&'static [Installed], String> {
-    vdb::read_all(&o.root).map(|v| keep(v).as_slice()).map_err(|e| format!("installed packages: {e}"))
+    let mut all = vdb::read_all(&o.root).map_err(|e| format!("installed packages: {e}"))?;
+    if let Some(u) = unfinished(o)? {
+        // An entry that a power cut emptied.
+        for p in all.iter_mut().map(|i| &mut i.pkg).filter(|p| p.slot.is_empty()) {
+            p.slot = u.packages.get(&p.cpv).cloned().unwrap_or_default();
+        }
+    }
+    Ok(keep(all).as_slice())
+}
+
+fn unfinished(o: &Opts) -> Result<Option<Unfinished>, String> {
+    Unfinished::read(&o.root).map_err(|e| e.to_string())
 }
 
 fn confirm(o: &Opts, question: &str) -> bool {
@@ -503,6 +515,9 @@ fn install(o: &Opts) -> Result<(), String> {
             world::edit(&o.root, file, &add, &|_| false).map_err(|e| format!("{file}: {e}"))?;
         }
     }
+    if unfinished(o)?.is_some() {
+        say!("note: an earlier update was interrupted: sudo yoi update finishes it");
+    }
     Ok(())
 }
 
@@ -510,6 +525,7 @@ fn resolver<'a>(o: &Opts, idx: &'a Index, inst: &'a [Installed]) -> Result<Resol
     let mut r = Resolver::new(idx, inst);
     r.held = held(o)?;
     r.reinstall = o.reinstall;
+    r.unfinished = unfinished(o)?.into_iter().flat_map(|u| u.packages.into_keys()).collect();
     r.provided = world::provided(&o.root).map_err(|e| e.to_string())?;
     r.roots = roots_without(o, &[]).unwrap_or_else(|e| {
         say!("note: {e}; every installed package counts as asked for");
@@ -527,10 +543,18 @@ fn held(o: &Opts) -> Result<HashSet<String>, String> {
 }
 
 fn update(o: &Opts, idx: &Index) -> Result<(), String> {
+    let cut = unfinished(o)?.is_some();
+    if cut {
+        say!(":: the last update was interrupted: this one finishes it");
+    }
     let inst = installed(o)?;
     let plan = resolver(o, idx, inst)?.update_all().map_err(|e| e.join("\n       "))?;
-    apply(o, idx, inst, &plan)?;
-    if plan.steps.is_empty() {
+    let done = apply(o, idx, inst, &plan)?;
+    if cut && done {
+        // What is left in it cannot be had any more: the plan said so.
+        Unfinished::default().write(&o.root).map_err(|e| e.to_string())?;
+    }
+    if plan.steps.is_empty() && (done || !cut) {
         say!("everything is up to date");
     }
     if !o.dry_run && !o.download_only {
@@ -543,17 +567,25 @@ fn update(o: &Opts, idx: &Index) -> Result<(), String> {
 }
 
 /// Before the first change of an update; an update without it is still better
-/// than none.
-fn keep_version(o: &Opts, n: usize) {
-    static ONCE: AtomicBool = AtomicBool::new(false);
-    if o.root != Path::new("/") || snapshot::running().is_none() || ONCE.swap(true, Ordering::Relaxed) {
-        return;
+/// than none. `before`: the version kept by one that was interrupted; another
+/// would push out the last good one, a try at a time.
+fn keep_version(o: &Opts, n: usize, before: Option<u32>) -> Option<u32> {
+    static KEPT: OnceLock<Option<u32>> = OnceLock::new();
+    if o.root != Path::new("/") || snapshot::running().is_none() {
+        return None;
     }
     let s = if n == 1 { "" } else { "s" };
-    match Store::open().and_then(|store| store.take(&format!("before the update of {n} package{s}"))) {
-        Ok(id) => say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)"),
-        Err(e) => say!("note: no way back from this update: {e}"),
-    }
+    let keep = || {
+        let store = Store::open()?;
+        if let Some(id) = before.filter(|id| store.list().iter().any(|v| v.0 == *id)) {
+            say!(":: the system from before the interrupted update is still kept: version {id} (sudo yoi rollback)");
+            return Ok(id);
+        }
+        let id = store.take(&format!("before the update of {n} package{s}"))?;
+        say!(":: the system as it is now is kept: version {id} (sudo yoi rollback)");
+        Ok(id)
+    };
+    *KEPT.get_or_init(|| keep().map_err(|e: String| say!("note: no way back from this update: {e}")).ok())
 }
 
 fn rollback(o: &Opts) -> Result<(), String> {
@@ -688,6 +720,8 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         gate.0.lock().unwrap().insert(k);
         gate.1.notify_all();
     };
+    let mut left = unfinished(o)?.unwrap_or_default();
+    let mut flushing = false;
     let mut changed = None; // the owners, once files of the system may have changed
     let result = std::thread::scope(|sc| {
         let (tx, rx) = mpsc::channel::<(usize, Result<merge::Image, String>)>();
@@ -782,13 +816,16 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 say!("downloaded to {}", cache.display());
                 return Ok(false);
             }
+            let mut owners = load.unwrap().join().unwrap_or_else(|e| std::panic::resume_unwind(e)).map_err(|e| e.to_string())?;
             if o.command == "update" {
-                keep_version(o, n);
+                left.version = keep_version(o, n, left.version);
             }
+            left.packages.extend(plan.steps.iter().map(|s| &idx.pkgs[s.pkg]).map(|p| (p.cpv.clone(), p.slot_name().to_string())));
+            left.write(&o.root).map_err(|e| format!("nothing was installed: var/lib/yoi: {e}"))?;
+            flushing = snapshot::flush_on_commit(&o.root, true);
             if snapshot {
                 (0..n).for_each(&ahead);
             }
-            let mut owners = load.unwrap().join().unwrap_or_else(|e| std::panic::resume_unwind(e)).map_err(|e| e.to_string())?;
             let leaving = plan.steps.iter().flat_map(|s| s.replaces.into_iter().chain(s.removes.iter().map(|r| r.0)));
             owners.leaving = leaving.map(|j| inst[j].pkg.cpv.clone()).collect();
             owners.restore = o.reinstall;
@@ -813,6 +850,24 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         say!("note: {note}");
     }
     finish(&o.root, &owners, &scripts);
+    let ok = result.is_ok() && cleaned.is_ok();
+    // These are whole, and on the disk; the others count only if they are there.
+    let whole: HashSet<&str> = (0..merged.into_inner()).map(cpv).collect();
+    left.packages.retain(|p, _| !whole.contains(p.as_str()) && o.root.join(vdb::VDB).join(p).exists());
+    if ok && o.command == "update" && left.packages.is_empty() {
+        left.version = None;
+    }
+    if let Err(e) = left.write(&o.root) {
+        say!("note: var/lib/yoi: {e}");
+    }
+    if flushing {
+        snapshot::flush_on_commit(&o.root, false);
+    }
+    if ok {
+        for j in &jobs {
+            let _ = fs::remove_file(&j.dest);
+        }
+    }
     if result.is_ok() {
         say!(":: {n} package{} installed", if n == 1 { "" } else { "s" });
     }
@@ -872,6 +927,10 @@ fn finish(root: &Path, owners: &Owners, scripts: &Scripts) {
     for note in scripts.finish(root) {
         say!("note: {note}");
     }
+    sync_disks(root);
+}
+
+fn sync_disks(root: &Path) {
     unsafe extern "C" {
         fn syncfs(fd: i32) -> i32;
     }
@@ -1092,16 +1151,25 @@ fn unhold(o: &Opts) -> Result<(), String> {
 
 fn clean(o: &Opts) -> Result<(), String> {
     let dir = cache_dir(o).join("pkgs");
-    let size: u64 = fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| Some(e.metadata().ok()?.len())).sum();
     if o.dry_run {
+        let size: u64 = fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| Some(e.metadata().ok()?.len())).sum();
         say!("{} in {}", mib(size), dir.display());
         return Ok(());
     }
     let _ = fs::remove_dir_all(merge::stage_root(&o.root)); // of a run cut short
+    // Not the size of the files: a snapshot can still hold them.
+    sync_disks(&o.root);
+    let before = snapshot::free(&cache_dir(o))?;
     match fs::remove_dir_all(&dir) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.display())),
-        _ => say!("deleted {} of downloaded packages", mib(size)),
+        _ => {}
     }
+    if o.root == Path::new("/") && snapshot::running().is_some() {
+        Store::open()?.drop_downloads();
+    }
+    sync_disks(&o.root);
+    let freed = snapshot::free(&cache_dir(o))?.saturating_sub(before);
+    say!("the downloaded packages are deleted: {} freed", mib(freed));
     Ok(())
 }
 
@@ -1201,6 +1269,10 @@ fn check(o: &Opts) -> Result<(), String> {
                 let mut real = merge::Real::new(&o.root);
                 while let Some(&i) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let cpv = &inst[i].pkg.cpv;
+                    // Never empty but after a power cut, as its other files then.
+                    if fs::metadata(inst[i].dir.join("SLOT")).is_ok_and(|m| m.len() == 0) {
+                        bad.lock().unwrap().insert(format!("{cpv}: file list: lost in a power cut"));
+                    }
                     let entries = inst[i].contents().unwrap_or_else(|e| {
                         bad.lock().unwrap().insert(format!("{cpv}: file list: {e}"));
                         Vec::new()

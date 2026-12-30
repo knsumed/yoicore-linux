@@ -8,8 +8,12 @@
 //! Version N is the subvolume `@snapshots/N`, writable so that it can start,
 //! and /boot/yoi/N: its kernel, its initramfs, its grub.cfg and `info`.
 
+use crate::world::Unfinished;
+use std::ffi::{c_char, c_int, c_long, CString};
 use std::fs;
 use std::io::{self, Read};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -21,6 +25,8 @@ const GOING_BACK: &str = "/run/yoi/going-back";
 /// Left free on /boot for the kernel of the update, and on the disk.
 const BOOT_FREE: u64 = 200 << 20;
 const DISK_FREE: u64 = 3 << 30;
+/// Files take whole blocks, and the menu is written too.
+const SLACK: u64 = 1 << 20;
 
 /// What `/` is: its subvolume and its device; None: not made by our installer.
 pub fn running() -> Option<(String, String)> {
@@ -45,6 +51,68 @@ pub fn earlier() -> Option<u32> {
 /// become a version, as if it had been started from the menu.
 pub fn going_back() -> bool {
     Path::new(GOING_BACK).exists()
+}
+
+/// On btrfs, whether each commit takes the contents of new files along: else
+/// the names of files renamed into place reach the disk up to 30 s before what
+/// is in them, and a power cut leaves empty files. Returns whether it changed
+/// that. Only if `root` is a mount point: a directory of another system says
+/// nothing about what its disk should do.
+pub fn flush_on_commit(root: &Path, on: bool) -> bool {
+    let known = fs::canonicalize(root).ok().zip(fs::read_to_string("/proc/self/mountinfo").ok());
+    known.is_some_and(|(root, info)| flushes(&info, &root) == Some(!on)) && reconfigure(root, on).is_ok()
+}
+
+/// None: no btrfs is mounted there.
+fn flushes(mountinfo: &str, root: &Path) -> Option<bool> {
+    let f: Vec<&str> = mountinfo.lines().map(|l| l.split(' ').collect()).rfind(|f: &Vec<_>| f.get(4).map(Path::new) == Some(root))?;
+    let dash = f.iter().position(|w| *w == "-")?;
+    (f.get(dash + 1) == Some(&"btrfs")).then(|| f.last().is_some_and(|o| o.split(',').any(|o| o == "flushoncommit")))
+}
+
+/// Not `mount -o remount`: it would also apply what fstab says by now.
+fn reconfigure(root: &Path, on: bool) -> io::Result<()> {
+    unsafe extern "C" {
+        fn syscall(number: c_long, ...) -> c_long;
+    }
+    // The same numbers on every architecture.
+    const FSCONFIG: c_long = 431;
+    const FSPICK: c_long = 433;
+    const AT_FDCWD: c_int = -100;
+    const CLOEXEC: c_int = 1;
+    const SET_FLAG: c_int = 0;
+    const RECONFIGURE: c_int = 7;
+    let none = std::ptr::null::<c_char>();
+    let path = CString::new(root.as_os_str().as_bytes())?;
+    let option = if on { c"flushoncommit" } else { c"noflushoncommit" };
+    let done = |r: c_long| if r < 0 { Err(io::Error::last_os_error()) } else { Ok(r as c_int) };
+    // SAFETY: C strings that outlive the calls, and a descriptor that is ours.
+    unsafe {
+        let fs = OwnedFd::from_raw_fd(done(syscall(FSPICK, AT_FDCWD, path.as_ptr(), CLOEXEC))?);
+        done(syscall(FSCONFIG, fs.as_raw_fd(), SET_FLAG, option.as_ptr(), none, 0 as c_int))?;
+        done(syscall(FSCONFIG, fs.as_raw_fd(), RECONFIGURE, none, none, 0 as c_int)).map(|_| ())
+    }
+}
+
+/// Packages of an update, downloaded and unpacked: the versions do not keep
+/// them.
+fn drop_downloads(system: &Path) {
+    for dir in ["pkgs", "stage"].map(|d| system.join("var/cache/yoi").join(d)) {
+        // An absolute link leads to the system that runs.
+        if fs::canonicalize(&dir).is_ok_and(|real| real.starts_with(system)) {
+            let _ = fs::remove_dir_all(&dir);
+        }
+    }
+}
+
+/// The free space where `p` is.
+pub fn free(p: &Path) -> Result<u64, String> {
+    let out = cmd("df", &["--block-size=1", "--output=avail", &p.to_string_lossy()])?;
+    out.lines().last().and_then(|l| l.trim().parse().ok()).ok_or_else(|| format!("df: {out}"))
+}
+
+fn sizes(files: &[PathBuf]) -> u64 {
+    files.iter().filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum()
 }
 
 fn cmd(program: &str, args: &[&str]) -> Result<String, String> {
@@ -167,18 +235,46 @@ impl Store {
         self.numbers().last().map_or(1, |n| n + 1)
     }
 
+    /// The files of /boot that a version keeps.
+    fn in_use(&self) -> Result<Vec<PathBuf>, String> {
+        let mut all = files(&self.boot)?;
+        all.push(self.boot.join("grub/grub.cfg"));
+        Ok(all)
+    }
+
+    /// The same file in another version than `id`, the newest.
+    fn copy_of(&self, f: &Path, id: u32) -> Option<PathBuf> {
+        let others = self.numbers().into_iter().rev().filter(|n| *n != id);
+        others.map(|n| self.kept(n).join(f.file_name().unwrap())).find(|c| same(c, f))
+    }
+
+    /// The files of version `id`, and where each goes.
+    fn to_restore(&self, id: u32) -> Result<Vec<(PathBuf, PathBuf)>, String> {
+        let kept = files(&self.kept(id))?.into_iter().filter(|f| !f.ends_with("info"));
+        Ok(kept.map(|f| {
+            let name = f.file_name().unwrap();
+            let to = if name == "grub.cfg" { self.boot.join("grub/grub.cfg") } else { self.boot.join(name) };
+            (f, to)
+        }).collect())
+    }
+
+    /// What /boot must have free to go back to version `id`.
+    fn need_for(&self, id: u32) -> Result<u64, String> {
+        let mut new = self.in_use()?;
+        new.retain(|f| self.copy_of(f, 0).is_none());
+        new.extend(self.to_restore(id)?.into_iter().filter(|(from, to)| !same(from, to)).map(|(from, _)| from));
+        Ok(sizes(&new))
+    }
+
     /// `info` comes last: without it the version does not count.
     fn save_boot(&self, id: u32, reason: &str) -> Result<(), String> {
         let dir = self.kept(id);
         fs::create_dir_all(&dir).map_err(text(&dir))?;
-        let mut from = files(&self.boot)?;
-        from.push(self.boot.join("grub/grub.cfg"));
-        let older: Vec<PathBuf> = self.numbers().into_iter().filter(|n| *n != id).map(|n| self.kept(n)).collect();
-        for f in &from {
+        for f in &self.in_use()? {
             let name = f.file_name().unwrap();
             // A link to the copy of another version, never to the file in use:
             // that one may be written again in place.
-            match older.iter().rev().map(|d| d.join(name)).find(|c| same(c, f)) {
+            match self.copy_of(f, id) {
                 Some(c) => fs::hard_link(&c, dir.join(name)).map_err(text(&c))?,
                 None => copy(f, &dir.join(name))?,
             }
@@ -189,11 +285,8 @@ impl Store {
 
     fn restore_boot(&self, id: u32) -> Result<(), String> {
         let dir = self.kept(id);
-        let kept: Vec<PathBuf> = files(&dir)?.into_iter().filter(|f| !f.ends_with("info")).collect();
-        for f in &kept {
-            let name = f.file_name().unwrap();
-            let to = if name == "grub.cfg" { self.boot.join("grub/grub.cfg") } else { self.boot.join(name) };
-            copy(f, &to)?;
+        for (f, to) in self.to_restore(id)? {
+            copy(&f, &to)?;
         }
         // A kernel whose modules this version does not have.
         for f in files(&self.boot)? {
@@ -236,23 +329,17 @@ impl Store {
         Ok(())
     }
 
-    fn free(&self, p: &Path) -> Result<u64, String> {
-        let out = cmd("df", &["--block-size=1", "--output=avail", &p.to_string_lossy()])?;
-        out.lines().last().and_then(|l| l.trim().parse().ok()).ok_or_else(|| format!("df: {out}"))
-    }
-
     /// Deletes what a cut left behind, then the oldest versions until `keep`
-    /// remain and there is room.
-    fn make_room(&self, keep: usize, spare: &[u32]) -> Result<(), String> {
+    /// remain and there is room: on /boot, and on the disk.
+    fn make_room(&self, keep: usize, spare: &[u32], boot: &dyn Fn() -> Result<u64, String>, disk: u64) -> Result<(), String> {
         let whole: Vec<u32> = self.list().iter().map(|v| v.0).collect();
         for id in self.numbers().into_iter().filter(|n| !whole.contains(n)) {
             self.delete(id)?;
         }
-        let need: u64 = files(&self.boot)?.iter().filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum();
+        let room = || Ok::<bool, String>(free(&self.boot)? >= boot()? && free(&self.top)? >= disk);
         let mut left = whole.len();
         for id in whole.into_iter().filter(|n| !spare.contains(n)) {
-            let room = self.free(&self.boot)? > need + BOOT_FREE && self.free(&self.top)? > DISK_FREE;
-            if left <= keep && room {
+            if left <= keep && room()? {
                 return Ok(());
             }
             self.delete(id)?;
@@ -260,34 +347,39 @@ impl Store {
             cmd("btrfs", &["subvolume", "sync", &self.top.to_string_lossy()])?;
             left -= 1;
         }
-        if self.free(&self.boot)? < need + BOOT_FREE || self.free(&self.top)? < DISK_FREE {
-            return Err("the disk or /boot is nearly full".into());
-        }
-        Ok(())
+        if room()? { Ok(()) } else { Err("the disk or /boot is nearly full".into()) }
     }
 
     /// Keeps the system as it is now.
     pub fn take(&self, reason: &str) -> Result<u32, String> {
-        self.make_room(KEEP - 1, &[])?;
+        self.make_room(KEEP - 1, &[], &|| Ok(sizes(&files(&self.boot)?) + BOOT_FREE), DISK_FREE)?;
         let id = self.next();
         self.save_boot(id, reason)?;
         self.entry(id, "").ok_or("grub.cfg has no entry that can be copied")?;
         let from = self.top.join("@");
         cmd("btrfs", &["subvolume", "snapshot", &from.to_string_lossy(), &self.subvolume(id).to_string_lossy()])?;
+        drop_downloads(&self.subvolume(id));
         self.write_menu()?;
         Ok(id)
+    }
+
+    /// Also from the versions that an older yoi made with them.
+    pub fn drop_downloads(&self) {
+        let versions = self.numbers().into_iter().map(|n| self.subvolume(n));
+        versions.chain([self.top.join("@")]).for_each(|s| drop_downloads(&s));
     }
 
     /// The next start uses version `id`; the system of now becomes a version
     /// too.  Cut at any moment, the menu still starts version `id`.
     pub fn go_back(&self, id: u32, running: Option<u32>) -> Result<u32, String> {
         let spare: Vec<u32> = running.into_iter().chain([id]).collect();
-        self.make_room(KEEP, &spare)?;
+        self.make_room(KEEP, &spare, &|| Ok(self.need_for(id)? + SLACK), 0)?;
         let (system, new) = (self.top.join("@"), self.top.join("@new"));
         if new.exists() {
             cmd("btrfs", &["subvolume", "delete", &new.to_string_lossy()])?;
         }
         cmd("btrfs", &["subvolume", "snapshot", &self.subvolume(id).to_string_lossy(), &new.to_string_lossy()])?;
+        Unfinished::default().write(&new).map_err(text(&new))?;
         let now = self.next();
         self.save_boot(now, &format!("before going back to {id}"))?;
         fs::rename(&system, self.subvolume(now)).map_err(text(&system))?;
@@ -295,6 +387,7 @@ impl Store {
         self.write_menu()?;
         self.restore_boot(id)?;
         cmd("sync", &[])?;
+        drop_downloads(&self.subvolume(now));
         // It is done, with or without this.
         let _ = fs::write(GOING_BACK, "");
         Ok(now)
@@ -329,6 +422,32 @@ mod tests {
     }
 
     #[test]
+    fn where_commits_take_the_files_along() {
+        let info = "25 1 0:22 /@ / rw,noatime shared:1 - btrfs /dev/vda4 rw,compress=zstd:3,subvol=/@\n\
+            30 25 8:3 / /boot rw - ext4 /dev/vda3 rw\n31 25 0:22 /x /mnt rw - btrfs /dev/vda4 rw,flushoncommit,subvol=/x\n";
+        let at = |p: &str| flushes(info, Path::new(p));
+        assert_eq!([at("/"), at("/boot"), at("/mnt"), at("/mnt/root")], [Some(false), None, Some(true), None]);
+        assert!(!flush_on_commit(Path::new("/proc"), true));
+    }
+
+    #[test]
+    fn versions_lose_only_their_own_downloads() {
+        let dir = fs::canonicalize(std::env::temp_dir()).unwrap().join(format!("yoi-downloads-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let s = Store { top: dir.join("top"), boot: dir.join("boot") };
+        let cache = |system: PathBuf| system.join("var/cache");
+        for system in [s.subvolume(1), dir.join("running")] {
+            fs::create_dir_all(cache(system).join("yoi/pkgs/a")).unwrap();
+        }
+        fs::create_dir_all(s.subvolume(2).join("var")).unwrap();
+        std::os::unix::fs::symlink(cache(dir.join("running")), cache(s.subvolume(2))).unwrap();
+        s.drop_downloads();
+        assert!(cache(s.subvolume(1)).join("yoi").exists() && !cache(s.subvolume(1)).join("yoi/pkgs").exists());
+        assert!(cache(dir.join("running")).join("yoi/pkgs/a").exists());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn boot_files_come_back() {
         let dir = std::env::temp_dir().join(format!("yoi-snapshot-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -359,6 +478,11 @@ mod tests {
         fs::write(s.kept(1).join("grub.cfg"), "broken").unwrap();
         s.write_menu().unwrap();
         assert_eq!(fs::read_to_string(s.boot.join("grub/custom.cfg")).unwrap().matches("menuentry '").count(), 1);
+        // Going back copies the new kernel and menu into a version, and the
+        // old ones to their place.
+        assert_eq!(s.need_for(2).unwrap(), ("changed".len() + "two".len() + "new".len() + "one".len() + CFG.len()) as u64);
+        s.save_boot(4, "again").unwrap();
+        assert_eq!(s.need_for(2).unwrap(), ("one".len() + CFG.len()) as u64);
         s.restore_boot(2).unwrap();
         assert_eq!(fs::read_to_string(s.boot.join("vmlinuz-1")).unwrap(), "one");
         assert!(!s.boot.join("vmlinuz-2").exists());

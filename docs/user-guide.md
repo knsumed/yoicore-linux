@@ -140,7 +140,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Files of a package | `yoi files NAME` | `pacman -Ql` |
 | Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
 | Check installed files | `yoi check NAME` | `pacman -Qkk` |
-| Delete the downloaded packages | `sudo yoi clean` | `pacman -Scc` |
+| Delete the downloaded packages (`yoi` keeps them only after an error or `--download-only`) | `sudo yoi clean` | `pacman -Scc` |
 | Go back to the system before an update (btrfs) | `sudo yoi rollback` | - |
 
 `yoi` is the only package manager, and it is written in Rust.
@@ -181,6 +181,9 @@ sudo yoi update
 ```
 
 This downloads the package list, then updates every package. Nothing is compiled.
+
+If the power fails or an error stops it, run `sudo yoi update` again: it says
+that it finishes the interrupted update, and installs again what may be damaged.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO

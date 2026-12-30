@@ -117,6 +117,9 @@ pub struct Resolver<'a> {
     pub reinstall: bool,
     /// `category/name` of the packages the user keeps at their version.
     pub held: HashSet<String>,
+    /// Installed by an update that was interrupted: they are installed again,
+    /// `category/name-version`.
+    pub unfinished: HashSet<String>,
     /// What the user asked for and the base system: never removed for a
     /// blocker, and updated to new slots.
     pub roots: Vec<Atom>,
@@ -143,6 +146,7 @@ impl<'a> Resolver<'a> {
             targets: Vec::new(),
             reinstall: false,
             held: HashSet::new(),
+            unfinished: HashSet::new(),
             roots: Vec::new(),
             provided: Vec::new(),
         }
@@ -185,7 +189,8 @@ impl<'a> Resolver<'a> {
             };
             let p = &self.index.pkgs[i];
             match self.installed_same_slot(p) {
-                Some(j) if !self.reinstall && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
+                Some(j) if !self.reinstall && !self.unfinished.contains(&p.cpv)
+                    && self.installed[j].pkg.cpv == p.cpv && !p.updates(&self.installed[j].pkg) => {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
                 }
@@ -212,6 +217,8 @@ impl<'a> Resolver<'a> {
             let mut same_slot = self.in_slot(cur).map(|i| &self.index.pkgs[i]).peekable();
             if same_slot.peek().is_none() && state.stays(j) {
                 plan.warnings.push(format!("{}: not in the repository, kept", cur.cpv));
+            } else if self.unfinished.contains(&cur.cpv) && state.stays(j) && !self.in_slot(cur).any(|i| self.index.pkgs[i].cpv == cur.cpv) {
+                plan.warnings.push(format!("{} is not installed again: this version is no longer in the repository", cur.cpv));
             }
             if self.held.contains(cp_of(&cur.cpv))
                 && let Some(p) = same_slot.find(|p| p.updates(cur)) {
@@ -249,6 +256,11 @@ impl<'a> Resolver<'a> {
             // the slot; `yoi hold` does.
             if self.index.pkgs[i].cpv().version > *have && !out.iter().any(|&o| self.key(o) == self.key(i)) {
                 out.push(i);
+            }
+        }
+        for p in self.installed.iter().map(|i| &i.pkg).filter(|p| self.unfinished.contains(&p.cpv)) {
+            if !out.iter().any(|&o| self.key(o) == (cp_of(&p.cpv), p.slot_name())) {
+                out.extend(self.in_slot(p).filter(usable).find(|&i| self.index.pkgs[i].cpv == p.cpv));
             }
         }
         out
@@ -1225,6 +1237,26 @@ mod tests {
         let inst = system(&[("a/foo-1", ""), ("a/user-1", "a/foo")]);
         let err = install(&idx, &inst, &["a/foo-ng"]).unwrap_err();
         assert!(err.contains("a/foo-ng-2 blocks the installed a/foo-1, which a/user-1 needs"), "{err}");
+    }
+
+    #[test]
+    fn an_interrupted_update_is_done_again() {
+        let update = |list: &[(&str, &str)], inst: &[(&str, &str)], hold: &str| {
+            let (idx, inst) = (repo(list), system(inst));
+            let mut r = Resolver::new(&idx, &inst);
+            r.held.insert(hold.into());
+            r.unfinished = ["a/lib-2", "a/app-2", "a/gone-2"].map(String::from).into();
+            let plan = r.update_all().unwrap();
+            (done(&idx, &inst, &plan), plan.warnings.join("; "))
+        };
+        // Only what is installed, each once, a newer one instead.
+        let inst = [("a/app-2", "a/lib"), ("a/lib-2", ""), ("a/other-1", "")];
+        let (steps, notes) = update(&[("a/app-3", "a/lib"), ("a/lib-2", ""), ("a/other-1", ""), ("a/gone-2", "")], &inst, "a/lib");
+        assert_eq!((steps, notes.as_str()), (vec!["a/lib-2".to_string(), "a/app-3".into()], ""));
+        // The newer one does not fit, or this one is gone: the others go on.
+        let (steps, notes) = update(&[("a/app-3", "a/nowhere"), ("a/app-2", "a/lib"), ("a/lib-1", ""), ("a/other-1", "")], &inst, "");
+        assert_eq!(steps, ["a/app-2"]);
+        assert!(notes.contains("a/lib-2 is not installed again: this version is no longer in the repository"), "{notes}");
     }
 
     #[test]
