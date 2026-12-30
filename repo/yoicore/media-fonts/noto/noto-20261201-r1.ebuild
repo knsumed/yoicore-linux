@@ -34,8 +34,8 @@ src_install() {
 
 	# Allow to drop some fonts optionally for people that want to save
 	# disk space. Following ArchLinux options.
-	# yoiCore: before fonts.dir is made, which would list them.
-	use extra || rm install-hinted/Noto*{Condensed,SemiBold,Extra}*.ttf || die
+	# yoiCore: before fonts.dir is made, which would list them. -f: 740 names match twice.
+	use extra || rm -f install-hinted/Noto*{Condensed,SemiBold,Extra}*.ttf || die
 
 	FONT_S="${S}/install-hinted/" font_src_install
 }

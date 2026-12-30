@@ -552,8 +552,16 @@ Systems installed with an ISO of 2026-12-30 or before have the driver in any cas
 it. Without an NVIDIA card, this removes it (1 GB):
 
 ```sh
+sudo yoi update
 sudo yoi install @yoicore-hardware-common
 sudo yoi remove @yoicore-hardware
+```
+
+If advina was chosen in the installer, the last two are:
+
+```sh
+sudo yoi install @yoicore-advina @yoicore-hardware-common www-client/firefox-bin
+sudo yoi remove @yoicore-desktop
 ```
 
 - It supports the GTX 16 and RTX series and later. For the GTX 750, 900 and

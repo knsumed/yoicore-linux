@@ -94,6 +94,7 @@ class Executor:
             finally:    # also the command beside it: nothing may still write on the disk
                 for p in procs:
                     p.kill()
+                for p in procs:
                     with contextlib.suppress(subprocess.TimeoutExpired):    # a dead disk
                         p.wait(timeout=10)
 
