@@ -577,7 +577,10 @@ def test_desktop_sets_and_login_screens(name):
 
     atoms = set(members(f"yoicore-desktop-{name}"))
     st = steps.build_steps(make_plan(desktop=name))
-    assert any(s.argv[-3:] == (f"@yoicore-desktop-{name}", "@yoicore-hardware", "sys-apps/flatpak") for s in st)
+    wanted = (f"@yoicore-desktop-{name}", "@yoicore-hardware", "sys-apps/flatpak")
+    assert any(s.argv[-3:] == wanted for s in st)
+    unpack = next(s for s in st if s.title == "Unpack the system and start the download of the desktop")
+    assert unpack.beside[-4:] == ("/mnt/yoicore/var/cache/yoi/pkgs", *wanted)
     # installkernel may make an initramfs in the chroot, only while packages are installed.
     around = [i for i, s in enumerate(st) if steps.CHROOT_CHECK in f"{s.path} {s.argv}"]
     assert [i + 1 for i in around[:1]] == [i - 1 for i in around[1:]] == [
@@ -587,7 +590,12 @@ def test_desktop_sets_and_login_screens(name):
     assert {"dbus", "elogind", "NetworkManager", "bluetooth", "power-profiles-daemon"} <= services
     assert "dhcpcd" not in services
     assert {"ufw", "avahi-daemon", "cupsd", "ipp-usb", "zram-init", "cronie"} <= services
-    assert "@yoicore-daily" in (SETS / "yoicore-hardware").read_text()
+    # A system with the first set keeps the driver of NVIDIA; the installer takes the other without a card.
+    driver, common = "x11-drivers/nvidia-drivers", set(members("yoicore-hardware-common"))
+    assert common < set(members("yoicore-hardware")) and driver in set(members("yoicore-hardware")) - common
+    assert "@yoicore-daily" in (SETS / "yoicore-hardware-common").read_text()
+    st = steps.build_steps(make_plan(desktop=name, nvidia=False))
+    assert any(s.argv[-3:] == (wanted[0], "@yoicore-hardware-common", wanted[2]) for s in st)
     assert {"net-misc/networkmanager", "net-wireless/bluez", "sys-auth/elogind",
             "sys-power/power-profiles-daemon"} <= atoms
     # Members of "input" read all that is typed: only login screens, never the user.
@@ -607,6 +615,25 @@ def test_desktop_sets_and_login_screens(name):
         assert "display-manager" in services and "greetd" not in services
         assert "gui-libs/display-manager-init" in atoms
         assert f'DISPLAYMANAGER="{login}"' in conf["etc/conf.d/display-manager"]
+
+
+@pytest.mark.skipif(not SETS.is_dir(), reason="the source archive has no recipes")
+def test_advina_without_a_card_of_nvidia_is_the_same_but_for_the_driver():
+    st = steps.build_steps(make_plan(desktop="advina", nvidia=False))
+    install = next(s.argv for s in st if s.title.startswith("Install the desktop"))
+    listed = [line for line in (SETS / "yoicore-desktop").read_text().split("\n") if line and line[0] != "#"]
+    assert [a.replace("hardware-common", "hardware") for a in install[-3:]] == listed
+
+
+def test_nvidia_card(tmp_path):
+    assert not disks.nvidia_card(tmp_path)
+    for i, (vendor, kind) in enumerate([("0x10de", "0x040300"), ("0x8086", "0x030000")]):
+        (d := tmp_path / f"sys/bus/pci/devices/{i}").mkdir(parents=True)
+        (d / "vendor").write_text(vendor + "\n")
+        (d / "class").write_text(kind + "\n")
+    assert not disks.nvidia_card(tmp_path)      # its sound part alone, or another card
+    (tmp_path / "sys/bus/pci/devices/0/class").write_text("0x030200\n")     # a laptop's second card
+    assert disks.nvidia_card(tmp_path)
 
 
 def test_session_files_with_another_name():
@@ -896,6 +923,27 @@ def test_executor_shows_steps_retries_and_logs(tmp_path, monkeypatch):
     with pytest.raises(InstallError):
         ex.execute([steps.run("Bad", "sh", "-c", "echo why; exit 1")])
     assert "why" in ex.tail(12)
+
+
+def test_a_command_beside_a_step(tmp_path, monkeypatch):
+    ex, done = Executor(log_path=tmp_path / "log", out=io.StringIO()), tmp_path / "done"
+    # Its failure is none of the step.
+    ex.execute([steps.run("Unpack", "sleep", "0.5", beside=("sh", "-c", f"touch {done}; echo no; exit 1"))])
+    assert done.exists() and "no" in ex.tail(2)
+    # When the step ends, fails or is stopped, nothing goes on writing on the disk.
+    started = []
+    popen = subprocess.Popen
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: started.append(popen(*a, **k)) or started[-1])
+    ex.execute([steps.run("Unpack", "true", beside=("sleep", "60"))])
+    assert [p.returncode for p in started] == [0, -9]
+    started.clear()
+    with pytest.raises(InstallError, match="exit 3"):
+        ex.execute([steps.run("Unpack", "sh", "-c", "exit 3", beside=("sleep", "60"))])
+    assert [p.returncode for p in started] == [3, -9]
+    monkeypatch.setattr(ex, "_show", lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
+    with pytest.raises(InstallError):
+        ex.execute([steps.run("Unpack", "sleep", "60", beside=("sleep", "60"))])
+    assert [p.returncode for p in started[2:]] == [-9, -9]
 
 
 def test_failure_goes_back_to_the_menu(monkeypatch, tmp_path):

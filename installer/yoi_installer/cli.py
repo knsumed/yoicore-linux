@@ -95,6 +95,7 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
     executor = executor or Executor(log_path=None if args.dry_run else args.log,
                                     dry_run=args.dry_run, out=out)
     while True:
+        plan.nvidia = disks.nvidia_card()
         steps = build_steps(plan)
         cleanup = [run_step("Release the disk after failure", "sh", "-c", RELEASE, "sh", plan.disk,
                             plan.target)]

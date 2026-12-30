@@ -32,12 +32,13 @@ class Step:
     append: bool = False             # for write: append instead of replace
     tries: int = 1                   # downloads: Wi-Fi may drop for a moment
     network_wait: int = 600          # seconds at most, before another try
+    beside: tuple[str, ...] = ()     # a command that runs meanwhile, ends with it, and may fail
     fstab: tuple[tuple[str, str, str, str, int], ...] = field(default=())
 
 
-def run(title, *argv, stdin=None, secret=False, cwd=None, tries=1, network_wait=600) -> Step:
+def run(title, *argv, stdin=None, secret=False, cwd=None, tries=1, network_wait=600, beside=()) -> Step:
     return Step(title, "run", tuple(str(a) for a in argv), stdin, secret, cwd, tries=tries,
-                network_wait=network_wait)
+                network_wait=network_wait, beside=tuple(str(a) for a in beside))
 
 
 def write(title, path: Path, content: str, mode=0o644, append=False) -> Step:
@@ -164,7 +165,10 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
         run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
         # The medium's own squashfs (C54): the live system boots from it too.
-        run("Unpack the system", "unsquashfs", "-force", "-no-progress", "-dest", t, rootfs),
+        run("Unpack the system" + (" and start the download of the desktop" if plan.desktop != "none" else ""),
+            "unsquashfs", "-force", "-no-progress", "-dest", t, rootfs,
+            beside=("unshare", "--mount", "sh", "-c", DOWNLOAD, "sh", t / "var/cache/yoi/pkgs",
+                    *_desktop_packages(plan)) if plan.desktop != "none" else ()),
     ]
 
     # --- 3. configuration files ---------------------------------------------------------
@@ -321,6 +325,12 @@ MAKE_SUBVOLUMES = """root=$1 t=$2; shift 2
 mkdir -p "$t" && mount "$root" "$t" || exit
 for name; do btrfs subvolume create "$t/$name" || exit; done
 umount "$t\""""
+
+# The live system has the packages of the image, so its yoi finds what the new one will need.
+# The files go to the new disk, not into memory; the mount ends with this process. It is stopped
+# with the unpacking: the installation goes on with the download, and unpacks packages meanwhile.
+DOWNLOAD = """mkdir -p "$1" /var/cache/yoi/pkgs && mount --bind "$1" /var/cache/yoi/pkgs && shift &&
+exec yoi --yes --no-scripts --download-only install "$@\""""
 
 # An earlier attempt, or a system found on the disk (LVM, swap), may hold it.
 RELEASE = """if mountpoint -q "$2"; then
@@ -537,14 +547,21 @@ def _input_method(plan: InstallPlan, t: Path) -> tuple[tuple[str, ...], list[Ste
                             "export XMODIFIERS=@im=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx\n")]
 
 
+def _desktop_packages(plan: InstallPlan) -> tuple[str, ...]:
+    # 362 MiB of driver only for its card; @yoicore-hardware adds it later.
+    hardware = "@yoicore-hardware" if plan.nvidia else "@yoicore-hardware-common"
+    # @yoicore-desktop is advina with @yoicore-hardware (drivers) and flatpak.
+    if plan.desktop != "advina":
+        sets = (f"@yoicore-desktop-{plan.desktop}", hardware, "sys-apps/flatpak")
+    else:
+        sets = ("@yoicore-desktop",) if plan.nvidia else ("@yoicore-advina", hardware, "www-client/firefox-bin")
+    return sets + _input_method(plan, plan.target)[0]
+
+
 def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
     """The desktop's set from the yoiCore binhost (C54), its login screen and services."""
     login = DESKTOPS[plan.desktop][1]
-    # @yoicore-desktop is advina with @yoicore-hardware (drivers) and flatpak.
-    sets = (("@yoicore-desktop",) if plan.desktop == "advina"
-            else (f"@yoicore-desktop-{plan.desktop}", "@yoicore-hardware", "sys-apps/flatpak"))
-    typing, typing_steps = _input_method(plan, t)
-    sets += typing
+    sets = _desktop_packages(plan)
     # greetd's compositors reach the display and the keyboard through seatd, the others
     # through elogind. Not the group "input": every program could read what is typed.
     # plugdev: NetworkManager lets its members add networks without a password.
@@ -568,7 +585,7 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
                "install", *sets, tries=3),
         run("Restore the check of new kernels", "rm", "-f", t / CHROOT_CHECK),
         *_login_steps(plan, t, login),
-        *typing_steps,
+        *_input_method(plan, t)[1],
         chroot(plan, f"Let {plan.user.name} use the display, Wi-Fi and printers", "usermod", "--append",
                "--groups", groups, plan.user.name),
     ]

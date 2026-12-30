@@ -270,6 +270,10 @@ machine, not on real hardware.
 | Wayland window managers: Hyprland, niri, sway, river, Wayfire, labwc… | `@yoicore-desktop-hyprland`… | tuigreet, in text mode (greetd) |
 | X11 window managers: i3, awesome, bspwm, dwm, Qtile, xmonad, Openbox, Fluxbox, IceWM… | `@yoicore-desktop-i3`… | LightDM |
 
+The collection of wallpapers of KDE Plasma (255 MB) is a package of its own:
+`sudo yoi install kde-plasma/plasma-workspace-wallpapers`. If you use one of its pictures,
+run this before `sudo yoi remove --unneeded`.
+
 A few more have a set that the installer does not offer, because they do not
 build or were never started: see `ls /usr/share/yoicore/repo/sets`.
 
@@ -282,7 +286,7 @@ If a set is unknown, run `sudo yoi update` first. Install the set and enable wha
 every desktop needs:
 
 ```sh
-sudo yoi install @yoicore-desktop-xfce @yoicore-hardware sys-apps/flatpak
+sudo yoi install @yoicore-desktop-xfce @yoicore-hardware-common sys-apps/flatpak
 sudo rc-update add elogind boot
 for s in dbus NetworkManager bluetooth power-profiles-daemon switcheroo-control \
   iio-sensor-proxy ufw avahi-daemon cupsd ipp-usb zram-init cronie; do
@@ -533,16 +537,32 @@ sudo rc-service chronyd start
 ## Graphics drivers and firmware
 
 Firmware (`sys-kernel/linux-firmware`) and processor microcode are part of
-every installation. `@yoicore-hardware`, which the installer adds with every desktop, brings
-sound firmware, Intel video decoding, Vulkan and the NVIDIA driver. AMD and
-Intel graphics need nothing more. For a desktop added later:
+every installation. `@yoicore-hardware-common`, which the installer adds with every desktop,
+brings sound firmware, Intel video decoding and Vulkan. AMD and Intel graphics need nothing more.
+
+**NVIDIA.** The driver is version 595, with modules already built for the published
+kernel. The installer adds it when an NVIDIA card is in the computer. For a card that you
+put in later (nouveau shows the desktop until then), run this and restart:
 
 ```sh
 sudo yoi install @yoicore-hardware
 ```
 
-**NVIDIA.** The driver is version 595, with modules already built for the published
-kernel.
+Systems installed with an ISO of 2026-12-30 or before have the driver in any case, and keep
+it. Without an NVIDIA card, this removes it (1 GB):
+
+```sh
+sudo yoi update
+sudo yoi install @yoicore-hardware-common
+sudo yoi remove @yoicore-hardware
+```
+
+If advina was chosen in the installer, the last two are:
+
+```sh
+sudo yoi install @yoicore-advina @yoicore-hardware-common www-client/firefox-bin
+sudo yoi remove @yoicore-desktop
+```
 
 - It supports the GTX 16 and RTX series and later. For the GTX 750, 900 and
   10 series NVIDIA stopped at 580, which is not packaged.

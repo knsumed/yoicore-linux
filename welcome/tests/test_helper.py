@@ -179,9 +179,22 @@ def test_desktop(ran, monkeypatch, tmp_path):
     assert ("rc-update", "del", "greetd", "default") in ran and ("rc-update", "add", "display-manager", "default") in ran
     ran.clear()
     monkeypatch.setitem(H["main"].__globals__, "show", lambda *a: ran.append(a) or int("install" in a))
-    assert H["main"](["desktop", "gnome"]) == 1
-    assert [a for a in ran if a[0] != "flock"] == [("yoi", "--yes", "update"), ("yoi", "--yes", "install",
-                                                    "@yoicore-desktop-gnome", "@yoicore-hardware", "sys-apps/flatpak")]
+    for card, hardware in ((True, "@yoicore-hardware"), (False, "@yoicore-hardware-common")):
+        ran.clear()
+        monkeypatch.setitem(H["main"].__globals__, "nvidia_card", lambda card=card: card)
+        assert H["main"](["desktop", "gnome"]) == 1
+        assert [a for a in ran if a[0] != "flock"] == [("yoi", "--yes", "update"), ("yoi", "--yes", "install",
+                                                        "@yoicore-desktop-gnome", hardware, "sys-apps/flatpak")]
+
+
+def test_the_card_of_nvidia_and_not_its_sound_or_another_card(tmp_path):
+    for i, (vendor, kind) in enumerate([("0x10de", "0x040300"), ("0x8086", "0x030000")]):
+        (d := tmp_path / f"sys/bus/pci/devices/{i}").mkdir(parents=True)
+        (d / "vendor").write_text(vendor + "\n")
+        (d / "class").write_text(kind + "\n")
+    assert not H["nvidia_card"](tmp_path)
+    (tmp_path / "sys/bus/pci/devices/0/class").write_text("0x030200\n")     # a laptop's second card
+    assert H["nvidia_card"](tmp_path)
 
 
 def test_desktops_are_those_of_the_window_and_the_installer(monkeypatch):

@@ -1,0 +1,17 @@
+# yoiCore hardware support for every computer (architecture C53): firmware, CPU
+# microcode, audio firmware and video decoding (AMD, Intel). Mesa's drivers come from
+# VIDEO_CARDS (profile). The installer takes this one when no NVIDIA card is there.
+@yoicore-daily
+sys-kernel/linux-firmware
+sys-firmware/intel-microcode
+sys-firmware/sof-firmware
+net-wireless/wireless-regdb
+media-libs/libva-intel-media-driver
+media-libs/libva-intel-driver
+media-libs/vulkan-loader
+# Laptops: fingerprint reader, screen that turns, programs on the second graphics card
+sys-auth/fprintd
+gnome-extra/iio-sensor-proxy
+sys-power/switcheroo-control
+# Firmware updates of computers that read them only at start-up
+sys-apps/fwupd-efi

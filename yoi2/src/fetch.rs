@@ -118,7 +118,7 @@ impl Client {
     /// not change.
     pub fn get(&self, uri: &str, tag: Option<&str>) -> io::Result<Option<(Vec<u8>, String)>> {
         retry(uri, || {
-            let Some((body, tag)) = self.open(uri, 0, tag)? else { return Ok(None) };
+            let Some((body, tag, _)) = self.open(uri, 0, tag, 0)? else { return Ok(None) };
             let mut data = Vec::new();
             body.take(MAX_LIST + 1).read_to_end(&mut data).map_err(|e| io::Error::other(format!("{uri}: {e}")))?;
             if data.len() as u64 > MAX_LIST {
@@ -128,14 +128,16 @@ impl Client {
         })
     }
 
-    /// What `uri` gives, and its tag; `None`: `tag` is still current.
-    fn open(&self, uri: &str, size: u64, tag: Option<&str>) -> io::Result<Option<(Box<dyn Read>, String)>> {
+    /// What `uri` gives, its tag, and whether that begins at byte `from`, not at
+    /// the start; `None`: `tag` is still current.
+    #[allow(clippy::type_complexity)]
+    fn open(&self, uri: &str, size: u64, tag: Option<&str>, from: u64) -> io::Result<Option<(Box<dyn Read>, String, bool)>> {
         if let Some(path) = uri.strip_prefix("file://") {
             let f = fs::File::open(path).map_err(|e| match e.kind() {
                 io::ErrorKind::NotFound => io::Error::new(e.kind(), format!("{uri}{NOT_FOUND}")),
                 k => io::Error::new(k, format!("{uri}: {e}")),
             })?;
-            return Ok(Some((Box::new(f), String::new())));
+            return Ok(Some((Box::new(f), String::new(), false)));
         }
         // The whole body has a time limit: a big package on a slow line
         // (20 kB/s) must still fit.
@@ -151,6 +153,9 @@ impl Client {
                 .build();
             if let Some(t) = tag.filter(|t| t.starts_with(['"', 'W'])) {
                 req = req.header("If-None-Match", t);
+            }
+            if from > 0 {
+                req = req.header("Range", format!("bytes={from}-"));
             }
             req.call().map_err(|e| match e {
                 ureq::Error::StatusCode(404) => io::Error::new(io::ErrorKind::NotFound, format!("{uri}{NOT_FOUND}")),
@@ -185,26 +190,35 @@ impl Client {
         if new.is_empty() {
             new = header(&resp, "etag");
         }
-        Ok(Some((Box::new(resp.into_body().into_reader()), new)))
+        let rest = from > 0 && resp.status() == 206;
+        Ok(Some((Box::new(resp.into_body().into_reader()), new, rest)))
     }
 
     /// Copies `uri` (http, https or file) of about `size` bytes to `dest`
-    /// through `dest.part`.
+    /// through `dest.part`; what a cut download left there is not asked for
+    /// again. [`verify`] finds out if the two halves are not of one file.
     fn save(&self, uri: &str, dest: &Path, size: u64) -> io::Result<()> {
         let part = dest.with_extension("part");
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)?;
         }
-        let Some((body, _)) = self.open(uri, size, None)? else {
+        let Some((body, _, rest)) = self.open(uri, size, None, cut(dest, size))? else {
             return Err(io::Error::other(format!("{uri}: no answer")));
         };
-        let mut out = fs::File::create(&part)?;
-        io::copy(&mut Named(body, uri), &mut Counted(&mut out)).inspect_err(|_| {
-            let _ = fs::remove_file(&part);
+        let mut out = if rest { fs::OpenOptions::new().append(true).open(&part)? } else { fs::File::create(&part)? };
+        io::copy(&mut Named(body, uri), &mut Counted(&mut out)).inspect_err(|e| {
+            if e.kind() == io::ErrorKind::StorageFull {
+                let _ = fs::remove_file(&part);
+            }
         })?;
         drop(out);
         fs::rename(&part, dest)
     }
+}
+
+/// How much of `dest`, of `size` bytes, an earlier download left.
+fn cut(dest: &Path, size: u64) -> u64 {
+    fs::metadata(dest.with_extension("part")).map_or(0, |m| if m.len() < size { m.len() } else { 0 })
 }
 
 /// What is written also moves the progress bar.
@@ -356,6 +370,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                     then(i, job);
                     continue;
                 }
+                crate::bar::add(cut(&job.dest, job.pkg.size));
                 let r = retry(&job.url, || {
                     client.save(&job.url, &job.dest, job.pkg.size).and_then(|_| verify(&job.dest, job.pkg))
                 });
@@ -440,6 +455,50 @@ mod tests {
         parse_binrepos(&text, &mut repos);
         assert!(repos.len() >= 28 && repos.iter().all(|r| r.verify_signature));
         assert!(repos[27].uri.ends_with("/packages-28"), "{}", repos[27].uri);
+    }
+
+    #[test]
+    fn a_cut_download_goes_on_where_it_stopped() {
+        use std::io::{BufRead, BufReader, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/a", server.local_addr().unwrap());
+        // The line is cut; the rest; all, from a server without ranges; the
+        // rest of another file, then all of it.
+        let answers = [
+            ("200 OK\r\nContent-Length: 7", "pay", ""),
+            ("206 Partial Content\r\nContent-Length: 4", "load", "bytes=3-"),
+            ("200 OK\r\nContent-Length: 7", "payload", "bytes=3-"),
+            ("206 Partial Content\r\nContent-Length: 4", "load", "bytes=3-"),
+            ("200 OK\r\nContent-Length: 7", "payload", ""),
+        ];
+        let served = std::thread::spawn(move || {
+            for (head, body, range) in answers {
+                let (mut c, _) = server.accept().unwrap();
+                let asked = BufReader::new(&c)
+                    .lines()
+                    .map_while(|l| l.ok().filter(|l| !l.is_empty()))
+                    .find_map(|l| l.to_lowercase().strip_prefix("range: ").map(str::to_string));
+                assert_eq!(asked.unwrap_or_default(), range);
+                write!(c, "HTTP/1.1 {head}\r\nConnection: close\r\n\r\n{body}").unwrap();
+            }
+        });
+        let dir = std::env::temp_dir().join(format!("yoi-cut-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let (dest, part) = (dir.join("a.tar"), dir.join("a.part"));
+        fs::write(&dest, "payload").unwrap();
+        let mut p = Pkg::default();
+        p.set("SIZE", "7");
+        p.set("SHA1", &hash_file::<sha1::Sha1>(&dest).unwrap());
+        for left in [None, Some("pay"), Some("old")] {
+            fs::remove_file(&dest).unwrap();
+            left.iter().for_each(|l| fs::write(&part, l).unwrap());
+            let jobs = [Job { pkg: &p, url: url.clone(), dest: dest.clone() }];
+            assert!(fetch_all(&Client::direct(), &jobs, 1, true, &|_, _| ()).is_empty());
+            assert_eq!(fs::read(&dest).unwrap(), b"payload");
+            assert!(!part.exists());
+        }
+        served.join().unwrap();
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
