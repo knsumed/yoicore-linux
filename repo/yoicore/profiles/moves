@@ -11,5 +11,5 @@
 # The source build ended: its users get the binary package, which is kept up to date.
 move app-office/libreoffice app-office/libreoffice-bin
 
-# Arduino IDE 1.8.19 is the last 1.x and cannot compile with the AVR compiler of today.
+# Arduino IDE 1 needs an AVR compiler of the system, which we do not have; IDE 2 downloads its own.
 move dev-embedded/arduino dev-embedded/arduino-ide
