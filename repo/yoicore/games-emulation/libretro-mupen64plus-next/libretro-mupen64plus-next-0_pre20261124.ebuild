@@ -27,6 +27,7 @@ src_compile() {
 	local myemakeargs=(
 		HAVE_PARALLEL_RDP=1
 		HAVE_PARALLEL_RSP=1
+		WITH_DYNAREC=x86_64 # it reads ARCH, which is amd64 here
 	)
 	libretro-core_src_compile
 }
