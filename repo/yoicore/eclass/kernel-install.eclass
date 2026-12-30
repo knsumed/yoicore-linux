@@ -724,7 +724,7 @@ kernel-install_pkg_postrm() {
 	fi
 
 	# Clean up dead symlinks
-	find -L "${EROOT}/lib/modules/${KV_FULL}" -type l -delete
+	[[ ! -d ${EROOT}/lib/modules/${KV_FULL} ]] || find -L "${EROOT}/lib/modules/${KV_FULL}" -type l -delete
 }
 
 # @FUNCTION: kernel-install_pkg_config

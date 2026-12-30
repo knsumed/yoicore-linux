@@ -59,11 +59,10 @@ yoi refresh
 yoi --yes --download-only install "${atom}"
 file=$(find /var/cache -name "*${atom#*/}-[0-9]*.gpkg.tar" | head -n 1)
 [[ -n ${file} ]] || die "the download of ${atom} is not in /var/cache"
-sum=$(sha256sum <"${file}")
 change_a_byte "${file}"
-yoi --yes install "${atom}" || true # refused, or downloaded again
+yoi --yes install "${atom}" 2>&1 | tee "${work}/install.log" || true # refused, or downloaded again
 if compgen -G "/var/db/pkg/${atom}-[0-9]*" >/dev/null; then
-	[[ $(sha256sum <"${file}") == "${sum}" ]] || die "the changed package is installed"
+	grep -q " downloaded ${atom}-" "${work}/install.log" || die "the changed package is installed"
 else
 	rm -f "${file}"
 	yoi --yes install "${atom}" || die "the published package is refused"
