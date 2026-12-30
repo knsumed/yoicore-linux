@@ -118,7 +118,6 @@ dev-embedded/esp-idf
 dev-embedded/esp-idf-panic-decoder
 dev-embedded/esp-idf-size
 dev-embedded/flip-link
-dev-embedded/freaklabs-boards
 dev-embedded/freertos-gdb
 dev-embedded/fwup
 dev-embedded/icdprog

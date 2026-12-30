@@ -2,6 +2,7 @@
 # terminal, editor, documents, pictures, archives, system monitor, disks,
 # screenshots, screen lock, network, sound, Bluetooth, login screen
 app-arch/file-roller
+app-crypt/pinentry-gnome3
 app-editors/gedit
 app-text/evince
 budgie-base/budgie-backgrounds

@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools flag-o-matic fortran-2 shell-completion toolchain-funcs
+inherit autotools flag-o-matic fortran-2 shell-completion toolchain-funcs stored-cc
 
 # latest git commit for R bash completion:
 #   https://github.com/deepayan/rcompletion
@@ -259,6 +259,11 @@ src_install() {
 
 	# Finally, an extra copy of this started showing up at some point...
 	rm "${ED}"/usr/$(get_libdir)/R/COPYING || die
+
+	# yoiCore: install.packages() compiles with what is stored here.
+	stored-cc_replace "${ED}"/usr/$(get_libdir)/R/{etc/Makeconf,bin/libtool}
+	sed -i 's/llvm-strip/strip/' "${ED}"/usr/$(get_libdir)/R/etc/Renviron || die
+	! grep llvm- "${ED}"/usr/$(get_libdir)/R/etc/Renviron || die
 }
 
 pkg_postinst() {

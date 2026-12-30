@@ -1,6 +1,7 @@
 # yoiCore desktop: Pantheon of elementary OS (Wayland), complete: panel with all its
 # indicators, dock, settings with all their pages, login screen and applications
 app-arch/file-roller
+app-crypt/pinentry-gnome3
 app-text/evince
 gnome-base/gnome-keyring
 gnome-base/gvfs

@@ -105,13 +105,16 @@ src_compile() {
 
 	export GOARCH=$(go-env_goarch)
 	export GOOS=$(go-env_goos)
-	export CC_FOR_TARGET=$(tc-getCC)
-	export CXX_FOR_TARGET=$(tc-getCXX)
+	# yoiCore: go keeps these names and calls them for every program with C code;
+	# cc and c++ are on every system (GCC), Clang is not.
+	export CC_FOR_TARGET=cc
+	export CXX_FOR_TARGET=c++
 	use arm && export GOARM=$(go-env_goarm)
 	use x86 && export GO386=$(go-env_go386)
 
 	cd src
 	bash -x ./make.bash || die "build failed"
+	[[ $(env -u CC -u CXX ../bin/go env CC CXX) == $'cc\nc++' ]] || die "go keeps another compiler"
 }
 
 src_test() {

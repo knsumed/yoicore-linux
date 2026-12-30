@@ -4,6 +4,7 @@
 # Clearlooks theme needs gtk-engines.
 app-accessibility/at-spi2-core
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/l3afpad
 gnome-base/dconf
 gnome-base/gnome-keyring

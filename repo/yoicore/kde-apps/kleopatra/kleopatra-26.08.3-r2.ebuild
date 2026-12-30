@@ -56,6 +56,7 @@ DEPEND="
 RDEPEND="${DEPEND}
 	|| ( >=app-crypt/gnupg-2.1 app-crypt/freepg )
 	app-crypt/paperkey
+	app-crypt/pinentry-qt
 "
 
 PATCHES=( "${FILESDIR}/${P}-lower-pim-deps.patch" )

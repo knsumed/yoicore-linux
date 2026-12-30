@@ -1247,3 +1247,9 @@ x11-misc/polybar network
 media-libs/glycin-loaders heif jpegxl
 media-libs/libheif gdk-pixbuf
 xfce-base/tumbler pdf
+
+# OpenMP with GCC, the first compiler of a new system: without it, a program that
+# asks for it does not find omp.h
+sys-devel/gcc openmp
+# The keyring of the desktop keeps the passwords of git (credential.helper libsecret)
+dev-vcs/git keyring

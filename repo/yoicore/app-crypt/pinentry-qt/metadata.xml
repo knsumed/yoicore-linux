@@ -2,10 +2,7 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
 	<maintainer type="project">
-		<email>embedded@gentoo.org</email>
-		<name>Embedded Gentoo</name>
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
 	</maintainer>
-	<upstream>
-		<remote-id type="github">arduino/Arduino</remote-id>
-	</upstream>
 </pkgmetadata>

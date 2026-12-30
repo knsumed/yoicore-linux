@@ -5,7 +5,7 @@ EAPI=8
 
 RUST_OPTIONAL="yes"
 
-inherit autotools flag-o-matic multiprocessing rust
+inherit autotools flag-o-matic multiprocessing rust stored-cc
 
 MY_P="${PN}-$(ver_cut 1-3)"
 
@@ -305,6 +305,14 @@ src_install() {
 	if use examples; then
 		dodoc -r sample
 	fi
+
+	# yoiCore: gems with C code are built with what is stored here.
+	local rbconfig=$(echo "${ED}/usr/$(get_libdir)/ruby/${RUBYVERSION}"/*/rbconfig.rb)
+	stored-cc_replace "${rbconfig}"
+	# GCC refuses these flags, which configure adds for Clang.
+	sed -E -i 's/-(fdeclspec|W(extra-tokens|division-by-zero|shorten-64-to-32)) ?//g' "${rbconfig}" || die
+	cc $(sed -nE 's/^  CONFIG\["warnflags"\] = "(.*)"$/\1/p' "${rbconfig}") -E -x c /dev/null >/dev/null ||
+		die "GCC refuses flags in ${rbconfig}"
 
 	dodoc NEWS.md README*
 	dodoc -r doc

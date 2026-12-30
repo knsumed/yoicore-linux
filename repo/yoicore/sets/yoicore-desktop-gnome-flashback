@@ -3,6 +3,7 @@
 # pictures, archives, system monitor, disks, screenshots, network, sound, Bluetooth
 app-accessibility/at-spi2-core
 app-arch/file-roller
+app-crypt/pinentry-gnome3
 app-editors/gedit
 app-text/evince
 gnome-base/dconf

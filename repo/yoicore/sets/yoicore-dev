@@ -9,6 +9,7 @@ dev-debug/valgrind
 dev-debug/ltrace
 dev-python/pip
 dev-python/virtualenv
+dev-vcs/git-gui
 dev-vcs/git-lfs
 dev-util/ccache
 sys-devel/bc

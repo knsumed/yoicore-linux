@@ -2,6 +2,7 @@
 # login screen SDDM and the usual KDE programs; nothing here needs qtwebengine
 @yoicore-session-base
 app-accessibility/orca
+app-crypt/pinentry-qt
 app-pda/usbmuxd
 gui-apps/sddm
 gui-apps/wl-clipboard

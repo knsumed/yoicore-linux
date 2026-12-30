@@ -5,6 +5,7 @@
 # QtWebEngine.  gnome-extra/iio-sensor-proxy turns the screen
 # (rc-update add iio-sensor-proxy default).
 app-accessibility/at-spi2-core
+app-crypt/pinentry-qt
 app-misc/calindori
 gnome-base/dconf
 gnome-base/gsettings-desktop-schemas

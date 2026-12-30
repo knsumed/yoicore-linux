@@ -4,6 +4,7 @@
 # video, editor) and the matching GTK theme
 app-accessibility/at-spi2-core
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/ecrire
 app-misc/brightnessctl
 gnome-base/dconf

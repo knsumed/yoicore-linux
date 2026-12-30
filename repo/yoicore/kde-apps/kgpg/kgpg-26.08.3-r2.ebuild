@@ -48,6 +48,7 @@ DEPEND="${COMMON_DEPEND}
 "
 RDEPEND="${COMMON_DEPEND}
 	app-crypt/gnupg
+	app-crypt/pinentry-qt
 "
 
 PATCHES=( "${FILESDIR}/${PN}-26.08.2-optional-akonadi.patch" )

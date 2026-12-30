@@ -4,6 +4,7 @@
 # file names of x11-wm/enlightenment, so only one of the two can be installed.
 app-accessibility/at-spi2-core
 app-arch/xarchiver
+app-crypt/pinentry-gnome3
 app-editors/l3afpad
 app-misc/brightnessctl
 gnome-base/dconf

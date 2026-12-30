@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit flag-o-matic
+inherit flag-o-matic stored-cc
 
 DESCRIPTION="Programming language supporting functional, imperative & object-oriented styles"
 HOMEPAGE="https://ocaml.org/"
@@ -95,6 +95,20 @@ src_install() {
 		echo "TEXINPUTS=\"${EPREFIX}/usr/$(get_libdir)/ocaml/ocamldoc:\"" > "${T}"/99ocamldoc || die
 		doenvd "${T}"/99ocamldoc
 	fi
+
+	# yoiCore: ocamlopt calls the compiler it was built with, and a system has cc
+	# and ar, but not always Clang.  The names get spaces up to the old length:
+	# built with another compiler, compiler-libs has other checksums and all
+	# packages with ppxlib (about 60) would have to be built again.
+	local f size libdir="${ED}/usr/$(get_libdir)/ocaml"
+	for f in "${ED}"/usr/bin/ocaml* "${libdir}"/compiler-libs/ocamlcommon.{a,cma}; do
+		[[ -f ${f} && ! -L ${f} ]] || continue
+		size=$(stat -c %s "${f}") || die
+		LC_ALL=C sed -i -e 's/clang/cc   /g' -e 's/llvm-ar/ar     /g' "${f}" || die
+		[[ $(stat -c %s "${f}") == "${size}" ]] || die "${f} changed its size"
+	done
+	stored-cc_replace "${libdir}"/Makefile.config
+	"${ED}"/usr/bin/ocamlc.opt -config | grep -E 'clang|llvm' && die "ocaml keeps another compiler"
 
 	sed -i -e "s:lib:$(get_libdir):" "${T}"/ocaml.conf || die
 
