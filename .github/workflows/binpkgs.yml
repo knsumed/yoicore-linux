@@ -53,6 +53,8 @@ jobs:
       CHAIN: ${{ inputs.chain || github.run_id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # builds see the checkout
       - name: Prepare the runner
         run: |
           sudo tests/ci/bootstrap-step.sh prepare
@@ -163,6 +165,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # builds see the checkout
       - name: Fetch the binpkgs
         run: gh run download "${{ inputs.publish_run || github.run_id }}" -p 'binpkgs-[0-9]*' -D work/binpkgs
       - name: Publish

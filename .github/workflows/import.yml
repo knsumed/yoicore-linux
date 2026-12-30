@@ -31,6 +31,8 @@ jobs:
         part: ${{ fromJSON(inputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # builds see the checkout
       - name: Portage, its bash, Gentoo and GURU
         run: |
           sudo tests/ci/bootstrap-step.sh portage

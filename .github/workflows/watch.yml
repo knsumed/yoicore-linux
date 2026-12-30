@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false # builds see the checkout
           ref: main
       - name: Gentoo and GURU
         run: |

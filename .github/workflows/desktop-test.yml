@@ -42,6 +42,8 @@ jobs:
         desktop: ${{ fromJSON(inputs.desktops) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # builds see the checkout
       - name: QEMU and KVM
         timeout-minutes: 10
         run: |

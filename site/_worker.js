@@ -1,6 +1,9 @@
 // The site itself: serves site/ of the branch main, so a push is all it takes
 // to publish a page. Deployed once on Cloudflare Pages (docs/publishing.md).
 const BASE = "https://raw.githubusercontent.com/knsumed/yoicore-linux/main/site/";
+// Nothing from elsewhere, except the latest release that index.html asks for.
+const POLICY = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline'; " +
+  "connect-src https://api.github.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const TYPES = { html: "text/html", css: "text/css", svg: "image/svg+xml" };
 
 export default {
@@ -16,6 +19,8 @@ export default {
         "content-type": TYPES[name.split(".")[1]] + "; charset=utf-8",
         "cache-control": "public, max-age=300",
         "x-content-type-options": "nosniff",
+        "content-security-policy": POLICY,
+        "referrer-policy": "no-referrer",
       },
     });
   },

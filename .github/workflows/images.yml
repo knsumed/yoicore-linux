@@ -57,6 +57,7 @@ jobs:
           echo "source commit: $sha"
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false # builds see the checkout
           ref: ${{ steps.src.outputs.sha }}
       - name: Prepare the runner
         run: |

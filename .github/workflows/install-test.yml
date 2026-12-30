@@ -35,6 +35,8 @@ jobs:
         test: ${{ fromJSON(inputs.tests) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # builds see the checkout
       - name: QEMU, OVMF and KVM
         run: |
           # A line to the mirror that goes silent once took all of the ten minutes: give up early, try again.
