@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Floorp
+GenericName=Web Browser
+Comment=Browse the web
+Exec=floorp %u
+Icon=floorp
+Terminal=false
+StartupNotify=true
+StartupWMClass=floorp
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;application/x-xpinstall;application/pdf;
+Keywords=Internet;WWW;Browser;Web;Explorer;
+Actions=new-window;new-private-window;profilemanager;
+
+[Desktop Action new-window]
+Name=Open a New Window
+Exec=floorp --new-window %u
+
+[Desktop Action new-private-window]
+Name=Open a New Private Window
+Exec=floorp --private-window %u
+
+[Desktop Action profilemanager]
+Name=Open the Profile Manager
+Exec=floorp --ProfileManager
