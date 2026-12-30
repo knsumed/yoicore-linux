@@ -334,14 +334,14 @@ dev-libs/libuv-1.52.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 virtual/libelf-3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 cosmic-base/cosmic-app-library-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-applets-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
-cosmic-base/cosmic-bg-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-bg-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-comp-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-edit-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-files-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-greeter-1.12.0-r2	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-icons-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-idle-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
-cosmic-base/cosmic-initial-setup-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
+cosmic-base/cosmic-initial-setup-1.12.0-r2	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-launcher-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-meta-1.12.0-r1	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing
 cosmic-base/cosmic-monitor-1.12.0	cosmic-overlay@b4c81ced968869ed916942933e383f1ee39b7424	2026-12-18	testing

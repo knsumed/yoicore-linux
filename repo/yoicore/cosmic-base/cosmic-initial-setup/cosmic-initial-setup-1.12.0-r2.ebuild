@@ -10,7 +10,7 @@ inherit cosmic-de-r2 desktop
 DESCRIPTION="initial setup program for COSMIC DE"
 HOMEPAGE="https://github.com/pop-os/cosmic-initial-setup"
 
-SRC_URI="https://github.com/fsvm88/cosmic-overlay/releases/download/${PV}/${PN}-${PVR}.full.tar.zst"
+SRC_URI="https://github.com/fsvm88/cosmic-overlay/releases/download/${PV}/${PN}-${PV}-r1.full.tar.zst"
 
 # use cargo-license for a more accurate license picture
 LICENSE="GPL-3"
@@ -23,6 +23,14 @@ RDEPEND+="
 	=cosmic-base/cosmic-icons-$(ver_cut 1-2)*
 	!systemd? ( >=app-admin/openrc-settingsd-1.4.0-r1 )
 "
+
+src_prepare() {
+	cosmic-de-r2_src_prepare
+	# yoiCore: it turned the screen reader on for everybody at the first login.
+	sed -i 's/return cosmic::Task::done(Message::ScreenReaderEnabled(true).into());/return cosmic::Task::none();/' \
+		src/page/a11y.rs || die
+	grep -q 'ScreenReaderEnabled(true)' src/page/a11y.rs && die "screen reader still turned on"
+}
 
 src_install() {
 	dobin "$(cosmic-common_target_dir)/$PN"
