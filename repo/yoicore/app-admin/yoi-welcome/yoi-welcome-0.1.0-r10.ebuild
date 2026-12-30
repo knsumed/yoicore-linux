@@ -27,6 +27,7 @@ RDEPEND="
 	')
 	app-admin/yoi
 	app-misc/yoicore-branding
+	>=app-misc/yoicore-sets-0.1.0-r11
 	gnome-extra/polkit-gnome
 	sys-apps/pciutils
 	sys-auth/polkit

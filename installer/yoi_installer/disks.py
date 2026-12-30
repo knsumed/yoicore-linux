@@ -167,6 +167,12 @@ def firmware_mode(sys_root: Path = Path("/")) -> str:
     return "uefi" if (sys_root / "sys/firmware/efi").exists() else "bios"
 
 
+def nvidia_card(sys_root: Path = Path("/")) -> bool:
+    """Whether a graphics card (PCI class 03) of NVIDIA is in this computer."""
+    return any((d / "vendor").read_text().strip() == "0x10de" and (d / "class").read_text().startswith("0x03")
+               for d in (sys_root / "sys/bus/pci/devices").glob("*"))
+
+
 def network_status(sys_root: Path = Path("/")) -> str:
     """'connected (eth0)' when a default route exists, 'connecting (eth0)...' when a
     cable or Wi-Fi is up but has no address yet, else 'offline'."""

@@ -224,9 +224,17 @@ def login_screen(name, root="/"):
     return max(run("rc-update", "add", service, "default") for service in on)
 
 
+def nvidia_card(root="/"):
+    """Whether a graphics card (PCI class 03) of NVIDIA is here, as in the installer (disks.py)."""
+    return any((d / "vendor").read_text().strip() == "0x10de" and (d / "class").read_text().startswith("0x03")
+               for d in Path(root, "sys/bus/pci/devices").glob("*"))
+
+
 def desktop(name):
     """Installs a desktop next to the others; the system comes up to date first (and keeps a version to go back to)."""
-    sets = ["@yoicore-desktop"] if name == "advina" else [f"@yoicore-desktop-{name}", "@yoicore-hardware", "sys-apps/flatpak"]
+    # As in the installer (steps.py): the large driver of NVIDIA only for its card.
+    hardware = "@yoicore-hardware" if nvidia_card() else "@yoicore-hardware-common"
+    sets = ["@yoicore-advina", hardware, "www-client/firefox-bin"] if name == "advina" else [f"@yoicore-desktop-{name}", hardware, "sys-apps/flatpak"]
     return yoi("--yes", "update") or yoi("--yes", "install", *sets) or login_screen(name)
 
 

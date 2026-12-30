@@ -125,6 +125,7 @@ class InstallPlan:
     ssh_authorized_keys: tuple[str, ...] = ()
     # A key of DESKTOPS: installed from the yoiCore binhost (needs Internet).
     desktop: str = "none"
+    nvidia: bool = True             # a card of NVIDIA is there: install its driver
     # (name, password or None) of the network used during the installation.
     wifi: tuple[str, str | None] | None = None
     wifi_hidden: bool = False       # it does not announce its name

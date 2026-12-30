@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import shlex
@@ -58,6 +59,8 @@ class Executor:
                 cmd = f"(cd {shlex.quote(step.cwd)} && {cmd})"
             if step.stdin is not None:
                 cmd += " <<< [hidden]" if step.secret else " <<< " + repr(step.stdin)
+            if step.beside:
+                cmd += "  with: " + shlex.join(step.beside)
             return cmd
         if step.kind == "write":
             if step.append:
@@ -72,20 +75,27 @@ class Executor:
             start, position = time.monotonic(), log.tell()
             proc = subprocess.Popen(step.argv, cwd=step.cwd, stdout=log, stderr=subprocess.STDOUT,
                                     stdin=subprocess.DEVNULL if step.stdin is None else subprocess.PIPE)
-            if step.stdin is not None:
-                try:
-                    proc.stdin.write(step.stdin.encode())
-                    proc.stdin.close()
-                except BrokenPipeError:     # it failed already: its exit code tells
-                    pass
-            while True:
-                try:
-                    return proc.wait(timeout=1)
-                except subprocess.TimeoutExpired:
-                    self._show(int(time.monotonic() - start), self.tail(1, position))
-                except KeyboardInterrupt:
-                    proc.kill()
-                    raise
+            procs = [proc]
+            try:
+                if step.beside:
+                    procs.append(subprocess.Popen(step.beside, stdout=log, stderr=subprocess.STDOUT,
+                                                  stdin=subprocess.DEVNULL))
+                if step.stdin is not None:
+                    try:
+                        proc.stdin.write(step.stdin.encode())
+                        proc.stdin.close()
+                    except BrokenPipeError:     # it failed already: its exit code tells
+                        pass
+                while True:
+                    try:
+                        return proc.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        self._show(int(time.monotonic() - start), self.tail(1, position))
+            finally:    # also the command beside it: nothing may still write on the disk
+                for p in procs:
+                    p.kill()
+                    with contextlib.suppress(subprocess.TimeoutExpired):    # a dead disk
+                        p.wait(timeout=10)
 
     def tail(self, lines: int, position: int = 0) -> list[str]:
         """The last lines written in the log after a position."""
