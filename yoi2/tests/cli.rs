@@ -5,9 +5,10 @@
 
 use sha2::Digest;
 use std::fs;
+use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use yoi2::gpkg::build;
 use yoi2::verify::testkey;
 
@@ -81,6 +82,27 @@ impl World {
         let text = String::from_utf8_lossy(&out.stdout).into_owned()
             + &String::from_utf8_lossy(&out.stderr);
         (out.status.success(), text)
+    }
+
+    /// On a terminal, without --yes.
+    fn terminal(&self, answers: &str, args: &str) -> String {
+        let cmd = format!("{} --unverified --root {} {args}", env!("CARGO_BIN_EXE_yoi"), self.root().display());
+        let mut child = Command::new("script").args(["-qec", &cmd, "/dev/null"])
+            .env("YOI_BINHOST", format!("file://{}", self.dir.join("binhost").display()))
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(answers.as_bytes()).unwrap();
+        String::from_utf8_lossy(&child.wait_with_output().unwrap().stdout).replace("\r\n", "\n")
+    }
+
+    /// With these lines as the script of every phase ($2) of a package ($1).
+    fn scripted(&self, script: &str, args: &[&str]) -> (bool, String) {
+        let engine = self.dir.join("engine");
+        fs::write(&engine, format!("#!/bin/sh\n{script}\n")).unwrap();
+        fs::set_permissions(&engine, fs::Permissions::from_mode(0o755)).unwrap();
+        let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("--root").arg(self.root()).args(["--yes", "--unverified"]).args(args)
+            .env("YOI_BINHOST", format!("file://{}", self.dir.join("binhost").display())).env("YOI_EBUILD", &engine)
+            .env("PATH", format!("{}:{}", self.dir.join("bin").display(), std::env::var("PATH").unwrap())).output().unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
     }
 
     fn ok(&self, args: &[&str]) -> String {
@@ -681,6 +703,75 @@ fn an_update_cut_short_is_finished() {
 }
 
 #[test]
+fn a_power_cut_empties_new_configuration() {
+    let mut w = World::new("emptied");
+    for p in ["p", "q"] {
+        w.publish(&format!("app-misc/{p}-1"), "", "", &[("etc", D, 0), (&format!("etc/{p}"), Some("rules"), 0o644), (&format!("etc/{p}.none"), Some(""), 0o644)]);
+    }
+    w.ok(&["refresh"]);
+    w.ok(&["install", "p", "q"]);
+    for entry_too in [false, true] {
+        for p in ["p", "q"] {
+            fs::write(w.root().join("etc").join(p), "").unwrap();
+        }
+        if entry_too {
+            for f in fs::read_dir(w.root().join("var/db/pkg/app-misc/p-1")).unwrap() {
+                fs::write(f.unwrap().path(), "").unwrap();
+            }
+        }
+        fs::write(w.root().join(UNFINISHED), "app-misc/p-1:0\n").unwrap();
+        let text = w.ok(&["update"]);
+        assert_eq!(w.file("etc/p").as_deref(), Some("rules"), "{text}");
+        assert!(text.contains("etc/p was empty") && !w.root().join("etc/._cfg0000_p").exists(), "{text}");
+        assert_eq!((w.file("etc/q").as_deref(), w.file(UNFINISHED)), (Some(""), None), "the user's own choice");
+    }
+    w.ok(&["install", "--reinstall", "q"]);
+    assert_eq!(w.file("etc/q").as_deref(), Some(""));
+}
+
+#[test]
+fn a_cut_between_two_versions_heals() {
+    // As text, p-10 comes before p-9.
+    let mut w = World::new("twoversions");
+    let fields = |v: &str| format!("SLOT: 0\nDEFINED_PHASES: postrm\np-{v}.ebuild: EAPI=8");
+    for v in ["9", "10"] {
+        w.publish_as(&format!("app-misc/p-{v}"), &fields(v), &[("p", Some(v), 0o644)], &|m| m.to_vec());
+        w.ok(&["refresh"]);
+        if v == "9" {
+            w.ok(&["install", "p"]);
+        }
+    }
+    let (ok, text) = w.scripted("[ $2 != postrm ] || kill -9 $PPID", &["update"]);
+    assert!(!ok && w.ok(&["list"]).lines().count() == 2, "{text}");
+    let (ok, text) = w.scripted("", &["update"]);
+    assert!(ok && text.contains("p-10  (was 9)") && w.ok(&["list"]) == "app-misc/p 10\n", "{text}");
+    assert_eq!(w.file("p").as_deref(), Some("10"));
+    assert!(w.ok(&["update"]).contains("everything is up to date"));
+}
+
+#[test]
+fn a_kernel_whose_script_failed_is_installed_again() {
+    let mut w = World::new("failedscript");
+    // Read with bzip2, which this one is not.
+    fs::create_dir_all(w.dir.join("bin")).unwrap();
+    fs::write(w.dir.join("bin/bzip2"), "#!/bin/sh\ncat >/dev/null\nprintf '\\nkernel-install_install_all ()\\n'\n").unwrap();
+    fs::set_permissions(w.dir.join("bin/bzip2"), fs::Permissions::from_mode(0o755)).unwrap();
+    let kernel = "SLOT: 1\nDEFINED_PHASES: postinst\nk-1.ebuild: EAPI=8\nINHERITED: dist-kernel-utils\nenvironment.bz2: x";
+    w.publish_as("sys-kernel/k-1", kernel, &[("k", Some("1"), 0o644)], &|m| m.to_vec());
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    let fails = "[ $2 != postinst ] || exit 1";
+    let left = Some("sys-kernel/k-1:1\n");
+    for args in [&["install", "k", "a"][..], &["update"], &["update"]] {
+        let (ok, text) = w.scripted(fails, args);
+        assert!(ok && text.contains("yoi update installs sys-kernel/k-1 again until it works"), "{text}");
+        assert_eq!(w.file(UNFINISHED).as_deref(), left, "{text}");
+    }
+    let (ok, text) = w.scripted("", &["update"]);
+    assert!(ok && text.contains("sys-kernel/k-1  (was 1)") && w.file(UNFINISHED).is_none(), "{text}");
+}
+
+#[test]
 fn an_unfinished_update_ends_when_nothing_can_be_done() {
     let mut w = World::new("ends");
     w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
@@ -815,6 +906,13 @@ fn old_kernels_go() {
     let text = w.ok(&["update"]);
     assert!(!text.contains("newer kernels") && kernels(&w).lines().count() == 5 && left(&w).len() == 12, "{text}");
 
+    // The kernel of the ISO, in a chroot: which of ours works is not known.
+    running(&w, "6.17.60");
+    for args in [&["--dry-run", "update"][..], &["--dry-run", "remove", "--unneeded"]] {
+        let text = w.ok(args);
+        assert!(!text.contains("newer kernels") && !text.contains("vanilla-kernel-6.18.1\n"), "{text}");
+    }
+
     // The newest has no files in /boot: it does not count.
     running(&w, "6.18.2");
     add(&mut w, "6.18.12");
@@ -826,6 +924,10 @@ fn old_kernels_go() {
     assert!(!w.ok(&["update"]).contains("newer kernels"));
     assert!(!left(&w).iter().any(|f| f.contains("6.18.0-dist")), "{:?}", left(&w));
     w.ok(&["unhold", "vanilla-kernel"]);
+    // Nor do those that an interrupted update installed.
+    fs::write(w.root().join(UNFINISHED), "sys-kernel/vanilla-kernel-6.18.10:6.18.10\nsys-kernel/vanilla-kernel-6.18.3:6.18.3\n").unwrap();
+    assert!(!w.ok(&["--dry-run", "update"]).contains("newer kernels"));
+    fs::remove_file(w.root().join(UNFINISHED)).unwrap();
     let text = w.ok(&["--dry-run", "update"]);
     assert!(text.contains("newer kernels are there:\n  sys-kernel/vanilla-kernel-6.18.1\n\n") && kernels(&w).contains("6.18.1\n"), "{text}");
     assert!(!text.contains("6.18.1: not in"), "{text}");
@@ -883,6 +985,55 @@ fn sets_offer_what_they_gained_once() {
     w.ok(&["install", "d"]);
     w.ok(&["update"]);
     assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/a\napp-misc/d\napp-misc/e\n"));
+
+    // Without its set, d counts as new when another set gains it.
+    let profile = w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64");
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(profile.join("packages"), "*app-misc/e\n").unwrap();
+    w.ok(&["remove", "@desk", "d"]);
+    assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/e\n"));
+    fs::write(sets.join("other"), "app-misc/e\napp-misc/d\n").unwrap();
+    assert!(w.ok(&["update"]).contains("new in the sets you installed: d\n") && w.file("d").is_some());
+}
+
+#[test]
+fn a_set_member_that_does_not_fit_stops_no_other() {
+    let mut w = World::new("nofit");
+    for (p, deps) in [("tlp", "!app-misc/ppd"), ("ppd", ""), ("a", ""), ("c", ""), ("d", ""), ("e", "")] {
+        w.publish(&format!("app-misc/{p}-1"), deps, "", &[(p, Some("1"), 0o644)]);
+    }
+    let sets = w.root().join("usr/share/yoicore/repo/sets");
+    fs::create_dir_all(&sets).unwrap();
+    let set = |name: &str, members: &str| fs::write(sets.join(name), members.split(' ').map(|m| format!("app-misc/{m}\n")).collect::<String>()).unwrap();
+    const OFFERED: &str = "var/lib/yoi/set-members";
+    set("desk", "a");
+    set("more", "a");
+    w.ok(&["refresh"]);
+    w.ok(&["install", "@desk", "@more", "tlp"]);
+    fs::remove_file(w.root().join(OFFERED)).unwrap();
+    set("desk", "a ppd c d");
+    set("more", "a c");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("sudo yoi install c d\n") && text.contains("ppd of your sets cannot be installed now"), "{text}");
+    let text = w.terminal("n\n", "--dry-run update");
+    assert!(text.contains("though your sets have them: c, d\n"), "{text}");
+    let text = w.terminal("y\n", "update");
+    assert!(text.contains("not installed (new, or removed by you): c, d\n") && text.contains("Asked only once"), "{text}");
+    assert!(w.file("c").is_some() && w.file("d").is_some() && w.file("ppd").is_none(), "{text}");
+    assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/a\napp-misc/ppd\napp-misc/c\napp-misc/d\n"));
+    // Removed by the user, perhaps: it does not come when nothing blocks it.
+    w.ok(&["remove", "tlp"]);
+    assert!(!w.ok(&["update"]).contains("sets") && w.file("ppd").is_none());
+    // Gained now, and blocked only for now: offered later.
+    w.publish("app-misc/ng-1", "", "", &[("ng", Some("1"), 0o644)]);
+    w.publish("app-misc/block-1", "!app-misc/ng", "", &[("block", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "block"]);
+    set("desk", "a ppd c d ng e");
+    assert!(w.ok(&["update"]).contains("ng of your sets cannot be installed now") && w.file("e").is_some());
+    w.ok(&["remove", "block"]);
+    w.ok(&["update"]);
+    assert!(w.file("ng").is_some());
 }
 
 #[test]

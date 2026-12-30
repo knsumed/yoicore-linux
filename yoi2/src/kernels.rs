@@ -6,6 +6,7 @@
 use crate::index::cp_of;
 use crate::scripts::command;
 use crate::vdb::Installed;
+use crate::world::Unfinished;
 use std::collections::HashSet;
 use std::fs;
 use std::io;
@@ -43,11 +44,15 @@ fn boot_file(name: &str) -> Option<(&str, &str, &str)> {
 
 /// The installed kernels to keep: the one in use, the way back when a new one
 /// does not start, and the newest two that have their files in /boot. And the
-/// older ones, if it is known which one is in use.
+/// older ones. All stay when none of them is in use (a chroot from the ISO):
+/// which one works is not known.
 pub fn sort(root: &Path, inst: &[Installed]) -> (Vec<usize>, Vec<usize>) {
     let mut kernels: Vec<(usize, String)> = (0..inst.len()).filter_map(|i| Some((i, version(&inst[i])?))).collect();
     kernels.sort_by(|a, b| inst[b.0].pkg.cpv().version.cmp(&inst[a.0].pkg.cpv().version));
     let running = running(root);
+    let known = kernels.iter().any(|k| running.as_ref() == Some(&k.1));
+    // Their files in /boot may be damaged.
+    let unfinished = Unfinished::read(root).ok().flatten().unwrap_or_default().packages;
     let names: Vec<String> =
         fs::read_dir(root.join("boot")).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).collect();
     let there = |kind: &str, v: &str| {
@@ -56,47 +61,73 @@ pub fn sort(root: &Path, inst: &[Installed]) -> (Vec<usize>, Vec<usize>) {
     let (mut keep, mut old, mut whole) = (Vec::new(), Vec::new(), 0);
     for (i, v) in kernels {
         let newest = whole < KEEP;
-        let starts = newest && there("vmlinuz", &v) && there("initramfs", &v);
+        let starts = newest && !unfinished.contains_key(&inst[i].pkg.cpv) && there("vmlinuz", &v) && there("initramfs", &v);
         whole += starts as usize;
-        if starts || running.as_ref() == Some(&v) {
+        if starts || !known || running.as_ref() == Some(&v) {
             keep.push(i);
-        } else if !newest && running.is_some() {
+        } else if !newest {
             old.push(i);
         }
     }
     (keep, old)
 }
 
+/// Whether GRUB's menu names a file of our kernels that is gone: also what a
+/// run that was cut, or a grub-mkconfig that failed, left behind.
+fn names_missing(menu: &str, boot: &Path) -> bool {
+    let files = menu.split_whitespace().filter(|w| w.starts_with('/')).filter_map(|w| w.rsplit('/').next());
+    files.filter(|f| boot_file(f).is_some()).any(|f| !boot.join(f).exists())
+}
+
 /// Deletes from /boot the files of our kernels that are not installed any more
-/// (`inst`: those that are), then makes GRUB's menu anew. How many kernels.
+/// (`inst`: those that are), then makes GRUB's menu anew if it still names some. How many kernels.
 pub fn clean_boot<'a>(root: &Path, inst: impl Iterator<Item = &'a Installed>) -> io::Result<usize> {
     let Some(running) = running(root) else { return Ok(0) };
     let stay: HashSet<String> = inst.filter_map(version).chain([running]).collect();
-    let mut gone = HashSet::new();
-    for e in fs::read_dir(root.join("boot")).into_iter().flatten().flatten() {
+    let boot = root.join("boot");
+    let (mut gone, mut failed) = (HashSet::new(), None);
+    for e in fs::read_dir(&boot).into_iter().flatten().flatten() {
         let name = e.file_name().into_string().unwrap_or_default();
         let Some((_, version, release)) = boot_file(&name) else { continue };
         // With its modules there, somebody else installed it.
         if !stay.contains(version) && !root.join("lib/modules").join(release).join("kernel").exists() {
-            fs::remove_file(e.path())?;
-            gone.insert(release.to_string());
+            match fs::remove_file(e.path()) {
+                Ok(()) => _ = gone.insert(release.to_string()),
+                Err(e) => _ = failed.get_or_insert(e), // the menu first
+            }
         }
     }
-    let (program, menu) = (Path::new("/usr/bin/grub-mkconfig"), Path::new("/boot/grub/grub.cfg"));
+    let (program, menu) = (Path::new("/usr/bin/grub-mkconfig"), boot.join("grub/grub.cfg"));
     let program = if program.exists() { program } else { Path::new("/usr/sbin/grub-mkconfig") };
     // It writes the menu of the system that runs it.
-    if !gone.is_empty() && root == Path::new("/") && menu.exists() {
+    let mut made = Ok(());
+    if root == Path::new("/") && fs::read_to_string(&menu).is_ok_and(|m| names_missing(&m, &boot)) {
         let out = command(program, root).arg("-o").arg(menu).output()?;
         if !out.status.success() {
-            return Err(io::Error::other(format!("grub-mkconfig: {}", String::from_utf8_lossy(&out.stderr).trim())));
+            made = Err(io::Error::other(format!("grub-mkconfig: {}", String::from_utf8_lossy(&out.stderr).trim())));
         }
     }
-    Ok(gone.len())
+    failed.map_or(made, Err).map(|()| gone.len())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_menu_with_a_kernel_that_is_gone() {
+        let boot = std::env::temp_dir().join(format!("yoi2-menu-{}", std::process::id()));
+        fs::create_dir_all(&boot).unwrap();
+        for f in ["vmlinuz-6.18.72-dist", "initramfs-6.18.72-dist.img"] {
+            fs::write(boot.join(f), "").unwrap();
+        }
+        let menu = |v: &str| format!("\tlinux\t/vmlinuz-{v}-dist root=UUID=r ro\n\tinitrd\t/amd-uc.img /initramfs-{v}-dist.img\n");
+        assert!(!names_missing(&(menu("6.18.72") + "linux /boot/vmlinuz-6.1.0-other\n"), &boot));
+        assert!(names_missing(&(menu("6.18.73") + &menu("6.18.72")), &boot));
+        fs::remove_file(boot.join("initramfs-6.18.72-dist.img")).unwrap();
+        assert!(names_missing(&menu("6.18.72").replace(" /", " /@/boot/"), &boot));
+        fs::remove_dir_all(boot).unwrap();
+    }
 
     #[test]
     fn files_of_our_kernels() {

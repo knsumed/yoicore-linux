@@ -194,7 +194,8 @@ impl<'a> Resolver<'a> {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
                 }
-                _ => match self.over_held(i) {
+                // The same version once more does not break the hold.
+                _ => match self.over_held(i).filter(|&j| !self.unfinished.contains(&p.cpv) || self.installed[j].pkg.cpv != p.cpv) {
                     Some(j) => errors.push(self.held_text(i, j, "the command line")),
                     None => self.targets.push(i),
                 },
@@ -387,7 +388,9 @@ impl<'a> Resolver<'a> {
     }
 
     fn installed_same_slot(&self, p: &Pkg) -> Option<usize> {
-        self.old_ones(cp_of(&p.cpv)).find(|&j| self.installed[j].pkg.slot_name() == p.slot_name())
+        // A cut can leave two versions there: the other one has to go.
+        let same = self.old_ones(cp_of(&p.cpv)).filter(|&j| self.installed[j].pkg.slot_name() == p.slot_name());
+        same.max_by_key(|&j| self.installed[j].pkg.cpv != p.cpv)
     }
 
     /// Versions of the index in the slot of `p`, best first.
@@ -1271,6 +1274,12 @@ mod tests {
         let (steps, notes) = update(&[("a/app-3", "a/nowhere"), ("a/app-2", "a/lib"), ("a/lib-1", ""), ("a/other-1", "")], &inst, "");
         assert_eq!(steps, ["a/app-2"]);
         assert!(notes.contains("a/lib-2 is not installed again: this version is no longer in the repository"), "{notes}");
+        // Asked for by name, held at this very version.
+        let (idx, inst) = (repo(&[("a/lib-2", ""), ("a/new-1", "")]), system(&[("a/lib-2", "")]));
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/lib".into());
+        r.unfinished.insert("a/lib-2".into());
+        assert_eq!(names(&idx, &r.install(&atoms(&["a/lib", "a/new"])).unwrap()), ["a/lib-2", "a/new-1"]);
     }
 
     #[test]

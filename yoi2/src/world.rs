@@ -59,6 +59,8 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
     }
     let tmp = path.with_extension("yoi-new");
     fs::write(&tmp, text)?;
+    // Else a power cut can leave the name with nothing in it.
+    fs::File::open(&tmp)?.sync_all()?;
     if let Ok(m) = fs::metadata(&path) {
         // Portage's group must still be able to write it.
         use std::os::unix::fs::MetadataExt;

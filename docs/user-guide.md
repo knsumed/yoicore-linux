@@ -189,6 +189,7 @@ This downloads the package list, then updates every package. Nothing is compiled
 
 If the power fails or an error stops it, run `sudo yoi update` again: it says
 that it finishes the interrupted update, and installs again what may be damaged.
+It does the same when the start files of a new kernel could not be made.
 
 The first update of an ISO downloads several hundred megabytes, because the
 base system was published again since. This was tried on the system of an ISO
@@ -203,7 +204,10 @@ those of the set that you removed. On a system installed before 31 December
 once.
 
 `yoi update` removes old kernels, also from `/boot`: it keeps the one that is
-running and the newest two. After `sudo yoi hold vanilla-kernel` it removes
+running and the newest two. It removes none when the running kernel is not one
+of the installed ones: in a chroot from the ISO, or with a kernel you made
+yourself. Then remove old ones by name:
+`sudo yoi remove --force sys-kernel/vanilla-kernel:VERSION`. After `sudo yoi hold vanilla-kernel` it removes
 none, and installs no new one. It removes nothing else by itself. It says when
 packages are not needed any more; `sudo yoi remove --unneeded` removes them
 after a question.

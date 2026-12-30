@@ -398,7 +398,9 @@ impl Store {
             cmd("btrfs", &["subvolume", "delete", &new.to_string_lossy()])?;
         }
         cmd("btrfs", &["subvolume", "snapshot", &self.subvolume(id).to_string_lossy(), &new.to_string_lossy()])?;
-        Unfinished::default().write(&new).map_err(text(&new))?;
+        // What it says of the packages is true of this version; the rest is not.
+        let left = Unfinished::read(&new).map_err(text(&new))?.unwrap_or_default();
+        Unfinished { packages: left.packages, ..Default::default() }.write(&new).map_err(text(&new))?;
         let now = self.next();
         self.save_boot(now, &format!("before going back to {id}"))?;
         fs::rename(&system, self.subvolume(now)).map_err(text(&system))?;
