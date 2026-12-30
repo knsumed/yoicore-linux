@@ -15,6 +15,8 @@ use std::path::Path;
 
 pub const WORLD: &str = "var/lib/portage/world";
 pub const WORLD_SETS: &str = "var/lib/portage/world_sets";
+/// The members of the user's sets that were offered or installed (C114).
+pub const OFFERED: &str = "var/lib/yoi/set-members";
 pub const HOLD: &str = "etc/yoi/hold";
 const SYSTEM: [&str; 2] = [
     "usr/share/yoicore/repo/profiles/yoicore/amd64/packages",
@@ -74,6 +76,8 @@ const UNFINISHED: &str = "var/lib/yoi/unfinished";
 pub struct Unfinished {
     /// The version of the system from before.
     pub version: Option<u32>,
+    /// yoi turned `flushoncommit` on, not the user.
+    pub flush: bool,
     /// `category/name-version` and slot: a damaged entry no longer knows it.
     pub packages: BTreeMap<String, String>,
 }
@@ -86,6 +90,7 @@ impl Unfinished {
         let lines = lines(root, UNFINISHED)?;
         Ok(Some(Unfinished {
             version: lines.iter().find_map(|l| l.strip_prefix("version ")?.parse().ok()),
+            flush: lines.contains("flush"),
             packages: lines.iter().filter_map(|l| l.split_once(':')).map(|(p, slot)| (p.into(), slot.into())).collect(),
         }))
     }
@@ -103,6 +108,7 @@ impl Unfinished {
         let new_dir = !dir.exists();
         fs::create_dir_all(dir)?;
         let mut text = self.version.map_or(String::new(), |v| format!("version {v}\n"));
+        text += if self.flush { "flush\n" } else { "" };
         self.packages.iter().for_each(|(p, slot)| text += &format!("{p}:{slot}\n"));
         let tmp = path.with_extension("yoi-new");
         let mut f = fs::File::create(&tmp)?;
@@ -174,7 +180,7 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         assert_eq!(Unfinished::read(&root).unwrap(), None);
         Unfinished::default().write(&root).unwrap();
-        let some = Unfinished { version: Some(7), packages: [("sys-kernel/k-6.1-r2".into(), "6.1".into())].into() };
+        let some = Unfinished { version: Some(7), flush: true, packages: [("sys-kernel/k-6.1-r2".into(), "6.1".into())].into() };
         some.write(&root).unwrap();
         assert_eq!(Unfinished::read(&root).unwrap(), Some(some));
         // Cut while it was written on a file system that lost the text.

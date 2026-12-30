@@ -164,13 +164,14 @@ class Host:
             subprocess.run([*git, "update-ref", "refs/tags/binhost-lock", sha], check=True)
         return subprocess.run([*git, "cat-file", "-p", "binhost-lock"], capture_output=True, text=True).stdout
 
-    def publish(self, version, signed):
+    def publish(self, version, signed, data=""):
         """One package; returns what gh was asked."""
         shutil.rmtree(self.pkgdir, ignore_errors=True)
         (self.pkgdir / "a/x").mkdir(parents=True)
-        (self.pkgdir / f"a/x/x-{version}-1.gpkg.tar").write_text(version)
+        (self.pkgdir / f"a/x/x-{version}-1.gpkg.tar").write_text(version + data)
+        sha = hashlib.sha1((version + data).encode()).hexdigest()
         (self.pkgdir / "Packages").write_text(
-            f"ARCH: amd64\nPACKAGES: 1\nTIMESTAMP: 5\n\nBUILD_TIME: {version}\nCPV: a/x-{version}\nPATH: a/x/x-{version}-1.gpkg.tar\n\n")
+            f"ARCH: amd64\nPACKAGES: 1\nTIMESTAMP: 5\n\nBUILD_TIME: {version}\nCPV: a/x-{version}\nSHA1: {sha}\nPATH: a/x/x-{version}-1.gpkg.tar\n\n")
         (self.fake / "log").write_text("")
         env = os.environ | self.env | {"PATH": f"{self.tmp}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "GH_TOKEN": "x",
                             "YOI_SUBKEYS": self.key["secret"] if signed else "",
@@ -254,6 +255,18 @@ def test_signatures(tmp_path, key):
     assert not (h.fake / "packages/Packages.asc").exists() and h.good("packages-2")
     assert json.loads((h.fake / "packages.ids").read_text()).keys() == {
         "Packages", "Packages.sums", "Packages.tar.zst", "a__x__x-3-1.gpkg.tar"}
+
+
+def test_another_build_of_the_same_version(tmp_path, key):
+    """The old file stays, under its name, until no index lists it."""
+    h = Host(tmp_path, key)
+    h.publish("1", signed=True)
+    log = h.publish("1", signed=True, data=" again").splitlines()
+    name = f"a__x__x-1-1.{hashlib.sha1(b'1 again').hexdigest()[:12]}.gpkg.tar"
+    assert [f.name for f in (h.fake / "packages").glob("*.gpkg.tar")] == [name]
+    upload, swap = (next(i for i, ln in enumerate(log) if " upload " in ln and what in ln) for what in (name, "Packages.asc.new"))
+    assert upload < swap and not any("clobber a__x__x-1-1.gpkg.tar" in ln for ln in log)
+    assert "upload" not in h.publish("1", signed=True, data=" again")
 
 
 def test_a_release_that_loses_nearly_all_is_made_anew(tmp_path, key):

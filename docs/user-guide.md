@@ -198,9 +198,15 @@ On a system installed before `iso-20261229`, the second update removes the
 750 MB of recipes, which `yoi` no longer needs.
 
 When a set you installed gets new packages, `yoi update` offers them, but not
-those of the set that you removed. `yoi update` removes nothing by itself. It says when packages are not needed
-any more; `sudo yoi remove --unneeded` removes them after a question. The
-kernel that is running is kept; older ones are removed.
+those of the set that you removed. On a system installed before 31 December
+2026, the "yoi" window only names them; `sudo yoi update` in a terminal asks
+once.
+
+`yoi update` removes old kernels, also from `/boot`: it keeps the one that is
+running and the newest two. After `sudo yoi hold vanilla-kernel` it removes
+none, and installs no new one. It removes nothing else by itself. It says when
+packages are not needed any more; `sudo yoi remove --unneeded` removes them
+after a question.
 
 When an update changes a file you edited in `/etc`, your version stays and the
 new one is saved beside it as `._cfg0000_NAME`. Compare
@@ -474,8 +480,8 @@ This is not a backup: the versions are on the same disk. On ext4, or on a btrfs
 system installed before that, there are no versions. What always works:
 
 - **Kernel:** each kernel version is installed beside the others. Choose the
-  previous one under "Advanced options" in the GRUB menu, as long as it was not
-  removed by the cleanup.
+  previous one under "Advanced options" in the GRUB menu. The one that is
+  running and the newest two stay.
 - **A package:** the online repository keeps one version only.
 
 ## Troubleshooting

@@ -12,6 +12,8 @@ than the one it replaces: yoi 2 checks both under the signature, C75):
     package's shard (its old asset is deleted when its name changes), or in
     another one when that release has no room for both files meanwhile;
   - a new package goes to the first shard with room;
+  - a local file whose name the binhost already uses for other contents gets a
+    name of its own, so the published index stays true until it is replaced;
   - remote packages the PKGDIR does not have are kept (other builds made them),
     but those whose recipe is gone from the main branch are deleted, unless a
     package that stays needs them (it could no longer be installed);
@@ -113,6 +115,35 @@ def same_build(a: str, b: str) -> bool:
                for k in ("CPV", "USE", "SLOT", "DEPEND", "RDEPEND", "PDEPEND", "PROVIDES", "REQUIRES"))
 
 
+def own_names(local: str, assets: dict[str, str], remote: dict[str, str]) -> tuple[str, dict[str, str]]:
+    """(LOCAL, ASSETS) without names that a release has for another file."""
+    def sums(b):
+        return tuple(field(b, k) for k in ("SIZE", "MD5", "SHA1"))
+
+    published = [b for text in remote.values() for b in blocks(text)[1]]
+    taken = {field(b, "PATH"): sums(b) for b in published}
+    # Published under such a name before, from the same PKGDIR: not once more.
+    known = {(field(b, "CPV"), sums(b)): field(b, "PATH") for b in published if field(b, "SHA1")}
+    header, entries = blocks(local)
+    out, names = [header], dict(assets)
+    for b in entries:
+        name, new = field(b, "PATH"), field(b, "PATH")
+        if (same := known.get((field(b, "CPV"), sums(b)))) and taken.get(name) != sums(b) and same not in names:
+            new = same
+        elif name in taken and taken[name] != sums(b):
+            stem = name.removesuffix(".gpkg.tar")
+            # sign-binhost.yml knows the files it signed by this ending.
+            end = ".signed" if stem.endswith(".signed") else ""
+            new = f"{stem.removesuffix(end)}.{field(b, 'SHA1')[:12]}{end}.gpkg.tar"
+        if new != name:
+            if new in names:
+                raise ValueError(f"asset name collision: {new}")
+            names[new] = names.pop(name)
+            b = re.sub(r"^PATH: .*", f"PATH: {new}", b, count=1, flags=re.M)
+        out.append(b)
+    return "".join(b + "\n\n" for b in out), names
+
+
 def merge(local: str, remote: dict[str, str], shards: list[str], keep_published: bool = False,
           current: frozenset[str] = frozenset(), texts: dict[str, str] = {}):
     """Return ({shard: index text}, {shard: [assets to upload]}, {shard: [assets to delete]}).
@@ -200,6 +231,7 @@ def main(argv: list[str]) -> int:
         local, assets = flatten((pkgdir / "Packages").read_text())
         remote = {s: (remotedir / s / "Packages").read_text()
                   for s in shards if (remotedir / s / "Packages").is_file()}
+        local, assets = own_names(local, assets, remote)
         index, uploads, deletes = merge(local, remote, shards, keep, current, descriptions(RECIPES))
     except (OSError, ValueError) as exc:
         print(f"binhost_shards: {exc}", file=sys.stderr)

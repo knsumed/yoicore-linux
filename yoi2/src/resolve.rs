@@ -194,8 +194,10 @@ impl<'a> Resolver<'a> {
                     plan.up_to_date.push(p.cpv.clone());
                     current.push(j);
                 }
-                Some(j) if self.held.contains(cp_of(&p.cpv)) => errors.push(self.held_text(i, j, "the command line")),
-                _ => self.targets.push(i),
+                _ => match self.over_held(i) {
+                    Some(j) => errors.push(self.held_text(i, j, "the command line")),
+                    None => self.targets.push(i),
+                },
             }
         }
         if !errors.is_empty() {
@@ -221,7 +223,7 @@ impl<'a> Resolver<'a> {
                 plan.warnings.push(format!("{} is not installed again: this version is no longer in the repository", cur.cpv));
             }
             if self.held.contains(cp_of(&cur.cpv))
-                && let Some(p) = same_slot.find(|p| p.updates(cur)) {
+                && let Some(p) = same_slot.find(|p| p.updates(cur)).or_else(|| self.newer_kernel(j)) {
                     plan.warnings.push(format!("{} is held; {} is available", cur.cpv, p.cpv().version));
                 }
         }
@@ -394,10 +396,22 @@ impl<'a> Resolver<'a> {
         ids.filter(|&i| self.index.pkgs[i].slot_name() == p.slot_name())
     }
 
-    /// Whether planning `i` would replace a package the user holds.
+    /// Whether planning `i` would replace a package the user holds. Kernels
+    /// have a slot for each version: a new one takes the place of the best.
     fn over_held(&self, i: usize) -> Option<usize> {
         let p = &self.index.pkgs[i];
-        self.installed_same_slot(p).filter(|_| self.held.contains(cp_of(&p.cpv)))
+        let cp = Some(cp_of(&p.cpv)).filter(|cp| self.held.contains(*cp))?;
+        self.installed_same_slot(p).or_else(|| {
+            let own_slot = p.slot_name() == p.cpv().version.without_revision();
+            self.old_ones(cp).filter(|_| own_slot).max_by_key(|&j| &self.installed[j].pkg.cpv().version)
+        })
+    }
+
+    /// For a held package whose versions each have their own slot.
+    fn newer_kernel(&self, j: usize) -> Option<&Pkg> {
+        let cur = &self.installed[j].pkg;
+        let i = self.index.version_ids(cp_of(&cur.cpv)).find(|&i| self.over_held(i) == Some(j))?;
+        Some(&self.index.pkgs[i]).filter(|p| p.cpv().version > cur.cpv().version)
     }
 
     fn held_text(&self, i: usize, j: usize, parent: &str) -> String {
@@ -1295,6 +1309,15 @@ mod tests {
         let mut r = Resolver::new(&idx, &inst);
         r.held.insert("a/lib".into());
         assert_eq!(done(&idx, &inst, &r.update_all().unwrap()), ["a/b-2"]);
+    }
+
+    #[test]
+    fn a_held_package_lets_other_slots_in() {
+        let idx = index(&[("a/py-3.2", "3", ""), ("a/py-4.1", "4", ""), ("a/app-1", "0", "a/py:4")]);
+        let inst = system(&[("a/py-3.1", "")]);
+        let mut r = Resolver::new(&idx, &inst);
+        r.held.insert("a/py".into());
+        assert_eq!(names(&idx, &r.install(&atoms(&["a/app"])).unwrap()), ["a/py-4.1", "a/app-1"]);
     }
 
     #[test]

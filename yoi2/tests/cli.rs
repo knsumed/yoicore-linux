@@ -317,6 +317,18 @@ fn a_package_published_again_meanwhile() {
     w.publish("app-misc/foo-2", "", "", &[("foo", Some("2"), 0o644)]);
     assert!(w.ok(&["install", "foo"]).contains("starting over"));
     assert_eq!(w.file("foo").as_deref(), Some("2"));
+
+    // Another build under the same name.
+    w.publish("app-misc/bar-1", "", "", &[("bar", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.entries.pop();
+    w.publish("app-misc/bar-1", "", "", &[("bar", Some("another"), 0o644)]);
+    let text = w.ok(&["install", "bar"]);
+    assert!(text.contains("starting over") && w.file("bar").as_deref() == Some("another"), "{text}");
+    // Damaged for good: one more try, then the error.
+    fs::write(w.dir.join("binhost/app-misc__foo-2-1.gpkg.tar"), "x").unwrap();
+    let (ok, text) = w.yoi(&["install", "--reinstall", "foo"]);
+    assert!(!ok && text.matches("starting over").count() == 1 && text.contains("download damaged"), "{text}");
 }
 
 #[test]
@@ -755,9 +767,122 @@ fn a_new_kernel_waits_for_the_driver() {
     assert!(w.file("vmlinuz-6.18.2").is_none() && text.contains("left out"), "{text}");
     w.entries.retain(|e| !e.contains("nvidia-drivers"));
     driver(&mut w, "6.18.2", 9);
+    // Held: each version has its own slot, and still none comes.
+    w.ok(&["hold", "vanilla-kernel"]);
+    let text = w.ok(&["update"]);
+    assert!(w.file("vmlinuz-6.18.2").is_none() && w.file("nvidia.ko").as_deref() == Some("6.18.1"), "{text}");
+    assert!(text.contains("vanilla-kernel-6.18.1 is held; 6.18.2 is available"), "{text}");
+    let (ok, text) = w.yoi(&["install", "vanilla-kernel"]);
+    assert!(!ok && text.contains("which is held (yoi unhold sys-kernel/vanilla-kernel)"), "{text}");
+    w.ok(&["unhold", "vanilla-kernel"]);
     let text = w.ok(&["update"]);
     assert_eq!((w.file("vmlinuz-6.18.2").as_deref(), w.file("nvidia.ko").as_deref()), (Some("x"), Some("6.18.2")), "{text}");
     assert!(w.file("vmlinuz-6.18.1").is_some(), "the old kernel stays");
+}
+
+#[test]
+fn old_kernels_go() {
+    let mut w = World::new("oldkernels");
+    let boot = |w: &World, name: &str| fs::write(w.root().join("boot").join(name), "x").unwrap();
+    let files = |v: &str| ["vmlinuz-V-dist", "System.map-V-dist", "config-V-dist", "initramfs-V-dist.img"].map(|f| f.replace('V', v));
+    let add = |w: &mut World, v: &str| {
+        w.publish_as(&format!("sys-kernel/vanilla-kernel-{v}"), &format!("SLOT: {}", v.trim_end_matches("-r1")), &[(&format!("modules-{v}"), Some("x"), 0o644)], &|m| m.to_vec());
+        w.ok(&["refresh"]);
+    };
+    let left = |w: &World| -> Vec<String> {
+        let mut all: Vec<String> = fs::read_dir(w.root().join("boot")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        all.retain(|n| n.starts_with("vmlinuz") || n.starts_with("initramfs"));
+        all.sort();
+        all
+    };
+    let kernels = |w: &World| w.ok(&["list"]).replace("sys-kernel/vanilla-kernel ", "");
+    let running = |w: &World, v: &str| {
+        fs::create_dir_all(w.root().join("proc/sys/kernel")).unwrap();
+        fs::write(w.root().join("proc/sys/kernel/osrelease"), format!("{v}-dist\n")).unwrap();
+    };
+    fs::create_dir_all(w.root().join("boot/yoi/1")).unwrap();
+    fs::create_dir_all(w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64")).unwrap();
+    fs::write(w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64/packages"), "*sys-kernel/vanilla-kernel\n").unwrap();
+    for v in ["6.18.1", "6.18.2-r1", "6.18.3", "6.18.10"] {
+        add(&mut w, v);
+        w.ok(&["install", "vanilla-kernel"]);
+        files(v.trim_end_matches("-r1")).iter().for_each(|f| boot(&w, f));
+    }
+    // What an older yoi left, and what is not ours.
+    ["vmlinuz-6.18.0-dist", "vmlinuz-6.18.0-dist.old", "initramfs-6.18.0-dist.img.old", "vmlinuz-6.18.0-mine", "yoi/1/vmlinuz-6.18.0-dist"].iter().for_each(|f| boot(&w, f));
+    add(&mut w, "6.18.11");
+    // Which kernel is in use? Nothing goes on a guess.
+    let text = w.ok(&["update"]);
+    assert!(!text.contains("newer kernels") && kernels(&w).lines().count() == 5 && left(&w).len() == 12, "{text}");
+
+    // The newest has no files in /boot: it does not count.
+    running(&w, "6.18.2");
+    add(&mut w, "6.18.12");
+    w.ok(&["hold", "vanilla-kernel"]);
+    w.publish("app-misc/a-1", "", "", &[("a", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "a"]);
+    w.publish("app-misc/a-2", "", "", &[("a", Some("2"), 0o644)]);
+    assert!(!w.ok(&["update"]).contains("newer kernels"));
+    assert!(!left(&w).iter().any(|f| f.contains("6.18.0-dist")), "{:?}", left(&w));
+    w.ok(&["unhold", "vanilla-kernel"]);
+    let text = w.ok(&["--dry-run", "update"]);
+    assert!(text.contains("newer kernels are there:\n  sys-kernel/vanilla-kernel-6.18.1\n\n") && kernels(&w).contains("6.18.1\n"), "{text}");
+    assert!(!text.contains("6.18.1: not in"), "{text}");
+    w.ok(&["update"]);
+    assert_eq!(kernels(&w), "app-misc/a 2\n6.18.10\n6.18.11\n6.18.12\n6.18.2-r1\n6.18.3\n");
+    let two = |v: &str| [format!("initramfs-{v}-dist.img"), format!("vmlinuz-{v}-dist")];
+    let mut want = [two("6.18.10"), two("6.18.2"), two("6.18.3")].concat();
+    want.push("vmlinuz-6.18.0-mine".into());
+    want.sort();
+    assert_eq!(left(&w), want);
+    assert!(w.root().join("boot/yoi/1/vmlinuz-6.18.0-dist").exists());
+
+    // `remove`, too, and never the files of the one in use.
+    w.ok(&["remove", "--force", "sys-kernel/vanilla-kernel:6.18.2", "sys-kernel/vanilla-kernel:6.18.3"]);
+    want.retain(|f| !f.contains("6.18.3"));
+    assert_eq!(left(&w), want);
+}
+
+#[test]
+fn sets_offer_what_they_gained_once() {
+    let mut w = World::new("gained");
+    for p in ["a", "b", "c", "d", "e"] {
+        w.publish(&format!("app-misc/{p}-1"), "", "", &[(p, Some("1"), 0o644)]);
+    }
+    let sets = w.root().join("usr/share/yoicore/repo/sets");
+    fs::create_dir_all(&sets).unwrap();
+    let set = |members: &str| fs::write(sets.join("desk"), members.split(' ').map(|m| format!("app-misc/{m}\n")).collect::<String>()).unwrap();
+    const OFFERED: &str = "var/lib/yoi/set-members";
+    w.ok(&["refresh"]);
+    set("a b");
+    w.ok(&["install", "@desk"]);
+    assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/a\napp-misc/b\n"));
+    w.ok(&["remove", "b"]);
+    // The set changed in a run that did not get to its offer.
+    set("a b c later");
+    let text = w.ok(&["--dry-run", "update"]);
+    assert!(text.contains("new in the sets you installed: c\n") && w.file("c").is_none(), "{text}");
+    w.ok(&["update"]);
+    assert_eq!((w.file("b"), w.file("c").as_deref()), (None, Some("1")));
+    assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/a\napp-misc/b\napp-misc/c\n"));
+    w.ok(&["remove", "c"]);
+    assert!(!w.ok(&["update"]).contains("sets") && w.file("c").is_none());
+    w.publish("app-misc/later-1", "", "", &[("later", Some("1"), 0o644)]);
+    w.ok(&["update"]);
+    assert!(w.file("later").is_some());
+
+    // A system from before that list: nobody is there to say why d is missing.
+    fs::remove_file(w.root().join(OFFERED)).unwrap();
+    set("a d");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("sudo yoi install d\n") && w.file("d").is_none() && w.file(OFFERED).is_none(), "{text}");
+    fs::write(sets.join("other"), "app-misc/e\n").unwrap();
+    w.ok(&["install", "@other"]);
+    assert_eq!(w.file(OFFERED), None);
+    w.ok(&["install", "d"]);
+    w.ok(&["update"]);
+    assert_eq!(w.file(OFFERED).as_deref(), Some("app-misc/a\napp-misc/d\napp-misc/e\n"));
 }
 
 #[test]

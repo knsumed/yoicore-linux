@@ -9,12 +9,13 @@
 //! and /boot/yoi/N: its kernel, its initramfs, its grub.cfg and `info`.
 
 use crate::world::Unfinished;
+use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_long, CString};
 use std::fs;
 use std::io::{self, Read};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::DirBuilderExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -329,6 +330,16 @@ impl Store {
         Ok(())
     }
 
+    /// The bytes of /boot that only these versions hold.
+    fn only_in(&self, ids: &[u32]) -> Result<u64, String> {
+        let mut links = HashMap::new();
+        for f in ids.iter().map(|id| files(&self.kept(*id))).collect::<Result<Vec<_>, _>>()?.into_iter().flatten() {
+            let m = f.metadata().map_err(text(&f))?;
+            links.entry(m.ino()).or_insert((m.nlink(), m.len())).0 -= 1;
+        }
+        Ok(links.values().filter(|l| l.0 == 0).map(|l| l.1).sum())
+    }
+
     /// Deletes what a cut left behind, then the oldest versions until `keep`
     /// remain and there is room: on /boot, and on the disk.
     fn make_room(&self, keep: usize, spare: &[u32], boot: &dyn Fn() -> Result<u64, String>, disk: u64) -> Result<(), String> {
@@ -337,14 +348,22 @@ impl Store {
             self.delete(id)?;
         }
         let room = || Ok::<bool, String>(free(&self.boot)? >= boot()? && free(&self.top)? >= disk);
+        // shortcut: how much of the disk a version holds is not known before it
+        // is gone; btrfs quotas would tell.
+        let may_go: Vec<u32> = whole.iter().copied().filter(|n| !spare.contains(n)).collect();
+        if free(&self.boot)? + self.only_in(&may_go)? < boot()? {
+            return Err("/boot is nearly full, and deleting earlier versions would not be enough".into());
+        }
         let mut left = whole.len();
-        for id in whole.into_iter().filter(|n| !spare.contains(n)) {
+        for id in may_go {
             if left <= keep && room()? {
                 return Ok(());
             }
             self.delete(id)?;
-            // The space comes back later otherwise.
-            cmd("btrfs", &["subvolume", "sync", &self.top.to_string_lossy()])?;
+            // The space comes back later otherwise; waiting takes up to half a minute.
+            if !room()? {
+                cmd("btrfs", &["subvolume", "sync", &self.top.to_string_lossy()])?;
+            }
             left -= 1;
         }
         if room()? { Ok(()) } else { Err("the disk or /boot is nearly full".into()) }
@@ -460,8 +479,10 @@ mod tests {
             fs::create_dir_all(s.subvolume(id)).unwrap();
             s.save_boot(id, "before an update").unwrap();
         }
-        use std::os::unix::fs::MetadataExt;
         let inode = |p: PathBuf| fs::metadata(p).unwrap().ino();
+        let info = s.kept(1).join("info").metadata().unwrap().len();
+        assert_eq!(s.only_in(&[1]).unwrap(), info);
+        assert_eq!(s.only_in(&[1, 2]).unwrap(), 2 * info + ("one".len() + CFG.len()) as u64);
         assert_eq!(inode(s.kept(1).join("vmlinuz-1")), inode(s.kept(2).join("vmlinuz-1")));
         assert_ne!(inode(s.kept(1).join("vmlinuz-1")), inode(s.boot.join("vmlinuz-1")));
         // The update: the same file written in place, a new kernel, a new menu.

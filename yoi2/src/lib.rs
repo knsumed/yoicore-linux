@@ -7,6 +7,7 @@ pub mod bar;
 pub mod fetch;
 pub mod gpkg;
 pub mod index;
+pub mod kernels;
 pub mod lists;
 pub mod merge;
 pub mod resolve;
