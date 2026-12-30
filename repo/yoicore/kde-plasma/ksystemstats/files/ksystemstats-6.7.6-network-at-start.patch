@@ -1,0 +1,19 @@
+yoiCore: the first look at the network cards ended before it began, because
+the clock did not run yet: they came half a second later, and a system monitor
+that started the service itself found none and showed an error.
+--- a/plugins/network/RtNetlinkBackend.cpp
++++ b/plugins/network/RtNetlinkBackend.cpp
+@@ -188,7 +188,12 @@
+ 
+ void RtNetlinkBackend::update()
+ {
+-    const qint64 elapsedTime = m_updateTimer.restart();
++    qint64 elapsedTime = 1;
++    if (m_updateTimer.isValid()) {
++        elapsedTime = m_updateTimer.restart();
++    } else {
++        m_updateTimer.start();
++    }
+     if (elapsedTime <= 0) {
+         return;
+     }

@@ -452,6 +452,8 @@ rc=0
 for s in network/all/download $(grep -oE '"[a-z]+/[a-z/]+"' /usr/share/plasma-systemmonitor/overview.page | tr -d '"' | sort -u); do
 	grep "^$s " sensors.log || { echo "missing: $s"; rc=1; }
 done
+pkill -x ksystemstats; sleep 1 # a service just started knows the network cards at once
+QT_QPA_PLATFORM=offscreen timeout 15 kstatsviewer --list | grep '^network/' | grep -v '^network/all/' | grep '/network ' || { echo "missing: network cards"; rc=1; }
 exit $rc
 SH
 	echo 'sendkey alt-f4' | vm_monitor "${VM_WORK}/monitor" # closing writes the page

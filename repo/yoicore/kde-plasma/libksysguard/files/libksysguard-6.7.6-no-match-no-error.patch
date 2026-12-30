@@ -1,0 +1,15 @@
+yoiCore: a pattern such as network/(?!all).*/network finds nothing while the
+computer is offline.  That is no error of the page.
+--- a/faces/SensorFaceController.cpp
++++ b/faces/SensorFaceController.cpp
+@@ -150,7 +150,9 @@
+ 
+             const auto ids = query->sensorIds();
+             if (ids.isEmpty()) {
+-                missing.append(query->path());
++                if (!query->path().contains(QLatin1Char('('))) {
++                    missing.append(query->path());
++                }
+             } else {
+                 std::transform(ids.begin(), ids.end(), std::back_inserter(found), [](const QString &id) {
+                     return id;

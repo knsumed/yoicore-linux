@@ -40,6 +40,7 @@ FILECAPS=( -m 0755 cap_perfmon=ep usr/libexec/ksystemstats_intel_helper )
 PATCHES=(
 	"${FILESDIR}/${PN}-6.7.3-optional-nm.patch" # in git master
 	"${FILESDIR}/${PN}-6.7.6-gpu-all.patch"
+	"${FILESDIR}/${PN}-6.7.6-network-at-start.patch"
 )
 
 src_configure() {

@@ -40,7 +40,10 @@ RDEPEND="${DEPEND}
 # -m 0755 to avoid suid with USE="-filecaps"
 FILECAPS=( -m 0755 cap_net_raw+ep usr/libexec/ksysguard/ksgrd_network_helper )
 
-PATCHES=( "${FILESDIR}/${PN}-6.7.5-libcxx23-missing-header.patch" ) # in 6.8
+PATCHES=(
+	"${FILESDIR}/${PN}-6.7.5-libcxx23-missing-header.patch" # in 6.8
+	"${FILESDIR}/${PN}-6.7.6-no-match-no-error.patch"
+)
 
 src_configure() {
 	# support std::jthread and std::stop_token is not enabled per default
