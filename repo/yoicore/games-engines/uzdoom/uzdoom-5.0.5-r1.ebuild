@@ -18,6 +18,7 @@ KEYWORDS="amd64"
 
 DEPEND="
 	app-arch/bzip2:=
+	llvm-runtimes/openmp
 	media-libs/alsa-lib
 	media-libs/libsdl2[joystick,opengl,sound,video,vulkan]
 	media-libs/libvpx:=

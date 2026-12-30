@@ -23,6 +23,7 @@ DEPEND="
 	app-text/tesseract:=
 	dev-libs/quazip:=
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]
+	llvm-runtimes/openmp
 	media-gfx/sane-backends
 "
 RDEPEND="${DEPEND}"

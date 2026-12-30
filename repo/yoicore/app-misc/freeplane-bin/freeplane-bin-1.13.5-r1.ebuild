@@ -16,7 +16,10 @@ KEYWORDS="amd64"
 RESTRICT="strip"
 
 # It does not start with Java 24 and later, which have no security manager
-RDEPEND="virtual/jre:21"
+RDEPEND="
+	virtual/jre:21
+	x11-libs/gtk+:3
+"
 BDEPEND="app-arch/unzip"
 
 QA_PREBUILT="*"

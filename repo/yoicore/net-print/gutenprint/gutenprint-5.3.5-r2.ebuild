@@ -25,7 +25,10 @@ BDEPEND="
 
 RDEPEND="
 	dev-lang/perl
-	cups? ( >=net-print/cups-1.1.14 )
+	cups? (
+		virtual/libusb:1
+		>=net-print/cups-1.1.14
+	)
 	readline? ( sys-libs/readline:0= )
 "
 DEPEND="${RDEPEND}"

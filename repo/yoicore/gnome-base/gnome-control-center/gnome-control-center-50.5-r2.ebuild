@@ -46,6 +46,7 @@ DEPEND="
 	dev-libs/libxml2:2=
 	>=sys-power/upower-1.90.6:=
 	>=dev-libs/libgudev-232
+	dev-libs/gmobile
 	media-libs/libepoxy
 	>=app-crypt/gcr-4.1.0
 	>=dev-libs/libpwquality-1.2.2
