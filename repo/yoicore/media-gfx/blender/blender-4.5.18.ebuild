@@ -264,6 +264,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-4.3.2-system-glog.patch"
 	"${FILESDIR}/${PN}-4.5.0-ffmpeg-8.0.patch"
 	"${FILESDIR}/${PN}-4.5.3-cmake-policy-3.10.patch"
+	"${FILESDIR}/${PN}-4.5.18-python3.14.patch"
 	"${FILESDIR}/${PN}-9999-don-t-show-variable-names.patch"
 )
 

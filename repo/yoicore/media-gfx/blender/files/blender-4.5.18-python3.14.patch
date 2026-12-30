@@ -1,0 +1,29 @@
+Python 3.14 has no RETURN_CONST. Its new opcodes for plain expressions are allowed in
+drivers too, else each formula with a number in it is refused; LOAD_ATTR stays refused.
+
+--- a/source/blender/python/intern/bpy_driver.cc
++++ b/source/blender/python/intern/bpy_driver.cc
+@@ -379,10 +379,23 @@
+ #  endif
+ 
+ #  if PY_VERSION_HEX >= 0x030c0000
++#    if PY_VERSION_HEX < 0x030e0000
+     OK_OP(RETURN_CONST)
++#    endif
+     OK_OP(POP_JUMP_IF_FALSE)
+     OK_OP(CALL_INTRINSIC_1)
+ #  endif
++
++#  if PY_VERSION_HEX >= 0x030e0000
++    /* Numbers, comparisons and conditions: "var + 1", "a if b else c". */
++    OK_OP(LOAD_SMALL_INT)
++    OK_OP(COPY)
++    OK_OP(NOT_TAKEN)
++    OK_OP(TO_BOOL)
++    OK_OP(POP_JUMP_IF_TRUE)
++    OK_OP(POP_JUMP_IF_NONE)
++    OK_OP(POP_JUMP_IF_NOT_NONE)
++#  endif
+     /* Special cases. */
+     OK_OP(LOAD_CONST) /* Ok because constants are accepted. */
+     OK_OP(LOAD_NAME)  /* Ok, because `PyCodeObject.names` is checked. */
