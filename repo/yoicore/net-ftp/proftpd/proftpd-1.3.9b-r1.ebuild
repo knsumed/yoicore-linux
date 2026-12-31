@@ -102,6 +102,7 @@ RDEPEND="
 	${COMMON_DEPEND}
 	net-ftp/ftpbase
 	clamav? ( app-antivirus/clamav )
+	dso? ( dev-build/libtool )
 	selinux? ( sec-policy/selinux-ftp )
 "
 BDEPEND="
@@ -145,6 +146,9 @@ src_prepare() {
 	# Skip 'install-conf' / Support LINGUAS
 	sed -i -e "/install-all/s/ install-conf//" Makefile.in || die
 	sed -i -e "s/^LANGS=.*$/LANGS=${LINGUAS}/" locale/Makefile.in || die
+
+	# yoiCore: libtool guesses the language only for the name of its own compiler
+	sed -i "s/--mode=/--tag=CC &/" src/prxs.in || die
 
 	# Prepare external modules
 	if use case; then

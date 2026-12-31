@@ -304,3 +304,4 @@ net-analyzer/net-snmp  cc-names.bashrc
 sys-block/nbdkit  cc-names.bashrc
 net-wireless/kismet  cc-names.bashrc
 x11-misc/gccmakedep  cc-names.bashrc
+net-ftp/proftpd  cc-names.bashrc
