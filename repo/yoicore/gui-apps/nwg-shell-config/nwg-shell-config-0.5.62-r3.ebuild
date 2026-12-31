@@ -33,6 +33,9 @@ src_prepare() {
 	sed -e "s/'AppIndicator3', '0.1'/'AyatanaAppIndicator3', '0.1'/" \
 		-e "s/import AppIndicator3$/import AyatanaAppIndicator3 as AppIndicator3/" \
 		-i nwg_shell_config/{screenshot_applet,update_indicator}.py || die
+	# yoiCore: it crashed for a user who never ran nwg-shell-installer
+	sed -e "s/^\( *\)save_json(shell_data, shell_data_file)/\1os.makedirs(get_shell_data_dir(), exist_ok=True)\n&/" \
+		-i nwg_shell_config/tools.py || die
 	distutils-r1_src_prepare
 }
 
