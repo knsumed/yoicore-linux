@@ -27,6 +27,7 @@ src_compile() {
 
 src_install() {
 	newbin esbuild esbuild-${PV}
+	dosym esbuild-${PV} /usr/bin/esbuild # yoiCore: one version
 }
 
 src_test() {

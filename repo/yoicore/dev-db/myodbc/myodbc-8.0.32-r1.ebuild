@@ -89,6 +89,7 @@ multilib_src_install_all() {
 
 	mv "${D}/usr/bin/myodbc-installer" \
 		"${D}/usr/bin/myodbc-installer-${MAJOR}" || die "failed to move slotted binary"
+	dosym myodbc-installer-${MAJOR} /usr/bin/myodbc-installer # yoiCore: one version
 }
 
 pkg_config() {
@@ -126,5 +127,5 @@ pkg_postinst() {
 	elog "to configure the MySQL ODBC drivers and sources:"
 	elog "emerge --config =${CATEGORY}/${PF}"
 	elog "Please note that the driver name used to form the DSN now includes the SLOT."
-	elog "The myodbc-install utility is installed as myodbc-install-${MAJOR}"
+	elog "The utility for drivers and sources is myodbc-installer"
 }

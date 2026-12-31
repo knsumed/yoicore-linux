@@ -14,9 +14,14 @@ KEYWORDS="amd64"
 
 BDEPEND="app-arch/unzip"
 
-QA_PREBUILT="usr/bin/gmt"
+QA_PREBUILT="usr/bin/gmaptool"
 
 src_install() {
-	dobin gmt
+	# yoiCore: gmt is the command of sci-geosciences/gmt
+	newbin gmt gmaptool
 	dodoc readme.txt
+}
+
+pkg_postinst() {
+	elog "The command is gmaptool; readme.txt calls it gmt."
 }

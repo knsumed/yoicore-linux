@@ -122,6 +122,8 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
+	# yoiCore: one version, so the plain name works too
+	dosym scribus-${SLOT} /usr/bin/scribus
 
 	if ! use tk; then
 		rm "${ED}"/usr/share/scribus-${SLOT}/scripts/{FontSample,CalendarWizard}.py || die

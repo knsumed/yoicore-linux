@@ -45,4 +45,11 @@ src_configure() {
 src_install() {
 	default
 	find "${D}" -name "*.la" -delete || die
+
+	# yoiCore: one version, so the plain names work too. Not by the option of
+	# configure: it installs files of dev-libs/vala-common again.
+	local name
+	for name in vala valac vapigen vala-gen-introspect $(usev valadoc); do
+		dosym ${name}-${SLOT} /usr/bin/${name}
+	done
 }

@@ -1266,3 +1266,5 @@ sci-visualization/fityk wxwidgets
 sci-mathematics/pspp gui
 sci-mathematics/maxima gui
 app-emulation/virtualbox-guest-additions gui
+# One version: the command pypy3, not only pypy3.12
+dev-lang/pypy symlink

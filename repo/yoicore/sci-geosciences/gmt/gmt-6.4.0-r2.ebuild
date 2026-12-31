@@ -30,6 +30,7 @@ DEPEND="
 "
 RDEPEND="${DEPEND}
 	!sci-biology/probcons
+	!<sci-geosciences/gmaptool-08220-r2
 	sci-geosciences/dcw-gmt
 	sci-geosciences/gshhg-gmt
 "
@@ -86,13 +87,15 @@ src_install() {
 	docompress -x /usr/share/doc/${PF}/examples
 	docompress -x /usr/share/doc/${PF}/tutorial
 
-	# remove conflicting symlink
-	rm "${ED}/usr/bin/gmt" || die
-	rm "${ED}/usr/$(get_libdir)/libgmt.so" || die
-	rm "${ED}/usr/$(get_libdir)/libpostscriptlight.so" || die
+	# yoiCore: one version, so gmt stays and the plain names of the tools work too
+	local name
+	for name in gmt-config gmtswitch isogmt; do
+		dosym ${name}${SLOT} /usr/bin/${name}
+	done
+	dosym gmt_shell_functions${SLOT}.sh /usr/bin/gmt_shell_functions.sh
 
 	# Decompress manuals
 	find "${ED}/usr/share/man" -name "*.gz" -exec gunzip {} + || die
 	# Rename bash completion file
-	mv "${D}$(get_bashcompdir)/gmt_completion.bash" "${D}$(get_bashcompdir)/gmt${SLOT}" || die
+	mv "${D}$(get_bashcompdir)/gmt_completion.bash" "${D}$(get_bashcompdir)/gmt" || die
 }
