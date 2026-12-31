@@ -24,7 +24,7 @@ app-i18n/transifex-client
 app-laptop/hdaps-gl
 app-laptop/pommed
 app-misc/check-jsonschema
-app-misc/ckb
+app-misc/ckb-next
 app-misc/pwsafe
 app-misc/timestamp
 app-misc/upterm

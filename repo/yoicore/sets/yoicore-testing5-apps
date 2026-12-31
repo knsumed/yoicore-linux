@@ -6,7 +6,7 @@ app-accessibility/speakup-tools
 app-admin/aerospike-amc-community
 app-admin/agru
 app-admin/akita
-app-admin/ansible-molecule
+app-admin/molecule
 app-admin/antidot
 app-admin/authbind
 app-admin/aws-nuke
@@ -540,7 +540,7 @@ app-misc/catt
 app-misc/cbview
 app-misc/cfiles
 app-misc/chayang
-app-misc/cheat
+app-text/cheat
 app-misc/clifm
 app-misc/clipboard
 app-misc/cmd-timer
@@ -552,7 +552,7 @@ app-misc/ddccontrol
 app-misc/desec-dns
 app-misc/dfshow
 app-misc/dpscreenocr
-app-misc/dragon
+x11-misc/dragon-drop
 app-misc/durdraw
 app-misc/egads
 app-misc/ente-cli
@@ -627,7 +627,7 @@ app-misc/spire
 app-misc/timew-report
 app-misc/tinyfetch
 app-misc/tmux-rime
-app-misc/todo
+app-misc/todo-txt
 app-misc/tprint
 app-misc/treefetch
 app-misc/tty-share-bin
@@ -678,7 +678,6 @@ app-shells/carapace
 app-shells/fre
 app-shells/fzf-fish
 app-shells/gash
-app-shells/manpager
 app-shells/mommy
 app-shells/powerline-go
 app-shells/psh

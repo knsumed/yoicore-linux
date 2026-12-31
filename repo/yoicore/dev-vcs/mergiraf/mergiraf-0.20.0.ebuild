@@ -25,7 +25,7 @@ RESTRICT="!test? ( test )"
 BDEPEND="
 	test? (
 		dev-vcs/git
-		dev-vcs/jj
+		dev-vcs/jujutsu
 	)
 "
 

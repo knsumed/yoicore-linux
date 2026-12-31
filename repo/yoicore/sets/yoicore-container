@@ -19,7 +19,7 @@ app-containers/docker-buildx
 app-containers/docker-credential-helpers
 app-containers/cri-o
 app-containers/k3d
-sys-cluster/k9scli
+sys-cluster/k9s
 sys-cluster/minikube
 sys-cluster/kubeseal
 sys-cluster/kubelogin

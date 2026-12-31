@@ -76,7 +76,7 @@ app-text/OCRmyPDF
 app-text/calibre
 app-text/dooit
 app-text/kramdown-rfc
-app-text/pandoc-crossref-bin
+app-text/pandoc-crossref
 app-text/rnv
 app-vim/pydoc
 app-vim/vim-latex

@@ -3,7 +3,7 @@ net-analyzer/driftnet
 net-analyzer/mbrowse
 net-analyzer/pinger
 net-fs/curlftpfs
-net-fs/s3fs
+net-fs/s3fs-fuse
 net-fs/wdfs
 net-irc/rhapsody
 net-mail/gnubiff

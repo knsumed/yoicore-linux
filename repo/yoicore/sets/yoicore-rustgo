@@ -21,7 +21,7 @@ dev-util/datree
 dev-util/fq
 dev-util/gitlab-ci-linter
 dev-util/gitlab-cli
-dev-util/sh
+dev-util/shfmt
 dev-util/src-cli
 dev-util/stripe-mock
 dev-util/tea

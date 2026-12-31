@@ -200,7 +200,7 @@ dev-go/go-tour
 dev-go/gocov
 dev-go/gogo-protobuf
 dev-go/golangci-lint-langserver
-dev-go/gotestsum
+dev-util/gotestsum
 dev-go/goversion
 dev-go/licenseclassifier
 dev-go/lichen
@@ -693,7 +693,7 @@ dev-util/stressapptest
 dev-util/stripe-cli
 dev-util/tbump
 dev-util/termux-language-server
-dev-util/tflint-bin
+app-admin/tflint
 dev-util/tinlink
 dev-util/topiary
 dev-util/u-config
@@ -731,7 +731,7 @@ dev-vcs/gitqlient
 dev-vcs/gitstats
 dev-vcs/got
 dev-vcs/hg-evolve
-dev-vcs/jj
+dev-vcs/jujutsu
 dev-vcs/lab
 dev-vcs/llm-git
 dev-vcs/pijul

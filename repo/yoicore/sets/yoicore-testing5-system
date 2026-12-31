@@ -1,9 +1,9 @@
 # Large import, stage 5 (Gentoo ~amd64 and GURU): system.
 dux-desktop/dux-calendar
 dux-desktop/dux-files
-dux-desktop/dux-gop
-dux-desktop/dux-search
-dux-desktop/dux-shell
+sys-process/dgop
+app-misc/danksearch
+gui-apps/dms
 gnustep-apps/aclock
 gnustep-apps/addresses
 gnustep-apps/affiche
@@ -164,7 +164,6 @@ sys-cluster/genders
 sys-cluster/gmqtt
 sys-cluster/hubble
 sys-cluster/knem
-sys-cluster/kops
 sys-cluster/kops-bin
 sys-cluster/kube-router
 sys-cluster/kubeletctl

@@ -50,7 +50,7 @@ RDEPEND="
 	x11-misc/xprintidle
 	x11-themes/sound-theme-freedesktop
 	$(python_gen_cond_dep '
-		dev-python/cairosvg[${PYTHON_USEDEP}]
+		media-gfx/cairosvg[${PYTHON_USEDEP}]
 		dev-python/dbus-python[${PYTHON_USEDEP}]
 		dev-python/pillow[${PYTHON_USEDEP}]
 		dev-python/psutil[${PYTHON_USEDEP}]

@@ -21,7 +21,7 @@ net-analyzer/arpwatch
 net-analyzer/macchanger
 net-analyzer/yersinia
 net-analyzer/scapy
-net-misc/proxychains
+net-proxy/proxychains-ng
 app-crypt/md5deep
 app-crypt/ssdeep
 app-crypt/chntpw

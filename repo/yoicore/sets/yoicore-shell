@@ -21,7 +21,7 @@ sys-apps/most
 app-misc/grc
 app-text/multitail
 app-misc/colordiff
-app-misc/jo
+app-text/jo
 app-misc/fx
 app-misc/dasel
 dev-python/csvkit
