@@ -28,7 +28,8 @@ src_install() {
 	default
 	dodoc TECHNICAL
 
-	dobin test_{func,io,name}
+	# yoiCore: the files beside are wrapper scripts of libtool for the build directory
+	dobin .libs/test_{func,io,name}
 
 	# no static archives
 	find "${D}" -name '*.la' -delete || die

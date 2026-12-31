@@ -49,6 +49,8 @@ src_install() {
 	echo "(setq SKK_LISPDIR \"${ED}${lispdir}\")" >>SKK-CFG || die
 
 	emake install-elc
+	# yoiCore: the path of the tutorial names the image directory of the build
+	sed -i "s|${D}||" "${ED}${lispdir}"/skk-setup.el || die
 	elisp-compile "${ED}${lispdir}"/skk-setup.el
 	rm -f "${ED}${lispdir}"/leim-list.el || die
 	elisp-site-file-install "${FILESDIR}"/${SITEFILE}

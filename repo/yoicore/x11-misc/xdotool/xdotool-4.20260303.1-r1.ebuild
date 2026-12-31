@@ -54,6 +54,8 @@ src_compile() {
 src_install() {
 	emake PREFIX="${ED}"/usr INSTALLMAN="${ED}"/usr/share/man \
 		INSTALLLIB="${ED}"/usr/$(get_libdir) LDCONFIG=: install
+	# yoiCore: it names the image directory of the build
+	sed -i "s|${D}||" "${ED}"/usr/$(get_libdir)/pkgconfig/libxdo.pc || die
 
 	dodoc -r CHANGELIST $(usev examples)
 	einstalldocs

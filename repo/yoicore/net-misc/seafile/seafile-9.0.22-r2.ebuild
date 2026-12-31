@@ -60,6 +60,8 @@ src_configure() {
 
 src_install() {
 	default
+	# yoiCore: it names the image directory of the build
+	sed -i "s|${D}||" "${ED}"/usr/$(get_libdir)/pkgconfig/libseafile.pc || die
 	# Remove unnecessary .la files
 	find "${ED}" -name '*.la' -delete || die
 	python_fix_shebang "${ED}"/usr/bin/seaf-cli

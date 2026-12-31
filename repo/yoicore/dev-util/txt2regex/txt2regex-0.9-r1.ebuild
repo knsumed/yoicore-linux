@@ -36,6 +36,8 @@ src_compile() {
 
 src_install() {
 	emake DESTDIR="${ED}" MANDIR="${D}"/usr/share/man/man1 install
+	# yoiCore: the installed script looked for its translations in the build directory
+	sed -i "s|${ED}||" "${ED}"/usr/bin/txt2regex || die
 	dodoc CHANGELOG.md README.md TODO
 	newman man/txt2regex.man txt2regex.6
 }

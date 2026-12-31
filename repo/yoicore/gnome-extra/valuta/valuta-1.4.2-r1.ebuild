@@ -44,6 +44,8 @@ REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 src_install() {
 	meson_src_install
 	python_fix_shebang "${ED}"/usr/bin
+	# yoiCore: meson writes the build-time python wrapper into this shebang too
+	python_fix_shebang "${ED}"/usr/share/valuta/search_provider
 	python_optimize
 }
 

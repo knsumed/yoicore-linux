@@ -99,6 +99,8 @@ src_compile() {
 		CHECKINIT="no. go away." HOME="${T}/home" \
 		bash "${S}/util/fluxbox-generate_menu" -is -ds \
 		|| die "menu generation failed"
+	# yoiCore: icons of the build's own home directory
+	sed -i "s| <${T}[^>]*>||" data/menu || die
 }
 
 src_install() {

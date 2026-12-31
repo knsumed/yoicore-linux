@@ -43,5 +43,7 @@ src_install() {
 	emake DESTDIR="${D}" prefix="${EPREFIX}/usr" \
 		CC="$(tc-getCC)" \
 		libdir="${EPREFIX}/usr/$(get_libdir)" install
+	# yoiCore: it names the image directory of the build
+	sed -i "s|${D}||" "${ED}"/usr/$(get_libdir)/pkgconfig/openlibm.pc || die
 	dodoc README.md
 }
