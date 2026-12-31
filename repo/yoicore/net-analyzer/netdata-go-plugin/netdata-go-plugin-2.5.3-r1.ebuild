@@ -30,7 +30,8 @@ FILECAPS=(
 )
 
 src_compile() {
-	LDFLAGS="-X main.version=${PV}"
+	# yoiCore: the name of the variable moved, --version said v0.0.0
+	LDFLAGS="-X github.com/netdata/netdata/go/plugins/pkg/buildinfo.Version=v${PV}"
 	ego build -ldflags "${LDFLAGS}" "github.com/netdata/netdata/go/plugins/cmd/godplugin"
 }
 
