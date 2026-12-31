@@ -99,7 +99,7 @@ src_prepare() {
 	sed -e '/-include $(XEN_ROOT)\/.config/d' -i Config.mk || die "Couldn't	drop"
 
 	if use uefi; then
-		export EFI_VENDOR="gentoo"
+		export EFI_VENDOR="yoicore"
 		export EFI_MOUNTPOINT="/boot"
 	fi
 

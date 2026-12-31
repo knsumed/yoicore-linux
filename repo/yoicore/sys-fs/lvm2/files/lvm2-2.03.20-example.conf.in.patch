@@ -6,7 +6,7 @@ Add Gentoo specific changes
  	# Example
  	# Accept every block device:
  	# filter = [ "a|.*|" ]
-+	# Gentoo: we exclude /dev/nbd by default, because it makes a lot of kernel
++	# We exclude /dev/nbd by default, because it makes a lot of kernel
 +	# noise when you probed while not available.
 +	filter = [ "r|/dev/nbd.*|", "a|.*|" ]
  	# Reject the cdrom drive:
@@ -26,7 +26,7 @@ Add Gentoo specific changes
  	# This configuration option is advanced.
  	# This configuration option has an automatic default value.
 -	# pvmetadatacopies = 1
-+	# Gentoo: enable for data safety, but PV resize is then disabled.
++	# Enable for data safety, but PV resize is then disabled.
 +	# pvmetadatacopies = 2
  
  	# Configuration option metadata/vgmetadatacopies.

@@ -84,7 +84,7 @@ You can mount shared folders with:\n
 	mount -t vboxsf <shared_folder_name> <mount_point>\n
 \n
 Warning:\n
-	this ebuild is only needed if you are running gentoo\n
+	this package is only needed if you are running yoiCore\n
 	inside a VirtualBox Virtual Machine, you don't need\n
 	it to run VirtualBox itself.\n
 \n"
@@ -153,7 +153,7 @@ src_compile() {
 	MAKEOPTS="${MAKEJOBS} ${MAKELOAD}"
 
 	local myemakeargs=(
-		VBOX_BUILD_PUBLISHER=_Gentoo
+		VBOX_BUILD_PUBLISHER=_yoiCore
 		VBOX_ONLY_ADDITIONS=1
 
 		KBUILD_VERBOSE=2
