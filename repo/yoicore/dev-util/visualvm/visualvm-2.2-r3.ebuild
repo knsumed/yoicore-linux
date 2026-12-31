@@ -62,7 +62,7 @@ DEPEND="
 RDEPEND="
 	${COMMON_DEPEND}
 	!dev-util/visualvm:7
-	>=virtual/jre-1.8:*
+	dev-java/openjdk-bin:21
 "
 
 QA_PREBUILT="
@@ -142,7 +142,8 @@ src_install() {
 		"${ED}/etc/${PN}/visualvm.conf" || die "Failed to update userdir"
 	sed -i "s%visualvm_default_cachedir=.*%visualvm_default_cachedir=\"\${HOME}/.cache/visualvm\"%g" \
 		"${ED}/etc/${PN}/visualvm.conf" || die "Failed to update cachedir"
-	echo -e "\nvisualvm_jdkhome=\"\$(java-config -O)\"" >> "${ED}/etc/${PN}/visualvm.conf" \
+	# yoiCore: it accepts JDK 8 to 24, the default Java is newer.
+	echo -e "\nvisualvm_jdkhome=\"/usr/lib/jvm/openjdk-bin-21\"" >> "${ED}/etc/${PN}/visualvm.conf" \
 		|| die "Failed to set jdk detection"
 
 	# replace bundled stuff

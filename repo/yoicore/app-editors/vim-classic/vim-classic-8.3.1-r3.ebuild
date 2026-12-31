@@ -198,7 +198,7 @@ src_configure() {
 	done
 
 	local myconf=(
-		--with-modified-by="Gentoo-${PVR} (RIP Bram)"
+		--with-modified-by="yoiCore"
 		--enable-gui=no
 		--disable-darwin
 	)

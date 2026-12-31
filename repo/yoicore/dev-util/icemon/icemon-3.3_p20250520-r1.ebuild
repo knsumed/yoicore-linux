@@ -24,3 +24,8 @@ BDEPEND="
 	app-text/asciidoc
 	kde-frameworks/extra-cmake-modules
 "
+
+PATCHES=(
+	# yoiCore: it crashed on a desktop without a system tray.
+	"${FILESDIR}/${PN}-3.3-no-tray.patch"
+)

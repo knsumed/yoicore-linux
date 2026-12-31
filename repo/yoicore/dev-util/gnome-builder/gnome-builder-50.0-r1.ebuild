@@ -138,6 +138,10 @@ src_prepare() {
 	xdg_environment_reset
 	# An argument named environ is an error with Clang only.
 	sed -i "/'-Werror=shadow'/d" meson.build || die
+	# yoiCore: libdex 1.2 aborts without it, fixed after 50.0.
+	sed -i -e '/^#include <libide-core.h>/i #include <libdex.h>\n' \
+		-e '/unsetenv ("G_MESSAGES_DEBUG");/a \\n  dex_init ();' src/main.c || die
+	grep -q '^  dex_init ();' src/main.c || die
 }
 
 src_configure() {

@@ -495,6 +495,10 @@ RDEPEND="
 	virtual/zlib:=
 "
 DEPEND="${RDEPEND}"
+# yoiCore: it is only a window for nvim and ends without it
+RDEPEND+="
+	app-editors/neovim
+"
 BDEPEND="
 	dev-build/gn
 	dev-util/bindgen

@@ -29,6 +29,7 @@ src_prepare() {
 	sed -i \
 		-e 's:Icon=/usr/share/aescrypt/SmallLock.png:Icon=SmallLock:' \
 		-e 's|Categories=Application;Utility;TextEditor;|Categories=Utility;TextEditor;|' \
+		-e '$aNoDisplay=true' \
 		gui/AESCrypt.desktop || die
 
 	default

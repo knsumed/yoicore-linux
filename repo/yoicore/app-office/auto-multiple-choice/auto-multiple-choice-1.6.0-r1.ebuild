@@ -43,7 +43,9 @@ RDEPEND="${COMMON_DEPEND}
 	dev-lang/perl:=
 	dev-perl/Glib-Object-Introspection
 	dev-perl/Gtk3
+	dev-perl/Locale-gettext
 	media-gfx/imagemagick
+	dev-perl/XML-Simple
 	dev-perl/XML-Writer
 	dev-perl/Archive-Zip
 	dev-perl/DBI

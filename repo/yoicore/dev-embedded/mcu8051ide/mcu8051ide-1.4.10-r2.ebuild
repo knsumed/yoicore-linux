@@ -41,6 +41,8 @@ PATCHES=(
 src_prepare() {
 	cmake_src_prepare
 	gunzip doc/man/mcu8051ide.1.gz || die
+	# yoiCore: tkimg 2 works as well.
+	sed -i 's/\(img::png[[:blank:]]\)1\.3/\12/' lib/main.tcl || die
 }
 
 src_install() {

@@ -687,6 +687,8 @@ src_install() {
 	newbashcomp completions/inlyne.bash inlyne
 	dozshcomp completions/_inlyne
 	dofishcomp completions/inlyne.fish
+	# yoiCore: it cannot start without a file; "open with" stays.
+	sed -i '$aNoDisplay=true' assets/inlyne.desktop || die
 	domenu assets/inlyne.desktop
 	einstalldocs
 }

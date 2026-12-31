@@ -25,6 +25,13 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-CVE-2008-5137.diff
 )
 
+src_prepare() {
+	default
+	# yoiCore: Tk 8.6 refuses tab stops left of the start, as in the window
+	# before it has its size.
+	sed -i 's/^\tset rm \[expr .*/&\n\tif {$rm<=150} return/' gui.tcl || die
+}
+
 src_install() {
 	local DOCS=( ANNOUNCE-tkman.txt CHANGES README-tkman )
 	local HTML_DOCS=( manual.html )

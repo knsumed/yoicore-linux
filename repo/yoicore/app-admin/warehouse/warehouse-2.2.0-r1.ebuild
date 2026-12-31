@@ -43,6 +43,8 @@ src_install() {
 	meson_src_install
 	python_fix_shebang "${ED}"/usr/bin
 	python_optimize
+	# yoiCore: meson leaves it executable for root only.
+	fperms 0755 /usr/bin/warehouse
 }
 
 pkg_postinst() {

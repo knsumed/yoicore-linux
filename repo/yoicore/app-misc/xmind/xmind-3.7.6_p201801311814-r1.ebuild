@@ -19,7 +19,7 @@ IUSE=""
 
 BDEPEND="app-arch/unzip"
 RDEPEND="
-	>=virtual/jre-1.8
+	dev-java/openjdk-bin:11
 	x11-libs/gtk+:2
 "
 
@@ -35,6 +35,7 @@ FONT_S="${S}/fonts"
 
 src_configure() {
 	mv "XMind_$(usex amd64 amd64 i386)" XMind || die
+	# yoiCore: its Eclipse does not start with Java 16 and later.
 	# force data instance & config area to be at home/.xmind directory
 	sed \
 		-e '/-configuration/d' \
@@ -42,6 +43,7 @@ src_configure() {
 		-e '/-data/d' \
 		-e '/\.\.\/Commons\/data\/workspace-cathy/d' \
 		-e 's/\.\.\/plugins/\/opt\/xmind\/plugins/g' \
+		-e '/-vmargs/i-vm\n/usr/lib/jvm/openjdk-bin-11/bin' \
 		-e '/-vmargs/i-showsplash' \
 		-e '/vmargs/iorg.xmind.cathy' \
 		-i XMind/XMind.ini || die

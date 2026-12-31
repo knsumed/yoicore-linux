@@ -16,7 +16,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	games-engines/love
+	games-engines/love:0
 "
 BDEPEND="
 	app-arch/zip
@@ -31,7 +31,7 @@ src_install() {
 	doins "${T}"/mari0.love
 	newbin - mari0 <<-EOF
 		#!/bin/sh
-		exec love "${EPREFIX}/usr/share/mari0/mari0.love" "\\$@"
+		exec love "${EPREFIX}/usr/share/mari0/mari0.love" "\$@"
 	EOF
 	make_desktop_entry mari0 Mari0 applications-games "Game;ArcadeGame"
 	einstalldocs

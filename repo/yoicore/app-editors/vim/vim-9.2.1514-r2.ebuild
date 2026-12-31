@@ -277,7 +277,7 @@ src_configure() {
 	fi
 
 	econf \
-		--with-modified-by="Gentoo-${PVR} (RIP Bram)" \
+		--with-modified-by="yoiCore" \
 		"${myconf[@]}"
 }
 

@@ -42,6 +42,7 @@ COMMON_DEPEND="
 "
 RDEPEND="${COMMON_DEPEND}
 	${PYTHON_DEPS}
+	>=mate-base/mate-desktop-$(ver_cut 1-2)
 	virtual/libintl
 "
 DEPEND="${COMMON_DEPEND}

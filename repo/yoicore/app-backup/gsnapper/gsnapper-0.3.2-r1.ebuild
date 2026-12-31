@@ -208,6 +208,18 @@ QA_FLAGS_IGNORED="
 	usr/libexec/gsnapper-helper
 "
 
+src_prepare() {
+	default
+	# yoiCore: its own names (shown when polkit asks) without another
+	# distribution's; D-Bus names, object paths and files alike.
+	local f
+	grep -rlZ 'org[./]gentoo' . | xargs -0 sed -i 's:org\([./]\)gentoo:org\1yoicore:g' || die
+	find . -depth -name '*org.gentoo*' -print0 |
+		while IFS= read -r -d '' f; do
+			mv "${f}" "${f%/*}/$(basename "${f}" | sed 's/org\.gentoo/org.yoicore/')" || die
+		done
+}
+
 src_compile() {
 	cargo_src_compile --package gsnapper --package gsnapper-helper
 }
@@ -225,11 +237,11 @@ src_install() {
 
 	# Root service: D-Bus policy and activation file, polkit actions.
 	insinto /usr/share/dbus-1/system.d
-	doins data/dbus/org.gentoo.GSnapper1.conf
+	doins data/dbus/org.yoicore.GSnapper1.conf
 	insinto /usr/share/dbus-1/system-services
-	doins data/dbus/org.gentoo.GSnapper1.service
+	doins data/dbus/org.yoicore.GSnapper1.service
 	insinto /usr/share/polkit-1/actions
-	doins data/polkit/org.gentoo.gsnapper.policy
+	doins data/polkit/org.yoicore.gsnapper.policy
 
 	# Helper unit (started by D-Bus activation, never enabled) and the
 	# template units of the plans with their own calendar.
@@ -240,9 +252,9 @@ src_install() {
 		done
 	fi
 
-	domenu data/org.gentoo.GSnapper.desktop
+	domenu data/org.yoicore.GSnapper.desktop
 	insinto /usr/share/metainfo
-	doins data/org.gentoo.GSnapper.metainfo.xml
+	doins data/org.yoicore.GSnapper.metainfo.xml
 	insinto /usr/share/icons
 	doins -r data/icons/hicolor
 

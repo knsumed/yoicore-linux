@@ -38,15 +38,15 @@ src_install() {
 	insinto /etc/modules-load.d
 	newins - vhba.conf <<<"vhba"
 	systemd_douserunit service-example/cdemu-daemon.service
+	# yoiCore: upstream leaves the start to a systemd user service.
+	sed -i -e '/^SystemdService=/d' \
+		-e "s|^Exec=.*|Exec=/bin/sh -c 'exec cdemu-daemon --config-file \"\$HOME/.config/cdemu-daemon\"'|" \
+		service-example/net.sf.cdemu.CDEmuDaemon.service || die
 	insinto /usr/share/dbus-1/services
 	doins service-example/net.sf.cdemu.CDEmuDaemon.service
 }
 
 pkg_postinst() {
-	elog "As of 3.2.5, cdemu-daemon no longer supports autoloading"
-	elog "on non-systemd systems.  OpenRC users have to start it manually."
-	elog
 	elog "We install /etc/modules-load.d/vhba.conf to load the module"
-	elog "automatically, and D-BUS autolaunch will start cdemu-daemon user"
-	elog "service."
+	elog "automatically, and D-BUS starts cdemu-daemon when it is needed."
 }

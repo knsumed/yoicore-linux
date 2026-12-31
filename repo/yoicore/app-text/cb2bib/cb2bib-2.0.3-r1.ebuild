@@ -42,6 +42,8 @@ src_test() {
 src_install() {
 	emake INSTALL_ROOT="${D}" install
 	einstalldocs
+	# yoiCore: the import needs a file; "open with" stays.
+	sed -i "s/^NoDisplay=.*/NoDisplay=true/" "${ED}"/usr/share/applications/c2bimport.desktop || die
 }
 
 pkg_postinst() {

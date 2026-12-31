@@ -92,6 +92,10 @@ src_install() {
 	doins -r ${PN}-utils/assets/{layouts,plugins,config,shell} \
 		${PN}-utils/assets/README.md
 
+	# yoiCore: "zellij terminal" (its own window) is not in this build.
+	sed -i -e '/^Actions=/,$d' -e 's/^Exec=.*/Exec=zellij/' -e 's/^Icon=.*/Icon=zellij/' \
+		-e 's/^Terminal=.*/Terminal=true/' -e '/^X-/d' -e '/^StartupWMClass=/d' \
+		-e 's/TerminalEmulator;//' assets/dev.zellij.Zellij.desktop || die
 	domenu assets/dev.zellij.Zellij.desktop
 	newicon assets/logo.png zellij.png
 	newicon assets/logo.svg zellij.svg

@@ -22,11 +22,20 @@ DEPEND="
 RDEPEND="${DEPEND}
 	app-admin/sudo
 	>=sys-apps/which-2.19
+	virtual/wine
 	iso? ( sys-fs/fuseiso )
 "
 BDEPEND="dev-qt/qttools:6[linguist]"
 
 DOCS=( {AUTHORS,Changelog,README}.md )
+
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: with Qt 6.6 its one-instance lock became POSIX shared memory,
+	# which outlives a killed program (a logout): it never opened again.
+	sed -i 's/QT_VERSION_CHECK(6, 6, 0)/QT_VERSION_CHECK(7, 0, 0)/' \
+		src/third-party/SingleApplication-*/singleapplication.cpp || die
+}
 
 src_configure() {
 	local mycmakeargs=(

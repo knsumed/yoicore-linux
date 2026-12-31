@@ -16,6 +16,14 @@ LICENSE="BSD"
 SLOT="0"
 KEYWORDS="amd64"
 
+# yoiCore: the menu entry starts the first of the engines it knows.
+RDEPEND="
+	|| (
+		games-fps/crispy-doom
+		games-fps/chocolate-doom
+		games-engines/odamex
+	)
+"
 BDEPEND="
 	$(python_gen_any_dep 'dev-python/pillow[${PYTHON_USEDEP},zlib]')
 	app-text/asciidoc

@@ -56,6 +56,8 @@ BDEPEND="
 PATCHES=(
 	# https://gitlab.gnome.org/GNOME/at-spi2-core/-/issues/250
 	"${FILESDIR}"/${P}-test-race.patch
+	# yoiCore: no crash without the accessibility bus.
+	"${FILESDIR}"/${P}-embed-without-bus.patch
 )
 
 multilib_src_configure() {

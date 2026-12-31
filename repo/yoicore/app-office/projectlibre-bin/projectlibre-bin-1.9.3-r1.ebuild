@@ -19,7 +19,8 @@ LICENSE="CPAL-1.0"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND=">=virtual/jre-1.8"
+# yoiCore: it sets a security manager, which Java 18 and later refuse.
+RDEPEND="dev-java/openjdk-bin:17"
 
 src_unpack() {
 	unpack ${MY_P}.tar.gz
@@ -32,6 +33,7 @@ src_prepare() {
 	default
 	sed -i \
 		-e "/^PROJECTLIBRE_HOME0=/s|=.*|=\"/opt/${MY_PN}\"|" \
+		-e "s|^run_projectlibre() {.*|&\n\tJAVA_EXE=/usr/lib/jvm/openjdk-bin-17/bin/java|" \
 		${MY_PN}.sh || die
 }
 
