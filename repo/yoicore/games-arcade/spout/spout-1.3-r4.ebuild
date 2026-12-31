@@ -23,6 +23,7 @@ S="${WORKDIR}/${MY_P}"
 PATCHES=(
 	"${FILESDIR}"/${P}-fno-common.patch
 	"${FILESDIR}"/${PN}-1.3-Fix-implicit-function-declarations.patch
+	"${FILESDIR}"/${PN}-1.3-64bit.patch
 )
 
 src_prepare() {

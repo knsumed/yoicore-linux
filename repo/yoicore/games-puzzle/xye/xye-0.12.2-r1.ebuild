@@ -24,6 +24,7 @@ PATCHES=(
 	"${FILESDIR}"/${P}-fix-buildsystem.patch
 	"${FILESDIR}"/${P}-fix-c++14.patch
 	"${FILESDIR}"/${P}-fix-desktop-file.patch
+	"${FILESDIR}"/${P}-create-config-dir.patch
 )
 
 src_prepare() {

@@ -25,6 +25,7 @@ S="${WORKDIR}/${P}/program"
 src_prepare() {
 	sed -i -e 's:/etc/nikto.conf:/etc/nikto/nikto.conf:' nikto.pl || die
 	sed -i -e 's:# EXECDIR=/opt/nikto:EXECDIR=/usr/share/nikto:' nikto.conf.default || die
+	sed -i -e "s:'plugins/LW2.pm':'/usr/share/nikto/plugins/LW2.pm':" replay.pl || die
 
 	default
 }

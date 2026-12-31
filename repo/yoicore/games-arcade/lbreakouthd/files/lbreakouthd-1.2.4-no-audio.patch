@@ -1,0 +1,13 @@
+yoiCore: without a sound device SDL_mixer divides by zero here
+--- a/src/mixer.h
++++ b/src/mixer.h
+@@ -67,7 +67,8 @@
+ 		if (v > 100)
+ 			v = 100;
+ 		v = v * MIX_MAX_VOLUME / 100;
+-		Mix_Volume(-1, v);
++		if (opened)
++			Mix_Volume(-1, v);
+ 	}
+ 	void setMute(int m) { mute = (m?true:false); }
+ 	void halt() { Mix_HaltChannel(-1); }

@@ -30,6 +30,7 @@ RDEPEND="
 	media-libs/harfbuzz
 	media-libs/libepoxy
 	media-libs/mesa
+	media-video/mpv[libmpv]
 	net-libs/libsoup:3.0
 	net-libs/webkit-gtk:4.1
 	virtual/zlib

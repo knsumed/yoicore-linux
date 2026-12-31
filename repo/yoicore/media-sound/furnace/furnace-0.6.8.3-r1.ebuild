@@ -49,6 +49,8 @@ src_prepare() {
 
 src_configure() {
 	local mycmakeargs=(
+		# yoiCore: the bundled RtMidi is not installed
+		-DBUILD_SHARED_LIBS=OFF
 		-DBUILD_GUI=ON
 		-DSHOW_OPEN_ASSETS_MENU_ENTRY=ON
 		-DSYSTEM_FFTW=ON

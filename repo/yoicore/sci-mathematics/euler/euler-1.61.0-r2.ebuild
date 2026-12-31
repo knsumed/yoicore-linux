@@ -25,6 +25,7 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-glibc-2.4-gentoo.patch
 	"${FILESDIR}"/${PN}-xdg.patch
 	"${FILESDIR}"/${PN}-fortify.patch
+	"${FILESDIR}"/${PN}-x11-font.patch
 )
 
 src_prepare() {

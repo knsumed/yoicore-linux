@@ -1,0 +1,14 @@
+yoiCore: without a quest the preloader was never started, and join() aborted
+--- a/src/core/ResourceProvider.cpp
++++ b/src/core/ResourceProvider.cpp
+@@ -81,7 +81,9 @@
+ 
+   tileset_cache.clear();
+   sound_cache.clear();
+-  preloader_thread.join();
++  if (preloader_thread.joinable()) {
++    preloader_thread.join();
++  }
+ }
+ 
+ /**

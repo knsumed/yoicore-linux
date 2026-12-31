@@ -24,7 +24,10 @@ RDEPEND="${PYTHON_DEPS}
 	virtual/ooo
 "
 
-PATCHES=( "${FILESDIR}/timeout.patch" )
+PATCHES=(
+	"${FILESDIR}/timeout.patch"
+	"${FILESDIR}/${P}-python-libreoffice.patch"
+)
 
 src_prepare() {
 	default

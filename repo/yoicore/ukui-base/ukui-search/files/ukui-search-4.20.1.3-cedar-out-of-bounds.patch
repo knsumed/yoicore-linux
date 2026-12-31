@@ -1,0 +1,23 @@
+yoiCore: the pointer went to before the array, so clang 22 dropped the store and
+the program data service crashed on every start
+--- a/libchinese-segmentation/storage-base/cedar/cedar.h
++++ b/libchinese-segmentation/storage-base/cedar/cedar.h
+@@ -595,13 +595,12 @@
+     }
+     // enumerate (equal to or more than one) child nodes
+     uchar* _set_child (uchar* p, const int base, uchar c, const int label = -1) {
+-      --p;
+-      if (! c)  { *++p = c; c = _ninfo[base ^ c].sibling; } // 0: terminal
++      if (! c)  { *p++ = c; c = _ninfo[base ^ c].sibling; } // 0: terminal
+       if (ORDERED)
+-        while (c && c < label) { *++p = c; c = _ninfo[base ^ c].sibling; }
+-      if (label != -1) *++p = static_cast <uchar> (label);
+-      while (c) { *++p = c; c = _ninfo[base ^ c].sibling; }
+-      return p;
++        while (c && c < label) { *p++ = c; c = _ninfo[base ^ c].sibling; }
++      if (label != -1) *p++ = static_cast <uchar> (label);
++      while (c) { *p++ = c; c = _ninfo[base ^ c].sibling; }
++      return p - 1;
+     }
+     // explore new block to settle down
+     int _find_place () {

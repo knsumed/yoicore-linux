@@ -16,3 +16,5 @@ LICENSE="public-domain"
 
 SLOT="0"
 KEYWORDS="amd64"
+
+RDEPEND="dev-perl/Pod-Parser" # pod2grutatxt

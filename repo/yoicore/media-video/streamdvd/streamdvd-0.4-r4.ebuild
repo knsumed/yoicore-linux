@@ -26,8 +26,9 @@ DEPEND="
 
 S="${WORKDIR}"/StreamDVD-${PV}
 
-# Linked by the program.
-RDEPEND+=" media-libs/libdvdread:="
+# yoiCore: EAPI 7 no longer takes these from DEPEND
+RDEPEND="${DEPEND}
+	media-libs/libdvdread:="
 
 src_prepare() {
 	use X && eapply "${FILESDIR}"/${P}.patch
