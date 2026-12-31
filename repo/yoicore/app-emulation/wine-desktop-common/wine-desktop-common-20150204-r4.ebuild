@@ -37,7 +37,7 @@ src_install() {
 	# yoiCore: env.d is read at login only; with these Wine works at once.
 	local name
 	for name in wine wine64 wineserver winecfg wineboot wineconsole winefile \
-		winepath regedit msiexec notepad; do
+		winepath winedbg winemine regedit regsvr32 msidb msiexec notepad; do
 		dosym -r /etc/eselect/wine/bin/${name} /usr/bin/${name}
 	done
 	# A file, not a link: Wine is installed later, and the list of file types

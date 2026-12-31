@@ -30,7 +30,7 @@ DEPEND="
 "
 RDEPEND="${DEPEND}
 	!sci-biology/probcons
-	!sci-geosciences/gmaptool
+	!<sci-geosciences/gmaptool-08220-r2
 	sci-geosciences/dcw-gmt
 	sci-geosciences/gshhg-gmt
 "
@@ -93,10 +93,6 @@ src_install() {
 		dosym ${name}${SLOT} /usr/bin/${name}
 	done
 	dosym gmt_shell_functions${SLOT}.sh /usr/bin/gmt_shell_functions.sh
-
-	# remove conflicting symlink
-	rm "${ED}/usr/$(get_libdir)/libgmt.so" || die
-	rm "${ED}/usr/$(get_libdir)/libpostscriptlight.so" || die
 
 	# Decompress manuals
 	find "${ED}/usr/share/man" -name "*.gz" -exec gunzip {} + || die
