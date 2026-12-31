@@ -4,7 +4,7 @@
 if [[ ${EBUILD_PHASE} == @(prepare|configure|compile|test|install) ]]; then
 	if [[ ! -d ${T}/cc-names ]]; then
 		mkdir "${T}/cc-names" || die
-		for _name in cc=clang c++=clang++ ld=ld.lld ar=llvm-ar nm=llvm-nm ranlib=llvm-ranlib \
+		for _name in cc=clang c++=clang++ cpp=clang-cpp ld=ld.lld ar=llvm-ar nm=llvm-nm ranlib=llvm-ranlib \
 			strip=llvm-strip objcopy=llvm-objcopy objdump=llvm-objdump readelf=llvm-readelf; do
 			printf '#!/bin/sh\nexec %s "$@"\n' "${_name#*=}" > "${T}/cc-names/${_name%%=*}" || die
 			chmod +x "${T}/cc-names/${_name%%=*}" || die
@@ -12,7 +12,7 @@ if [[ ${EBUILD_PHASE} == @(prepare|configure|compile|test|install) ]]; then
 		unset _name
 	fi
 	[[ ${PATH} == "${T}/cc-names:"* ]] || export PATH="${T}/cc-names:${PATH}"
-	export CC=cc CXX=c++ CPP="cc -E" LD=ld AR=ar NM=nm RANLIB=ranlib STRIP=strip
+	export CC=cc CXX=c++ CPP=cpp LD=ld AR=ar NM=nm RANLIB=ranlib STRIP=strip
 	export OBJCOPY=objcopy OBJDUMP=objdump READELF=readelf
 
 	# CMake and some configure scripts write the whole path.
