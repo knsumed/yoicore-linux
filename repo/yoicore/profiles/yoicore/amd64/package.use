@@ -1273,6 +1273,10 @@ dev-lang/pypy symlink
 app-office/calcurse caldav
 media-sound/abcde musicbrainz
 net-analyzer/tsung gnuplot
+# Its own GLFW is built either for Wayland or for X: X works in every session
+media-gfx/bonzomatic -wayland
+# The player had no decoder at all; its cover plugin needs vorbis to load
+media-sound/deadbeef aac cdda flac mp3 notify opus vorbis wavpack
 # Their menu entries start a window (or, conky, know the colours by name) that
 # is otherwise not built
 app-admin/conky colour-name-map
