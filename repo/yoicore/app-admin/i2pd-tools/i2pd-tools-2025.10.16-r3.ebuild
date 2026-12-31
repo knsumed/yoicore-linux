@@ -27,8 +27,6 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
-# Linked whenever the build finds them.
-
 src_unpack() {
 	default
 

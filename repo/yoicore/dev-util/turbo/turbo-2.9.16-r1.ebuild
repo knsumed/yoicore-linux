@@ -867,5 +867,7 @@ src_compile() {
 
 src_install() {
 	cargo_src_install --path crates/turborepo
+	# yoiCore: a helper of the tests
+	rm "${ED}"/usr/bin/echo_args || die
 	einstalldocs
 }

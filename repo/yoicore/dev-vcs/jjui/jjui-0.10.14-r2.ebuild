@@ -111,7 +111,6 @@ BDEPEND="
 "
 
 src_compile() {
-	ego build -o bin/genactions ./cmd/genactions
 	ego build -o bin/jjui ./cmd/jjui
 }
 

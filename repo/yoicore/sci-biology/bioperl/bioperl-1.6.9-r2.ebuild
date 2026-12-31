@@ -21,6 +21,7 @@ REQUIRED_USE="minimal? ( !graphviz )"
 
 RDEPEND="
 	dev-perl/libwww-perl
+	dev-perl/Cache-Cache
 	dev-perl/CGI
 	dev-perl/GD
 	dev-perl/List-MoreUtils

@@ -16,6 +16,7 @@ KEYWORDS="amd64"
 IUSE="doc libnet rgmanager systemd"
 
 RDEPEND="
+	dev-perl/IO-Socket-INET6
 	dev-perl/MailTools
 	dev-perl/Socket6
 	dev-perl/libwww-perl

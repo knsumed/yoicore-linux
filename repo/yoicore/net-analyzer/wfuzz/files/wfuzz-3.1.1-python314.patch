@@ -1,8 +1,8 @@
-yoiCore: Python 3.14 has no imp, pipes and cElementTree, setuptools no pkg_resources.
+yoiCore: Python 3.14 has no imp, pipes, distutils and cElementTree, setuptools no pkg_resources.
 
 diff -ur a/src/wfuzz/externals/moduleman/loader.py b/src/wfuzz/externals/moduleman/loader.py
 --- a/src/wfuzz/externals/moduleman/loader.py	2026-01-21 15:28:31.000000000 +0000
-+++ b/src/wfuzz/externals/moduleman/loader.py	2026-12-31 06:27:57.580660227 +0000
++++ b/src/wfuzz/externals/moduleman/loader.py	2026-12-31 06:57:15.170323612 +0000
 @@ -1,6 +1,6 @@
  import inspect
  import logging
@@ -41,7 +41,7 @@ diff -ur a/src/wfuzz/externals/moduleman/loader.py b/src/wfuzz/externals/modulem
              return
 diff -ur a/src/wfuzz/helpers/file_func.py b/src/wfuzz/helpers/file_func.py
 --- a/src/wfuzz/helpers/file_func.py	2026-01-21 15:28:31.000000000 +0000
-+++ b/src/wfuzz/helpers/file_func.py	2026-12-31 06:27:57.580998202 +0000
++++ b/src/wfuzz/helpers/file_func.py	2026-12-31 06:57:15.170490587 +0000
 @@ -1,7 +1,6 @@
  import os
  import sys
@@ -59,9 +59,29 @@ diff -ur a/src/wfuzz/helpers/file_func.py b/src/wfuzz/helpers/file_func.py
          filter_help_text = open(fname).read()
      except IOError:
          filter_help_text = open(get_path(FILTER_HELP_DEV_FILE)).read()
+diff -ur a/src/wfuzz/plugin_api/base.py b/src/wfuzz/plugin_api/base.py
+--- a/src/wfuzz/plugin_api/base.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/plugin_api/base.py	2026-12-31 06:57:15.188708649 +0000
+@@ -10,7 +10,6 @@
+ 
+ import sys
+ import os
+-from distutils import util
+ 
+ # python 2 and 3: iterator
+ from builtins import object
+@@ -74,7 +73,7 @@
+         )
+ 
+     def _bool(self, value):
+-        return bool(util.strtobool(value))
++        return value.lower() in ("y", "yes", "t", "true", "on", "1")
+ 
+ 
+ class BasePrinter:
 diff -ur a/src/wfuzz/plugins/payloads/burpitem.py b/src/wfuzz/plugins/payloads/burpitem.py
 --- a/src/wfuzz/plugins/payloads/burpitem.py	2026-01-21 15:28:31.000000000 +0000
-+++ b/src/wfuzz/plugins/payloads/burpitem.py	2026-12-31 06:27:57.586869923 +0000
++++ b/src/wfuzz/plugins/payloads/burpitem.py	2026-12-31 06:57:15.170574558 +0000
 @@ -4,7 +4,7 @@
  from wfuzz.fuzzrequest import FuzzRequest
  from wfuzz.plugin_api.base import BasePayload
@@ -73,7 +93,7 @@ diff -ur a/src/wfuzz/plugins/payloads/burpitem.py b/src/wfuzz/plugins/payloads/b
  
 diff -ur a/src/wfuzz/plugins/scripts/screenshot.py b/src/wfuzz/plugins/scripts/screenshot.py
 --- a/src/wfuzz/plugins/scripts/screenshot.py	2026-01-21 15:28:31.000000000 +0000
-+++ b/src/wfuzz/plugins/scripts/screenshot.py	2026-12-31 06:27:57.585417799 +0000
++++ b/src/wfuzz/plugins/scripts/screenshot.py	2026-12-31 06:57:15.170629404 +0000
 @@ -3,7 +3,7 @@
  
  import subprocess

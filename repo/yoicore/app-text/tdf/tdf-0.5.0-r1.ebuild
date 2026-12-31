@@ -464,3 +464,9 @@ src_configure() {
 	export LD=ld.bfd
 	cargo_src_configure
 }
+
+src_install() {
+	cargo_src_install
+	# yoiCore: a helper of the developers
+	rm "${ED}"/usr/bin/for_profiling || die
+}

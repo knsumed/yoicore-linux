@@ -766,3 +766,9 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install
+	# yoiCore: a helper of the tests
+	rm "${ED}"/usr/bin/patch-apply-gen-test-data || die
+}

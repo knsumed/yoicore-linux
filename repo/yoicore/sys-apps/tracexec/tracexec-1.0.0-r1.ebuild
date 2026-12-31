@@ -459,3 +459,9 @@ BDEPEND="
 "
 
 QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install
+	# yoiCore: helpers of the tests
+	rm "${ED}"/usr/bin/{corrupted-envp,empty-argv,exec-file,exec-in-thread,exec-stress} || die
+}
