@@ -98,6 +98,11 @@ src_prepare() {
 		-e 's/target_link_libraries(vcmilauncher innoextract)/target_link_libraries(vcmilauncher innoextract Boost::iostreams LibLZMA::LibLZMA)/' \
 		launcher/CMakeLists.txt || die
 
+	# yoiCore: quit() does nothing this early: without the game data the editor
+	# went on and crashed instead of telling it
+	sed -i 's/^\t\tQApplication::quit();$/\t\tQMessageBox::critical(nullptr, "VCMI", tr("The Heroes III data was not found. Please install it with the VCMI launcher first."));\n\t\t_Exit(1);/' \
+		mapeditor/mainwindow.cpp || die
+
 	if use discord; then
 		# Drop the CPM bootstrap.
 		# It downloads deps fmt and glaze which are provided by deps.
