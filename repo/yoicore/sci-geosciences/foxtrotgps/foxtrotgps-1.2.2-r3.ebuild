@@ -30,7 +30,9 @@ RDEPEND="
 	dev-python/feedparser
 "
 BDEPEND="
+	dev-util/intltool
 	sys-devel/gettext
+	virtual/pkgconfig
 "
 
 PATCHES=(
