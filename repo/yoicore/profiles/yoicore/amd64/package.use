@@ -1257,3 +1257,5 @@ net-p2p/qbittorrent webui
 sys-devel/gcc openmp
 # The keyring of the desktop keeps the passwords of git (credential.helper libsecret)
 dev-vcs/git keyring
+# One version: the command pypy3, not only pypy3.12
+dev-lang/pypy symlink

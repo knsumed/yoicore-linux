@@ -206,6 +206,10 @@ src_install() {
 
 	[[ -e "${WORKDIR}/crawl-ncurses-${SLOT}" ]] && dobin "${WORKDIR}/crawl-ncurses-${SLOT}"
 
+	# yoiCore: one version, so the plain names work too
+	dosym crawl-${SLOT} /usr/bin/crawl
+	[[ -e "${WORKDIR}/crawl-ncurses-${SLOT}" ]] && dosym crawl-ncurses-${SLOT} /usr/bin/crawl-ncurses
+
 	# don't relocate docs, needed at runtime
 	rm -rf "${D}/usr/share/${PN}-${SLOT}"/docs/license
 

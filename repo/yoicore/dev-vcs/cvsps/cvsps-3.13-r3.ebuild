@@ -37,6 +37,7 @@ src_prepare() {
 
 src_install() {
 	default
+	dosym cvsps-3 /usr/bin/cvsps # yoiCore: one version
 
 	dodoc README
 }

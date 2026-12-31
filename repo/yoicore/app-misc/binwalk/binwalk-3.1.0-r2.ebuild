@@ -200,6 +200,7 @@ src_unpack() {
 
 src_install() {
 	newbin "$(cargo_target_dir)/binwalk" binwalk3
+	dosym binwalk3 /usr/bin/binwalk # yoiCore: one version
 }
 
 pkg_postinst() {
