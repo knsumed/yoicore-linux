@@ -44,6 +44,10 @@ DEPEND="
 RDEPEND="${DEPEND}
 	>=gui-wm/river-0.4.0
 "
+BDEPEND="
+	dev-util/wayland-scanner
+	virtual/pkgconfig
+"
 
 src_unpack() {
 	if [[ "${PV}" == "9999" ]]; then

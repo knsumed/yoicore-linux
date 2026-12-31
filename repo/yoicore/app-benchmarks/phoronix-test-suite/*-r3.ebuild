@@ -52,32 +52,6 @@ RDEPEND="${DEPEND}
 		server? ( dev-lang/php[sqlite] )
 "
 
-check_php_config()
-{
-	local slot
-	for slot in $(eselect --brief php list cli); do
-		local php_dir="/etc/php/cli-${slot}"
-
-		if [[ -f "${EROOT%}/${php_dir}/php.ini" ]]; then
-			dodir "${php_dir}"
-			cp -f "${EROOT%}/${php_dir}/php.ini" "${ED%}/${php_dir}/php.ini" \
-					|| die "cp failed: copy php.ini file"
-			sed -i 's|^allow_url_fopen .*|allow_url_fopen = On|g' "${ED%}/${php_dir}/php.ini" \
-					|| die "sed failed: modify php.ini file"
-		elif [[ "$(eselect php show cli)" == "${slot}" ]]; then
-			ewarn "${slot} does not have a php.ini file."
-			ewarn "${PN} needs the 'allow_url_fopen' option set to \"On\""
-			ewarn "for downloading to work properly."
-			ewarn
-		else
-			elog "${slot} does not have a php.ini file."
-			elog "${PN} may need the 'allow_url_fopen' option set to \"On\""
-			elog "for downloading to work properly if you switch to ${slot}"
-			elog
-		fi
-	done
-}
-
 get_optional_dependencies()
 {
 	(($# == 1)) || die "${FUNCNAME[0]}(): invalid number of arguments: ${#} (1)"
@@ -129,8 +103,11 @@ src_install() {
 	newbashcomp pts-core/static/bash_completion "${PN}"
 	DESTDIR="${D}" "${S}/install-sh" "${EPREFIX%}/usr"
 
-	# Fix the cli-php config for downloading to work.
-	check_php_config
+	# yoiCore: it downloads its tests with PHP, whose php.ini forbids that. An own
+	# setting: a copy of php.ini belongs to two packages, and yoi refuses the second.
+	insinto /usr/share/${PN}/php.d
+	newins - download.ini <<<"allow_url_fopen = On"
+	sed -i "2i export PHP_INI_SCAN_DIR=:/usr/share/${PN}/php.d" "${ED}/usr/bin/${PN}" || die
 }
 
 pkg_postinst() {

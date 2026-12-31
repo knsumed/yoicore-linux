@@ -11966,7 +11966,7 @@ app-backup/snapper-rollback-1.0.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	
 dev-python/btrfsutil-7.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-backup/timeshift-autosnap-0.9-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-benchmarks/k6-1.4.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-app-benchmarks/phoronix-test-suite-10.8.4_p20260419-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+app-benchmarks/phoronix-test-suite-10.8.4_p20260419-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-containers/amd-container-toolkit-1.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-containers/arachsys-containers-1.7	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 app-containers/incus-ui-0.21.5	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
