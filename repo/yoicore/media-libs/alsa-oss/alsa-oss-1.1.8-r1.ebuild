@@ -3,7 +3,7 @@
 
 EAPI=7
 
-inherit autotools multilib-minimal
+inherit autotools flag-o-matic multilib-minimal
 
 MY_P="${P/_rc/rc}"
 S="${WORKDIR}/${MY_P}"
@@ -31,6 +31,9 @@ src_prepare() {
 }
 
 multilib_src_configure() {
+	# yoiCore: it defines open64() and others itself, with fortified headers
+	# clang does not know which one is meant
+	append-cppflags -D_FORTIFY_SOURCE=0
 	local myeconfargs=(
 		--with-aoss
 		$(use_enable static-libs static)

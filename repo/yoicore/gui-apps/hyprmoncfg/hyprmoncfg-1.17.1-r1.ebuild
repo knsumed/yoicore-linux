@@ -39,6 +39,8 @@ src_install() {
 	dodoc README.md
 	insinto /usr/share/licenses/${PN}
 	doins LICENSE
+	# yoiCore: it only works in Hyprland
+	echo "OnlyShowIn=Hyprland;" >> packaging/applications/hyprmoncfg.desktop || die
 	domenu packaging/applications/hyprmoncfg.desktop
 	domenu packaging/applications/hyprmoncfg-omarchy.desktop
 	doicon packaging/icons/hyprmoncfg.svg

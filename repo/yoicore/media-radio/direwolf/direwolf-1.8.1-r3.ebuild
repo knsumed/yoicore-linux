@@ -27,6 +27,8 @@ DEPEND="${RDEPEND}"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-1.6-use-standard-doc-dir.patch
+	# yoiCore: it also keeps the window open, without a configuration the
+	# program only says what is missing
 	"${FILESDIR}"/${PN}-1.8-desktop.patch
 )
 

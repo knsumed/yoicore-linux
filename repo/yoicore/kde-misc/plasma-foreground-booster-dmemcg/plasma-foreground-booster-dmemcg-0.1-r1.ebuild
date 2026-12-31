@@ -25,3 +25,9 @@ DEPEND="
 	kde-plasma/plasma-workspace:6
 "
 RDEPEND="${DEPEND}"
+
+src_install() {
+	ecm_src_install
+	# yoiCore: a daemon without a window, the menu entry showed nothing
+	sed -i '/^Exec=/iNoDisplay=true' "${ED}"/usr/share/applications/*.desktop || die
+}

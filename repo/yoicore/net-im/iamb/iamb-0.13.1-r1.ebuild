@@ -56,6 +56,8 @@ src_install() {
 	newzshcomp "completions/${PN}.zsh" "_${PN}"
 
 	doicon -s scalable docs/iamb.svg
+	# yoiCore: keep the window open to read what is missing in the configuration
+	sed -i 's/^Exec=.*/Exec=sh -c "iamb \\\\"\\\\$@\\\\" || read x" sh %u/' iamb.desktop || die
 	domenu iamb.desktop
 
 	insinto /usr/share/metainfo
