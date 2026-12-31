@@ -6,9 +6,8 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..15} )
 SPHINX_PYTHON_COMPAT=( python3_{13..15} )
 PYTHON_REQ_USE='bzip2(+),threads(+)'
-TMPFILES_OPTIONAL=1
 
-inherit meson linux-info python-r1 tmpfiles
+inherit meson linux-info python-r1
 
 DESCRIPTION="Runs the install scripts of packages for yoi; builds them on the build machine"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Project:Portage"
@@ -20,7 +19,9 @@ if [[ ${PV} == 9999 ]] ; then
 	"
 	inherit git-r3
 else
-	SRC_URI="https://gitweb.gentoo.org/proj/portage.git/snapshot/${P}.tar.bz2"
+	MY_P=portage-${PV}
+	SRC_URI="https://gitweb.gentoo.org/proj/portage.git/snapshot/${MY_P}.tar.bz2"
+	S=${WORKDIR}/${MY_P}
 	KEYWORDS="amd64"
 fi
 
@@ -59,7 +60,7 @@ BDEPEND="
 # For whirlpool hash, require python[ssl] (bug #425046).
 RDEPEND="
 	${PYTHON_DEPS}
-	>=acct-user/portage-0-r4
+	!sys-apps/portage
 	>=app-arch/tar-1.27
 	app-arch/zstd
 	>=app-misc/pax-utils-0.1.17
@@ -124,6 +125,13 @@ src_prepare() {
 	sed -i 's|^    settings\["PATH"\] = ":".join(path)$|    path.append("/usr/lib/yoi")\n&|' \
 		lib/portage/package/ebuild/doebuild.py || die
 	grep -q usr/lib/yoi lib/portage/package/ebuild/doebuild.py || die
+
+	# yoiCore: the name of this package, which replaces itself with care, and
+	# where yoi runs it, its state is not that of a package manager (C140).
+	sed -e 's|^PORTAGE_PACKAGE_ATOM = .*|PORTAGE_PACKAGE_ATOM = "app-admin/yoi-engine"|' \
+		-e 's|^PRIVATE_PATH = \(.*\)|PRIVATE_PATH = "var/lib/yoi/engine" if os.environ.get("PORTAGE_CONFIGROOT") == "/usr/share/yoicore/engine" else \1|' \
+		-i lib/portage/const.py || die
+	[[ $(grep -cE '^PORTAGE_PACKAGE_ATOM.*yoi-engine|^PRIVATE_PATH.*yoi/engine' lib/portage/const.py) == 2 ]] || die
 
 	# yoiCore: our name for the file, and the old one goes.
 	sed -e 's/10-gentoo-env/10-yoicore-env/' \
@@ -197,7 +205,6 @@ src_test() {
 
 src_install() {
 	python_foreach_impl my_src_install
-	dotmpfiles "${FILESDIR}"/portage-{ccache,tmpdir}.conf
 
 	local scripts
 	mapfile -t scripts < <(awk '/^#!.*python/ {print FILENAME} {nextfile}' "${ED}"/usr/{bin,sbin}/* || die)
@@ -217,6 +224,8 @@ src_install() {
 		: > "${check}" || die
 	done
 	[[ -f ${check} ]] || die
+	# For the logs of builds: there are none here.
+	rm -r "${ED}"/etc/logrotate.d || die
 }
 
 my_src_install() {
@@ -271,14 +280,5 @@ pkg_preinst() {
 			PYTHONPATH="${D}${sitedir}${PYTHONPATH:+:${PYTHONPATH}}" \
 			ED="${ED}" \
 			"${PYTHON}" -m portage._compat_upgrade.binpkg_format || die
-	fi
-
-	# elog dir must exist to avoid logrotate error for bug #415911.
-	# This code runs in preinst in order to bypass the mapping of
-	# portage:portage to root:root which happens after src_install.
-	keepdir /var/log/portage/elog
-	# This is allowed to fail if the user/group are invalid for prefix users.
-	if chown portage:portage "${ED}"/var/log/portage{,/elog} 2>/dev/null ; then
-		chmod g+s,ug+rwx "${ED}"/var/log/portage{,/elog}
 	fi
 }

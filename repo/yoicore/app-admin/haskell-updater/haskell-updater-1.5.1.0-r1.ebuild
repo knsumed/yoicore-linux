@@ -19,7 +19,7 @@ KEYWORDS="amd64"
 # Need a lower version for portage to get --reinstall-atoms
 RDEPEND="
 	|| (
-		>=sys-apps/portage-2.1.10
+		app-admin/yoi-engine
 		sys-apps/pkgcore
 	)
 "
@@ -28,7 +28,7 @@ DEPEND="
 "
 # yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
 RDEPEND="
-	|| ( >=sys-apps/portage-2.1.10 sys-apps/pkgcore )
+	|| ( app-admin/yoi-engine sys-apps/pkgcore )
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]

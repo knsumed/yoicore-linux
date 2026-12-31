@@ -333,8 +333,10 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
-# Portage runs the install scripts.
+# yoi-engine runs the install scripts. The accounts were its own (C140).
 RDEPEND="
+	!acct-group/portage
+	!acct-user/portage
 	!app-admin/yoi-source
 	!app-portage/gentoolkit
 	!app-portage/getuto
@@ -342,9 +344,9 @@ RDEPEND="
 	!app-vim/gentoo-syntax
 	!sec-keys/openpgp-keys-gentoo-release
 	!sys-boot/grub-themes-gentoo
-	app-misc/yoicore-sets
+	app-admin/yoi-engine
+	>=app-misc/yoicore-sets-0.1.0-r13
 	sec-keys/openpgp-keys-yoicore
-	sys-apps/portage
 "
 
 src_configure() {

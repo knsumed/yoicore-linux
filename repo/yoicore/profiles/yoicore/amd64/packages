@@ -86,7 +86,7 @@
 *sys-apps/which
 *sys-apps/baselayout
 *sys-apps/openrc
-*sys-apps/portage
+*app-admin/yoi-engine
 *sys-apps/sandbox
 *app-admin/yoi
 *sec-keys/openpgp-keys-yoicore

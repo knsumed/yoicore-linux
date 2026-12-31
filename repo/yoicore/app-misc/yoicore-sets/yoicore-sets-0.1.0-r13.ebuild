@@ -35,9 +35,33 @@ src_install() {
 		location = ${EPREFIX}/usr/share/yoicore/repo
 		auto-sync = no
 	EOF
+	# No account of its own, no logs, and its work next to that of yoi (C140).
+	newins - make.conf <<-EOF
+		PORTAGE_USERNAME="root"
+		PORTAGE_GRPNAME="root"
+		PORTAGE_TMPDIR="${EPREFIX}/var/cache/yoi"
+		PORTAGE_ELOG_SYSTEM="echo"
+	EOF
 	# Where the packages come from. Until -r7 no package had this file, so no
 	# update could add a release to it.
-	insinto /etc/portage/binrepos.conf
+	insinto /etc/yoi/binrepos.conf
 	doins ../../config/client/etc/portage/binrepos.conf/yoicore.conf
 	dosym -r /usr/share/yoicore/repo/profiles/yoicore/amd64 /usr/share/yoicore/engine/etc/portage/make.profile
+}
+
+# Until -r12 the file was in /etc/portage. The yoi that installs this version
+# may know only that place: it stays there, and the next update removes it (C140).
+pkg_preinst() {
+	local new=etc/yoi/binrepos.conf/yoicore.conf
+	local old=${EROOT}/etc/portage/binrepos.conf/yoicore.conf
+	[[ -f ${old} && ! -e ${EROOT}/${new} ]] || return 0
+	# Lines that ours does not have are the user's; an older list has fewer.
+	local from=${ED}/${new}
+	if grep -qvxFf "${from}" "${old}"; then
+		mkdir -p "${EROOT}/${new%/*}" && cp -p "${old}" "${EROOT}/${new}" || die
+		from=${old}
+	fi
+	# With this line it is a changed file: it does not go with the old version.
+	{ cat "${from}" && echo "# Moved to /etc/yoi: the next yoi update removes this file."; } > "${old}.new" &&
+		mv "${old}.new" "${old}" || die
 }

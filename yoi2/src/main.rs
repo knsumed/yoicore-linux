@@ -241,7 +241,7 @@ fn lock(o: &Opts) -> Result<fs::File, String> {
 fn repos(o: &Opts) -> Result<Vec<fetch::Repo>, String> {
     let repos = fetch::binrepos(&o.root).map_err(|e| e.to_string())?;
     if repos.is_empty() {
-        return Err("no binhost in /etc/portage/binrepos.conf".to_string());
+        return Err("no binhost in /etc/yoi/binrepos.conf".to_string());
     }
     Ok(repos)
 }
@@ -394,6 +394,97 @@ fn tidy(o: &Opts) {
             let _ = fs::remove_file(f);
         }
     }
+    if let Err(e) = new_places(o) {
+        say!("note: the settings are not all in /etc/yoi yet, the next update tries again: {e}");
+    }
+}
+
+/// Settings, lists and logs from before C140 go to our own directories, and
+/// the account that ran the engine goes.  Each step is one rename, and yoi
+/// reads both places: it may stop anywhere.
+fn new_places(o: &Opts) -> io::Result<()> {
+    let at = |f: &str| o.root.join(f);
+    let names = vdb::names(&o.root)?;
+    let has = |cp: &str| names.iter().any(|cpv| cp_of(cpv) == cp);
+    // An older engine, or an older list of servers, still needs the old ones.
+    if !has("app-admin/yoi-engine") || ["sys-apps/portage", "acct-user/portage"].iter().any(|p| has(p)) || !at("etc/yoi/binrepos.conf").is_dir() {
+        return Ok(());
+    }
+    let etc = at("etc/portage");
+    if etc.is_dir() {
+        // The rest is not the user's: the copy of our list for the yoi that
+        // installed the new one, and what an engine that compiles had here.
+        let servers = etc.join("binrepos.conf");
+        if fs::read_to_string(servers.join("yoicore.conf")).is_ok_and(|t| t.contains("Moved to /etc/yoi")) {
+            fs::remove_file(servers.join("yoicore.conf"))?;
+        }
+        for f in fs::read_dir(&servers).into_iter().flatten().flatten() {
+            if f.file_name().to_string_lossy().starts_with("._cfg") {
+                fs::remove_file(f.path())?;
+            }
+        }
+        for dir in ["gnupg", "savedconfig"].map(|d| etc.join(d)) {
+            if dir.is_dir() {
+                fs::remove_dir_all(dir)?;
+            }
+        }
+        for dir in ["binrepos.conf", "make.conf", "profile", "sets"] {
+            move_into(&etc.join(dir), &at("etc/yoi").join(dir))?;
+        }
+        // Without use here (package.use), but the user wrote it.
+        if fs::remove_dir(&etc).is_err() {
+            move_into(&etc, &at("etc/yoi/old"))?;
+        }
+        say!(":: your settings are in /etc/yoi now");
+    }
+    for f in [world::WORLD, world::WORLD_SETS] {
+        let old = world::place(&o.root, f);
+        if old != at(f) && old.exists() {
+            fs::create_dir_all(at("var/lib/yoi"))?;
+            fs::rename(old, at(f))?;
+        }
+    }
+    for dir in ["var/lib/portage", "var/tmp/portage"].map(at) {
+        if dir.is_dir() {
+            fs::remove_dir_all(dir)?;
+        }
+    }
+    move_into(&at("var/log/portage"), &at("var/log/yoi"))?;
+    if o.root == Path::new("/") {
+        for (db, tool) in [("etc/passwd", "userdel"), ("etc/group", "groupdel")] {
+            // Ours, not one of the same name that somebody made.
+            let ours = |l: &str| l.starts_with("portage:") && l.split(':').nth(2) == Some("250");
+            if fs::read_to_string(at(db))?.lines().any(ours) {
+                let out = std::process::Command::new(tool).arg("portage").output()?;
+                if !out.status.success() {
+                    return Err(io::Error::other(format!("{tool}: {}", String::from_utf8_lossy(&out.stderr).trim())));
+                }
+            }
+        }
+        for dir in ["var/log/sandbox", "var/cache/edb"].map(at).into_iter().filter(|d| d.is_dir()) {
+            std::os::unix::fs::chown(dir, Some(0), Some(0))?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves what `to` does not have yet, and `from` when nothing is left in it.
+fn move_into(from: &Path, to: &Path) -> io::Result<()> {
+    if fs::symlink_metadata(from).is_err() {
+        return Ok(());
+    }
+    if fs::symlink_metadata(to).is_err() {
+        fs::create_dir_all(to.parent().unwrap_or(to))?;
+        return fs::rename(from, to);
+    }
+    if from.is_dir() && to.is_dir() {
+        for f in fs::read_dir(from)? {
+            let f = f?;
+            move_into(&f.path(), &to.join(f.file_name()))?;
+        }
+        let _ = fs::remove_dir(from);
+    }
+    Ok(())
 }
 
 /// Whether the signatures of this binhost count.

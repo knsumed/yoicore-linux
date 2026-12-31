@@ -23,7 +23,7 @@ LICENSE="GPL-2"
 SLOT="0"
 
 RDEPEND="
-	>=sys-apps/portage-2.1
+	app-admin/yoi-engine
 	app-shells/bash
 	sys-apps/gentoo-functions
 	sys-apps/config-site

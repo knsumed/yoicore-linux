@@ -43,3 +43,6 @@ move net-misc/knockd net-misc/knock
 move net-misc/proxychains net-proxy/proxychains-ng
 move sys-cluster/k9scli sys-cluster/k9s
 move sys-cluster/kops sys-cluster/kops-bin
+
+# The engine that runs the install scripts for yoi.
+move sys-apps/portage app-admin/yoi-engine

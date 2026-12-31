@@ -497,7 +497,7 @@ fn show(root: &Path, says: &[Say]) {
     for s in says {
         match s {
             // As `__yoi_messages` of Portage (C104).
-            Say::Text(t) if t.to_lowercase().contains("gentoo") => {}
+            Say::Text(t) if ["gentoo", "portage"].iter().any(|w| t.to_lowercase().contains(w)) => {}
             Say::Text(t) => crate::say!(" * {t}"),
             Say::Header(h) => header = Some(h),
             Say::Optional(what, any) if !any.iter().any(|all| all.split(' ').all(|a| installed(root, a))) => {
@@ -663,8 +663,11 @@ impl Scripts {
             notes.extend(caches.into_iter().filter_map(|h| h.join().unwrap_or_else(|_| Err("a cache was not refreshed".into())).err()));
         });
         if self.ebuild.is_some() {
-            // What Portage leaves of each script.
-            let _ = fs::remove_dir_all(root.join("var/tmp/portage"));
+            // What Portage leaves of each script: its make.conf in
+            // app-misc/yoicore-sets names the first, an older one the other.
+            for dir in ["var/cache/yoi/portage", "var/tmp/portage"] {
+                let _ = fs::remove_dir_all(root.join(dir));
+            }
         }
         (notes, failed)
     }
@@ -677,7 +680,7 @@ impl Scripts {
 
     /// The package `cpv` changes: Portage must not go on with the old files.
     pub fn changed(&self, cpv: &str) {
-        if ["sys-apps/portage-", "dev-lang/python-", "sys-libs/glibc-", "dev-libs/openssl-"].iter().any(|p| cpv.starts_with(p)) {
+        if ["app-admin/yoi-engine-", "sys-apps/portage-", "dev-lang/python-", "sys-libs/glibc-", "dev-libs/openssl-"].iter().any(|p| cpv.starts_with(p)) {
             self.runner.restart();
         }
     }
@@ -779,7 +782,7 @@ impl Scripts {
             vdb_dir.parent().and_then(Path::file_name).map(|n| n.to_string_lossy()).unwrap_or_default()
         );
         let Some(ebuild) = &self.ebuild else {
-            notes.push(format!("{cpv}: pkg_{phase} not run (no Portage `ebuild` command)"));
+            notes.push(format!("{cpv}: pkg_{phase} not run (app-admin/yoi-engine is missing)"));
             return Ok(());
         };
         let file = vdb_dir.join(format!("{pf}.ebuild"));
@@ -809,7 +812,7 @@ impl Scripts {
     /// The first setup some packages have (`pkg_config`: the database of
     /// mariadb): on the terminal, as it may ask questions.
     pub fn configure(&self, root: &Path, vdb_dir: &Path) -> Result<(), String> {
-        let ebuild = self.ebuild.as_ref().ok_or("the engine that runs the scripts is missing (sys-apps/portage)")?;
+        let ebuild = self.ebuild.as_ref().ok_or("the engine that runs the scripts is missing (app-admin/yoi-engine)")?;
         let pf = vdb_dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         match engine(ebuild, root).arg(vdb_dir.join(format!("{pf}.ebuild"))).arg("config").status() {
             Ok(s) if s.success() => Ok(()),
