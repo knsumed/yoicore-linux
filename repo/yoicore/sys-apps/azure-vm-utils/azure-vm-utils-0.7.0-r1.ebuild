@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake optfeature udev
+inherit cmake udev
 
 DESCRIPTION="Utilities and udev rules to support Linux on Azure"
 HOMEPAGE="https://github.com/Azure/azure-vm-utils"
@@ -45,7 +45,12 @@ src_install() {
 	cmake_src_install
 
 	# Remove post-install test that only works on Azure.
+	# yoiCore: and the setup of temporary disks, which is a systemd service.
 	rm -v \
+		"${ED}"/etc/azure-ephemeral-disk-setup.conf \
+		"${ED}"/usr/lib/systemd/system/azure-ephemeral-disk-setup.service \
+		"${ED}"/usr/sbin/azure-ephemeral-disk-setup \
+		"${ED}"/usr/share/man/man*/azure-ephemeral-disk-setup.* \
 		"${ED}"/usr/sbin/azure-vm-utils-selftest \
 		"${ED}"/usr/share/man/man*/azure-vm-utils-selftest.* \
 		|| die
@@ -53,7 +58,6 @@ src_install() {
 
 pkg_postinst() {
 	udev_reload
-	optfeature "aggregating multiple NVMe devices into a RAID-0 array" sys-fs/mdadm
 }
 
 pkg_postrm() {

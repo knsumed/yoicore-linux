@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools optfeature readme.gentoo-r1 systemd
+inherit autotools readme.gentoo-r1 systemd
 
 DESCRIPTION="Dictionary Client/Server for the DICT protocol"
 HOMEPAGE="https://www.dict.org/ https://sourceforge.net/projects/dict/"
@@ -53,6 +53,8 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# yoiCore: iconv is always there, recode is not
+	sed -i 's/DICTL_USE=internal_recode/DICTL_USE=internal_iconv/' dictl.in || die
 
 	eautoreconf
 }
@@ -124,8 +126,6 @@ src_install() {
 
 pkg_postinst() {
 	readme.gentoo_print_elog
-
-	optfeature "character set conversions (dictl)"  app-text/recode
 
 	if has_version sys-apps/systemd; then
 		ewarn "The default location for dicts has changed! If you've modified your"

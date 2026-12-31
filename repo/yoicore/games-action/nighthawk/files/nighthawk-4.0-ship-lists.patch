@@ -1,0 +1,19 @@
+--- a/src/misc.c
++++ b/src/misc.c
+@@ -506,7 +506,7 @@
+ 	/*
+ 	 * finish off with the last ship table entry being a NULL.
+ 	 */
+-	ship_table = (char **)realloc_mem(ship_table, i * sizeof(char **));
++	ship_table = (char **)realloc_mem(ship_table, (i + 1) * sizeof(char **));
+ 	ship_table[i] = NULL;
+ 	fclose(fp);
+ 
+@@ -644,6 +644,7 @@
+ 			printf("\tParsing fleet: %s\n", str);
+ 		strncpy2(fleet_table[fleet_table_size].name, str,
+ 							SCORES_FLEET_LEN);
++		fleet_table[fleet_table_size].scroll_story = NULL;
+ 		load_fleet_comment(&fleet_table[fleet_table_size]);
+ 		load_fleet_scroll_story(&fleet_table[fleet_table_size]);
+ 		fleet_table_size++;

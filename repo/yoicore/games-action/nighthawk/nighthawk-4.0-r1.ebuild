@@ -25,6 +25,8 @@ DEPEND="${RDEPEND}"
 
 PATCHES=(
 	"${FILESDIR}"/${P}-cmake.patch
+	# yoiCore: memory that was never set, the game crashed at start
+	"${FILESDIR}"/${P}-ship-lists.patch
 )
 
 src_prepare() {

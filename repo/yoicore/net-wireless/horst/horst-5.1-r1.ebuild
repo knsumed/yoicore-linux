@@ -14,12 +14,17 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="debug +pcap test"
 
-RDEPEND="
+DEPEND="
 	dev-libs/libnl:3
 	sys-libs/ncurses:0
 	pcap? ( net-libs/libpcap )
 "
-DEPEND="${RDEPEND}"
+# yoiCore: horst.sh sets up the monitor interface with ip and iw
+RDEPEND="
+	${DEPEND}
+	net-wireless/iw
+	sys-apps/iproute2
+"
 BEDEPEND="
 	virtual/pkgconfig
 	test? ( sys-devel/sparse )

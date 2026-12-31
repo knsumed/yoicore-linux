@@ -30,6 +30,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+	ukui-base/ukui-settings-daemon
 	x11-misc/xdg-user-dirs
 "
 

@@ -32,8 +32,15 @@ src_prepare() {
 	eautoreconf
 }
 
+# yoiCore: the programs look for all their files in pkglibdir, but
+# underlinking.patch installs them in libexecdir and pkgdatadir.
+src_configure() {
+	econf --libexecdir="${EPREFIX}/usr/$(get_libdir)/${PN}"
+}
+
 src_install() {
-	default
+	emake DESTDIR="${D}" pkgdatadir="${EPREFIX}/usr/$(get_libdir)/${PN}" install
+	einstalldocs
 
 	readme.gentoo_create_doc
 }

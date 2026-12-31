@@ -1268,3 +1268,8 @@ sci-mathematics/maxima gui
 app-emulation/virtualbox-guest-additions gui
 # One version: the command pypy3, not only pypy3.12
 dev-lang/pypy symlink
+# Commands that are installed anyway, but could not start: calcurse-caldav, the
+# lookup of CDs in abcde (its default), the reports of tsung (tsung_stats.pl)
+app-office/calcurse caldav
+media-sound/abcde musicbrainz
+net-analyzer/tsung gnuplot

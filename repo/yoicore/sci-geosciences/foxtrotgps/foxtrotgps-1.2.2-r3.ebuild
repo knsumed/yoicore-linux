@@ -13,7 +13,7 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="
+DEPEND="
 	dev-libs/libxml2:2=
 	gnome-base/libglade
 	media-libs/libexif
@@ -22,7 +22,13 @@ RDEPEND="
 	sys-apps/dbus
 	x11-libs/gtk+:2
 "
-DEPEND="${RDEPEND}"
+# yoiCore: for the converters of points of interest
+RDEPEND="
+	${DEPEND}
+	dev-lang/python[sqlite]
+	dev-python/beautifulsoup4
+	dev-python/feedparser
+"
 BDEPEND="
 	sys-devel/gettext
 "
@@ -31,4 +37,7 @@ PATCHES=(
 	"${FILESDIR}/${P}-gpsd-api9.patch"
 	"${FILESDIR}/${P}-gcc10.patch"
 	"${FILESDIR}/${P}-fix-some-receivers.patch"
+	# yoiCore: sqlite3 of Python, SQLAlchemy 2 has another interface;
+	# feedparser gives the longitude first
+	"${FILESDIR}/${P}-poi-scripts.patch"
 )

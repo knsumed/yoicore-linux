@@ -15,6 +15,7 @@ KEYWORDS="amd64"
 IUSE="emacs l10n_ja nls static-libs tk"
 
 RDEPEND="dev-perl/File-MMagic
+	www-client/lynx
 	emacs? ( >=app-editors/emacs-23.1:* )
 	l10n_ja? (
 		app-i18n/nkf
@@ -26,10 +27,7 @@ RDEPEND="dev-perl/File-MMagic
 		)
 	)
 	nls? ( virtual/libintl )
-	tk? (
-		dev-lang/tk:0
-		www-client/lynx
-	)"
+	tk? ( dev-lang/tk:0 )"
 DEPEND="${RDEPEND}"
 BDEPEND="nls? ( sys-devel/gettext )"
 

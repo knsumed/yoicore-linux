@@ -29,7 +29,8 @@ S=${WORKDIR}/${MY_PN}-${PV}/${MY_PN}
 PATCHES=( "${FILESDIR}"/${PN}-noman.patch )
 
 src_prepare() {
-	sed -i -e 's/-geom /-geometry /' GrabImage || die
+	# yoiCore: Perl has no ctime.pl any more, and the script never used it
+	sed -i -e 's/-geom /-geometry /' -e '/require "ctime.pl"/d' GrabImage || die
 	sed -i -e 's/install -s -m /install -m /' Makefile || die
 	default
 
