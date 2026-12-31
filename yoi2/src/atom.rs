@@ -202,7 +202,9 @@ impl Atom {
     /// package that carries the dependency (for `foo?` and `foo=`).
     pub fn use_ok(&self, parent: &HashSet<String>, c: &Candidate) -> bool {
         self.usedeps.iter().all(|u| {
-            let enabled = if c.iuse.contains(&u.flag) {
+            // USE also has flags that the profile gives to every package and IUSE
+            // does not name, as abi_x86_64: these are on, whatever the default.
+            let enabled = if c.iuse.contains(&u.flag) || c.use_flags.contains(&u.flag) {
                 c.use_flags.contains(&u.flag)
             } else {
                 match u.default {
@@ -433,6 +435,9 @@ mod tests {
         assert!(!a.use_ok(&set(&["vulkan"]), &c), "llvm= with parent -llvm");
         let b = Atom::parse("media-libs/mesa[zstd]").unwrap();
         assert!(!b.use_ok(&set(&[]), &c), "flag outside IUSE without default");
+        // The profile gives abi_x86_64 to every package: IUSE need not name it.
+        let c = Candidate { use_flags: &set(&["abi_x86_64"]), iuse: &set(&[]), ..c };
+        assert!(Atom::parse("media-libs/mesa[abi_x86_64(-),abi_x86_32(-)?]").unwrap().use_ok(&set(&[]), &c));
     }
 
     #[test]

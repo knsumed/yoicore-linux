@@ -19323,7 +19323,6 @@ dev-util/pkgconf-3.0.11	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-
 dev-util/tombi-1.12.11	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
 gnustep-apps/sogo-5.12.14-r1	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
 gnustep-libs/sope-5.12.14	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
-gui-apps/uwsm-0.28.0	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
 gui-apps/zapfast-0.23.0	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
 gui-libs/xdg-desktop-portal-wlr-0.8.5	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 gui-wm/gamescope-3.17.4	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
