@@ -1,0 +1,136 @@
+.\" The text of the commands and options is that of `yoi --help` (yoi2/src/main.rs).
+.TH YOI 8 "" "yoiCore-linux" "yoiCore-linux"
+.SH NAME
+yoi \- the package manager of yoiCore-linux: install, update and remove programs
+.SH SYNOPSIS
+.B yoi
+.RI [ options ]
+.I command
+.RI [ names ...]
+.SH DESCRIPTION
+.B yoi
+installs, updates and removes the packages of yoiCore-linux.
+Commands that change the system need root:
+.BR "sudo yoi update" .
+A name is that of a package
+.RB ( firefox-bin ),
+with its category if two packages have the same one
+.RB ( www-client/firefox-bin ),
+or a set of packages
+.RB ( @yoicore-desktop ).
+.SH COMMANDS
+.TP
+.B update
+Download the package list, then update every package.
+.TP
+.BI install " NAME" ...
+Install packages and what they need
+.RI ( @set :
+a whole set).
+.TP
+.BI remove " NAME" ...
+Remove packages
+.RI ( @set :
+what only that set needed).
+.TP
+.BI search " WORD" ...
+Find packages by name or description.
+.TP
+.BI info " NAME"
+Show a package.
+.TP
+.B list
+List installed packages, and count those on GitHub.
+.TP
+.BI files " NAME"
+List the files of an installed package.
+.TP
+.BI owner " FILE" ...
+Tell which installed package a file or a command is from.
+.TP
+.BI configure " NAME"
+Do the first setup of a package that has one (mariadb, postgresql, waydroid).
+.TP
+.BR check " [\fINAME\fR...]"
+Look for missing or damaged files of installed packages.
+.TP
+.B unneeded
+List packages that nothing needs any more.
+.TP
+.BR hold " [\fINAME\fR...]"
+Keep packages at their version. Without a name: list them.
+.TP
+.BI unhold " NAME" ...
+Let them be updated again.
+.TP
+.BR rollback " [\fIN\fR]"
+Go back to the system before an update. Without a number: list them; in one
+started from the boot menu: keep it.
+.TP
+.B clean
+Delete the downloaded packages.
+.TP
+.B refresh
+Only download the package list.
+.SH OPTIONS
+.TP
+.BI \-\-root " DIR"
+Work on the system mounted at
+.I DIR
+(default /).
+.TP
+.BR \-y ", " \-\-yes
+Do not ask for confirmation.
+.TP
+.B \-\-dry\-run
+Show what would be done, change nothing.
+.TP
+.B \-\-download\-only
+With install or update: download, change nothing.
+.TP
+.B \-\-unneeded
+With remove: also what only these packages needed; without a name: everything
+that nothing needs.
+.TP
+.B \-\-reinstall
+Install again packages that are up to date; with update: also those only built
+again, without any change.
+.TP
+.B \-\-force
+Remove even if other packages need it.
+.TP
+.BI \-\-jobs " N"
+Parallel downloads (default 8).
+.TP
+.B \-\-unverified
+Do not check signatures (packages and package list).
+.TP
+.B \-\-no\-scripts
+Do not run package install scripts.
+.TP
+.B \-\-time
+Print how long the command took.
+.TP
+.BR \-h ", " \-\-help
+Show a short help.
+.TP
+.B \-\-version
+Show the version.
+.SH FILES
+.TP
+.I /etc/yoi/binrepos.conf
+Where the packages come from.
+.TP
+.I /etc/yoi/hold
+The packages that
+.B yoi hold
+keeps at their version.
+.TP
+.I /etc/yoi/sets
+Your own sets: a file for each, with a package in each line.
+.TP
+.I /var/lib/yoi/world
+The packages you asked for.
+.TP
+.I /var/cache/yoi
+The package list and the downloaded packages.

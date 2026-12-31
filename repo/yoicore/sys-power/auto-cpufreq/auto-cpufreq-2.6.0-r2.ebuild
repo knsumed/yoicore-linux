@@ -43,6 +43,8 @@ src_prepare() {
 	sed -i 's|WorkingDirectory=/opt/auto-cpufreq/venv||g' scripts/auto-cpufreq.service || die
 	sed -i 's|Environment=PYTHONPATH=/opt/auto-cpufreq||g' scripts/auto-cpufreq.service || die
 	sed -i 's|ExecStart=/opt/auto-cpufreq/venv/bin/python /opt/auto-cpufreq/venv/bin/auto-cpufreq --daemon|ExecStart=/usr/bin/auto-cpufreq --daemon|g' scripts/auto-cpufreq.service || die
+	# yoiCore: pkexec runs /usr/bin/auto-cpufreq
+	sed -i 's|/opt/auto-cpufreq/venv/bin/|/usr/bin/|' scripts/org.auto-cpufreq.pkexec.policy || die
 	# Change the path in core.py
 	sed -i 's|/opt/auto-cpufreq/override.pickle|/var/lib/auto-cpufreq/override.pickle|g' auto_cpufreq/core.py || die
 	distutils-r1_src_prepare

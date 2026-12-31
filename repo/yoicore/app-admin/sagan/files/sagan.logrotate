@@ -8,6 +8,6 @@
     notifempty
     sharedscripts
     postrotate
-        /sbin/service sagan reload 2>/dev/null || true
+        /etc/init.d/sagan --ifstarted restart 2>/dev/null || true
     endscript
 }

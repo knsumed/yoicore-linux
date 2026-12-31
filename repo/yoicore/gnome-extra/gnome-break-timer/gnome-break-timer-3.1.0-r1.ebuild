@@ -38,6 +38,13 @@ src_prepare() {
 	vala_setup
 }
 
+src_install() {
+	meson_src_install
+	# yoiCore: D-Bus starts only programs with a full path
+	sed -i "s|^Exec=gnome|Exec=${EPREFIX}/usr/bin/gnome|" \
+		"${ED}"/usr/share/dbus-1/services/*.service || die
+}
+
 pkg_postinst() {
 	xdg_pkg_postinst
 	gnome2_schemas_update
