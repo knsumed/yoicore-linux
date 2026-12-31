@@ -75,6 +75,9 @@ src_prepare() {
 	sed -i 's|x-world/x-vrml;||g' \
 		misc/displaycal-vrml-to-x3d-converter.desktop || die
 
+	# yoiCore: the testchart editor crashed when displaycal itself had never run
+	sed -i -E 's/^( +else (black_patches|multi_bcc_steps))$/\1 or 0/' DisplayCAL/config.py || die
+
 	distutils-r1_src_prepare
 }
 
