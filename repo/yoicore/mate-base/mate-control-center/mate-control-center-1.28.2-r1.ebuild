@@ -57,7 +57,11 @@ COMMON_DEPEND="
 	systemd? ( sys-apps/systemd )
 "
 
-RDEPEND="${COMMON_DEPEND}"
+# yoiCore: it aborts without the settings schemas of these two
+RDEPEND="${COMMON_DEPEND}
+	mate-base/mate-panel
+	mate-base/mate-settings-daemon
+"
 
 BDEPEND="${COMMON_DEPEND}
 	app-text/yelp-tools
