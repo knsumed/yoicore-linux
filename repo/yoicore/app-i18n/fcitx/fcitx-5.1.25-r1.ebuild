@@ -81,6 +81,9 @@ BDEPEND="
 	kde-frameworks/extra-cmake-modules:0
 "
 
+# yoiCore: its menu entry "Fcitx 5 Configuration" starts this one.
+PDEPEND="app-i18n/fcitx-configtool"
+
 src_configure() {
 	if [[ $(tc-get-cxx-stdlib) == "libc++" ]]; then
 		# std::osyncstream used in fcitx-utils/log.cpp is marked as experimental.

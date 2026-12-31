@@ -22,6 +22,10 @@ RDEPEND="
 DEPEND="${RDEPEND}
 	gnome-base/librsvg:2[vala]
 "
+# yoiCore: without an engine there is no computer to play against.
+RDEPEND+="
+	games-board/gnuchess
+"
 BDEPEND="
 	${PYTHON_DEPS}
 	$(vala_depend)

@@ -38,7 +38,10 @@ DEPEND="
 		!Xaw3d? ( x11-libs/libXaw )
 	)
 	gtk? ( x11-libs/gtk+:2 )"
-RDEPEND="${DEPEND}"
+# yoiCore: its default opponent; without it the menu entry opens an error.
+RDEPEND="${DEPEND}
+	games-board/gnuchess
+"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-4.8.0-gettext.patch

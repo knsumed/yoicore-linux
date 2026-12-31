@@ -31,6 +31,8 @@ PATCHES=(
 	"${FILESDIR}"/${P}-system-curl.patch
 	"${FILESDIR}"/${P}-libpng.patch
 	"${FILESDIR}"/${P}-flags.patch
+	# yoiCore: it hung with a black window.
+	"${FILESDIR}"/${P}-rwops.patch
 )
 
 src_prepare() {

@@ -39,6 +39,16 @@ BDEPEND="
 
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
+src_prepare() {
+	default
+	# yoiCore: written for its own Flatpak; here it runs on the host itself.
+	grep -rlZE 'flatpak-spawn|/run/host/' src | xargs -0 sed -i \
+		-e 's/"flatpak-spawn", "--host"\(, \)\?//' \
+		-e '/^[[:space:]]*"flatpak-spawn",$/d' -e '/^[[:space:]]*"--host",$/d' \
+		-e 's:/run/host/etc/:/etc/:' || die
+	! grep -rE 'flatpak-spawn|"--host"|/run/host' src || die
+}
+
 src_install() {
 	meson_src_install
 	python_fix_shebang "${ED}"/usr/bin
