@@ -308,4 +308,10 @@ src_compile() {
 src_install() {
 	meson_src_install
 	cargo_src_install
+	newinitd "${FILESDIR}"/swayosd.initd swayosd
+}
+
+pkg_postinst() {
+	elog "To see Caps Lock and the volume keys too, start the service swayosd:"
+	elog "  rc-update add swayosd default && rc-service swayosd start"
 }

@@ -63,6 +63,15 @@ PATCHES=(
 	"${FILESDIR}/${P}-fix-debugprint-exception.patch"
 )
 
+src_prepare() {
+	# yoiCore: there is no systemd to start configure-printer@.service. In the
+	# background: it waits some seconds, and udev waits for it.
+	sed -i -E 's|TAG\+="systemd", ENV\{SYSTEMD_WANTS\}="configure-printer@(usb-[^"]*)\.service"|RUN+="/sbin/start-stop-daemon --start --background --make-pidfile --pidfile /run/configure-printer-$env{BUSNUM}-$env{DEVNUM}.pid --exec /usr/lib/udev/udev-configure-printer -- add \1"|' \
+		udev/70-printers.rules || die
+	grep -q start-stop-daemon udev/70-printers.rules || die
+	distutils-r1_src_prepare
+}
+
 src_configure() {
 	local myeconfargs=(
 		--with-xmlto

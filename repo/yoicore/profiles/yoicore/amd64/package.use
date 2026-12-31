@@ -1294,3 +1294,5 @@ sci-mathematics/octave gui
 sci-electronics/pcb gui
 # Its window stops with an error when it cannot find out the location.
 x11-misc/redshift geoclue
+# The window, and the helper that starts a backup when its disk is plugged in.
+app-backup/backintime gui
