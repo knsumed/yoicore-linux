@@ -37,6 +37,7 @@ PATCHES=(
 	"${FILESDIR}/${P}-gpsd-api9.patch"
 	"${FILESDIR}/${P}-gcc10.patch"
 	"${FILESDIR}/${P}-fix-some-receivers.patch"
-	# yoiCore: sqlite3 of Python, SQLAlchemy 2 has another interface
-	"${FILESDIR}/${P}-poi2osm.patch"
+	# yoiCore: sqlite3 of Python, SQLAlchemy 2 has another interface;
+	# feedparser gives the longitude first
+	"${FILESDIR}/${P}-poi-scripts.patch"
 )

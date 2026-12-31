@@ -49,3 +49,14 @@
 +	print("    <tag k=\"name\" v=\""+ poi['keywords']  +"\"/>")
  	print("  </node>")
  print("</osm>")
+--- a/contrib/georss2foxtrotgps-poi
++++ b/contrib/georss2foxtrotgps-poi
+@@ -62,7 +62,7 @@
+ for arg in sys.argv[1:]:
+ 	for e in feedparser.parse(arg).entries:
+ 		if 'where' in e and 'coordinates' in e.where and 'type' in e.where and e.where.type == 'Point':
+-			(lat, lon) = e.where.coordinates
++			(lon, lat) = e.where.coordinates
+ 		elif 'georss_point' in e:
+ 			(lat, lon) = e.georss_point.split()
+ 		elif 'gml_pos' in e:

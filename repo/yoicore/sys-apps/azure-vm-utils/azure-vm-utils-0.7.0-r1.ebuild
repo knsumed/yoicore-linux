@@ -48,6 +48,7 @@ src_install() {
 	# yoiCore: and the setup of temporary disks, which is a systemd service.
 	rm -v \
 		"${ED}"/etc/azure-ephemeral-disk-setup.conf \
+		"${ED}"/usr/lib/systemd/system/azure-ephemeral-disk-setup.service \
 		"${ED}"/usr/sbin/azure-ephemeral-disk-setup \
 		"${ED}"/usr/share/man/man*/azure-ephemeral-disk-setup.* \
 		"${ED}"/usr/sbin/azure-vm-utils-selftest \

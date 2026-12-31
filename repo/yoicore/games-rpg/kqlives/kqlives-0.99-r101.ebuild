@@ -59,8 +59,8 @@ src_configure() {
 
 src_install() {
 	default
-	# yoiCore: the map editor and its tools need pictures that are not in the archive
-	rm "${ED}"/usr/bin/${PN}-map{diff,draw,draw2,dump} || die
+	# yoiCore: the map editors and mapdump need pictures that are not in the archive
+	rm "${ED}"/usr/bin/${PN}-map{draw,draw2,dump} || die
 	doicon "${FILESDIR}"/${PN}.xpm
 	make_desktop_entry ${PN} KqLives ${PN}
 }
