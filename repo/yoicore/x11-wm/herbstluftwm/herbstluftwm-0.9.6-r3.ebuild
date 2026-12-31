@@ -151,6 +151,8 @@ src_install() {
 	# also in applications/. This allows herbstluftwm to be used as
 	# window manager of a Gnome flashback session.
 	domenu "${ED}"/usr/share/xsessions/herbstluftwm.desktop
+	# yoiCore: but not in the menu of a running session
+	sed -i "/^Exec=/iNoDisplay=true" "${ED}"/usr/share/applications/herbstluftwm.desktop || die
 
 	systemd_newuserunit - herbstluftwm.service <<-EOF
 	[Unit]

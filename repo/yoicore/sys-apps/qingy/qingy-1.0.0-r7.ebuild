@@ -5,13 +5,10 @@ EAPI=8
 
 inherit autotools elisp-common flag-o-matic pam systemd
 
-GENTOO_THEME_VERSION="2.1"
-
 DESCRIPTION="A DirectFB getty replacement"
 HOMEPAGE="http://qingy.sourceforge.net/"
 SRC_URI="
 	https://downloads.sourceforge.net/${PN}/${P}.tar.bz2
-	mirror://gentoo/${PN}-gentoo-theme-${GENTOO_THEME_VERSION}.tar.bz2
 	https://dev.gentoo.org/~gienah/2big4tree/sys-apps/qingy/${P}-screensavers.patch.gz
 "
 
@@ -89,13 +86,6 @@ src_install() {
 	# Set the settings file umask to 600, in case somebody
 	# wants to make use of the autologin feature
 	fperms 600 /etc/qingy/settings
-
-	# Install Gentoo theme
-	dodir /usr/share/${PN}/themes/gentoo
-	cp "${WORKDIR}"/gentoo/* "${ED}"/usr/share/${PN}/themes/gentoo || die
-
-	# Alter config file so that it uses our theme
-	sed -i 's/theme = "default"/theme = "gentoo"/' "${ED}"/etc/${PN}/settings || die
 
 	# Install log rotation policy
 	insinto /etc/logrotate.d

@@ -72,6 +72,11 @@ src_prepare() {
 		-e 's:LASTFM_SHARED_SECRET = .*$:LASTFM_SHARED_SECRET = "";:' \
 		-i src/constants.cpp || die
 
+	# yoiCore: with Qt 6.6 its one-instance lock became POSIX shared memory,
+	# which outlives a killed program (a logout): it never opened again.
+	sed -i 's/QT_VERSION_CHECK(6, 6, 0)/QT_VERSION_CHECK(7, 0, 0)/' \
+		"${WORKDIR}/SingleApplication-${SINGLEAPPLICATION_COMMIT}"/singleapplication.cpp || die
+
 	default
 }
 

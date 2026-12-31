@@ -29,6 +29,18 @@ test -z "${INSTALL_DIR}" &&
         exit 1
     fi
 
+# yoiCore: the programs are only for the group vboxusers; the menu entry
+# did nothing at all for everybody else.
+if [ ! -x "$INSTALL_DIR/VBoxManage" ]; then
+    MSG="Only members of the group vboxusers can use VirtualBox. Run this command, then log out and in again:
+
+sudo gpasswd -a $(id -un) vboxusers"
+    echo "$MSG" >&2
+    [ -t 2 ] || kdialog --error "$MSG" 2>/dev/null ||
+        zenity --error --text="$MSG" 2>/dev/null || xmessage "$MSG" 2>/dev/null
+    exit 1
+fi
+
 # Note: This script must not fail if the module was not successfully installed
 #       because the user might not want to run a VM but only change VM params!
 
@@ -54,7 +66,7 @@ WARNING: The character device /dev/vboxdrv does not exist.
 
          and if that is not successful, try to re-install the package by:
 
-           emerge -1av app-emulation/virtualbox-modules
+           yoi install app-emulation/virtualbox-modules
 
          You will not be able to start VMs until this problem is fixed.
 EOF

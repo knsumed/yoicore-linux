@@ -55,10 +55,13 @@ src_prepare() {
 	# skip this specific doc step as produced files never installed
 	# this avoids calling the col command not available on musl based system.
 	sed -i "/^SUBDIRS/ s/doc//g" Makefile || die
+	# yoiCore: --version and apcaccess show the name of the platform
+	mv platforms/{gentoo,yoicore} || die
+	sed -i 's/gentoo/yoicore/g' configure platforms/yoicore/Makefile || die
 }
 
 src_configure() {
-	# We force the DISTNAME to gentoo so it will use gentoo's layout also
+	# We force the DISTNAME to yoicore so it will use our layout also
 	# when installed on non-linux systems.
 	local myeconfargs
 	myeconfargs=(
@@ -68,7 +71,7 @@ src_configure() {
 		--enable-pcnet
 		--sbindir="/sbin"
 		--sysconfdir="${EPREFIX}/etc/apcupsd"
-		--with-distname="gentoo"
+		--with-distname="yoicore"
 		--with-pwrfail-dir="${EPREFIX}/etc/apcupsd"
 		--with-lock-dir="${EPREFIX}/run/apcupsd"
 		--with-log-dir="${EPREFIX}/var/log"

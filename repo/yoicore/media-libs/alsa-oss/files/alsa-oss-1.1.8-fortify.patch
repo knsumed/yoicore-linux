@@ -1,0 +1,21 @@
+--- a/alsa/alsa-oss.c
++++ b/alsa/alsa-oss.c
+@@ -805,6 +805,18 @@
+ strong_alias(fopen, __fopen);
+ strong_alias(fopen64, __fopen64);
+ 
++/* yoiCore: what programs built with _FORTIFY_SOURCE or for large files call
++ * instead. Named with asm(), because the headers declare them already. */
++# define symbol_alias(name, symbol) \
++  extern __typeof (name) aoss_##symbol __asm__ (#symbol) __attribute__ ((alias (#name)));
++
++symbol_alias(open, __open_2);
++symbol_alias(open64, __open64_2);
++symbol_alias(read, __read_chk);
++symbol_alias(poll, __poll_chk);
++symbol_alias(fcntl, fcntl64);
++symbol_alias(mmap, mmap64);
++
+ /* called by each override if needed */
+ static void initialize()
+ {

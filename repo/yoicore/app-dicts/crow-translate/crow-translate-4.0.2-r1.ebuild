@@ -41,6 +41,10 @@ PATCHES=(
 src_prepare() {
 	sed -i 's/\r$//' CMakeLists.txt || die
 	cmake_src_prepare
+	# yoiCore: with Qt 6.6 its one-instance lock became POSIX shared memory,
+	# which outlives a killed program (a logout): it never opened again.
+	sed -i 's/QT_VERSION_CHECK(6, 6, 0)/QT_VERSION_CHECK(7, 0, 0)/' \
+		src/3rdparty/singleapplication/singleapplication.cpp || die
 }
 
 src_configure() {

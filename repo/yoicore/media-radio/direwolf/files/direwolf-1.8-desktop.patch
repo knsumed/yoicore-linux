@@ -8,7 +8,7 @@ index 79c63aa..cb2459c 100644
  Comment=APRS Soundcard TNC
 -Exec=@APPLICATION_DESKTOP_EXEC@
 -Icon=@CMAKE_PROJECT_NAME@_icon.png
-+Exec=direwolf
++Exec=sh -c "direwolf; read x"
 +Icon=@CMAKE_PROJECT_NAME@_icon
  StartupNotify=true
 -Terminal=false

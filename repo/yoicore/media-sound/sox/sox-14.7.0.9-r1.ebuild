@@ -99,7 +99,7 @@ src_configure() {
 
 		--enable-replace # bug #960558
 		--disable-debug # user cflags
-		--with-distro="Gentoo"
+		--with-distro="yoiCore"
 
 	)
 	econf "${myeconfargs[@]}"

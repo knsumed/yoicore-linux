@@ -24,7 +24,7 @@ pkg_setup() {
 }
 
 src_compile() {
-	emake CC="$(tc-getCC)" V=1 REVISION="gentoo-${PVR}"
+	emake CC="$(tc-getCC)" V=1 REVISION="${PV}"
 }
 
 src_install() {

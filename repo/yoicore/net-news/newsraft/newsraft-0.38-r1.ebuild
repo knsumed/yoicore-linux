@@ -45,6 +45,8 @@ src_compile(){
 
 src_install() {
 	emake PREFIX="/usr" DESTDIR="${D}" install
+	# yoiCore: keep the window open to read what is missing of the feeds file
+	sed -i 's/^Exec=.*/Exec=sh -c "newsraft || read x"/' "${ED}"/usr/share/applications/newsraft.desktop || die
 	einstalldocs
 }
 

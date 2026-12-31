@@ -154,7 +154,7 @@ src_configure() {
 		--with-logdir=/var/log/squid
 		--with-pidfile=/run/squid.pid
 
-		--enable-build-info="Gentoo ${PF} (r: ${r:-NONE})"
+		--enable-build-info="yoiCore ${PF}"
 		--enable-log-daemon-helpers
 		--enable-url-rewrite-helpers
 		--enable-cache-digests

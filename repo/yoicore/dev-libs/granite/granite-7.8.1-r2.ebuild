@@ -26,7 +26,9 @@ DEPEND="
 	gui-libs/gtk:4[introspection]
 	media-libs/libshumate[introspection,vala]
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	x11-themes/elementary-icon-theme
+"
 
 src_prepare() {
 	default

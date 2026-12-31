@@ -70,6 +70,8 @@ src_install() {
 	newbashcomp target/completions/"${PN}".bash "${PN}"
 	dozshcomp target/completions/_"${PN}"
 	dofishcomp target/completions/"${PN}".fish
+	# yoiCore: keep the window open to read that no MPD answers
+	sed -i 's/^Exec=.*/Exec=sh -c "rmpc || read x"/' assets/${PN}.desktop || die
 	domenu assets/"${PN}".desktop
 }
 
