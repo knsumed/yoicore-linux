@@ -420,7 +420,7 @@ fn new_places(o: &Opts) -> io::Result<()> {
             let mut owners = Owners::load(&o.root, inst)?;
             for i in gone {
                 // Without its scripts: they lock the account, which goes below.
-                remove_one(o, &inst[i], &mut owners, &Scripts::none()).map_err(io::Error::other)?;
+                merge::remove(&o.root, &inst[i], &mut owners, &Scripts::none())?;
             }
         }
     }
