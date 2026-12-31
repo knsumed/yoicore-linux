@@ -257,7 +257,6 @@ dev-libs/libIDL  cc-names.bashrc
 dev-lisp/ecl  cc-names.bashrc
 dev-ml/ocamlnet  cc-names.bashrc
 dev-scheme/bigloo  cc-names.bashrc
-dev-scheme/c-wrapper  cc-names.bashrc
 dev-scheme/chicken  cc-names.bashrc
 dev-scheme/gambit  cc-names.bashrc
 dev-scheme/gauche  cc-names.bashrc
