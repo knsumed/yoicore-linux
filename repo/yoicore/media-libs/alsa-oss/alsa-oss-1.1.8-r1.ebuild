@@ -20,7 +20,10 @@ IUSE="static-libs"
 RDEPEND=">=media-libs/alsa-lib-${PV}[${MULTILIB_USEDEP}]"
 DEPEND="${RDEPEND}"
 
-PATCHES=( "${FILESDIR}/${PN}-1.0.12-hardened.patch" )
+PATCHES=(
+	"${FILESDIR}/${PN}-1.0.12-hardened.patch"
+	"${FILESDIR}/${P}-fortify.patch"
+)
 
 src_prepare() {
 	default

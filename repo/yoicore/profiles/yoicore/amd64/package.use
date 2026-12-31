@@ -283,7 +283,9 @@ dev-python/matplotlib wxwidgets
 # --- photo set ---
 # hugin needs vigra with OpenEXR support for HDR image I/O
 media-libs/vigra openexr
-# keep fbida to the framebuffer viewer and exiftran; the Motif ida viewer would need motif[xft]
+# ddd only knows Xft fonts and crashes without them
+x11-libs/motif xft
+# keep fbida to the framebuffer viewer and exiftran, without the Motif ida viewer
 media-gfx/fbida -X
 # --- elec set ---
 # kicad: scripting console needs Boost.Python

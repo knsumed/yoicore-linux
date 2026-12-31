@@ -30,7 +30,7 @@ FILECAPS=(
 )
 
 src_compile() {
-	LDFLAGS="-X main.version=${PV}-gentoo"
+	LDFLAGS="-X main.version=${PV}"
 	ego build -ldflags "${LDFLAGS}" "github.com/netdata/netdata/go/plugins/cmd/godplugin"
 }
 

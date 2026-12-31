@@ -148,7 +148,7 @@ src_configure() {
 		-Dbuild="$(usex minimal standalone all)"
 		-Dblkid=enabled
 		-Defi_binary="false"
-		-Defi_os_dir="gentoo"
+		-Defi_os_dir="yoiCore"
 		-Dman="true"
 		-Dsupported_build="enabled"
 		-Dsystemd_unit_user=""

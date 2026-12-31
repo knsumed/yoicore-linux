@@ -77,6 +77,11 @@ src_prepare() {
 	default
 	popd >/dev/null || die
 
+	# yoiCore: the error page names the commands of OpenRC
+	sed -e 's/systemctl enable --now coolercontrold/rc-update add coolercontrold \&\& sudo rc-service coolercontrold start/' \
+		-e 's/systemctl status coolercontrold/rc-service coolercontrold status/' \
+		-i daemon/resources/app/assets/index-*.js || die
+
 	if use liquidctl; then
 		# Upstream solution not suitable for Gentoo where multiple python targets are available.
 		sed -e "s|@@PYTHON@@|${PYTHON}|" \

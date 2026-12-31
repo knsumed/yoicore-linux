@@ -127,7 +127,10 @@ DEPEND="
 "
 RDEPEND="
 	${COMMON_DEPEND}
-	gui? ( x11-libs/libxcb:= )
+	gui? (
+		x11-apps/xmessage
+		x11-libs/libxcb:=
+	)
 	java? ( virtual/jre:1.8 )
 "
 BDEPEND="
@@ -338,8 +341,8 @@ src_prepare() {
 	# 489208
 	# Cannot patch the whole text, many translations.  Use sed instead to replace the command
 	find src/VBox/Frontends/VirtualBox/nls -name \*.ts -exec sed -i \
-		's/&apos;[^&]*\(vboxdrv setup\|vboxconfig\)&apos;/\&apos;emerge -1 virtualbox-modules\&apos;/' {} \+ || die
-	sed -i "s:'/sbin/vboxconfig':'emerge -1 virtualbox-modules':" \
+		's/&apos;[^&]*\(vboxdrv setup\|vboxconfig\)&apos;/\&apos;yoi install virtualbox-modules\&apos;/' {} \+ || die
+	sed -i "s:'/sbin/vboxconfig':'yoi install virtualbox-modules':" \
 		src/VBox/Frontends/VirtualBox/src/main.cpp \
 		src/VBox/VMM/VMMR3/VMR3.cpp || die
 
@@ -445,7 +448,7 @@ src_compile() {
 	MAKEOPTS="${MAKEJOBS} ${MAKELOAD}"
 
 	local myemakeargs=(
-		VBOX_BUILD_PUBLISHER=_Gentoo
+		VBOX_BUILD_PUBLISHER=_yoiCore
 		VBOX_WITH_VBOXIMGMOUNT=1
 
 		KBUILD_VERBOSE=2
@@ -558,9 +561,8 @@ src_install() {
 
 	# Install the wrapper script
 	exeinto ${vbox_inst_path}
+	# yoiCore: for everyone, it tells who is not in vboxusers what to do
 	newexe "${FILESDIR}/${PN}-ose-6-wrapper" "VBox"
-	fowners root:vboxusers ${vbox_inst_path}/VBox
-	fperms 0750 ${vbox_inst_path}/VBox
 
 	# Install binaries and libraries
 	insinto ${vbox_inst_path}
@@ -695,7 +697,7 @@ src_install() {
 
 	# Fix version string in extensions or else they don't get accepted
 	# by the virtualbox host process (see bug #438930)
-	find ExtensionPacks -type f -name "ExtPack.xml" -exec sed -i '/Version/s@_Gentoo@@' {} \+ || die
+	find ExtensionPacks -type f -name "ExtPack.xml" -exec sed -i '/Version/s@_yoiCore@@' {} \+ || die
 
 	local extensions_dir="${vbox_inst_path}/ExtensionPacks"
 

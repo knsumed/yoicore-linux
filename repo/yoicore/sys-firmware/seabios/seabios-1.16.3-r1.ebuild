@@ -105,7 +105,7 @@ _emake() {
 		OBJDUMP="$(tc-getOBJDUMP)" \
 		STRIP="$(tc-getSTRIP)" \
 		HOST_CC="$(tc-getBUILD_CC)" \
-		VERSION="Gentoo/${EGIT_COMMIT:-${PVR}}" \
+		VERSION="${EGIT_COMMIT:-${PVR}}" \
 		PYTHON="${EPYTHON}" \
 		"$@"
 }

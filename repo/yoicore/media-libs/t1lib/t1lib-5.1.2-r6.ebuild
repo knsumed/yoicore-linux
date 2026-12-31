@@ -52,6 +52,9 @@ src_prepare() {
 src_configure() {
 	# bug #943882
 	append-cflags -std=gnu17
+	# yoiCore: it copies its structures as int (LONGCOPY); clang then reads
+	# them too early, and grace crashed
+	append-cflags -fno-strict-aliasing
 	# lto-type-mismatch
 	filter-lto
 

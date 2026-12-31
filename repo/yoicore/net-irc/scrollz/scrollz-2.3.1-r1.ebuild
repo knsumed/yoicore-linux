@@ -52,7 +52,7 @@ src_configure() {
 
 	tc-export CC #397441, ancient autoconf
 	econf \
-		--with-default-server="irc.gentoo.org" \
+		--with-default-server="irc.libera.chat" \
 		$(use_enable ipv6) \
 		--enable-regexp \
 		$(use_enable gmp fish) \

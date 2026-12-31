@@ -130,6 +130,8 @@ src_compile() {
 src_install() {
 	use doc && local HTML_DOCS=( "${BUILD_DIR}"/doc/html/. )
 	cmake_src_install
+	# yoiCore: our kernel has no OSS
+	rm "${ED}"/usr/share/applications/zynaddsubfx-oss.desktop || die
 
 	pushd "${S_ZYN_FUSION_UI}" > /dev/null || die
 		newbin zest zyn-fusion

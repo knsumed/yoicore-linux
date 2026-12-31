@@ -76,7 +76,6 @@ my_src_configure() {
 	local myconf=(
 		ac_cv_prog_VALGRIND_CHECK=no
 		LEX=flex
-		--with-pkg-extra-version="-gentoo"
 		--enable-configfile-mask=0640
 		--enable-logfile-mask=0640
 		--libdir="${EPREFIX}"/usr/lib/frr
