@@ -83,6 +83,12 @@ src_prepare() {
 }
 
 src_configure() {
+	# yoiCore: verilated.mk compiles the models of the users.  It needs the names and the
+	# flags of GCC, and no ccache, which a system may not have.
+	local -x ac_cv_prog_OBJCACHE=
+	CC=gcc CXX=g++ AR=ar econf
+	cp include/verilated.mk "${T}" || die
+
 	# https://bugs.gentoo.org/887919
 	econf CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" LDFLAGS="${LDFLAGS}"
 }
@@ -95,4 +101,9 @@ src_compile() {
 
 src_test() {
 	emake test
+}
+
+src_install() {
+	default
+	cp "${T}"/verilated.mk "${ED}"/usr/share/verilator/include/ || die
 }

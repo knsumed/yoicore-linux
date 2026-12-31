@@ -73,6 +73,9 @@ src_prepare() {
 		-e 's:icudefs.mk:icudefs.mk Doxyfile:' \
 		configure.ac || die
 
+	# yoiCore: pkgdata calls the compiler of the system with these flags, gcc refuses this one.
+	sed -i -e 's/-Qunused-arguments //' configure.ac || die
+
 	eautoreconf
 }
 

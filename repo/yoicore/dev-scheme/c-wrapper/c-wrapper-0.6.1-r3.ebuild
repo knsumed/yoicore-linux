@@ -36,6 +36,8 @@ HTML_DOCS=( doc/${PN}-ref{e,j}.html )
 
 src_prepare() {
 	default
+	# yoiCore: it runs this at run time and knows its output by the name, a system has gcc.
+	sed -i -e 's/"@CC@"/"gcc"/' lib/c-wrapper/config.scm.in || die
 	eautoreconf
 }
 

@@ -35,6 +35,8 @@ PATCHES=(
 src_prepare() {
 	default
 	eautoreconf
+	# yoiCore: cobc calls the compiler of the system with these flags, gcc refuses this one.
+	sed -i -e '/^\tCOB_CFLAGS=.*-Qunused-arguments"$/d' configure || die
 }
 
 src_configure() {

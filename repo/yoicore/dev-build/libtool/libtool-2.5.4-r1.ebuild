@@ -146,6 +146,11 @@ src_test() {
 src_install() {
 	default
 
+	# yoiCore: libtool accepts only the compiler it was configured with.  A system has
+	# gcc, the build of our packages sets CC and CXX.
+	sed -i -e 's/^\(LT\)\?CC="cc"$/\1CC="${CC-gcc}"/' -e 's/^CC="c++"$/CC="${CXX-g++}"/' \
+		"${ED}"/usr/bin/libtool || die
+
 	local x
 	while read -d $'\0' -r x ; do
 		ln -sf "${EPREFIX}"/usr/share/gnuconfig/${x##*/} "${x}" || die

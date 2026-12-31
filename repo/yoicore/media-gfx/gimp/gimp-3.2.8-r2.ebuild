@@ -198,6 +198,10 @@ src_prepare() {
 	# Disable automagic pandoc use that isn't relevant for a package build
 	sed -e '/pandoc/ s/ = .*/ = disabler()/' -i docs/meson.build || die
 
+	# yoiCore: gimptool calls the compiler of the build, a system has no clang.
+	sed -e 's/env_cc = CC;/env_cc = "gcc";/' -i tools/gimptool.c || die
+	grep -q 'env_cc = "gcc";' tools/gimptool.c || die
+
 	# Needs to be properly hooked up to USE="test-full"
 	sed -e "s|subdir('app/tests/uitests')|ui_tests_status = 'disabled by ebuild'|" -i meson.build || die
 }

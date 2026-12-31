@@ -32,9 +32,7 @@ src_prepare() {
 
 	sed -i 's;$(PREFIX)/lib;$(LIBDIR);g' Makefile || die "Failed fixing libdir"
 
-	if ! use static-libs; then
-		sed -i '/install -m644 libquickjs.a "$(DESTDIR)$(LIBDIR)\/quickjs"/d' Makefile || die "Failed fixing static-libs"
-	fi
+	# yoiCore: libquickjs.a is installed always, qjsc links every program with it.
 }
 
 src_configure() {

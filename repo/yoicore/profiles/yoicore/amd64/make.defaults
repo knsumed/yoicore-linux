@@ -53,6 +53,11 @@ STRIP="llvm-strip"
 OBJCOPY="llvm-objcopy"
 OBJDUMP="llvm-objdump"
 READELF="llvm-readelf"
+# The MPI wrappers record cc and c++ for the users.
+OMPI_CC="clang"
+OMPI_CXX="clang++"
+# The same for qmake: its default, linux-g++, adds flags that Clang refuses.
+QMAKESPEC="linux-clang"
 LLVM_TARGETS="X86 AMDGPU BPF"
 
 # --- USE_EXPAND: names identical to Gentoo for overlay compatibility --------
