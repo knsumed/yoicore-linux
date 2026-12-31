@@ -1,5 +1,7 @@
 yoiCore: without a PulseAudio server the reconnect called itself until the
-stack was full; the mixer module runs inside the desktop, so all of it crashed
+stack was full; the mixer module runs inside the desktop, so all of it crashed.
+Retry from the main loop instead, also at the start: PipeWire is started by the
+session after the modules are loaded
 --- a/src/modules/mixer/lib/epulse.c
 +++ b/src/modules/mixer/lib/epulse.c
 @@ -510,6 +510,7 @@
@@ -16,8 +18,8 @@ stack was full; the mixer module runs inside the desktop, so all of it crashed
           ecore_event_add(DISCONNECTED, NULL, NULL, NULL);
 -         _epulse_connect(data);
 +         /* From the main loop: without a server this callback runs inside
-+            pa_context_connect(). During epulse_init() that returns the error. */
-+         if ((_init_count > 0) && (!_retry))
++            pa_context_connect(). */
++         if (!_retry)
 +           _retry = ecore_timer_add(1.0, _epulse_connect, data);
           return;
  
@@ -42,7 +44,30 @@ stack was full; the mixer module runs inside the desktop, so all of it crashed
     return ECORE_CALLBACK_DONE;
  
   err:
-@@ -680,7 +690,13 @@
+@@ -656,18 +666,15 @@
+ 
+    /* The reason of compares with EINA_TRUE is because ECORE_CALLBACK_RENEW 
+       is EINA_TRUE. The function _epulse_connect returns ECORE_CALLBACK_RENEW
+-      when could not connect to pulse.
++      when could not connect to pulse. The sound server can start after the
++      desktop, so keep trying.
+    */
+-   if (_epulse_connect(ctx) == EINA_TRUE)
+-      goto err;
++   if ((_epulse_connect(ctx) == EINA_TRUE) && (!_retry))
++      _retry = ecore_timer_add(1.0, _epulse_connect, ctx);
+ 
+  end:
+    _init_count++;
+    return _init_count;
+-
+- err:
+-   free(ctx);
+-   return 0;
+ }
+ 
+ void
+@@ -680,7 +687,13 @@
     if (_init_count > 0)
        return;
  

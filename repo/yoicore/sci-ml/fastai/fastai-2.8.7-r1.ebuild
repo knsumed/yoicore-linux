@@ -36,3 +36,9 @@ RDEPEND="
 		sci-ml/fastprogress[${PYTHON_USEDEP}]
 	')
 "
+
+src_prepare() {
+	# yoiCore: fastai.distributed no longer has this function
+	sed -i '/^configure_accelerate = /d' pyproject.toml || die
+	distutils-r1_src_prepare
+}

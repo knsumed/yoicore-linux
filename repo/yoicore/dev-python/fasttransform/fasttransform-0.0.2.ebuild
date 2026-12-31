@@ -16,8 +16,15 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="test"
 
-# 0.0.3 and later need fastcore 2
+# 0.0.3 and later need fastcore 2; plum-dispatch 2.11 lost a
+# private method that is called for every transform
 RDEPEND="
-	dev-python/plum-dispatch[${PYTHON_USEDEP}]
+	<dev-python/plum-dispatch-2.11[${PYTHON_USEDEP}]
 	sci-ml/fastcore[${PYTHON_USEDEP}]
 "
+
+src_prepare() {
+	# pkg_resources is gone from setuptools
+	sed -i '/parse_version/d' setup.py || die
+	distutils-r1_src_prepare
+}

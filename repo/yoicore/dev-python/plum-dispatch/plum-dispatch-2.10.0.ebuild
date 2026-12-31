@@ -16,7 +16,9 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="test"
 
+# yoiCore: dev-python/plum installs another module "plum"
 RDEPEND="
+	!dev-python/plum
 	dev-python/beartype[${PYTHON_USEDEP}]
 	dev-python/rich[${PYTHON_USEDEP}]
 	dev-python/typing-extensions[${PYTHON_USEDEP}]
