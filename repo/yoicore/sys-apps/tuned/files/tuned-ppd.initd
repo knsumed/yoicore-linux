@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Lets the power profiles of the desktop control tuned"
+command="/usr/sbin/tuned-ppd"
+command_args="-l /var/log/tuned-ppd.log"
+command_background=true
+pidfile="/run/tuned-ppd.pid"
+
+depend() {
+	need dbus tuned
+}

@@ -421,10 +421,11 @@ src_install() {
 }
 
 pkg_postinst() {
+	# yoiCore: fowners works only on the image, which is gone by now
 	if use bacula-clientonly; then
-		fowners root:bacula /var/lib/bacula
+		chown root:bacula "${EROOT}"/var/lib/bacula || die
 	else
-		fowners bacula:bacula /var/lib/bacula
+		chown bacula:bacula "${EROOT}"/var/lib/bacula || die
 	fi
 
 	einfo

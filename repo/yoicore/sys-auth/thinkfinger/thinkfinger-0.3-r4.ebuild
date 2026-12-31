@@ -69,8 +69,9 @@ src_install() {
 pkg_postinst() {
 	udev_reload
 
-	fowners root:fingerprint /etc/pam_thinkfinger
-	fperms 710 /etc/pam_thinkfinger
+	# yoiCore: fowners works only on the image, which is gone by now
+	chown root:fingerprint "${EROOT}"/etc/pam_thinkfinger || die
+	chmod 710 "${EROOT}"/etc/pam_thinkfinger || die
 
 	elog "Use tf-tool --acquire to take a finger print"
 	elog "tf-tool will write the finger print file to /tmp/test.bir"

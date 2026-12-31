@@ -402,10 +402,11 @@ src_install() {
 pkg_postinst() {
 	tmpfiles_process bareos.conf
 
+	# yoiCore: fowners works only on the image, which is gone by now
 	if use clientonly; then
-		fowners root:bareos /var/lib/bareos
+		chown root:bareos "${EROOT}"/var/lib/bareos || die
 	else
-		fowners bareos:bareos /var/lib/bareos
+		chown bareos:bareos "${EROOT}"/var/lib/bareos || die
 	fi
 
 	if ! use clientonly && use director; then
