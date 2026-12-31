@@ -1,8 +1,9 @@
 # fish completion of yoi
 
 function __yoi_published
-    set -l lists (string match -rv '\\.' /var/cache/yoi/Packages*)
-    cat $lists 2>/dev/null </dev/null | string replace -rf '^CPV: [^/]*/(.*?)-[0-9][^-]*(-r[0-9]+)?$' '$1' | sort -u
+    # "set" takes a pattern without a match, before the first refresh
+    set -l lists /var/cache/yoi/Packages*
+    string match -rv '\\.' $lists | xargs -r cat | string replace -rf '^CPV: [^/]*/(.*?)-[0-9][^-]*(-r[0-9]+)?$' '$1' | sort -u
 end
 
 function __yoi_installed

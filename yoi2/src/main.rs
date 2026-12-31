@@ -1763,3 +1763,23 @@ fn list(o: &Opts) -> Result<(), String> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    /// Every command and option of the help is in the man page and the completions.
+    #[test]
+    fn man_page_and_completions_are_complete() {
+        let man = include_str!("../yoi.8").replace('\\', "");
+        for line in super::USAGE.lines().filter(|l| l.starts_with("  ") && !l.starts_with("   ")) {
+            let word = line.split_whitespace().next().unwrap();
+            assert!(man.contains(word), "{word}: not in yoi.8");
+            for (name, text) in [
+                ("bash", include_str!("../completions/yoi.bash")),
+                ("zsh", include_str!("../completions/_yoi")),
+                ("fish", include_str!("../completions/yoi.fish")),
+            ] {
+                assert!(text.contains(word.trim_start_matches("--")), "{word}: not in the completion of {name}");
+            }
+        }
+    }
+}
