@@ -165,8 +165,8 @@ for f in world world_sets; do
 	[[ ! -e ${target}/var/lib/portage/${f} ]] || install -o 0 -g 0 -m 0644 "${target}/var/lib/portage/${f}" "${target}/var/lib/yoi/${f}"
 done
 rm -rf "${target:?}/etc/portage" "${target}"/var/{lib,log,tmp}/portage
-sed -i '/^portage:/d' "${target}"/etc/{passwd,group,shadow}
-sed -i -E 's/([:,])portage(,|$)/\1/; s/,$//' "${target}/etc/group"
+sed -i '/^portage:/d' "${target}"/etc/{passwd,group,shadow,gshadow}
+sed -i -E 's/([:,])portage(,|$)/\1/; s/,$//' "${target}"/etc/{group,gshadow}
 find "${target}/var" -xdev -group 250 -exec chgrp -h 0 {} +
 # The stage3 has its own builds of its packages, and the tools they were made
 # with: leave the latter out and take the published builds, or the first `yoi update` of a new system
