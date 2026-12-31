@@ -20,6 +20,7 @@ RDEPEND="
 	dev-perl/HTTP-Cookies
 	dev-perl/HTTP-Message
 	dev-perl/LWP-Protocol-https
+	dev-perl/XML-LibXML
 	dev-perl/libwww-perl
 	media-video/atomicparsley
 	media-video/ffmpeg

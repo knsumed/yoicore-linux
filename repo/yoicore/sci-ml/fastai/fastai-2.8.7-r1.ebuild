@@ -16,8 +16,21 @@ KEYWORDS="amd64"
 RESTRICT="test" # No test available
 
 RDEPEND="
+	sci-ml/accelerate[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/pytorch[${PYTHON_SINGLE_USEDEP}]
+	sci-ml/torchvision[${PYTHON_SINGLE_USEDEP}]
 	$(python_gen_cond_dep '
+		dev-python/cloudpickle[${PYTHON_USEDEP}]
+		dev-python/fasttransform[${PYTHON_USEDEP}]
+		dev-python/matplotlib[${PYTHON_USEDEP}]
+		dev-python/packaging[${PYTHON_USEDEP}]
+		dev-python/pandas[${PYTHON_USEDEP}]
+		dev-python/pillow[${PYTHON_USEDEP}]
+		dev-python/plum-dispatch[${PYTHON_USEDEP}]
+		dev-python/pyyaml[${PYTHON_USEDEP}]
+		dev-python/requests[${PYTHON_USEDEP}]
+		dev-python/scikit-learn[${PYTHON_USEDEP}]
+		dev-python/scipy[${PYTHON_USEDEP}]
 		sci-ml/fastcore[${PYTHON_USEDEP}]
 		sci-ml/fastdownload[${PYTHON_USEDEP}]
 		sci-ml/fastprogress[${PYTHON_USEDEP}]

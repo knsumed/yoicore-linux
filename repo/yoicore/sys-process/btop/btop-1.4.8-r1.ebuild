@@ -26,6 +26,8 @@ BDEPEND="
 	app-text/lowdown
 "
 
+PATCHES=( "${FILESDIR}"/${P}-static-init-order.patch )
+
 DOCS=( "README.md" "CHANGELOG.md" )
 
 pkg_setup() {

@@ -18,6 +18,7 @@ RDEPEND="
 	>=media-libs/libsdl-1.2.4
 	media-libs/sdl-image
 	x11-libs/gtk+:2
+	x11-terms/xterm
 	nls? ( virtual/libintl )
 "
 DEPEND="

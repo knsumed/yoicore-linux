@@ -38,6 +38,8 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+PATCHES=( "${FILESDIR}"/${P}-no-pulse-server.patch )
+
 src_prepare() {
 	default
 	# The detection only knows systemctl, pm-utils and acpid's scripts.

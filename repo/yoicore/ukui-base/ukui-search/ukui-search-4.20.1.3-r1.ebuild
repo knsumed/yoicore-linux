@@ -31,6 +31,8 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+PATCHES=( "${FILESDIR}"/${P}-cedar-out-of-bounds.patch )
+
 src_prepare() {
 	# a desktop widget for the Qt 5 ukui-app-widget, which nothing creates
 	sed -i \

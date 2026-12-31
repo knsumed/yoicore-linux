@@ -44,6 +44,8 @@ BDEPEND="
 	doc? ( app-text/doxygen )
 "
 
+PATCHES=( "${FILESDIR}"/${PN}-2.0.3-no-quest-abort.patch )
+
 src_configure() {
 	local mycmakeargs=( -DSOLARUS_USE_LUAJIT="$(usex lua_single_target_luajit)" )
 	cmake_src_configure

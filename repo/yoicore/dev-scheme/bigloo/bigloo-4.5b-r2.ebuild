@@ -201,7 +201,12 @@ src_install() {
 			fi
 		fi
 	done
+	# yoiCore: the versioned name is the same compiler, it needs the script too
+	ln -sf ../../usr/share/${PN}/bin/${PN}.sh usr/bin/${PN}${PV} || die
 	popd >/dev/null || die
+	# yoiCore: the scripts search libraries in the build directory, a path
+	# below /var/tmp that any user could create
+	sed -i "s|${S}/libbacktrace||g" "${ED}"/usr/share/${PN}/bin/*.sh || die
 
 	if use emacs ; then
 		emake DESTDIR="${D}" install-bee

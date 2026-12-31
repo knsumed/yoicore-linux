@@ -40,6 +40,7 @@ DEPEND="
 
 RDEPEND="${DEPEND}
 	${PYTHON_DEPS}
+	net-firewall/iptables
 	net-vpn/openvpn
 	sys-auth/polkit
 "

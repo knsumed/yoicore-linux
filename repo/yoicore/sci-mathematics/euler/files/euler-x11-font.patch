@@ -1,0 +1,57 @@
+yoiCore: not every X server has the Helvetica and 7x14 bitmap fonts; without them the
+start crashed. "fixed" is built into the server
+--- a/src/metagtk.c
++++ b/src/metagtk.c
+@@ -24,6 +24,15 @@
+ #define FONT_PATTERN "-*-helvetica-medium-r-normal-*-*-%d-*-*-p-*-iso8859-1"
+ static int font_size=12;
+ 
++static GdkFont *load_font (void)
++{
++	char *name = g_strdup_printf(FONT_PATTERN,font_size*10);
++	GdkFont *font = gdk_font_load(name);
++
++	g_free(name);
++	return font ? font : gdk_font_load("fixed");
++}
++
+ /*
+  *	method called by the metafile driver for Gtk
+  */
+@@ -223,7 +232,7 @@
+ 	if (newsize!=font_size) {
+ 		if (meta->font) gdk_font_unref(meta->font);
+ 		font_size = newsize;
+-		meta->font = gdk_font_load (g_strdup_printf(FONT_PATTERN,font_size*10));
++		meta->font = load_font();
+ 		if (meta->font) {
+ 			setmetacharwidth(gdk_char_width(meta->font,'m')*1024l/widget->allocation.width);
+ 			setmetacharheight((meta->font->ascent + meta->font->descent)*1024l/widget->allocation.height);
+@@ -310,7 +319,7 @@
+ 	}
+ 	
+ 	font_size = widget->allocation.height/getmetalines();
+-	meta->font = gdk_font_load (g_strdup_printf(FONT_PATTERN,font_size*10));
++	meta->font = load_font();
+ 	setmetacharwidth(gdk_char_width(meta->font,'m')*1024l/widget->allocation.width);
+ 	setmetacharheight((meta->font->ascent + meta->font->descent)*1024l/widget->allocation.height);
+ 
+@@ -425,7 +434,7 @@
+ 		if (newsize!=font_size) {
+ 			if (meta->font) gdk_font_unref(meta->font);
+ 			font_size = newsize;
+-			meta->font = gdk_font_load (g_strdup_printf(FONT_PATTERN,font_size*10));
++			meta->font = load_font();
+ 			if (meta->font) {
+ 				setmetacharwidth(gdk_char_width(meta->font,'m')*1024l/widget->allocation.width);
+ 				setmetacharheight((meta->font->ascent + meta->font->descent)*1024l/widget->allocation.height);
+--- a/src/term.c
++++ b/src/term.c
+@@ -1295,6 +1295,7 @@
+ 	gdk_window_show(term->text);
+ 	
+ 	term->font		= gdk_font_load (term->tfont->str);
++	if (!term->font) term->font = gdk_font_load ("fixed");
+ 	if (!term->font) {
+ 		fprintf(stderr,"The default font could not be found. Please change it by editing the \"tfont\" symbol in ~/euler/eulerrc\n");
+ 		exit(1);
