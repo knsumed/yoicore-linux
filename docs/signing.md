@@ -51,7 +51,7 @@ git push
 ```
 
 `sec-keys/openpgp-keys-yoicore` then installs the key in `@system`, and its
-`pkg_postinst` builds Portage's verification keyring `/etc/portage/gnupg`.
+`pkg_postinst` builds Portage's verification keyring `/etc/yoi/gnupg`.
 
 Check: `grep -c 'BEGIN PGP PUBLIC KEY' repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc` prints 1,
 and `grep -c 'PRIVATE' ...` prints 0 (`export-public.sh` refuses secret keys).

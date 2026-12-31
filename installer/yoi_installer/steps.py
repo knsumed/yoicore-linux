@@ -109,7 +109,7 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         # The live system's own keyring: root has none.  The clock of an old computer may be
         # before the date of the key, which gpg refuses.
         steps.append(run("Verify signature of the system image", "gpg", "--homedir",
-                         "/etc/portage/gnupg", "--batch", "--ignore-time-conflict", "--verify",
+                         "/etc/yoi/gnupg", "--batch", "--ignore-time-conflict", "--verify",
                          "SHA256SUMS.asc", "SHA256SUMS", cwd=str(rootfs.parent)))
     steps.append(run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
                      "SHA256SUMS", cwd=str(rootfs.parent)))

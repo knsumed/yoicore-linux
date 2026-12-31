@@ -207,9 +207,9 @@ fn full_cycle() {
 fn signed_binhost() {
     let mut w = World::new("signed");
     let root = w.root();
-    fs::create_dir_all(root.join("etc/portage/binrepos.conf")).unwrap();
+    fs::create_dir_all(root.join("etc/yoi/binrepos.conf")).unwrap();
     fs::write(
-        root.join("etc/portage/binrepos.conf/yoicore.conf"),
+        root.join("etc/yoi/binrepos.conf/yoicore.conf"),
         format!("[yoicore]\nsync-uri = file://{}\nverify-signature = true\n",
             w.dir.join("binhost").display()),
     )
@@ -585,8 +585,8 @@ fn what_nothing_needs() {
     fs::write(repo.join("profiles/yoicore/amd64/packages"), "# base\n*sys-apps/base\n").unwrap();
     assert_eq!(w.ok(&["unneeded"]), "");
     w.ok(&["install", "@art"]);
-    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("sys-apps/base\napp-misc/edit\n"));
-    assert_eq!(w.file("var/lib/portage/world_sets").as_deref(), Some("@art\n"));
+    assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("sys-apps/base\napp-misc/edit\n"));
+    assert_eq!(w.file("var/lib/yoi/world_sets").as_deref(), Some("@art\n"));
 
     let (ok, text) = w.yoi(&["remove", "base"]);
     assert!(!ok && text.contains("part of the base system"), "{text}");
@@ -596,18 +596,18 @@ fn what_nothing_needs() {
 
     w.ok(&["remove", "edit"]);
     assert_eq!(w.ok(&["unneeded"]), "dev-libs/either-1\n", "gui is still needed by draw");
-    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("sys-apps/base\n"));
+    assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("sys-apps/base\n"));
     w.ok(&["remove", "--unneeded"]);
     // A set goes away with what only it needed.
     w.ok(&["remove", "--unneeded", "@art"]);
     assert_eq!(w.ok(&["list"]), "dev-libs/core 1\nsys-apps/base 1\n");
-    assert_eq!(w.file("var/lib/portage/world_sets").as_deref(), Some(""));
+    assert_eq!(w.file("var/lib/yoi/world_sets").as_deref(), Some(""));
 
     w.ok(&["install", "play", "draw", "edit"]);
     w.ok(&["remove", "--unneeded", "play"]);
     // A package installed by other means is not in the world file; it stays
     // and keeps what it needs.
-    fs::write(w.root().join("var/lib/portage/world"), "sys-apps/base\napp-misc/edit\n").unwrap();
+    fs::write(w.root().join("var/lib/yoi/world"), "sys-apps/base\napp-misc/edit\n").unwrap();
     w.ok(&["remove", "--unneeded", "edit"]);
     assert_eq!(w.ok(&["list"]), "app-misc/draw 1\ndev-libs/core 1\ndev-libs/gui 1\nsys-apps/base 1\n");
 }
@@ -644,10 +644,10 @@ fn questions_about_installed_packages() {
     let (ok, text) = w.yoi(&["check"]);
     assert!(!ok && text.contains("app-misc/hello-1: /usr/bin/hello: changed")
         && text.contains("app-misc/friend-1: /usr/friend: missing"), "{text}");
-    let world = w.file("var/lib/portage/world");
+    let world = w.file("var/lib/yoi/world");
     w.ok(&["--reinstall", "install", "hello", "friend"]);
     w.ok(&["check", "hello", "friend"]);
-    assert_eq!(w.file("var/lib/portage/world"), world);
+    assert_eq!(w.file("var/lib/yoi/world"), world);
     // A cache that every system makes for itself is not damaged.
     w.publish("dev-libs/glib-2", "", "", &[("giomodule.cache", Some(""), 0o644)]);
     w.ok(&["refresh"]);
@@ -1008,7 +1008,7 @@ fn a_package_gets_another_name() {
     fs::create_dir_all(profiles.join("yoicore/amd64")).unwrap();
     fs::write(profiles.join("yoicore/amd64/packages"), "*app-misc/zzz\n").unwrap();
     fs::write(profiles.join("moves"), "# comment\nmove x11-terms/term gui-terms/term\n").unwrap();
-    let set = w.root().join("etc/portage/sets/mine");
+    let set = w.root().join("etc/yoi/sets/mine");
     fs::create_dir_all(set.parent().unwrap()).unwrap();
     fs::write(&set, "x11-terms/term\n").unwrap();
     w.ok(&["refresh"]);
@@ -1025,28 +1025,28 @@ fn a_package_gets_another_name() {
     w.ok(&["hold", "term"]);
     assert!(w.ok(&["update"]).contains("app-misc/zzz-2"));
     assert_eq!(w.file("term").as_deref(), Some("1"), "held");
-    assert!(w.file("var/lib/portage/world").unwrap().contains("x11-terms/term") && w.file("etc/yoi/hold").as_deref() == Some("x11-terms/term\n"));
+    assert!(w.file("var/lib/yoi/world").unwrap().contains("x11-terms/term") && w.file("etc/yoi/hold").as_deref() == Some("x11-terms/term\n"));
     assert_eq!(w.ok(&["unneeded"]), "");
     w.ok(&["unhold", "term"]);
     let text = w.ok(&["update"]);
     assert!(text.contains("gui-terms/term-1  (was 1)") && !text.contains("lacks"), "{text}");
     assert_eq!(w.file("term").as_deref(), Some("new"));
     assert_eq!(w.ok(&["list"]), "app-misc/kept 1\napp-misc/user 2\napp-misc/zzz 2\ngui-terms/term 1\n");
-    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("app-misc/user\napp-misc/kept\napp-misc/zzz\ngui-terms/term\n"));
+    assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("app-misc/user\napp-misc/kept\napp-misc/zzz\ngui-terms/term\n"));
     assert_eq!(w.file("var/lib/yoi/set-members").as_deref(), Some("gui-terms/term\n"));
     let text = w.ok(&["update"]);
     assert!(text.contains("everything is up to date") && !text.contains("note"), "{text}");
     // `kept` asks for the old name, and so does the user's set.
     let (ok, text) = w.yoi(&["remove", "term"]);
     assert!(!ok && text.contains("app-misc/kept-1 needs gui-terms/term"), "{text}");
-    fs::write(w.root().join("var/lib/portage/world"), "app-misc/zzz\n").unwrap();
+    fs::write(w.root().join("var/lib/yoi/world"), "app-misc/zzz\n").unwrap();
     assert_eq!(w.ok(&["unneeded"]), "app-misc/kept-1\napp-misc/user-2\n");
     w.ok(&["remove", "kept", "user"]);
     assert_eq!(w.ok(&["unneeded"]), "");
     // By its old name.
     w.ok(&["remove", "--force", "term"]);
     w.ok(&["install", "x11-terms/term"]);
-    assert_eq!(w.file("var/lib/portage/world").as_deref(), Some("app-misc/zzz\ngui-terms/term\n"));
+    assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("app-misc/zzz\ngui-terms/term\n"));
 }
 
 #[test]
@@ -1262,7 +1262,7 @@ fn slots_blockers_sets_and_provided() {
     add(&mut w, "x11-misc/notify-1", "SLOT: 0");
     add(&mut w, "x11-misc/desk-1", "SLOT: 0\nRDEPEND: x11-misc/notify app-misc/mine");
     w.ok(&["refresh"]);
-    let etc = w.root().join("etc/portage");
+    let etc = w.root().join("etc/yoi");
     fs::create_dir_all(etc.join("sets")).unwrap();
     fs::create_dir_all(etc.join("profile")).unwrap();
     fs::write(etc.join("profile/package.provided"), "app-misc/mine-3\n").unwrap();
@@ -1446,6 +1446,84 @@ fn an_old_system_loses_its_recipes() {
     assert_eq!(files.map(|f| old(f).exists()), [false, false, false, true]);
     assert!(!old("var/db/repos/yoicore").exists());
     assert!(!w.ok(&["update"]).contains("recipes"));
+}
+
+/// An older yoi needs the old name of the engine; the new package replaces it all the same (C140).
+#[test]
+fn a_new_name_beside_the_old_one() {
+    let mut w = World::new("both-names");
+    let profiles = w.root().join("usr/share/yoicore/repo/profiles");
+    fs::create_dir_all(profiles.join("yoicore/amd64")).unwrap();
+    fs::write(profiles.join("yoicore/amd64/packages"), "*a/new\n").unwrap();
+    w.publish("a/old-1", "", "", &[("engine", Some("1"), 0o755)]);
+    w.publish("a/user-1", "|| ( a/new a/old )", "", &[("user", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "user"]);
+    w.publish("a/new-2", "!a/old", "", &[("engine", Some("2"), 0o755)]);
+    // A yoi, or a list, that does not know the rename: the old one stays and works.
+    let text = w.ok(&["update"]);
+    assert!(text.contains("everything is up to date") && !text.contains("left out"), "{text}");
+    fs::write(profiles.join("moves"), "move a/old a/new\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("a/new-2  (was 1)"), "{text}");
+    assert_eq!(w.ok(&["list"]), "a/new 2\na/user 1\n");
+    assert_eq!(w.file("engine").as_deref(), Some("2"));
+    assert!(w.ok(&["update"]).contains("everything is up to date"));
+    assert!(!w.ok(&["search", "a/"]).contains("a/old"));
+    w.ok(&["check"]);
+}
+
+/// C140: both places are read, and one update moves what is the user's.
+#[test]
+fn settings_move_to_etc_yoi() {
+    let mut w = World::new("places");
+    w.publish("app-misc/hello-1", "", "", &[("hello", Some("x"), 0o644)]);
+    w.publish("app-admin/yoi-engine-1", "", "", &[("engine", Some("x"), 0o644)]);
+    w.publish("acct-group/portage-0", "", "", &[("group", Some("x"), 0o644)]);
+    w.publish("acct-user/portage-0", "acct-group/portage", "", &[("user", Some("x"), 0o644)]);
+    let root = w.root();
+    let put = |f: &str, text: &str| {
+        fs::create_dir_all(root.join(f).parent().unwrap()).unwrap();
+        fs::write(root.join(f), text).unwrap();
+    };
+    put("usr/share/yoicore/repo/sets/x", "");
+    put("etc/portage/binrepos.conf/yoicore.conf", "[a]\n# Moved to /etc/yoi: x\n");
+    put("etc/portage/binrepos.conf/._cfg0000_yoicore.conf", "");
+    put("etc/portage/binrepos.conf/mine.conf", "[mine]\n");
+    put("etc/portage/make.conf/90-local.conf", "CONFIG_PROTECT=\"/srv\"\n");
+    put("etc/portage/package.use/mine", "a/b c\n");
+    put("etc/portage/sets/work", "app-misc/hello\n");
+    put("etc/portage/gnupg/pubring.kbx", "");
+    put("var/lib/portage/world", "app-misc/other\n");
+    put("var/lib/portage/world_sets", "");
+    put("var/log/portage/elog/summary.log", "log");
+    w.ok(&["install", "acct-user/portage"]);
+    put("var/lib/portage/world", "app-misc/other\n");
+    fs::remove_file(root.join("var/lib/yoi/world")).unwrap();
+    w.ok(&["install", "@work", "app-admin/yoi-engine"]);
+    assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("app-misc/other\napp-admin/yoi-engine\n"));
+    // Not before the package with the new list is there.
+    w.ok(&["update"]);
+    assert!(root.join("etc/portage/gnupg").exists());
+    put("etc/yoi/binrepos.conf/yoicore.conf", "[new]\n");
+    assert!(w.ok(&["update"]).contains("your settings are in /etc/yoi now"));
+    for gone in ["etc/portage", "var/lib/portage", "var/log/portage", "etc/yoi/gnupg", "etc/yoi/old/gnupg"] {
+        assert!(!root.join(gone).exists(), "{gone}");
+    }
+    for (f, text) in [
+        ("etc/yoi/binrepos.conf/yoicore.conf", "[new]\n"),
+        ("etc/yoi/binrepos.conf/mine.conf", "[mine]\n"),
+        ("etc/yoi/make.conf/90-local.conf", "CONFIG_PROTECT=\"/srv\"\n"),
+        ("etc/yoi/old/package.use/mine", "a/b c\n"),
+        ("etc/yoi/sets/work", "app-misc/hello\n"),
+        ("var/lib/yoi/world", "app-misc/other\napp-admin/yoi-engine\n"),
+        ("var/log/yoi/elog/summary.log", "log"),
+    ] {
+        assert_eq!(w.file(f).as_deref(), Some(text), "{f}");
+    }
+    assert_eq!(w.ok(&["list"]), "app-admin/yoi-engine 1\napp-misc/hello 1\n");
+    assert!(!w.ok(&["update"]).contains("settings"));
 }
 
 #[test]

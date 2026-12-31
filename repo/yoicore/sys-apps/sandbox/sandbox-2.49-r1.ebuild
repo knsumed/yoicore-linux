@@ -75,6 +75,7 @@ multilib_src_install_all() {
 
 pkg_postinst() {
 	mkdir -p "${EROOT}"/var/log/sandbox
-	chown root:portage "${EROOT}"/var/log/sandbox
+	# yoiCore: only the build machine has this group.
+	! grep -q "^portage:" "${EROOT}"/etc/group || chown root:portage "${EROOT}"/var/log/sandbox
 	chmod 0770 "${EROOT}"/var/log/sandbox
 }

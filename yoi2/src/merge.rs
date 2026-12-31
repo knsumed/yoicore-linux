@@ -113,8 +113,8 @@ impl Owners {
             protect: vec!["/etc".into()],
             unprotect: vec!["/etc/env.d".into()],
         };
-        for file in ["etc/env.d", "etc/portage/make.conf"] {
-            let text = crate::world::config_text(&root.join(file))?;
+        for file in ["etc/env.d", "etc/yoi/make.conf"] {
+            let text = crate::world::config_text(&crate::world::place(root, file))?;
             for (key, list) in [("CONFIG_PROTECT", &mut o.protect), ("CONFIG_PROTECT_MASK", &mut o.unprotect)] {
                 for word in shell_words(&text, key) {
                     // Incremental, as in Portage: `-*` and `-/dir` take away.
@@ -1628,11 +1628,11 @@ mod tests {
     #[test]
     fn what_is_configuration() {
         let env = Env::new("protect");
-        fs::create_dir_all(env.root.join("etc/portage/make.conf")).unwrap();
+        fs::create_dir_all(env.root.join("etc/yoi/make.conf")).unwrap();
         fs::create_dir_all(env.root.join("etc/env.d")).unwrap();
         fs::write(env.root.join("etc/env.d/50x"), "CONFIG_PROTECT_MASK=\"/etc/mask\"\nCONFIG_PROTECT='/usr/x'\n").unwrap();
         let conf = "# CONFIG_PROTECT=\"/no\"\nUSE=\"a\n  CONFIG_PROTECT=/no2 b\"\nCONFIG_PROTECT=\"${CONFIG_PROTECT} /opt/a\n  /etc/mask/in \\\n /srv -/usr/x\"\n";
-        fs::write(env.root.join("etc/portage/make.conf/10"), conf).unwrap();
+        fs::write(env.root.join("etc/yoi/make.conf/10"), conf).unwrap();
         let o = Owners::load(&env.root, &[]).unwrap();
         for f in ["/etc/a", "/opt/a/b", "/srv", "/etc/mask/in/b"] {
             assert!(o.protected(f), "{f}");

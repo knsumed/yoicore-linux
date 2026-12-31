@@ -333,7 +333,8 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
-# Portage runs the install scripts.
+# yoi-engine runs the install scripts. By its old name too, here and in all that
+# need it: a yoi before -r27 cannot follow a rename, and gets this one first (C140).
 RDEPEND="
 	!app-admin/yoi-source
 	!app-portage/gentoolkit
@@ -342,9 +343,9 @@ RDEPEND="
 	!app-vim/gentoo-syntax
 	!sec-keys/openpgp-keys-gentoo-release
 	!sys-boot/grub-themes-gentoo
-	app-misc/yoicore-sets
+	|| ( app-admin/yoi-engine >=sys-apps/portage-3.0.83-r7 )
+	>=app-misc/yoicore-sets-0.1.0-r13
 	sec-keys/openpgp-keys-yoicore
-	sys-apps/portage
 "
 
 src_configure() {

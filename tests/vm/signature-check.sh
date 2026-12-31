@@ -11,7 +11,7 @@
 set -euo pipefail
 
 atom=app-misc/figlet # small, no dependency
-binrepos=/etc/portage/binrepos.conf/yoicore.conf
+binrepos=/etc/yoi/binrepos.conf/yoicore.conf
 work=$(mktemp -d /var/tmp/signature-check.XXXXXX)
 cp -p "${binrepos}" "${work}/binrepos.conf"
 # shellcheck disable=SC2317 # called by the EXIT trap

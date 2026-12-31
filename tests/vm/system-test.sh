@@ -89,7 +89,7 @@ settings() {
 	local found
 	found=$(guest "cat /proc/sys/vm/{swappiness,page-cluster,dirty_bytes,max_map_count}; sudo cat /sys/kernel/debug/sched/preempt" | xargs)
 	[[ ${found} == "100 0 268435456 1048576 "*"(full)"* ]] || { why="kernel settings: ${found}"; return 1; }
-	found=$(guest "PATH=\$PATH:/usr/sbin:/sbin; for c in emerge ebuild portageq emaint; do command -v \$c; done; ls -d /var/db/repos/yoicore" || true)
+	found=$(guest "PATH=\$PATH:/usr/sbin:/sbin; for c in emerge ebuild portageq emaint; do command -v \$c; done; ls -d /var/db/repos/yoicore /etc/portage /var/lib/portage /var/log/portage /var/tmp/portage; grep ^portage /etc/passwd /etc/group" || true)
 	[[ -z ${found} ]] || { why="commands or recipes that should not be there: ${found}"; return 1; }
 	why="swap, disk writes and preemption as set; yoi is the only package manager"
 }
@@ -101,7 +101,7 @@ packages() {
 		! guest "command -v ${p}" || { why="${p} is there before its installation"; return 1; }
 	done
 	guest "sudo yoi install --yes ${atoms}" || { why="yoi install fails"; return 1; }
-	guest "tree -L 1 /etc/portage && htop --version && figlet yoi" || { why="a program does not run"; return 1; }
+	guest "tree -L 1 /etc/yoi && htop --version && figlet yoi" || { why="a program does not run"; return 1; }
 	guest "sudo yoi remove --yes ${atoms}" || { why="yoi remove fails"; return 1; }
 	for p in tree htop figlet; do
 		! guest "command -v ${p}" || { why="${p} is still there after its removal"; return 1; }
@@ -120,10 +120,10 @@ flatpak() {
 	guest "flatpak remotes | grep flathub" || { why="Flathub is not set up"; return 1; }
 	guest "sudo rc-service dbus start; sudo flatpak install -y --noninteractive flathub ${app}" ||
 		{ why="flatpak install fails"; return 1; }
-	seen=$(guest "dbus-run-session flatpak run --command=sh ${app} -c 'id -u; ls /etc/portage; gnome-mahjongg --version'" 2>&1) || true
+	seen=$(guest "dbus-run-session flatpak run --command=sh ${app} -c 'id -u; ls /etc/yoi; gnome-mahjongg --version'" 2>&1) || true
 	echo "${seen}"
 	[[ ${seen} == *"gnome-mahjongg "[0-9]* ]] || { why="${app} does not run"; return 1; }
-	[[ ${seen} == *"/etc/portage"*"No such file"* ]] || { why="no sandbox: ${app} sees the system"; return 1; }
+	[[ ${seen} == *"/etc/yoi"*"No such file"* ]] || { why="no sandbox: ${app} sees the system"; return 1; }
 	why="${app} from Flathub installed; runs in its sandbox"
 }
 
@@ -151,14 +151,14 @@ set -ex
 yoi install --yes app-text/tree dev-lang/lua:5.4 </dev/null
 [[ $(cat /var/db/pkg/dev-lang/lua-5.4*/SLOT) == 5.4 ]]
 yoi check || true # what is wrong before
-cp /var/lib/portage/world world
+cp /var/lib/yoi/world world
 rm /usr/bin/tree
 echo damaged >>/usr/bin/lua5.4
 yoi check | grep '/usr/bin/lua5.4: changed'
 python3 yoi-welcome-helper repair packages
 yoi check
 tree --version && lua5.4 -v
-cmp world /var/lib/portage/world
+cmp world /var/lib/yoi/world
 # With a package that no binhost has: the others are repaired all the same.
 mkdir -p /var/db/pkg/app-misc/yoi-nothing-1
 echo 0 >/var/db/pkg/app-misc/yoi-nothing-1/SLOT
@@ -171,7 +171,7 @@ cat repair.txt
 [[ ${status} == 1 ]]
 grep -x 'error: still damaged: app-misc/yoi-nothing:0' repair.txt
 tree --version
-cmp world /var/lib/portage/world
+cmp world /var/lib/yoi/world
 SH
 	why="files of tree and lua:5.4 are back, world as before; an unpublished package is reported"
 }
@@ -191,7 +191,7 @@ run_case keyboard
 run_case settings
 run_case packages
 run_case flatpak
-if guest "test -e /etc/portage/make.conf/50-unsigned.conf"; then
+if guest "grep -q '^verify-signature = false' /etc/yoi/binrepos.conf/yoicore.conf"; then
 	result signatures SKIP "the installed system is not signed: nothing was checked"
 elif guest "sudo bash -s" <"${VM_TOP}/tests/vm/signature-check.sh" >"${out}/signatures.log" 2>&1; then
 	result signatures PASS "$(grep -c '^ok ' "${out}/signatures.log") checks (signatures.log)"

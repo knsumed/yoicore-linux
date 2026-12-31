@@ -138,6 +138,9 @@ fn python_script(program: &Path) -> Option<(PathBuf, PathBuf)> {
     Some((script, line.strip_prefix("#!")?.trim().into()))
 }
 
+/// Runs the text of ebuild_server.py.
+const LOADER: &str = "import os; exec(os.environ.pop('YOI_SERVER'))";
+
 impl Server {
     fn start(&mut self, program: &Path, root: &Path) {
         if matches!(self, Server::Off) && program.ends_with("ebuild") {
@@ -148,7 +151,8 @@ impl Server {
     fn spawn(script: PathBuf, python: &Path, root: &Path) -> Option<Server> {
         let (ours, theirs) = UnixStream::pair().ok()?;
         let mut cmd = command(python, root);
-        cmd.args(["-c", include_str!("ebuild_server.py")]).arg(&script).stdin(Stdio::from(OwnedFd::from(theirs)));
+        // Not as an argument: `ps` would show all of it.
+        cmd.args(["-c", LOADER]).arg(&script).env("YOI_SERVER", include_str!("ebuild_server.py")).stdin(Stdio::from(OwnedFd::from(theirs)));
         let child = cmd.spawn().ok()?;
         drop(cmd); // our copy of its end: else its death goes unseen
         Some(Server::On { child, pipe: BufReader::new(ours), ebuild: script, ready: false })
@@ -158,7 +162,7 @@ impl Server {
         let Server::On { pipe, .. } = self else { return Err(io::Error::other("not started")) };
         let mut line = String::new();
         pipe.read_line(&mut line)?;
-        line.trim().parse().map(ExitStatus::from_raw).map_err(|_| io::Error::other("Portage ended"))
+        line.trim().parse().map(ExitStatus::from_raw).map_err(|_| io::Error::other("it ended"))
     }
 
     fn run(&mut self, job: &Job) -> io::Result<ExitStatus> {
@@ -290,7 +294,7 @@ mod tests {
         let (ours, theirs) = UnixStream::pair().unwrap();
         drop(ours);
         let mut orphan = std::process::Command::new("python3");
-        orphan.args(["-c", include_str!("ebuild_server.py")]).arg(dir.join("ebuild")).env("LOG", &log);
+        orphan.args(["-c", LOADER]).arg(dir.join("ebuild")).env("YOI_SERVER", include_str!("ebuild_server.py")).env("LOG", &log);
         let out = orphan.stdin(Stdio::from(OwnedFd::from(theirs))).output().unwrap();
         assert_eq!(String::from_utf8_lossy(&out.stderr), "");
         std::fs::remove_dir_all(&dir).unwrap();

@@ -129,13 +129,12 @@ touch "${target}/${chroot_ok}"
 # iwd: Wi-Fi without a cable (iwctl; dhcpcd gets the address), C69.  Enabled on
 # the live medium only: with advina, NetworkManager uses wpa_supplicant.
 # chrony: sets the clock; with a wrong one HTTPS fails, during the installation too (C93).
-# openpgp-keys-yoicore: the public key and Portage's verify keyring
-# (/etc/portage/gnupg), once the maintainer has exported the key.
+# openpgp-keys-yoicore: the public key and the installer's keyring
+# (/etc/yoi/gnupg), once the maintainer has exported the key.
 keys=()
 if compgen -G "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files/*.asc" >/dev/null; then
 	keys=(sec-keys/openpgp-keys-yoicore)
-	# That package makes the verify keyring, but Portage needs it to install
-	# the first signed binpkg.
+	# Portage needs its own keyring to install the first signed binpkg.
 	"${top}/pipeline/keys/init-verify-keyring.sh" \
 		"$(find "${top}/repo/yoicore/sec-keys/openpgp-keys-yoicore/files" -name '*.asc' | sort | tail -1)" \
 		"${target}/etc/portage/gnupg"
@@ -156,6 +155,21 @@ emerge_binary "${target}" --update --deep --changed-use @system
 # (An empty locale.gen makes all 500 of them, 7 minutes and 230 MB, whenever
 # glibc is updated; the installer writes the chosen one.)
 echo 'C.UTF-8 UTF-8' > "${target}/etc/locale.gen"
+# Portage was needed until here.  The installed system has yoi only: none of
+# its settings, state and account (C101, C140).
+install -D -o 0 -g 0 -m 0644 "${target}/etc/portage/binrepos.conf/yoicore.conf" "${target}/etc/yoi/binrepos.conf/yoicore.conf"
+sed -i '/^# Moved to /d' "${target}/etc/yoi/binrepos.conf/yoicore.conf"
+rm -f "${target}"/etc/yoi/binrepos.conf/._cfg*
+mkdir -p "${target}/etc/yoi/sets" "${target}/var/lib/yoi"
+# Without the maintainer's key: the change of @system above.
+[[ ! -d ${target}/etc/portage/profile ]] || cp -r "${target}/etc/portage/profile" "${target}/etc/yoi/"
+for f in world world_sets; do
+	[[ ! -e ${target}/var/lib/portage/${f} ]] || install -o 0 -g 0 -m 0644 "${target}/var/lib/portage/${f}" "${target}/var/lib/yoi/${f}"
+done
+rm -rf "${target:?}/etc/portage" "${target}"/var/{lib,log,tmp}/portage
+sed -i '/^portage:/d' "${target}"/etc/{passwd,group,shadow,gshadow}
+sed -i -E 's/([:,])portage(,|$)/\1/; s/,$//' "${target}"/etc/{group,gshadow}
+find "${target}/var" -xdev -group 250 -exec chgrp -h 0 {} +
 # The stage3 has its own builds of its packages, and the tools they were made
 # with: leave the latter out and take the published builds, or the first `yoi update` of a new system
 # replaces 300 packages that have not changed.  An unsigned test build does not
@@ -166,9 +180,6 @@ if [[ -n ${YOI_ISO_KEY:-} ]]; then
 	CHROOT_DIR=${target} in_chroot -c "yoi --yes remove --unneeded && yoi --yes --reinstall update && yoi check"
 	umount_kernfs "${target}"
 fi
-# The checkout's files keep the builder's uid 1001, which the second user of an
-# installed system would get: these decide what root installs.
-chown -R 0:0 "${target}/etc/portage"
 # A stage3 bootstrapped before 2026-12-24 gave this helper LFS's group id (18):
 # D-Bus could start no service, elogind first, so no desktop session.
 # shellcheck disable=SC2016 # expanded in the chroot
@@ -178,13 +189,7 @@ chroot "${target}" localedef --inputfile=C --charmap=UTF-8 C.UTF-8
 kver=$(find "${target}/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)
 [[ -n ${kver} ]] || die "no kernel modules in the target tree"
 rm -f "${target:?}/${chroot_ok}"
-# Portage was needed until here.  The installed system has yoi only: no recipes,
-# no settings for them, and none of the two commands that portage's preinst
-# leaves for an older yoi (C101).
-rm -rf "${target:?}/var/db/repos" "${target}/etc/portage/repos.conf" "${target}/etc/portage/make.profile" \
-	"${target}/etc/portage/package.use" "${target}"/etc/portage/make.conf/00-*.conf \
-	"${target}/usr/bin/ebuild" "${target}/usr/sbin/env-update"
-mkdir -p "${target}/etc/portage/sets"
+rm -rf "${target:?}/var/db/repos" "${target}/usr/bin/ebuild" "${target}/usr/sbin/env-update"
 left=$(cd "${target}" && find usr/bin usr/sbin -name emerge -o -name ebuild -o -name portageq -o -name emaint)
 [[ -z ${left} ]] || die "commands of Portage in the system: ${left}"
 

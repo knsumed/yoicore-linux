@@ -1,5 +1,5 @@
-//! Package sets (`@yoicore-desktop`), as Portage reads them: the user's in
-//! /etc/portage/sets, those of the yoiCore repository, and @system. pacman
+//! Package sets (`@yoicore-desktop`), the user's in
+//! /etc/yoi/sets, those of the yoiCore repository, and @system. pacman
 //! calls them groups.
 
 use std::collections::HashSet;
@@ -7,7 +7,7 @@ use std::fs;
 use std::path::Path;
 
 pub const SETS: &str = "usr/share/yoicore/repo/sets";
-const USER_SETS: &str = "etc/portage/sets";
+const USER_SETS: &str = "etc/yoi/sets";
 
 /// Replaces every `@name` in `words` with the atoms of its set file (sets
 /// inside sets too); other words pass through unchanged.
@@ -36,7 +36,7 @@ fn add(root: &Path, word: &str, seen: &mut HashSet<String>, out: &mut Vec<String
         out.extend(base.iter().map(|a| a.to_string()));
         return Ok(());
     }
-    let mine = root.join(USER_SETS).join(name);
+    let mine = crate::world::place(root, &format!("{USER_SETS}/{name}"));
     let file = if mine.exists() { mine } else { root.join(SETS).join(name) };
     let text = fs::read_to_string(&file).map_err(|e| format!("@{name}: no such set ({}: {e})", file.display()))?;
     for line in text.lines() {
@@ -64,8 +64,8 @@ mod tests {
         // The user's own sets, and @system.
         fs::create_dir_all(root.join(USER_SETS)).unwrap();
         fs::write(root.join(USER_SETS).join("mine"), "app-misc/jq\n@system\n").unwrap();
-        fs::create_dir_all(root.join("etc/portage/profile")).unwrap();
-        fs::write(root.join("etc/portage/profile/packages"), "*sys-apps/sed\n").unwrap();
+        fs::create_dir_all(root.join("etc/yoi/profile")).unwrap();
+        fs::write(root.join("etc/yoi/profile/packages"), "*sys-apps/sed\n").unwrap();
         assert_eq!(expand(&root, &["@mine".to_string()]).unwrap(), ["app-misc/jq", "sys-apps/sed"]);
         assert!(expand(&root, &["@nope".to_string()]).unwrap_err().contains("@nope: no such set"));
         fs::remove_dir_all(&root).unwrap();

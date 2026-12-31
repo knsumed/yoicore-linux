@@ -11,7 +11,7 @@ LICENSE="public-domain"
 SLOT="0"
 KEYWORDS="amd64"
 
-# pkg_postinst builds Portage's binpkg verification keyring with gpg.
+# pkg_postinst makes a keyring with gpg.
 IDEPEND="app-crypt/gnupg"
 
 # The armored public key (master key + S-repo, S-pkg, S-iso subkeys) is
@@ -24,12 +24,12 @@ src_install() {
 	newins "${key}" yoicore.asc
 }
 
-# Same layout as pipeline/keys/init-verify-keyring.sh: Portage checks binpkg
-# signatures (FEATURES=binpkg-request-signature) against /etc/portage/gnupg,
-# as "nobody": public key only, ultimate ownertrust, fresh trustdb,
-# world-readable.
+# For the installer, which checks the system image against it (yoi reads the
+# key itself). Same layout as pipeline/keys/init-verify-keyring.sh: public key
+# only, ultimate ownertrust, fresh trustdb, world-readable.
 pkg_postinst() {
-	local dir="${EROOT}/etc/portage/gnupg" tmp fpr
+	local dir="${EROOT}/etc/yoi/gnupg" tmp fpr
+	mkdir -p "${dir%/*}" || die
 	tmp=$(mktemp -d "${dir}.new.XXXXXX") || die
 	gpg --homedir "${tmp}" --batch --quiet --no-tty \
 		--import "${EROOT}/usr/share/openpgp-keys/yoicore.asc" || die
@@ -41,5 +41,5 @@ pkg_postinst() {
 	gpgconf --homedir "${tmp}" --kill all 2>/dev/null
 	chmod 0755 "${tmp}" && chmod -R a+rX "${tmp}" || die
 	rm -rf "${dir}" && mv "${tmp}" "${dir}" || die
-	elog "Binpkg verification keyring ready in ${dir}"
+	elog "Verification keyring ready in ${dir}"
 }

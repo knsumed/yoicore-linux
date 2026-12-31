@@ -241,7 +241,7 @@ fn lock(o: &Opts) -> Result<fs::File, String> {
 fn repos(o: &Opts) -> Result<Vec<fetch::Repo>, String> {
     let repos = fetch::binrepos(&o.root).map_err(|e| e.to_string())?;
     if repos.is_empty() {
-        return Err("no binhost in /etc/portage/binrepos.conf".to_string());
+        return Err("no binhost in /etc/yoi/binrepos.conf".to_string());
     }
     Ok(repos)
 }
@@ -394,6 +394,113 @@ fn tidy(o: &Opts) {
             let _ = fs::remove_file(f);
         }
     }
+    if let Err(e) = new_places(o) {
+        say!("note: the settings are not all in /etc/yoi yet, the next update tries again: {e}");
+    }
+}
+
+/// Settings, lists and logs from before C140 go to our own directories, and
+/// the account that ran the engine goes.  Each step is one rename, and yoi
+/// reads both places: it may stop anywhere.
+fn new_places(o: &Opts) -> io::Result<()> {
+    let at = |f: &str| o.root.join(f);
+    let names = vdb::names(&o.root)?;
+    let has = |cp: &str| names.iter().any(|cpv| cp_of(cpv) == cp);
+    // An older engine, or an older list of servers, still needs the old ones.
+    if !has("app-admin/yoi-engine") || has("sys-apps/portage") || !at("etc/yoi/binrepos.conf").is_dir() {
+        return Ok(());
+    }
+    let account = ["acct-user/portage", "acct-group/portage"];
+    let mut used = false;
+    if account.iter().any(|p| has(p)) {
+        let inst = installed(o).map_err(io::Error::other)?;
+        let gone: HashSet<usize> = (0..inst.len()).filter(|&i| account.contains(&cp_of(&inst[i].pkg.cpv))).collect();
+        used = !resolve::broken_without(inst, &gone).is_empty();
+        if !used {
+            let mut owners = Owners::load(&o.root, inst)?;
+            for i in gone {
+                // Without its scripts: they lock the account, which goes below.
+                merge::remove(&o.root, &inst[i], &mut owners, &Scripts::none())?;
+            }
+        }
+    }
+    let etc = at("etc/portage");
+    if etc.is_dir() {
+        // The rest is not the user's: the copy of our list for the yoi that
+        // installed the new one, and what an engine that compiles had here.
+        let servers = etc.join("binrepos.conf");
+        if fs::read_to_string(servers.join("yoicore.conf")).is_ok_and(|t| t.contains("Moved to /etc/yoi"))
+            && at("etc/yoi/binrepos.conf/yoicore.conf").exists()
+        {
+            fs::remove_file(servers.join("yoicore.conf"))?;
+        }
+        for f in fs::read_dir(&servers).into_iter().flatten().flatten() {
+            if f.file_name().to_string_lossy().starts_with("._cfg") {
+                fs::remove_file(f.path())?;
+            }
+        }
+        for dir in ["gnupg", "savedconfig"].map(|d| etc.join(d)) {
+            if dir.is_dir() {
+                fs::remove_dir_all(dir)?;
+            }
+        }
+        for dir in ["binrepos.conf", "make.conf", "profile", "sets"] {
+            move_into(&etc.join(dir), &at("etc/yoi").join(dir))?;
+        }
+        // Without use here (package.use), but the user wrote it.
+        if fs::remove_dir(&etc).is_err() {
+            move_into(&etc, &at("etc/yoi/old"))?;
+        }
+        say!(":: your settings are in /etc/yoi now");
+    }
+    for f in [world::WORLD, world::WORLD_SETS] {
+        let old = world::place(&o.root, f);
+        if old != at(f) && old.exists() {
+            fs::create_dir_all(at("var/lib/yoi"))?;
+            fs::rename(old, at(f))?;
+        }
+    }
+    for dir in ["var/lib/portage", "var/tmp/portage"].map(at) {
+        if dir.is_dir() {
+            fs::remove_dir_all(dir)?;
+        }
+    }
+    move_into(&at("var/log/portage"), &at("var/log/yoi"))?;
+    if o.root == Path::new("/") && !used {
+        for (db, tool) in [("etc/passwd", "userdel"), ("etc/group", "groupdel")] {
+            // Ours, not one of the same name that somebody made.
+            let ours = |l: &str| l.starts_with("portage:") && l.split(':').nth(2) == Some("250");
+            if fs::read_to_string(at(db))?.lines().any(ours) {
+                let out = std::process::Command::new(tool).arg("portage").output()?;
+                if !out.status.success() {
+                    return Err(io::Error::other(format!("{tool}: {}", String::from_utf8_lossy(&out.stderr).trim())));
+                }
+            }
+        }
+        for dir in ["var/log/sandbox", "var/cache/edb"].map(at).into_iter().filter(|d| d.is_dir()) {
+            std::os::unix::fs::chown(dir, Some(0), Some(0))?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves what `to` does not have yet, and `from` when nothing is left in it.
+fn move_into(from: &Path, to: &Path) -> io::Result<()> {
+    if fs::symlink_metadata(from).is_err() {
+        return Ok(());
+    }
+    if fs::symlink_metadata(to).is_err() {
+        fs::create_dir_all(to.parent().unwrap_or(to))?;
+        return fs::rename(from, to);
+    }
+    if from.is_dir() && to.is_dir() {
+        for f in fs::read_dir(from)? {
+            let f = f?;
+            move_into(&f.path(), &to.join(f.file_name()))?;
+        }
+        let _ = fs::remove_dir(from);
+    }
+    Ok(())
 }
 
 /// Whether the signatures of this binhost count.
@@ -441,9 +548,15 @@ fn moves(o: &Opts) -> Result<moves::Moves, String> {
     moves::read(&o.root).map_err(|e| e.to_string())
 }
 
-/// The packages that `idx` has under a new name only.
+/// The packages that `idx` has under a new name only, or under both while the
+/// new one says that it replaces the other: an older yoi needs that one (C140).
 fn moved(o: &Opts, idx: &Index) -> Result<moves::Moves, String> {
-    Ok(moves::made(&moves(o)?, &|name| idx.contains_cp(name)))
+    let all = moves(o)?;
+    let blocks = |new: &str, old: &str| {
+        idx.versions(new).any(|p| p.rdepend.split_whitespace().any(|w| w.strip_prefix('!') == Some(old)))
+    };
+    let replaced = |name: &str| all.iter().any(|(old, new)| old == name && blocks(new, old));
+    Ok(moves::made(&all, &|name| idx.contains_cp(name) && !replaced(name)))
 }
 
 /// A package that was not built again since still asks for the old names.
@@ -1576,7 +1689,9 @@ fn search(o: &Opts) -> Result<(), String> {
     let names = vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))?;
     let inst: HashSet<&str> = names.iter().map(|cpv| cp_of(cpv)).collect();
     let mut out = io::BufWriter::new(io::stdout().lock());
-    let found = idx.search(&o.args);
+    let mut found = idx.search(&o.args);
+    let moved = moved(o, idx)?;
+    found.retain(|p| !moved.iter().any(|(old, _)| old == cp_of(&p.cpv)));
     if found.is_empty() {
         return Err(format!("no package has {} in its name or description", o.args.join(" and ")));
     }
