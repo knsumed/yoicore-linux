@@ -29,4 +29,5 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-missing-include.patch
 	"${FILESDIR}"/${PN}-autotools.patch
 	"${FILESDIR}"/${PN}-no-common.patch
+	"${FILESDIR}"/${PN}-no-econfdir.patch
 )
