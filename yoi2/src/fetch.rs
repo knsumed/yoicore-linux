@@ -1,6 +1,6 @@
 // Copyright 2026 yoiCore-linux contributors
 // SPDX-License-Identifier: GPL-2.0-only
-//! The binhost: where it is (Portage's binrepos.conf), downloading the
+//! The binhost: where it is (binrepos.conf), downloading the
 //! index and the packages in parallel, and checking what was downloaded.
 
 use crate::index::Pkg;
@@ -19,8 +19,8 @@ pub struct Repo {
     pub verify_signature: bool,
 }
 
-/// Reads `ROOT/etc/portage/binrepos.conf` (a file or a directory of
-/// `*.conf` files). `YOI_BINHOST` (URIs separated by spaces) overrides it,
+/// Reads `ROOT/etc/yoi/binrepos.conf` (a file or a directory of `*.conf`
+/// files), and what is only in its old place. `YOI_BINHOST` (URIs separated by spaces) overrides it,
 /// for tests and mirrors. Signatures are checked unless a repository says no.
 pub fn binrepos(root: &Path) -> io::Result<Vec<Repo>> {
     if let Ok(uris) = std::env::var("YOI_BINHOST") {
@@ -29,22 +29,24 @@ pub fn binrepos(root: &Path) -> io::Result<Vec<Repo>> {
             .map(|u| Repo { name: "env".into(), uri: u.trim_end_matches('/').into(), verify_signature: true })
             .collect());
     }
-    let base = root.join("etc/portage/binrepos.conf");
-    let mut files = Vec::new();
-    if base.is_dir() {
-        for e in fs::read_dir(&base)? {
-            let e = e?;
-            let p = e.path();
-            // "._cfg0000_x.conf" waits for the user's decision: not in use.
-            let waits = e.file_name().to_string_lossy().starts_with('.');
-            if !waits && p.extension().is_some_and(|x| x == "conf") {
-                files.push(p);
+    let mut files: Vec<PathBuf> = Vec::new();
+    for base in ["etc/yoi/binrepos.conf", "etc/portage/binrepos.conf"].map(|b| root.join(b)) {
+        if base.is_dir() {
+            for e in fs::read_dir(&base)? {
+                let e = e?;
+                let p = e.path();
+                // "._cfg0000_x.conf" waits for the user's decision: not in use.
+                let waits = e.file_name().to_string_lossy().starts_with('.');
+                let new = !files.iter().any(|f| f.file_name() == p.file_name());
+                if !waits && new && p.extension().is_some_and(|x| x == "conf") {
+                    files.push(p);
+                }
             }
+        } else if base.is_file() && files.is_empty() {
+            files.push(base);
         }
-        files.sort();
-    } else if base.is_file() {
-        files.push(base);
     }
+    files.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
     let mut repos = Vec::new();
     for f in files {
         parse_binrepos(&fs::read_to_string(&f)?, &mut repos);

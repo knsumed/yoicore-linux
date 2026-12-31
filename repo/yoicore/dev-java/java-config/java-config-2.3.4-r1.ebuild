@@ -24,13 +24,13 @@ IUSE="+compat test"
 RESTRICT="!test? ( test )"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
-DEPEND="test? ( sys-apps/portage[${PYTHON_USEDEP}] )"
+DEPEND="test? ( app-admin/yoi-engine[${PYTHON_USEDEP}] )"
 
 # baselayout-java is added as a dep till it can be added to eclass.
 RDEPEND="
 	${PYTHON_DEPS}
 	sys-apps/baselayout-java
-	sys-apps/portage[${PYTHON_USEDEP}]
+	|| ( app-admin/yoi-engine[${PYTHON_USEDEP}] sys-apps/portage[${PYTHON_USEDEP}] )
 "
 
 src_configure() {

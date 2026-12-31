@@ -1,9 +1,8 @@
 // Copyright 2026 yoiCore-linux contributors
 // SPDX-License-Identifier: GPL-2.0-only
-//! What the user asked for, as opposed to what came along as a dependency.
-//! Portage's own files, so `emerge --depclean` and yoi agree: `world` (one
-//! atom per line), `world_sets`, and @system in the profile. Also the
-//! packages the user holds at their version.
+//! What the user asked for, as opposed to what came along as a dependency:
+//! `world` (one atom per line), `world_sets`, and the base system in the
+//! profile. Also the packages the user holds at their version.
 
 use crate::atom::Atom;
 use crate::moves;
@@ -12,28 +11,40 @@ use crate::version::Cpv;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-pub const WORLD: &str = "var/lib/portage/world";
-pub const WORLD_SETS: &str = "var/lib/portage/world_sets";
+pub const WORLD: &str = "var/lib/yoi/world";
+pub const WORLD_SETS: &str = "var/lib/yoi/world_sets";
 /// The members of the user's sets that were offered or installed (C114).
 pub const OFFERED: &str = "var/lib/yoi/set-members";
 pub const HOLD: &str = "etc/yoi/hold";
 const SYSTEM: [&str; 2] = [
     "usr/share/yoicore/repo/profiles/yoicore/amd64/packages",
-    "etc/portage/profile/packages",
+    "etc/yoi/profile/packages",
 ];
+
+/// Our directories, and where the same files were until C140.
+pub const PLACES: [(&str, &str); 2] = [("etc/yoi", "etc/portage"), ("var/lib/yoi", "var/lib/portage")];
+
+/// Where `file` is: still in the old place on a system that no `yoi update`
+/// has tidied since.
+pub fn place(root: &Path, file: &str) -> PathBuf {
+    let new = root.join(file);
+    let old = PLACES.iter().find_map(|(new, old)| Some(root.join(old).join(file.strip_prefix(new)?.strip_prefix('/')?)));
+    old.filter(|old| !new.exists() && old.exists()).unwrap_or(new)
+}
 
 /// The lines of a list file, without comments; empty when it is missing.
 pub fn lines(root: &Path, file: &str) -> io::Result<BTreeSet<String>> {
-    match fs::read_to_string(root.join(file)) {
+    let path = place(root, file);
+    match fs::read_to_string(&path) {
         Ok(t) => Ok(t
             .lines()
             .map(|l| l.split('#').next().unwrap_or("").trim().to_string())
             .filter(|l| !l.is_empty())
             .collect()),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(BTreeSet::new()),
-        Err(e) => Err(io::Error::new(e.kind(), format!("{}: {e}", root.join(file).display()))),
+        Err(e) => Err(io::Error::new(e.kind(), format!("{}: {e}", path.display()))),
     }
 }
 
@@ -44,7 +55,7 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
     if add.is_empty() && !have.iter().any(|l| drop(l)) {
         return Ok(());
     }
-    let old = fs::read_to_string(root.join(file)).unwrap_or_default();
+    let old = fs::read_to_string(place(root, file)).unwrap_or_default();
     let text: String = old
         .lines()
         .filter(|l| {
@@ -63,7 +74,6 @@ pub fn edit(root: &Path, file: &str, add: &[String], drop: &dyn Fn(&str) -> bool
     // Else a power cut can leave the name with nothing in it.
     fs::File::open(&tmp)?.sync_all()?;
     if let Ok(m) = fs::metadata(&path) {
-        // Portage's group must still be able to write it.
         use std::os::unix::fs::MetadataExt;
         fs::set_permissions(&tmp, m.permissions())?;
         let _ = std::os::unix::fs::chown(&tmp, Some(m.uid()), Some(m.gid()));
@@ -123,14 +133,14 @@ impl Unfinished {
     }
 }
 
-/// Packages the user says are there without Portage or yoi
+/// Packages the user says are there without yoi
 /// (`package.provided`).
 pub fn provided(root: &Path) -> io::Result<Vec<Cpv>> {
-    let text = config_text(&root.join("etc/portage/profile/package.provided"))?;
+    let text = config_text(&place(root, "etc/yoi/profile/package.provided"))?;
     Ok(text.lines().filter_map(|l| Cpv::parse(l.split('#').next()?.trim())).collect())
 }
 
-/// A file of /etc/portage, or all the files of the directory of that name;
+/// A file of settings, or all the files of the directory of that name;
 /// empty when it is missing.
 pub fn config_text(path: &Path) -> io::Result<String> {
     if !path.is_dir() {
@@ -203,7 +213,8 @@ mod tests {
     fn world_edits_keep_the_rest() {
         let root = std::env::temp_dir().join(format!("yoi2-world-{}", std::process::id()));
         fs::create_dir_all(root.join("var/lib/portage")).unwrap();
-        fs::write(root.join(WORLD), "app-misc/b\n# mine\nsys-apps/a:0\n").unwrap();
+        // In the old place: the first change moves it.
+        fs::write(root.join("var/lib/portage/world"), "app-misc/b\n# mine\nsys-apps/a:0\n").unwrap();
         edit(&root, WORLD, &["app-misc/c".into(), "sys-apps/a:0".into()], &|l| l == "app-misc/b").unwrap();
         assert_eq!(fs::read_to_string(root.join(WORLD)).unwrap(), "# mine\nsys-apps/a:0\napp-misc/c\n");
         // Without the list of the base system nothing may be called unneeded.

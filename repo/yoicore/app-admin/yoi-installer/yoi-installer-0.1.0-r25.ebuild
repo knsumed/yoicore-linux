@@ -26,7 +26,7 @@ RDEPEND="
 	app-arch/tar
 	app-arch/zstd
 	app-crypt/gnupg
-	>=app-misc/yoicore-sets-0.1.0-r11
+	>=app-misc/yoicore-sets-0.1.0-r13
 	sys-apps/coreutils
 	sys-apps/shadow
 	sys-apps/systemd-utils[udev]

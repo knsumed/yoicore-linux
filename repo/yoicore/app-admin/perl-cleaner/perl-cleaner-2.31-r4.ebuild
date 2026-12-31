@@ -29,7 +29,7 @@ RDEPEND="
 	pkgcore? ( sys-apps/pkgcore )
 	!pkgcore? (
 		app-portage/portage-utils
-		sys-apps/portage
+		|| ( app-admin/yoi-engine sys-apps/portage )
 	)
 "
 

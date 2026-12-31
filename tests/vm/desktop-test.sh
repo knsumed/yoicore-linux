@@ -816,7 +816,7 @@ fi
 # The binhost list of this checkout: the ISO can be older.
 sed 's/^verify-signature = true/verify-signature = false/' \
 	"${VM_TOP}/config/client/etc/portage/binrepos.conf/yoicore.conf" |
-	guest "sudo tee /etc/portage/binrepos.conf/yoicore.conf >/dev/null"
+	guest "sudo tee /etc/yoi/binrepos.conf/yoicore.conf >/dev/null"
 vm_msg "installing ${atoms}"
 # shellcheck disable=SC2086 # a list
 root ${atoms} >"${out}/install-packages.log" 2>&1 <<'SH' || verdict FAIL "the packages do not install (install-packages.log)"

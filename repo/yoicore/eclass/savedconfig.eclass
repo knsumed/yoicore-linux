@@ -55,27 +55,8 @@ save_config() {
 	fi
 	[[ $# -eq 0 ]] && die "Usage: save_config <files>"
 
-	local configfile="/etc/portage/savedconfig/${CATEGORY}/${PF}"
-
-	if [[ $# -eq 1 && -f $1 ]] ; then
-		# Just one file, so have the ${configfile} be that config file
-		dodir "${configfile%/*}"
-		cp "$@" "${ED}/${configfile}" || die "failed to save $*"
-	else
-		# A dir, or multiple files, so have the ${configfile} be a dir
-		# with all the saved stuff below it
-		dodir "${configfile}"
-		treecopy "$@" "${ED}/${configfile}" || die "failed to save $*"
-	fi
-
-	elog "Your configuration for ${CATEGORY}/${PF} has been saved in "
-	elog "\"${configfile}\" for your editing pleasure."
-	elog "You can edit these files by hand and remerge this package with"
-	elog "USE=savedconfig to customise the configuration."
-	elog "You can rename this file/directory to one of the following for"
-	elog "its configuration to apply to multiple versions:"
-	elog '${PORTAGE_CONFIGROOT}/etc/portage/savedconfig/'
-	elog '[${CTARGET}|${CHOST}|""]/${CATEGORY}/[${PF}|${P}|${PN}]'
+	# yoiCore: nobody compiles on an installed system, so the file would only
+	# be there to be ignored (C140).
 }
 
 # @FUNCTION: restore_config

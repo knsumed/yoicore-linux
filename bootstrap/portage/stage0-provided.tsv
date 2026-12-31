@@ -48,7 +48,7 @@ shadow-4.18.0	sys-apps/shadow-4.18.0
 #
 # Installed in stage0 by bootstrap/stage0-to-stage3.sh (phase "portage").
 meson-1.8.3	dev-build/meson-1.8.3
-portage-3.0.84	sys-apps/portage-3.0.84
+portage-3.0.84	app-admin/yoi-engine-3.0.84
 #
 # Gentoo's app-alternatives packages replace these LFS programs with links to
 # names only Gentoo's builds install (ninja-reference, gzip-reference, gtar,

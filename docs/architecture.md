@@ -19,7 +19,7 @@ Every number marked *(est.)* is an estimate. The pilot batch in
 |---|---|---|
 | Bootstrap seed | Linux From Scratch, **SysV** edition, latest stable at milestone J1 | We use the SysV edition because the system uses OpenRC, not systemd. Only chapters 5–7 are used (see §4). |
 | Ebuild format | Package Manager Specification (PMS), **EAPI 8** | We use EAPI 8 unless a newer EAPI is the Gentoo default when ebuilds are imported. |
-| Package manager engine | Portage (`sys-apps/portage`), current stable | |
+| Package manager engine | Portage (`app-admin/yoi-engine`, C140), current stable | |
 | Repository signing | GLEP 74 (Manifest files), verified by `gemato` | |
 | Binary package format | GPKG (`BINPKG_FORMAT=gpkg`) | |
 
@@ -532,7 +532,7 @@ The roadmap's pilot table is generated from these files.
   which is part of `@system` and is therefore present in the stage3 and on
   the ISO.
 - **Only subkeys live on the build machine**, never the master key.
-- **Binpkg verification keyring:** `/etc/portage/gnupg`
+- **Binpkg verification keyring:** `/etc/portage/gnupg` (`/etc/yoi/gnupg` on an installed system, C140)
   (`BINPKG_GPG_VERIFY_GPG_HOME`), created by
   `pipeline/keys/init-verify-keyring.sh` (C34). Portage checks every binpkg
   it signs right away against this keyring. `pipeline/gpkg_verify.py`
@@ -553,10 +553,10 @@ them with Portage's `ebuild`, which is not a command of the system:
 
 | Where | What |
 |---|---|
-| `/usr/lib/yoi` | the commands of Portage; not in `PATH` |
+| `/usr/lib/yoi` | the commands of Portage (`app-admin/yoi-engine`); not in `PATH` |
 | `/usr/share/yoicore/engine` | its settings (`PORTAGE_CONFIGROOT`), from `app-misc/yoicore-sets` |
 | `/usr/share/yoicore/repo` | sets and profile, from the same package; no recipes |
-| `/etc/portage/binrepos.conf`, `gnupg` | the package servers and the keyring |
+| `/etc/yoi` | the package servers (`binrepos.conf`), the installer's keyring, the user's `sets`, `hold`, `make.conf` (C140) |
 
 The build machines use the same package with `/usr/lib/yoi` in `PATH`
 (`bootstrap/lib.sh`), and the recipes.
@@ -855,6 +855,7 @@ They can be revisited.
 | C137 | Plain command names | One version per package, so a command that a recipe installs only with its version also gets the plain name: by eselect in the install script where the recipe calls it (Wine, PHP, PowerShell, Guile, Unison, Lua, PostgreSQL), else by a link in the package (valac, gmt, scribus, crawl, esbuild, binwalk, blender, myodbc-installer). Names that upstream itself writes with a number stay. If two packages want one name, the less known one is renamed (gmaptool), not blocked, so that all sets install together. |
 | C138 | One program, one recipe; one command, one package | Two recipes for the same program collide and one of them ages: the better one stays and `profiles/moves` renames the other on installed systems. Unrelated programs with the same command: the popular one keeps the name, the other gets its own (`tsp`, `go-task`, `rage-player`) when somebody may want both, else a blocker, so that yoi says it before the download and not after it. A blocker on a package of the base system is no answer: nobody could install the other one, so its command is renamed (`q-dns`) or the recipe goes (`hardlink`, `vlock`) |
 | C139 | OpenRC is the only init system of the installer | Maintainer's choice (2026-12-31), asked again with runit and systemd as options. 839 recipes install OpenRC services and 316 published packages build differently with systemd: a second init needs its own services or a second binhost, and every desktop tested again for each. `runit`, `s6` and `dinit` stay installable as tools. |
+| C140 | The engine is `app-admin/yoi-engine`; settings, lists and logs are in directories of `yoi` | The maintainer's request (2026-12-31): the word "portage" reminds of Gentoo. `sys-apps/portage` got the new name through `profiles/moves` (installed systems) and `profiles/updates` (Portage on the build machine). An installed system has no account for it: `yoicore-sets` gives the engine a `make.conf` with user `root`, `/var/cache/yoi` as work directory and no logs. `/etc/portage`, `/var/lib/portage` and `/var/log/portage` became `/etc/yoi`, `/var/lib/yoi` and `/var/log/yoi`. `yoi` reads the new place first, then the old one. Nothing is moved while an older `yoi` may still run: the update that brings the new packages leaves the old list of servers where it was, and the next `yoi update` moves the rest by renames (`new_places`), each of which may be the last before a power cut; settings without use (`package.use`) go to `/etc/yoi/old`. A `yoi` before r27 does not know `moves`, and each may meet both names in the list: so `sys-apps/portage` and its account stay published, without a recipe, for as long as `yoi` and the others that need the engine accept both names (`\|\| ( app-admin/yoi-engine sys-apps/portage )`, which `tools/binhost_shards.py` counts as a need). Such a computer gets the new `yoi` first, which then replaces the engine, because the new one blocks the old name. An earlier version of the system (C99) has its own old `yoi` with its own old files. What stays, on purpose: `/usr/lib/portage`, `/usr/share/portage` and the Python module `portage` (inside the engine; packages import it, and an older `yoi` starts it by these paths), the category `app-portage`, the account in the templates of `baselayout` (the build machine needs it), `/etc/portage` on the build machine, authors, licences and the credit. |
 
 ---
 

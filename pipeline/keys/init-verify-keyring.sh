@@ -9,8 +9,8 @@
 #   - has an up-to-date trustdb (gpg --check-trustdb), else gpg reports
 #     TRUST_UNDEFINED and Portage rejects the signature;
 #   - is world-readable (directory 0755, files a+r).
-# On clients the same layout lives in /etc/portage/gnupg (yoi sets it up from
-# sec-keys/openpgp-keys-yoicore).
+# On clients the same layout lives in /etc/yoi/gnupg, for the installer
+# (sec-keys/openpgp-keys-yoicore makes it).
 #
 # Usage: pipeline/keys/init-verify-keyring.sh PUBLIC.asc [DIR]
 #        DIR defaults to /etc/portage/gnupg.  Re-running replaces DIR.
