@@ -22,7 +22,10 @@ DEPEND="
 	>=sys-kernel/linux-headers-4.13
 	gtk? ( x11-libs/gtk+:3 )
 "
-RDEPEND="${DEPEND}"
+# yoiCore: its menu entries start pkexec
+RDEPEND="${DEPEND}
+	gtk? ( sys-auth/polkit )
+"
 
 src_prepare() {
 	default

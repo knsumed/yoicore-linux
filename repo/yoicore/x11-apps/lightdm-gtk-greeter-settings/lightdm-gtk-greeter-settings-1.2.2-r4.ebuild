@@ -18,8 +18,10 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="xfce"
 
+# yoiCore: polkit, its menu entry starts pkexec
 RDEPEND="
 	dev-libs/glib:2
+	sys-auth/polkit
 	x11-libs/gtk+:3[introspection]
 	x11-libs/pango[introspection]
 	x11-misc/lightdm-gtk-greeter

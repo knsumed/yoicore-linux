@@ -29,9 +29,11 @@ DEPEND="
 	dev-qt/qtwebengine:6[widgets]
 	dev-qt/qt5compat:6
 "
+# yoiCore: polkit, its menu entry starts pkexec
 RDEPEND="${DEPEND}
 	net-analyzer/nmap
 	net-dns/bind
+	sys-auth/polkit
 "
 BDEPEND="dev-qt/qttools:6[linguist]"
 

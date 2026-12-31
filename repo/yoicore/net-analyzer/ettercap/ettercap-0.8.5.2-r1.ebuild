@@ -22,6 +22,7 @@ fi
 IUSE="doc geoip gtk ipv6 ncurses +plugins test"
 RESTRICT="!test? ( test )"
 
+# yoiCore: polkit, its menu entry starts pkexec
 RDEPEND="
 	dev-libs/libbsd
 	dev-libs/libpcre2:=
@@ -31,6 +32,7 @@ RDEPEND="
 	virtual/zlib:=
 	geoip? ( dev-libs/libmaxminddb )
 	gtk? (
+		sys-auth/polkit
 		>=app-accessibility/at-spi2-core-2.46.0
 		>=dev-libs/glib-2.2.2:2
 		media-libs/freetype
