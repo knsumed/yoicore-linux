@@ -17,6 +17,7 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="examples"
 
+RDEPEND="sys-apps/dbus"
 BDEPEND="app-text/scdoc"
 
 DOCS=( CHANGELOG.md README.md )
@@ -27,6 +28,9 @@ src_prepare() {
 	# file is optional
 	sed -i 's/^\treturn tryOpenFile(paths)$/\tfile, err := tryOpenFile(paths)\n\tif err == fs.ErrNotExist {\n\t\treturn nil, nil\n\t}\n\treturn file, err/' \
 		configuration.go || die
+	# yoiCore: the menu entry failed without a running daemon; D-Bus can start it
+	sed -i 's|^Exec=.*|Exec=sh -c "dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.StartServiceByName string:nl.whynothugo.darkman uint32:0 >/dev/null; exec darkman toggle"|' \
+		darkman.desktop || die
 }
 
 src_compile() {

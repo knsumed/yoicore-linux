@@ -14,3 +14,11 @@ KEYWORDS="amd64"
 RDEPEND="dev-libs/libxml2:="
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
+
+src_install() {
+	default
+
+	# yoiCore: these links pointed into the build directory
+	dosym xml2 /usr/bin/html2
+	dosym 2xml /usr/bin/2html
+}

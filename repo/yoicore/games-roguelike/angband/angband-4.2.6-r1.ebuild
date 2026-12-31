@@ -84,9 +84,7 @@ src_install() {
 	doenvd "${T}"/99${PN}
 
 	if use X || use sdl; then
-		use X && make_desktop_entry "angband -mx11" "Angband (X11)" "${PN}"
-		use sdl && make_desktop_entry "angband -msdl2" "Angband (SDL2)" "${PN}"
-
+		# yoiCore: its own Makefile installs the menu entry already
 		local s
 		for s in 16 32 128 256 512; do
 			newicon -s ${s} lib/icons/att-${s}.png "${PN}.png"

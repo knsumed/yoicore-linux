@@ -37,6 +37,13 @@ src_prepare() {
 	-e "/^LDFLAGS/s/$/ ${LDFLAGS}/" \
 	-e "/^LIBS/s/$/ ${LDFLAGS}/" \
 	-i Makefile || die
+
+	# yoiCore: the first start took the new settings directory for an error,
+	# and crashed without ~/.config
+	sed -i 's/create_directory(configdir) != 0/create_directory(configdir) == -1/' src/ui/settings.c || die
+	sed -i -e 's/if (dir_mkdir(path) == 0)/if (g_mkdir_with_parents(path, 0700) == 0)/' \
+		-e '0,/^#include/s//#include <glib.h>\n#include/' src/utils/file.c || die
+	grep -q g_mkdir_with_parents src/utils/file.c || die
 }
 
 src_compile() {

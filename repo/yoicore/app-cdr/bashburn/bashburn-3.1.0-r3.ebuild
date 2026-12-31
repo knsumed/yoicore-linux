@@ -47,6 +47,9 @@ src_install() {
 		-e "/BBROOTDIR=/s:'.*':'/usr/lib/Bashburn/lib':" \
 		"${ED}"/usr/lib/Bashburn/lib/BashBurn.sh || die
 
+	# yoiCore: this link pointed into the build directory
+	dosym ../lib/Bashburn/lib/BashBurn.sh /usr/bin/bashburn
+
 	doman bashburn_man/bashburn.1
 
 	rm -rf "${ED}"/usr/lib/Bashburn/lib/docs || die
