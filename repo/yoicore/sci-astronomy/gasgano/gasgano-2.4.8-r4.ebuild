@@ -40,6 +40,8 @@ src_prepare() {
 		-e 's:^eval $JRE $optjre :eval $JRE --patch-module java.base=$BASE/icons --add-opens java.base/org.eso.gasgano.gui.icons=ALL-UNNAMED $optjre :' \
 		bin/gasgano || die
 	grep -q patch-module bin/gasgano || die
+	# yoiCore: its default settings name the rules as gasgano/config/VLT.oca
+	sed -i 's:^cd $currentdir$:cd $BASE/..:' bin/gasgano || die
 }
 
 src_install() {

@@ -86,10 +86,14 @@ src_prepare() {
 		eapply "${FILESDIR}/prusaslicer-2.8.1-opencascade-7.8.0.patch"
 	fi
 
-	sed -i -e 's/PrusaSlicer-${SLIC3R_VERSION}+UNKNOWN/PrusaSlicer-${SLIC3R_VERSION}+Gentoo/g' version.inc || die
+	sed -i -e 's/PrusaSlicer-${SLIC3R_VERSION}+UNKNOWN/PrusaSlicer-${SLIC3R_VERSION}+yoiCore/g' version.inc || die
 
 	sed -i -e 's/find_package(OpenCASCADE 7.6.[0-9] REQUIRED)/find_package(OpenCASCADE REQUIRED)/g' \
 		src/occt_wrapper/CMakeLists.txt || die
+
+	# yoiCore: the G-code viewer ended with an error for users without ~/.config
+	sed -i 's/! boost::filesystem::create_directory(subdir)/! boost::filesystem::create_directories(subdir)/' \
+		src/libslic3r/PresetBundle.cpp || die
 
 	cmake_src_prepare
 }
