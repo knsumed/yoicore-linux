@@ -26,6 +26,10 @@ DOCS=( AUTHORS ChangeLog NEWS.md PACKAGES-USED {PORTING-NOTES,README}.md SUPPORT
 src_prepare() {
 	default
 
+	# yoiCore: --compile named the parent of the directory with stklos.h
+	sed -i 's:^\( *inc=-I${prefix}/include/\)$:\1stklos:' utils/stklos-config.in || die
+	grep -q include/stklos utils/stklos-config.in || die
+
 	eautoreconf
 	export LD="$(tc-getCC)"
 	export STKLOS_CONFDIR="${T}"/.config/${PN}

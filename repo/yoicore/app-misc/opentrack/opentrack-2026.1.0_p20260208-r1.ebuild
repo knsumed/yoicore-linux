@@ -67,7 +67,9 @@ src_unpack() {
 src_configure() {
 	use openmp && append-cxxflags -fopenmp && append-ldflags -fopenmp
 
+	# yoiCore: a shared Fusion has only hidden symbols, the XREAL plugin did not load
 	local mycmakeargs=(
+		-DBUILD_SHARED_LIBS=OFF
 		$(cmake_use_find_package neuralnet ONNXRuntime)
 		$(cmake_use_find_package opencv OpenCV)
 		$(cmake_use_find_package openmp OpenMP)

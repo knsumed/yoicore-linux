@@ -119,6 +119,8 @@ src_install() {
 
 	mv "${ED}"/usr/share/aclocal/guile{,-"${SLOT}"}.m4 || die
 	find "${ED}" -name '*.la' -delete || die
+	# yoiCore: only login shells knew the directory of this file
+	dosym -r /usr/share/guile-data/${SLOT}/pkgconfig/guile-${SLOT}.pc /usr/$(get_libdir)/pkgconfig/guile-${SLOT}.pc
 
 	guile_slot_info
 
