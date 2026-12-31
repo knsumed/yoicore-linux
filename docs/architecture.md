@@ -553,10 +553,10 @@ them with Portage's `ebuild`, which is not a command of the system:
 
 | Where | What |
 |---|---|
-| `/usr/lib/yoi` | the commands of Portage; not in `PATH` |
+| `/usr/lib/yoi` | the commands of Portage (`app-admin/yoi-engine`); not in `PATH` |
 | `/usr/share/yoicore/engine` | its settings (`PORTAGE_CONFIGROOT`), from `app-misc/yoicore-sets` |
 | `/usr/share/yoicore/repo` | sets and profile, from the same package; no recipes |
-| `/etc/portage/binrepos.conf`, `gnupg` | the package servers and the keyring |
+| `/etc/yoi` | the package servers (`binrepos.conf`), the installer's keyring, the user's `sets`, `hold`, `make.conf` (C140) |
 
 The build machines use the same package with `/usr/lib/yoi` in `PATH`
 (`bootstrap/lib.sh`), and the recipes.
@@ -855,6 +855,7 @@ They can be revisited.
 | C137 | Plain command names | One version per package, so a command that a recipe installs only with its version also gets the plain name: by eselect in the install script where the recipe calls it (Wine, PHP, PowerShell, Guile, Unison, Lua, PostgreSQL), else by a link in the package (valac, gmt, scribus, crawl, esbuild, binwalk, blender, myodbc-installer). Names that upstream itself writes with a number stay. If two packages want one name, the less known one is renamed (gmaptool), not blocked, so that all sets install together. |
 | C138 | One program, one recipe; one command, one package | Two recipes for the same program collide and one of them ages: the better one stays and `profiles/moves` renames the other on installed systems. Unrelated programs with the same command: the popular one keeps the name, the other gets its own (`tsp`, `go-task`, `rage-player`) when somebody may want both, else a blocker, so that yoi says it before the download and not after it. A blocker on a package of the base system is no answer: nobody could install the other one, so its command is renamed (`q-dns`) or the recipe goes (`hardlink`, `vlock`) |
 | C139 | OpenRC is the only init system of the installer | Maintainer's choice (2026-12-31), asked again with runit and systemd as options. 839 recipes install OpenRC services and 316 published packages build differently with systemd: a second init needs its own services or a second binhost, and every desktop tested again for each. `runit`, `s6` and `dinit` stay installable as tools. |
+| C140 | The engine is `app-admin/yoi-engine`; settings, lists and logs are in directories of `yoi` | The maintainer's request (2026-12-31): the word "portage" reminds of Gentoo. `sys-apps/portage` got the new name through `profiles/moves` (installed systems) and `profiles/updates` (Portage on the build machine). An installed system has no account for it: `yoicore-sets` gives the engine a `make.conf` with user `root`, `/var/cache/yoi` as work directory and no logs. `/etc/portage`, `/var/lib/portage` and `/var/log/portage` became `/etc/yoi`, `/var/lib/yoi` and `/var/log/yoi`. `yoi` reads the new place first, then the old one. Nothing is moved while an older `yoi` may still run: the update that brings the new packages leaves the old list of servers where it was, and the next `yoi update` moves the rest by renames (`new_places`), each of which may be the last before a power cut; settings without use (`package.use`) go to `/etc/yoi/old`. An earlier version of the system (C99) has its own old `yoi` with its own old files. What stays, on purpose: `/usr/lib/portage`, `/usr/share/portage` and the Python module `portage` (inside the engine; packages import it, and an older `yoi` starts it by these paths), the category `app-portage`, the account in the templates of `baselayout` (the build machine needs it), `/etc/portage` on the build machine, authors, licences and the credit. |
 
 ---
 
