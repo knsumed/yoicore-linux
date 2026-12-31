@@ -19,7 +19,7 @@ Every number marked *(est.)* is an estimate. The pilot batch in
 |---|---|---|
 | Bootstrap seed | Linux From Scratch, **SysV** edition, latest stable at milestone J1 | We use the SysV edition because the system uses OpenRC, not systemd. Only chapters 5–7 are used (see §4). |
 | Ebuild format | Package Manager Specification (PMS), **EAPI 8** | We use EAPI 8 unless a newer EAPI is the Gentoo default when ebuilds are imported. |
-| Package manager engine | Portage (`sys-apps/portage`), current stable | |
+| Package manager engine | Portage (`app-admin/yoi-engine`, C140), current stable | |
 | Repository signing | GLEP 74 (Manifest files), verified by `gemato` | |
 | Binary package format | GPKG (`BINPKG_FORMAT=gpkg`) | |
 
@@ -532,7 +532,7 @@ The roadmap's pilot table is generated from these files.
   which is part of `@system` and is therefore present in the stage3 and on
   the ISO.
 - **Only subkeys live on the build machine**, never the master key.
-- **Binpkg verification keyring:** `/etc/portage/gnupg`
+- **Binpkg verification keyring:** `/etc/portage/gnupg` (`/etc/yoi/gnupg` on an installed system, C140)
   (`BINPKG_GPG_VERIFY_GPG_HOME`), created by
   `pipeline/keys/init-verify-keyring.sh` (C34). Portage checks every binpkg
   it signs right away against this keyring. `pipeline/gpkg_verify.py`
