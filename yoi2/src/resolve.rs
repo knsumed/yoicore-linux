@@ -763,7 +763,7 @@ impl<'a> Resolver<'a> {
         for i in s.order.clone().into_iter().filter(|&i| has_blockers(At::New(i))) {
             let new = At::New(i);
             if let Some(&o) = s.order.iter().find(|&&o| self.blocks(new, At::New(o)).is_some()) {
-                let why = format!("{} blocks {}", cpv(new), cpv(At::New(o)));
+                let why = format!("{} blocks {}: only one of them can be installed", cpv(new), cpv(At::New(o)));
                 return Err(self.one_of(s, vec![(o, why.clone()), (i, why)]));
             }
             for &j in &old {
@@ -788,7 +788,8 @@ impl<'a> Resolver<'a> {
                 self.pick(s, k);
                 return Ok(true);
             }
-            let why = format!("the installed {} blocks {}", cpv(At::Old(j)), cpv(At::New(i)));
+            let old = cpv(At::Old(j));
+            let why = format!("the installed {old} blocks {}: remove it first (yoi remove {})", cpv(At::New(i)), cp_of(old));
             return Err(self.one_of(s, vec![(i, why)]));
         }
         Ok(false)
@@ -1133,6 +1134,12 @@ mod tests {
         r.roots = atoms(&["dev-libs/b"]);
         let err = r.install(&atoms(&["app-misc/blk"])).unwrap_err();
         assert!(err[0].contains("blocks the installed dev-libs/b-1: remove it first"), "{err:?}");
+        let mut inst = installed(&[("app-misc/blk-1", "0")]);
+        inst[0].pkg.rdepend = "!dev-libs/b".into();
+        let err = Resolver::new(&idx, &inst).install(&atoms(&["dev-libs/b"])).unwrap_err();
+        assert!(err[0].contains("the installed app-misc/blk-1 blocks dev-libs/b-1: remove it first (yoi remove app-misc/blk)"), "{err:?}");
+        let err = Resolver::new(&idx, &[]).install(&atoms(&["app-misc/blk", "dev-libs/b"])).unwrap_err();
+        assert!(err[0].contains("app-misc/blk-1 blocks dev-libs/b-1: only one of them"), "{err:?}");
     }
 
     #[test]
