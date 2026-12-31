@@ -1257,3 +1257,12 @@ net-p2p/qbittorrent webui
 sys-devel/gcc openmp
 # The keyring of the desktop keeps the passwords of git (credential.helper libsecret)
 dev-vcs/git keyring
+
+# Their menu entries (and the autostart of the guest additions) need these commands:
+# tkremind, xwpe, fityk, psppire, xmaxima, VBoxClient-all
+app-misc/remind tk
+app-editors/xwpe gui
+sci-visualization/fityk wxwidgets
+sci-mathematics/pspp gui
+sci-mathematics/maxima gui
+app-emulation/virtualbox-guest-additions gui
