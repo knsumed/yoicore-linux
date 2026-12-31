@@ -161,6 +161,8 @@ install -D -o 0 -g 0 -m 0644 "${target}/etc/portage/binrepos.conf/yoicore.conf" 
 sed -i '/^# Moved to /d' "${target}/etc/yoi/binrepos.conf/yoicore.conf"
 rm -f "${target}"/etc/yoi/binrepos.conf/._cfg*
 mkdir -p "${target}/etc/yoi/sets" "${target}/var/lib/yoi"
+# Without the maintainer's key: the change of @system above.
+[[ ! -d ${target}/etc/portage/profile ]] || cp -r "${target}/etc/portage/profile" "${target}/etc/yoi/"
 for f in world world_sets; do
 	[[ ! -e ${target}/var/lib/portage/${f} ]] || install -o 0 -g 0 -m 0644 "${target}/var/lib/portage/${f}" "${target}/var/lib/yoi/${f}"
 done
