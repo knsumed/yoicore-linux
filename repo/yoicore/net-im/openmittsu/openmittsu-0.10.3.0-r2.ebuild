@@ -28,6 +28,7 @@ DEPEND="${RDEPEND}
 PATCHES=(
 	"${FILESDIR}/${P}-system-gtest.patch"
 	"${FILESDIR}/${P}-cmake-no-qt5.patch"
+	"${FILESDIR}/${P}-qt6-player.patch"
 )
 
 DOCS=(
@@ -38,7 +39,6 @@ DOCS=(
 
 src_prepare() {
 	# yoiCore: Qt 6 renamed these two signals; without them the first window is an error
-	# shortcut: the player for audio and video messages still has Qt 5 signals, port it when upstream does
 	sed -i 's/buttonPressed(int)/idPressed(int)/' src/wizards/FirstUseWizard.cpp || die
 	sed -i 's/buttonToggled(int, bool)/idToggled(int, bool)/' \
 		src/wizards/LoadBackupWizardPageSelectBackupType.cpp || die
