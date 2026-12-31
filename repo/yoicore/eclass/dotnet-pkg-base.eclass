@@ -91,6 +91,17 @@ if [[ ${CATEGORY}/${PN} != dev-dotnet/dotnet-runtime-nugets ]] ; then
 	DOTNET_PKG_BDEPS+="
 		${DOTNET_PKG_RDEPS}
 	"
+	# yoiCore: here and not in dotnet-sdk-bin, where every user of a .NET program got them;
+	# the first one follows its RUNTIME_SLOT
+	if [[ ${DOTNET_PKG_COMPAT} == 10.0 ]] ; then
+		DOTNET_PKG_BDEPS+="
+			~dev-dotnet/dotnet-runtime-nugets-10.0.13
+			~dev-dotnet/dotnet-runtime-nugets-6.0.36
+			~dev-dotnet/dotnet-runtime-nugets-7.0.20
+			~dev-dotnet/dotnet-runtime-nugets-8.0.32
+			~dev-dotnet/dotnet-runtime-nugets-9.0.21
+		"
+	fi
 
 	# Special package "dev-dotnet/csharp-gentoodotnetinfo" used for information
 	# gathering, example for usage see the "dotnet-pkg-base_info" function.

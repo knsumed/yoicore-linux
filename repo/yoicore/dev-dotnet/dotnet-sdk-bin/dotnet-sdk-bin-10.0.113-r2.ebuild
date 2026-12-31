@@ -46,20 +46,6 @@ KEYWORDS="amd64"
 # bug https://bugs.gentoo.org/923430
 RESTRICT="splitdebug strip"
 
-CURRENT_NUGETS_DEPEND="
-	~dev-dotnet/dotnet-runtime-nugets-${RUNTIME_SLOT}
-"
-EXTRA_NUGETS_DEPEND="
-	~dev-dotnet/dotnet-runtime-nugets-6.0.36
-	~dev-dotnet/dotnet-runtime-nugets-7.0.20
-	~dev-dotnet/dotnet-runtime-nugets-8.0.32
-	~dev-dotnet/dotnet-runtime-nugets-9.0.21
-"
-NUGETS_DEPEND="
-	${CURRENT_NUGETS_DEPEND}
-	${EXTRA_NUGETS_DEPEND}
-"
-
 RDEPEND="
 	app-crypt/mit-krb5:0/0
 	dev-libs/icu
@@ -79,9 +65,7 @@ BDEPEND="
 IDEPEND="
 	app-eselect/eselect-dotnet
 "
-PDEPEND="
-	${NUGETS_DEPEND}
-"
+# yoiCore: the runtime nugets, 1.9 GB, are only for building packages: see dotnet-pkg-base.eclass
 
 QA_PREBUILT="*"
 
