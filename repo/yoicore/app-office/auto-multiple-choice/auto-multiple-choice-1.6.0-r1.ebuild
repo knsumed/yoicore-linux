@@ -95,6 +95,6 @@ src_compile() {
 
 src_install() {
 	default
-	mv -v "${ED}/usr/share/doc/${PV}"/* "${ED}/usr/share/doc/${PF}/" || die
-	rmdir -v "${ED}/usr/share/doc/${PV}" || die
+	mv -v "${ED}/usr/share/doc/${PVR}"/* "${ED}/usr/share/doc/${PF}/" || die
+	rmdir -v "${ED}/usr/share/doc/${PVR}" || die
 }
