@@ -1454,6 +1454,8 @@ fn settings_move_to_etc_yoi() {
     let mut w = World::new("places");
     w.publish("app-misc/hello-1", "", "", &[("hello", Some("x"), 0o644)]);
     w.publish("app-admin/yoi-engine-1", "", "", &[("engine", Some("x"), 0o644)]);
+    w.publish("acct-group/portage-0", "", "", &[("group", Some("x"), 0o644)]);
+    w.publish("acct-user/portage-0", "acct-group/portage", "", &[("user", Some("x"), 0o644)]);
     let root = w.root();
     let put = |f: &str, text: &str| {
         fs::create_dir_all(root.join(f).parent().unwrap()).unwrap();
@@ -1470,6 +1472,9 @@ fn settings_move_to_etc_yoi() {
     put("var/lib/portage/world", "app-misc/other\n");
     put("var/lib/portage/world_sets", "");
     put("var/log/portage/elog/summary.log", "log");
+    w.ok(&["install", "acct-user/portage"]);
+    put("var/lib/portage/world", "app-misc/other\n");
+    fs::remove_file(root.join("var/lib/yoi/world")).unwrap();
     w.ok(&["install", "@work", "app-admin/yoi-engine"]);
     assert_eq!(w.file("var/lib/yoi/world").as_deref(), Some("app-misc/other\napp-admin/yoi-engine\n"));
     // Not before the package with the new list is there.
@@ -1491,6 +1496,7 @@ fn settings_move_to_etc_yoi() {
     ] {
         assert_eq!(w.file(f).as_deref(), Some(text), "{f}");
     }
+    assert_eq!(w.ok(&["list"]), "app-admin/yoi-engine 1\napp-misc/hello 1\n");
     assert!(!w.ok(&["update"]).contains("settings"));
 }
 

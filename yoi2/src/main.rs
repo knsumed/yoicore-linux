@@ -407,8 +407,22 @@ fn new_places(o: &Opts) -> io::Result<()> {
     let names = vdb::names(&o.root)?;
     let has = |cp: &str| names.iter().any(|cpv| cp_of(cpv) == cp);
     // An older engine, or an older list of servers, still needs the old ones.
-    if !has("app-admin/yoi-engine") || ["sys-apps/portage", "acct-user/portage"].iter().any(|p| has(p)) || !at("etc/yoi/binrepos.conf").is_dir() {
+    if !has("app-admin/yoi-engine") || has("sys-apps/portage") || !at("etc/yoi/binrepos.conf").is_dir() {
         return Ok(());
+    }
+    let account = ["acct-user/portage", "acct-group/portage"];
+    let mut used = false;
+    if account.iter().any(|p| has(p)) {
+        let inst = installed(o).map_err(io::Error::other)?;
+        let gone: HashSet<usize> = (0..inst.len()).filter(|&i| account.contains(&cp_of(&inst[i].pkg.cpv))).collect();
+        used = !resolve::broken_without(inst, &gone).is_empty();
+        if !used {
+            let mut owners = Owners::load(&o.root, inst)?;
+            for i in gone {
+                // Without its scripts: they lock the account, which goes below.
+                remove_one(o, &inst[i], &mut owners, &Scripts::none()).map_err(io::Error::other)?;
+            }
+        }
     }
     let etc = at("etc/portage");
     if etc.is_dir() {
@@ -450,7 +464,7 @@ fn new_places(o: &Opts) -> io::Result<()> {
         }
     }
     move_into(&at("var/log/portage"), &at("var/log/yoi"))?;
-    if o.root == Path::new("/") {
+    if o.root == Path::new("/") && !used {
         for (db, tool) in [("etc/passwd", "userdel"), ("etc/group", "groupdel")] {
             // Ours, not one of the same name that somebody made.
             let ours = |l: &str| l.starts_with("portage:") && l.split(':').nth(2) == Some("250");

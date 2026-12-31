@@ -333,10 +333,8 @@ SLOT="0"
 KEYWORDS="amd64"
 RESTRICT="mirror"
 
-# yoi-engine runs the install scripts. The accounts were its own (C140).
+# yoi-engine runs the install scripts.
 RDEPEND="
-	!acct-group/portage
-	!acct-user/portage
 	!app-admin/yoi-source
 	!app-portage/gentoolkit
 	!app-portage/getuto
