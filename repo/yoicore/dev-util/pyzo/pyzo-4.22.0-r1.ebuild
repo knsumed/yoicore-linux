@@ -14,3 +14,7 @@ HOMEPAGE="https://pyzo.org"
 LICENSE="BSD-2"
 SLOT="0"
 KEYWORDS="amd64"
+
+RDEPEND="
+	dev-python/pyqt6[gui,printsupport,widgets,${PYTHON_USEDEP}]
+"

@@ -17,7 +17,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	dev-python/cstruct[${PYTHON_USEDEP}]
 	dev-python/click[${PYTHON_USEDEP}]
+	dev-python/dissect-cstruct[${PYTHON_USEDEP}]
 	dev-python/lzallright[${PYTHON_USEDEP}]
 "

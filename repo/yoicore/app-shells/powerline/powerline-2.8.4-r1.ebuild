@@ -24,3 +24,7 @@ fi
 
 LICENSE="Apache-2.0"
 SLOT="0"
+
+PATCHES=(
+	"${FILESDIR}"/${P}-python3.14-argparse.patch
+)

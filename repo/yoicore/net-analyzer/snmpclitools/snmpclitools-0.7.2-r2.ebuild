@@ -19,10 +19,14 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
-	>=dev-python/pysnmp-6.0.0[${PYTHON_USEDEP}]
+	>=dev-python/pysnmp-7[${PYTHON_USEDEP}]
 "
 # yoiCore: the same commands (snmpget, snmpwalk, ...)
 RDEPEND+=" !net-analyzer/net-snmp"
+
+PATCHES=(
+	"${FILESDIR}"/${P}-pysnmp-7.patch
+)
 
 # TODO: doc
 #distutils_enable_sphinx docs/source \

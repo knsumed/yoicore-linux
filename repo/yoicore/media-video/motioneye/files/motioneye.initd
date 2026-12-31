@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+
+description="motionEye, a web frontend for the motion daemon"
+command="/usr/bin/meyectl"
+command_args="startserver -c /etc/motioneye/motioneye.conf"
+command_background="yes"
+command_user="motion:motion"
+pidfile="/run/motioneye.pid"
+
+depend() {
+	need localmount
+	use net logger
+}
+
+start_pre() {
+	checkpath -d -m 0755 -o motion:motion /run/motioneye
+}

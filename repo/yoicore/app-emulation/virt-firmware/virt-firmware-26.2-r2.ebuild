@@ -37,6 +37,12 @@ python_test() {
 	eunittest tests
 }
 
+src_prepare() {
+	distutils-r1_src_prepare
+	# yoiCore: without a mounted ESP uki-addons died at its start, even for --help
+	sed -i "/^ESP_PATH = /s:\$: or '/boot/efi':" virt/firmware/bootcfg/addons.py || die
+}
+
 python_install_all() {
 	distutils-r1_python_install_all
 

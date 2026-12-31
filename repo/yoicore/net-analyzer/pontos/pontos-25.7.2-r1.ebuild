@@ -35,6 +35,12 @@ RDEPEND="
 
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	distutils-r1_src_prepare
+	# yoiCore: both commands name a module that does not exist
+	sed -i 's/pontos\.nvd\.cpe_matches:/pontos.nvd.cpe_match:/' pyproject.toml || die
+}
+
 EPYTEST_DESELECT=(
 	tests/git/test_git.py::GitExtendedTestCase::test_git_error
 	tests/version/commands/test_java.py::GetCurrentJavaVersionCommandTestCase::test_getting_version_without_version_config

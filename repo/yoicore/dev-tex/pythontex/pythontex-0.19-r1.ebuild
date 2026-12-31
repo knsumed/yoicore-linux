@@ -30,6 +30,8 @@ TEXMF=/usr/share/texmf-site
 
 src_compile() {
 	cd ${PN} || die
+	# yoiCore: pdb has no print command any more, and syncpdb died of it
+	sed -i "s/^\( *'args', \)'print', /\1/" syncpdb.py || die
 	rm ${PN}.sty || die
 	VARTEXFONTS="${T}/fonts" latex ${PN}.ins extra || die
 }

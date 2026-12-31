@@ -32,4 +32,7 @@ src_prepare() {
 	distutils-r1_src_prepare
 	# no examples and tests at the top of site-packages
 	sed -i "s/^exclude = \['tests\*'\]/include = ['feeluown*']/" pyproject.toml || die
+	# yoiCore: a new user has no ~/.local/share/applications yet
+	sed -i -E "s/^( *)write_file\(f_path,/\1f_path.parent.mkdir(parents=True, exist_ok=True)\n&/" \
+		feeluown/cli/install.py || die
 }
