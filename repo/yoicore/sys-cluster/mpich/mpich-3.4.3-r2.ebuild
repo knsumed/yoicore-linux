@@ -154,6 +154,12 @@ multilib_src_install() {
 }
 
 multilib_src_install_all() {
+	# yoiCore: the wrappers call the compiler of the build, clang, but a system has gcc.
+	sed -i -e 's/^CC="[^"]*"/CC="gcc"/' "${ED}"/usr/bin/mpicc || die
+	if use cxx; then
+		sed -i -e 's/^CXX="[^"]*"/CXX="g++"/' "${ED}"/usr/bin/mpicxx || die
+	fi
+
 	# Fortran header cannot be wrapped (bug #540508), workaround part 2
 	if use fortran; then
 		mv "${T}"/fortran/* "${ED}"/usr/include || die

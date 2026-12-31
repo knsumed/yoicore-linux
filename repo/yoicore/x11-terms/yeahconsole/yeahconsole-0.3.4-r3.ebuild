@@ -13,10 +13,13 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="x11-libs/libX11"
 DEPEND="
-	${RDEPEND}
+	x11-libs/libX11
 	x11-base/xorg-proto"
+# yoiCore: it only frames a terminal, xterm by default.
+RDEPEND="
+	x11-libs/libX11
+	x11-terms/xterm"
 BDEPEND="virtual/pkgconfig"
 
 PATCHES=(
@@ -26,10 +29,4 @@ PATCHES=(
 
 src_configure() {
 	tc-export CC PKG_CONFIG
-}
-
-pkg_postinst() {
-	elog "Do not forget to emerge an xterm compatible terminal emulator"
-	elog "(perhaps x11-terms/xterm or x11-terms/rxvt-unicode), or"
-	elog "${PN} will not work ;-)."
 }

@@ -48,6 +48,10 @@ src_prepare() {
 	eapply "${FILESDIR}/${P}-cmake-4.patch"
 	eapply "${FILESDIR}/${P}-executable-stack.patch"
 	mv src/core/libraries/fiber/fiber_context.s src/core/libraries/fiber/fiber_context.S || die
+	# yoiCore: it died at the first start when ~/.local/share did not exist yet.
+	sed -i -e 's/std::filesystem::create_directory(new_path)/std::filesystem::create_directories(new_path)/' \
+		src/common/path_util.cpp || die
+	grep -q 'create_directories(new_path)' src/common/path_util.cpp || die
 	cmake_src_prepare
 }
 

@@ -32,7 +32,13 @@ RDEPEND="
 		sci-libs/highfive
 		sci-libs/hdf5[cxx]
 	)
-	python? ( ${PYTHON_DEPS} )
+	python? (
+		${PYTHON_DEPS}
+		$(python_gen_cond_dep '
+			dev-python/matplotlib[${PYTHON_USEDEP}]
+			dev-python/numpy[${PYTHON_USEDEP}]
+		')
+	)
 	zlib? ( virtual/zlib:= )
 "
 DEPEND="${RDEPEND}"
@@ -105,5 +111,4 @@ src_install() {
 pkg_postinst() {
 	optfeature "root conversion" sci-physics/root
 	optfeature "latex plotting support" virtual/latex-base
-	optfeature "python plotting support" dev-python/matplotlib
 }

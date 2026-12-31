@@ -37,7 +37,8 @@ src_compile() {
 }
 
 src_install() {
-	dosbin hunt tpserv/tpserv tpsetup/transproxy
+	# yoiCore: transproxy needs ipchains of Linux 2.2; it stays in the documentation.
+	dosbin hunt tpserv/tpserv
 	doman man/hunt.1
 	dodoc CHANGES README* TODO tpsetup/transproxy
 	newdoc debian/changelog debian.changelog

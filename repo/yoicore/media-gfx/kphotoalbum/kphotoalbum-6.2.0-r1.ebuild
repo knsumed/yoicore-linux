@@ -54,6 +54,12 @@ DOCS=( CHANGELOG.{md,old} README.md )
 # downstream version of https://invent.kde.org/graphics/kphotoalbum/-/merge_requests/76
 PATCHES=( "${FILESDIR}"/${P}-build_testing.patch )
 
+src_prepare() {
+	# yoiCore: qtpaths is not in the PATH.
+	sed -i -e 's:^QTPATHS=qtpaths$:QTPATHS=/usr/lib/qt6/bin/qtpaths:' $(grep -rl '^QTPATHS=qtpaths$' .) || die
+	ecm_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_DISABLE_FIND_PACKAGE_LIBVLC=ON

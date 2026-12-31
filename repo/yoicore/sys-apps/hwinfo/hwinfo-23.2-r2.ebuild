@@ -44,6 +44,8 @@ src_compile() {
 
 src_install() {
 	emake DESTDIR="${ED}" LIBDIR="/usr/$(get_libdir)" install
+	# yoiCore: converts the hardware ID lists for the build only, and would need Perl's XML::Writer.
+	rm "${ED}"/usr/sbin/convert_hd || die
 	keepdir /var/lib/hardware/udi
 
 	dodoc README*

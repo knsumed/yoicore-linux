@@ -16,7 +16,10 @@ KEYWORDS="amd64"
 IUSE="man"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
-RDEPEND="${PYTHON_DEPS}"
+RDEPEND="
+	${PYTHON_DEPS}
+	net-misc/wget
+"
 BDEPEND="
 	sys-devel/gettext
 	man? (

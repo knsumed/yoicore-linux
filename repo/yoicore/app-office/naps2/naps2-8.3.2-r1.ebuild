@@ -199,6 +199,11 @@ src_prepare() {
 	# the host's libhostpolicy.so and break the Gentoo's mechanism of handling
 	# dotnet executables.
 	sed -e "/.*NETCore.App.*/d" -i NAPS2.App.Gtk/NAPS2.App.Gtk.csproj || die
+
+	# yoiCore: without ~/.config the folder is an empty string, and NAPS2 dies on "/naps2".
+	sed -e "s/SpecialFolder.ApplicationData)/SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create)/" \
+		-i NAPS2.Lib/Paths.cs || die
+	grep -q SpecialFolderOption.Create NAPS2.Lib/Paths.cs || die
 }
 
 src_install() {

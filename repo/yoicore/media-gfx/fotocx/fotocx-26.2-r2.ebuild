@@ -42,16 +42,17 @@ DOCS=()
 HTML_DOCS=()
 
 src_prepare() {
-	sed -i -e "/^DOCDIR/ s/${PN}$/${PF}/" Makefile || die
+	# yoiCore: ${P}, not ${PF}: the program looks there, without the revision.
+	sed -i -e "/^DOCDIR/ s/${PN}$/${P}/" Makefile || die
 	sed -i -e "/^Icon/ s/\.png$//" ${PN}.desktop || die
 	default
 }
 
 src_install() {
-	# For the Help menu items to work, *.html must be in /usr/share/doc/${PF},
+	# For the Help menu items to work, *.html must be in /usr/share/doc/${P},
 	# and README, changelog, copyright, license, etc. must not be compressed.
 	emake DESTDIR="${D}" PREFIX="/usr" install
-	rm -f "${D}"/usr/share/doc/${PF}/*.man || die
+	rm -f "${D}"/usr/share/doc/${P}/*.man || die
 	docompress -x /usr/share/doc
 }
 
