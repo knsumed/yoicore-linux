@@ -29,6 +29,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# yoiCore: without a prefix (plain window managers) there is only the menu of gnome-menus.
+	sed -i -e "s/'XDG_MENU_PREFIX', ''/'XDG_MENU_PREFIX', 'gnome-'/" Alacarte/MenuEditor.py || die
+	gnome2_src_prepare
+}
+
 src_install() {
 	gnome2_src_install
 	python_optimize

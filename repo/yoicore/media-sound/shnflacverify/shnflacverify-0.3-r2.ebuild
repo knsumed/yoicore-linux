@@ -17,6 +17,7 @@ KEYWORDS="amd64"
 BDEPEND="app-arch/unzip"
 RDEPEND="
 	dev-lang/perl
+	dev-perl/libwww-perl
 	media-libs/flac
 	media-sound/shntool
 	sys-apps/coreutils

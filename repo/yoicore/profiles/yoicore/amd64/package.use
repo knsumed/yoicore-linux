@@ -508,7 +508,7 @@ dev-lang/php mysqli fpm
 # for dev-db/phpmyadmin
 app-eselect/eselect-php fpm
 # for app-office/gnucash
-app-office/gnucash guile_single_target_3-0
+app-office/gnucash guile_single_target_3-0 quotes
 # for app-emulation/wine-vanilla: its 32-bit part is Windows code, no 32-bit Linux library.
 app-emulation/wine-gecko abi_x86_32 abi_x86_64
 dev-util/mingw64-toolchain abi_x86_32

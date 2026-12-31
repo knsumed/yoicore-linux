@@ -15,6 +15,11 @@ KEYWORDS="amd64"
 
 RDEPEND="dev-python/pygame"
 
+PATCHES=(
+	# yoiCore: Python 3.12 dropped the module imp.
+	"${FILESDIR}"/${P}-importlib.patch
+)
+
 src_install() {
 	dobin krank
 	insinto /usr/share/${PN}/

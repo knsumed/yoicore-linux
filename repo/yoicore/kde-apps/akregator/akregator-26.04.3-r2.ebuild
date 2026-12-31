@@ -51,6 +51,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	# yoiCore: the exporter never opened the archive: always an empty export, then a crash.
+	sed -i -e 's/^    Storage storage;$/&\n    storage.open(false);/' export/akregatorstorageexporter.cpp || die
+	grep -q 'storage.open' export/akregatorstorageexporter.cpp || die
+	ecm_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DOPTION_USE_PLASMA_ACTIVITIES=$(usex activities)

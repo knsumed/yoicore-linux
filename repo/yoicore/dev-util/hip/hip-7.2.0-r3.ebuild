@@ -70,6 +70,8 @@ BDEPEND="
 	)
 "
 RDEPEND="${DEPEND}
+	dev-perl/File-Which
+	dev-perl/URI
 	~dev-libs/rocm-core-${PV}
 	opencl? (
 		!dev-libs/opencl-icd-loader

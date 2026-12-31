@@ -30,9 +30,11 @@ DEPEND="
 	x11-libs/libXinerama
 	x11-libs/libXrandr
 "
+# yoiCore: it reads the settings schema of the panel and crashes without it.
 RDEPEND="
 	${DEPEND}
 	net-wireless/bluez
+	ukui-base/ukui-panel
 "
 
 src_install() {

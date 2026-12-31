@@ -54,6 +54,8 @@ src_compile() {
 
 src_install() {
 	default
+	# yoiCore: needs the Python module bsddb3, which has no release for Python 3.14.
+	rm "${ED}"/usr/bin/cfdb_convert || die
 
 	keepdir /var/lib/crossfire/{account,datafiles,maps,players,template-maps,unique-items}
 

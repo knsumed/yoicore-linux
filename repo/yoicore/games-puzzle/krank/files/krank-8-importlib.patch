@@ -1,0 +1,19 @@
+--- a/src/Level.py
++++ b/src/Level.py
+@@ -1,4 +1,5 @@
+ 
++import importlib
+ import k, levels
+ from Krank import *
+ from Tools import *
+@@ -41,9 +42,7 @@
+ 
+         levelModule = None
+         try:
+-            import imp
+-            file, filename, description = imp.find_module(self.name, levels.__path__)
+-            levelModule = imp.load_module(self.name, file, filename, description)
++            levelModule = importlib.import_module('levels.' + self.name)
+             log('level module loaded: %s' % (self.name, ), log='level')
+         except Exception as e:
+             if e.__class__ != ImportError:

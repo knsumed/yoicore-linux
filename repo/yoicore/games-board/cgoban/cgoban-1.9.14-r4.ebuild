@@ -15,6 +15,7 @@ KEYWORDS="amd64"
 
 RDEPEND="
 	virtual/imagemagick-tools
+	x11-apps/xwininfo
 	x11-libs/libX11
 	x11-libs/libXt"
 DEPEND="${RDEPEND}
