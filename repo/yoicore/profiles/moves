@@ -13,3 +13,33 @@ move app-office/libreoffice app-office/libreoffice-bin
 
 # Arduino IDE 1 needs an AVR compiler of the system, which we do not have; IDE 2 downloads its own.
 move dev-embedded/arduino dev-embedded/arduino-ide
+
+# The same program was there under two names: the better recipe stays.
+move app-admin/ansible-molecule app-admin/molecule
+move dev-util/tflint-bin app-admin/tflint
+move app-misc/cheat app-text/cheat
+move app-misc/ckb app-misc/ckb-next
+move app-misc/dragon x11-misc/dragon-drop
+move app-misc/felix-rs app-misc/felix
+move app-misc/jo app-text/jo
+move app-misc/sigrs app-misc/sig
+move app-misc/todo app-misc/todo-txt
+move sys-fs/android-file-transfer-linux app-mobilephone/android-file-transfer
+move app-text/pandoc-crossref-bin app-text/pandoc-crossref
+move dev-go/gotestsum dev-util/gotestsum
+move dev-util/sh dev-util/shfmt
+move dev-vcs/jj dev-vcs/jujutsu
+move dux-desktop/dux-gop sys-process/dgop
+move dux-desktop/dux-search app-misc/danksearch
+move dux-desktop/dux-shell gui-apps/dms
+move gui-apps/ReGreet gui-apps/regreet
+move media-gfx/pencil media-gfx/pencil2d
+move media-libs/ffms2 media-libs/ffmpegsource
+move dev-python/cairosvg media-gfx/cairosvg
+move x11-themes/pop-icon-theme cosmic-base/pop-icon-theme
+move net-fs/s3fs net-fs/s3fs-fuse
+move net-mail/offlineimap net-mail/offlineimap3
+move net-misc/knockd net-misc/knock
+move net-misc/proxychains net-proxy/proxychains-ng
+move sys-cluster/k9scli sys-cluster/k9s
+move sys-cluster/kops sys-cluster/kops-bin

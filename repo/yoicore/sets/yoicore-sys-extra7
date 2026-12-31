@@ -28,7 +28,7 @@ sys-fabric/perftest
 sys-fabric/qperf
 sys-firmware/zd1201-firmware
 sys-firmware/zd1211-firmware
-sys-fs/android-file-transfer-linux
+app-mobilephone/android-file-transfer
 sys-fs/lessfs
 sys-kernel/dkms
 sys-process/evisum

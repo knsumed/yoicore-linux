@@ -184,7 +184,7 @@ dev-util/mkdocs
 dev-util/pyzo
 dev-util/sqlfluff
 dev-util/vulture
-net-mail/offlineimap
+net-mail/offlineimap3
 net-misc/magic-wormhole
 app-admin/aliyun-cli
 app-admin/ansible-creator
@@ -232,7 +232,7 @@ app-misc/bob
 app-misc/botsay
 app-misc/bulletty
 app-misc/daktilo
-app-misc/felix-rs
+app-misc/felix
 app-misc/flawz
 app-misc/gendesk
 app-misc/halp
@@ -601,7 +601,7 @@ net-misc/azcopy
 net-misc/bore
 net-misc/desync
 net-misc/hostess
-net-misc/knockd
+net-misc/knock
 net-misc/openapi-tui
 net-misc/piping-server
 net-misc/plumber

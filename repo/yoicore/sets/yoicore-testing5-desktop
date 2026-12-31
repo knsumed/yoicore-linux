@@ -4,7 +4,7 @@ gnome-extra/iio-sensor-proxy
 gnome-extra/nautilus-open-any-terminal
 gnome-extra/palette
 gnome-extra/vvmplayer
-gui-apps/ReGreet
+gui-apps/regreet
 gui-apps/ashell
 gui-apps/aylurs-gtk-shell
 gui-apps/clipman
@@ -281,7 +281,7 @@ x11-themes/obsidian2-gtk-theme
 x11-themes/papirus-claws-mail-theme
 x11-themes/phinger-cursors
 x11-themes/pidgin-penguins-smileys
-x11-themes/pop-icon-theme
+cosmic-base/pop-icon-theme
 x11-themes/pulse-glass
 x11-themes/qtcurve
 x11-themes/rose-pine-cursors

@@ -25,7 +25,7 @@ BDEPEND="
 	>=dev-python/setuptools-scm-7.0.0[${PYTHON_USEDEP}]
 	test? (
 		dev-python/enrich[${PYTHON_USEDEP}]
-		test-full? ( app-admin/ansible-molecule )
+		test-full? ( app-admin/molecule )
 	)
 "
 
