@@ -37,6 +37,12 @@ RDEPEND="
 
 DOCS=( README.md )
 
+src_prepare() {
+	# yoiCore: it crashed for a user without ~/.config or ~/.local/share
+	sed -i 's/os\.mkdir(/os.makedirs(/' azote/tools.py || die
+	distutils-r1_src_prepare
+}
+
 python_install_all() {
 	distutils-r1_python_install_all
 

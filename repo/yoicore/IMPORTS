@@ -19579,7 +19579,7 @@ media-gfx/netgen-6.2.2505	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-1
 media-libs/imgui-1.91.6-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 media-libs/implot-0.16-r4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-23	testing
 sci-biology/bcftools-1.23.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
-media-radio/cqrlog-2.5.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+media-radio/cqrlog-2.5.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 app-crypt/badkeys-0.0.22	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-db/mycli-2.31.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-text/kramdown-rfc-1.7.22-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24

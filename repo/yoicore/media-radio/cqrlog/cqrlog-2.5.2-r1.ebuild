@@ -31,6 +31,8 @@ src_prepare() {
 	default
 	# our lazarus has Qt 6 only; the code for Qt 5 fits
 	sed -i 's/{$ifdef LCLQT5}/{$if defined(LCLQT5) or defined(LCLQT6)}/' src/lnet/lib/lclnet.pas || die
+	# yoiCore: without ~/.config the first start could not write its country tables
+	sed -i 's/^    CreateDirUTF8(fHomeDir);/    ForceDirectories(fHomeDir);/' src/dData.pas || die
 }
 
 pkg_postinst() {
