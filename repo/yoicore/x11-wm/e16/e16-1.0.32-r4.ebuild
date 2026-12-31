@@ -159,6 +159,8 @@ src_install() {
 	dodoc -r sample-scripts
 	# yoiCore: startkde is gone
 	rm "${ED}"/usr/share/xsessions/e16-kde-session.desktop || die
+	# yoiCore: a window manager; from the menu of a running session it hangs
+	echo "NoDisplay=true" >> "${ED}"/usr/share/applications/e16.desktop || die
 }
 
 pkg_postinst() {

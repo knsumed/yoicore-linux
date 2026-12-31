@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit autotools desktop
+inherit autotools
 
 DESCRIPTION="The fast and light GNUstep window manager"
 HOMEPAGE="https://www.windowmaker.org/"
@@ -159,7 +159,6 @@ src_install() {
 
 	insinto /usr/share/xsessions
 	doins "${FILESDIR}"/wmaker.desktop
-	make_desktop_entry /usr/bin/wmaker
 
 	find "${ED}" -type f -name '*.la' -delete || die
 }

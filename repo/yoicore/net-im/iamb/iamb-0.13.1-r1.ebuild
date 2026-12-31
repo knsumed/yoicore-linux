@@ -56,8 +56,14 @@ src_install() {
 	newzshcomp "completions/${PN}.zsh" "_${PN}"
 
 	doicon -s scalable docs/iamb.svg
-	# yoiCore: keep the window open to read what is missing in the configuration
-	sed -i 's/^Exec=.*/Exec=sh -c "iamb \\\\"\\\\$@\\\\" || read x" sh %u/' iamb.desktop || die
+	# yoiCore: keep the window open to read what is missing in the configuration.
+	# A script, because the menus disagree on how to read a quoted "$@".
+	exeinto /usr/libexec
+	newexe - iamb-menu <<-'EOF'
+		#!/bin/sh
+		iamb "$@" || read x
+	EOF
+	sed -i 's:^Exec=.*:Exec=/usr/libexec/iamb-menu %u:' iamb.desktop || die
 	domenu iamb.desktop
 
 	insinto /usr/share/metainfo
