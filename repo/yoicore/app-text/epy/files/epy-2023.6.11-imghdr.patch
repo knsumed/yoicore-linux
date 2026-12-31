@@ -1,0 +1,38 @@
+yoiCore: Python 3.13 removed imghdr.
+
+diff -ur a/src/epy_reader/tools/KindleUnpack/mobi_cover.py b/src/epy_reader/tools/KindleUnpack/mobi_cover.py
+--- a/src/epy_reader/tools/KindleUnpack/mobi_cover.py	2023-06-11 05:20:30.000000000 +0000
++++ b/src/epy_reader/tools/KindleUnpack/mobi_cover.py	2026-12-31 06:27:57.663183867 +0000
+@@ -8,7 +8,6 @@
+ 
+ from .unipath import pathof
+ import os
+-import imghdr
+ 
+ import struct
+ # note:  struct pack, unpack, unpack_from all require bytestring format
+@@ -32,11 +31,22 @@
+ MAX_HEIGHT = 4096
+ """ The max height for the svg cover page. """
+ 
++IMAGE_MAGICS = ((b'GIF8', 'gif'), (b'\x89PNG\r\n\x1a\n', 'png'), (b'BM', 'bmp'))
++""" The first bytes of the formats of Kindle books. """
++
+ 
+ def get_image_type(imgname, imgdata=None):
+-    imgtype = unicode_str(imghdr.what(pathof(imgname), imgdata))
++    if imgdata is None:
++        with open(pathof(imgname), 'rb') as f:
++            imgdata = f.read()
++    imgtype = None
++    for magic, name in IMAGE_MAGICS:
++        if imgdata.startswith(magic):
++            imgtype = name
++    if imgdata[6:10] in (b'JFIF', b'Exif'):
++        imgtype = 'jpeg'
+ 
+-    # imghdr only checks for JFIF or Exif JPEG files. Apparently, there are some
++    # Apparently, there are some JPEG files without JFIF or Exif,
+     # with only the magic JPEG bytes out there...
+     # ImageMagick handles those, so, do it too.
+     if imgtype is None:
