@@ -6,7 +6,7 @@
  
 -	image = IMG_Load(datafile);
 +	char data_path[100];
-+	strcpy(data_path, "/usr/share/games/insaneodyssey/");
++	strcpy(data_path, "/usr/share/insaneodyssey/");
 +	strcat(data_path, datafile);
 +
 +	image = IMG_Load(data_path);
@@ -19,7 +19,7 @@
  
 -	image = IMG_Load(datafile);
 +	char data_path[100];
-+	strcpy(data_path, "/usr/share/games/insaneodyssey/");
++	strcpy(data_path, "/usr/share/insaneodyssey/");
 +	strcat(data_path, datafile);
 +
 +	image = IMG_Load(data_path);
@@ -31,7 +31,7 @@
          SDL_Surface *image;
  
 +	char data_path[100];
-+	strcpy(data_path, "/usr/share/games/insaneodyssey/");
++	strcpy(data_path, "/usr/share/insaneodyssey/");
 +	strcat(data_path, datafile);
 +
          /* Load the BMP file into a surface */

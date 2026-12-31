@@ -1,0 +1,15 @@
+Without a connection to the accessibility bus init_bus () fails and frees
+spi_global_app_data, but the plug hooks stay installed: every WebKitGTK 4.1
+program crashed when its first page was embedded.
+
+--- a/atk-adaptor/bridge.c
++++ b/atk-adaptor/bridge.c
+@@ -592,6 +592,8 @@ static void
+ socket_embed_hook (AtkSocket *socket, const gchar *plug_id)
+ {
+   g_return_if_fail (spi_global_register != NULL);
++  if (!spi_global_app_data)
++    return;
+ 
+   AtkObject *accessible = ATK_OBJECT (socket);
+   gchar *plug_name, *plug_path;

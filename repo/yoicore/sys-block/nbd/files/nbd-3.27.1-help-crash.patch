@@ -1,0 +1,13 @@
+yoiCore: --help passes no message, vsnprintf crashed.
+
+--- a/args.c	2026-12-31 06:29:56.515252861 +0000
++++ b/args.c	2026-12-31 06:29:56.523215527 +0000
+@@ -29,7 +29,7 @@
+ static void usage_error(parse_result_t *result, const char *fmt, ...) {
+     va_list ap;
+     va_start(ap, fmt);
+-    vsnprintf(result->error_msg, sizeof(result->error_msg), fmt, ap);
++    if (fmt) vsnprintf(result->error_msg, sizeof(result->error_msg), fmt, ap);
+     va_end(ap);
+     result->exit_code = 1;
+     result->should_exit = true;
