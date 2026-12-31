@@ -429,7 +429,9 @@ fn new_places(o: &Opts) -> io::Result<()> {
         // The rest is not the user's: the copy of our list for the yoi that
         // installed the new one, and what an engine that compiles had here.
         let servers = etc.join("binrepos.conf");
-        if fs::read_to_string(servers.join("yoicore.conf")).is_ok_and(|t| t.contains("Moved to /etc/yoi")) {
+        if fs::read_to_string(servers.join("yoicore.conf")).is_ok_and(|t| t.contains("Moved to /etc/yoi"))
+            && at("etc/yoi/binrepos.conf/yoicore.conf").exists()
+        {
             fs::remove_file(servers.join("yoicore.conf"))?;
         }
         for f in fs::read_dir(&servers).into_iter().flatten().flatten() {
@@ -546,9 +548,15 @@ fn moves(o: &Opts) -> Result<moves::Moves, String> {
     moves::read(&o.root).map_err(|e| e.to_string())
 }
 
-/// The packages that `idx` has under a new name only.
+/// The packages that `idx` has under a new name only, or under both while the
+/// new one says that it replaces the other: an older yoi needs that one (C140).
 fn moved(o: &Opts, idx: &Index) -> Result<moves::Moves, String> {
-    Ok(moves::made(&moves(o)?, &|name| idx.contains_cp(name)))
+    let all = moves(o)?;
+    let blocks = |new: &str, old: &str| {
+        idx.versions(new).any(|p| p.rdepend.split_whitespace().any(|w| w.strip_prefix('!') == Some(old)))
+    };
+    let replaced = |name: &str| all.iter().any(|(old, new)| old == name && blocks(new, old));
+    Ok(moves::made(&all, &|name| idx.contains_cp(name) && !replaced(name)))
 }
 
 /// A package that was not built again since still asks for the old names.
@@ -1681,7 +1689,9 @@ fn search(o: &Opts) -> Result<(), String> {
     let names = vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))?;
     let inst: HashSet<&str> = names.iter().map(|cpv| cp_of(cpv)).collect();
     let mut out = io::BufWriter::new(io::stdout().lock());
-    let found = idx.search(&o.args);
+    let mut found = idx.search(&o.args);
+    let moved = moved(o, idx)?;
+    found.retain(|p| !moved.iter().any(|(old, _)| old == cp_of(&p.cpv)));
     if found.is_empty() {
         return Err(format!("no package has {} in its name or description", o.args.join(" and ")));
     }

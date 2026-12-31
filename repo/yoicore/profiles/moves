@@ -6,7 +6,8 @@
 # Add new lines at the end, and never delete one: a computer may be a year
 # behind. A new line needs a new revision of app-misc/yoicore-sets, and must be
 # published before the renamed package: yoi reads the installed file. Until the
-# package list has only the new name, a line does nothing.
+# package list has only the new name, a line does nothing, unless the new
+# package has the old name as a blocker (!OLD): then it replaces it at once (C140).
 
 # The source build ended: its users get the binary package, which is kept up to date.
 move app-office/libreoffice app-office/libreoffice-bin
@@ -45,4 +46,5 @@ move sys-cluster/k9scli sys-cluster/k9s
 move sys-cluster/kops sys-cluster/kops-bin
 
 # The engine that runs the install scripts for yoi.
+# The old name stays in the package list for a yoi before -r27, which does not read this file.
 move sys-apps/portage app-admin/yoi-engine

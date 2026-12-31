@@ -20,6 +20,7 @@ KEYWORDS="amd64"
 RDEPEND="
 	|| (
 		app-admin/yoi-engine
+		sys-apps/portage
 		sys-apps/pkgcore
 	)
 "
@@ -28,7 +29,7 @@ DEPEND="
 "
 # yoiCore: linked statically with the Haskell libraries; only C libraries at run time.
 RDEPEND="
-	|| ( app-admin/yoi-engine sys-apps/pkgcore )
+	|| ( app-admin/yoi-engine sys-apps/portage sys-apps/pkgcore )
 	dev-libs/gmp:0=
 	dev-libs/libffi:=
 	sys-libs/ncurses:=[unicode(+)]

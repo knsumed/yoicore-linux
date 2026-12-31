@@ -30,7 +30,7 @@ DEPEND="test? ( app-admin/yoi-engine[${PYTHON_USEDEP}] )"
 RDEPEND="
 	${PYTHON_DEPS}
 	sys-apps/baselayout-java
-	app-admin/yoi-engine[${PYTHON_USEDEP}]
+	|| ( app-admin/yoi-engine[${PYTHON_USEDEP}] sys-apps/portage[${PYTHON_USEDEP}] )
 "
 
 src_configure() {

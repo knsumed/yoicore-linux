@@ -1448,6 +1448,32 @@ fn an_old_system_loses_its_recipes() {
     assert!(!w.ok(&["update"]).contains("recipes"));
 }
 
+/// An older yoi needs the old name of the engine; the new package replaces it all the same (C140).
+#[test]
+fn a_new_name_beside_the_old_one() {
+    let mut w = World::new("both-names");
+    let profiles = w.root().join("usr/share/yoicore/repo/profiles");
+    fs::create_dir_all(profiles.join("yoicore/amd64")).unwrap();
+    fs::write(profiles.join("yoicore/amd64/packages"), "*a/new\n").unwrap();
+    w.publish("a/old-1", "", "", &[("engine", Some("1"), 0o755)]);
+    w.publish("a/user-1", "|| ( a/new a/old )", "", &[("user", Some("1"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "user"]);
+    w.publish("a/new-2", "!a/old", "", &[("engine", Some("2"), 0o755)]);
+    // A yoi, or a list, that does not know the rename: the old one stays and works.
+    let text = w.ok(&["update"]);
+    assert!(text.contains("everything is up to date") && !text.contains("left out"), "{text}");
+    fs::write(profiles.join("moves"), "move a/old a/new\n").unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "");
+    let text = w.ok(&["update"]);
+    assert!(text.contains("a/new-2  (was 1)"), "{text}");
+    assert_eq!(w.ok(&["list"]), "a/new 2\na/user 1\n");
+    assert_eq!(w.file("engine").as_deref(), Some("2"));
+    assert!(w.ok(&["update"]).contains("everything is up to date"));
+    assert!(!w.ok(&["search", "a/"]).contains("a/old"));
+    w.ok(&["check"]);
+}
+
 /// C140: both places are read, and one update moves what is the user's.
 #[test]
 fn settings_move_to_etc_yoi() {

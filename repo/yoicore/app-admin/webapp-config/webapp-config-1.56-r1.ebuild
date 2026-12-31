@@ -27,7 +27,7 @@ IUSE="+portage"
 DEPEND="app-text/xmlto
 	sys-apps/gentoo-functions"
 RDEPEND="
-	portage? ( app-admin/yoi-engine[${PYTHON_USEDEP}] )"
+	portage? ( || ( app-admin/yoi-engine[${PYTHON_USEDEP}] sys-apps/portage[${PYTHON_USEDEP}] ) )"
 
 python_prepare_all() {
 	distutils-r1_python_prepare_all
