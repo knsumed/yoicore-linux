@@ -165,7 +165,7 @@ src_install() {
 	cmake_src_install
 
 	# yoiCore: programs of the users get these flags, GCC refuses them or finds no lld.
-	sed -i -E 's/-(fuse-ld=lld|ffp-exception-behavior=strict|Qunused-arguments)[ ;]//g' \
+	sed -i -E 's/-(fuse-ld=lld|ffp-exception-behavior=strict|Qunused-arguments)[ ;]//g;s/-fopenmp=libomp/-fopenmp/g' \
 		"${ED}"/usr/$(get_libdir)/cmake/deal.II/*.cmake || die
 
 	# decompress the installed example sources:
