@@ -134,6 +134,10 @@ src_configure() {
 	fi
 
 	local -a mycmakeargs=(
+		# yoiCore: what swipl-ld calls, a system has no clang.
+		-DSWIPL_CC=cc
+		-DSWIPL_CXX=c++
+
 		-DBUILD_TESTING=$(usex test)
 
 		-DSWIPL_INSTALL_PREFIX="$(get_libdir)/swipl"

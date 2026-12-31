@@ -52,7 +52,7 @@ case ${EAPI} in
 	*) die "${ECLASS}: EAPI ${EAPI:-0} not supported" ;;
 esac
 
-inherit depend.apache
+inherit depend.apache toolchain-funcs
 
 # ==============================================================================
 # PUBLIC VARIABLES
@@ -167,7 +167,8 @@ apache-module_src_compile() {
 	cd "${CD_DIR}" || die "cd ${CD_DIR} failed"
 
 	APXS2_ARGS="${APXS2_ARGS:--c ${PN}.c}"
-	${APXS} ${APXS2_ARGS} || die "${APXS} ${APXS2_ARGS} failed"
+	# yoiCore: apxs records cc for the users, the build has its own compiler.
+	${APXS} -S CC="$(tc-getCC)" ${APXS2_ARGS} || die "${APXS} ${APXS2_ARGS} failed"
 }
 
 # @FUNCTION: apache-module_src_install

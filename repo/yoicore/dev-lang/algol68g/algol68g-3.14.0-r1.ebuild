@@ -26,6 +26,12 @@ DEPEND="
 
 PATCHES=( "${FILESDIR}/${PN}-3.3.21-configure-implicit.patch" )
 
+src_prepare() {
+	default
+	# yoiCore: it calls the compiler of its own build, a system has no clang.
+	sed -i -e 's/C_COMPILER "clang"/C_COMPILER "cc"/' src/include/a68g-platform.h || die
+}
+
 src_configure() {
 	local -a myconf=(
 		$(use_enable curl)

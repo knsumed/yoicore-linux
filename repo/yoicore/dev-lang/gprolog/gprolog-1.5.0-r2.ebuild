@@ -54,11 +54,8 @@ src_configure() {
 		gprolog_use_regs=no
 	fi
 
-	if tc-is-clang; then
-		AS=$(tc-getCC)
-	else
-		AS=$(tc-getAS)
-	fi
+	# yoiCore: gplc calls it on the systems of the users, which have as.
+	AS=$(tc-getAS)
 
 	cd "${S}"/src || die
 	local myeconfargs=(

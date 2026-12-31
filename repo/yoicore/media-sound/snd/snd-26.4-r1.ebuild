@@ -58,6 +58,9 @@ BDEPEND="virtual/pkgconfig"
 src_prepare() {
 	default
 
+	# yoiCore: at run time it calls the compiler it was built with, a system has no clang.
+	sed -i -e 's/"clang"/"cc"/' cload.scm || die
+
 	# upstream searches <=ruby-3.0, try forcing with latest ruby version
 	if use ruby; then
 		local ruby_ver="$(best_version dev-lang/ruby | sed 's/.*\(ruby-[0-9]\+\.[0-9]\+\).*/\1/')"

@@ -234,6 +234,9 @@ src_configure() {
 		-DINSTALL_SYSCONFDIR="${QT6_SYSCONFDIR}"
 		-DINSTALL_TRANSLATIONSDIR="${QT6_TRANSLATIONDIR}"
 
+		# yoiCore: qmake calls g++, which every system has; eqmake6 names its compiler.
+		-DQT_QMAKE_TARGET_MKSPEC=linux-g++
+
 		-DQT_UNITY_BUILD=ON # ~30% faster build, affects other dev-qt/* too
 
 		-DQT_FEATURE_force_system_libs=ON

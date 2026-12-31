@@ -184,6 +184,10 @@ src_configure() {
 		$(use_with zstd) \
 		$(use_enable nls)"
 
+	# yoiCore: a flag for macOS that only Clang knows, extensions are compiled with it.
+	export pgac_cv_prog_CC_cflags__Werror_unguarded_availability_new=no
+	export pgac_cv_prog_CXX_cxxflags__Werror_unguarded_availability_new=no
+
 	econf ${myconf}
 }
 
@@ -245,6 +249,11 @@ src_install() {
 
 	insinto /etc/postgresql-${SLOT}
 	newins src/bin/psql/psqlrc.sample psqlrc
+
+	# yoiCore: extensions are compiled with CC, CXX and AR of the environment, or with
+	# the default ones of make: cc, c++, ar.
+	sed -i -E '/^(CC|CXX|AR) *=/d' \
+		"${ED}/usr/$(get_libdir)/postgresql-${SLOT}"/lib/pgxs/src/Makefile.global || die
 
 	# Don't delete libpg{port,common}.a (Bug #571046). They're always
 	# needed by extensions utilizing PGXS.

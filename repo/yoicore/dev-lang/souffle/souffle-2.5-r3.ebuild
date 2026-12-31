@@ -121,4 +121,6 @@ src_configure() {
 src_install() {
 	cmake_src_install
 	doman man/*.1
+	# yoiCore: GCC compiles the programs of the users, it does not know this name.
+	sed -i -e 's/-fopenmp=libomp/-fopenmp/' "${ED}"/usr/bin/souffle-compile.py || die
 }

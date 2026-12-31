@@ -66,6 +66,9 @@ pkg_setup() {
 src_prepare() {
 	default
 
+	# yoiCore: compile the VPI modules with the compiler a system has.
+	sed -i -e '/^ *shell /{s/\<clang\>/cc/;s/ -fdeclspec//}' src/xspice/vhdl/ghnggen || die
+
 	if use tcl; then
 		if use examples; then
 			find examples/tclspice -type f -iname \*tcl -or -iname \*.sh |
