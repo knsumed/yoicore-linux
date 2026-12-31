@@ -2,7 +2,7 @@
 
 description="motionEye, a web frontend for the motion daemon"
 command="/usr/bin/meyectl"
-command_args="startserver -c /etc/motioneye/motioneye.conf"
+command_args="startserver -c /etc/motioneye/motioneye.conf -l"
 command_background="yes"
 command_user="motion:motion"
 pidfile="/run/motioneye.pid"

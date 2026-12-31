@@ -206,7 +206,7 @@ python_install() {
 
 src_install() {
 	criu_emake DESTDIR="${D}" install
-	rm lib/pycriu/Makefile lib/pycriu/images/Makefile || die
+	find lib/pycriu '(' -name Makefile -o -name .gitignore ')' -delete || die
 
 	pushd crit >/dev/null || die
 	criu_python distutils-r1_src_install

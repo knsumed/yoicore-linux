@@ -1,7 +1,16 @@
-PySNMP 7: snake_case names, and the walks must ask for the next objects themselves
+PySNMP 7: snake_case names; the walks must ask for the next objects themselves; end when all
+answers are here (its dispatcher never returns); print the usage for --help
 --- a/snmpclitools/cli/main.py
 +++ b/snmpclitools/cli/main.py
-@@ -54,7 +54,7 @@
+@@ -4,6 +4,7 @@
+ # Copyright (c) 2005-2019, Ilya Etingof <etingof@gmail.com>
+ # License: https://www.pysnmp.com/snmpclitools/license.html
+ #
++import asyncio
+ import sys
+ 
+ from pysnmp import error
+@@ -54,7 +55,7 @@
          PYSNMP_VERSION,
          PYASN1_VERSION,
          sys.version.replace("\n", ""),
@@ -10,7 +19,17 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
      )
  
  
-@@ -128,7 +128,7 @@
+@@ -64,7 +65,8 @@
+ class MainScannerMixIn:
+     def t_help(self, s):
+         """-h|--help"""
+-        self.rv.append(base.ConfigToken("help"))
++        sys.stdout.write(sys.modules[type(self).__module__].getUsage())
++        sys.exit(0)
+ 
+     def t_versioninfo(self, s):
+         """-V|--version"""
+@@ -128,7 +130,7 @@
  
      def n_Dump(self, cbCtx, node):
          if debug:
@@ -19,7 +38,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
  
      def n_Debug(self, cbCtx, node):
          if debug:
-@@ -136,12 +136,12 @@
+@@ -136,12 +138,26 @@
                  f = node[2].attr
              else:
                  f = node[1].attr
@@ -34,6 +53,20 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
 +    ctx["mibViewController"] = view.MibViewController(snmpEngine.get_mib_builder())
  
      return _MainGenerator().preorder((snmpEngine, ctx), ast)
++
++
++def runDispatcher(snmpEngine):
++    """Run until no answer is awaited: PySNMP's own dispatcher never returns."""
++    dispatcher = snmpEngine.transport_dispatcher
++
++    async def work():
++        # a trap waits for no answer, but its socket is opened by the loop
++        await asyncio.sleep(0.2)
++        while dispatcher.jobs_are_pending():
++            await asyncio.sleep(0.02)
++
++    dispatcher.loop.run_until_complete(work())
++    dispatcher.close_dispatcher()
 --- a/snmpclitools/cli/mibview.py
 +++ b/snmpclitools/cli/mibview.py
 @@ -284,7 +284,7 @@
@@ -515,7 +548,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
          sys.stdout.write("Press Ctrl-C to stop.\n")
  
 -        snmpEngine.transportDispatcher.runDispatcher()
-+        snmpEngine.transport_dispatcher.run_dispatcher()
++        main.runDispatcher(snmpEngine)
  
      except KeyboardInterrupt:
          sys.stderr.write("Shutting down...\n")
@@ -535,7 +568,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
          sys.stdout.write("Press Ctrl-C to stop.\n")
  
 -        snmpEngine.transportDispatcher.runDispatcher()
-+        snmpEngine.transport_dispatcher.run_dispatcher()
++        main.runDispatcher(snmpEngine)
  
      except KeyboardInterrupt:
          sys.stderr.write("Shutting down...\n")
@@ -555,7 +588,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
          sys.stdout.write("Press Ctrl-C to stop.\n")
  
 -        snmpEngine.transportDispatcher.runDispatcher()
-+        snmpEngine.transport_dispatcher.run_dispatcher()
++        main.runDispatcher(snmpEngine)
  
      except KeyboardInterrupt:
          sys.stderr.write("Shutting down...\n")
@@ -687,7 +720,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
          sys.stdout.write("Press Ctrl-C to stop.\n")
  
 -        snmpEngine.transportDispatcher.runDispatcher()
-+        snmpEngine.transport_dispatcher.run_dispatcher()
++        main.runDispatcher(snmpEngine)
  
      except KeyboardInterrupt:
          sys.stderr.write("Shutting down...\n")
@@ -768,7 +801,7 @@ PySNMP 7: snake_case names, and the walks must ask for the next objects themselv
          sys.stdout.write("Press Ctrl-C to stop.\n")
  
 -        snmpEngine.transportDispatcher.runDispatcher()
-+        snmpEngine.transport_dispatcher.run_dispatcher()
++        main.runDispatcher(snmpEngine)
  
      except KeyboardInterrupt:
          sys.stderr.write("Shutting down...\n")
