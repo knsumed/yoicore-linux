@@ -5,7 +5,7 @@ EAPI=8
 
 inherit go-module
 
-DESCRIPTION="Small DNS client with DoT, DoH, DoQ and ODoH"
+DESCRIPTION="Small DNS client with DoT, DoH, DoQ and ODoH (command: q-dns)"
 HOMEPAGE="https://github.com/natesales/q"
 
 EGO_SUM=(
@@ -147,9 +147,6 @@ LICENSE+=" Apache-2.0 BSD BSD-2 ISC MIT Unlicense"
 SLOT="0"
 KEYWORDS="amd64"
 
-# yoiCore: both install /usr/bin/q
-RDEPEND="!app-portage/portage-utils"
-
 BDEPEND="
 	>=dev-lang/go-1.25.5
 "
@@ -159,6 +156,7 @@ src_compile() {
 }
 
 src_install() {
-	dobin q
+	# yoiCore: q is in app-portage/portage-utils, which every system has
+	newbin q q-dns
 	einstalldocs
 }

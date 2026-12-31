@@ -25,6 +25,8 @@ src_configure() {
 src_install() {
 	default
 	find "${ED}" -name '*.la' -delete || die
-	# yoiCore: walk is the file manager (app-misc/walk)
+	# yoiCore: walk is the file manager (app-misc/walk); the script passes its
+	# own name to the program
 	mv "${ED}"/usr/bin/{,4ti2-}walk || die
+	sed -i 's/^FUNCTION=.*/FUNCTION=walk/' "${ED}"/usr/bin/4ti2-walk || die
 }

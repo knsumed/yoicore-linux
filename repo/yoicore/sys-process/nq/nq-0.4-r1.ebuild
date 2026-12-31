@@ -28,6 +28,7 @@ DOCS=( README.md NEWS.md )
 src_prepare() {
 	default
 	sed -i "s/fq \$s/nqtail \$s/" tq || die
+	sed -i -e 's/\bfq\b/nqtail/g' -e 's/\btq\b/nqterm/g' _nq {nq,fq,tq}.1 || die
 }
 
 src_compile() {

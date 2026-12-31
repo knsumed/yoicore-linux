@@ -36,14 +36,17 @@ KEYWORDS="amd64"
 
 BDEPEND="
 	>=dev-lang/go-1.26.0
+	app-text/scdoc
 "
 
 src_compile() {
 	mkdir bin || die
 	ego build -o bin/ -ldflags "-X main.version=v${PV}" ./cmd/shfmt
+	scdoc < cmd/shfmt/shfmt.1.scd > shfmt.1 || die
 }
 
 src_install() {
 	dobin bin/*
+	doman shfmt.1
 	einstalldocs
 }

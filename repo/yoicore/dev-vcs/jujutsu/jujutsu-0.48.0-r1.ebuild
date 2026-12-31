@@ -570,8 +570,9 @@ src_install() {
 	cargo_src_install --path cli
 	einstalldocs
 
-	COMPLETE=bash "${ED}"/usr/bin/jj > jj.bash || die
-	COMPLETE=zsh "${ED}"/usr/bin/jj > jj.zsh || die
+	# yoiCore: by PATH, or the completions name the build directory
+	PATH="${ED}/usr/bin:${PATH}" COMPLETE=bash jj > jj.bash || die
+	PATH="${ED}/usr/bin:${PATH}" COMPLETE=zsh jj > jj.zsh || die
 	sed -i 's/_clap_dynamic_completer_jj/_jj/' jj.zsh || die
 	newbashcomp jj.bash jj
 	newzshcomp jj.zsh _jj
