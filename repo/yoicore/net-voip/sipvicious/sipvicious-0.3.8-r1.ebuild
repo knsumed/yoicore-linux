@@ -21,6 +21,7 @@ RDEPEND="
 	$(python_gen_cond_dep '
 		dev-python/dnspython[${PYTHON_USEDEP}]
 		dev-python/reportlab[${PYTHON_USEDEP}]
+		net-analyzer/scapy[${PYTHON_USEDEP}]
 	')
 "
 

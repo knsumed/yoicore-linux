@@ -15,6 +15,7 @@ IUSE="selinux"
 RDEPEND="
 	dev-lang/perl
 	dev-perl/GDGraph
+	dev-perl/Switch
 	selinux? ( sec-policy/selinux-calamaris )
 "
 

@@ -114,6 +114,8 @@ pkg_setup() {
 src_prepare() {
 	ecm_src_prepare
 	rm -r project/bundles || die
+	# yoiCore: cleanup_digikamdb still calls the tool of KDE Frameworks 5
+	sed -i "s/kreadconfig5/kreadconfig6/" core/data/scripts/cleanup_digikamdb/cleanup_digikamdb || die
 }
 
 # FIXME: Unbundle libraw (libs/rawengine/libraw)

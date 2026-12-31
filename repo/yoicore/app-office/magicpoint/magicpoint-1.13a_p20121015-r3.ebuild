@@ -151,6 +151,8 @@ src_install() {
 		MANSUFFIX=1
 	)
 	emake -j1 "${myemakeargs[@]}" install install.man
+	# yoiCore: a web server for HTTP/1.0 only, which no browser speaks any more
+	rm "${ED}"/usr/bin/mgpnet "${ED}"/usr/share/man/man1/mgpnet.1 || die
 
 	use contrib && dobin contrib/mgp2{html,latex}.pl
 

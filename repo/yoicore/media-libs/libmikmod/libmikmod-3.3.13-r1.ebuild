@@ -34,6 +34,9 @@ MULTILIB_CHOST_TOOLS=(
 	/usr/bin/libmikmod-config
 )
 
+# yoiCore: programs crashed on a computer without a sound card
+PATCHES=( "${FILESDIR}"/${P}-no-sound-card.patch )
+
 src_prepare() {
 	default
 

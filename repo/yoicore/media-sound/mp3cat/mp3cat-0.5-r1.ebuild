@@ -24,5 +24,6 @@ src_compile() {
 }
 
 src_install() {
-	dobin mp3cat mp3log mp3log-conf mp3dirclean mp3http mp3stream-conf
+	# yoiCore: not mp3log and mp3log-conf, they need the mixer and dsprec of BSD
+	dobin mp3cat mp3dirclean mp3http mp3stream-conf
 }

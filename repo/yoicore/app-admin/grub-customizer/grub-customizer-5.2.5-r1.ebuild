@@ -28,6 +28,8 @@ DEPEND="
 RDEPEND="
 	${DEPEND}
 	sys-apps/hwinfo
+	sys-auth/polkit
+	x11-apps/xhost
 "
 BDEPEND="virtual/pkgconfig"
 

@@ -28,6 +28,8 @@ PATCHES=(
 	"${FILESDIR}"/${P}-gold.patch
 	"${FILESDIR}"/${P}-QA-desktop-file.patch
 	"${FILESDIR}"/${P}-fno-common.patch
+	# yoiCore: crashed when it was not started from a menu
+	"${FILESDIR}"/${P}-startup-id.patch
 )
 
 src_prepare() {

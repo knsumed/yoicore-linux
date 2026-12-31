@@ -1,0 +1,51 @@
+--- a/contrib/poi2osm
++++ b/contrib/poi2osm
+@@ -17,42 +17,14 @@
+ #51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ 
+ 
+-from sqlalchemy import *
+-from sqlalchemy.orm import *
++import sqlite3
+ 
+-class Poi(object):
+-	def __init__(self,id,longitude,latitude,unk1,unk2,unk3,description,unk4,unk5,unk6,unk7,unk8,unk9,unk10,unk11):
+-		self.id = id
+-	def __repr__(self):
+-		print(repr(self.id))
+-
+-
+-engine = create_engine('sqlite:///poi.db')
+-session = create_session(bind=engine)
+-metadata = MetaData('sqlite://')
+-poi_table = Table(
+-	"poi",metadata,
+-	Column('idmd5', Integer, primary_key=True),
+-	Column('lat', Integer),
+-	Column('lon', Integer),
+-	Column('visibility', Integer),
+-	Column('cat', Integer),
+-	Column('subcat', Integer),
+-	Column('keywords', String),
+-	Column('desc', String),
+-	Column('price_range',Integer),
+-	Column('extended_open', Integer),
+-	Column('creator', String),
+-	Column('bookmarked', String),
+-	Column('user_rating', String),
+-	Column('rating', String),
+-	Column('user_comment', String),
+-)
+-mapper(Poi, poi_table)
++con = sqlite3.connect('poi.db')
++con.row_factory = sqlite3.Row
+ 
+ print("<osm version=\"0.5\">")
+-for poi in session.query(Poi).all():
+-	print("  <node id=\""+ str(poi.idmd5) + "\" lat=\"" + str(poi.lat)  + "\" lon=\"" + str(poi.lon)  +  "\">")
+-	print("    <tag k=\"name\" v=\""+ poi.keywords  +"\"/>")
++for poi in con.execute('SELECT idmd5, lat, lon, keywords FROM poi'):
++	print("  <node id=\""+ str(poi['idmd5']) + "\" lat=\"" + str(poi['lat'])  + "\" lon=\"" + str(poi['lon'])  +  "\">")
++	print("    <tag k=\"name\" v=\""+ poi['keywords']  +"\"/>")
+ 	print("  </node>")
+ print("</osm>")

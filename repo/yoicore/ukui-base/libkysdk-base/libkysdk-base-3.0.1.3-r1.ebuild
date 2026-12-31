@@ -25,6 +25,7 @@ RDEPEND="
 	dev-python/dbus-python
 	dev-python/pygobject
 	dev-python/pyyaml
+	dev-python/tkinter
 	dev-python/watchdog
 "
 BDEPEND+="
