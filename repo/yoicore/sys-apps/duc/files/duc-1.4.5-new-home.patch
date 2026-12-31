@@ -1,0 +1,12 @@
+--- a/src/libduc/duc.c
++++ b/src/libduc/duc.c
+@@ -104,6 +104,9 @@
+ 	if(path_db == NULL) {
+ 		char *home = getenv("HOME");
+ 		if(home) {
++			/* A new user has no ~/.cache */
++			snprintf(tmp, sizeof tmp, "%s/.cache", home);
++			mkdir(tmp, 0700);
+ 			/* Append parent folder */
+ 			snprintf(tmp, sizeof tmp, "%s/.cache/duc", home);
+ 			/* Create if needed */

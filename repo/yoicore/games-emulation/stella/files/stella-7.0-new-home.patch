@@ -1,0 +1,22 @@
+--- a/src/os/unix/FSNodePOSIX.cxx
++++ b/src/os/unix/FSNodePOSIX.cxx
+@@ -21,6 +21,8 @@
+   #define ROOT_DIR "/"
+ #endif
+ 
++#include <filesystem>
++
+ #include "FSNodePOSIX.hxx"
+ 
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+@@ -184,7 +186,9 @@
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ bool FSNodePOSIX::makeDir()
+ {
+-  if (mkdir(_path.c_str(), 0777) == 0)
++  // With its parents: a new user has no ~/.config
++  std::error_code ec;
++  if (std::filesystem::create_directories(_path, ec))
+   {
+     // Get absolute path
+     if (realpath(_path.c_str(), ourBuf.data()))

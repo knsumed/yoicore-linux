@@ -30,6 +30,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-1.9-no-which.patch
+	"${FILESDIR}"/${P}-new-home.patch
 )
 
 src_prepare() {

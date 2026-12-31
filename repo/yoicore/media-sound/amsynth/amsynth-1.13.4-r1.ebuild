@@ -43,6 +43,7 @@ DEPEND="${RDEPEND}
 
 PATCHES=(
 	"${FILESDIR}/${PN}-1.12.2-metadata.patch"
+	"${FILESDIR}/${P}-new-home.patch"
 )
 
 src_prepare() {

@@ -290,6 +290,12 @@ src_install() {
 	keepdir /usr/local/{bin,etc,include,lib,$(get_libdir),sbin,share,src}
 	keepdir /media /mnt /srv
 
+	# yoiCore: for new users. Dozens of programs create only the last directory of
+	# ~/.config/program and lose their settings, or stop, when ~/.config is missing.
+	diropts -m0700
+	dodir /etc/skel/.config /etc/skel/.local/share
+	diropts -m0755
+
 	# bug 858596
 	if use prefix-guest ; then
 		dodir sbin

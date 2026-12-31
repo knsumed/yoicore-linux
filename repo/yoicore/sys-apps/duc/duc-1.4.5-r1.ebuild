@@ -43,6 +43,7 @@ DEPEND="
 RDEPEND="${DEPEND}"
 PATCHES=(
 	"${FILESDIR}"/${PN}-1.4.1-tinfo.patch
+	"${FILESDIR}"/${P}-new-home.patch
 )
 
 src_unpack() {

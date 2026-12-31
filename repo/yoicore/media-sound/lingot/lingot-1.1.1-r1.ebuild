@@ -35,7 +35,10 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
-PATCHES=( "${FILESDIR}"/${P}-desktop-icon.patch )
+PATCHES=(
+	"${FILESDIR}"/${P}-desktop-icon.patch
+	"${FILESDIR}"/${P}-new-home.patch
+)
 
 src_prepare() {
 	default
