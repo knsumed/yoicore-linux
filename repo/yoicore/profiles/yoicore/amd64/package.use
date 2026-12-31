@@ -1273,3 +1273,18 @@ dev-lang/pypy symlink
 app-office/calcurse caldav
 media-sound/abcde musicbrainz
 net-analyzer/tsung gnuplot
+# Their menu entries start a window (or, conky, know the colours by name) that
+# is otherwise not built
+app-admin/conky colour-name-map
+app-misc/far2l wxwidgets
+app-text/htmldoc fltk
+# LÖVE games are written for LuaJIT: with Lua 5.4 a fraction is an error where
+# a whole number is expected (mari0)
+games-engines/love:0 lua_single_target_luajit -lua_single_target_lua5-4
+# Their menu entries start a window; without this it is not there.
+media-sound/jacktrip gui
+sys-apps/lact gui
+sci-mathematics/octave gui
+sci-electronics/pcb gui
+# Its window stops with an error when it cannot find out the location.
+x11-misc/redshift geoclue

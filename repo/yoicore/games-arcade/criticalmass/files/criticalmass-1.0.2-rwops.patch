@@ -1,0 +1,78 @@
+The stream had no seek and never told its end: the WAV loader of SDL 2 (behind
+sdl12-compat) read the first sound for ever, a black window and more and more
+memory. Keep the unpacked data in memory instead.
+
+--- a/utilssdl/zrwops.cpp
++++ b/utilssdl/zrwops.cpp
+@@ -13,23 +13,38 @@
+ // FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details
+ //
+ #include <stdlib.h>
++#include <string.h>
++#include <algorithm>
++#include <string>
+ #include <Trace.hpp>
+ 
+ #include <zStream.hpp>
+ #include <SDL_rwops.h>
+ 
+-int ziStream_seek(struct SDL_RWops * /*context*/,int offset,int whence)
++struct ziData
+ {
+-    LOG_WARNING << "ziStream_seek not implemented!" << endl;
+-    LOG_WARNING << "ziStream_seek attempt to seek to offset " <<  offset << " whence " << whence << endl;
+-    return -1;
++    std::string buf;
++    int pos;
++};
++
++int ziStream_seek(struct SDL_RWops *context,int offset,int whence)
++{
++    ziData &zd = *((ziData*)context->hidden.unknown.data1);
++    int size = zd.buf.size();
++    if( whence == SEEK_CUR) offset += zd.pos;
++    else if( whence == SEEK_END) offset += size;
++    if( offset < 0) offset = 0;
++    if( offset > size) offset = size;
++    return zd.pos = offset;
+ }
+ int ziStream_read(struct SDL_RWops *context, void *ptr, int size, int maxnum)
+ {
+-    ziStream &zi = *((ziStream*)context->hidden.unknown.data1);
+-    zi.read( (char*)ptr, size*maxnum);
+-//    return( zi.gcount()/size);
+-    return( maxnum);
++    ziData &zd = *((ziData*)context->hidden.unknown.data1);
++    if( size <= 0 || maxnum <= 0) return 0;
++    int num = std::min( maxnum, (int)(zd.buf.size()-zd.pos)/size);
++    memcpy( ptr, zd.buf.data()+zd.pos, num*size);
++    zd.pos += num*size;
++    return num;
+ }
+ int ziStream_write(struct SDL_RWops *,const void *,int,int)
+ {
+@@ -40,6 +55,7 @@
+ {
+     if( context) 
+     {
++	delete (ziData*)context->hidden.unknown.data1;
+ 	SDL_FreeRW( context);
+     }
+     return(0);
+@@ -55,7 +71,15 @@
+ 	rwops->read = ziStream_read;
+ 	rwops->write = ziStream_write;
+ 	rwops->close = ziStream_close;
+-	rwops->hidden.unknown.data1 = &zi;
++	ziData *zd = new ziData;
++	char tmp[4096];
++	do
++	{
++	    zi.read( tmp, sizeof(tmp));
++	    zd->buf.append( tmp, zi.gcount());
++	} while( zi);
++	zd->pos = 0;
++	rwops->hidden.unknown.data1 = zd;
+     }
+     return( rwops);
+ }

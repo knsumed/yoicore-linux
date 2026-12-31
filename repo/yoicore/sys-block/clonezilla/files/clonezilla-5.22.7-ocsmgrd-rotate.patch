@@ -1,0 +1,35 @@
+yoiCore: rotate the logs without Logfile::Rotate, which we do not have.
+
+diff -ur a/sbin/ocsmgrd b/sbin/ocsmgrd
+--- a/sbin/ocsmgrd	2026-12-31 06:29:56.458317026 +0000
++++ b/sbin/ocsmgrd	2026-12-31 06:29:56.499553536 +0000
+@@ -23,7 +23,6 @@
+ use IO::Select;
+ use IO::Socket;
+ use POSIX qw(strftime);
+-use Logfile::Rotate;
+ 
+ $|++;
+ 
+@@ -79,17 +78,10 @@
+ }
+ 
+ # Rotate the stale log files.
+-if (-f "$config{logfile}") {
+-  my $logf1 = new Logfile::Rotate( File  => "$config{logfile}",
+-  			           Count  => 10);
+-  $logf1->rotate();
+-  undef $logf1;
+-}
+-if (-f "$config{joblogfile}") {
+-  my $logf2 = new Logfile::Rotate( File  => "$config{joblogfile}",
+-  			           Count  => 10);
+-  $logf2->rotate();
+-  undef $logf2;
++foreach my $log ($config{logfile}, $config{joblogfile}) {
++  next unless -f $log;
++  rename("$log.$_", "$log." . ($_ + 1)) foreach reverse 1 .. 9;
++  rename($log, "$log.1");
+ }
+ 
+ # start the ocsmgrd server

@@ -1,0 +1,22 @@
+yoiCore: ripperX kept its own end of the terminal of cdparanoia open and waited
+forever when that ended without a line it knows, for example without a CD drive.
+
+--- a/src/ripper_encoder_manipulation.cpp
++++ b/src/ripper_encoder_manipulation.cpp
+@@ -97,6 +97,8 @@
+     do
+     {
+         temp = fgets(buf, sizeof(buf), stream);
++        if(temp == NULL)
++            break;
+ 
+         // this is a good response
+         if(strncmp("Table of contents", temp, 17) == 0)
+@@ -266,6 +268,7 @@
+     }
+ 
+     close(null_fd);
++    close(tty_fd);
+ 
+     return_value = process_cd_contents_output(main_data, pty_fd);
+ 

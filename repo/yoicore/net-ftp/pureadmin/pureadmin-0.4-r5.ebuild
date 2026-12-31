@@ -22,7 +22,10 @@ RDEPEND="
 	x11-libs/gtk+:2
 	x11-libs/libX11"
 DEPEND="${RDEPEND}"
-BDEPEND="virtual/pkgconfig"
+BDEPEND="
+	dev-util/intltool
+	virtual/pkgconfig
+"
 
 PATCHES=(
 	"${FILESDIR}"/${P}-gold.patch

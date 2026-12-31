@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit libtool
+inherit autotools
 
 MYP=${PN}4-${PV}
 DESCRIPTION="C++ library for netCDF"
@@ -26,7 +26,8 @@ PATCHES=(
 
 src_prepare() {
 	default
-	elibtoolize
+	# yoiCore: the patch changes Makefile.am; without this the library was not linked to netcdf
+	eautoreconf
 }
 
 src_install() {
