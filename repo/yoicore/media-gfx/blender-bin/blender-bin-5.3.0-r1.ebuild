@@ -178,6 +178,7 @@ src_install() {
 	# Create symlink /usr/bin/blender-bin
 	dodir "/usr/bin"
 	dosym -r "${BLENDER_OPT_HOME}/blender" "/usr/bin/${P}"
+	dosym "${P}" "/usr/bin/${PN}" # yoiCore: one version
 }
 
 pkg_postinst() {

@@ -16684,7 +16684,7 @@ media-gfx/arss-0.2.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 media-gfx/azpainter-3.0.12	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-gfx/bambustudio-bin-02.09.02.65	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-gfx/beeref-0.3.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-media-gfx/blender-bin-5.3.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+media-gfx/blender-bin-5.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-gfx/bonzomatic-2023.06.15	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-gfx/cropgui-0.9-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-gfx/czkawka-12.0.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -19144,7 +19144,7 @@ dev-perl/Dist-Milla-1.0.22	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 dev-perl/Dist-Zilla-Plugin-ReadmeFromPod-0.400.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/MogileFS-Client-Async-0.31.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-arcade/frozen-bubble-2.2.1_beta1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-media-gfx/blender-4.5.18	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
+media-gfx/blender-4.5.18-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-libs/rtabmap-0.21.13-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sci-mathematics/pspp-2.0.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 sys-apps/asus-touchpad-numpad-driver-0_pre20220311	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

@@ -904,6 +904,8 @@ src_install() {
 	mv "${ED}/usr/bin/blender-thumbnailer" "${ED}/usr/bin/blender-${BV}-thumbnailer" \
 		|| die "blender-thumbnailer version rename failed"
 	mv "${ED}/usr/bin/blender" "${ED}/usr/bin/blender-${BV}" || die "blender version rename failed"
+	# yoiCore: one version, so the plain name works too
+	dosym "blender-${BV}" /usr/bin/blender
 }
 
 pkg_postinst() {
