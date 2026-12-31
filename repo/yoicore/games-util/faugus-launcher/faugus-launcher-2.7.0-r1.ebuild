@@ -29,6 +29,7 @@ RDEPEND="
 	gui-libs/gtk:4[introspection]
 	gui-libs/libadwaita:1[introspection]
 	media-libs/graphene[introspection]
+	net-libs/webkit-gtk:6[introspection]
 	x11-libs/gdk-pixbuf:2[introspection]
 "
 BDEPEND="

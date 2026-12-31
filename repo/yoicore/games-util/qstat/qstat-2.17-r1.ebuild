@@ -26,7 +26,8 @@ QA_CONFIG_IMPL_DECL_SKIP=(
 
 src_prepare() {
 	default
-	local -x QSTAT_VERSION="${PV}"
+	# yoiCore: make reads it again, xqf refuses a qstat without a version
+	export QSTAT_VERSION="${PV}"
 	eautoreconf
 }
 

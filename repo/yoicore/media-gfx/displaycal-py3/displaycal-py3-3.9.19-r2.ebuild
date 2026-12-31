@@ -81,6 +81,12 @@ src_prepare() {
 src_install() {
 	distutils-r1_src_install
 
+	# yoiCore: setup.py put the autostart entry into the home of the build user
+	local site=( "${ED}"/usr/lib/python3.*/site-packages )
+	insinto /etc/xdg/autostart
+	doins "${site[0]}${HOME}"/.config/autostart/z-displaycal-apply-profiles.desktop
+	rm -r "${site[0]}"/var || die
+
 	# Use Gentoo package name for doc folder
 	mv "${ED}/usr/share/doc/${MY_P}" "${ED}/usr/share/doc/${PF}" || die
 }

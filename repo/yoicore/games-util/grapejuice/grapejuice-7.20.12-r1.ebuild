@@ -36,6 +36,7 @@ DEPEND="dev-libs/gobject-introspection
 		dev-vcs/git
 		sys-devel/gettext
 		x11-apps/mesa-progs
+		x11-apps/xrandr
 		x11-libs/cairo
 		x11-libs/gtk+
 		x11-misc/shared-mime-info

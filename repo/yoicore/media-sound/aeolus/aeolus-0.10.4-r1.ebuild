@@ -40,14 +40,15 @@ src_compile() {
 	cd "${S}"/source || die "Failed to cd to source dir"
 	tc-export CXX
 	append-cppflags $($(tc-getPKG_CONFIG) --cflags xft)
-	emake PREFIX="${EPREFIX}/usr" LIBDIR="${EXPREFIX}/usr/$(get_libdir)"
+	emake PREFIX="${EPREFIX}/usr" LIBDIR="${EPREFIX}/usr/$(get_libdir)"
 }
 
 src_install() {
 	default
 
 	cd "${S}"/source || die "Failed to cd to source dir"
-	emake PREFIX="${D}/usr" install
+	# yoiCore: the default is lib64, where the program does not look for its plugins
+	emake PREFIX="${ED}/usr" LIBDIR="${ED}/usr/$(get_libdir)" install
 	echo "-S ${EPREFIX}/usr/share/stops" > "${T}/aeolus.conf"
 	insinto /etc
 	doins "${T}/aeolus.conf"

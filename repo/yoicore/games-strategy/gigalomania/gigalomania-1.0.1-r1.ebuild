@@ -42,6 +42,8 @@ src_install() {
 	DESTDIR="${ED}" emake install
 
 	make_wrapper ${PN} "./${PN}" /opt/${PN}/
+	# yoiCore: the program finds its pictures only through the wrapper
+	sed -i 's:^Exec=.*:Exec=gigalomania:' "${ED}"/usr/share/applications/gigalomania.desktop || die
 }
 
 pkg_postinst() {

@@ -22,6 +22,7 @@ RDEPEND="
 	dev-python/screeninfo[${PYTHON_USEDEP}]
 	x11-libs/gtk+:3[introspection]
 	x11-libs/gdk-pixbuf:2[introspection]
+	|| ( gui-apps/swaybg gui-apps/awww gui-apps/hyprpaper gui-apps/mpvpaper media-gfx/feh x11-misc/xwallpaper )
 "
 
 distutils_enable_tests unittest

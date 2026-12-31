@@ -61,6 +61,13 @@ pkg_setup() {
 	use python && python-single-r1_pkg_setup
 }
 
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: setuptools has no pkg_resources any more: no error window at
+	# every start for plugins that nobody has (Python scripting is not affected)
+	sed -i "/LogError.*'pkg_resources' not found/d" fontforge/plugin.c || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DENABLE_DOCS=$(usex doc ON OFF)

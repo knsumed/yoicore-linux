@@ -14,6 +14,7 @@ SLOT="0"
 KEYWORDS="amd64"
 
 RDEPEND="
+	media-fonts/font-misc-misc
 	x11-libs/libX11
 	x11-libs/libXxf86vm
 	x11-libs/libXmu

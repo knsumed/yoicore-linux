@@ -57,6 +57,13 @@ RDEPEND="${COMMON_DEPEND}
 "
 BDEPEND="virtual/pkgconfig"
 
+src_prepare() {
+	ecm_src_prepare
+	# yoiCore: fixed upstream: the width was written as a character, so the
+	# first basket was no valid XML and could not be created
+	sed -i 's/arg(QLatin1Char(columnWidth))/arg(columnWidth)/' src/basketfactory.cpp || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DENABLE_GPG=$(usex crypt)

@@ -21,6 +21,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+	gnome-extra/zenity
 "
 
 PATCHES=(
@@ -35,7 +36,10 @@ src_install() {
 		die "Failed to rename executable (required to set default resources location)."
 	newbin - augustus-game <<-EOF
 		#!/usr/bin/env sh
-		exec "${EPREFIX}/usr/libexec/augustus-game" "\${1:-\${HOME}/.local/share/julius/app}"
+		# yoiCore: without the folder the game asks for it (zenity)
+		d="\${HOME}/.local/share/julius/app"
+		[ \$# -gt 0 ] || [ ! -d "\$d" ] || set -- "\$d"
+		exec "${EPREFIX}/usr/libexec/augustus-game" "\$@"
 	EOF
 	readme.gentoo_create_doc
 }

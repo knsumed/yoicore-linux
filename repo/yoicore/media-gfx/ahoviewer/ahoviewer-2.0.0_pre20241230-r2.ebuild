@@ -71,6 +71,14 @@ RDEPEND="${COMMON_DEPEND}
 
 S="${WORKDIR}/ahoviewer-${MY_COMMIT}"
 
+src_prepare() {
+	default
+	# yoiCore: without a saved position (first start) the window was never shown
+	sed -i 's/if (!Settings.get_bool("RememberWindowPos"))$/if (!Settings.get_bool("RememberWindowPos") || !get_visible())/' \
+		src/mainwindow.cc || die
+	grep -q '!get_visible())$' src/mainwindow.cc || die
+}
+
 src_configure() {
 	local emesonargs=(
 		$(meson_feature keyring libsecret)

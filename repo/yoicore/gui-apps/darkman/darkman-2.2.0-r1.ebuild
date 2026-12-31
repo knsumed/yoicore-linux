@@ -21,6 +21,14 @@ BDEPEND="app-text/scdoc"
 
 DOCS=( CHANGELOG.md README.md )
 
+src_prepare() {
+	default
+	# yoiCore: every command failed without a configuration file, though the
+	# file is optional
+	sed -i 's/^\treturn tryOpenFile(paths)$/\tfile, err := tryOpenFile(paths)\n\tif err == fs.ErrNotExist {\n\t\treturn nil, nil\n\t}\n\treturn file, err/' \
+		configuration.go || die
+}
+
 src_compile() {
 	ego build -v -x -o ${PN} -ldflags="-X main.Version=${PV}" ./cmd/${PN}
 	scdoc < ./${PN}.1.scd > ./${PN}.1 || die

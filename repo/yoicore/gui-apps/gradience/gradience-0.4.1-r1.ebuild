@@ -67,6 +67,13 @@ DOCS=(
 	SECURITY.md
 )
 
+src_prepare() {
+	default
+	# yoiCore: current pygobject takes only a list here
+	sed -i 's/set_css_classes("suggested-action")/set_css_classes(["suggested-action"])/' \
+		gradience/frontend/views/main_window.py || die
+}
+
 src_install() {
 	meson_src_install
 	python_optimize

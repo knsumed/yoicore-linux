@@ -35,7 +35,9 @@ DEPEND="
 	x11-libs/gtk+:3
 	x11-libs/libX11
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	x11-themes/xapp-symbolic-icon-theme
+"
 BDEPEND="
 	app-alternatives/lex
 	app-alternatives/yacc

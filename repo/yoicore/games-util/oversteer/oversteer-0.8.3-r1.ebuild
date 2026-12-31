@@ -44,6 +44,12 @@ src_configure() {
 	meson_src_configure
 }
 
+src_install() {
+	meson_src_install
+	# yoiCore: meson writes the build-time python wrapper into the shebang
+	python_fix_shebang "${ED}"/usr/bin/oversteer
+}
+
 src_test() {
 	# Skip the appstream file test as it requires network access.
 	sed -i 's~appstream_util.found()~false~' "${S}/data/meson.build" || die

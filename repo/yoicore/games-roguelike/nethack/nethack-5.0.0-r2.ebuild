@@ -184,7 +184,7 @@ src_install() {
 		mkdir -p "${ED}/etc/X11/app-defaults/" || die "Failed to make app-defaults directory"
 		mv "${ED}/usr/$(get_libdir)/nethack/NetHack.ad" "${ED}/etc/X11/app-defaults/" || die "Failed to move NetHack.ad"
 
-		make_desktop_entry --eapi9 ${PN} -n Nethack
+		make_desktop_entry --eapi9 ${PN} -n Nethack -e "Terminal=true"
 
 		pushd "${S}"/win/X11 >/dev/null || die
 		newicon nh_icon.xpm nethack.xpm

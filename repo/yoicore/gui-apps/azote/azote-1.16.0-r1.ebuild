@@ -24,10 +24,13 @@ IUSE="avif heif jpegxl"
 
 RDEPEND="
 	dev-cpp/gtkmm:3.0
+	dev-libs/libayatana-appindicator
 	dev-python/pillow[${PYTHON_USEDEP}]
 	dev-python/pygobject:3=[${PYTHON_USEDEP}]
+	dev-python/python-xlib[${PYTHON_USEDEP}]
 	dev-python/pyyaml[${PYTHON_USEDEP}]
 	dev-python/send2trash[${PYTHON_USEDEP}]
+	media-gfx/feh
 	heif? ( dev-python/pillow-heif )
 	jpegxl? ( dev-python/pillow-jxl-plugin )
 "

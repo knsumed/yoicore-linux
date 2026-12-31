@@ -49,6 +49,9 @@ src_prepare() {
 	sed \
 		's#XDG_DATA_DIRS=\(.*\) gjs#XDG_DATA_DIRS=\1:/usr/local/share/:/usr/share/ gjs#' \
 		-i src/bin.js || die
+
+	# yoiCore: libadwaita aborts when it is asked for the style before gtk_init()
+	sed -i 's/^  Adw.StyleManager.get_default/  Adw.init();\n&/' src/application.js || die
 }
 
 # only data files validators, skip them

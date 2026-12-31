@@ -20,6 +20,7 @@ IUSE=""
 RDEPEND="
 	>=dev-qt/qtbase-${QTMIN}:6[concurrent,gui,widgets,xml]
 	>=dev-qt/qtdeclarative-${QTMIN}:6[widgets]
+	>=dev-qt/qtscxml-${QTMIN}:6[qml]
 	>=dev-qt/qtsvg-${QTMIN}:6
 	>=kde-frameworks/karchive-${KFMIN}:6
 	>=kde-frameworks/kconfig-${KFMIN}:6

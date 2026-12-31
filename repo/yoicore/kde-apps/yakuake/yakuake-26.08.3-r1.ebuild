@@ -58,6 +58,13 @@ BDEPEND="
 	dev-util/wayland-scanner
 "
 
+src_prepare() {
+	ecm_src_prepare
+	# yoiCore: outside Plasma nothing answers for global shortcuts: the list is
+	# empty and the first start crashed
+	sed -i 's/shortcut(action)\.first()/shortcut(action).value(0)/' app/firstrundialog.cpp || die
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DWITH_X11=$(usex X)

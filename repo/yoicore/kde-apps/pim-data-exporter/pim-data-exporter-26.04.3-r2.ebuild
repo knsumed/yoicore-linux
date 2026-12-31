@@ -50,7 +50,9 @@ DEPEND="
 	>=kde-frameworks/kxmlgui-${KFMIN}:6
 	telemetry? ( >=kde-frameworks/kuserfeedback-${KFMIN}:6 )
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	=kde-apps/kdepim-runtime-${PVCUT}*:6
+"
 
 PATCHES=( "${WORKDIR}/${PATCHSET}/${PN}.patch" ) # bug #979240
 

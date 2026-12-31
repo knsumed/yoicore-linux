@@ -21,7 +21,17 @@ DEPEND="
 	media-sound/fluidsynth:=
 	net-libs/enet:1.3=
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	gnome-extra/zenity
+"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	# yoiCore: the launcher is written for flatpak (/app, XDG_DATA_HOME always set)
+	sed -i -e 's:/app/:/usr/:' \
+		-e '1a : "${XDG_DATA_HOME:=$HOME/.local/share}"; mkdir -p "$XDG_DATA_HOME"' \
+		static/linux/dunedynasty-launcher || die
+	cmake_src_prepare
+}
