@@ -69,7 +69,10 @@ DEPEND="
 		x11-libs/gdk-pixbuf:2
 	)
 	lastfm? ( >=media-libs/liblastfm-1.1.0_pre20241124 )
-	mariadb? ( dev-db/mariadb-connector-c:= )
+	mariadb? (
+		dev-db/mariadb:=[server]
+		dev-db/mariadb-connector-c:=
+	)
 	!mariadb? ( dev-db/mysql-connector-c:= )
 	mtp? ( media-libs/libmtp )
 	podcast? ( >=media-libs/libmygpo-qt-1.1.0_pre20240811 )
@@ -88,7 +91,8 @@ BDEPEND="${PYTHON_DEPS}
 
 src_configure() {
 	local mycmakeargs=(
-		-DWITH_EMBEDDED_DB=OFF
+		# yoiCore: its own database in the home directory, no server to set up
+		-DWITH_EMBEDDED_DB=$(usex mariadb)
 		-DWITH_MP3Tunes=OFF
 		-DWITH_PLAYER=ON
 		-DWITH_UTILITIES=ON
@@ -110,46 +114,5 @@ src_configure() {
 pkg_postinst() {
 	xdg_pkg_postinst
 
-	pkg_is_installed() {
-		echo "${1} ($(has_version ${1} || echo "not ")installed)"
-	}
-
-	db_name() {
-		use mariadb && echo "MariaDB" || echo "MySQL"
-	}
-
 	optfeature "Audio CD support" "kde-apps/audiocd-kio:6"
-
-	if [[ -z ${REPLACING_VERSIONS} ]]; then
-		elog "You must configure ${PN} to use an external database server."
-		elog " 1. Make sure either MySQL or MariaDB is installed and configured"
-		elog "    Checking local system:"
-		elog "      $(pkg_is_installed dev-db/mariadb)"
-		elog "      $(pkg_is_installed dev-db/mysql)"
-		elog "    For preliminary configuration of $(db_name) Server refer to"
-		elog "    https://wiki.gentoo.org/wiki/$(db_name)#Configuration"
-		elog " 2. Ensure 'mysql' service is started and run:"
-		elog "    # emerge --config amarok"
-		elog " 3. Run ${PN} and go to 'Configure Amarok - Database' menu page"
-		elog "    Check 'Use external MySQL database' and press OK"
-		elog
-		elog "For more information please read:"
-		elog "  https://community.kde.org/Amarok/Community/MySQL"
-	fi
-}
-
-pkg_config() {
-	# Create external mysql database with amarok default user/password
-	local AMAROK_DB_NAME="amarokdb"
-	local AMAROK_DB_USER_NAME="amarokuser"
-	local AMAROK_DB_USER_PWD="password"
-
-	einfo "Initializing ${PN} MySQL database 'amarokdb':"
-	einfo "If prompted for a password, please enter your MySQL root password."
-	einfo
-
-	if [[ -e "${EROOT}"/usr/bin/mysql ]]; then
-		"${EROOT}"/usr/bin/mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS ${AMAROK_DB_NAME}; GRANT ALL PRIVILEGES ON ${AMAROK_DB_NAME}.* TO '${AMAROK_DB_USER_NAME}' IDENTIFIED BY '${AMAROK_DB_USER_PWD}'; FLUSH PRIVILEGES;"
-	fi
-	einfo "${PN} MySQL database 'amarokdb' successfully initialized!"
 }

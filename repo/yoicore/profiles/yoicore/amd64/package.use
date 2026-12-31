@@ -1296,3 +1296,5 @@ sci-electronics/pcb gui
 x11-misc/redshift geoclue
 # prxs builds modules for it: useless when the server loads none.
 net-ftp/proftpd dso
+# its database is the embedded server of MariaDB: without it no collection
+media-sound/amarok mariadb

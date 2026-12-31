@@ -459,7 +459,9 @@ src_configure() {
 			-DMYSQL_USER=mysql
 			-DDISABLE_SHARED=$(usex static YES NO)
 			-DWITH_DEBUG=$(usex debug)
-			-DWITH_EMBEDDED_SERVER=OFF
+			# yoiCore: libmariadbd.so, the database of Amarok; its parts need -fPIC
+			-DWITH_EMBEDDED_SERVER=ON
+			-DCMAKE_POSITION_INDEPENDENT_CODE=ON
 			-DWITH_PROFILING=$(usex profiling)
 		)
 
@@ -763,6 +765,12 @@ src_install() {
 
 	# Remove dangling symlink
 	rm "${ED}/usr/$(get_libdir)/libmariadb.a" || die
+
+	if use server ; then
+		# yoiCore: only the shared library is used; the rest holds a whole server each
+		rm "${ED}"/usr/bin/{mariadb,mysql}*{-,_}embedded || die
+		use static || rm "${ED}/usr/$(get_libdir)"/lib{mariadbd,mysqld}.a || die
+	fi
 
 	# Remove broken SST scripts that are incompatible
 	local scriptremove
