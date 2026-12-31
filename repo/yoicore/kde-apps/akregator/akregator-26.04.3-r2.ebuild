@@ -52,7 +52,7 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 
 src_prepare() {
-	# yoiCore: the exporter never opened the archive: always an empty export, then a crash.
+	# yoiCore: the exporter never opened the archive index and crashed at its end.
 	sed -i -e 's/^    Storage storage;$/&\n    storage.open(false);/' export/akregatorstorageexporter.cpp || die
 	grep -q 'storage.open' export/akregatorstorageexporter.cpp || die
 	ecm_src_prepare
