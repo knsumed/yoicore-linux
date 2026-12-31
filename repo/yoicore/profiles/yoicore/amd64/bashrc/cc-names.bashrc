@@ -10,10 +10,11 @@ if [[ ${EBUILD_PHASE} == @(prepare|configure|compile|test|install) ]]; then
 			chmod +x "${T}/cc-names/${_name%%=*}" || die
 		done
 		unset _name
+		# Only once: an ebuild may export its own ones for the later phases.
+		export CC=cc CXX=c++ CPP=cpp LD=ld AR=ar NM=nm RANLIB=ranlib STRIP=strip
+		export OBJCOPY=objcopy OBJDUMP=objdump READELF=readelf
 	fi
 	[[ ${PATH} == "${T}/cc-names:"* ]] || export PATH="${T}/cc-names:${PATH}"
-	export CC=cc CXX=c++ CPP=cpp LD=ld AR=ar NM=nm RANLIB=ranlib STRIP=strip
-	export OBJCOPY=objcopy OBJDUMP=objdump READELF=readelf
 
 	# CMake and some configure scripts write the whole path.
 	post_src_install() {

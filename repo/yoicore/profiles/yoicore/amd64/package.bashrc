@@ -295,4 +295,10 @@ x11-libs/wxGTK  cc-names.bashrc
 sci-geosciences/grass  cc-names.bashrc
 sci-mathematics/frama-c  cc-names.bashrc
 sci-chemistry/mpqc  cc-names.bashrc
-sci-physics/rivet  cc-names.bashrc
+app-editors/xemacs  cc-names.bashrc
+dev-ml/camlidl  cc-names.bashrc
+dev-scheme/cyclone  cc-names.bashrc
+dev-scheme/scm  cc-names.bashrc
+dev-scheme/stklos  cc-names.bashrc
+net-analyzer/net-snmp  cc-names.bashrc
+sys-block/nbdkit  cc-names.bashrc
