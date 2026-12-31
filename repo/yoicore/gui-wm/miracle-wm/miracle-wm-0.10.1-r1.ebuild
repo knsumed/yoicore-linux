@@ -38,6 +38,9 @@ COMMON_DEPEND="
 "
 RDEPEND="
 	${COMMON_DEPEND}
+	gui-apps/fuzzel
+	gui-apps/waybar
+	gui-terms/foot
 	sys-apps/dbus
 	x11-misc/dex
 	systemd? (

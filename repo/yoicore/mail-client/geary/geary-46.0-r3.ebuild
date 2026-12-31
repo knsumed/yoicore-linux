@@ -41,7 +41,10 @@ DEPEND="
 	>=dev-libs/libxml2-2.7.8:2=
 	ytnef? ( >=net-mail/ytnef-1.9.3 )
 "
+# yoiCore: it cannot go on without a Secret Service that starts on demand; KWallet
+# has no such start
 RDEPEND="${DEPEND}
+	gnome-base/gnome-keyring
 	gnome-base/gsettings-desktop-schemas
 "
 BDEPEND="

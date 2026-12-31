@@ -959,7 +959,11 @@ DEPEND="
 	x11-libs/libxcb
 	x11-libs/libxkbcommon[X]
 "
-RDEPEND="${DEPEND}"
+# yoiCore: it cannot go on without a Secret Service that starts on demand; KWallet
+# has no such start
+RDEPEND="${DEPEND}
+	gnome-base/gnome-keyring
+"
 
 src_configure() {
 	export PKG_CONFIG_ALLOW_CROSS=1
@@ -995,7 +999,6 @@ src_test() {
 pkg_postinst() {
 	xdg_pkg_postinst
 
-	optfeature "archive encryption key storage via Secret Service" virtual/secret-service
 	optfeature "colour emoji in messages and reactions" media-fonts/noto-emoji
 	optfeature "file picker for attachments" sys-apps/xdg-desktop-portal
 }

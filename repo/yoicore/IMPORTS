@@ -9280,7 +9280,7 @@ net-libs/signon-oauth2-0.25_p20210102-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed2
 net-libs/signon-ui-0.15_p20231016-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 kde-apps/kaddressbook-26.04.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 kde-apps/kdepim-runtime-26.04.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-kde-apps/kajongg-26.08.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+kde-apps/kajongg-26.08.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 kde-apps/kalarm-26.08.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 kde-plasma/kdesu-gui-6.7.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 kde-plasma/kscreenlocker-6.7.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -9761,7 +9761,7 @@ www-apps/zeppelin-bin-0.11.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	202
 acct-group/zeppelin-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-user/zeppelin-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mail-client/bower-1.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-mail-client/geary-46.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+mail-client/geary-46.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mail-client/mutt-wizard-3.3.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mail-client/thunderbird-153.9.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 mail-client/thunderbird-l10n-153.9.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -12080,7 +12080,7 @@ gui-libs/xdg-desktop-portal-termfilechooser-1.5.0	guru@889bbb2e26b5ca9e94e930d12
 gui-libs/qml-niri-0.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-libs/libsfdo-0.1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 gui-wm/canoe-0.7.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-gui-wm/miracle-wm-0.10.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+gui-wm/miracle-wm-0.10.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-libs/mir-2.28.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/ashell-0.12.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 gui-apps/aylurs-gtk-shell-1.8.2-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -18004,7 +18004,7 @@ games-puzzle/arrows-0.6-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 games-puzzle/atris-1.0.7	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 kde-plasma/union-6.8.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 mail-client/betterbird-bin-153.9.0_p15	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-mail-client/convey-51.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+mail-client/convey-51.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 mail-client/hap-3.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 mail-client/mailspring-bin-1.25.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 mail-client/proton-mail-bin-1.12.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -19323,7 +19323,7 @@ dev-util/pkgconf-3.0.11	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-
 dev-util/tombi-1.12.11	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
 gnustep-apps/sogo-5.12.14-r1	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
 gnustep-libs/sope-5.12.14	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
-gui-apps/zapfast-0.23.0	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
+gui-apps/zapfast-0.23.0-r1	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
 gui-libs/xdg-desktop-portal-wlr-0.8.5	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 gui-wm/gamescope-3.17.4	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24	testing
 kde-misc/tellico-4.3.1	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24

@@ -48,6 +48,9 @@ RDEPEND="
 	tnef? ( >=net-mail/ytnef-1.9.3 )
 "
 DEPEND="${RDEPEND}"
+# yoiCore: it cannot go on without a Secret Service that starts on demand; KWallet
+# has no such start
+RDEPEND+=" gnome-base/gnome-keyring"
 BDEPEND="
 	$(vala_depend)
 	dev-libs/appstream

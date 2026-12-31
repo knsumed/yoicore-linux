@@ -38,5 +38,7 @@ RDEPEND="${DEPEND}
 
 src_prepare() {
 	python_fix_shebang src
+	# yoiCore: a new user has no ~/.config: the first start crashed
+	sed -i "s/^\( *\)with open(self.path, 'w'/\1os.makedirs(os.path.dirname(self.path), exist_ok=True)\n&/" src/kdestub.py || die
 	ecm_src_prepare
 }
