@@ -28,6 +28,7 @@ RESTRICT="!test? ( test )"
 RDEPEND="
 	${PYTHON_DEPS}
 	>=dev-python/networkx-2.6[${PYTHON_USEDEP}]
+	dev-python/pyqt6[gui,widgets,${PYTHON_USEDEP}]
 	dev-python/setuptools[${PYTHON_USEDEP}]
 	>=sys-libs/libsepol-3.2:=
 	>=sys-libs/libselinux-3.2:=
@@ -62,6 +63,5 @@ python_test() {
 }
 
 pkg_postinst() {
-	optfeature "apol: graphical SELinux policy analysis tool" \
-		"dev-python/pyqt6[gui,widgets]" "dev-python/pygraphviz"
+	optfeature "graphs in apol" "dev-python/pygraphviz"
 }

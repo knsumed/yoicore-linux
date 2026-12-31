@@ -35,7 +35,7 @@ DOC_CONTENTS="
 Motioneye is run under the motion user installed via the media-video/motion package.
 
 Configuration files are under /etc/motioneye and need to be writable by the motion user.
-Copy /usr/share/doc/motioneye-<version>/motioneye.conf.sample.bz2 to /etc/motioneye/motioneye.conf and edit
+The settings are in /etc/motioneye/motioneye.conf.
 Logs are located by default under /var/log/motioneye and must be writable by the motion user.
 Videos are saved by default under /var/lib/motioneye and must be writable by the motion user.
 
@@ -53,12 +53,13 @@ src_install() {
 	diropts -omotion -gmotion
 	keepdir /var/lib/${PN}
 	keepdir /var/log/${PN}
-	dodir /etc/${PN}
+	keepdir /etc/${PN}
 	insopts -m 660 -omotion -gmotion
 	insinto /etc/${PN}
-	dodoc "$S/${PN}/extra/${PN}.conf.sample"
+	newins "$S/${PN}/extra/${PN}.conf.sample" ${PN}.conf
 
-	newinitd "$S/${PN}/extra/${PN}.sysv" "${PN}"
+	# yoiCore: upstream's script needs /lib/lsb and /usr/local/bin
+	newinitd "${FILESDIR}"/${PN}.initd ${PN}
 	systemd_newunit "$S/${PN}/extra/${PN}.systemd" "${PN}.service"
 	readme.gentoo_create_doc
 }

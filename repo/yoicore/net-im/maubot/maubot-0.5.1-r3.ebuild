@@ -29,6 +29,7 @@ RDEPEND="
 	dev-python/jinja2[${PYTHON_USEDEP}]
 	dev-python/mautrix[${PYTHON_USEDEP}]
 	dev-python/packaging[${PYTHON_USEDEP}]
+	dev-python/pkg-resources[${PYTHON_USEDEP}]
 	dev-python/prompt-toolkit[${PYTHON_USEDEP}]
 	dev-python/pycryptodome[${PYTHON_USEDEP}]
 	dev-python/python-olm[${PYTHON_USEDEP}]
@@ -40,6 +41,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	distutils-r1_src_prepare
+	# yoiCore: Python 3.14 makes no event loop by itself any more
+	sed -i 's/asyncio.get_event_loop()/asyncio.new_event_loop()/' \
+		maubot/cli/commands/logs.py maubot/standalone/__main__.py || die
+}
+
 src_install() {
 	distutils-r1_src_install
 
@@ -49,6 +57,9 @@ src_install() {
 	sed -i -e "s/\.\/${PN}.log/\/var\/log\/maubot\/${PN}.log/" "${ED}/usr/example-config.yaml" || die
 	sed -i -e "s/\.\/plugins/\/var\/lib\/maubot\/plugins/g" "${ED}/usr/example-config.yaml" || die
 	sed -i -e "s/\.\/trash/\/var\/lib\/maubot\/trash/g" "${ED}/usr/example-config.yaml" || die
+
+	# yoiCore: the service has no writable working directory
+	sed -i -e "s:sqlite\:maubot.db:sqlite\:/var/lib/maubot/maubot.db:" "${ED}/usr/example-config.yaml" || die
 
 	insinto "/etc/maubot"
 	newins "${ED}/usr/example-config.yaml" "${PN}.yaml"

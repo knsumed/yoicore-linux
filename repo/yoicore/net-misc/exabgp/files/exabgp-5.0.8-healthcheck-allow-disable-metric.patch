@@ -6,7 +6,7 @@ index 7a3a4d416..b14266688 100644
      g.add_argument('--label', default=None, help='use the provided label to match setup ip addresses')
      g.add_argument('--label-exact-match', default=False, action='store_true', help='use the provided label to exactly match setup ip addresses, not a prefix match')
      g.add_argument('--start-ip', metavar='N', type=int, default=0, help='index of the first IP in the list of IP addresses')
-+    g.add_argument('--no-metric', type="store_true", default=False, help="don't send metrics when updating announcements")
++    g.add_argument('--no-metric', action='store_true', default=False, help="don't send metrics when updating announcements")
      g.add_argument('--up-metric', metavar='M', type=int, default=100, help='first IP get the metric M when the service is up')
      g.add_argument('--down-metric', metavar='M', type=int, default=1000, help='first IP get the metric M when the service is down')
      g.add_argument('--disabled-metric', metavar='M', type=int, default=500, help='first IP get the metric M when the service is disabled')

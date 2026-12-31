@@ -86,6 +86,10 @@ pkg_setup() {
 src_prepare() {
 	distutils-r1_src_prepare
 
+	# yoiCore: protobuf 7 has no field labels any more
+	sed -i "s/field\.label == FD\.LABEL_REPEATED/field.is_repeated/" \
+		lib/pycriu/images/pb2dict.py || die
+
 	if ! use doc; then
 		sed -i 's_\(install: \)install-man _\1_g' Makefile.install || die
 	fi
@@ -196,10 +200,13 @@ python_install() {
 		CRIU_VERSION_SUBLEVEL=$(ver_cut 3)
 
 	distutils-r1_python_install
+	# yoiCore: crit imports it, but upstream installs it only with pip
+	python_domodule "${S}"/lib/pycriu
 }
 
 src_install() {
 	criu_emake DESTDIR="${D}" install
+	find lib/pycriu '(' -name Makefile -o -name .gitignore ')' -delete || die
 
 	pushd crit >/dev/null || die
 	criu_python distutils-r1_src_install

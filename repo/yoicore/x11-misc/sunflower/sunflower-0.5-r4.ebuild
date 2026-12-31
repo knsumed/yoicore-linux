@@ -38,4 +38,9 @@ src_prepare() {
 
 	# Upstream's get_version requires a lot of BDEPENDS we do not want.
 	sed 's%version=get_version()%version="0.5"%g' -i setup.py
+
+	# yoiCore: a new user has no ~/.config yet, and then there was no path at all
+	sed -i -e "/^\tif os.path.isdir(config_directory):/d" \
+		-e "s/^\t\(\treturn os.path.join(config_directory, 'sunflower')\)/\1/" \
+		sunflower/common.py || die
 }

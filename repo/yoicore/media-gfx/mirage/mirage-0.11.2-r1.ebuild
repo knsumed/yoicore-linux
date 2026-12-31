@@ -26,7 +26,7 @@ SLOT="0"
 RDEPEND="
 	>=dev-python/pygobject-3.29.3[${PYTHON_USEDEP},cairo]
 	>=dev-python/pycairo-1.0.0[${PYTHON_USEDEP}]
-	>=media-libs/gexiv2-0.10[introspection]
+	>=media-libs/gexiv2-0.10:0[introspection]
 	>=media-gfx/exiv2-0.27
 	>=x11-libs/gtk+-3.24.0:3[introspection]
 	x11-libs/libX11

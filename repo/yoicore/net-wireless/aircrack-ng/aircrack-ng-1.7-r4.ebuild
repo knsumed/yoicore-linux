@@ -48,7 +48,11 @@ RDEPEND="${CDEPEND}
 		sys-apps/usbutils
 		sys-apps/pciutils )
 	sys-apps/hwdata
-	airdrop-ng? ( net-wireless/lorcon[python,${PYTHON_USEDEP}] )"
+	airdrop-ng? ( net-wireless/lorcon[python,${PYTHON_USEDEP}] )
+	airgraph-ng? (
+		dev-python/requests[${PYTHON_USEDEP}]
+		media-gfx/graphviz
+	)"
 BDEPEND="airdrop-ng? ( ${DISTUTILS_DEPS} )
 	airgraph-ng? ( ${DISTUTILS_DEPS} )"
 
@@ -104,6 +108,8 @@ src_install() {
 	if use airgraph-ng || use airdrop-ng; then
 		distutils-r1_src_install
 	fi
+	# yoiCore: airgraph-ng looks for the list of makers only there
+	use airgraph-ng && dosym ../hwdata/oui.txt /usr/share/airgraph-ng/oui.txt
 
 	# we don't need aircrack-ng's oui updater, we have our own
 	rm "${ED}"/usr/sbin/airodump-ng-oui-update || die

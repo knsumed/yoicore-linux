@@ -22,6 +22,8 @@ RDEPEND="
 	dev-libs/libpcre2:=
 	dev-libs/openssl:=
 	dev-libs/quickjs-ng
+	dev-util/selenium-manager
+	$(python_gen_cond_dep 'dev-python/selenium[${PYTHON_USEDEP}]')
 	net-misc/curl
 	sys-libs/readline:=
 "
@@ -69,7 +71,6 @@ src_install() {
 pkg_postinst() {
 	elog "Various plugins for ${PN} are also installed to handle many formats."
 	optfeature_header "They may require additional dependencies to function properly:"
-	optfeature "Google Chrome plugin" "dev-python/selenium"
 	optfeature "Microsoft Office files" "app-text/catdoc app-text/docx2txt"
 	optfeature "doc, docx, epub, markdown, rtf files" "app-text/pandoc"
 	optfeature "various media files" "media-video/mpv"

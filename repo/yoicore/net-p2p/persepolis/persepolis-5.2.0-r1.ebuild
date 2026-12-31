@@ -42,6 +42,13 @@ PATCHES=(
 	"${FILESDIR}/${PN}-5.2.0-fix-executable.patch"
 )
 
+src_prepare() {
+	default
+	# yoiCore: a plain window manager does not set this variable
+	sed -i "s/get('XDG_CURRENT_DESKTOP').lower()/get('XDG_CURRENT_DESKTOP', '').lower() or None/" \
+		persepolis/scripts/useful_tools.py || die
+}
+
 src_configure() {
 	python_setup
 	meson_src_configure

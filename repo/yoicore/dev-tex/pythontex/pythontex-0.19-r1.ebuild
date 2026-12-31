@@ -30,6 +30,10 @@ TEXMF=/usr/share/texmf-site
 
 src_compile() {
 	cd ${PN} || die
+	# yoiCore: pdb has neither a print command nor _runscript any more
+	sed -i -e "s/^\( *'args', \)'print', /\1/" \
+		-e "s/^\( *\)syncpdb = SyncPdb()/&\n\1target = pdb._ScriptTarget(mainpyfile)/" \
+		-e "s/\._runscript(mainpyfile)/._run(target)/" syncpdb.py || die
 	rm ${PN}.sty || die
 	VARTEXFONTS="${T}/fonts" latex ${PN}.ins extra || die
 }

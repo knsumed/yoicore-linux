@@ -19,7 +19,9 @@ RESTRICT="test"
 PROPERTIES="test_network"
 
 RDEPEND="
+	dev-python/platformdirs[${PYTHON_USEDEP}]
 	dev-python/structlog[${PYTHON_USEDEP}]
+	dev-python/toml[${PYTHON_USEDEP}]
 	|| (
 		(
 			dev-python/pycurl[${PYTHON_USEDEP}]
