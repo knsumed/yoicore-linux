@@ -29,6 +29,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/ripperx-3.0.2-cxxflags.patch
+	"${FILESDIR}"/ripperx-3.0.2-no-disc-hang.patch
 )
 
 src_prepare() {

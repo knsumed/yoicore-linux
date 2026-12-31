@@ -49,6 +49,8 @@ RDEPEND="${COMMON_DEPEND}
 	dev-lang/perl
 	dev-perl/AnyEvent-I3
 	dev-perl/JSON-XS
+	x11-misc/dmenu
+	x11-misc/i3status
 	!x11-wm/i3"
 
 DOCS=( RELEASE-NOTES-$(ver_cut 1-3) )
@@ -78,7 +80,5 @@ src_install() {
 }
 
 pkg_postinst() {
-	optfeature "Application launcher" x11-misc/dmenu
 	optfeature "Simple screen locker" x11-misc/i3lock
-	optfeature "Status bar generator" x11-misc/i3status
 }

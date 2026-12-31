@@ -44,7 +44,9 @@ PATCHES=(
 src_prepare() {
 	default
 
+	# yoiCore: otherwise its scripts get the ksh of the build machine and it stayed empty
 	mywmiiconf=(
+		BINSH=/bin/sh
 		PREFIX=/usr
 		DOC=/usr/share/doc/${PF}
 		ETC=/etc

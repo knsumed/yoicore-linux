@@ -43,6 +43,9 @@ src_prepare() {
 	# having duplicate list of categories fails on QA
 	sed -i '/^Categories=.*$/d' "${S}"/tym-daemon.desktop "${S}"/tym.desktop || die
 
+	# yoiCore: a service without a window
+	sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${S}"/tym-daemon.desktop || die
+
 	eautoreconf
 }
 

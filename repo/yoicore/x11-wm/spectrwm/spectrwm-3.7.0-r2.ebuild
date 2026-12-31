@@ -29,6 +29,8 @@ DEPEND="
 RDEPEND="
 	${DEPEND}
 	x11-misc/dmenu
+	x11-misc/i3lock
+	x11-terms/xterm
 "
 BDEPEND="virtual/pkgconfig"
 

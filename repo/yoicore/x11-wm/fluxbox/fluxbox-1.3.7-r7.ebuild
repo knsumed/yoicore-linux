@@ -31,6 +31,7 @@ RDEPEND="bidi? ( >=dev-libs/fribidi-0.19.2 )
 	x11-libs/libXrender
 	xinerama? ( x11-libs/libXinerama )
 	x11-misc/dex
+	x11-misc/hsetroot
 	|| ( x11-misc/gxmessage x11-apps/xmessage )"
 
 BDEPEND="bidi? ( virtual/pkgconfig )
@@ -58,11 +59,11 @@ src_prepare() {
 	# Fix bug #551522; 1.3.8 will render this obsolete
 	eapply "${FILESDIR}"/fix-hidden-toolbar.patch
 
-	# Add in the Gentoo -r number to fluxbox -version output.
+	# Add in our -r number to fluxbox -version output.
 	if [[ "${PR}" == "r0" ]] ; then
-		suffix="gentoo"
+		suffix="yoicore"
 	else
-		suffix="gentoo-${PR}"
+		suffix="yoicore-${PR}"
 	fi
 	sed -i \
 		-e "s~\(__fluxbox_version .@VERSION@\)~\1-${suffix}~" \

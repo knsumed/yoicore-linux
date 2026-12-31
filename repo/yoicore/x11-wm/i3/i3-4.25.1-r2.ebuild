@@ -63,6 +63,8 @@ RDEPEND="
 	dev-lang/perl
 	dev-perl/AnyEvent-I3
 	dev-perl/JSON-XS
+	x11-misc/dmenu
+	x11-misc/i3status
 "
 BDEPEND="virtual/pkgconfig"
 
@@ -109,7 +111,5 @@ src_install() {
 
 pkg_postinst() {
 	optfeature_header "There are several packages that may be useful with i3:"
-	optfeature "application launcher" x11-misc/dmenu
 	optfeature "simple screen locker" x11-misc/i3lock
-	optfeature "status bar generator" x11-misc/i3status
 }

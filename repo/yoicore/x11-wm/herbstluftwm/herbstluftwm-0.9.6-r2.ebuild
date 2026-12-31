@@ -52,6 +52,8 @@ DEPEND="
 RDEPEND="
 	${COMMON_DEPEND}
 	app-shells/bash
+	x11-apps/xsetroot
+	x11-misc/dzen:2
 	python? ( ${PYTHON_DEPS} )
 "
 BDEPEND="
