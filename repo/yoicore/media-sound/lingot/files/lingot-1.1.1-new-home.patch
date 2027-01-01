@@ -1,0 +1,12 @@
+--- a/src/lingot.c
++++ b/src/lingot.c
+@@ -113,6 +113,9 @@
+     if ((fp = fopen(LINGOT_CONFIG_FILE_NAME, "r")) == NULL) {
+ 
+         char config_dir[200];
++        // a new user has no ~/.config
++        snprintf(config_dir, sizeof(config_dir), "%s/.config", getenv("HOME"));
++        mkdir(config_dir, 0777);
+         snprintf(config_dir, sizeof(config_dir), "%s/%s/", getenv("HOME"), LINGOT_CONFIG_DIR_NAME);
+         printf("Creating directory %s ...\n", config_dir);
+         int ret = mkdir(config_dir, 0777); // creo el directorio.

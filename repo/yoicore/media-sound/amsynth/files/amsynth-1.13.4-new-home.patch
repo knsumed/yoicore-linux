@@ -1,0 +1,13 @@
+--- a/src/filesystem.cpp
++++ b/src/filesystem.cpp
+@@ -61,6 +61,10 @@
+     user_banks = amsynth_data_dir + "/banks";
+     default_bank = user_banks + "/default";
+ 
++    // a new user has no ~/.config and ~/.local/share
++    create_dir(xdg_config_home);
++    create_dir(home + "/.local");
++    create_dir(xdg_data_home);
+     create_dir(amsynth_config_dir);
+ 
+     if (!exists(controllers)) {
