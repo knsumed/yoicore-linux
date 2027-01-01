@@ -35,3 +35,8 @@ src_prepare() {
 		-e "/\/bin\/sleep/d" \
 	|| die
 }
+
+src_install() {
+	cmake_src_install
+	newinitd "${FILESDIR}"/airsaned.initd airsaned
+}

@@ -80,4 +80,5 @@ python_install() {
 	python_newscript main.py "${PN}"
 
 	systemd_dounit "${FILESDIR}/byparr.service"
+	newinitd "${FILESDIR}"/byparr.initd byparr
 }

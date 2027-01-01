@@ -67,6 +67,7 @@ src_install() {
 	dobin xray
 	systemd_dounit "${FILESDIR}"/xray.service
 	systemd_newunit "${FILESDIR}"/xray_at.service "xray@.service"
+	newinitd "${FILESDIR}"/xray.initd xray
 
 	keepdir /etc/xray
 }

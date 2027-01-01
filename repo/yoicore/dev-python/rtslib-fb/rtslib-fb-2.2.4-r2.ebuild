@@ -38,4 +38,5 @@ python_compile() {
 src_install() {
 	distutils-r1_src_install
 	systemd_dounit "${FILESDIR}/target.service"
+	newinitd "${FILESDIR}"/target.initd target
 }

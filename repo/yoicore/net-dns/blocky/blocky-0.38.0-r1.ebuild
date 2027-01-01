@@ -83,8 +83,8 @@ src_install() {
 	dofishcomp "${PN}".fish
 	newzshcomp "${PN}".zsh _"${PN}"
 
-	# TODO openrc services
 	systemd_newunit "${FILESDIR}"/blocky-0.22.service "${PN}".service
+	newinitd "${FILESDIR}"/blocky.initd blocky
 
 	# docs
 	einstalldocs

@@ -27,6 +27,7 @@ HTML_DOCS=( doc/ferm.html )
 src_install() {
 	dosbin src/{,import-}ferm
 	systemd_dounit ferm.service
+	newinitd "${FILESDIR}"/ferm.initd ferm
 
 	einstalldocs
 	doman doc/*.1

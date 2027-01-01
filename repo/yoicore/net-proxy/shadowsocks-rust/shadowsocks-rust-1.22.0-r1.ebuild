@@ -41,5 +41,7 @@ src_configure() {
 src_install() {
 	systemd_dounit debian/shadowsocks-rust-local@.service
 	systemd_dounit debian/shadowsocks-rust-server@.service
+	newinitd "${FILESDIR}"/ssservice.initd ssservice
+	keepdir /etc/shadowsocks-rust
 	cargo_src_install
 }

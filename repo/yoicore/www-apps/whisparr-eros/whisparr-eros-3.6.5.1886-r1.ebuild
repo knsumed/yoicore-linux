@@ -250,4 +250,5 @@ src_install() {
 	doins "package_info"
 
 	systemd_newunit "${FILESDIR}/whisparr-eros.service" "whisparr-eros.service"
+	newinitd "${FILESDIR}"/whisparr-eros.initd whisparr-eros
 }

@@ -86,6 +86,7 @@ src_install() {
 	dobin forgejo-runner
 
 	systemd_dounit "contrib/forgejo-runner.service"
+	newinitd "${FILESDIR}"/forgejo-runner.initd forgejo-runner
 
 	dodoc "README.md"
 	if use examples; then

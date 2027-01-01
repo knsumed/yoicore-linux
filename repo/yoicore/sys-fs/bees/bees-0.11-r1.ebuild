@@ -74,6 +74,11 @@ pkg_pretend() {
 	fi
 }
 
+src_install() {
+	default
+	newinitd "${FILESDIR}"/beesd.initd beesd
+}
+
 pkg_postinst() {
 	if [[ ${MERGE_TYPE} != buildonly ]]; then
 		elog "Bees recommends running the latest current kernel for performance and"

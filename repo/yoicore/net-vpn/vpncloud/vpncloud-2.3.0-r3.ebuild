@@ -174,6 +174,7 @@ src_install() {
 	insinto /etc/vpncloud
 	doins assets/example.net.disabled
 	systemd_dounit assets/${PN}{-wsproxy,@}.service assets/${PN}.target
+	newinitd "${FILESDIR}"/vpncloud.initd vpncloud
 
 	einstalldocs
 	if use man; then

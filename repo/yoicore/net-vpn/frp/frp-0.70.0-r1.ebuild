@@ -42,6 +42,7 @@ _install() {
 
 	# Install systemd services
 	systemd_dounit "${FILESDIR}/${1}.service"
+	newinitd "${FILESDIR}/${1}.initd" "${1}"
 	systemd_newunit "${FILESDIR}/${1}_at_.service" "${1}@.service"
 
 	# Install config files

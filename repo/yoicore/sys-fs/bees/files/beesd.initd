@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+# Make a link for each btrfs: ln -s beesd /etc/init.d/beesd.UUID, and write /etc/bees/NAME.conf with that UUID
+# (example: /etc/bees/beesd.conf.sample)
+
+description="Deduplication of btrfs"
+uuid="${RC_SVCNAME#*.}"
+command="/usr/sbin/beesd"
+command_args="--no-timestamps ${uuid}"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+start_stop_daemon_args="--nicelevel 19 --ionice idle"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+
+depend() {
+	need localmount
+}
+
+start_pre() {
+	if [ "${RC_SVCNAME}" = beesd ]; then
+		eerror "Make a link for each btrfs: ln -s beesd /etc/init.d/beesd.UUID"
+		eerror "and write /etc/bees/NAME.conf with that UUID (example: /etc/bees/beesd.conf.sample)"
+		return 1
+	fi
+}

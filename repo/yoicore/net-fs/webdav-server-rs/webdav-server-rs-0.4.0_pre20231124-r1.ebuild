@@ -49,4 +49,5 @@ src_install() {
 	newins webdav-server.toml config.toml.example
 
 	systemd_dounit "${FILESDIR}/${PN}.service"
+	newinitd "${FILESDIR}"/webdav-server-rs.initd webdav-server-rs
 }

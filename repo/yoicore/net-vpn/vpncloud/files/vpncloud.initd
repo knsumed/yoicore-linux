@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+# Make a link for each network: ln -s vpncloud /etc/init.d/vpncloud.NAME (reads /etc/vpncloud/NAME.net)
+
+description="Peer-to-peer VPN"
+network="${RC_SVCNAME#*.}"
+command="/usr/bin/vpncloud"
+pidfile="/run/${RC_SVCNAME}.pid"
+command_args="--config /etc/vpncloud/${network}.net --log-file /var/log/${RC_SVCNAME}.log --stats-file /var/log/${RC_SVCNAME}.stats --daemon --pid-file ${pidfile}"
+directory="/etc/vpncloud"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	if [ "${RC_SVCNAME}" = vpncloud ]; then
+		eerror "Make a link for each network: ln -s vpncloud /etc/init.d/vpncloud.NAME"
+		return 1
+	fi
+	[ -f "/etc/vpncloud/${network}.net" ] && return 0
+	eerror "/etc/vpncloud/${network}.net is missing (example: /etc/vpncloud/example.net.disabled)"
+	return 1
+}

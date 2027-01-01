@@ -78,6 +78,7 @@ src_install() {
 	doexe Scripts/database_migration/*.sh
 
 	systemd_newunit Templates/pihole-FTL.systemd pihole-FTL.service
+	newinitd "${FILESDIR}"/pihole-FTL.initd pihole-FTL
 	systemd_dounit \
 		"${FILESDIR}"/pihole-update-gravity-db.{service,timer} \
 		"${FILESDIR}"/pihole-update-macvendor-db.{service,timer}
