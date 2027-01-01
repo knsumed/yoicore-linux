@@ -2,13 +2,13 @@
 
 start() {
 	ebegin "Starting Regina stack"
-	start-stop-daemon --start --pidfile /var/run/rxstack.pid \
-		--exec /usr/bin/rxstack -- -d
+	start-stop-daemon --start --background --make-pidfile \
+		--pidfile /run/rxstack.pid --exec /usr/bin/rxstack
 	eend $?
 }
 
 stop() {
 	ebegin "Stopping Regina stack"
-	start-stop-daemon --stop --exec /usr/bin/rxstack
+	start-stop-daemon --stop --pidfile /run/rxstack.pid
 	eend $?
 }

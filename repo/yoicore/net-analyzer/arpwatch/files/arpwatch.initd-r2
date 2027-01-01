@@ -18,12 +18,7 @@ command_args="
 "
 
 depend() {
-	if [ -f "/proc/net/vlan/${ARPWATCH_IFACE}" ]; then
-		_if=$(grep -i "device" /proc/net/vlan/${ARPWATCH_IFACE} |awk '{print $2;}')
-	else
-		_if=${ARPWATCH_IFACE}
-	fi
-	need "net.${_if}"
+	use net
 }
 
 start_pre() {

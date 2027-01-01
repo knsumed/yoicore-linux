@@ -13,5 +13,6 @@ depend() {
 
 start_pre() {
     checkpath -d -o sagan /run/sagan
-    checkpath -p -o sagan -m 0644 /run/sagan/sagan.fifo
+    # yoiCore: the FIFO of /etc/sagan.yaml
+    checkpath -p -o sagan -m 0644 /var/sagan/fifo/sagan.fifo
 }

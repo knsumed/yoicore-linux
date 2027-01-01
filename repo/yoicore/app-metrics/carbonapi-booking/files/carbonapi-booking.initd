@@ -8,6 +8,7 @@ carbonapi_config=${CONFIG_FILE:-/etc/carbonapi/${SVCNAME}.yaml}
 
 command="/usr/bin/carbonapi"
 command_args="-config ${carbonapi_config}"
+required_files="${carbonapi_config}"
 pidfile="/run/carbonapi/${SVCNAME}.pid"
 user=${USER:-carbon}
 group=${GROUP:-carbon}

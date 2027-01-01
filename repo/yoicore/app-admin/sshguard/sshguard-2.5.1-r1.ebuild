@@ -22,6 +22,7 @@ DEPEND="
 	app-alternatives/lex
 "
 RDEPEND="
+	net-firewall/nftables
 	virtual/logger
 "
 DOCS=(
@@ -52,6 +53,9 @@ src_install() {
 
 	insinto /etc
 	newins examples/sshguard.conf.sample sshguard.conf
+	# yoiCore: without a backend it does not start; this one makes its own table.
+	sed -i -e '0,/^#BACKEND=.*/s::BACKEND="/usr/libexec/sshg-fw-nft-sets":' "${ED}"/etc/sshguard.conf || die
+	grep -q '^BACKEND=' "${ED}"/etc/sshguard.conf || die
 
 	systemd_dounit "${S}"/examples/sshguard.service
 }

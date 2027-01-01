@@ -9,8 +9,9 @@ depend() {
 
 start() {
 	ebegin "Starting Heimdal kadmind"
-		/usr/sbin/kadmind "${OPTIONS}" &
-		echo $! > /var/run/heimdal-kadmind.pid
+	start-stop-daemon --start --quiet --background --make-pidfile \
+		--pidfile /run/heimdal-kadmind.pid \
+		--exec /usr/sbin/kadmind -- ${OPTIONS}
 	eend $?
 }
 

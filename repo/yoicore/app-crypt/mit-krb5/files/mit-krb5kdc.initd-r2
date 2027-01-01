@@ -11,6 +11,13 @@ depend() {
 	use net
 }
 
+start_pre() {
+	[ -n "${KRB5_CONFIG}" ] || [ -f /etc/krb5.conf ] && return 0
+	eerror "Write /etc/krb5.conf first (example: /etc/krb5.conf.example),"
+	eerror "then create the database: kdb5_util create -s"
+	return 1
+}
+
 start() {
 	ebegin "Starting $daemon"
 	start-stop-daemon --start --quiet --exec ${exec} -- ${KDC_OPTS} 1>&2

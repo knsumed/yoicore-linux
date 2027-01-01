@@ -8,7 +8,7 @@ depend() {
 }
 
 checkconfig() {
-	if [ ! -f ${CONMUX_CONFIG} ]; then
+	if [ ! -f "${CONMUX_CONFIG}" ]; then
 		eerror ""
 		eerror "No conmux configuration file was found!"
 		eerror "Please read the conmux README file."

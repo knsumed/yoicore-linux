@@ -45,14 +45,14 @@ src_install() {
 	doexe bin/*
 
 	insinto /etc/docker/registry
-	newins cmd/registry/config-example.yml config.yml.example
+	newins cmd/registry/config-example.yml config.yml
 
 	newinitd "${FILESDIR}/registry.initd" registry
 	newconfd "${FILESDIR}/registry.confd" registry
 	systemd_dounit "${FILESDIR}/registry.service"
 
-	keepdir /var/log/registry
-	fowners registry:registry /var/log/registry
+	keepdir /var/log/registry /var/lib/registry
+	fowners registry:registry /var/log/registry /var/lib/registry
 
 	insinto /etc/logrotate.d
 	newins "${FILESDIR}/registry.logrotated" registry

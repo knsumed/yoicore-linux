@@ -24,6 +24,13 @@ start_pre() {
            --mode 0755 \
            --owner clamav:clamav \
            "/run/clamav"
+
+  # yoiCore: the daemon only says "Can't open file or directory".
+  local db="$(sed -n 's/^DatabaseDirectory[[:space:]]*//p' /etc/clamav/clamd.conf)"
+  if [ -z "$(ls -A "${db:-/var/lib/clamav}" 2>/dev/null | grep -v '^\.')" ]; then
+    eerror "No virus database yet. Download it with: freshclam"
+    return 1
+  fi
 }
 
 reload() {

@@ -40,6 +40,8 @@ src_install() {
 
 	newinitd "${FILESDIR}"/init.d-2.3 mysql
 	newinitd "${FILESDIR}"/init.d-supervise-2.3 mysql-supervise
+	# yoiCore: it looked for /etc/mysql-supervise/my.cnf without one.
+	newconfd "${FILESDIR}"/conf.d-2.0 mysql-supervise
 
 	# systemd unit installation
 	exeinto /usr/libexec

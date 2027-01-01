@@ -17,7 +17,10 @@ shell=/bin/sh
 su=/bin/su
 
 start_pre() {
-	generate
+	generate && return 0
+	eerror "No database: --local needs Haskell packages with documentation."
+	eerror "For an index of Stackage set HOOGLE_GENERATE_ARGS=\"+RTS -N\" in /etc/conf.d/hoogle"
+	return 1
 }
 
 generate() {

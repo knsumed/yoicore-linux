@@ -18,16 +18,17 @@ checkconfig() {
 }
 
 start() {
+	checkconfig || return 1
 	ebegin "Starting TeeWorlds"
 	start-stop-daemon --start --background --pidfile "${PIDFILE}" \
-		--make-pidfile -d ${GAME_DIRECTORY} --user games \
+		--make-pidfile -d ${GAME_DIRECTORY} --user nobody \
 		--exec ${GAME_DIRECTORY}/teeworlds_srv -- -f ${CONFIG}
 	eend $?
 }
 
 reload() {
 	ebegin "Reloading TeeWorlds configs and restarting processes"
-	start-stop-daemon --stop --oknodo --user games \
+	start-stop-daemon --stop --oknodo --user nobody \
     		--pidfile "${PIDFILE}" --signal HUP \
 		--exec ${GAME_DIRECTORY}/teeworlds_srv -- -f ${CONFIG}
 	eend $?

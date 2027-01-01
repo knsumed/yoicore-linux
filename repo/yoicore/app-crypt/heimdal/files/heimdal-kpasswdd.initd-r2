@@ -10,7 +10,7 @@ depend() {
 start() {
 	ebegin "Starting Heimdal kpasswdd"
 	start-stop-daemon --background --start --quiet --exec \
-		/usr/sbin/kpasswdd -- "${OPTIONS}"
+		/usr/sbin/kpasswdd -- ${OPTIONS}
 	eend $?
 }
 

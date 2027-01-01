@@ -15,3 +15,10 @@ description="Clean up podman transient data"
 command_user="${RUN_AS_USER:-root:root}"
 command="/usr/bin/podman"
 command_args="--log-level ${LOG_LEVEL:-info} system prune --external"
+
+# yoiCore: it ends at once; as a daemon its status would be "crashed".
+start() {
+	ebegin "Cleaning up podman transient data"
+	su -s /bin/sh -c "${command} ${command_args}" "${command_user%%:*}"
+	eend $?
+}

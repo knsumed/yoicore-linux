@@ -18,7 +18,7 @@ KEYWORDS="amd64"
 RDEPEND+="
 		>=virtual/jdk-11
 		app-admin/puppet-agent[puppetdb?]"
-DEPEND+="acct-user/puppet
+RDEPEND+=" acct-user/puppet
 	acct-group/puppet"
 
 src_prepare() {

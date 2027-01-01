@@ -6,7 +6,11 @@ depend() {
 	use dns
 }
 
+start_pre() {
+	checkpath --directory --owner root:root --mode 00755 /run/bareos
+}
+
 command="/usr/sbin/bareos-fd"
-command_args="-f ${DIR_OPTIONS}"
+command_args="-f ${FD_OPTIONS}"
 command_background="true"
 pidfile="/run/bareos/bareos-fd.9102.pid"

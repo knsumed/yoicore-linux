@@ -343,6 +343,8 @@ src_install() {
 	# Install svnserve init-script and xinet.d snippet, bug #43245.
 	newinitd "${FILESDIR}"/svnserve.initd3 svnserve
 	newconfd "${FILESDIR}"/svnserve.confd svnserve
+	# yoiCore: its --root; it does not start without the directory.
+	keepdir /var/svn
 	insinto /etc/xinetd.d
 	newins "${FILESDIR}"/svnserve.xinetd svnserve
 

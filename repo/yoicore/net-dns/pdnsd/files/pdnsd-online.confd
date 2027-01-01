@@ -4,4 +4,4 @@
 # For instance if you use a PPP connection on ppp0 to connect, set
 #   rc_need="net.ppp0"
 
-rc_need="net.lo"
+rc_need="loopback"

@@ -8,6 +8,15 @@ depend() {
 	need net
 }
 
+start_pre() {
+	case " ${ARGS} " in
+		*" --gameid"*|*" --world"*|*" --config"*) return 0 ;;
+	esac
+	eerror "Choose a game: add --gameid ID to ARGS in /etc/conf.d/${RC_SVCNAME}"
+	eerror "(games: https://content.luanti.org, unpacked in /usr/share/minetest/games)"
+	return 1
+}
+
 start() {
 	ebegin "starting server"
 	start-stop-daemon \

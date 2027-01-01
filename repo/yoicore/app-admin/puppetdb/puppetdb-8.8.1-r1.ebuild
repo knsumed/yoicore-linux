@@ -15,7 +15,7 @@ IUSE=""
 KEYWORDS="amd64"
 
 RDEPEND+=">=virtual/jdk-11"
-DEPEND+="acct-user/puppetdb
+RDEPEND+=" acct-user/puppetdb
 	acct-group/puppetdb"
 
 src_prepare() {

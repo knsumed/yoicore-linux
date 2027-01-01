@@ -1,2 +1,2 @@
 # arguments for clair config
-command_args="-config=/etc/clair/config.yaml"
+command_args="-conf=/etc/clair/config.yaml"

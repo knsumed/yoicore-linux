@@ -393,7 +393,7 @@ src_install() {
 				case "${mydbtype}" in
 					sqlite3)
 						# sqlite databases don't have a daemon
-						sed -i -e 's/need "%database%"/:/g' "${T}/${script}".initd || die
+						sed -i -e 's/need %database%/:/g' "${T}/${script}".initd || die
 						;;
 					*)
 						# all other databases have daemons

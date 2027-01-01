@@ -17,6 +17,7 @@ KEYWORDS="amd64"
 
 DEPEND="acct-group/chrony_exporter
 		acct-user/chrony_exporter"
+RDEPEND="${DEPEND}"
 
 BDEPEND="
 	>=dev-lang/go-1.27.0
