@@ -54,6 +54,7 @@ COMMON_DEPS="
 	gui? (
 		dev-qt/qt5compat:6
 		dev-qt/qtbase:6[gui,opengl,network,widgets]
+		dev-qt/qttools:6[assistant]
 		media-libs/fontconfig:=
 		media-libs/freetype:=
 		virtual/glu

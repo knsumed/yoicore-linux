@@ -26,6 +26,7 @@ RDEPEND="
 	dev-libs/mxml:0
 	media-libs/liblo
 	media-libs/opencv
+	sci-libs/onnxruntime
 	virtual/opengl
 	winebridge? ( virtual/wine )
 "

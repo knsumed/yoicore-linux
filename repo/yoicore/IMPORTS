@@ -3180,7 +3180,7 @@ app-dicts/gnome-dictionary-40.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20ea
 dev-util/codespell-2.4.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-text/mdbook-0.5.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-text/cmark-gfm-0.29.0.13-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-app-text/htmldoc-1.9.24-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+app-text/htmldoc-1.9.24-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-text/xmlstarlet-1.7.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-text/odt2txt-0.5-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-text/ocrad-0.29-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -3370,7 +3370,7 @@ games-emulation/stella-7.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 games-emulation/lxdream-0.9.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 games-emulation/emutos-1.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-emulation/86Box-6.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
-app-emulation/bochs-3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
+app-emulation/bochs-3.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-emulation/dosemu-1.4.1_pre20130107-r7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 app-emulation/fs-uae-3.2.35	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
 app-emulation/fs-uae-launcher-3.2.35	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21	testing
@@ -17622,7 +17622,7 @@ games-util/leshade-2.5.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-1
 games-util/lgogdownloader-3.21	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/libtess2-1.0.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 games-util/linux-wbfs-manager-0.1.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-games-util/linuxtrack-qt6-wayland-1.4.10-r2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+games-util/linuxtrack-qt6-wayland-1.4.10-r3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-util/xdelta-1.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 games-util/mcrcon-0.7.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 games-util/minigalaxy-1.4.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -19493,7 +19493,7 @@ sci-mathematics/cadical-3.0.0	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	20
 sci-mathematics/cgal-6.2	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 sci-mathematics/maxima-5.50.0-r1	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 sci-mathematics/normaliz-3.11.0	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
-sci-mathematics/octave-11.1.0-r3	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
+sci-mathematics/octave-11.1.0-r4	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 sci-mathematics/unuran-1.12.0	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 sci-mathematics/wxmaxima-26.06.2	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24
 sci-mathematics/z3-5.4.1	gentoo@ef12b736416ea62199232ace01eb12e23f8430c1	2026-12-24

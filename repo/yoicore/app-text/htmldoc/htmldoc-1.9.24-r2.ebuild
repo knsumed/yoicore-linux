@@ -28,6 +28,7 @@ DEPEND="
 	>=media-libs/libpng-1.6:0=
 	virtual/zlib:=
 	fltk? ( >=x11-libs/fltk-1.3:1= )
+	fltk? ( x11-libs/libXpm )
 "
 RDEPEND="${DEPEND}"
 

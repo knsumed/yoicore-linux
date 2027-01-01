@@ -40,8 +40,8 @@ BDEPEND="
 "
 
 # Linked whenever the build finds them.
-RDEPEND+=" dev-libs/libltdl"
-DEPEND+=" dev-libs/libltdl"
+RDEPEND+=" dev-libs/libltdl X? ( x11-libs/libXrandr )"
+DEPEND+=" dev-libs/libltdl X? ( x11-libs/libXrandr )"
 
 src_prepare() {
 	default
