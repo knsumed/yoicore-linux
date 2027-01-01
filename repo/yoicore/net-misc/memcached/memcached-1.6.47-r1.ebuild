@@ -117,8 +117,7 @@ src_install() {
 }
 
 pkg_postinst() {
-	elog "With this version of Memcached Gentoo now supports multiple instances."
+	elog "Memcached supports multiple instances."
 	elog "To enable this you should create a symlink in /etc/init.d/ for each instance"
 	elog "to /etc/init.d/memcached and create the matching conf files in /etc/conf.d/"
-	elog "Please see Gentoo bug #122246 for more info"
 }

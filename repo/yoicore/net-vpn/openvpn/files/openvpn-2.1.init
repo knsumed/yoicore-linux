@@ -87,7 +87,7 @@ start() {
 		# Warn about setting scripts as we override them
 		if grep -Eq "^[ 	]*(up|down)[ 	].*" "${VPNCONF}" ; then
 			ewarn "WARNING: You have defined your own up/down scripts"
-			ewarn "As you're running as a client, we now force Gentoo specific"
+			ewarn "As you're running as a client, we now force our own"
 			ewarn "scripts to be run for up and down events."
 			ewarn "These scripts will call /etc/openvpn/${SVCNAME}-{up,down}.sh"
 			ewarn "where you can put your own code."
