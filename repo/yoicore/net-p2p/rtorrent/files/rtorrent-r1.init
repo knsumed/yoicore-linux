@@ -10,6 +10,14 @@ command_user="${USER}"
 pidfile="/run/rtorrent.pid"
 output_log="${LOGFILE:-/dev/null}"
 
+start_pre()
+{
+   if [ -z "${USER}" ]; then
+      eerror "Set USER in /etc/conf.d/${RC_SVCNAME} to the user that runs rTorrent"
+      return 1
+   fi
+}
+
 depend()
 {
    use net ypbind nis

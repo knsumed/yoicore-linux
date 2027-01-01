@@ -69,10 +69,9 @@ COMMON_DEPEND="
 DEPEND="${COMMON_DEPEND}
 	html? ( sys-apps/man2html )"
 
-BDEPEND="acct-user/slurm
-	acct-group/slurm"
-
 RDEPEND="${COMMON_DEPEND}
+	acct-group/slurm
+	acct-user/slurm
 	dev-libs/libcgroup"
 
 REQUIRED_USE="lua? ( ${LUA_REQUIRED_USE} )

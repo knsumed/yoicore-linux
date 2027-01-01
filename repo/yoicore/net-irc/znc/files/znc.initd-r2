@@ -19,7 +19,20 @@ depend() {
 	use dns logger
 }
 
+config() {
+	if [ -e "${ZNC_DATADIR}/configs/znc.conf" ]; then
+		eerror "${ZNC_DATADIR}/configs/znc.conf already exists"
+		return 1
+	fi
+	ZNC_NO_LAUNCH_AFTER_MAKECONF=1 setpriv --reuid "${user}" --regid "${group}" --init-groups \
+		"${command}" --makeconf --datadir "${ZNC_DATADIR}"
+}
+
 start_pre() {
+	if [ ! -e "${ZNC_DATADIR}/configs/znc.conf" ]; then
+		eerror "ZNC is not configured yet. Run: rc-service ${RC_SVCNAME} config"
+		return 1
+	fi
 	checkpath -d -m 0770 -o ${user}:${group} "$(dirname ${pidfile})"
 }
 

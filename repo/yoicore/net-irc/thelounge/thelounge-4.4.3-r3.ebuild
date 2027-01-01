@@ -71,6 +71,8 @@ src_compile() {
 	mkdir -v moobuild && cp -v {package.json,yarn.lock} moobuild/ || die
 	pushd moobuild || die
 	NODE_ENV=production mooyarn add file:${BUILT_TAR:?}
+	# yoiCore: Node 26 has no SlowBuffer
+	sed -i "s/require('buffer').SlowBuffer/Buffer/" node_modules/buffer-equal-constant-time/index.js || die
 
 	if use sqlite; then
 		# sqlite3 build

@@ -30,5 +30,15 @@ depend() {
 }
 
 start_pre() {
+	local db="${DATABASE:-/var/lib/openvswitch/conf.db}" schema=/usr/share/openvswitch/vswitch.ovsschema
 	checkpath -d "/run/openvswitch" -m 0750
+	if [ ! -e "${db}" ]; then
+		ebegin "Creating the database ${db}"
+		ovsdb-tool create "${db}" "${schema}"
+		eend $?
+	elif [ "$(ovsdb-tool needs-conversion "${db}" "${schema}")" = yes ]; then
+		ebegin "Converting ${db} to the schema of this version"
+		ovsdb-tool convert "${db}" "${schema}"
+		eend $?
+	fi
 }

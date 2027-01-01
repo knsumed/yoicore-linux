@@ -1,6 +1,6 @@
-# Space separated List of interfaces which needs to be started before
-# hostapd
-INTERFACES="wlan0"
+# Space separated list of interfaces whose net.* service (net-misc/netifrc)
+# must be started before hostapd. Leave it empty if you do not use net.* services.
+INTERFACES=""
 
 # Space separated list of configuration files
 CONFIGS="/etc/hostapd/hostapd.conf"

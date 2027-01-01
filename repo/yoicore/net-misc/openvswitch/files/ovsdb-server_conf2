@@ -12,8 +12,8 @@ BOOTSTRAP_CA_CERT="db:Open_vSwitch,SSL,ca_cert"
 # Default user
 OVS_USER_ID="root:root"
 
-# Alternative path for the database (default is /etc/openvswitch/conf.db)
-# DATABASE="/etc/openvswitch/conf.db"
+# Alternative path for the database (default is /var/lib/openvswitch/conf.db)
+# DATABASE="/var/lib/openvswitch/conf.db"
 
 # Additional options
 # OPTIONS=""

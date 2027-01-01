@@ -25,9 +25,11 @@ KEYWORDS="amd64"
 
 CONFIG_CHECK="~TUN"
 
-BDEPEND="
+RDEPEND="
 	acct-group/derper
 	acct-user/derper
+"
+BDEPEND="
 	>=dev-lang/go-1.26.5
 "
 

@@ -77,7 +77,7 @@ src_install() {
 	newinitd "${FILESDIR}/dbmail-imapd.initd" dbmail-imapd
 	newinitd "${FILESDIR}/dbmail-lmtpd.initd" dbmail-lmtpd
 	newinitd "${FILESDIR}/dbmail-pop3d.initd" dbmail-pop3d
-	newinitd "${FILESDIR}/dbmail-timsieved.initd" dbmail-timsieved
+	use sieve && newinitd "${FILESDIR}/dbmail-timsieved.initd" dbmail-timsieved
 
 
 	# ldap schema

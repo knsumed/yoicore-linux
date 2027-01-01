@@ -13,7 +13,8 @@ command_args="
 pidfile="/run/openvswitch/ovs-vswitchd.pid"
 
 depend() {
-	use ovsdb-server logger
+	need ovsdb-server
+	use logger
 }
 
 start_pre() {

@@ -26,6 +26,7 @@ RDEPEND="
 	>=dev-libs/libevent-1.4:=
 	dev-lang/perl
 	dev-perl/URI
+	acct-user/memcached
 	sasl? ( dev-libs/cyrus-sasl )
 	seccomp? ( sys-libs/libseccomp )
 	selinux? ( sec-policy/selinux-memcached )
@@ -33,7 +34,6 @@ RDEPEND="
 "
 DEPEND="
 	${RDEPEND}
-	acct-user/memcached
 	test? (
 		>=dev-perl/Cache-Memcached-1.24
 		ssl? ( dev-perl/IO-Socket-SSL )

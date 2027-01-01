@@ -26,13 +26,13 @@ IUSE="mysql +nat +reuseport tcpfastopen test"
 RESTRICT="test"
 
 RDEPEND="
+	acct-group/trojan
+	acct-user/trojan
 	dev-libs/boost:=
 	dev-libs/openssl:0=
 	mysql? ( dev-db/mysql-connector-c:= )
 "
 DEPEND="${RDEPEND}
-	acct-group/trojan
-	acct-user/trojan
 	test? ( net-misc/curl ${PYTHON_DEPS} )
 "
 

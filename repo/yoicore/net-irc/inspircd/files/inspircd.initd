@@ -33,6 +33,7 @@ depend() {
 
 start_pre() {
 	checkpath --directory --mode 0750 --owner ${INSPIRCD_USER}:${INSPIRCD_GROUP} "$(dirname "${INSPIRCD_PIDFILE}")"
+	checkpath --directory --mode 0750 --owner ${INSPIRCD_USER}:${INSPIRCD_GROUP} /var/log/inspircd
 }
 
 rehash() {

@@ -23,7 +23,7 @@ start_pre() {
 
 	for file in ${CONFIGS}; do
 		if [ ! -r "${file}" ]; then
-			eerror "hostapd configuration file (${CONFIG}) not found"
+			eerror "hostapd configuration file (${file}) not found"
 			return 1
 		fi
 	done

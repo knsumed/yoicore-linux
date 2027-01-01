@@ -2,6 +2,7 @@
 
 description="Dashboard Accelerator for Prometheus"
 command=/usr/bin/trickster
+command_args="-config /etc/trickster/trickster.conf"
 command_background=yes
 command_user=${user:-trickster}:${group:-trickster}
 extra_started_commands=reload

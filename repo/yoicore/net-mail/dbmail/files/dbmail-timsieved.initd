@@ -34,7 +34,7 @@ checkconfig() {
 
 
 start() {
-	checkconfig && \
+	checkconfig || return 1
 	ebegin "Starting DBMail SIEVE daemon"
 	    start-stop-daemon --start --quiet \
 		--exec /usr/sbin/dbmail-timsieved \

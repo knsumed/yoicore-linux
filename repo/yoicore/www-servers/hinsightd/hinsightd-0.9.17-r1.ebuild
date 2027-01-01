@@ -76,6 +76,9 @@ src_configure() {
 src_install() {
 	meson_src_install
 
+	# yoiCore: start-stop-daemon records the check as the daemon and the service counts as crashed
+	sed -i 's:start-stop-daemon .* --start --exec \$command -- --check:setpriv --reuid $command_user --regid $command_user --init-groups $command --check:' \
+		"${S}/external/packaging/${PN}.initd.sh" || die
 	newinitd "${S}/external/packaging/${PN}.initd.sh" ${PN}
 	newconfd "${S}/external/packaging/${PN}.confd.sh" ${PN}
 	systemd_dounit "${FILESDIR}/${PN}.service" # not tested
@@ -85,6 +88,9 @@ src_install() {
 	doins "${S}/workdir/main.lua"
 	doins "${S}/workdir/lib.lua"
 	doins -r "${S}/workdir/config/"
+
+	# the default workdir of the service
+	keepdir /var/www/localhost/htdocs
 
 	# logrotate
 	insinto /etc/logrotate.d

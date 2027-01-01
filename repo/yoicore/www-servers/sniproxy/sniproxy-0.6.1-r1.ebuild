@@ -50,6 +50,8 @@ src_configure() {
 		$(use_enable rfc3339 rfc3339-timestamps)
 	)
 
+	# yoiCore: udns has no .pc file and the fallback test misses it, the default configuration needs DNS
+	use dns && export LIBUDNS_CFLAGS=" " LIBUDNS_LIBS="-ludns"
 	econf "${my_conf[@]}"
 }
 
