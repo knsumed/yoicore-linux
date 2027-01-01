@@ -522,6 +522,18 @@ else
 	loginctl suspend
 	sleep 15
 	sudo dmesg | grep 'PM: suspend exit' || exit 1
+	# Once two calls out of five never ended here: a menu would hang too.
+	for i in 1 2 3 4; do
+		(for ((n = 0; n < 100; n++)); do loginctl show-seat seat0 -p ActiveSession; done) >/dev/null 2>&1 &
+	done
+	sleep 45
+	for p in $(pgrep -x loginctl); do
+		hung=1
+		ps -o pid,etime,stat,wchan:32,args -p "$p"
+		sudo bash -c "cd /proc/$p; grep . syscall stack; ls -l fd; cat maps"
+		sudo ss -xp | grep "pid=$p,"
+	done
+	[[ -z ${hung:-} ]] || { ps -eo pid,stat,wchan:32,args | grep -E '[e]login|[d]bus-d'; echo "loginctl hangs"; exit 1; }
 fi
 echo "== after"
 bash is-locked.sh 2>&1 | tee after.log
