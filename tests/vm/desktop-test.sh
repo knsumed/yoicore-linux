@@ -439,7 +439,14 @@ SH
 			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || {
 				echo "unlocking after sleep"
 				# Who stands still: the guest (boot.log goes on, or not) or QEMU?
-				{ echo 'info status' | vm_monitor "${VM_WORK}/monitor"; ps -o stat,time,wchan:30,args -p "${qpid}"; } >>"${out}/lock.log" 2>&1 || true
+				{
+					qemu-system-x86_64 --version | head -1
+					echo "runner image ${ImageVersion:-}"
+					python3 -c 'import socket, sys, time
+s = socket.socket(socket.AF_UNIX); s.settimeout(5); s.connect(sys.argv[1])
+s.sendall(b"info status\ninfo registers\n"); time.sleep(2); print(s.recv(4096).decode())' "${VM_WORK}/monitor"
+					top -H -b -n 1 -p "${qpid}" | head -20
+				} >>"${out}/lock.log" 2>&1 || true
 			}
 		fi
 		;;
