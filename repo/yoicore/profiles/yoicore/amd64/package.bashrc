@@ -312,6 +312,8 @@ dev-lang/ats2  cc-names.bashrc
 dev-libs/jemalloc  cc-names.bashrc
 media-gfx/graphicsmagick  cc-names.bashrc
 media-gfx/imagemagick  cc-names.bashrc
+sci-chemistry/gromacs  cc-names.bashrc
+sci-geosciences/gmt  cc-names.bashrc
 net-dns/dnssec-validator  cc-names.bashrc
 net-irc/znc  cc-names.bashrc
 net-libs/netwib  cc-names.bashrc

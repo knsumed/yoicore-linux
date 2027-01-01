@@ -300,6 +300,8 @@ src_compile() {
 
 src_install() {
 	meson_src_install
+	# yoiCore: they preload their library from the build directory
+	sed -i "s:\"${BUILD_DIR}/src/bin/exactness/:\"${EPREFIX}/usr/$(get_libdir)/:" "${ED}"/usr/bin/exactness_{play,record} || die
 
 	if use examples; then
 		docompress -x /usr/share/doc/${PF}/examples/
