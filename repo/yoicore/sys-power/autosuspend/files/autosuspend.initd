@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+
+description="Suspends the computer when nothing keeps it awake"
+command="/usr/bin/autosuspend"
+command_args="-l /etc/autosuspend-logging.conf daemon"
+command_background=true
+pidfile="/run/autosuspend.pid"
+
+depend() {
+	need dbus
+	after elogind
+}

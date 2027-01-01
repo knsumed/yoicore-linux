@@ -327,6 +327,8 @@ gnome-extra/evolution-data-server -oauth-gtk3
 dev-qt/qtbase libproxy
 # okular's PDF backend checks signatures with NSS (already in @yoicore-desktop)
 app-text/poppler nss
+# e-books opened in the archive manager, DjVu in nothing
+kde-apps/okular djvu epub mobi
 # QML modules used by Kirigami applications (filelight, haruna, partitionmanager)
 kde-frameworks/kconfig qml
 kde-frameworks/sonnet qml

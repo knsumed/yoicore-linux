@@ -360,6 +360,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
     let next = Mutex::new(0usize);
     let done = AtomicUsize::new(0);
     let errors = Mutex::new(Vec::new());
+    let failed = AtomicUsize::new(0);
     crate::bar::bytes(if quiet { 0 } else { list.iter().map(|j| j.pkg.size).sum() });
     std::thread::scope(|s| {
         for _ in 0..jobs.max(1).min(list.len().max(1)) {
@@ -384,6 +385,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                 let n = done.fetch_add(1, Ordering::Relaxed) + 1;
                 match r {
                     Ok(()) => {
+                        failed.store(0, Ordering::Relaxed);
                         if !quiet && !crate::bar::shown() {
                             crate::say!("  ({n}/{}) downloaded {}", list.len(), job.pkg.cpv);
                         }
@@ -392,7 +394,8 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                     Err(e) => {
                         let _ = fs::remove_file(&job.dest);
                         let full = e.kind() == io::ErrorKind::StorageFull;
-                        if full || e.kind() == io::ErrorKind::NotConnected {
+                        let line = e.kind() == io::ErrorKind::Other && !outdated(&e.to_string());
+                        if full || e.kind() == io::ErrorKind::NotConnected || line && failed.fetch_add(1, Ordering::Relaxed) >= 2 {
                             *next.lock().unwrap() = list.len(); // the others would fail too
                         }
                         let why = if full { "the disk is full (`yoi clean` frees the downloads)".into() } else { e.to_string() };

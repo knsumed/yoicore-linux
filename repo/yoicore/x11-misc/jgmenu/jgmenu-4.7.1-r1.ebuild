@@ -30,6 +30,12 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	xdg_src_prepare
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl/loginctl/' src/jgmenu-init.sh src/jgmenu-themes.sh || die
+}
+
 src_configure() {
 	tc-export CC PKG_CONFIG
 	# not autoconf

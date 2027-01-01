@@ -973,3 +973,31 @@ def test_failure_goes_back_to_the_menu(monkeypatch, tmp_path):
     monkeypatch.setattr("termios.tcflush", lambda fd, queue: flushed.append(terminal.tell()))
     assert cli.main([], runner=runner, executor=ex, out=io.StringIO()) == 0
     assert flushed == [0] and terminal.tell() == 1
+
+
+def test_an_old_bios_gets_an_active_entry():
+    def active(firmware):
+        return any(steps.ACTIVATE in map(str, a) for a in argvs(steps.build_steps(make_plan(firmware=firmware))))
+    assert active("bios") and not active("uefi")
+
+
+def test_disk_by_id(tmp_path):
+    link = tmp_path / "ata-DISK_1"
+    link.symlink_to("/dev/vda")
+    data = {"disk": {"device": str(link)}, "user": {"name": "tester", "password": "secret1"}}
+    assert answers.plan_from_dict(data, detect_firmware=lambda: "uefi").disk == "/dev/vda"
+
+
+def test_a_second_ctrl_c_does_not_stop_the_cleanup(tmp_path, monkeypatch):
+    import os
+    import signal
+    ex, done = Executor(tmp_path / "log", out=io.StringIO()), []
+
+    def apply(step):
+        os.kill(os.getpid(), signal.SIGINT)
+        done.append(step.title)
+    monkeypatch.setattr(ex, "_apply", apply)
+    before = signal.getsignal(signal.SIGINT)
+    with pytest.raises(InstallError):
+        ex.execute([steps.run("work", "true")], cleanup=[steps.run("one", "true"), steps.run("two", "true")])
+    assert done[-2:] == ["one", "two"] and signal.getsignal(signal.SIGINT) == before

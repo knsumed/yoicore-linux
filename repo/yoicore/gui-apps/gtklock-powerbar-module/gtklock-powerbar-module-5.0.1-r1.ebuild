@@ -23,3 +23,9 @@ RDEPEND="${DEPEND}"
 BDEPEND="
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	xdg_src_prepare
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl/loginctl/' source.c || die
+}

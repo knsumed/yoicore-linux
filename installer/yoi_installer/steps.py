@@ -128,6 +128,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
             run("Erase old signatures", "wipefs", "--all", plan.disk),
             run("Partition the disk (GPT)", "sfdisk", "--wipe", "always",
                 "--wipe-partitions", "always", plan.disk, stdin=disks.sfdisk_script(own_boot)),
+            *([run("Let an old BIOS start the disk", "sh", "-c", ACTIVATE, "sh", plan.disk)]
+              if plan.firmware == "bios" else ()),
             run("Wait for partitions", "udevadm", "settle"),
         ]
     steps += [
@@ -318,6 +320,9 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
 
 CRYPT = "/dev/mapper/yoicore-root"
+
+# Some old BIOSes skip a disk without an active entry; a Mac may refuse one that has it.
+ACTIVATE = """grep -qs Apple /sys/class/dmi/id/sys_vendor || exec sfdisk --activate "$1" 1"""
 
 # Besides @ (the system) and @snapshots: what stays when the system goes back to an
 # earlier version (yoi rollback, architecture C99; yoi2/src/snapshot.rs).
@@ -575,7 +580,9 @@ def _desktop_steps(plan: InstallPlan, t: Path) -> list[Step]:
                 # @yoicore-daily (C95): firewall, printers, swap in memory, weekly jobs
                 "ufw", "avahi-daemon", "cupsd", "ipp-usb", "zram-init", "cronie"]
     steps = [
-        run("Copy the network's DNS settings", "cp", "--dereference", "/etc/resolv.conf",
+        # Mounted over its copy: after a cut of the network, the live one is written anew.
+        run("Copy the network's DNS settings", "sh", "-c",
+            'cp --dereference /etc/resolv.conf "$1" && mount --bind /etc/resolv.conf "$1"', "sh",
             t / "etc/resolv.conf"),
         # The list first: one on the target would be from an earlier attempt.
         chroot(plan, "Download the package list", "yoi", "refresh", tries=3),

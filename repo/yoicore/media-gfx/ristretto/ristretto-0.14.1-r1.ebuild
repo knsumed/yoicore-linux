@@ -49,6 +49,13 @@ src_configure() {
 	meson_src_configure
 }
 
+src_install() {
+	meson_src_install
+	# yoiCore: gdk-pixbuf reads these too, the entry does not say it
+	sed -i 's#^MimeType=.*#&image/heif;image/avif;image/jxl;#' \
+		"${ED}"/usr/share/applications/org.xfce.ristretto.desktop || die
+}
+
 pkg_postinst() {
 	xdg_desktop_database_update
 	xdg_icon_cache_update

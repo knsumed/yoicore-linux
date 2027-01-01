@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install from Flathub
+Icon=yoicore
+Exec=flatpak install --from %f
+Terminal=true
+NoDisplay=true
+MimeType=application/vnd.flatpak.ref;

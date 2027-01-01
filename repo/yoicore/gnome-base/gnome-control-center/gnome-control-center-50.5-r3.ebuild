@@ -150,6 +150,9 @@ pkg_setup() {
 
 src_prepare() {
 	default
+	# yoiCore: this switch talks to systemd only: it did nothing and showed the wrong state
+	sed -i '/title: _("Se_cure Shell");/a visible: false;' panels/system/cc-system-panel.blp || die
+	grep -A1 'Se_cure Shell' panels/system/cc-system-panel.blp | grep -q 'visible: false' || die
 	xdg_environment_reset
 	# Mark python tests with shebang executable, so that meson will launch them directly, instead
 	# of via its own python-single-r1 version, which might not match what we get from python_check_deps

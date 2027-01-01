@@ -1555,3 +1555,57 @@ fn a_repair_and_an_advice_name_the_slot() {
     let text = w.yoi(&["update"]).1;
     assert!(text.contains("sudo yoi remove app-misc/p:1\n"), "{text}");
 }
+
+#[test]
+fn what_was_asked_for_stays_when_another_fails() {
+    let mut w = World::new("halfasked");
+    w.publish("app-misc/zed-1", "", "Z", &[("usr", D, 0), ("usr/zed", Some("1"), 0o644)]);
+    w.publish("app-misc/gimp-1", "", "G", &[("usr", D, 0), ("usr/gimp", Some("1"), 0o644)]);
+    w.publish("app-misc/other-1", "", "O", &[("usr", D, 0), ("usr/zed", Some("2"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "zed"]);
+    assert!(!w.yoi(&["install", "gimp", "other"]).0);
+    let world = w.file("var/lib/yoi/world").unwrap();
+    assert!(world.contains("app-misc/gimp") && !world.contains("app-misc/other"), "{world}");
+}
+
+#[test]
+fn a_blocker_stays_when_the_new_package_collides() {
+    let mut w = World::new("blockstays");
+    w.publish("app-misc/old-1", "", "Old", &[("usr", D, 0), ("usr/old", Some("x"), 0o644)]);
+    w.publish("app-misc/app-1", "|| ( app-misc/old app-misc/new )", "App", &[("usr", D, 0), ("usr/app", Some("x"), 0o644)]);
+    w.publish("app-misc/zed-1", "", "Z", &[("usr", D, 0), ("usr/zed", Some("1"), 0o644)]);
+    w.publish("app-misc/new-1", "!!app-misc/old", "N", &[("usr", D, 0), ("usr/zed", Some("2"), 0o644)]);
+    w.ok(&["refresh"]);
+    w.ok(&["install", "old", "app", "zed"]);
+    let (ok, text) = w.yoi(&["install", "new"]);
+    assert!(!ok && w.file("usr/old").is_some(), "{text}");
+}
+
+#[test]
+fn settings_move_to_another_package() {
+    let (conf, none) = (|v| [("etc", D, 0), ("etc/f.conf", Some(v), 0o644)], [("etc", D, 0)]);
+    for edited in [false, true] {
+        let mut w = World::new(if edited { "confedit" } else { "confmove" });
+        w.publish("app-misc/aaa-1", "", "A", &none);
+        w.publish("app-misc/bbb-1", "", "B", &conf("v1"));
+        w.ok(&["refresh"]);
+        w.ok(&["install", "aaa", "bbb"]);
+        if edited {
+            fs::write(w.root().join("etc/f.conf"), "mine").unwrap();
+        }
+        w.publish("app-misc/aaa-2", "", "A", &conf("v2"));
+        w.publish("app-misc/bbb-2", "", "B", &none);
+        w.ok(&["refresh"]);
+        w.ok(&["update"]);
+        assert_eq!(w.file("etc/f.conf").unwrap(), if edited { "mine" } else { "v2" });
+        assert_eq!(w.file("etc/._cfg0000_f.conf").is_some(), edited);
+    }
+}
+
+#[test]
+fn an_argument_that_is_not_utf8_is_refused() {
+    use std::os::unix::ffi::OsStrExt;
+    let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("search").arg(std::ffi::OsStr::from_bytes(b"c\xe9")).output().unwrap();
+    assert_eq!(out.status.code(), Some(2), "{}", String::from_utf8_lossy(&out.stderr));
+}

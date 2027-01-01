@@ -828,6 +828,14 @@ fn image_entry(image: &Path, rel: &str, m: &fs::Metadata) -> io::Result<Entry> {
     Ok(e)
 }
 
+/// The same check as in [`install`], for before another package is removed.
+pub fn collides(root: &Path, files: &Image, cpv: &str, old: Option<&Installed>, owners: &Owners) -> io::Result<()> {
+    let old = old.map(Installed::contents).transpose()?.unwrap_or_default();
+    let mut real = Real::new(root);
+    let old = old.into_iter().map(|e| (real.file(e.path()), e)).collect();
+    check_collisions(root, &files.tree, &files.contents, cpv, &old, owners, &mut Notes::new()).map(|_| ())
+}
+
 /// Refuses the package if it would overwrite another one's files; run
 /// before anything is touched. Returns what [`clear`] has to take away first:
 /// files where a directory comes, directories where a file comes.
@@ -967,7 +975,13 @@ fn merge_files(
         }
         let mut dest = target.clone();
         if owners.protected(rel) {
-            let old = old.get(rel.as_str());
+            let mut former = None;
+            if !old.contains_key(rel.as_str())
+                && let Some(o) = owners.owner(&real.file(rel)).filter(|o| owners.leaving.contains(*o)) {
+                let list = fs::read_to_string(root.join(vdb::VDB).join(o).join("CONTENTS")).unwrap_or_default();
+                former = list.lines().filter_map(Entry::parse).find(|e| e.path() == rel);
+            }
+            let old = old.get(rel.as_str()).copied().or(former.as_ref());
             let there = fs::symlink_metadata(&target).is_ok();
             let emptied = owners.cut && m.is_file() && m.len() > 0
                 && fs::symlink_metadata(&target).is_ok_and(|m| m.is_file() && m.len() == 0);

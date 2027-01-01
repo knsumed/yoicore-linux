@@ -15,3 +15,5 @@ media-gfx/simple-scan
 gui-libs/display-manager-init
 sys-apps/xdg-desktop-portal-gnome
 x11-base/xwayland
+# AV1 videos in the player
+media-plugins/gst-plugins-aom

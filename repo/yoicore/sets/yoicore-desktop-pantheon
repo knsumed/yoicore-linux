@@ -55,6 +55,7 @@ pantheon-base/pantheon-sideload
 pantheon-base/pantheon-tasks
 pantheon-base/pantheon-terminal
 pantheon-base/pantheon-videos
+media-plugins/gst-plugins-aom
 pantheon-base/switchboard
 pantheon-base/switchboard-plug-about
 pantheon-base/switchboard-plug-applications

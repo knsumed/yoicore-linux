@@ -95,7 +95,8 @@ fn parse_args() -> Result<Opts, String> {
         command: String::new(),
         args: Vec::new(),
     };
-    let mut it = std::env::args().skip(1);
+    let args = std::env::args_os().skip(1).map(|a| a.into_string().map_err(|a| format!("{}: not UTF-8", a.display())));
+    let mut it = args.collect::<Result<Vec<_>, _>>()?.into_iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--root" => o.root = it.next().ok_or("--root needs a directory")?.into(),
@@ -203,6 +204,9 @@ fn run(o: &Opts) -> Result<(), String> {
             let done = update(o, idx).or_else(|e| once_more(o, e, || update(o, load_index(o)?)));
             done?;
             tidy(o);
+            if stop::asked() {
+                return Ok(());
+            }
             before.map_or(Ok(()), |b| new_in_sets(o, &b))
         }
         "install" => install(o).or_else(|e| once_more(o, e, || install(o))),
@@ -723,14 +727,25 @@ fn install(o: &Opts) -> Result<(), String> {
         || world::lines(&o.root, world::WORLD_SETS).map_err(|e| e.to_string())?.is_empty();
     // Before the installation, which may bring newer sets.
     let members = if known { yoi2::sets::expand(&o.root, &sets)? } else { Vec::new() };
-    if apply(o, idx, inst, &plan)? {
-        // Portage's record of what the user asked for, not a dependency.
-        // Repairing an installed package is not asking for it.
-        let atoms: Vec<String> = asked
+    // Portage's record of what the user asked for, not a dependency.
+    // Repairing an installed package is not asking for it.
+    let record = |wanted: &dyn Fn(&Atom) -> bool| -> Vec<String> {
+        asked
             .iter()
-            .filter(|a| !(o.reinstall && inst.iter().any(|i| a.matches(&i.pkg.candidate()))))
+            .filter(|a| !(o.reinstall && inst.iter().any(|i| a.matches(&i.pkg.candidate()))) && wanted(a))
             .map(|a| a.slot.as_ref().map_or_else(|| a.cp(), |s| format!("{}:{s}", a.cp())))
-            .collect();
+            .collect()
+    };
+    let done = apply(o, idx, inst, &plan).inspect_err(|_| {
+        // What was installed before the error was asked for too.
+        let whole = record(&|a| {
+            plan.steps.iter().map(|s| &idx.pkgs[s.pkg])
+                .any(|p| a.matches(&p.candidate()) && o.root.join(vdb::VDB).join(&p.cpv).exists())
+        });
+        let _ = world::edit(&o.root, world::WORLD, &whole, &|_| false);
+    })?;
+    if done {
+        let atoms = record(&|_| true);
         for (file, add) in [(world::WORLD, atoms), (world::WORLD_SETS, sets), (world::OFFERED, members)] {
             world::edit(&o.root, file, &add, &|_| false).map_err(|e| format!("{file}: {e}"))?;
         }
@@ -1149,6 +1164,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                 let uninstall = |first: bool, owners: &mut Owners| {
                     s.removes.iter().filter(|r| r.1 == first).try_for_each(|r| remove_one(o, &inst[r.0], owners, &scripts))
                 };
+                if s.removes.iter().any(|r| r.1) {
+                    merge::collides(&o.root, &files, cpv(k), s.replaces.map(|j| &inst[j]), owners).map_err(|e| trouble(cpv(k), e))?;
+                }
                 uninstall(true, owners)?;
                 if !bar::step("installing", k + 1, n, cpv(k)) {
                     say!("({}/{n}) installing {}", k + 1, cpv(k));
@@ -1224,6 +1242,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
         say!("note: {note}");
     }
     let failed = finish(&o.root, &owners, &scripts);
+    stop::release();
     let ok = result.is_ok() && cleaned.is_ok();
     // These are whole, and on the disk; the others count only if they are there.
     let whole: HashSet<&str> = (0..merged.into_inner()).map(cpv).collect();
@@ -1301,7 +1320,7 @@ mod stop {
     static ASKED: AtomicBool = AtomicBool::new(false);
 
     unsafe extern "C" {
-        fn signal(sig: i32, handler: extern "C" fn(i32)) -> usize;
+        fn signal(sig: i32, handler: usize) -> usize;
     }
 
     extern "C" fn note(_: i32) {
@@ -1311,7 +1330,15 @@ mod stop {
     pub fn catch() {
         for sig in [1, 2, 15] {
             // SAFETY: SIGHUP, SIGINT, SIGTERM; the handler only sets an atomic.
-            unsafe { signal(sig, note) };
+            unsafe { signal(sig, note as extern "C" fn(i32) as usize) };
+        }
+    }
+
+    /// Ctrl+C ends the program again, as at a question.
+    pub fn release() {
+        for sig in [1, 2, 15] {
+            // SAFETY: 0 is SIG_DFL.
+            unsafe { signal(sig, 0) };
         }
     }
 

@@ -61,7 +61,21 @@ python_test() {
 	epytest -o addopts=
 }
 
+src_prepare() {
+	# yoiCore: there is no systemctl; the calendar check needs a module that is not installed
+	sed -e 's|/usr/bin/systemctl suspend|/usr/bin/loginctl suspend|' \
+		-e '/^\[wakeup.Calendar\]/,/^\[/s/^enabled = true/enabled = false/' \
+		-i data/autosuspend.conf || die
+	distutils-r1_src_prepare
+}
+
 src_install() {
 	distutils-r1_src_install
+	newinitd "${FILESDIR}"/autosuspend.initd autosuspend
 	mv "${ED}/usr/etc" "${ED}/etc" || die
+}
+
+pkg_postinst() {
+	elog "Choose in /etc/autosuspend.conf what keeps the computer awake, then start the"
+	elog "service with: rc-update add autosuspend default; rc-service autosuspend start"
 }

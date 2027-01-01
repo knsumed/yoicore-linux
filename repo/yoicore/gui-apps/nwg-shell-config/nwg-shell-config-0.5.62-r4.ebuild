@@ -36,6 +36,9 @@ src_prepare() {
 	# yoiCore: it crashed for a user who never ran nwg-shell-installer
 	sed -e "s/^\( *\)save_json(shell_data, shell_data_file)/\1os.makedirs(get_shell_data_dir(), exist_ok=True)\n&/" \
 		-i nwg_shell_config/tools.py || die
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		nwg_shell_config/{locker,main_sway,main_hyprland,ui_components}.py nwg_shell_config/shell/* || die
 	distutils-r1_src_prepare
 }
 

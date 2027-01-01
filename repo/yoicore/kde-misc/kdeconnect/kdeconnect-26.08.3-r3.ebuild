@@ -81,6 +81,8 @@ BDEPEND="
 
 src_prepare() {
 	ecm_src_prepare
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl suspend/loginctl suspend/' plugins/runcommand/kdeconnect_runcommand_config.qml || die
 
 	use digitizer || cmake_comment_add_subdirectory -f plugins digitizer
 

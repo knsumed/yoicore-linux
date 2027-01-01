@@ -298,6 +298,7 @@ src_install() {
 		application/xhtml+xml=${desktop_filename}
 		x-scheme-handler/http=${desktop_filename}
 		x-scheme-handler/https=${desktop_filename}
+		application/pdf=org.gnome.Papers.desktop;org.gnome.Evince.desktop;xreader.desktop;atril.desktop
 	EOF
 
 	# Install wrapper script

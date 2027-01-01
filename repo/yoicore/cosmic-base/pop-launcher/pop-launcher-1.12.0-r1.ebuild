@@ -32,6 +32,12 @@ sci-libs/libqalculate
 )
 "
 
+src_prepare() {
+	cosmic-de-r2_src_prepare
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl/loginctl/g' scripts/session/*.sh || die
+}
+
 src_configure() {
 	cosmic-de-r2_src_configure -p pop-launcher-bin
 }
@@ -58,9 +64,8 @@ src_install() {
 	_install_plugin "terminal"
 	_install_plugin "web"
 
-	# This contains also package pop-shell-plugin-system76-power
-	# not sure why it gets always split
-	insinto /usr/share/pop-launcher/scripts
+	# yoiCore: the program looks here, not in /usr/share; the other scripts need system76-power
+	insinto /usr/lib/pop-launcher/scripts
 	insopts -m0755
-	doins -r scripts/*
+	doins -r scripts/session
 }

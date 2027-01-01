@@ -25,6 +25,8 @@ app-admin/yoi-welcome
 # USB sticks and disks of Windows and cameras
 sys-fs/exfatprogs
 sys-fs/ntfs3g
+# AppImages with the older runtime need libfuse.so.2
+sys-fs/fuse:0
 # Swap in compressed memory, weekly jobs (TRIM of SSDs)
 sys-block/zram-init
 sys-process/cronie

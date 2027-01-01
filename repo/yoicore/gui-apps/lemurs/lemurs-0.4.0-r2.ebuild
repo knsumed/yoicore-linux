@@ -107,11 +107,9 @@ src_prepare() {
 	if ! use systemd ; then
 		sed -i 's/tty = 2/tty = 7/' "${S}"/extra/config.toml || die "Sed on config.toml failed"
 
-		sed -i 's/shutdown_cmd = "systemctl poweroff -l"/shutdown_cmd = "poweroff"/' \
-		"${S}"/extra/config.toml || die "Sed on config.toml failed"
-
-		sed -i 's/reboot_cmd = "systemctl reboot -l"/reboot_cmd = "reboot"/' \
-		"${S}"/extra/config.toml || die "Sed on config.toml failed"
+		sed -i -e 's/systemctl poweroff -l/loginctl poweroff/' -e 's/systemctl reboot -l/loginctl reboot/' \
+			extra/config.toml || die
+		! grep -q systemctl extra/config.toml || die
 	fi
 }
 
@@ -157,6 +155,5 @@ pkg_postinst() {
 		elog "  rc-service lemurs start"
 		elog "To boot it with the system:"
 		elog "  rc-update add lemurs"
-		ewarn "The config file at /etc/lemurs/config.toml assumes a Systemd system. This is on lines 136 and 150, where it uses the systemctl command to reboot or power off. To ensure the function keys properly shut down or reboot the system, change those lines to use OpenRC appropriate commands."
 	fi
 }

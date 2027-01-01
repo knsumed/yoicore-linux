@@ -9,6 +9,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -170,10 +171,14 @@ class Executor:
             except (Exception, KeyboardInterrupt) as exc:
                 print(file=self.out)
                 self.log(f"ERROR: {exc}")
+                print("Cleaning up, please wait", file=self.out, flush=True)
+                # A second Ctrl-C would leave the disk mounted.
+                old = signal.signal(signal.SIGINT, signal.SIG_IGN)
                 for c in cleanup or []:
                     try:
                         self._apply(c)
                     except Exception as cexc:  # keep going: best-effort cleanup
                         self.log(f"cleanup: {cexc}")
+                signal.signal(signal.SIGINT, old)
                 raise InstallError(str(exc) or "stopped with Ctrl-C") from exc
         self.log("installation finished")

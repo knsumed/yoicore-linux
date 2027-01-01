@@ -43,3 +43,12 @@ RDEPEND="${DEPEND}
 	x11-themes/sound-theme-freedesktop
 "
 BDEPEND=">=kde-frameworks/kcmutils-${KFMIN}:6"
+
+src_prepare() {
+	ecm_src_prepare
+	# yoiCore: there is no systemctl; "Rename Devices" waited for it for ever
+	sed -e 's|u"systemctl"_s|u"/bin/sh"_s|' \
+		-e 's|setArguments({u"--user"_s, .*});|setArguments({u"-c"_s, u"/usr/bin/pipewire-launcher restart >/dev/null 2>\&1 \&"_s});|' \
+		-i src/devicerenamesaver.cpp || die
+	[[ $(grep -cE 'u"/bin/sh"_s|pipewire-launcher' src/devicerenamesaver.cpp) == 2 ]] || die
+}

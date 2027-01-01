@@ -41,7 +41,7 @@ src_install() {
 	python_fix_shebang "${ED}"/usr/libexec/yoi-welcome-helper
 	insinto /usr/share/polkit-1/actions
 	doins org.yoicore.welcome.policy
-	domenu yoi-welcome.desktop
+	domenu yoi-{welcome,flatpakref}.desktop
 	insinto /etc/xdg/autostart
 	newins yoi-welcome-autostart.desktop yoi-welcome.desktop
 }

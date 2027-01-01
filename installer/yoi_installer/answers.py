@@ -40,6 +40,7 @@ Example (see installer/examples/answers.toml):
 
 from __future__ import annotations
 
+import os
 import tomllib
 from pathlib import Path
 from typing import Callable
@@ -75,6 +76,8 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
         raise PlanError("[disk] device is required")
     if disk.get("mode", "erase") not in ("erase", "free-space"):
         raise PlanError(f"[disk] mode must be erase or free-space, got {disk['mode']!r}")
+    # /dev/disk/by-id/...: the names of the partitions come from the kernel's name.
+    device = os.path.realpath(disk["device"])
     boot = data.get("boot", {})
     firmware = boot.get("firmware", "auto")
     if firmware == "auto":
@@ -87,7 +90,7 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
                 password_hash=u.get("password_hash"), sudo=bool(u.get("sudo", True)))
 
     kwargs = dict(
-        disk=disk["device"],
+        disk=device,
         filesystem=disk.get("filesystem", "btrfs"),
         encryption_password=disk.get("encryption_password") or None,
         firmware=firmware,
@@ -107,9 +110,9 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
     if "target" in data.get("install", {}):
         kwargs["target"] = Path(data["install"]["target"])
     if disk.get("mode") == "free-space":
-        kwargs["free"] = find_free(disk["device"])
+        kwargs["free"] = find_free(device)
         if isinstance(kwargs["free"], str):
-            raise PlanError(f"{disk['device']}: {kwargs['free']}")
+            raise PlanError(f"{device}: {kwargs['free']}")
     return InstallPlan(**kwargs).validate()
 
 

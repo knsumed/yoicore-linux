@@ -23,6 +23,13 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	# yoiCore: there is no systemctl
+	sed -i 's/systemctl \(-i \)\?\(suspend\|hibernate\|poweroff\|reboot\)/loginctl \1\2/' \
+		nwg_shell/skel/config/nwg-panel/* nwg_shell/skel/data/nwg-shell-config/* || die
+	distutils-r1_src_prepare
+}
+
 python_install_all() {
 	default
 	dobin scripts/*

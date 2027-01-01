@@ -26,6 +26,12 @@ RDEPEND="
 
 PATCHES=( "${FILESDIR}/00-fix-betterlockscreen-path-in-unit.patch" )
 
+src_prepare() {
+	default
+	# yoiCore: there is no systemctl
+	sed -i 's/suspend_command="systemctl suspend"/suspend_command="loginctl suspend"/' betterlockscreen || die
+}
+
 src_install() {
 	dobin betterlockscreen
 

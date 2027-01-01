@@ -8,3 +8,5 @@ cosmic-base/cosmic-meta
 cosmic-base/cosmic-store
 gnome-base/gnome-keyring
 x11-themes/adw-gtk3
+# AV1 videos in the player
+media-plugins/gst-plugins-aom
