@@ -655,6 +655,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
+	gui-apps/swayidle
 	media-fonts/outfit
 	x11-base/xwayland
 "
@@ -674,4 +675,10 @@ src_install() {
 		PAMFILE=assets/pam/advina-lock
 	# Licence files go to /usr/share/doc on yoiCore, as for other packages.
 	rm -r "${ED}"/usr/share/licenses || die
+
+	# yoiCore: lock before every sleep, not only the one of advina's menu
+	exeinto /usr/libexec
+	doexe "${FILESDIR}"/advina-sleep-lock
+	insinto /etc/xdg/autostart
+	doins "${FILESDIR}"/advina-sleep-lock.desktop
 }
