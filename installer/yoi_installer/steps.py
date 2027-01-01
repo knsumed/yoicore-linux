@@ -199,7 +199,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         run("Mount /dev", "mount", "--rbind", "/dev", t / "dev"),
         run("Mount /run", "mount", "--bind", "/run", t / "run"),
         chroot(plan, "Generate locales", "locale-gen"),
-        chroot(plan, "Apply environment", "/usr/lib/yoi/env-update"),
+        chroot(plan, "Apply environment", "env", "PORTAGE_CONFIGROOT=/usr/share/yoicore/engine",
+               "/usr/lib/yoi/env-update"),
     ]
 
     # --- 5. users and sudo ----------------------------------------------------------------------

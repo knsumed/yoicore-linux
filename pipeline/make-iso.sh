@@ -255,7 +255,7 @@ cp "${target}/boot/vmlinuz-${kver}" "${iso}/boot/vmlinuz" 2>/dev/null ||
 # --- 4. squashfs ------------------------------------------------------------------------
 msg "squashfs"
 mkdir -p "${iso}/yoicore"
-rm -rf "${target:?}"/var/tmp/* "${target:?}"/var/cache/{distfiles,binpkgs,yoi}/* "${target:?}/etc/resolv.conf"
+rm -rf "${target:?}"/var/tmp/* "${target:?}"/var/cache/{distfiles,binpkgs,yoi}/* "${target:?}/var/cache/edb/dep/var" "${target:?}/etc/resolv.conf"
 # D-Bus makes one at the first start: each computer needs its own.
 rm -f "${target:?}/etc/machine-id"
 # Copies of the same kernel, from its scripts running twice: GRUB would list it twice.
