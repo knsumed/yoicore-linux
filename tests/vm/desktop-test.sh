@@ -511,11 +511,12 @@ done
 [[ -z $(pgrep -x xscreensaver) ]] || xscreensaver-command -time
 EOS
 bash is-locked.sh
+. ./join-session.sh
+trap 'echo none | sudo tee /sys/power/pm_test' EXIT
 echo freezer | sudo tee /sys/power/pm_test
 loginctl suspend
 sleep 15
 sudo dmesg | grep 'PM: suspend exit' || exit 1
-echo none | sudo tee /sys/power/pm_test
 echo "== after"
 bash is-locked.sh 2>&1 | tee after.log
 grep -qE '^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
@@ -783,7 +784,7 @@ SH
 	guest 'cat > session-env.sh' <<'SH'
 # The surroundings of the program that shows the menu.
 . ./join-session.sh >/dev/null
-for p in plasmashell gnome-shell xfce4-panel cinnamon mate-panel advina-composit; do
+for p in plasmashell gnome-shell xfce4-panel cinnamon mate-panel lxqt-panel cosmic-panel budgie-panel advina-composit; do
 	pid=$(pgrep -o -u tester -x $p) && break
 done
 while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
