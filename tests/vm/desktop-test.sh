@@ -271,7 +271,8 @@ hardware() { # prints what does not work
 	# Before the sleep: they need the screen.
 	case ${desktop} in
 	kde) monitor; record; lock; sleep_lock sleep ;;
-	gnome | budgie | cinnamon | cosmic | mate | xfce | lxqt | advina) sleep_lock lock; sleep_lock sleep ;;
+	gnome | cosmic | mate | xfce | lxqt | advina) sleep_lock lock; sleep_lock sleep ;;
+	budgie | cinnamon) sleep_lock sleep ;; # they do not listen to loginctl lock-sessions
 	awesome | blackbox | bspwm | cwm | dwm | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | spectrwm | windowmaker | \
 		xmonad | i3 | hyprland) lock ;;
 	esac
