@@ -77,6 +77,11 @@ src_prepare() {
 	# yoiCore: bright green or yellow text on the light panel cannot be read
 	sed -i -E '/^\.(excellent|good|ok|weak|none|bluetooth)>label/,/^}/d' data/css/default.css || die
 	! grep -q '^\.good>label' data/css/default.css || die
+	# yoiCore: the wallpaper and the menu button of the other desktops
+	sed -i 's|@wallpaper@|/usr/share/backgrounds/yoicore.png|' metadata/background.xml.in || die
+	sed -i '/<option name="menu_icon" /,/<\/option>/s|<default></default>|<default>/usr/share/pixmaps/yoicore.svg</default>|' \
+		metadata/panel.xml || die
+	grep -q backgrounds/yoicore.png metadata/background.xml.in && grep -q pixmaps/yoicore.svg metadata/panel.xml || die
 }
 
 src_configure () {
