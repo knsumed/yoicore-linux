@@ -270,7 +270,8 @@ hardware() { # prints what does not work
 	welcome
 	# Before the sleep: they need the screen.
 	case ${desktop} in
-	kde) monitor; record; lock ;;
+	kde) monitor; record; lock; sleep_lock ;;
+	gnome | budgie | cinnamon | cosmic | mate | xfce | lxqt | advina) sleep_lock ;;
 	awesome | blackbox | bspwm | cwm | dwm | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | spectrwm | windowmaker | \
 		xmonad | i3 | hyprland) lock ;;
 	esac
@@ -429,14 +430,6 @@ pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
 s=$(loginctl show-seat seat0 -p ActiveSession --value)
 loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
 pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
-set +e # what the screen savers say themselves
-. ./session-env.sh
-pgrep -af '^(advina lock|swayidle)'
-for d in cinnamon mate xfce; do
-	gdbus call --session --timeout 9 --dest org.$d.ScreenSaver --object-path /org/$d/ScreenSaver --method org.$d.ScreenSaver.GetActive
-done
-timeout 9 xscreensaver-command -time
-set -e
 timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
 	ps -eo pid,user,stat,wchan:30,args --forest | grep -v '\[k'
 	sudo sh -c 'for p in $(pgrep "elogind|dbus-daemon|loginctl|sudo"); do cat /proc/$p/comm /proc/$p/task/*/stack; ls -l /proc/$p/fd; done; dmesg | tail -40; tail -40 /var/log/messages'
@@ -450,17 +443,6 @@ SH
 	# Every desktop: still there when two turns of the 30 s watchdog are over?
 	guest 'sudo setpci -s 1f.0 40.l 44.b; sudo dmesg | tail -40; sleep 70; cat /proc/uptime
 		[[ '"${desktop}"' != wayfire ]] || pgrep -x wf-panel' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
-	# The large desktops: was the screen locked? COSMIC and LXQt (X11) do not tell.
-	local locked=""
-	case ${desktop} in
-	kde | gnome) locked='^LockedHint=yes' ;;
-	budgie) locked='^[0-9]+ gtklock' ;;
-	cinnamon) locked='^[0-9]+ .*cinnamon-screensaver-main' ;;
-	mate) locked='^[0-9]+ .*mate-screensaver-dialog|^\(true' ;;
-	xfce) locked='^[0-9]+ .*xfce4-screensaver-dialog' ;;
-	advina) locked='^[0-9]+ advina lock$' ;;
-	esac
-	[[ -z ${locked} ]] || grep -qE "${locked}" "${out}/sleep.log" || echo "screen lock after sleep"
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
@@ -512,6 +494,41 @@ SH
 		setsid -f plasma-systemmonitor >>systemmonitor.log 2>&1 </dev/null; sleep 15' >>"${out}/monitor.log" 2>&1 || echo "second start of the system monitor"
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
+}
+sleep_lock() { # the large desktops lock before sleep, the password opens
+	# The kernel's rehearsal of a sleep: elogind and the desktop do all of it,
+	# the virtual graphics card, which never comes back, stays on.
+	guest 'bash -s' >"${out}/sleep-lock.log" 2>&1 <<'SH' || echo "screen lock before sleep"
+cat >is-locked.sh <<'EOS'
+. ./session-env.sh
+s=$(loginctl show-seat seat0 -p ActiveSession --value)
+loginctl show-session "$s" -p LockedHint
+pgrep -af '^(gtklock|advina lock)'
+for d in cinnamon mate xfce; do
+	! pgrep -f "$d.*-screensaver" >/dev/null ||
+		gdbus call --session --timeout 9 --dest org.$d.ScreenSaver --object-path /org/$d/ScreenSaver --method org.$d.ScreenSaver.GetActive
+done
+[[ -z $(pgrep -x xscreensaver) ]] || xscreensaver-command -time
+EOS
+bash is-locked.sh
+echo freezer | sudo tee /sys/power/pm_test
+loginctl suspend
+sleep 15
+sudo dmesg | grep 'PM: suspend exit' || exit 1
+echo none | sudo tee /sys/power/pm_test
+echo "== after"
+bash is-locked.sh 2>&1 | tee after.log
+grep -qE '^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
+SH
+	screenshot sleep-lock >&2 || true
+	echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"
+	sleep 4
+	type_line y o i c o r e minus t e s t
+	sleep 8
+	screenshot sleep-unlocked >&2 || true
+	guest 'echo "== unlocked"; bash is-locked.sh 2>&1 | tee after.log
+		! grep -qE "^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\\(true|screen locked" after.log' >>"${out}/sleep-lock.log" 2>&1 || echo "the password after sleep"
+	guest 'sudo loginctl unlock-sessions' || true
 }
 lock() { # Super+L locks in KDE, the password opens; a link opens a program
 	local locker='^(kscreenlocker_g|i3lock|hyprlock)' # not -f: it would find itself
