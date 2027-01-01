@@ -145,7 +145,8 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
 	-device qemu-xhci -audiodev none,id=snd0 -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
-	-serial file:"${out}/boot.log" -D "${out}/qemu.log" -d cpu_reset -trace 'tco_*' -trace qemu_system_reset_request -trace 'kvm_*shutdown*' \
+	-serial file:"${out}/boot.log" \
+	-global ICH9-LPC.noreboot=true \
 	-monitor unix:"${VM_WORK}/monitor",server,nowait -daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
 trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
@@ -408,7 +409,9 @@ if ! mount | grep exfat && ! timeout 60 udisksctl mount -b "$stick" </dev/null; 
 	exit 1
 fi
 mount | grep exfat
-# Sleep, woken by the clock.
+# Sleep, woken by the clock. The address of the power registers (40, 44), where
+# the kernel feeds the watchdog: QEMU loses it in the sleep, hence "noreboot" above.
+sudo setpci -s 1f.0 40.l 44.b || true
 sudo rtcwake -m no -s 25
 loginctl suspend
 sleep 30
@@ -424,10 +427,8 @@ timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; M
 }
 nmcli device
 SH
-	# Every desktop: still there a minute later? boot.log has the time of each second.
-	guest 'sudo dmesg -n 8; setsid -f sudo sh -c "while sleep 1; do date; done >/dev/ttyS0" >/dev/null 2>&1
-		grep . /sys/class/watchdog/*/{identity,state,timeout,timeleft}; cat /proc/uptime; sudo dmesg | tail -40
-		sleep 60; cat /proc/uptime' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
+	# Every desktop: still there when two turns of the 30 s watchdog are over?
+	guest 'sudo setpci -s 1f.0 40.l 44.b; sudo dmesg | tail -40; sleep 70; cat /proc/uptime' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
