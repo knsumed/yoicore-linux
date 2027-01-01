@@ -14,6 +14,7 @@ SLOT="0"
 S="${WORKDIR}/${P/-/_}"
 
 RDEPEND="
+	acct-user/snmptt
 	dev-lang/perl
 	dev-perl/Config-IniFiles
 	net-analyzer/net-snmp
@@ -54,6 +55,8 @@ src_install() {
 	dodoc docs/*
 
 	newinitd "${FILESDIR}"/snmptt.initd-r1 snmptt
+	keepdir /var/spool/snmptt /var/log/snmptt
+	fowners snmptt:snmptt /var/spool/snmptt /var/log/snmptt
 
 	insinto /etc/logrotate.d
 	newins snmptt.logrotate snmptt

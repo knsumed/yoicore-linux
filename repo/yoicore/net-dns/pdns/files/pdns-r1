@@ -49,6 +49,10 @@ status() {
 }
 
 start_pre() {
+	if ! grep -rqs '^[[:space:]]*launch+\?=' "${PDNS_CONFIG}" "$(get_config_option include-dir)"; then
+		eerror "Choose a backend first, for example launch=bind in ${PDNS_CONFIG}"
+		return 1
+	fi
 	checkpath --directory --owner "${PDNS_SETUID:-root}:${PDNS_SETGID:-root}" --mode 750 "${PDNS_CHROOTDIR}/${PDNS_SOCKETDIR}"
 }
 

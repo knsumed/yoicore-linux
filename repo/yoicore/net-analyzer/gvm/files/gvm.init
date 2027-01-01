@@ -20,6 +20,6 @@ depend() {
 }
 
 start_pre() {
-	mkdir /run/gvm
+	mkdir -p /run/gvm
 	chown -R gvm:gvm /run/gvm/
 }

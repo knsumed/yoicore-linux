@@ -9,6 +9,10 @@ pidfile="/run/reaction/reaction.pid"
 
 
 start_pre() {
+	if [ -z "$(ls /etc/reaction.d)" ]; then
+		eerror "Write a configuration in /etc/reaction.d first"
+		return 1
+	fi
 	checkpath --mode 0750 --directory /var/lib/reaction
 	checkpath --mode 0750 --directory /run/reaction
 }

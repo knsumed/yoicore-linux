@@ -89,6 +89,8 @@ src_install() {
 	insinto /etc/systemd/system/puppetserver.service.d/
 	systemd_dounit ext/redhat/puppetserver.service
 	insinto /etc/default
+	# yoiCore: the second directory of the list does not exist, its file is in the first.
+	sed -i -e '/^BOOTSTRAP_CONFIG=/s:,/opt/[^"]*::' ext/default || die
 	newins ext/default puppetserver
 	# normal init type tasks
 	dosym ../default/puppetserver /etc/conf.d/puppetserver

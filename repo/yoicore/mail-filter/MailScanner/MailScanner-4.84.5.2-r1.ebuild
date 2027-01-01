@@ -268,6 +268,8 @@ src_install() {
 	exeinto /usr/$(get_libdir)/MailScanner/MailScanner/CustomFunctions
 	doexe lib/MailScanner/CustomFunctions/MyExample.pm
 
+	# yoiCore: where sendmail of the mail servers is.
+	sed -i -e 's:/usr/lib/sendmail:/usr/sbin/sendmail:' "${ED}"/etc/MailScanner/MailScanner.conf{,.sample} || die
 	newinitd "${FILESDIR}"/initd.mailscanner MailScanner
 	newconfd "${FILESDIR}"/confd.mailscanner MailScanner
 

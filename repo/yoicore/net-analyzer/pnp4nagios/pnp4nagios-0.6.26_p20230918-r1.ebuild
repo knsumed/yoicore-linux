@@ -46,6 +46,7 @@ PATCHES=(
 )
 
 src_configure() {
+	keepdir /var/lib/pnp/{perfdata,spool,stats} /var/log/pnp
 	local user_group=nagios
 	use icinga && user_group=icinga
 
@@ -85,6 +86,7 @@ src_install() {
 
 	# The nagios or icinga user needs to write performance data to the
 	# perfdata-dir...
+	keepdir /var/lib/pnp/{perfdata,spool,stats} /var/log/pnp
 	local user_group=nagios
 	use icinga && user_group=icinga
 	fowners ":${user_group}" /var/lib/pnp/{,perfdata,spool}

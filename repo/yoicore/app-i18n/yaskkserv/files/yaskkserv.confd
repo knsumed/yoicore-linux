@@ -7,4 +7,4 @@
 YASKKSERV_SERVER_TYPE="normal"
 
 # Options to pass to yaskkserv
-YASKKSERV_OPTS="/usr/share/skk/SKK-JISYO.L.yaskkserv"
+YASKKSERV_OPTS="/usr/share/skk/SKK-JISYO.ML.yaskkserv"

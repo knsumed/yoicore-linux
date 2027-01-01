@@ -2,6 +2,8 @@
 
 opts="${opts} reload"
 
+PIDFILE=/var/run/mailscanner.pid
+
 depend() {
 	need net mta
 	use logger dns
@@ -10,23 +12,16 @@ depend() {
 start() {
 	ebegin "Starting MailScanner"
 	#/usr/sbin/check_MailScanner >/dev/null
-	start-stop-daemon --start --pidfile /var/run/${SVCNAME}.pid \
-		--exec /usr/sbin/MailScanner -- /etc/MailScanner/MailScanner.conf ${OPT} > /var/run/${SVCNAME}.pid
-        eend $?
-
-	RETVAL=$?
-	[ ${RETVAL} -eq 0 ] && touch /var/lock/subsys/MailScanner
-	[ ${RETVAL} -eq 0 ] && rm -f /var/lock/subsys/MailScanner.off
-	eend ${RETVAL}
+	# yoiCore: "PID file" of MailScanner.conf
+	start-stop-daemon --start --pidfile ${PIDFILE} \
+		--exec /usr/sbin/MailScanner -- /etc/MailScanner/MailScanner.conf ${OPT}
+	eend $?
 }
 
 stop() {
 	ebegin "Stopping MailScanner"
-	start-stop-daemon --stop --quiet --pidfile /var/run/${SVCNAME}.pid
-	RETVAL=$?
-	[ ${RETVAL} -eq 0 ] && rm -f /var/lock/subsys/MailScanner
-	[ ${RETVAL} -eq 0 ] && touch /var/lock/subsys/MailScanner.off
-	eend ${RETVAL}
+	start-stop-daemon --stop --quiet --retry 20 --pidfile ${PIDFILE}
+	eend $?
 }
 
 reload() {

@@ -28,6 +28,7 @@ MOGILE_USER="mogile"
 RDEPEND="
 	acct-group/${MOGILE_USER}
 	acct-user/${MOGILE_USER}
+	dev-perl/DBD-mysql
 	dev-perl/Net-Netmask
 	>=dev-perl/Danga-Socket-1.610.0
 	>=dev-perl/Sys-Syscall-0.220.0

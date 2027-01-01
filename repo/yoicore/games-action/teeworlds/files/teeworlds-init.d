@@ -19,9 +19,11 @@ checkconfig() {
 
 start() {
 	checkconfig || return 1
+	# yoiCore: it keeps its data below HOME.
+	checkpath --directory --owner nobody /var/lib/teeworlds
 	ebegin "Starting TeeWorlds"
 	start-stop-daemon --start --background --pidfile "${PIDFILE}" \
-		--make-pidfile -d ${GAME_DIRECTORY} --user nobody \
+		--make-pidfile --env HOME=/var/lib/teeworlds -d ${GAME_DIRECTORY} --user nobody \
 		--exec ${GAME_DIRECTORY}/teeworlds_srv -- -f ${CONFIG}
 	eend $?
 }

@@ -293,7 +293,9 @@ src_compile() {
 
 src_install() {
 	dobin bin/*
-	sed -i 's:/usr/local/bin:/usr/bin:' dist/openrc/zrepl || die
+	# yoiCore: without a configuration it only dies; say which one it reads.
+	sed -i -e 's:/usr/local/bin:/usr/bin:' \
+		-e '/^command_args=/a required_files="/etc/zrepl/zrepl.yml"' dist/openrc/zrepl || die
 	newinitd dist/openrc/zrepl zrepl
 	dodoc packaging/systemd-default-zrepl.yml
 	einstalldocs

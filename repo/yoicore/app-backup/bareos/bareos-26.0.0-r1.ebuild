@@ -213,7 +213,7 @@ src_configure() {
 		-Dfd-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
 		-Dfd-user=root
 		-Dhost=${CHOST}
-		-Dhostname="`hostname -s`"
+		-Dhostname=localhost
 		-Dhtmldir=/usr/share/doc/${PF}/html
 		-Dlibdir=/usr/$(get_libdir)
 		-Dlogdir=/var/log/bareos

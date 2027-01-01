@@ -2,6 +2,16 @@
 # Copyright 1999-2013 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 
+start_pre() {
+	local z
+	for z in ${ZONES}; do
+		z="/var/db/rbldnsd/${z##*:}"
+		[ -e "${z}" ] && continue
+		eerror "${z} is missing: set ZONES in /etc/conf.d/${RC_SVCNAME}"
+		return 1
+	done
+}
+
 start() {
     ebegin "Starting rbldnsd"
 

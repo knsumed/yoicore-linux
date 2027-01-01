@@ -9,6 +9,7 @@ module="mautrix_meta"
 pidfile="/run/${RC_SVCNAME}.pid"
 command="/usr/bin/mautrix-meta"
 command_args="-c /etc/mautrix/${module}.yaml -r /var/lib/mautrix/meta/registration.yaml"
+required_files="/etc/mautrix/${module}.yaml /var/lib/mautrix/meta/registration.yaml"
 command_background=true
 command_user="mautrix-meta:mautrix"
 

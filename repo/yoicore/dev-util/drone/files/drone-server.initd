@@ -18,7 +18,7 @@ start_stop_daemon_args="
 	"
 
 start_pre() {
-	checkpath --directory --owner ${user}:${group} "${pidfile%/*}"
+	checkpath --directory --owner ${user}:${group} "${pidfile%/*}" /var/log/${RC_SVCNAME}
 	[ -e /etc/${RC_SVCNAME}.conf ] && return
 	eerror "You need to create /etc/${RC_SVCNAME}.conf"
 	eerror "See http://docs.drone.io/server/reference/ for information."

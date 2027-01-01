@@ -4,6 +4,8 @@
 
 extra_started_commands="reload"
 
+required_files="/etc/exim/${SVCNAME}.conf"
+
 depend() {
 	need logger
 	use antivirus net

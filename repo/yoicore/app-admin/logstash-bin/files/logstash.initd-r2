@@ -47,6 +47,11 @@ reload() {
 }
 
 start_pre() {
+	if [ -z "${LS_OPTS}" ] && grep -qs 'path.config: "/etc/logstash/conf.d' "${LS_SETTINGS_DIR}/pipelines.yml" && \
+		! ls /etc/logstash/conf.d/*.conf >/dev/null 2>&1; then
+		eerror "Write a pipeline in /etc/logstash/conf.d/*.conf (example: /etc/logstash/logstash-sample.conf)"
+		return 1
+	fi
 	checkconfig || return 1
 
 	rc_ulimit="-n ${LS_OPEN_FILES}"

@@ -14,6 +14,8 @@ LICENSE="Apache-2.0"
 SLOT="0"
 KEYWORDS="amd64"
 
+RDEPEND="acct-user/exabgp"
+
 src_compile() {
 	CGO_ENABLED=0 go build \
 		-ldflags "-X github.com/prometheus/common/version.Version=${PV%_*}

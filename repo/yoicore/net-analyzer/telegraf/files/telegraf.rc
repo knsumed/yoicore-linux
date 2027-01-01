@@ -10,9 +10,17 @@ command_background=yes
 command_user=telegraf:telegraf
 make_pidfile=yes
 pidfile=/var/run/telegraf.pid
+extra_started_commands="reload"
+
+start_pre() {
+	[ -f "${configfile}" ] && return 0
+	eerror "Write ${configfile} first. A complete example:"
+	eerror "  telegraf config > ${configfile}"
+	return 1
+}
 
 reload() {
 	ebegin "Reloading ${RC_SVCNAME}"
-	start-stop-daemon --signal HUP --pidfile "${PIDFILE}"
+	start-stop-daemon --signal HUP --pidfile "${pidfile}"
 	eend $?
 }

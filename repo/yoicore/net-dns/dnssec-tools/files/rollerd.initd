@@ -2,6 +2,8 @@
 # Copyright 1999-2012 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 
+required_files="${ROLLERD_RRFILE}"
+
 start() {
 	ebegin "Starting DNSSEC control daemon"
 	"${ROLLERD_CMD}" --rrfile "${ROLLERD_RRFILE}" \
@@ -10,7 +12,7 @@ start() {
 }
 
 stop() {
-	ebegin "stoping rollerd"
+	ebegin "stopping rollerd"
 	/usr/bin/rollctl -halt
 	eend $? "failed to stop rollerd"
 }

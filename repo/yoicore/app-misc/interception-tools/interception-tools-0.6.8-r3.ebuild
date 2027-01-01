@@ -34,6 +34,8 @@ PATCHES=(
 src_install() {
 	cmake_src_install
 	systemd_dounit "udevmon.service"
+	# yoiCore: without it udevmon only dies.
+	sed -i -e '/^command=/a required_files="/etc/interception/udevmon.yaml"' udevmon.init || die
 	newinitd "udevmon.init" "udevmon"
 	keepdir /etc/interception
 	keepdir /etc/interception/udevmon.d

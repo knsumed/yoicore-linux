@@ -29,7 +29,7 @@ checkconfig() {
 }
 
 start() {
-	checkconfig
+	checkconfig || return 1
 	ebegin "Starting ${SVCNAME}"
 	${DHCP_PROBE_BINARY} ${DHCP_PROBE_OPTIONS} -p ${DHCP_PROBE_PIDFILE} ${DHCP_PROBE_INTERFACE}
 	eend ${?}

@@ -2,7 +2,9 @@
 # Copyright 1999-2018 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 
-command="/usr/bin/errbot -u ${ERR_USER}:${ERR_GROUP}"
+command="/usr/bin/errbot"
+command_user="${ERR_USER}:${ERR_GROUP}"
+required_files="${ERR_CONFIG_PATH}/config.py"
 command_args="-d -p ${ERR_PID_FILE} -c ${ERR_CONFIG_PATH}/config.py"
 pidfile="${ERR_PID_FILE}"
 

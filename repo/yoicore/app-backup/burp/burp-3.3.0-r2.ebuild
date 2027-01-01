@@ -48,6 +48,8 @@ PATCHES=(
 
 src_prepare() {
 	default
+	# yoiCore: our hostname has no -f.
+	grep -rl "hostname -f" --include="burp_ca*" . | xargs sed -i -e "s:hostname -f:uname -n:" || die
 
 	eautoreconf
 }

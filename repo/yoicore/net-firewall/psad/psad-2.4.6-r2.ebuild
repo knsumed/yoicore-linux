@@ -21,6 +21,7 @@ RDEPEND="
 	dev-perl/Unix-Syslog
 	net-firewall/iptables
 	net-misc/whois
+	sys-apps/net-tools
 	virtual/logger
 	virtual/mailx
 	virtual/perl-Storable

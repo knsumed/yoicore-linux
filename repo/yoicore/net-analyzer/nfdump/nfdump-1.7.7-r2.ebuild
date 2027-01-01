@@ -17,6 +17,7 @@ IUSE="debug doc jnat ftconv nfpcapd nfprofile nftrack nsel readpcap sflow zstd"
 REQUIRED_USE="?? ( jnat nsel )"
 
 RDEPEND="
+	acct-user/nfcapd
 	app-arch/bzip2
 	app-arch/lz4:=
 	virtual/zlib:=

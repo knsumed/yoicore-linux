@@ -25,6 +25,7 @@ src_install() {
 	distutils-r1_src_install
 
 	# Copy hid_ups_exporter.include to /etc/init.d
+	sed -i -e '/^config_file=/a required_files="${config_file}"' json_exporter.include || die
 	newinitd json_exporter.include json_exporter
 	# Create /var/log/json_exporter
 	keepdir /var/log/json_exporter

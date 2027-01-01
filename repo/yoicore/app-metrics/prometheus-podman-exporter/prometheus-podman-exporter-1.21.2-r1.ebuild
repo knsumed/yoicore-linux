@@ -31,7 +31,9 @@ DEPEND="
 	app-crypt/gpgme:1=
 	btrfs? ( sys-fs/btrfs-progs )
 "
-RDEPEND="${DEPEND}"
+RDEPEND="${DEPEND}
+	app-containers/podman
+"
 BDEPEND=">=dev-lang/go-1.25.0"
 
 PATCHES=(
