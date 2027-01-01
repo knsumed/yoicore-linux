@@ -37,6 +37,8 @@ BDEPEND="
 
 src_prepare() {
 	default
+	# yoiCore: --enable-dns switched DNS off, the default configuration needs it
+	sed -i '/dns=/s/withval/enableval/' configure.ac || die
 	eautoreconf
 
 	sed -i "/user/s/daemon/sniproxy/" debian/sniproxy.conf || die "Unable to replace configuration"
@@ -50,8 +52,6 @@ src_configure() {
 		$(use_enable rfc3339 rfc3339-timestamps)
 	)
 
-	# yoiCore: udns has no .pc file and the fallback test misses it, the default configuration needs DNS
-	use dns && export LIBUDNS_CFLAGS=" " LIBUDNS_LIBS="-ludns"
 	econf "${my_conf[@]}"
 }
 
