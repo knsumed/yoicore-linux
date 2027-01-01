@@ -30,7 +30,7 @@ start_pre()
 		return 1
 	fi
 	# the two in /var are the defaults of the first setup
-	checkpath -d -m 0750 -o "${command_user}" "${home}" "${config%/*}" /var/lib/stalwart /var/log/stalwart
+	checkpath -d -m 0750 -o "${command_user}" "${home}" "${home}/etc" /var/lib/stalwart /var/log/stalwart
 	checkpath -f -m 0600 -o "${command_user}" "${output_log}"
 	if [ ! -e "${config}" ]; then
 		einfo "First setup: open http://localhost:8080/admin"

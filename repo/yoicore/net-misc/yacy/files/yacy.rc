@@ -2,12 +2,10 @@
 # Distributed under the terms of the GNU General Public License v2
 
 YACY_HOME="${YACY_HOME:-/usr/share/yacy}"
-# memory settings of the web interface
-JAVA_ARGS="$(sed -n 's/^javastart_[^=]*=/-/p' "${YACY_HOME}/DATA/SETTINGS/httpProxy.conf" 2>/dev/null)"
 
 name="YaCy"
 command=/usr/bin/java
-command_args="${JAVA_OPTIONS} ${JAVA_ARGS} -server -Djava.awt.headless=true -Dfile.encoding=UTF-8 -classpath '.:htroot:lib/*' net.yacy.yacy"
+command_args="${JAVA_OPTIONS} -server -Djava.awt.headless=true -Dfile.encoding=UTF-8 -classpath '.:htroot:lib/*' net.yacy.yacy"
 command_background=true
 command_user="${YACY_USER:-yacy}"
 directory="${YACY_HOME}"

@@ -64,7 +64,7 @@ src_install() {
 	cat >> dist/openrc/amdfan <<-EOF || die
 
 		start_pre() {
-		    [ -e /etc/amdfan.yml ] || amdfan print-default --configuration > /etc/amdfan.yml
+		    [ -s /etc/amdfan.yml ] || amdfan print-default --configuration > /etc/amdfan.yml
 		}
 	EOF
 	newinitd dist/openrc/amdfan amdfan

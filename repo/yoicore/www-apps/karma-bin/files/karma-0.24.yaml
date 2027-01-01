@@ -20,7 +20,8 @@ labels:
       - instance
       - "@receiver"
 listen:
-  address: "0.0.0.0"
+  # karma has no login here, "0.0.0.0" opens it to the network
+  address: "127.0.0.1"
   port: 8080
   prefix: /
 log:

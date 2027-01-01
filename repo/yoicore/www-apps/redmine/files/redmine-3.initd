@@ -30,12 +30,14 @@ setup() {
 	rm -f Gemfile.lock config/initializers/session_store.rb config/initializers/secret_token.rb
 	ruby -S rake generate_secret_token && ruby -S rake db:migrate &&
 	if [ "${first}" ]; then
-		ruby -S rake redmine:load_default_data ||
-			{ rm -f config/initializers/secret_token.rb; false; }
+		ruby -S rake redmine:load_default_data
 	else
 		ruby -S rake redmine:plugins:migrate && ruby -S rake tmp:cache:clear
 	fi && chown -R "${REDMINE_USER}:${REDMINE_GROUP}" Gemfile.lock db tmp /var/log/redmine
-	eend $?
+	local ret=$?
+	# without it the next setup starts from the beginning again
+	[ ${ret} = 0 ] || [ -z "${first}" ] || rm -f config/initializers/secret_token.rb
+	eend ${ret}
 }
 
 start_pre() {

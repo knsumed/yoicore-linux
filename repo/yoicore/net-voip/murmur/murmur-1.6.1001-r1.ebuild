@@ -88,7 +88,7 @@ The default 'SuperUser' password will be written into the log file
 when starting murmur for the first time.
 
 If you want to manually set a password yourself, please execute:
-su murmur -s /bin/bash -c 'mumble-server -ini /etc/murmur/mumble-server.ini -supw <pw>'
+su murmur -s /bin/bash -c 'mumble-server --ini /etc/murmur/murmur.ini --set-su-pw <pw>'
 
 This will set the built-in 'SuperUser' password to '<pw>' when starting murmur.
 "
@@ -171,6 +171,8 @@ src_install() {
 
 	mv "${ED}"/etc/murmur/mumble-server.ini "${ED}"/etc/murmur/murmur.ini || die
 	fperms 640 /etc/murmur/murmur.ini
+	# yoiCore: the service reads it as the user murmur
+	fowners root:murmur /etc/murmur/murmur.ini
 
 	mv "${D}/$(systemd_get_systemunitdir)/mumble-server.service" \
 		"${D}/$(systemd_get_systemunitdir)/murmur.service" || die
@@ -184,6 +186,6 @@ pkg_postinst() {
 
 	if use zeroconf; then
 		elog "To turn on the zeroconf functionality, you need to uncomment and"
-		elog "change the 'bonjour=false' setting in mumble-server.ini to 'true'"
+		elog "change the 'bonjour=false' setting in murmur.ini to 'true'"
 	fi
 }

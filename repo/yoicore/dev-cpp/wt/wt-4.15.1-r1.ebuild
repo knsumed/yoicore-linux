@@ -74,6 +74,8 @@ src_prepare() {
 
 src_configure() {
 	local mycmakeargs=(
+		# yoiCore: Boost.Asio has another layout in C++20, which the programs (fileshelter, lms) use
+		-DCMAKE_CXX_STANDARD=20
 		-DLIB_INSTALL_DIR=$(get_libdir)
 		-DBUILD_EXAMPLES=OFF
 		-DBUILD_TESTS=OFF
