@@ -6,6 +6,7 @@ command=/usr/sbin/pingu
 command_args="-d ${OPTS}"
 description="Policy routing daemon"
 name="Policy routing daemon"
+required_files=/etc/pingu/pingu.conf
 pidfile=/run/pingu/pingu.pid
 
 depend() {

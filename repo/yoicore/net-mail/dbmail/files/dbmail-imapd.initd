@@ -8,6 +8,8 @@ PID=pid
 # Where is the dbmail.conf file located?
 CONFIG=/etc/dbmail/dbmail.conf
 
+PIDFILE=/run/dbmail-imapd.pid
+
 ## not in 3.1.x yet
 #extra_started_commands="reload"
 
@@ -30,7 +32,7 @@ checkconfig() {
 
 
 start() {
-	checkconfig && \
+	checkconfig || return 1
 	ebegin "Starting DBMail IMAP daemon"
 	    start-stop-daemon --start --quiet \
 		--exec /usr/sbin/dbmail-imapd \

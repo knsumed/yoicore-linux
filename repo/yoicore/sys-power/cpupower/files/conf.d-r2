@@ -11,7 +11,11 @@
 # value with  the  wanted  unit name, without any space.
 # (frequency in kHz =^ Hz * 0.001 =^ MHz * 1000 =^ GHz * 1000000).
 
-START_OPTS="--governor ondemand"
+# yoiCore: these two drivers have no ondemand, their powersave governor scales with the load
+case "$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null)" in
+	intel_pstate|amd-pstate-epp) START_OPTS="--governor powersave" ;;
+	*) START_OPTS="--governor ondemand" ;;
+esac
 
 # Options when stopping cpufreq (given to the `cpupower` program)
 # This option can be used to change governer on stop. Leaving it empty will ensure

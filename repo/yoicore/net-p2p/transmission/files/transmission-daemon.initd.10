@@ -3,6 +3,8 @@
 # Distributed under the terms of the GNU General Public License v2
 
 command="/usr/bin/transmission-daemon"
+# yoiCore: the daemon writes its pid file only after network set-up, too late for OpenRC
+command_background=true
 extra_started_commands="reload"
 description="Transmission is a fast, easy and free bittorrent client"
 description_start="Start transmission-daemon server and web interface"
@@ -19,7 +21,7 @@ runas_user=${runas_user:-transmission:transmission}
 retry="TERM/45/QUIT/15"
 
 start_pre() {
-	command_args="--config-dir ${config_dir} --pid-file ${pidfile}"
+	command_args="--foreground --config-dir ${config_dir}"
 	command_user="${runas_user}"
 
 	# Call mkdir -p in case parent dirs are missing
@@ -37,6 +39,8 @@ start_pre() {
 	if [ "${logfile}" != syslog ]; then
 		checkpath -d -o "${runas_user}" /var/log/transmission || return
 		command_args="${command_args} --logfile ${logfile}"
+	else
+		error_logger="logger -t ${RC_SVCNAME}"
 	fi
 
 	command_args="${command_args} ${TRANSMISSION_OPTIONS}"

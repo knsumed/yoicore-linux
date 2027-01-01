@@ -1298,3 +1298,7 @@ x11-misc/redshift geoclue
 app-metrics/collectd collectd_plugins_cpu collectd_plugins_csv collectd_plugins_df collectd_plugins_disk collectd_plugins_interface collectd_plugins_load collectd_plugins_logfile collectd_plugins_memory collectd_plugins_network collectd_plugins_processes collectd_plugins_rrdtool collectd_plugins_swap collectd_plugins_syslog collectd_plugins_unixsock collectd_plugins_uptime collectd_plugins_users
 # app-misc/lcdproc: the driver of the shipped /etc/LCDd.conf
 app-misc/lcdproc lcd_devices_curses
+# ntpd: its service runs as the user ntp
+net-misc/ntp caps
+# redmine: without one of them it has no database at all
+www-apps/redmine mysql postgres sqlite

@@ -8,14 +8,14 @@ rpc_bin=/usr/sbin/rpc.bootparamd
 
 depend() {
 	use ypbind net
-	need portmap 
+	need rpcbind
 	after quota
 }
 
 start() {
 	ebegin "Starting bootparamd"
 	${rpc_bin} ${OPTS_RPC_BOOTPARAMD}
-	eend $? "make sure DNOTIFY support is enabled ..."
+	eend $?
 }
 
 stop() {

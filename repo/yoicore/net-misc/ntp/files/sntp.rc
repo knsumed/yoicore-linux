@@ -21,6 +21,6 @@ start_pre() {
 
 start() {
 	ebegin "Setting clock via SNTP"
-	${command} ${SNTP_OPTS}
+	${command} -K /var/lib/ntp/sntp-kod ${SNTP_OPTS}
 	eend $? "Failed to set clock"
 }

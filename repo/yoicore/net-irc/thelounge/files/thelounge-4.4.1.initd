@@ -12,6 +12,7 @@ pidfile="/run/${RC_SVCNAME}.pid"
 output_log="/var/log/${RC_SVCNAME}.log"
 error_log="/var/log/${RC_SVCNAME}.log"
 : "${THELOUNGE_HOME:=/var/lib/${RC_SVCNAME}}"
+export THELOUNGE_HOME
 directory="${THELOUNGE_HOME}"
 umask=0027
 

@@ -14,5 +14,6 @@ depend() {
 }
 
 start_pre() {
-	echo >|/proc/sys/kernel/hotplug
+	# only in kernels with CONFIG_UEVENT_HELPER
+	[ ! -e /proc/sys/kernel/hotplug ] || echo >|/proc/sys/kernel/hotplug
 }

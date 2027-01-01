@@ -10,4 +10,12 @@ command_user="${LINKMAZE_USER}"
 retry="TERM/10/KILL/5"
 command_args="${LINKMAZE_ARGS}"
 
+start_pre() {
+	case "${LINKMAZE_ARGS}" in
+		*/path/to/training/data*)
+			eerror "Set the directory of the training data in /etc/conf.d/${RC_SVCNAME}"
+			return 1 ;;
+	esac
+}
+
 start_stop_daemon_args="--wait 300"

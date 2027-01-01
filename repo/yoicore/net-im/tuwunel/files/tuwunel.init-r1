@@ -5,7 +5,7 @@
 # shellcheck shell=sh
 
 export NO_COLOR=1
-export TUWUNEL_CONFIG=${CONDUIT_CONFIG:-/etc/tuwunel/tuwunel.toml}
+export TUWUNEL_CONFIG=${TUWUNEL_CONFIG:-/etc/tuwunel/tuwunel.toml}
 export TUWUNEL_PID_FILE=${TUWUNEL_PID_FILE:-/run/${RC_SVCNAME}.pid}
 export TUWUNEL_LOG_DIR=${TUWUNEL_LOG_DIR:-/var/log/tuwunel}
 export TUWUNEL_USER=${TUWUNEL_USER:-tuwunel}

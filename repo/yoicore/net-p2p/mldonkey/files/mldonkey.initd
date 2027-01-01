@@ -36,7 +36,7 @@ start() {
 }
 
 stop() {
-	start-stop-daemon --stop --exec "${MLDONKEY_BINARY}" \
+	start-stop-daemon --stop --retry TERM/60/KILL/5 --exec "${MLDONKEY_BINARY}" \
 		--pidfile /var/run/"${SVCNAME}".pid
 	eend $?
 }

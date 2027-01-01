@@ -9,6 +9,9 @@ command="/usr/bin/gmcapsuled"
 command_args="-c ${GMCAPSULED_CONFIG:=/etc/gmcapsule/config.ini}"
 command_user="gemini:gemini"
 command_background=1
+# the default certs directory is relative
+directory="/var/lib/gmcapsule"
+required_files="${GMCAPSULED_CONFIG}"
 pidfile="/run/gmcapsuled.pid"
 output_logger="logger -p daemon.info -t gmcapsuled --"
 error_logger="logger -p daemon.err -t gmcapsuled --"
@@ -19,6 +22,7 @@ depend() {
 }
 
 start_pre() {
+	checkpath -d -m 0750 -o "${command_user}" "${directory}"
 	export PYTHONUNBUFFERED=1
 }
 

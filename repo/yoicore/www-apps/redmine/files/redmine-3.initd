@@ -10,15 +10,41 @@ REDMINE_USER=${REDMINE_USER:-redmine}
 REDMINE_GROUP=${REDMINE_GROUP:-redmine}
 REDMINE_PIDFILE="/var/run/redmine/server.pid"
 
+extra_commands="setup"
+
 depend() {
 	use git-daemon mysql net postgresql svnserve
+}
+
+setup() {
+	cd "${REDMINE_DIR}" || return 1
+	if [ ! -e config/database.yml ]; then
+		eerror "Copy ${REDMINE_DIR}/config/database.yml.example to database.yml there"
+		eerror "and set the \"production\" database in it."
+		return 1
+	fi
+	local first=
+	[ -e config/initializers/secret_token.rb ] || first=yes
+	export RAILS_ENV REDMINE_LANG="${REDMINE_LANG:-en}"
+	ebegin "Preparing the database"
+	rm -f Gemfile.lock config/initializers/session_store.rb config/initializers/secret_token.rb
+	ruby -S rake generate_secret_token && ruby -S rake db:migrate &&
+	if [ "${first}" ]; then
+		ruby -S rake redmine:load_default_data
+	else
+		ruby -S rake redmine:plugins:migrate && ruby -S rake tmp:cache:clear
+	fi && chown -R "${REDMINE_USER}:${REDMINE_GROUP}" Gemfile.lock db tmp /var/log/redmine
+	local ret=$?
+	# without it the next setup starts from the beginning again
+	[ ${ret} = 0 ] || [ -z "${first}" ] || rm -f config/initializers/secret_token.rb
+	eend ${ret}
 }
 
 start_pre() {
 	if [ ! -e "${REDMINE_DIR}/config/initializers/secret_token.rb" ] ; then
 		eerror "Execute the following command to initialize environment:"
 		eerror
-		eerror "# emerge --config www-apps/redmine"
+		eerror "# rc-service ${RC_SVCNAME} setup"
 		eerror
 		return 1
 	fi

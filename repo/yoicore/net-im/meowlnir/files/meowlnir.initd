@@ -6,8 +6,9 @@
 
 supervisor="supervise-daemon"
 command="/usr/bin/meowlnir"
-command_args="-c ${MEOWLNIR_CONF:-/etc/meowlnir/config.yaml} ${MEOWLNIR_ARGS}"
+command_args="-c ${MEOWLNIR_CONF:=/etc/meowlnir/config.yaml} ${MEOWLNIR_ARGS}"
 command_user="meowlnir:meowlnir"
+required_files="${MEOWLNIR_CONF}"
 pidfile="/run/${RC_SVCNAME}.pid"
 
 depend() {

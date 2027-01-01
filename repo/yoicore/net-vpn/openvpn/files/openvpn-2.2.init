@@ -20,6 +20,13 @@ depend() {
 }
 
 checkconfig() {
+	if [ ! -r "${VPNCONF}" ]; then
+		eerror "${VPNCONF} is missing."
+		eerror "Each VPN has its own service: save its configuration as ${VPNDIR}/NAME.conf,"
+		eerror "then run: ln -s openvpn /etc/init.d/openvpn.NAME"
+		return 1
+	fi
+
 	# Linux has good dynamic tun/tap creation
 	if [ "$RC_UNAME" = "Linux" ] ; then
 		if [ ! -e /dev/net/tun ]; then
@@ -99,7 +106,7 @@ start() {
 		# Warn about setting scripts as we override them
 		if grep -Eq "^[ 	]*(up|down)[ 	].*" "${VPNCONF}" ; then
 			ewarn "WARNING: You have defined your own up/down scripts"
-			ewarn "As you're running as a client, we now force Gentoo specific"
+			ewarn "As you're running as a client, we now force our own"
 			ewarn "scripts to be run for up and down events."
 			ewarn "These scripts will call /etc/openvpn/${SVCNAME}-{up,down}.sh"
 			ewarn "where you can put your own code."

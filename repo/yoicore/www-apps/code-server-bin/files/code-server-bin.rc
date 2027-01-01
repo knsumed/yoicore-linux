@@ -24,7 +24,7 @@ checkconfig() {
 
     if [ "${USER}" = "${RC_SVCNAME}" ]; then
 	eerror "You have to create an init script for each user:"
-	eerror "ln -s emacs /etc/init.d/emacs.<user>"
+	eerror "ln -s ${NAME} /etc/init.d/${NAME}.<user>"
 	return 1
     fi
 

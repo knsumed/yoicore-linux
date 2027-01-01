@@ -3,7 +3,7 @@
 # Distributed under the terms of the GNU General Public License v2
 
 USER="${USER:-nobody}"
-PIDFILE="${PIDFILE:-/var/run/nutcracker.pid}"
+PIDFILE="${PIDFILE:-/run/nutcracker/nutcracker.pid}"
 NUTCRACKER_BIN="${NUTCRACKER_BIN:-/usr/sbin/nutcracker}"
 CONF_FILE="${CONF_FILE:-/etc/nutcracker/nutcracker.yml}"
 
@@ -12,15 +12,20 @@ depend() {
 }
 
 checkconf() {
+	if [ ! -r "${CONF_FILE}" ]; then
+		eerror "${CONF_FILE} is missing, there are examples in /etc/nutcracker"
+		return 1
+	fi
 	ebegin "Testing configuration"
 	${NUTCRACKER_BIN} --test-conf \
-		--conf-file=${CONF_FILE} \
-		>/dev/null 2>&1
+		--conf-file=${CONF_FILE}
 	eend $?
 }
 
 start() {
 	checkconf || exit 1
+	# it writes the file as ${USER}
+	checkpath -d -o "${USER}" /run/nutcracker
         ebegin "Starting Nutcracker"
         start-stop-daemon --start -u ${USER} \
 		--name ${SVCNAME} \

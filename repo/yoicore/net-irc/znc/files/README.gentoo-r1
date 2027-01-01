@@ -1,6 +1,6 @@
 To run znc as a user, run 'znc --makeconf' to create a configuration file.
 
-To configure the system-wide daemon, you may run 'emerge --config net-irc/znc'.
+To configure the system-wide daemon, run 'rc-service znc config'.
 
 If migrating from a user-based install, you can copy the existing
 configuration files:

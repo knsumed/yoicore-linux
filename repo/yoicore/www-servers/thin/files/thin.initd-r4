@@ -23,7 +23,7 @@ depend() {
 }
 
 checkconfig() {
-	if [ -n ${CHDIR} ]; then
+	if [ -n "${CHDIR}" ]; then
 		cd "${CHDIR}"
 
 		if [ $? -ne 0 ]; then

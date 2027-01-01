@@ -30,5 +30,19 @@ depend() {
 }
 
 start_pre() {
+	local db="${DATABASE:-/var/lib/openvswitch/conf.db}" schema=/usr/share/openvswitch/vswitch.ovsschema
 	checkpath -d "/run/openvswitch" -m 0750
+	# several databases: they are the user's own
+	case "${DATABASE}" in *[[:space:]]*) return 0 ;; esac
+	if [ ! -e "${db}" ]; then
+		ebegin "Creating the database ${db}"
+		ovsdb-tool create "${db}" "${schema}"
+		eend $?
+	# a database with another schema (VTEP, OVN) would lose its contents
+	elif [ "$(ovsdb-tool db-name "${db}")" = Open_vSwitch ] &&
+		[ "$(ovsdb-tool needs-conversion "${db}" "${schema}")" = yes ]; then
+		ebegin "Converting ${db} to the schema of this version (the old one: ${db}.backup)"
+		cp -p "${db}" "${db}.backup" && ovsdb-tool convert "${db}" "${schema}"
+		eend $?
+	fi
 }
