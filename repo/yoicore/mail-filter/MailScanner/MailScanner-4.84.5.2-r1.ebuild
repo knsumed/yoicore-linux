@@ -143,7 +143,8 @@ src_prepare() {
 
 	# Determine some things that may need to be changed in conf file
 	# (need to arrive at sensible replacement for yoursite)
-	YOURSITE=`dnsdomainname | sed -e "s/\./-/g"`
+	# yoiCore: not the domain of the build machine
+	YOURSITE="yoursite"
 	BASEBIN="/usr/sbin"
 
 	# ClamAV requires some specific changes to MailScanner.conf
@@ -269,7 +270,7 @@ src_install() {
 	doexe lib/MailScanner/CustomFunctions/MyExample.pm
 
 	# yoiCore: where sendmail of the mail servers is.
-	sed -i -e 's:/usr/lib/sendmail:/usr/sbin/sendmail:' "${ED}"/etc/MailScanner/MailScanner.conf{,.sample} || die
+	sed -i -e 's:/usr/lib/sendmail:/usr/sbin/sendmail:' "${ED}"/etc/MailScanner/MailScanner.conf{.${MY_PV},.sample} || die
 	newinitd "${FILESDIR}"/initd.mailscanner MailScanner
 	newconfd "${FILESDIR}"/confd.mailscanner MailScanner
 

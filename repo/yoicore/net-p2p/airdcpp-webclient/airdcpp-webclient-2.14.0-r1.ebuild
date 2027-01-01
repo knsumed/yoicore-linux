@@ -36,6 +36,7 @@ DEPEND="
 	${RDEPEND}
 "
 BDEPEND="
+	dev-vcs/git
 	virtual/pkgconfig
 	${PYTHON_DEPS}
 "

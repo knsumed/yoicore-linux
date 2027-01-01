@@ -60,6 +60,8 @@ src_prepare() {
 }
 
 src_configure() {
+	# yoiCore: it has no use for libSM, which configure takes for present beside libICE
+	local -x ac_cv_lib_ICE_IceConnectionNumber=no
 	local myconf=(
 		--bindir="${EPREFIX}"/usr/bin
 		--with-private-dirs

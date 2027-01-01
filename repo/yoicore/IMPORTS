@@ -68,7 +68,7 @@ sys-devel/patch-2.8.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-fs/e2fsprogs-1.47.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-kernel/linux-headers-6.18	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-libs/gdbm-1.26	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-sys-libs/glibc-2.43-r8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+sys-libs/glibc-2.43-r9	gentoo@4919ecb5e1ca794885181c90c06a6938071b9ef9	2027-01-01
 sys-libs/libcap-2.78	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-libs/libxcrypt-4.5.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 sys-libs/ncurses-6.5_p20251220	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
