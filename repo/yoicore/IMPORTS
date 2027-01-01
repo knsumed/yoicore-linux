@@ -4209,7 +4209,7 @@ net-dns/pdns-5.1.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-dns/pdns-recursor-5.4.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-ftp/proftpd-1.3.9b	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-ftp/pure-ftpd-1.0.54	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-net-ftp/tftp-hpa-5.2-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+net-ftp/tftp-hpa-5.2-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-irc/ergo-2.18.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-irc/soju-0.10.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-irc/znc-1.10.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -5726,7 +5726,7 @@ media-video/movit-1.7.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 media-video/mpeg-tools-1.5b-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-video/rovclock-0.6e-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-video/setpwc-1.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-media-video/ushare-2.1_p20250817	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+media-video/ushare-2.1_p20250817-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-video/vamps-0.99.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 media-video/xvid4conf-1.12-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 acct-user/ushare-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -13261,7 +13261,7 @@ dev-perl/VM-EC2-Security-CredentialCache-0.250.0-r1	gentoo@fd46fd0259e3e5f3e0402
 dev-perl/Validate-Tiny-1.600.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/WWW-Dict-Leo-Org-2.20.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/WWW-Shorten-3.94.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-dev-perl/WattsUp-Daemon-0.4-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+dev-perl/WattsUp-Daemon-0.4-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/pixelmatch-0.4.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-python/playwright-1.64.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 dev-util/playwright-1.64.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing

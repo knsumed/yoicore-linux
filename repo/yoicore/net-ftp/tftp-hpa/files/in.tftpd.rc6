@@ -6,6 +6,14 @@ depend() {
 	need net
 }
 
+start_pre() {
+	case "${INTFTPD_OPTS}" in
+		*"-s ")
+			eerror "Set INTFTPD_PATH, the directory it offers, in /etc/conf.d/${RC_SVCNAME}"
+			return 1 ;;
+	esac
+}
+
 start() {
 	ebegin "Starting tftpd"
 	/usr/sbin/in.tftpd -l ${INTFTPD_OPTS}

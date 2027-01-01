@@ -32,6 +32,13 @@ DOC_CONTENTS="Please edit /etc/ushare.conf to set the shared directories
 	and other important settings. Check system log if ushare is
 	not booting."
 
+src_prepare() {
+	default
+	# yoiCore: the type of the callback changed in libupnp, compilers now refuse it.
+	sed -i -e 's/^\( *\)device_callback_event_handler,/\1(Upnp_FunPtr) device_callback_event_handler,/' \
+		src/ushare.c || die
+}
+
 src_configure() {
 	local myconf
 	myconf="--prefix=/usr --sysconfdir=/etc --disable-strip --disable-dlna"
@@ -45,10 +52,15 @@ src_configure() {
 	./configure ${myconf} || die "./configure failed"
 }
 
+src_compile() {
+	emake
+	# yoiCore: its Makefile goes on after an error.
+	[[ -x src/ushare ]] || die "ushare was not built"
+}
+
 src_install() {
 	default
 	doman src/ushare.1
-	newconfd "${FILESDIR}"/${PN}.conf.d ${PN}
 	newinitd "${FILESDIR}"/${PN}.init.d.ng ${PN}
 	systemd_dounit "${FILESDIR}"/${PN}.service
 	readme.gentoo_create_doc
@@ -56,10 +68,4 @@ src_install() {
 
 pkg_postinst() {
 	readme.gentoo_print_elog
-	elog
-	elog "The config file has been moved to /etc/ushare.conf"
-	elog "Please migrate your settings from /etc/conf.d/ushare"
-	elog "to /etc/ushare.conf in order to use the ushare init script"
-	elog "and systemd unit service."
-	elog
 }

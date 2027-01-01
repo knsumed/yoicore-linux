@@ -22,6 +22,12 @@ PATCHES=( "${FILESDIR}/${P}-openrc.patch" )
 
 mydoc="AUTHORS doc/wattsup_spec_v442.txt"
 
+src_prepare() {
+	perl-module_src_prepare
+	# yoiCore: with -T it dies on its own options.
+	grep -rl "perl -wT" . | xargs sed -i -e "s:perl -wT:perl -w:" || die
+}
+
 src_install() {
 	perl-module_src_install
 	newinitd gentoo/wattsup-daemon.initd wattsup-daemon

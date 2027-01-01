@@ -22,6 +22,10 @@ depend() {
 }
 
 start_pre() {
+	if ! grep -q '^[[:space:]]*server_name' "${CONDUIT_CONFIG}"; then
+		eerror "Set server_name in ${CONDUIT_CONFIG} first"
+		return 1
+	fi
 	checkpath -d -m 0750 -o "${command_user}" /var/lib/matrix-conduit
 	checkpath -f -m 0640 -o "${command_user}" "${output_log}"
 }
