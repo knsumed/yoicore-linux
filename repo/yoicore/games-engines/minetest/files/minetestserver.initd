@@ -12,6 +12,8 @@ start_pre() {
 	case " ${ARGS} " in
 		*" --gameid"*|*" --world"*|*" --config"*) return 0 ;;
 	esac
+	# a world knows its game
+	ls /var/lib/minetest/.minetest/worlds/*/world.mt >/dev/null 2>&1 && return 0
 	eerror "Choose a game: add --gameid ID to ARGS in /etc/conf.d/${RC_SVCNAME}"
 	eerror "(games: https://content.luanti.org, unpacked in /usr/share/minetest/games)"
 	return 1

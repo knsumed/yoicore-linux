@@ -202,15 +202,15 @@ src_configure() {
 		-Dbsrdir=/var/lib/bareos/bsr
 		-Dconfdir=/etc/bareos
 		-Dcoverage=no
-		-Ddb_password=`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 16 | head -n 1`
+		-Ddb_password=CHANGE_db_password
 		-Ddir-group=bareos
-		-Ddir-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
+		-Ddir-password=CHANGE_dir_password
 		-Ddir-user=bareos
 		-Ddocdir=/usr/share/doc/${PF}
 		-Ddynamic-cats-backends=yes
 		-Ddynamic-storage-backends=yes
 		-Dfd-group=bareos
-		-Dfd-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
+		-Dfd-password=CHANGE_fd_password
 		-Dfd-user=root
 		-Dhost=${CHOST}
 		-Dhostname=localhost
@@ -218,9 +218,9 @@ src_configure() {
 		-Dlibdir=/usr/$(get_libdir)
 		-Dlogdir=/var/log/bareos
 		-Dmandir=/usr/share/man
-		-Dmon-dir-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
-		-Dmon-fd-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
-		-Dmon-sd-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
+		-Dmon-dir-password=CHANGE_mon-dir_password
+		-Dmon-fd-password=CHANGE_mon-fd_password
+		-Dmon-sd-password=CHANGE_mon-sd_password
 		-Dopenssl=yes
 		-Dpiddir=/run/bareos
 		-Dplugindir=/usr/$(get_libdir)/${PN}/plugin
@@ -228,7 +228,7 @@ src_configure() {
 		-Dsbindir=/usr/sbin
 		-Dscriptdir=/usr/libexec/bareos
 		-Dsd-group=bareos
-		-Dsd-password="`cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1`"
+		-Dsd-password=CHANGE_sd_password
 		-Dsd-user=root
 		-Dsubsysdir=/run/lock/subsys
 		-Dsysconfdir=/etc
@@ -402,6 +402,20 @@ src_install() {
 pkg_postinst() {
 	tmpfiles_process bareos.conf
 
+	# yoiCore: everybody can read the passwords of a binary package, so each
+	# system makes its own; with that of the file daemon one is root.
+	local p new old
+	for p in db dir fd sd mon-dir mon-fd mon-sd; do
+		new=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 32)
+		[[ ${#new} -eq 32 ]] || die "no random password"
+		# a catalog that exists keeps its password
+		[[ ${p} == db ]] && old=$(sed -n 's/^[^#]*dbpassword *= *"\([a-zA-Z0-9]*\)".*/\1/p' \
+			"${EROOT}"/etc/bareos/bareos-dir.d/catalog/MyCatalog.conf 2>/dev/null) && [[ -n ${old} ]] && new=${old}
+		find "${EROOT}"/etc/bareos "${EROOT}"/usr/libexec/bareos -type f ! -name '._cfg*' \
+			-exec sed -i -e "s/CHANGE_${p}_password/${new}/g" {} + || die
+	done
+	chgrp bareos "${EROOT}"/etc/bareos && chmod o-rwx "${EROOT}"/etc/bareos || die
+
 	if use clientonly; then
 		fowners root:bareos /var/lib/bareos
 	else
@@ -418,7 +432,7 @@ pkg_postinst() {
 		einfo
 		einfo "or run"
 		einfo
-		einfo " emerge --config app-backup/bareos"
+		einfo " yoi configure bareos"
 		einfo
 		einfo "to do this"
 		einfo

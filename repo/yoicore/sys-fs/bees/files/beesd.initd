@@ -10,7 +10,7 @@ command="/usr/sbin/beesd"
 command_args="--no-timestamps ${uuid}"
 command_background="true"
 pidfile="/run/${RC_SVCNAME}.pid"
-start_stop_daemon_args="--nicelevel 19 --ionice idle"
+start_stop_daemon_args="--nicelevel 19 --ionice 3"
 output_log="/var/log/${RC_SVCNAME}.log"
 error_log="/var/log/${RC_SVCNAME}.log"
 

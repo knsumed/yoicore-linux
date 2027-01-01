@@ -49,7 +49,7 @@ status() {
 }
 
 start_pre() {
-	if ! grep -rqs '^[[:space:]]*launch+\?=' "${PDNS_CONFIG}" "$(get_config_option include-dir)"; then
+	if ! grep -Eqs '^[[:space:]]*(launch\+?|include-dir)[[:space:]]*=' "${PDNS_CONFIG}"; then
 		eerror "Choose a backend first, for example launch=bind in ${PDNS_CONFIG}"
 		return 1
 	fi

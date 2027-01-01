@@ -9,7 +9,7 @@ module="mautrix_discord"
 pidfile="/run/${RC_SVCNAME}.pid"
 command="/usr/bin/mautrix-discord"
 command_args="-c /etc/mautrix/${module}.yaml -r /var/lib/mautrix/discord/registration.yaml"
-required_files="/etc/mautrix/${module}.yaml /var/lib/mautrix/discord/registration.yaml"
+required_files="/etc/mautrix/${module}.yaml"
 command_background=true
 command_user="mautrix-discord:mautrix"
 
@@ -21,6 +21,11 @@ depend() {
 }
 
 start_pre() {
+	if grep -qs '^[[:space:]]*as_token: "This value is generated' "/etc/mautrix/${module}.yaml"; then
+		eerror "Set the homeserver in /etc/mautrix/${module}.yaml, then run: ${command} -g ${command_args}"
+		eerror "and register /var/lib/mautrix/discord/registration.yaml with your homeserver"
+		return 1
+	fi
 	checkpath -d -m 0755 -o "$command_user" /var/lib/mautrix/discord
 	checkpath -f -m 0644 -o "$command_user" "$output_log"
 }

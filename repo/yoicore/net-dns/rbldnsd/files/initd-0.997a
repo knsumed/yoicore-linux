@@ -3,12 +3,15 @@
 # Distributed under the terms of the GNU General Public License v2
 
 start_pre() {
-	local z
+	local z f
+	# with -w the files are somewhere else
+	case " ${OPTIONS}" in *" -w"*) return 0 ;; esac
 	for z in ${ZONES}; do
-		z="/var/db/rbldnsd/${z##*:}"
-		[ -e "${z}" ] && continue
-		eerror "${z} is missing: set ZONES in /etc/conf.d/${RC_SVCNAME}"
-		return 1
+		for f in $(echo "${z##*:}" | tr ',' ' '); do
+			[ -e "/var/db/rbldnsd/${f}" ] && continue
+			eerror "/var/db/rbldnsd/${f} is missing: set ZONES in /etc/conf.d/${RC_SVCNAME}"
+			return 1
+		done
 	done
 }
 

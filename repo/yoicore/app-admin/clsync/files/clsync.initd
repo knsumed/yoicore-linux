@@ -14,7 +14,8 @@ start_stop_daemon_args="${cmd_nice} ${cmd_ionice}"
 
 start_pre() {
 	[ -n "${CLSYNC_CONF}${CLSYNC_OPTS}" ] && return 0
-	eerror "Set CLSYNC_CONF or CLSYNC_OPTS in /etc/conf.d/${RC_SVCNAME}"
+	grep -qs '^[[:space:]]*watch-dir' /etc/clsync/clsync.conf && return 0
+	eerror "Write your settings in /etc/clsync/clsync.conf (or CLSYNC_OPTS in /etc/conf.d/${RC_SVCNAME})"
 	return 1
 }
 

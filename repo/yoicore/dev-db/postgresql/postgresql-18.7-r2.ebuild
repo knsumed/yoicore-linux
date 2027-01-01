@@ -325,7 +325,7 @@ pkg_postinst() {
 		elog
 		elog "Then, execute the following command to setup the initial database"
 		elog "environment:"
-		elog "    emerge --config =${CATEGORY}/${PF}"
+		elog "    yoi configure postgresql"
 
 		if [[ -n ${REPLACING_VERSIONS} ]] ; then
 			ewarn "If your system is using 'pg_stat_statements' and you are running a"

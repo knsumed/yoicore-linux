@@ -46,7 +46,6 @@ PATCHES=(
 )
 
 src_configure() {
-	keepdir /var/lib/pnp/{perfdata,spool,stats} /var/log/pnp
 	local user_group=nagios
 	use icinga && user_group=icinga
 
