@@ -22,10 +22,6 @@ RESTRICT="test" # will fail if the hardware is unavailable, not useful
 
 CONFIG_CHECK="~SENSORS_APPLESMC ~SENSORS_CORETEMP"
 
-PATCHES=(
-	"${FILESDIR}"/${PN}-2.3.0-clang16-build-fix.patch
-)
-
 src_compile() {
 	emake CC="$(tc-getCC)"
 }

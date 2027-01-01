@@ -3,18 +3,12 @@
 
 EAPI=8
 
-CRATES="
-	libspa@0.10.0
-	libspa-sys@0.10.0
-	pipewire@0.10.0
-	pipewire-sys@0.10.0
-	portable-atomic@1.14.0
-"
+CRATES=""
 
 LLVM_COMPAT=( {19..22} )
-RUST_MIN_VER="1.87.0"
+RUST_MIN_VER="1.88.0"
 
-inherit cargo llvm-r2 optfeature shell-completion systemd
+inherit cargo llvm-r2 optfeature shell-completion systemd desktop
 
 DESCRIPTION="Scrollable-tiling Wayland compositor"
 HOMEPAGE="https://github.com/niri-wm/niri"
@@ -31,7 +25,7 @@ else
 	KEYWORDS="amd64"
 
 	# used for version string
-	export NIRI_BUILD_COMMIT="8ed0da4"
+	export NIRI_BUILD_COMMIT="916ab0a"
 fi
 
 LICENSE="GPL-3+"
@@ -51,7 +45,7 @@ DEPEND="
 	dev-libs/glib:2
 	dev-libs/libinput:=
 	dev-libs/wayland
-	<media-libs/libdisplay-info-0.4.0:=
+	<media-libs/libdisplay-info-0.5.0:=
 	media-libs/mesa
 	sys-auth/seatd:=
 	virtual/libudev:=
@@ -71,10 +65,6 @@ BDEPEND="
 	screencast? ( $(llvm_gen_dep 'llvm-core/clang:${LLVM_SLOT}') )
 "
 
-PATCHES=(
-	"${FILESDIR}"/${PN}-26.04-vendor_pipwire-0.10.0.patch # bug #979547 (backport #ef5b737)
-	"${FILESDIR}"/${PN}-26.04-32bit-atomic.patch # bug #979547
-)
 ECARGO_VENDOR="${WORKDIR}/vendor"
 
 QA_FLAGS_IGNORED="usr/bin/niri"
@@ -115,13 +105,6 @@ src_prepare() {
 	! grep -q FileChooser resources/niri-portals.conf || die
 	echo 'org.freedesktop.impl.portal.FileChooser=gtk;' >> resources/niri-portals.conf || die
 
-	# bug #979547
-	pushd "${ECARGO_VENDOR}/smithay" >/dev/null || die
-	eapply "${FILESDIR}/${PN}-26.04_vendor_smithay-0.7.0_32bit-time.patch"
-	eapply "${FILESDIR}/${PN}-26.04_vendor_smithay-0.7.0_32bit-atomic64.patch"
-	echo '{"files":{},"package":null}' > .cargo-checksum.json
-	popd >/dev/null || die
-
 	default
 }
 
@@ -154,6 +137,13 @@ src_install() {
 	insinto /usr/share/xdg-desktop-portal
 	doins resources/niri-portals.conf
 
+	domenu resources/rs.bxt.niri.desktop
+
+	doicon -s 256 resources/niri.png
+
+	insinto /usr/share/icons/hicolor/scalable/apps/
+	doins resources/niri.svg
+
 	dobashcomp niri
 	dofishcomp niri.fish
 	dozshcomp _niri
@@ -176,6 +166,8 @@ src_test() {
 
 pkg_postinst() {
 	optfeature "Xwayland support" "gui-apps/xwayland-satellite"
+	optfeature "Secret portal" "gnome-base/gnome-keyring"
+	optfeature "Needed for global hotkeys" "gnome-base/gnome-control-center"
 	optfeature_header "Default applications"
 	optfeature "Application launcher" "gui-apps/fuzzel"
 	optfeature "Status bar" "gui-apps/waybar"

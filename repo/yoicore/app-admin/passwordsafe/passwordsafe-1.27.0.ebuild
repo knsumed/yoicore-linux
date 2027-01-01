@@ -39,7 +39,7 @@ BDEPEND="
 	virtual/pkgconfig
 	test? ( dev-cpp/gtest )"
 
-PATCHES=( "${FILESDIR}/${P}-CMake.patch" )
+PATCHES=( "${FILESDIR}/${PN}-1.26.1-CMake.patch" )
 
 src_configure() {
 	setup-wxwidgets

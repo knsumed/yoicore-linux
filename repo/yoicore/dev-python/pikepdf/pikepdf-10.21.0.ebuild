@@ -24,13 +24,14 @@ IUSE="big-endian"
 # Check QPDF_MIN_VERSION in pyproject.toml on bumps, as well as
 # https://qpdf.readthedocs.io/en/stable/release-notes.html.
 DEPEND="
-	>=app-text/qpdf-12.4.2:0=
+	>=app-text/qpdf-12.4.4:0=
+	media-libs/jbig2dec:=
 "
 RDEPEND="
 	${DEPEND}
 	>=dev-python/lxml-4.0[${PYTHON_USEDEP}]
 	dev-python/packaging[${PYTHON_USEDEP}]
-	>=dev-python/pillow-10.0.1[lcms,${PYTHON_USEDEP}]
+	>=dev-python/pillow-13.0.0[lcms,${PYTHON_USEDEP}]
 "
 BDEPEND="
 	>=dev-python/nanobind-2.5.0[${PYTHON_USEDEP}]
@@ -38,13 +39,11 @@ BDEPEND="
 	>=dev-python/setuptools-scm-7.0.5[${PYTHON_USEDEP}]
 	test? (
 		>=dev-python/attrs-20.2.0[${PYTHON_USEDEP}]
-		>=dev-python/fonttools-4.40[${PYTHON_USEDEP}]
-		>=dev-python/jsonschema-4.18[${PYTHON_USEDEP}]
+		dev-python/fonttools[${PYTHON_USEDEP}]
 		>=dev-python/numpy-1.21.0[${PYTHON_USEDEP}]
 		>=dev-python/pillow-5.0.0[${PYTHON_USEDEP},jpeg,lcms,tiff]
 		>=dev-python/psutil-5.9[${PYTHON_USEDEP}]
 		>=dev-python/python-dateutil-2.8.1[${PYTHON_USEDEP}]
-		dev-python/referencing[${PYTHON_USEDEP}]
 		!big-endian? (
 			>=dev-python/python-xmp-toolkit-2.0.1[${PYTHON_USEDEP}]
 		)
@@ -53,6 +52,7 @@ BDEPEND="
 "
 
 EPYTEST_PLUGINS=( hypothesis pytest-timeout )
+EPYTEST_XDIST=1
 distutils_enable_tests pytest
 
 src_prepare() {
@@ -66,5 +66,7 @@ src_prepare() {
 src_configure() {
 	DISTUTILS_ARGS=(
 		-DPIKEPDF_LTO=OFF
+		# use external jbig2dec rather than bundled Rust library
+		-DPIKEPDF_RUST=OFF
 	)
 }

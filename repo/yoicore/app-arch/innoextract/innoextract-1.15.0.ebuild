@@ -24,10 +24,6 @@ DEPEND="
 	${RDEPEND}
 "
 
-PATCHES=(
-	"${FILESDIR}/${PN}-1.9-fix-linkage.patch"
-)
-
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_TESTS=$(usex test)

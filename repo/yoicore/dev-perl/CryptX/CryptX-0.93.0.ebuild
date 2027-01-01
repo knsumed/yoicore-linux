@@ -7,7 +7,7 @@ EAPI=8
 # bug #732634
 
 DIST_AUTHOR=MIK
-DIST_VERSION=0.090
+DIST_VERSION=0.093
 inherit perl-module
 
 DESCRIPTION="Self-contained crypto toolkit"

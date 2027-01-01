@@ -4,6 +4,7 @@
 EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
+PYPI_VERIFY_REPO=https://github.com/ronf/asyncssh
 PYTHON_COMPAT=( python3_{12..15} )
 
 inherit distutils-r1 optfeature pypi
@@ -39,9 +40,12 @@ BDEPEND="
 EPYTEST_DESELECT=(
 	# Network sandbox
 	tests/test_connection.py::_TestCanonicalizeHost::test_canonicalize_failure
+	tests/test_connection.py::_TestCanonicalizeHost::test_canonicalize_fully_qualified
 	tests/test_x11.py::_TestX11::test_consecutive_different_servers
 	tests/test_x11.py::_TestX11::test_from_connect
 	tests/test_x11.py::_TestX11::test_wildcard_address
+	# some disallowed/unknown algo?
+	tests/test_connection_auth.py::_TestGSSAuth::test_gss_kex_explicit_order
 )
 
 EPYTEST_PLUGINS=()

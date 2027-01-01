@@ -1,7 +1,7 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit autotools
 
@@ -41,7 +41,9 @@ DEPEND="
 BDEPEND="test? ( >=sys-block/tgt-1.0.58 )"
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-1.19.0_p20230208-fix-rdma-automagic.patch
+	"${FILESDIR}/${PN}-1.20.3-Fix-remotely-triggerable-memory-safety-bugs.patch"
+	"${FILESDIR}/${PN}-1.20.3-fix-rdma-automagic.patch"
+	"${FILESDIR}/${PN}-1.20.3-fix-fix-rdma-automagic.patch"
 )
 
 src_prepare() {
