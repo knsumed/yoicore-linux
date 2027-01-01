@@ -34,7 +34,7 @@ depend() {
 start() {
 	checkconfig || return 1
 
-	checkpath -d -m 0750 -o nfcapd:nfcapd /run/nfcapd
+	checkpath -d -m 0750 -o nfcapd:nfcapd /run/nfcapd /var/tmp/nfcapd
 	checkpath -d -m 0750 -o nfcapd:nfcapd /var/tmp/nfcapd/"${IDENT}"
 
 	if [ -n "${MAX_SIZE}" ]; then

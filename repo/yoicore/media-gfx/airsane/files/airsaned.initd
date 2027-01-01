@@ -6,6 +6,8 @@ command="/usr/bin/airsaned"
 command_user="saned:scanner"
 command_background="true"
 pidfile="/run/${RC_SVCNAME}.pid"
+# yoiCore: a scan that runs is finished first.
+retry="TERM/30/KILL/5"
 
 depend() {
 	need net

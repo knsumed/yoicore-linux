@@ -89,16 +89,10 @@ start() {
 	if [ "${wsrep}" != "on" ] || [ -n "${wsrep_new}" ] || stringContain 'wsrep-new-cluster' "${MY_ARGS}" ; then
 
 		local datadir=$(get_config "${MY_CNF}" datadir | tail -n1)
-		if [ ! -d "${datadir}" ] ; then
-			eerror "MySQL datadir \`${datadir}' is empty or invalid"
-			eerror "Please check your config file \`${MY_CNF}'"
-			return 1
-		fi
-
 		if [ ! -d "${datadir}"/mysql ] ; then
 			local pkg=mysql
 			[ -x "${basedir}"/bin/mariadbd ] && pkg=mariadb
-			eerror "The database has not been set up yet. Set it up with:"
+			eerror "No database in ${datadir} (the datadir of ${MY_CNF}). Set it up with:"
 			eerror "  yoi configure ${pkg}"
 			return 1
 		fi
