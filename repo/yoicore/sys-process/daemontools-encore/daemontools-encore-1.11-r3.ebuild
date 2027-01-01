@@ -60,7 +60,7 @@ pkg_postinst() {
 	einfo
 	einfo "You can run daemontools using the svscan init.d script,"
 	einfo "or you could run it through inittab."
-	einfo "To use inittab, emerge supervise-scripts and run:"
+	einfo "To use inittab, install supervise-scripts and run:"
 	einfo "svscan-add-to-inittab"
 	einfo "Then you can hup init with the command telinit q"
 	einfo

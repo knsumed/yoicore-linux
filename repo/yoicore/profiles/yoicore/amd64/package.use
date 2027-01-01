@@ -1296,3 +1296,5 @@ sci-electronics/pcb gui
 x11-misc/redshift geoclue
 # ntpd: its service runs as the user ntp
 net-misc/ntp caps
+# redmine: without one of them it has no database at all
+www-apps/redmine mysql postgres sqlite
