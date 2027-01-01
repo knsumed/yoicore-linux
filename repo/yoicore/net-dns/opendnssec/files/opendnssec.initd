@@ -16,6 +16,9 @@ checkconfig() {
 		fi
 
 		errors=$(echo $output | grep ERROR | wc -l)
+		if [ ! -e /var/lib/opendnssec/kasp.db ] && [ $errors -eq 1 ]; then
+			eerror "Create the database first: ods-enforcer-db-setup"
+		fi
 		if [ $errors -gt 0 ]; then
 			ewarn "$errors error(s) found in OpenDNSSEC configuration."
 		fi

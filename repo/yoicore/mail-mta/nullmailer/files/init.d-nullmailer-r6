@@ -29,7 +29,7 @@ checkconfig() {
 		error=1
 	fi
 	if [ ${error} -eq 1 ]; then
-		einfo "You need to run 'emerge --config nullmailer'!"
+		einfo "You need to run 'yoi configure nullmailer'!"
 	fi
 	if [ -e /service/nullmailer ]; then
 		eerror "Nullmailer is already running under svscan!"

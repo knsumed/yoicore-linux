@@ -6,23 +6,14 @@ depend() {
 	use net
 }
 
+start_pre() {
+	grep -q '^USHARE_DIR=.' /etc/ushare.conf && return 0
+	eerror "Set USHARE_DIR (and USHARE_IFACE) in /etc/ushare.conf"
+	return 1
+}
+
 start() {
 	ebegin "Starting uShare"
-
-	if [ ! -f /etc/ushare.conf -a -f /etc/conf.d/ushare ]; then
-		ewarn "Please migrate your settings from"
-		ewarn "/etc/conf.d/ushare to the new /etc/ushare.conf file"
-		ewarn "and then delete the /etc/conf.d/ushare file."
-		eerror "User migration steps are needed!"
-	fi
-
-	if [ -f /etc/ushare.conf -a -f /etc/conf.d/ushare ]; then
-		ewarn "Old configuration file /etc/conf.d/ushare detected!"
-		ewarn "Please migrate your settings to the new /etc/ushare.conf file"
-		ewarn "and then delete the old one."
-		eerror "User migration steps are needed!"
-	fi
-
 	start-stop-daemon --start --quiet -u ushare \
 	--exec /usr/bin/ushare -- -D --cfg=/etc/ushare.conf
 	eend $?

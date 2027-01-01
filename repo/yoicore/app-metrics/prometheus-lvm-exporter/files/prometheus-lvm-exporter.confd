@@ -22,5 +22,5 @@
 
 # Exporter flags
 # See `prometheus-lvm-exporter --help` for more details
-EXPORTER_FLAGS="--log.level=info"
+EXPORTER_FLAGS=""
 #EXPORTER_FLAGS="${EXPORTER_FLAGS} --yourAdditionalFlag"

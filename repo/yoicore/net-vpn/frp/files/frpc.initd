@@ -1,0 +1,29 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+# For another configuration make a link: ln -s frpc /etc/init.d/frpc.NAME (reads /etc/frp/NAME.toml)
+
+description="frp reverse proxy, client"
+if [ "${RC_SVCNAME}" = frpc ]; then
+	config="/etc/frp/frpc.toml"
+else
+	config="/etc/frp/${RC_SVCNAME#*.}.toml"
+fi
+command="/usr/bin/frpc"
+command_args="-c ${config}"
+command_user="nobody:nobody"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+capabilities="^cap_net_bind_service"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+required_files="${config}"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

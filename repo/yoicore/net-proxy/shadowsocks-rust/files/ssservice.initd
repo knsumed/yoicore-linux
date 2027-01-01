@@ -1,0 +1,38 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+# Make a link: ln -s ssservice /etc/init.d/ssservice-server.NAME (or ssservice-local.NAME),
+# it reads /etc/shadowsocks-rust/NAME.json
+
+description="Shadowsocks proxy"
+mode="${RC_SVCNAME%%.*}"
+mode="${mode#ssservice-}"
+config="/etc/shadowsocks-rust/${RC_SVCNAME#*.}.json"
+command="/usr/bin/ssservice"
+command_args="${mode} --log-without-time -c ${config}"
+command_user="nobody:nobody"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+capabilities="^cap_net_bind_service"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	case "${RC_SVCNAME}" in
+		ssservice-server.*|ssservice-local.*) ;;
+		*)
+			eerror "Make a link: ln -s ssservice /etc/init.d/ssservice-server.NAME (or ssservice-local.NAME)"
+			eerror "and write /etc/shadowsocks-rust/NAME.json"
+			return 1 ;;
+	esac
+	if [ ! -f "${config}" ]; then
+		eerror "${config} is missing"
+		return 1
+	fi
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

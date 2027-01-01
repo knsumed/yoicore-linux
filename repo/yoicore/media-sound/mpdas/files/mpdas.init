@@ -6,6 +6,12 @@ depend() {
 	use net mpd
 }
 
+start_pre() {
+	[ -e /etc/mpdasrc ] && return 0
+	eerror "Write your user name and password in /etc/mpdasrc (see: man mpdas)"
+	return 1
+}
+
 start() {
 	ebegin "Starting mpdas"
 	start-stop-daemon --background --start --exec /usr/bin/mpdas \

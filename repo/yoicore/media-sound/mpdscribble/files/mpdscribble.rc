@@ -5,8 +5,13 @@ depend() {
 	use mpd
 }
 
+start_pre() {
+	grep -Eq '^[[:space:]]*(username|file)[[:space:]]*=[[:space:]]*[^[:space:]]' /etc/mpdscribble.conf && return 0
+	eerror "Set username and password in /etc/mpdscribble.conf"
+	return 1
+}
+
 start () {
-	
 	ebegin "Starting Music Player Daemon Audioscrobbler client"
 	start-stop-daemon --start --exec /usr/bin/mpdscribble -- --pidfile /var/run/mpdscribble.pid
 	eend $?

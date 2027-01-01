@@ -15,6 +15,7 @@ command_args="-m heisenbridge \
 	${OWNER+-o ${OWNER}} \
 	-u heisenbridge -g heisenbridge \
 	${HEISENBRIDGE_OPTS} ${HOMESERVER}"
+required_files="${REGISTRATION:-/var/lib/heisenbridge/registration.yaml}"
 pidfile="/run/${RC_SVCNAME}.pid"
 
 output_logger="logger -p daemon.info -t heisenbridge --"

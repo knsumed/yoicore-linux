@@ -3,5 +3,5 @@ BITLBEE_OPTS=""
 
 # Specify the network services that correspond to "DaemonInterface" and
 # "ClientInterface" settings in bitlbee.conf. For example, if bound to 0.0.0.0,
-# this should be set to "net.lo" which provides the loopback interface.
-rc_need="net.lo"
+# this should be set to "loopback" which provides the loopback interface.
+rc_need="loopback"

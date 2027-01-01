@@ -13,4 +13,5 @@ if [ "${stat}" -eq 0 ]; then
 else
     echo "${output}" | tail -3
     echo "${CMD[@]} failed with error code ${stat}"
+    exit "${stat}"
 fi

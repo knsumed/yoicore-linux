@@ -47,6 +47,11 @@ depend() {
 }
 
 start_pre() {
+	case "${EXPORTER_FLAGS}" in
+		*/path/to/your/*)
+			eerror "Set the address, certificate, user and password of your FRITZ!Box in /etc/conf.d/${RC_SVCNAME}"
+			return 1 ;;
+	esac
 	if [ -n "${FRITZBOX_USERNAME}" ] && [ -n "${FRITZBOX_PASSWORD}" ] ; then
 		export USERNAME="${FRITZBOX_USERNAME}"
 		export PASSWORD="${FRITZBOX_PASSWORD}"

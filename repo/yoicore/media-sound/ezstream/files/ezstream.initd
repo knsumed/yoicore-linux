@@ -5,8 +5,8 @@ depend() {
 }
 
 checkconfig() {
-	if [ ! -e ${CONFIGFILE} ]; then
-		eerror "You need to make a config file"
+	if [ ! -e "${CONFIGFILE}" ]; then
+		eerror "You need to make a config file and name it in CONFIGFILE in /etc/conf.d/ezstream"
 		return 1
 	fi
 }

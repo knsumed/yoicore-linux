@@ -2,6 +2,8 @@
 # Copyright 1999-2004 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 
+required_files="/etc/gld.conf"
+
 depend() {
 	need net # in case mysql daemon is not local
 	use dns mysql postgresql

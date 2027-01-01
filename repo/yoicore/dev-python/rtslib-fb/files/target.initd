@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="Restores the saved iSCSI and other targets (targetcli)"
+
+depend() {
+	need localmount modules
+	after net
+}
+
+start() {
+	ebegin "Restoring the targets"
+	modprobe -q target_core_mod
+	mountpoint -q /sys/kernel/config || mount -t configfs configfs /sys/kernel/config
+	/usr/bin/targetctl restore
+	eend $?
+}
+
+stop() {
+	ebegin "Removing the targets"
+	/usr/bin/targetctl clear
+	eend $?
+}

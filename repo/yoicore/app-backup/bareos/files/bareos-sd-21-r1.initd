@@ -11,6 +11,6 @@ start_pre() {
 }
 
 command="/usr/sbin/bareos-sd"
-command_args="-f ${DIR_OPTIONS}"
+command_args="-f ${SD_OPTIONS}"
 command_background="true"
 pidfile="/run/bareos/bareos-sd.9103.pid"

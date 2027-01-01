@@ -3,3 +3,5 @@
 # Distributed under the terms of the GNU General Public License v2
 
 command="/usr/sbin/vcontrold"
+# yoiCore: it only dies without it (examples: /etc/vcontrold/xml).
+[ -n "${command_args}" ] || required_files="/etc/vcontrold/vcontrold.xml"

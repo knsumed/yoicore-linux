@@ -8,7 +8,7 @@ depend() {
 
 start() {
 	ebegin "Starting ax25ipd"
-	start-stop-daemon --start --quiet --background --exec /usr/sbin/ax25ipd
+	start-stop-daemon --start --quiet --exec /usr/sbin/ax25ipd
 	eend $?
 }
 

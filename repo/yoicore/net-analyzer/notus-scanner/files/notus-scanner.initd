@@ -13,7 +13,7 @@ pidfile="/run/notus-scanner/${RC_SVCNAME}.pid"
 configfile="/etc/gvm/notus-scanner.toml"
 command_args="--pid-file ${pidfile} \
 	--config ${configfile}"
-retry="${NOTUS_TIMEOUT}"
+retry="TERM/${NOTUS_TIMEOUT}/KILL/5"
 
 depend() {
 	after bootmisc

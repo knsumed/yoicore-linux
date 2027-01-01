@@ -1,0 +1,32 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+# For another configuration make a link: ln -s xray /etc/init.d/xray.NAME (reads /etc/xray/NAME.jsonc)
+
+description="Xray proxy"
+command="/usr/bin/xray"
+if [ "${RC_SVCNAME}" = xray ]; then
+	command_args="run -confdir /etc/xray/"
+else
+	command_args="run -config /etc/xray/${RC_SVCNAME#*.}.jsonc"
+	required_files="/etc/xray/${RC_SVCNAME#*.}.jsonc"
+fi
+command_user="xray:xray"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+capabilities="^cap_net_admin,^cap_net_bind_service"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	if [ -z "$(ls /etc/xray)" ]; then
+		eerror "Write a configuration in /etc/xray first"
+		return 1
+	fi
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

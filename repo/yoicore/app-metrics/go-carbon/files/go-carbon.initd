@@ -8,6 +8,7 @@ carbonapi_config=${CONFIG_FILE:-/etc/go-carbon/${SVCNAME}.conf}
 
 command="/usr/bin/go-carbon"
 command_args="-config ${carbonapi_config}"
+required_files="${carbonapi_config}"
 pidfile="/run/go-carbon/${SVCNAME}.pid"
 user=${USER:-carbon}
 group=${GROUP:-carbon}

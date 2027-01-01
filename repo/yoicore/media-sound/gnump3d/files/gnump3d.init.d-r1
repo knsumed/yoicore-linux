@@ -36,5 +36,10 @@ index() {
 }
 
 start_pre() {
+	local root="$(sed -n 's/^root[[:space:]]*=[[:space:]]*//;T;s/[[:space:]]*$//p' /etc/gnump3d/gnump3d.conf)"
+	if [ ! -d "${root}" ]; then
+		eerror "${root} is missing: set root in /etc/gnump3d/gnump3d.conf to the directory of your music"
+		return 1
+	fi
 	checkpath -d -o "gnump3d:gnump3d" -q "/var/cache/gnump3d" "/var/cache/gnump3d/serving"
 }

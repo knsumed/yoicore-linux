@@ -1,0 +1,25 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="AirPrint server for scanners"
+command="/usr/bin/airsaned"
+command_user="saned:scanner"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+# yoiCore: a scan that runs is finished first.
+retry="TERM/30/KILL/5"
+
+depend() {
+	need net
+	use avahi-daemon
+}
+
+start_pre() {
+	[ -f /etc/default/airsane ] && . /etc/default/airsane
+	command_args="--interface=${INTERFACE:-*} --listen-port=${LISTEN_PORT:-8090} --hotplug=${HOTPLUG:-true}
+		--mdns-announce=${MDNS_ANNOUNCE:-true} --web-interface=${WEB_INTERFACE:-true}
+		--local-scanners-only=${LOCAL_SCANNERS_ONLY:-false}
+		--options-file=${OPTIONS_FILE:-/etc/airsane/options.conf}
+		--access-file=${ACCESS_FILE:-/etc/airsane/access.conf}
+		--ignore-list=${IGNORE_LIST:-/etc/airsane/ignore.conf}"
+}

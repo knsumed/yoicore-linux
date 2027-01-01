@@ -18,6 +18,13 @@ start_pre() {
 		return 1
 	fi
 
+	# yoiCore: the shipped eap module reads these certificates; like upstream make test ones.
+	if grep -qs 'certdir}/server.pem' /etc/raddb/mods-enabled/eap && [ ! -e /etc/raddb/certs/server.pem ]; then
+		ebegin "Making test certificates in /etc/raddb/certs (replace them, see the README.md there)"
+		(cd /etc/raddb/certs && sh ./bootstrap) >/dev/null 2>&1
+		eend $? || return 1
+		chown -R "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" /etc/raddb/certs
+	fi
 	checkpath -m0750 -o "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" -d \
 		$(dirname ${pidfile}) "${RADIUSD_LOGPATH:-/var/log/radius}"
 	checkpath -m0750 -o "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" -d \

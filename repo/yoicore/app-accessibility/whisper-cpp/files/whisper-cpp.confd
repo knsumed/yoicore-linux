@@ -10,7 +10,7 @@ output_log="/var/log/$RC_SVCNAME/$RC_SVCNAME.log"
 error_log="/var/log/$RC_SVCNAME/$RC_SVCNAME.log"
 
 # user to run daemon as
-command_user="whisper"
+command_user="nobody"
 
 # extra options
 command_args="-t 8 --port 8124"

@@ -12,11 +12,18 @@ depend() {
 	after net
 }
 
+# yoiCore: it ends at once; as a daemon its status would be "crashed".
+start() {
+	ebegin "Starting all containers with restart-policy set to always or unless-stopped"
+	su -s /bin/sh -c "${command} ${command_args}" "${command_user%%:*}"
+	eend $?
+}
+
 stop() {
+	local ids
+	ids=$(su -s /bin/sh -c "${command} container ls --filter restart-policy=always --filter restart-policy=unless-stopped -q" "${command_user%%:*}" | tr '\n' ' ')
+	[ -n "${ids}" ] || return 0
 	ebegin "Stopping all containers with restart-policy set to always or unless-stopped"
-	${command} \
-		--log-level ${LOG_LEVEL} \
-		stop \
-		$(${command} container ls --filter restart-policy=always --filter restart-policy=unless-stopped -q)
+	su -s /bin/sh -c "${command} --log-level ${LOG_LEVEL} stop ${ids}" "${command_user%%:*}"
 	eend $? "Failed to stop containers with restart-policy set to always or unless-stopped"
 }

@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="Proxy server to bypass captchas"
+command="/usr/bin/byparr"
+command_user="byparr:byparr"
+directory="/var/lib/byparr"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+start_stop_daemon_args="--env HOME=/var/lib/byparr"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+
+depend() {
+	need net
+	use dns
+}
+
+start_pre() {
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

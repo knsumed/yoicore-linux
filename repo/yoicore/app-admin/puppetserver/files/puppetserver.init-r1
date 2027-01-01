@@ -60,7 +60,7 @@ start() {
 
 stop() {
     ebegin "Stopping Puppet Server"
-    start-stop-daemon --stop --pidfile "${RUNDIR}/puppetserver.pid"
+    start-stop-daemon --stop --retry TERM/60/KILL/5 --pidfile "${RUNDIR}/puppetserver.pid"
     eend $?
 }
 

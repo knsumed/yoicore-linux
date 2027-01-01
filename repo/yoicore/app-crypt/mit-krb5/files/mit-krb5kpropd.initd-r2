@@ -11,6 +11,12 @@ depend() {
 	use net mit-krb5kdc mit-krb5kadmind
 }
 
+start_pre() {
+	[ -n "${KRB5_CONFIG}" ] || [ -f /etc/krb5.conf ] && return 0
+	eerror "Write /etc/krb5.conf first (example: /etc/krb5.conf.example)."
+	return 1
+}
+
 start() {
 	ebegin "Starting $daemon"
 	start-stop-daemon --start --quiet --exec ${exec} -- ${KPROPD_OPTS} 1>&2

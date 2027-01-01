@@ -17,6 +17,7 @@ checkconfig() {
 
 start() {
 	checkconfig || return 1
+	checkpath --directory --owner smtpd:smtpd "${pidfile%/*}"
 	ebegin "Starting qpsmtpd [${QPSMTPD_SERVER_TYPE}] server"
 	HOME="/var/spool/qpsmtpd"
 	local QPSMTPD_SERVER_BIN=""

@@ -18,16 +18,19 @@ checkconfig() {
 }
 
 start() {
+	checkconfig || return 1
+	# yoiCore: its data; nobody has no home directory.
+	checkpath --directory --owner nobody /var/lib/teeworlds
 	ebegin "Starting TeeWorlds"
 	start-stop-daemon --start --background --pidfile "${PIDFILE}" \
-		--make-pidfile -d ${GAME_DIRECTORY} --user games \
+		--make-pidfile --env XDG_DATA_HOME=/var/lib -d ${GAME_DIRECTORY} --user nobody \
 		--exec ${GAME_DIRECTORY}/teeworlds_srv -- -f ${CONFIG}
 	eend $?
 }
 
 reload() {
 	ebegin "Reloading TeeWorlds configs and restarting processes"
-	start-stop-daemon --stop --oknodo --user games \
+	start-stop-daemon --stop --oknodo --user nobody \
     		--pidfile "${PIDFILE}" --signal HUP \
 		--exec ${GAME_DIRECTORY}/teeworlds_srv -- -f ${CONFIG}
 	eend $?

@@ -24,6 +24,8 @@ else
 	CONFFILE="/etc/mt-daapd.conf"
 fi
 
+required_files="${CONFFILE}"
+
 depend() {
 	need net
 	need avahi-daemon
