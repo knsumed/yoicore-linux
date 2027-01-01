@@ -37,6 +37,8 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+PATCHES=( "${FILESDIR}"/${PN}-2.5.1-already-locked.patch )
+
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_BACKLIGHT_LINUX_BACKEND=$(usex backlight)

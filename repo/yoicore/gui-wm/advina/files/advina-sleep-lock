@@ -1,4 +1,6 @@
 #!/bin/sh
 # yoiCore: closing the lid of a laptop sleeps without advina's menu, and so
 # without its lock screen. Also for `loginctl lock-session`.
-exec swayidle -w lock 'advina lock &' before-sleep 'advina lock & sleep 1'
+# 4 seconds: for so long the lock screen selects its password field again and
+# again while the screens appear. elogind waits 5 at most.
+exec swayidle -w lock 'advina lock &' before-sleep 'advina lock & sleep 4'

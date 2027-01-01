@@ -8536,7 +8536,7 @@ games-simulation/EmptyEpsilon-2022.10.28	gentoo@fd46fd0259e3e5f3e04024fef5119ed2
 gnome-base/gnome-core-libs-50.5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-base/gnome-settings-daemon-50.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-base/libgnomecanvas-2.30.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-gnome-extra/cinnamon-settings-daemon-6.6.4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+gnome-extra/cinnamon-settings-daemon-6.6.4-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gnome-extra/krb5-auth-dialog-43.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gui-libs/libwlembed-0.0.0_pre20250715	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 gui-libs/libwpe-1.16.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -19764,7 +19764,7 @@ gnome-base/gnome-shell-50.7	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026
 gnome-extra/gnome-boxes-50.2-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 gnustep-apps/simpleagenda-0.51	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 gui-terms/alacritty-0.17.0	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
-lxqt-base/liblxqt-2.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
+lxqt-base/liblxqt-2.5.1-r1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 lxqt-base/lxqt-config-2.5.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 lxqt-base/lxqt-panel-2.5.1-r2	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing
 mail-client/claws-mail-4.4.1	gentoo@78a8bc040f144fa756bfa5f0618dd683049973c9	2026-12-25	testing

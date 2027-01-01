@@ -84,6 +84,12 @@ src_prepare() {
 	default
 	python_fix_shebang install-scripts plugins/color
 	rm plugins/color/tz-coords.h || die "Error removing stale tz-coords.h"
+	# yoiCore: a laptop that wakes up asks for the password, as on the other
+	# desktops. Upstream leaves it off; Settings, Power still switches it.
+	sed -i '/name="lock-on-suspend"/{n;s/false/true/}' \
+		data/org.cinnamon.settings-daemon.plugins.power.gschema.xml.in.in || die
+	grep -A1 'name="lock-on-suspend"' data/org.cinnamon.settings-daemon.plugins.power.gschema.xml.in.in |
+		grep -q true || die
 }
 
 src_configure() {

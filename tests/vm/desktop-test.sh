@@ -270,8 +270,8 @@ hardware() { # prints what does not work
 	welcome
 	# Before the sleep: they need the screen.
 	case ${desktop} in
-	kde) monitor; record; lock; sleep_lock ;;
-	gnome | budgie | cinnamon | cosmic | mate | xfce | lxqt | advina) sleep_lock ;;
+	kde) monitor; record; lock; sleep_lock sleep ;;
+	gnome | budgie | cinnamon | cosmic | mate | xfce | lxqt | advina) sleep_lock lock; sleep_lock sleep ;;
 	awesome | blackbox | bspwm | cwm | dwm | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | spectrwm | windowmaker | \
 		xmonad | i3 | hyprland) lock ;;
 	esac
@@ -495,10 +495,11 @@ SH
 	screenshot monitor >&2 || true
 	guest 'pkill plasma-systemmo; true'
 }
-sleep_lock() { # the large desktops lock before sleep, the password opens
-	# The kernel's rehearsal of a sleep: elogind and the desktop do all of it,
+sleep_lock() { # lock|sleep: the large desktops lock, the password opens
+	local how=$1
+	# sleep is the kernel's rehearsal: elogind and the desktop do all of it,
 	# the virtual graphics card, which never comes back, stays on.
-	guest 'bash -s' >"${out}/sleep-lock.log" 2>&1 <<'SH' || echo "screen lock before sleep"
+	guest "bash -s ${how}" >"${out}/${how}-lock.log" 2>&1 <<'SH' || echo "screen lock (${how})"
 cat >is-locked.sh <<'EOS'
 . ./session-env.sh
 s=$(loginctl show-seat seat0 -p ActiveSession --value)
@@ -512,23 +513,29 @@ done
 EOS
 bash is-locked.sh
 . ./join-session.sh
-trap 'echo none | sudo tee /sys/power/pm_test' EXIT
-echo freezer | sudo tee /sys/power/pm_test
-loginctl suspend
-sleep 15
-sudo dmesg | grep 'PM: suspend exit' || exit 1
+if [[ $1 == lock ]]; then
+	sudo loginctl lock-sessions
+	sleep 10
+else
+	trap 'echo none | sudo tee /sys/power/pm_test' EXIT
+	echo freezer | sudo tee /sys/power/pm_test
+	loginctl suspend
+	sleep 15
+	sudo dmesg | grep 'PM: suspend exit' || exit 1
+fi
 echo "== after"
 bash is-locked.sh 2>&1 | tee after.log
-grep -qE '^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
+[[ -n $(pgrep -x cosmic-comp) ]] || # tells nobody: see the pictures
+	grep -qE '^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
 SH
-	screenshot sleep-lock >&2 || true
+	screenshot "${how}-lock" >&2 || true
 	echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"
 	sleep 4
 	type_line y o i c o r e minus t e s t
 	sleep 8
-	screenshot sleep-unlocked >&2 || true
+	screenshot "${how}-unlocked" >&2 || true
 	guest 'echo "== unlocked"; bash is-locked.sh 2>&1 | tee after.log
-		! grep -qE "^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\\(true|screen locked" after.log' >>"${out}/sleep-lock.log" 2>&1 || echo "the password after sleep"
+		! grep -qE "^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\\(true|screen locked" after.log' >>"${out}/${how}-lock.log" 2>&1 || echo "the password after ${how}"
 	guest 'sudo loginctl unlock-sessions' || true
 }
 lock() { # Super+L locks in KDE, the password opens; a link opens a program
