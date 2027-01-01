@@ -422,7 +422,13 @@ sudo dmesg | grep 'PM: suspend exit'
 pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
 s=$(loginctl show-seat seat0 -p ActiveSession --value)
 loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
-pgrep -af 'kscreenlocker|screensaver|gtklock|cosmic-greeter|light-locker|xsecurelock|gnome-shell' || true
+pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
+set +e # what the screen savers say themselves
+timeout 9 cinnamon-screensaver-command -q
+timeout 9 mate-screensaver-command -q
+timeout 9 xfce4-screensaver-command -q
+timeout 9 xscreensaver-command -time
+set -e
 timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
 	ps -eo pid,user,stat,wchan:30,args --forest | grep -v '\[k'
 	sudo sh -c 'for p in $(pgrep "elogind|dbus-daemon|loginctl|sudo"); do cat /proc/$p/comm /proc/$p/task/*/stack; ls -l /proc/$p/fd; done; dmesg | tail -40; tail -40 /var/log/messages'
