@@ -430,6 +430,7 @@ s=$(loginctl show-seat seat0 -p ActiveSession --value)
 loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
 pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
 set +e # what the screen savers say themselves
+. ./session-env.sh
 pgrep -af '^(advina lock|swayidle)'
 timeout 9 cinnamon-screensaver-command -q
 timeout 9 mate-screensaver-command -q
