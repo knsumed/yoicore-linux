@@ -15,7 +15,7 @@ start() {
 	if [ ${DO_INDEX} -eq 1 ]; then
 		ebegin "Updating index of music files (may take a while for the first time)"
 		/usr/bin/gnump3d-index
-		eend $? "Set the directory of your music (root) in /etc/gnump3d/gnump3d.conf" || return 1
+		eend $?
 	fi
 
 	start-stop-daemon --start --quiet --exec /usr/bin/gnump3d2 --make-pidfile \
@@ -36,5 +36,10 @@ index() {
 }
 
 start_pre() {
+	local root="$(sed -n 's/^root[[:space:]]*=[[:space:]]*//p' /etc/gnump3d/gnump3d.conf)"
+	if [ ! -d "${root}" ]; then
+		eerror "${root} is missing: set root in /etc/gnump3d/gnump3d.conf to the directory of your music"
+		return 1
+	fi
 	checkpath -d -o "gnump3d:gnump3d" -q "/var/cache/gnump3d" "/var/cache/gnump3d/serving"
 }

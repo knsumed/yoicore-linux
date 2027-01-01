@@ -28,7 +28,7 @@ depend() {
 }
 
 start_pre() {
-	checkpath -o root:burp -m 0750 -d /etc/burp
+	checkpath -o root:burp -m 0770 -d /etc/burp
 	checkpath -o root:burp -m 0640 -f /etc/burp/burp-server.conf
 	checkpath -o root:burp -m 0750 -d /etc/burp/clientconfdir
 	checkpath -o root:burp -m 0770 -d "$(get_backup_dir)"

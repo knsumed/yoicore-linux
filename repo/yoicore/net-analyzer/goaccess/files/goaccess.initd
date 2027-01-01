@@ -11,8 +11,9 @@ pidfile="/run/goaccess/${RC_SVCNAME}.pid"
 start_stop_daemon_args="-q"
 
 start_pre() {
-	grep -q '^log-format' "${config}" && grep -q '^log-file' "${config}" && return 0
-	eerror "Set log-format, date-format, time-format and log-file in ${config}"
+	local log="$(sed -n 's/^log-file[[:space:]]*//p' "${config}" | head -n1)"
+	[ -r "${log}" ] && return 0
+	eerror "${log:-The log} is missing: set log-file and log-format in ${config} to those of your web server"
 	return 1
 }
 

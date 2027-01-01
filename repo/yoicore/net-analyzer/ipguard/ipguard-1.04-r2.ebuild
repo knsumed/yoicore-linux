@@ -41,8 +41,9 @@ src_install() {
 		PREFIX=\""${EPREFIX:-/usr}"\" \
 		install
 
-	# yoiCore: runscript is the old name, it does not exist any more.
-	sed -i -e '1s:.*:#!/sbin/openrc-run:' doc/${PN}.gentoo || die
+	# yoiCore: runscript is the old name; the program names its pid file after the interface.
+	sed -i -e '1s:.*:#!/sbin/openrc-run:' \
+		-e 's:/run/ipguard.pid:/run/ipguard_${IFACE}.pid:' doc/${PN}.gentoo || die
 	newinitd doc/${PN}.gentoo ${PN}
 	newconfd "${FILESDIR}"/${PN}.confd ${PN}
 	dodoc doc/{NEWS,README*,ethers.sample}

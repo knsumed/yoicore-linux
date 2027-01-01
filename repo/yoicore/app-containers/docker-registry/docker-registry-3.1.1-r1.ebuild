@@ -44,6 +44,8 @@ src_install() {
 	exeinto /usr/libexec/${PN}
 	doexe bin/*
 
+	# yoiCore: where it can write its first password (shown in the log).
+	sed -i -e 's:/etc/registry$:/var/lib/registry/htpasswd:' cmd/registry/config-example.yml || die
 	insinto /etc/docker/registry
 	newins cmd/registry/config-example.yml config.yml
 

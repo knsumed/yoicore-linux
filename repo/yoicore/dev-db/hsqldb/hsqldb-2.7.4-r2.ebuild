@@ -62,8 +62,11 @@ src_prepare() {
 	mkdir conf
 	# sample-hsqldb.cfg seems to have moved/renamed to sample/hsqldb.conf
 	mv sample/hsqldb.conf conf/hsqldb || die
-	# yoiCore: where the jars of this package are.
-	sed -i -e 's:/opt/hsqldb-2.0.0/hsqldb/lib:/usr/share/hsqldb/lib:' conf/hsqldb || die
+	# yoiCore: where the jars of this package are, and the name in our sqltool.rc.
+	sed -i -e 's:/opt/hsqldb-2.0.0/hsqldb/lib:/usr/share/hsqldb/lib:' \
+		-e "/^URLIDS=/s:localhostdb1:localhost:" conf/hsqldb || die
+	# yoiCore: its user has no login shell.
+	sed -i -e 's:nohup su ":nohup su -s /bin/sh ":' sample/hsqldb || die
 
 	cp "${FILESDIR}/server.properties" conf/ || die
 	cp "${FILESDIR}/sqltool.rc" conf/ || die
