@@ -290,12 +290,6 @@ src_install() {
 	keepdir /usr/local/{bin,etc,include,lib,$(get_libdir),sbin,share,src}
 	keepdir /media /mnt /srv
 
-	# yoiCore: for new users. Dozens of programs create only the last directory of
-	# ~/.config/program and lose their settings, or stop, when ~/.config is missing.
-	diropts -m0700
-	dodir /etc/skel/.config /etc/skel/.local/share
-	diropts -m0755
-
 	# bug 858596
 	if use prefix-guest ; then
 		dodir sbin
@@ -351,6 +345,14 @@ pkg_postinst() {
 		[ -e "${EROOT}/etc/${x}" ] && continue
 		[ -e "${EROOT}/usr/share/baselayout/${x}" ] || continue
 		cp -p "${EROOT}/usr/share/baselayout/${x}" "${EROOT}"/etc || die
+	done
+
+	# yoiCore: for new users. Dozens of programs create only the last directory of
+	# ~/.config/program and lose their settings, or stop, when ~/.config is missing.
+	# Here, because a package does not keep empty directories.
+	for x in .config .local .local/share ; do
+		[[ -e ${EROOT}/etc/skel/${x} ]] && continue
+		mkdir -p -m0700 "${EROOT}/etc/skel/${x}" || die
 	done
 
 	# Force shadow permissions to not be world-readable #260993

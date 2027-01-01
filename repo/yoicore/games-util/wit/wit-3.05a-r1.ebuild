@@ -46,13 +46,13 @@ src_configure() {
 }
 
 src_compile() {
-	emake INSTALL_PATH="${ED}"/usr
+	emake INSTALL_PATH="${EPREFIX}"/usr
 	emake doc
 }
 
 src_install() {
+	# yoiCore: the programs and scripts keep the path of make, so only the installer gets the image
+	sed -i "s:_PATH=\"${EPREFIX}/usr:_PATH=\"${ED}/usr:" install.sh || die
 	default
-	# yoiCore: it writes its own path, which is the image here, into the scripts
-	sed -i "s:${ED}/usr:${EPREFIX}/usr:" "${ED}"/usr/share/wit/*.sh || die
 	dodoc doc/*.txt
 }

@@ -768,7 +768,7 @@ src_install() {
 
 	if use server ; then
 		# yoiCore: only the shared library is used; the rest holds a whole server each
-		rm "${ED}"/usr/bin/{mariadb,mysql}*{-,_}embedded || die
+		rm "${ED}"/usr/bin/{mariadb*-,mysql*_}embedded || die
 		use static || rm "${ED}/usr/$(get_libdir)"/lib{mariadbd,mysqld}.a || die
 	fi
 
