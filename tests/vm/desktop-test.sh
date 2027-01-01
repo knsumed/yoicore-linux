@@ -424,6 +424,10 @@ timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; M
 }
 nmcli device
 SH
+	# Every desktop: still there a minute later? boot.log has the time of each second.
+	guest 'sudo dmesg -n 8; setsid -f sudo sh -c "while sleep 1; do date; done >/dev/ttyS0" >/dev/null 2>&1
+		grep . /sys/class/watchdog/*/{identity,state,timeout,timeleft}; cat /proc/uptime; sudo dmesg | tail -40
+		sleep 60; cat /proc/uptime' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)
@@ -434,7 +438,6 @@ SH
 		# X waits for the virtual graphics card, which does not come back from
 		# sleep: i3lock and hyprlock were opened before it, see lock().
 		if guest 'pgrep -x swaylock' >/dev/null; then
-			guest 'sudo dmesg -n 8; setsid -f sudo sh -c "while sleep 1; do date; done >/dev/ttyS0" >/dev/null 2>&1' || true
 			type_line y o i c o r e minus t e s t
 			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || {
 				echo "unlocking after sleep"
