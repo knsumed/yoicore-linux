@@ -1,6 +1,6 @@
 # /etc/conf.d/exabgp
 
-# arguments to pass to exabgp
+# arguments to pass to exabgp server; the environment file is /etc/exabgp/exabgp.env
 #EXABGP_ARGS="/etc/exabgp/exabgp.conf"
 
 # user to run exabgp as

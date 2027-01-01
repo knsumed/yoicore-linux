@@ -348,7 +348,8 @@ pkg_postinst() {
 	if [[ -z "${REPLACING_VERSIONS}" ]]; then
 		einfo
 		elog "In order to generate initial configuration run:"
-		elog "sudo -u synapse synapse_homeserver \\"
+		elog "cd /var/lib/synapse"
+		elog "runuser -u synapse -- synapse_homeserver \\"
 		elog "    --server-name matrix.domain.tld \\"
 		elog "    --config-path /etc/synapse/homeserver.yaml \\"
 		elog "    --generate-config \\"

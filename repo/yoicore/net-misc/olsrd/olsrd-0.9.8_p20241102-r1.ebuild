@@ -101,6 +101,9 @@ src_install() {
 			install
 	fi
 
+	# the plugins are in their own directory
+	sed -i "s:/usr/lib/olsrd_:/usr/$(get_libdir)/olsrd/olsrd_:" "${ED}"/etc/olsrd/olsrd.conf || die
+
 	doinitd "${FILESDIR}"/${PN}
 
 	gzip -d \

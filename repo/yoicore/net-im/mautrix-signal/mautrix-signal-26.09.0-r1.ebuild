@@ -94,7 +94,7 @@ pkg_postinst() {
 	elog
 	elog "Configure the /etc/mautrix/mautrix_signal.yaml file according to your"
 	elog "homeserver. When done, run the following command:"
-	elog "	# emerge --config ${CATEGORY}/${PN}"
+	elog "	# runuser -u mautrix-signal -g mautrix -- mautrix-signal -c /etc/mautrix/mautrix_signal.yaml -g -r /var/lib/mautrix/signal/registration.yaml"
 	elog
 	elog "Then, you need to register the bridge with your homeserver."
 	elog "Refer your homeserver's documentation for instructions."

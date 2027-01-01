@@ -4210,7 +4210,7 @@ net-dns/pdns-recursor-5.4.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 net-ftp/proftpd-1.3.9b	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-ftp/pure-ftpd-1.0.54	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-ftp/tftp-hpa-5.2-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-net-irc/ergo-2.18.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+net-irc/ergo-2.18.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-irc/soju-0.10.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-irc/znc-1.10.3-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-mail/cyrus-imapd-3.4.9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -8785,7 +8785,7 @@ net-libs/pjproject-2.17-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-
 net-libs/xrootd-6.2.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/adjtimex-1.29-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/dhcp-4.4.3_p1-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-net-misc/dibbler-1.0.1-r4	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+net-misc/dibbler-1.0.1-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/nx-3.5.99.27-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/r8125-9.016.01	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/r8152-2.20.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -8793,7 +8793,7 @@ net-misc/r8168-8.056.02	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 net-misc/scponly-4.8-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/taylor-uucp-1.07-r7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-misc/x2goserver-4.1.0.6-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-net-nds/gssproxy-0.9.2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+net-nds/gssproxy-0.9.2-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-nds/yp-tools-4.2.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-p2p/airdcpp-webclient-2.14.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 net-print/cups-windows-6.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -9020,7 +9020,7 @@ dev-scheme/gauche-gtk-0.6.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 dev-erlang/goldrush-0.2.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 acct-user/steve-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 acct-group/steve-0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
-net-misc/olsrd-0.9.8_p20241102	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
+net-misc/olsrd-0.9.8_p20241102-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sys-fs/static-dev-0.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 sys-process/minit-0.10-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
 dev-libs/dietlibc-0.35	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-21
@@ -9518,7 +9518,7 @@ net-misc/kio-zeroconf-26.08.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	20
 net-misc/libteam-1.32-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/mcproxy-1.1.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/nemesis-1.8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-net-misc/netkit-bootparamd-0.17-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+net-misc/netkit-bootparamd-0.17-r6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/netkit-rsh-0.17-r15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-misc/netkit-talk-0.17-r9	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 virtual/inetd-1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -9571,7 +9571,7 @@ dev-erlang/base64url-1.0.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	20
 net-im/neochat-26.08.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-qt/qtwebview-6.12.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-im/sendxmpp-scala-1.2.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-net-im/synapse-1.152.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+net-im/synapse-1.152.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-user/synapse-0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 acct-group/synapse-0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 net-im/telepathy-mission-control-5.16.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -13600,16 +13600,16 @@ net-im/mautrix-linkedin-0.2609.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2
 acct-user/mautrix-linkedin-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-im/mautrix-meta-0.2510.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-meta-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-im/mautrix-signal-26.09.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/mautrix-signal-26.09.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-signal-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 dev-libs/libsignal-ffi-0.102.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-net-im/mautrix-slack-0.1.4	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/mautrix-slack-0.1.4-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-slack-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-im/mautrix-telegram-26.11	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/mautrix-telegram-26.11-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-telegram-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-im/mautrix-whatsapp-26.10	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/mautrix-whatsapp-26.10-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/mautrix-whatsapp-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-im/meowlnir-26.11	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/meowlnir-26.11-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/meowlnir-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-group/meowlnir-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-im/openmittsu-0.10.3.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -13871,11 +13871,11 @@ acct-user/apt-cacher-ng-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	202
 acct-group/apt-cacher-ng-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-misc/arpsponge-3.17.11-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-perl/Net-ARP-1.0.12	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/astmanproxy-1.30.0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/astmanproxy-1.30.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/autoupnp-0.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/babeld-1.13.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/balance-3.57-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/bopm-3.1.3-r7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/bopm-3.1.3-r8	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-user/opm-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-group/opm-0-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-misc/brickd-2.4.8	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -14121,7 +14121,7 @@ acct-group/rwhoisd-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 acct-user/rwhoisd-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-misc/s6-networking-2.8.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-dns/s6-dns-2.4.1.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/samplicator-1.3.8_rc1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/samplicator-1.3.8_rc1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/samplicator-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/samplicator-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 net-misc/sgopherd-18.08	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -14594,7 +14594,7 @@ net-im/sliding-sync-0.99.19	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-1
 net-im/spectrum2-2.2.1_p20260727-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/spectrum-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/spectrum-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-net-im/tuwunel-2.1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-im/tuwunel-2.1.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/tuwunel-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-group/tuwunel-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-im/vesktop-bin-1.7.3	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
@@ -14805,7 +14805,7 @@ net-misc/dhcdrop-0.5-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-
 net-misc/dpibreak-0.6.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/ethercard-diag-20050321.1g-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/eventd-0.29.0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/exabgp-5.0.15-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/exabgp-5.0.15-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/exabgp-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/exabgp-0-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 sci-libs/jkqtplotter-5.0.0_beta2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15644,13 +15644,13 @@ net-misc/freetube-bin-0.26.1_beta	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	
 net-misc/gazelle-tui-1.8.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/gdrive-3.9.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/gemget-1.9.0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
-net-misc/gemserv-0.6.6	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-misc/gemserv-0.6.6-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-user/gemini-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-group/gemini-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-misc/geomyidae-0.96	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 acct-group/gopherd-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 acct-user/gopherd-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
-net-misc/gmcapsule-0.11.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-misc/gmcapsule-0.11.1-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/gmid-2.1.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/gnome-ssh-askpass-10.5_p1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/gokrazy-rsync-0.3.10	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15866,7 +15866,7 @@ net-misc/xorgxrdp-0.10.5	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-2
 net-misc/xrdp-0.10.8	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2026-12-30	testing
 acct-user/xrdp-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-group/xrdp-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
-net-misc/yacy-1.930.202405130205	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-misc/yacy-1.930.202405130205-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-group/yacy-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-user/yacy-0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-misc/youtube-viewer-3.11.6	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -15878,7 +15878,7 @@ net-nds/led-1.111	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	tes
 net-nds/nsscache-0.50	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-nds/phpldapadmin-1.2.6.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-nds/shelldap-1.5.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-news/amphetadesk-0.93.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-news/amphetadesk-0.93.1-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-news/cliflux-1.9.0	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-news/comitium-1.8.2	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 sci-mathematics/why3-1.8.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
@@ -18036,14 +18036,14 @@ media-video/ffmpeg4discord-1.0.1	guru@3cd0860d5500659b72387f099ce1ddf03763dfe2	2
 media-video/frameworks-0.3.7-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 media-video/gpu-screen-recorder-gtk-5.8.1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 media-video/harvid-0.9.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/openbgpd-8.6	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
+net-misc/openbgpd-8.6-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 acct-group/_bgpd-0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 acct-user/_bgpd-0-r1	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24
 net-misc/openrsync-0.5.0_p20260706	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/pcapfix-1.1.7	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/peertube-viewer-rs-1.8.6	guru@889bbb2e26b5ca9e94e930d126691f410fa04ca0	2026-12-24	testing
 net-misc/pimpd-0.8-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-net-misc/pingu-1.5.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+net-misc/pingu-1.5.1-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/pkixssh-20.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/plowshare-2.1.7-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 net-misc/portspoof-1.3-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing

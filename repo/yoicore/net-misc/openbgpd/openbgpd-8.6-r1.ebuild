@@ -30,6 +30,16 @@ BDEPEND="
 	dev-build/libtool
 "
 
+src_prepare() {
+	default
+	# yoiCore: written by rpki-client, which is not installed; bgpd does not start without it
+	sed -i 's:^include "/var/db/rpki-client/:#&:' bgpd.conf || die
+}
+
+src_configure() {
+	econf --with-runstatedir=/run
+}
+
 src_install() {
 	default
 

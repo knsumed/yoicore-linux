@@ -18,7 +18,8 @@ DEPEND="
 	libtirpc? ( net-libs/rpcsvc-proto net-libs/libtirpc )
 	!libtirpc? ( sys-libs/glibc[rpc(-)] )
 "
-RDEPEND=${DEPEND}
+RDEPEND="${DEPEND}
+	net-nds/rpcbind"
 
 PATCHES=(
 	"${FILESDIR}"/0.17-jumpstart.patch

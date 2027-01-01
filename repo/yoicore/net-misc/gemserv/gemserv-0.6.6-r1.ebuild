@@ -160,6 +160,7 @@ src_install() {
 	newins config.toml config.toml.example
 
 	systemd_dounit init-scripts/gemserv.service
+	echo 'required_files="${GEMSERV_CONFIG:-/etc/gemserv/config.toml}"' >> init-scripts/${PN}.openrc || die
 	newinitd "init-scripts/${PN}.openrc" "${PN}"
 }
 

@@ -2,7 +2,7 @@
 
 # Various options.
 # run `samplicator -h` for valid cmdline options
-OPTS="-f -S -p 2000"
+OPTS="-S -p 2000"
 
-# Receiver config file
+# The receivers: in a config file, or as HOST/PORT at the end of OPTS
 #CONFIG="-c /etc/samplicator/receiver.conf"

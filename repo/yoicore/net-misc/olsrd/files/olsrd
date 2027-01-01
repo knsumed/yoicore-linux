@@ -7,7 +7,7 @@ depend() {
 checkconfig() {
 	if [ ! -e /etc/olsrd/olsrd.conf ]; then
 		eerror "You need a /etc/olsrd/olsrd.conf file to run olsrd"
-		eerror "There is sample file in /usr/share/doc/olsrd-version/"
+		eerror "There are examples in /usr/share/doc/olsrd*"
 		return 1
 	fi
 }

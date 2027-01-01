@@ -28,6 +28,8 @@ QA_CONFIG_IMPL_DECL_SKIP=( 'strlcpy' )
 src_configure() {
 	local myconf=(
 		--prefix=/usr
+		--sysconfdir=/etc
+		--localstatedir=/var
 		"$(use_enable debug)"
 		"$(use_enable doc)"
 	)

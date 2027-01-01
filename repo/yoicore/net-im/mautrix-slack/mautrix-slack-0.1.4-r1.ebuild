@@ -34,7 +34,10 @@ src_install() {
 	fperms -R 770 /var/log/mautrix
 
 	insinto "/etc/mautrix"
-	newins "${S}/pkg/connector/example-config.yaml" "${PN/-/_}.yaml"
+	# yoiCore: example-config.yaml is only the Slack part, the program writes the whole example
+	./${PN} -c "${PN/-/_}.yaml" -e || die
+	sed -i "s_\./logs/bridge\.log_/var/log/mautrix/slack/mautrix-slack.log_" "${PN/-/_}.yaml" || die
+	doins "${PN/-/_}.yaml"
 
 	newinitd "${FILESDIR}/${PN}.initd" "${PN}"
 	systemd_dounit "${FILESDIR}/${PN}.service"
@@ -48,11 +51,9 @@ pkg_postinst() {
 	einfo
 	elog ""
 	elog "Before you can use ${PN}, you must configure it correctly"
-	elog "To generate the configuration file, use the following command:"
-	elog "mautrix-signal -e"
-	elog "Then move the config.yaml file to /etc/mautrix/${PN/-/_}.yaml"
-	elog "Configure the file according to your homeserver"
-	elog "When done, run the following command: emerge --config ${CATEGORY}/${PN}"
+	elog "The configuration file is /etc/mautrix/${PN/-/_}.yaml"
+	elog "When done, run the following command:"
+	elog "runuser -u ${PN} -g mautrix -- ${PN} -c /etc/mautrix/${PN/-/_}.yaml -g -r /var/lib/${PN/-/\/}/registration.yaml"
 	elog "Then, you must register the bridge with your homeserver"
 	elog "Refer your homeserver's documentation for instructions"
 	elog "The registration file is located at /var/lib/${PN/-/\/}/registration.yaml"

@@ -7,4 +7,5 @@ description=""
 command=/usr/bin/synapse_homeserver
 command_args="--daemonize --config-path /etc/synapse/homeserver.yaml"
 command_user="synapse:synapse"
+required_files=/etc/synapse/homeserver.yaml
 pidfile=/var/lib/synapse/homeserver.pid

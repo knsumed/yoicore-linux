@@ -40,6 +40,13 @@ src_prepare() {
 
 	sed -i -e 's:ERGO_USERNAME="ergo":ERGO_USERNAME="oragono":' distrib/openrc/ergo.confd || die
 
+	# yoiCore: the paths of default.yaml are relative to the data directory
+	cat >> distrib/openrc/ergo.initd <<-'EOF' || die
+
+		directory=/var/lib/ergo
+		required_files="${ERGO_CONFIGFILE:-/etc/ergo/ircd.yaml}"
+	EOF
+
 	# Minor fiddling with paths
 	sed -i \
 		-e 's:/home/ergo/ergo:/usr/bin/ergo:' \

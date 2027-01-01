@@ -1,15 +1,6 @@
 #!/sbin/openrc-run
 
-start() {
-	ebegin "Starting AmphetaDesk"
-	cd /usr/share/amphetadesk
-	./AmphetaDesk.pl > /dev/null &
-	eend 0
-}
-
-stop() {
-	ebegin "Stoping AmphetaDesk"
-	killall AmphetaDesk.pl
-	eend 0
-}
-
+command=/usr/share/amphetadesk/AmphetaDesk.pl
+command_background=true
+directory=/usr/share/amphetadesk
+pidfile=/run/amphetadesk.pid

@@ -33,6 +33,9 @@ src_configure() {
 
 src_install() {
 	dosbin astmanproxy
+	# yoiCore: its input and output formats, it does not start without them
+	exeinto /usr/$(get_libdir)/astmanproxy/modules
+	doexe {xml,standard,csv,http}.so
 
 	dodoc -r samples
 	dodoc README.md VERSIONS

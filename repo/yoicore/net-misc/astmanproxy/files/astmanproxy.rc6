@@ -6,6 +6,11 @@ depend() {
 	need net
 }
 
+start_pre() {
+	# its log goes next to the one of Asterisk, which owns the directory
+	[ -d /var/log/asterisk ] || checkpath -d /var/log/asterisk
+}
+
 start() {
 	ebegin "Starting astmanproxy"
 	start-stop-daemon --start --exec /usr/sbin/astmanproxy

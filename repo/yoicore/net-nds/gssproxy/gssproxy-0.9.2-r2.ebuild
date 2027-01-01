@@ -105,6 +105,8 @@ src_install() {
 	doinitd "${FILESDIR}"/gssproxy
 	insinto /etc/gssproxy
 	doins examples/*.conf
+	# yoiCore: gssproxy does not start when a service names an absent user
+	mv "${ED}"/etc/gssproxy/80-httpd.conf{,.example} || die
 
 	keepdir /var/lib/gssproxy
 	keepdir /var/lib/gssproxy/clients

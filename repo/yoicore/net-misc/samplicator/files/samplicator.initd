@@ -20,6 +20,13 @@ depend() {
         provide samplicator
 }
 
+start_pre() {
+        case " ${OPTS} ${CONFIG}" in
+                *" -c"*|*/[0-9]*) ;;
+                *) eerror "Set the receivers in ${CONF}"; return 1 ;;
+        esac
+}
+
 start() {
         ebegin "Starting samplicator"
         start-stop-daemon --start --quiet --background --make-pidfile --pidfile ${PID} --exec ${EXEC} -- ${OPTS} ${CONFIG}

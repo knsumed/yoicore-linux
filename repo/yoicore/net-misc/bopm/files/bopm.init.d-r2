@@ -5,6 +5,9 @@
 command="/usr/bin/bopm"
 description="Blitzed Open Proxy Monitor"
 start_stop_daemon_args="--quiet --chuid ${BOPM_UID}"
+# yoiCore: in the foreground, its own pid file holds the wrong process
+command_args="-d"
+command_background=true
 pidfile="${PIDFILE}"
 
 depend() {

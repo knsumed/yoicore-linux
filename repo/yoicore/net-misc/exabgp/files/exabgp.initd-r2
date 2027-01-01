@@ -3,14 +3,15 @@
 # Distributed under the terms of the GNU General Public License v2
 
 # default arguments
-: "${EXABGP_ARGS:=--env=/etc/${RC_SVCNAME}/exabgp.env /etc/${RC_SVCNAME}/exabgp.conf}"
+: "${EXABGP_ARGS:=/etc/${RC_SVCNAME}/exabgp.conf}"
+export EXABGP_ENVFILE="/etc/${RC_SVCNAME}/exabgp.env"
 
 command="capsh"
 command_args="
 	--groups=${EXABGP_GROUP:=exabgp}
 	--user=${EXABGP_USER:=exabgp}
 	--caps='cap_net_admin+epi cap_setuid+ep-i cap_setgid+ep-i'
-	-- -c \"/usr/bin/exabgp ${EXABGP_ARGS}\""
+	-- -c \"/usr/bin/exabgp server ${EXABGP_ARGS}\""
 
 supervisor=supervise-daemon
 
@@ -47,18 +48,18 @@ stop_pre() {
 
 checkconfig() {
 	ebegin "Checking configuration for ${RC_SVCNAME}"
-	exabgp -t ${EXABGP_ARGS}
+	exabgp validate ${EXABGP_ARGS}
 	eend ${?} "Invalid configuration"
 }
 
 sessions() {
 	ebegin "Querying sessions"
-	exabgpcli --env /etc/${RC_SVCNAME}/exabgp.env show neighbor summary
-	eend ${?} "exabgpcli failed"
+	exabgp cli show neighbor summary
+	eend ${?} "exabgp cli failed"
 }
 
 routes() {
 	ebegin "Querying routes"
-	exabgpcli --env /etc/${RC_SVCNAME}/exabgp.env show adj-rib out
-	eend ${?} "exabgpcli failed"
+	exabgp cli show adj-rib out
+	eend ${?} "exabgp cli failed"
 }

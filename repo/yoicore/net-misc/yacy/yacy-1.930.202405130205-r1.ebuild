@@ -52,9 +52,8 @@ src_install() {
 
 	dosym /var/lib/yacy /${yacy_home}/DATA
 
-	exeinto /etc/init.d
-	newexe "${FILESDIR}/yacy.rc" yacy
-	doconfd "${FILESDIR}/yacy.confd"
+	newinitd "${FILESDIR}/yacy.rc" yacy
+	newconfd "${FILESDIR}/yacy.confd" yacy
 
 	systemd_newunit "${FILESDIR}"/${PN}-ipv6.service ${PN}.service
 }

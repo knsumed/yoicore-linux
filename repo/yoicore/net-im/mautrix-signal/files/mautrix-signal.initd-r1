@@ -7,8 +7,11 @@
 description="Matrix-Signal puppeting bridge"
 supervisor="supervise-daemon"
 command="/usr/bin/mautrix-signal"
-command_args="-c ${MAUTRIX_SIGNAL_CONFIG} ${MAUTRIX_SIGNAL_OPTS}"
+command_args="-c ${MAUTRIX_SIGNAL_CONFIG:=/etc/mautrix/mautrix_signal.yaml} ${MAUTRIX_SIGNAL_OPTS}"
 command_user="mautrix-signal:mautrix"
+# the default log directory is relative
+directory="/var/lib/mautrix/signal"
+required_files="${MAUTRIX_SIGNAL_CONFIG}"
 pidfile="/run/mautrix-signal/${RC_SVCNAME}.pid"
 
 depend() {

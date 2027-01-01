@@ -38,12 +38,9 @@ src_install() {
 	fowners -R root:mautrix /var/log/mautrix
 	fperms -R 770 /var/log/mautrix
 
-	(
-		echo -e '# Network-specific config options\nnetwork:'
-		sed 's/^/    /' pkg/connector/example-config.yaml || die
-		cat ../go-mod/maunium.net/go/mautrix@v0.32.0/bridgev2/matrix/mxmain/example-config.yaml || die
-	) |
-	sed "s_\./logs/bridge\.log_/var/log/mautrix/whatsapp/mautrix-whatsapp.log_" > "${PN/-/_}.yaml" || die
+	# yoiCore: the files of the source are templates, only the program writes a valid example
+	./${PN} -c "${PN/-/_}.yaml" -e || die
+	sed -i "s_\./logs/bridge\.log_/var/log/mautrix/whatsapp/mautrix-whatsapp.log_" "${PN/-/_}.yaml" || die
 
 	insinto "/etc/mautrix"
 	doins "${PN/-/_}.yaml"
@@ -60,7 +57,8 @@ pkg_postinst() {
 
 	elog "Before you can use ${PN}, you must configure it correctly"
 	elog "The configuration file is located at \"/etc/mautrix/${PN/-/_}.yaml\""
-	elog "When done, run the following command: emerge --config ${CATEGORY}/${PN}"
+	elog "When done, run the following command:"
+	elog "runuser -u ${PN} -g mautrix -- ${PN} -c /etc/mautrix/${PN/-/_}.yaml -g -r /var/lib/${PN/-/\/}/registration.yaml"
 	elog "Then, you must register the bridge with your homeserver"
 	elog "Refer your homeserver's documentation for instructions"
 	elog "The registration file is located at /var/lib/${PN/-/\/}/registration.yaml"

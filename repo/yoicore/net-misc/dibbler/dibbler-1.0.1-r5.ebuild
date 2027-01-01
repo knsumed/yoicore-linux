@@ -54,7 +54,7 @@ src_install() {
 
 	insinto /etc/dibbler
 	doins doc/examples/*.conf
-	keepdir /var/lib/dibbler
+	keepdir /var/lib/dibbler /var/log/dibbler
 
 	dodoc AUTHORS CHANGELOG RELNOTES TODO
 	use doc && dodoc doc/dibbler-user.pdf

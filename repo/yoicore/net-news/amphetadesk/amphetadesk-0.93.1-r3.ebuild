@@ -17,6 +17,9 @@ DEPEND="dev-lang/perl
 	dev-libs/expat
 	dev-perl/XML-Parser
 	virtual/perl-IO-Compress"
+RDEPEND="${DEPEND}
+	dev-perl/CGI
+	dev-perl/HTTP-Daemon"
 
 src_install() {
 	dodir /usr/share/amphetadesk
@@ -30,9 +33,6 @@ src_install() {
 }
 
 pkg_postinst() {
-	# fixes bug #25066 thanks to kloeri
-	/etc/init.d/depscan.sh
-
 	einfo "AmphetaDesk should be started and stopped with the runscript located at "
 	einfo "'/etc/init.d/amphetadesk'. You can access AmphetaDesk after it has been"
 	einfo "started in your browser of choice on port 8888."
