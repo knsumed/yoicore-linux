@@ -152,6 +152,8 @@ python_install_all() {
 
 	# Generate the bash completions; we'll set PYTHONPATH for this invocation so that beets can start.
 	PYTHONPATH="${ED}/usr/lib/${PYTHON}:$PYTHONPATH" ${PYTHON} "${ED}/usr/bin/beet" completion > "${T}/beet.bash" || die
+	# yoiCore: the first run also tells that it converts its new, empty library
+	sed -i '/^Created database backup at/d' "${T}/beet.bash" || die
 	newbashcomp "${T}/beet.bash" beet
 	newzshcomp "${S}/extra/_beet" _beet
 

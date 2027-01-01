@@ -311,6 +311,7 @@ dev-cpp/kokkos  cc-names.bashrc
 dev-lang/ats2  cc-names.bashrc
 dev-libs/jemalloc  cc-names.bashrc
 media-gfx/graphicsmagick  cc-names.bashrc
+media-gfx/imagemagick  cc-names.bashrc
 net-dns/dnssec-validator  cc-names.bashrc
 net-irc/znc  cc-names.bashrc
 net-libs/netwib  cc-names.bashrc

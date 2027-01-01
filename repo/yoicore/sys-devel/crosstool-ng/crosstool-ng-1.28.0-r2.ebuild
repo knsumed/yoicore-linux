@@ -78,6 +78,11 @@ src_configure() {
 
 src_install() {
 	emake DESTDIR="${D}" install
+	# yoiCore: tools that only the build has
+	sed -i -e "s:=\"${T}[^\"]*/bin/python\":=\"${EPREFIX}/usr/bin/python3\":" \
+		-e "s:=\"[^\"]*/ebuild-helpers/xattr/install:=\"${EPREFIX}/usr/bin/install:" \
+		-e "s:=\"[^\"]*/llvm-\(obj[a-z]*\|readelf\)\":=\"${EPREFIX}/usr/bin/\1\":" \
+		"${ED}"/usr/share/crosstool-ng/paths.sh || die
 
 	rm -f "${ED}"/usr/share/man/man1/ct-ng.1.gz || die
 	doman docs/ct-ng.1

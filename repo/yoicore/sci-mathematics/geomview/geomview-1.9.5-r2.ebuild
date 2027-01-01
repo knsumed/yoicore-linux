@@ -51,6 +51,8 @@ src_compile() {
 
 src_install() {
 	default
+	# yoiCore: bdy is in /usr/bin
+	sed -i "s|^PATH=${S}[^:]*:|PATH=|" "${ED}"/usr/libexec/geomview/drawbdy || die
 
 	doicon "${WORKDIR}"/geomview.png
 	make_desktop_entry ${PN} "GeomView ${PV}" \

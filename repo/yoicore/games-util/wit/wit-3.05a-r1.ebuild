@@ -52,5 +52,7 @@ src_compile() {
 
 src_install() {
 	default
+	# yoiCore: it writes its own path, which is the image here, into the scripts
+	sed -i "s:${ED}/usr:${EPREFIX}/usr:" "${ED}"/usr/share/wit/*.sh || die
 	dodoc doc/*.txt
 }
