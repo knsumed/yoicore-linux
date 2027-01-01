@@ -16,6 +16,12 @@ RDEPEND="
 	x11-misc/rofi
 "
 
+src_prepare() {
+	default
+	# yoiCore has no systemd: elogind's command sleeps, restarts and shuts down
+	sed -i 's/systemctl/loginctl/' rofi-power-menu || die
+}
+
 src_install() {
 	dobin rofi-power-menu
 	einstalldocs

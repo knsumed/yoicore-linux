@@ -45,6 +45,12 @@ DEPEND="${COMMON_DEPEND}
 "
 BDEPEND="dev-util/wayland-scanner"
 
+src_prepare() {
+	default
+	# yoiCore has no systemd: elogind's command sleeps, restarts and shuts down
+	sed -i 's/systemctl/loginctl/' config/{{w10,t2,sfwbar}.config,session.widget} || die
+}
+
 src_configure() {
 	local emesonargs=(
 		$(meson_feature alsa)

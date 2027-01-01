@@ -35,6 +35,12 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 
+src_prepare() {
+	default
+	# yoiCore has no systemd: elogind's command sleeps, restarts and shuts down
+	sed -i 's/systemctl/loginctl/' bar/bar.json || die
+}
+
 src_configure() {
 	meson_src_configure $(meson_use bar) $(meson_use dmenu) $(meson_use grid) $(meson_feature layershell layer-shell)
 }

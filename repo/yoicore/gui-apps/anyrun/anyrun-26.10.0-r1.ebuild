@@ -397,6 +397,12 @@ BDEPEND="
 
 QA_FLAGS_IGNORED="usr/bin/.*"
 
+src_prepare() {
+	default
+	# yoiCore has no systemd: elogind's command sleeps, restarts and shuts down
+	sed -i 's/systemctl/loginctl/' plugins/actions/src/lib.rs || die
+}
+
 src_compile() {
 	cargo_src_compile --package anyrun --package applications --package symbols --package rink --package shell --package kidex --package actions --package translate --package randr --package stdin --package dictionary --package websearch --package niri-focus
 }
