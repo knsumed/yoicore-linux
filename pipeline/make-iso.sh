@@ -144,6 +144,11 @@ else
 	mkdir -p "${target}/etc/portage/profile"
 	echo '-*sec-keys/openpgp-keys-yoicore' >> "${target}/etc/portage/profile/packages"
 fi
+# Package renames (profiles/updates) happen at the first emerge, which also deletes
+# the signed binpkgs that name the old package: without the binpkgs, here.
+mount_kernfs "${target}"
+CHROOT_DIR=${target} in_chroot -c "emerge --usepkgonly --getbinpkg=n --noreplace sys-apps/baselayout"
+umount_kernfs "${target}"
 emerge_binary "${target}" sys-kernel/installkernel sys-kernel/dracut sys-kernel/vanilla-kernel \
 	net-misc/openssh app-misc/yoicore-branding sys-kernel/linux-firmware sys-firmware/intel-microcode \
 	app-admin/yoi-installer sys-fs/squashfs-tools sys-fs/lvm2 net-wireless/iwd \
