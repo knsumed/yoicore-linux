@@ -33,4 +33,5 @@
 #    -h, --help              Print this text and exit
 
 
-TTYD_OPTS="-W login"
+# yoiCore: only this computer; without "-i lo" the whole network can log in, unencrypted.
+TTYD_OPTS="-i lo -W login"
