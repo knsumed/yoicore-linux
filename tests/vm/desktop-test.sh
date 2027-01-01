@@ -432,9 +432,9 @@ pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
 set +e # what the screen savers say themselves
 . ./session-env.sh
 pgrep -af '^(advina lock|swayidle)'
-timeout 9 cinnamon-screensaver-command -q
-timeout 9 mate-screensaver-command -q
-timeout 9 xfce4-screensaver-command -q
+for d in cinnamon mate xfce; do
+	gdbus call --session --timeout 9 --dest org.$d.ScreenSaver --object-path /org/$d/ScreenSaver --method org.$d.ScreenSaver.GetActive
+done
 timeout 9 xscreensaver-command -time
 set -e
 timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
@@ -755,7 +755,7 @@ SH
 	guest 'cat > session-env.sh' <<'SH'
 # The surroundings of the program that shows the menu.
 . ./join-session.sh >/dev/null
-for p in plasmashell gnome-shell xfce4-panel cinnamon advina-composit; do
+for p in plasmashell gnome-shell xfce4-panel cinnamon mate-panel advina-composit; do
 	pid=$(pgrep -o -u tester -x $p) && break
 done
 while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
