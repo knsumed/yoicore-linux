@@ -39,6 +39,7 @@ RDEPEND="
 "
 BDEPEND="
 	dev-lang/ruby:*
+	virtual/rubygems
 	virtual/pkgconfig
 	doc? ( app-text/doxygen[dot] )
 "
