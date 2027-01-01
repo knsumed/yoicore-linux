@@ -85,6 +85,9 @@ src_test() {
 
 src_install() {
 	meson_src_install
+	# yoiCore: D-Bus starts only programs with a full path
+	sed -i "s|^Exec=dino|Exec=${EPREFIX}/usr/bin/dino|" \
+		"${ED}"/usr/share/dbus-1/services/im.dino.Dino.service || die
 	readme.gentoo_create_doc
 }
 

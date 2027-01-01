@@ -63,6 +63,7 @@ src_install() {
 	rm -r "${ED}"/run "${ED}"/var || die
 
 	newinitd "${FILESDIR}"/${PN}.initd ${PN}
+	use ppd && newinitd "${FILESDIR}"/tuned-ppd.initd tuned-ppd
 	python_fix_shebang "${ED}"
 	python_optimize
 }
@@ -70,6 +71,11 @@ src_install() {
 pkg_postinst() {
 	tmpfiles_process ${PN}.conf
 	xdg_pkg_postinst
+
+	if use ppd; then
+		elog "For the power profiles in the settings of your desktop, start tuned-ppd:"
+		elog "  rc-update add tuned-ppd default && rc-service tuned-ppd start"
+	fi
 
 	optfeature_header
 	optfeature "Virtual machine detection" app-emulation/virt-what

@@ -1,0 +1,70 @@
+#compdef yoi
+
+_yoi_published() {
+	local -a names=(${(fu)"$(sed -n 's/^CPV: [^/]*\/\(.*\)/\1/p' /var/cache/yoi/Packages*[0-9s](N) /dev/null | sed -E 's/-[0-9][^-]*(-r[0-9]+)?$//')"})
+	compadd "$@" -a names
+}
+
+_yoi_installed() {
+	local -a names=(/var/db/pkg/*/*(N:t))
+	names=(${(u)${names%-r[0-9]##}%-[0-9][^-]#})
+	compadd "$@" -a names
+}
+
+_yoi_sets() {
+	local -a names=(/usr/share/yoicore/repo/sets/*(N:t))
+	compadd "$@" @${^names}
+}
+
+local curcontext=$curcontext state line
+setopt localoptions extendedglob
+_arguments -C \
+	'--root[work on another system]:directory:_directories' \
+	'(-y --yes)'{-y,--yes}'[do not ask for confirmation]' \
+	'--dry-run[show what would be done, change nothing]' \
+	'--download-only[download, change nothing]' \
+	'--unneeded[with remove\: also what only these packages needed]' \
+	'--reinstall[install again packages that are up to date]' \
+	'--force[remove even if other packages need it]' \
+	'--jobs[parallel downloads]:number:' \
+	'--unverified[do not check signatures]' \
+	'--no-scripts[do not run package install scripts]' \
+	'--time[print how long the command took]' \
+	'(- *)'{-h,--help}'[show the help]' \
+	'(- *)--version[show the version]' \
+	'1:command:->command' \
+	'*:name:->name'
+
+case $state in
+	command)
+		local -a commands=(
+			'update:download the package list, then update every package'
+			'install:install packages and what they need'
+			'remove:remove packages'
+			'search:find packages by name or description'
+			'info:show a package'
+			'list:list installed packages'
+			'files:list the files of an installed package'
+			'owner:tell which installed package a file or a command is from'
+			'configure:do the first setup of a package that has one'
+			'check:look for missing or damaged files'
+			'unneeded:list packages that nothing needs any more'
+			'hold:keep packages at their version'
+			'unhold:let packages be updated again'
+			'rollback:go back to the system before an update'
+			'clean:delete the downloaded packages'
+			'refresh:only download the package list'
+			'help:show the help'
+		)
+		_describe command commands ;;
+	name)
+		case $line[1] in
+			install) _alternative 'packages:package:_yoi_published' 'sets:set:_yoi_sets' ;;
+			info) _yoi_published ;;
+			remove) _alternative 'packages:package:_yoi_installed' 'sets:set:_yoi_sets' ;;
+			files|check|hold) _yoi_installed ;;
+			unhold) compadd -- ${(f)"$(yoi hold 2>/dev/null)"} ;;
+			configure) compadd mariadb postgresql waydroid ;;
+			owner) _alternative 'files:file:_files' 'commands:command:_command_names -e' ;;
+		esac ;;
+esac

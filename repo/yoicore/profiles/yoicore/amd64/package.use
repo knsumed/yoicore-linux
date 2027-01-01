@@ -1302,3 +1302,5 @@ app-misc/lcdproc lcd_devices_curses
 net-misc/ntp caps
 # redmine: without one of them it has no database at all
 www-apps/redmine mysql postgres sqlite
+# The window, and the helper that starts a backup when its disk is plugged in.
+app-backup/backintime gui

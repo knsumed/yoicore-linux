@@ -45,3 +45,9 @@ RDEPEND="${DEPEND}
 	!dev-vcs/kdesvn:5
 "
 BDEPEND=">=kde-frameworks/kdoctools-${KFMIN}:6"
+
+src_install() {
+	ecm_src_install
+	# yoiCore: its password window is a module of kded6, there is no kded5
+	sed -i 's|/kded5$|/kded6|' "${ED}"/usr/share/dbus-1/services/org.kde.kdesvnd.service || die
+}

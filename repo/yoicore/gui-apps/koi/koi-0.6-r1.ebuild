@@ -29,3 +29,10 @@ RDEPEND="${DEPEND}
 BDEPEND="
 	kde-frameworks/extra-cmake-modules
 "
+
+src_install() {
+	cmake_src_install
+	# yoiCore: D-Bus starts only programs with a full path
+	sed -i "s|^Exec=koi|Exec=${EPREFIX}/usr/bin/koi|" \
+		"${ED}"/usr/share/dbus-1/services/dev.baduhai.Koi.service || die
+}

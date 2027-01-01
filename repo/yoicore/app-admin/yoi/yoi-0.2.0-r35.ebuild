@@ -311,7 +311,7 @@ CRATES="
 
 RUST_MIN_VER="1.89.0"
 
-inherit cargo
+inherit cargo shell-completion
 
 DESCRIPTION="yoiCore-linux package manager (binary packages, written in Rust)"
 HOMEPAGE="https://forge.yoicore.invalid/yoicore/yoicore-linux"
@@ -356,4 +356,8 @@ src_configure() {
 
 src_install() {
 	dobin "$(cargo_target_dir)/yoi"
+	doman yoi.8
+	newbashcomp completions/yoi.bash yoi
+	dozshcomp completions/_yoi
+	dofishcomp completions/yoi.fish
 }

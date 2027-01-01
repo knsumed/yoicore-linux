@@ -65,3 +65,15 @@ src_configure() {
 src_test() {
 	virtx "${S}/tests/run_tests.sh" "${BUILD_DIR}/src/${PN}"
 }
+
+src_install() {
+	meson_src_install
+	# yoiCore: without a backend it stops at once. This one works on every
+	# graphics card and in virtual machines.
+	insinto /etc/xdg
+	newins - picom.conf <<-EOF
+		# Settings of picom for all users; yours: ~/.config/picom.conf
+		# An example with all of them: /usr/share/doc/${PF}
+		backend = "xrender";
+	EOF
+}

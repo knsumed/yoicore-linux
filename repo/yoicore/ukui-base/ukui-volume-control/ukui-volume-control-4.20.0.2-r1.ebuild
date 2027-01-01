@@ -38,5 +38,7 @@ BDEPEND+="
 src_prepare() {
 	# installed as they are, without intltool
 	sed -i 's/^_//' data/*.desktop || die
+	# yoiCore: not in the other desktops
+	echo "OnlyShowIn=UKUI;" >> data/ukui-volume-control.desktop || die
 	ukui_src_prepare
 }

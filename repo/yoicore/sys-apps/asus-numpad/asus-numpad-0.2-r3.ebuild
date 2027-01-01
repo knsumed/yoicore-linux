@@ -27,6 +27,14 @@ BDEPEND="virtual/pkgconfig"
 
 CONFIG_CHECK="~I2C_CHARDEV"
 
+src_install() {
+	meson_src_install
+	# yoiCore: there is no systemd to start asus-numpad@.service
+	cat > "${ED}/$(get_udevdir)"/rules.d/99-asus-numpad.rules <<-'EOF' || die
+	ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="ELAN*Touchpad", RUN+="/sbin/start-stop-daemon --start --background --make-pidfile --pidfile /run/asus-numpad-%k.pid --exec /usr/bin/asus_numpad -- $env{DEVNAME}"
+	EOF
+}
+
 pkg_postinst() {
 	udev_reload
 }
