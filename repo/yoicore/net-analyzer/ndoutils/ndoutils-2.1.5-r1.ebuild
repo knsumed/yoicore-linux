@@ -25,6 +25,7 @@ DEPEND="
 RDEPEND="${DEPEND}
 	acct-user/nagios
 	acct-group/nagios
+	net-analyzer/nagios-core
 	virtual/mysql"
 
 src_prepare() {

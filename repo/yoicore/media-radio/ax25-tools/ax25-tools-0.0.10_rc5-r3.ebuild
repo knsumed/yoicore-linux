@@ -65,5 +65,5 @@ src_install() {
 	newinitd "${FILESDIR}"/netromd.rc netromd
 	newinitd "${FILESDIR}"/rip98d.rc rip98d
 	newinitd "${FILESDIR}"/rxecho.rc rxecho
-	newinitd "${FILESDIR}"/ttylinkd.rc ttylinkd
+	# yoiCore: no script for ttylinkd, ax25d or inetd starts it for each call.
 }

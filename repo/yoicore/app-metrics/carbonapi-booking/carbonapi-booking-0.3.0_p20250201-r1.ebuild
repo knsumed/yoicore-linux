@@ -36,7 +36,7 @@ RDEPEND="${DEPEND}
 	acct-user/carbon"
 
 src_prepare() {
-	export VERSION="gentoo-${PVR}"
+	export VERSION="${PVR}"
 
 	# bug 904051: disable data-race detection, conflicts with
 	# go-module's -buildmode=pie
@@ -46,6 +46,9 @@ src_prepare() {
 	eapply "${FILESDIR}"/${P}-colours.patch
 
 	eapply_user
+
+	# yoiCore: a service does not run in the source directory.
+	sed -i -e 's:"./config/carbonzipper.yaml":"/etc/carbonapi/carbonzipper.yaml":' config/carbonapi.yaml || die
 }
 
 src_install() {

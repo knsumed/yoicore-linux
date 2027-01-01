@@ -49,7 +49,9 @@ src_install() {
 	dofishcomp darkman.fish
 	newzshcomp darkman.zsh _darkman
 
-	newinitd contrib/${PN}.openrc ${PN}
+	# yoiCore: it belongs to the session of a user, as root it ends at once.
+	exeinto /etc/user/init.d
+	newexe contrib/${PN}.openrc ${PN}
 	systemd_douserunit contrib/${PN}.service
 	doman ${PN}.1
 
