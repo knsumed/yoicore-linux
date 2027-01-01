@@ -523,18 +523,6 @@ else
 	loginctl suspend
 	sleep 15
 	sudo dmesg | grep 'PM: suspend exit' || exit 1
-	# Once two calls out of five never ended here: a menu would hang too.
-	for i in 1 2 3 4; do
-		(for ((n = 0; n < 100; n++)); do loginctl show-seat seat0 -p ActiveSession; done) >/dev/null 2>&1 &
-	done
-	sleep 45
-	for p in $(pgrep -x loginctl); do
-		hung=1
-		ps -o pid,etime,stat,wchan:32,args -p "$p"
-		sudo bash -c "cd /proc/$p; grep . syscall stack; ls -l fd; cat maps"
-		sudo ss -xp | grep "pid=$p,"
-	done
-	[[ -z ${hung:-} ]] || { ps -eo pid,stat,wchan:32,args | grep -E '[e]login|[d]bus-d'; echo "loginctl hangs"; exit 1; }
 fi
 echo "== after"
 bash is-locked.sh 2>&1 | tee after.log
@@ -808,6 +796,11 @@ for p in plasmashell gnome-shell xfce4-panel cinnamon mate-panel lxqt-panel cosm
 	pid=$(pgrep -o -u tester -x $p) && break
 done
 while IFS= read -r -d '' v; do export "$v"; done < <(tr '\n' ' ' </proc/$pid/environ)
+# gnome-shell drops this one when it is ready; loginctl would write to it until it is full, then hang.
+unset NOTIFY_SOCKET
+for x in $(pgrep -u tester); do
+	[[ $x == "$pid" ]] || ! grep -qz '^NOTIFY_SOCKET=' /proc/$x/environ 2>/dev/null || echo "NOTIFY_SOCKET in $(tr '\0' ' ' </proc/$x/cmdline)"
+done
 # A compositor does not have its own display in its first environment.
 for v in WAYLAND_DISPLAY DISPLAY XAUTHORITY; do
 	[[ -n ${!v:-} ]] || for pid in $(pgrep -u tester); do
