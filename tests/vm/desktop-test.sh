@@ -450,6 +450,17 @@ SH
 	# Every desktop: still there when two turns of the 30 s watchdog are over?
 	guest 'sudo setpci -s 1f.0 40.l 44.b; sudo dmesg | tail -40; sleep 70; cat /proc/uptime
 		[[ '"${desktop}"' != wayfire ]] || pgrep -x wf-panel' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
+	# The large desktops: was the screen locked? COSMIC and LXQt (X11) do not tell.
+	local locked=""
+	case ${desktop} in
+	kde | gnome) locked='^LockedHint=yes' ;;
+	budgie) locked='^[0-9]+ gtklock' ;;
+	cinnamon) locked='^[0-9]+ .*cinnamon-screensaver-main' ;;
+	mate) locked='^[0-9]+ .*mate-screensaver-dialog|^\(true' ;;
+	xfce) locked='^[0-9]+ .*xfce4-screensaver-dialog' ;;
+	advina) locked='^[0-9]+ advina lock$' ;;
+	esac
+	[[ -z ${locked} ]] || grep -qE "${locked}" "${out}/sleep.log" || echo "screen lock after sleep"
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)

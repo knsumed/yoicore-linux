@@ -1,0 +1,17 @@
+The program holds a sleep that begins to "Lock screen before sleep", but then
+only shows the password window of a screen that is locked already: after the
+closed lid or `loginctl suspend`, the desktop was open to anyone.
+
+--- a/src/gs-monitor.c
++++ b/src/gs-monitor.c
+@@ -278,6 +278,10 @@
+ {
+ 	gboolean locked;
+ 
++	if (prepare && monitor->priv->prefs->lock_enabled && !monitor->priv->prefs->lock_disabled) {
++		gs_monitor_lock_screen(monitor);
++	}
++
+ 	gs_manager_get_lock_active(monitor->priv->manager, &locked);
+ 	if (locked) {
+ 		/* show unlock dialog */

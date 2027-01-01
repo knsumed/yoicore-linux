@@ -61,6 +61,8 @@ DOC_CONTENTS="
 	/usr/share/doc/${PF}/xss-conversion.txt*
 "
 
+PATCHES=( "${FILESDIR}"/${PN}-1.28.0-lock-before-sleep.patch )
+
 src_configure() {
 	local myconf=(
 		--enable-locking
