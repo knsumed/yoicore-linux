@@ -846,6 +846,29 @@ fn keep_version(o: &Opts, n: usize, before: Option<u32>) -> Option<u32> {
     *KEPT.get_or_init(|| keep().map_err(|e: String| say!("note: {e}")).ok())
 }
 
+/// Deletes the oldest versions when the download would not fit beside them.
+fn room_to_download(cache: &Path, size: u64, spare: Option<u32>) {
+    // `yoi clean` may have removed the directory.
+    let _ = fs::create_dir_all(cache);
+    if snapshot::free(cache).map_or(true, |free| free >= size) {
+        return;
+    }
+    let room = || {
+        let store = Store::open()?;
+        let had = store.list();
+        let done = store.make_room_for(size, spare);
+        let left = store.list();
+        let gone: Vec<String> = had.iter().filter(|v| !left.iter().any(|l| l.0 == v.0)).map(|v| v.0.to_string()).collect();
+        if !gone.is_empty() {
+            say!("note: deleted to make room: version {}", gone.join(", "));
+        }
+        done
+    };
+    if let Err(e) = room() {
+        say!("note: {e}");
+    }
+}
+
 fn rollback(o: &Opts) -> Result<(), String> {
     if o.root != Path::new("/") || o.args.len() > 1 {
         return Err("usage: sudo yoi rollback [NUMBER]".into());
@@ -1006,6 +1029,16 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     if o.dry_run || !confirm(o, "\nProceed?")? {
         return Ok(false);
     }
+    // The desktops sleep after some minutes without a key. `cat` ends with yoi,
+    // however yoi ends; without elogind nothing is held, and nothing fails.
+    let _awake = (o.root == Path::new("/")).then(|| {
+        std::process::Command::new("elogind-inhibit")
+            .args(["--what=sleep", "--mode=block", "--who=yoi", "--why=Programs are being installed", "cat"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+    });
     let scripts = scripts(o);
     scripts.prepare(&o.root, plan.steps.iter().map(|s| idx.pkgs[s.pkg].defined_phases.as_str()), &["preinst", "postinst"]);
     let keys = if repos(o)?.iter().any(|r| checked(o, r)) { Some(keyring(o)?) } else { None };
@@ -1134,6 +1167,9 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
             Ok::<(), String>(())
         };
         let result = (|| {
+            if snapshot {
+                room_to_download(&cache, fetch::missing(&jobs), left.version);
+            }
             download()?;
             if o.download_only {
                 say!("downloaded to {}", cache.display());

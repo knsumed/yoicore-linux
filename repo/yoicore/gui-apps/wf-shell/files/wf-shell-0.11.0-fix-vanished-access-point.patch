@@ -1,0 +1,34 @@
+diff -ru a/src/util/network/wifi-ap.cpp b/src/util/network/wifi-ap.cpp
+--- a/src/util/network/wifi-ap.cpp
++++ b/src/util/network/wifi-ap.cpp
+@@ -17,8 +17,12 @@
+ 
+     Glib::Variant<std::vector<unsigned char>> ssid_start;
+     access_point_proxy->get_cached_property(ssid_start, "Ssid");
+-    auto ssid_bytes = ssid_start.get();
+-    ssid = std::string(ssid_bytes.begin(), ssid_bytes.end());
++    /* the access point may be gone already: no properties */
++    if (ssid_start)
++    {
++        auto ssid_bytes = ssid_start.get();
++        ssid = std::string(ssid_bytes.begin(), ssid_bytes.end());
++    }
+ 
+     Glib::Variant<unsigned int> security_flags_start;
+     access_point_proxy->get_cached_property(security_flags_start, "RsnFlags");
+diff -ru a/src/util/network/wifi.cpp b/src/util/network/wifi.cpp
+--- a/src/util/network/wifi.cpp
++++ b/src/util/network/wifi.cpp
+@@ -60,7 +60,11 @@
+         } else if (signal == "AccessPointRemoved")
+         {
+             auto val = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value.get_child()).get();
+-            remove_ap.emit(all_access_points[val]);
++            if (all_access_points[val])
++            {
++                remove_ap.emit(all_access_points[val]);
++            }
++
+             all_access_points.erase(val);
+         }
+     }));

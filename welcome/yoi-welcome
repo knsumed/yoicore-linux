@@ -393,8 +393,9 @@ class Window(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("yoi")
-        self.resize(900, 640)
-        self.setMinimumSize(640, 540)
+        # Full HD at 200 % has 540 lines, panel and title bar included.
+        self.resize(QSize(900, 640).boundedTo(self.screen().availableSize()))
+        self.setMinimumSize(640, 400)
         self.process = None     # what is being done
         self.queue, self.output, self.done = [], "", None
         self.ticked = {}        # package or Flathub id: name

@@ -218,6 +218,9 @@ bad=0
 case $1 in kde | gnome | xfce | cinnamon | mate | lxqt | budgie) pgrep -af 'yoi-welcome --first' || bad=1 ;; esac
 # The volume keys work through this plugin of the panel.
 [[ $1 != xfce ]] || pgrep -af panel/plugins/libpulseaudio || bad=1
+[[ $1 != budgie ]] || { pgrep -x budgie-daemon && pgrep -f labwc-bridge; } || bad=1
+[[ $1 != swayfx ]] || ! pgrep -ax swaynag || bad=1 # "errors in your config file"
+[[ $1 != wayfire ]] || pgrep -x wf-panel || bad=1
 pkill -f i3-config-wizard # it takes the keyboard until it is answered
 pkill -f 'yoi-welcome --first' && sleep 1
 yoi-welcome --first & # a second time: nothing
@@ -428,7 +431,8 @@ timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; M
 nmcli device
 SH
 	# Every desktop: still there when two turns of the 30 s watchdog are over?
-	guest 'sudo setpci -s 1f.0 40.l 44.b; sudo dmesg | tail -40; sleep 70; cat /proc/uptime' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
+	guest 'sudo setpci -s 1f.0 40.l 44.b; sudo dmesg | tail -40; sleep 70; cat /proc/uptime
+		[[ '"${desktop}"' != wayfire ]] || pgrep -x wf-panel' >>"${out}/sleep.log" 2>&1 || echo "a restart after sleep"
 	case ${desktop} in
 	awesome | blackbox | bspwm | cwm | dwm | e16 | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | qtile | \
 		spectrwm | windowmaker | xmonad | i3 | dwl | hyprland | labwc | mango | miracle | niri | river | scroll | sway | swayfx | wayfire)

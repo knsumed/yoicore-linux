@@ -86,6 +86,9 @@ src_prepare() {
 	default
 	# yoiCore: OpenRC starts no user D-Bus, so the session brings its own
 	sed -i -e 's|^Exec=|Exec=dbus-run-session |' sway.desktop || die
+	# yoiCore: upstream binds the brightness keys twice: a red error bar at every login
+	sed -i -e '256,258d' config.in || die
+	[[ $(grep -c XF86MonBrightness config.in) == 2 ]] || die
 }
 
 src_configure() {

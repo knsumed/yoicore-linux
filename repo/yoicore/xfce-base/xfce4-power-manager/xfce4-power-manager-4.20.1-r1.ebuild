@@ -68,6 +68,10 @@ src_configure() {
 src_install() {
 	default
 	find "${D}" -name '*.la' -delete || die
+
+	# yoiCore: sleep when the lid is closed (upstream: only lock the screen)
+	insinto /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+	doins "${FILESDIR}"/xfce4-power-manager.xml
 }
 
 pkg_postinst() {

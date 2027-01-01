@@ -85,6 +85,11 @@ src_prepare() {
 		src/daemon/Display.cpp || die
 	[[ $(grep -c 'm_terminalId = fetchAvailableVt()' src/daemon/Display.cpp) == 3 ]] || die
 
+	# yoiCore: the daemon kills the helper after 5 s; a greeter that does not stop
+	# has to go before that, else it stays for the whole session (200 MB).
+	sed -i 's/isGreeter ? 5000 : 60000/isGreeter ? 3000 : 60000/' src/helper/UserSession.cpp || die
+	grep -q 'isGreeter ? 3000' src/helper/UserSession.cpp || die
+
 	if ! use test; then
 		sed -e "/^find_package/s/ Test//" -i CMakeLists.txt || die
 		cmake_comment_add_subdirectory test

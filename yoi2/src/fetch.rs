@@ -223,6 +223,11 @@ fn cut(dest: &Path, size: u64) -> u64 {
     fs::metadata(dest.with_extension("part")).map_or(0, |m| if m.len() < size { m.len() } else { 0 })
 }
 
+/// The bytes still to fetch.
+pub fn missing(jobs: &[Job]) -> u64 {
+    jobs.iter().filter(|j| !j.dest.exists()).map(|j| j.pkg.size.saturating_sub(cut(&j.dest, j.pkg.size))).sum()
+}
+
 /// What is written also moves the progress bar.
 struct Counted<'a>(&'a mut fs::File);
 

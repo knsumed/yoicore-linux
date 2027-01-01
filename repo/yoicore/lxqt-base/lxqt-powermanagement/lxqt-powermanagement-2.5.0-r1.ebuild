@@ -40,4 +40,15 @@ DEPEND="
 	=lxqt-base/lxqt-globalkeys-${MY_PV}*
 	sys-power/upower
 "
-RDEPEND="${DEPEND}"
+# xrandr: it counts the screens with it
+RDEPEND="${DEPEND}
+	x11-apps/xrandr
+"
+
+src_prepare() {
+	cmake_src_prepare
+	# yoiCore: a laptop closed next to an external screen stays awake, as with elogind.
+	sed -i 's/ENABLE_EXT_MON_LIDCLOSED_ACTIONS_KEY, 0)/ENABLE_EXT_MON_LIDCLOSED_ACTIONS_KEY, true)/' \
+		config/powermanagementsettings.cpp || die
+	grep -q 'LIDCLOSED_ACTIONS_KEY, true)' config/powermanagementsettings.cpp || die
+}

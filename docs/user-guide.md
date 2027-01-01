@@ -270,6 +270,9 @@ machine, not on real hardware.
 | Wayland window managers: Hyprland, niri, sway, river, Wayfire, labwc… | `@yoicore-desktop-hyprland`… | tuigreet, in text mode (greetd) |
 | X11 window managers: i3, awesome, bspwm, dwm, Qtile, xmonad, Openbox, Fluxbox, IceWM… | `@yoicore-desktop-i3`… | LightDM |
 
+Hyprland opens with an empty screen: Super+Q opens a terminal, Super+R the list of
+programs, Super+L locks the screen, Super+M leaves.
+
 The collection of wallpapers of KDE Plasma (255 MB) is a package of its own:
 `sudo yoi install kde-plasma/plasma-workspace-wallpapers`. If you use one of its pictures,
 run this before `sudo yoi remove --unneeded`.

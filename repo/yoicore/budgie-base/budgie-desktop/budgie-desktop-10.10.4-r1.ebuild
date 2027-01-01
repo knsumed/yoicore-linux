@@ -54,6 +54,7 @@ RDEPEND="
 	gui-apps/wdisplays
 	gui-apps/wlopm
 	gui-wm/labwc
+	x11-wm/mutter
 	media-gfx/imagemagick[png]
 	x11-apps/mesa-progs
 	x11-misc/gammastep

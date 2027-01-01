@@ -136,6 +136,17 @@ src_install() {
 	newinitd "${FILESDIR}"/${PN}.init-r1 ${PN}
 
 	newconfd "${FILESDIR}"/${PN}.conf ${PN}
+
+	# yoiCore (C96): with a swap file, desktops offer to hibernate, but nothing
+	# reads the image at the next start: all open work is lost.
+	insinto /etc/elogind/sleep.conf.d
+	newins - 20-yoicore.conf <<-EOF
+		# With a swap partition and resume= for the kernel, delete these lines.
+		[Sleep]
+		AllowHibernation=no
+		AllowHybridSleep=no
+		AllowSuspendThenHibernate=no
+	EOF
 }
 
 pkg_postinst() {

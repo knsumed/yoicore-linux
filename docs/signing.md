@@ -98,6 +98,9 @@ update, and refuses all updates when the old one expires first. The daily watch 
 from that day on. With the master key (offline):
 extend them (`gpg --quick-set-expire <master> 1y <subkey>`), export the public
 key again (step 2) and update the secret (step 3).
+Use `export-public.sh` for step 2, never a file copied by hand, and never delete an
+older `files/yoicore-*.asc`: it puts the signatures of all the years into one file.
+With the new one alone, yoi refuses every package signed before the renewal.
 If a subkey leaks: revoke it with the master key, create a new one, steps 2-3.
 Installed systems do not know the new subkey, so they refuse the lists it signs, the
 one that brings it included: their users must fetch it by hand (user guide,

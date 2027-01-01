@@ -375,6 +375,12 @@ impl Store {
         if room()? { Ok(()) } else { Err("the disk or /boot is nearly full".into()) }
     }
 
+    /// Before a download of `size` bytes: `take` comes after it, and a disk that
+    /// the earlier versions have filled would never get that far.
+    pub fn make_room_for(&self, size: u64, spare: Option<u32>) -> Result<(), String> {
+        self.make_room(KEEP, &spare.into_iter().collect::<Vec<_>>(), &|| Ok(0), size + DISK_FREE)
+    }
+
     /// Keeps the system as it is now.
     pub fn take(&self, reason: &str) -> Result<u32, String> {
         self.make_room(KEEP - 1, &[], &|| Ok(sizes(&files(&self.boot)?) + BOOT_FREE), DISK_FREE)?;

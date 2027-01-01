@@ -67,9 +67,17 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-0.11-fix-network-crash.patch
+	"${FILESDIR}"/${P}-fix-vanished-access-point.patch
 	"${FILESDIR}"/${P}-fix-pulseaudio.patch
 	"${FILESDIR}"/${P}-fix-clang.patch
 )
+
+src_prepare() {
+	default
+	# yoiCore: bright green or yellow text on the light panel cannot be read
+	sed -i -E '/^\.(excellent|good|ok|weak|none|bluetooth)>label/,/^}/d' data/css/default.css || die
+	! grep -q '^\.good>label' data/css/default.css || die
+}
 
 src_configure () {
 	local emesonargs=(

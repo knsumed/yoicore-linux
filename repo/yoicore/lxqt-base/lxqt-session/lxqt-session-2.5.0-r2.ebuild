@@ -48,6 +48,10 @@ src_prepare() {
 	# yoiCore: with KWin installed too, the first login asked which to take.
 	find . -name session.conf -exec sed -i '/^\[General\]/a window_manager=openbox' {} + || die
 	grep -rq '^window_manager=openbox' --include=session.conf . || die
+	# yoiCore: no locker on Wayland: nothing before sleep, nothing in the menu.
+	# LXQt does not see that the screen is locked already, hence pgrep.
+	find . -name session.conf -exec sed -i '/^\[General\]/a lock_command_wayland="sh -c \\"pgrep -xu $(id -u) swaylock || exec swaylock -f -c 000000\\""' {} + || die
+	grep -rq '^lock_command_wayland=' --include=session.conf . || die
 }
 
 src_configure() {
