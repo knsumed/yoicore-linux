@@ -14,8 +14,10 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="ipv6 zlib"
 
-RDEPEND="zlib? ( virtual/zlib:= )"
-DEPEND="${RDEPEND}"
+DEPEND="zlib? ( virtual/zlib:= )"
+RDEPEND="${DEPEND}
+	acct-user/rbldns
+"
 BDEPEND="
 	acct-group/rbldns
 	acct-user/rbldns

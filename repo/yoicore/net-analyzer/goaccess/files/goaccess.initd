@@ -11,8 +11,8 @@ pidfile="/run/goaccess/${RC_SVCNAME}.pid"
 start_stop_daemon_args="-q"
 
 start_pre() {
-	case " ${OPTS}" in *" -f"*|*" --log-file"*) return 0 ;; esac
 	local log="$(sed -n 's/^log-file[[:space:]]*//p' "${config}" | head -n1)"
+	[ -n "${log}" ] || case " ${OPTS}" in *" -f"*|*" --log-file"*) return 0 ;; esac
 	[ -r "${log}" ] && return 0
 	eerror "${log:-The log} is missing: set log-file and log-format in ${config} to those of your web server"
 	return 1
