@@ -434,8 +434,13 @@ SH
 		# X waits for the virtual graphics card, which does not come back from
 		# sleep: i3lock and hyprlock were opened before it, see lock().
 		if guest 'pgrep -x swaylock' >/dev/null; then
+			guest 'sudo dmesg -n 8; setsid -f sudo sh -c "while sleep 1; do date; done >/dev/ttyS0" >/dev/null 2>&1' || true
 			type_line y o i c o r e minus t e s t
-			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || echo "unlocking after sleep"
+			guest "sleep 5; ! pgrep -a '^swaylock'" >>"${out}/lock.log" 2>&1 || {
+				echo "unlocking after sleep"
+				# Who stands still: the guest (boot.log goes on, or not) or QEMU?
+				{ echo 'info status' | vm_monitor "${VM_WORK}/monitor"; ps -o stat,time,wchan:30,args -p "${qpid}"; } >>"${out}/lock.log" 2>&1 || true
+			}
 		fi
 		;;
 	esac
