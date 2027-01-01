@@ -145,7 +145,7 @@ qemu-system-x86_64 -name "yoicore-${desktop}" -machine q35 $(vm_accel_args) \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:"${port}"-:22 -device virtio-net-pci,netdev=n0 \
 	-vga none -device virtio-vga-gl,xres=1280,yres=800 -device virtio-tablet-pci -display sdl,gl=on \
 	-device qemu-xhci -audiodev none,id=snd0 -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
-	-serial file:"${out}/boot.log" \
+	-serial file:"${out}/boot.log" -D "${out}/qemu.log" -d cpu_reset -trace 'tco_*' -trace qemu_system_reset_request -trace 'kvm_*shutdown*' \
 	-monitor unix:"${VM_WORK}/monitor",server,nowait -daemonize -pidfile "${VM_WORK}/desktop.pid"
 qpid=$(cat "${VM_WORK}/desktop.pid")
 trap 'kill "${qpid}" "${xpid}" 2>/dev/null || true' EXIT
