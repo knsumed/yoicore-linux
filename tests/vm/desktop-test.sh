@@ -416,7 +416,13 @@ mount | grep exfat
 # the kernel feeds the watchdog: QEMU loses it in the sleep, hence "noreboot" above.
 sudo setpci -s 1f.0 40.l 44.b || true
 sudo rtcwake -m no -s 25
-loginctl suspend
+if p=$(pgrep -of 'advina bar'); then # as its Sleep button does, without the lock that this adds
+	PATH=$(sudo cat "/proc/$p/environ" | tr '\0' '\n' | sed -n 's/^PATH=//p')
+	systemctl is-active --quiet bluetooth.service
+	systemctl suspend
+else
+	loginctl suspend
+fi
 sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true

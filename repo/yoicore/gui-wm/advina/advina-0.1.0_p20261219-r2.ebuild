@@ -661,7 +661,7 @@ RDEPEND="
 "
 BDEPEND="virtual/pkgconfig"
 
-QA_FLAGS_IGNORED="usr/bin/advina usr/bin/advina-compositor"
+QA_FLAGS_IGNORED="usr/bin/advina usr/libexec/advina/advina-compositor"
 
 src_compile() {
 	# The Makefile's "font" target downloads a font; the network is off here.
@@ -675,6 +675,12 @@ src_install() {
 		PAMFILE=assets/pam/advina-lock
 	# Licence files go to /usr/share/doc on yoiCore, as for other packages.
 	rm -r "${ED}"/usr/share/licenses || die
+
+	# yoiCore: a directory of its own in front of PATH, with a small systemctl
+	exeinto /usr/libexec/advina
+	doexe "${FILESDIR}"/systemctl
+	mv "${ED}"/usr/bin/advina-compositor "${ED}"/usr/libexec/advina/ || die
+	newbin "${FILESDIR}"/advina-compositor advina-compositor
 
 	# yoiCore: lock before every sleep, not only the one of advina's menu
 	exeinto /usr/libexec
