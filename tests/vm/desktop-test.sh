@@ -272,7 +272,7 @@ hardware() { # prints what does not work
 	case ${desktop} in
 	kde) monitor; record; lock; sleep_lock sleep ;;
 	gnome | cosmic | mate | xfce | lxqt | advina) sleep_lock lock; sleep_lock sleep ;;
-	budgie | cinnamon) sleep_lock sleep ;; # they do not listen to loginctl lock-sessions
+	budgie | cinnamon | pantheon) sleep_lock sleep ;; # they do not listen to loginctl lock-sessions
 	awesome | blackbox | bspwm | cwm | dwm | fluxbox | fvwm3 | herbstluftwm | icewm | jwm | openbox | pekwm | spectrwm | windowmaker | \
 		xmonad | i3 | hyprland) lock ;;
 	esac
@@ -429,7 +429,8 @@ sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
 s=$(loginctl show-seat seat0 -p ActiveSession --value)
-loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
+# Nobody: the second login screen of Pantheon could not use the dead graphics card.
+[[ -z $s ]] || loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
 pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
 timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
 	ps -eo pid,user,stat,wchan:30,args --forest | grep -v '\[k'
@@ -504,7 +505,7 @@ sleep_lock() { # lock|sleep: the large desktops lock, the password opens
 cat >is-locked.sh <<'EOS'
 . ./session-env.sh
 s=$(loginctl show-seat seat0 -p ActiveSession --value)
-loginctl show-session "$s" -p LockedHint
+loginctl show-session "$s" -p LockedHint -p Class # Pantheon locks with a second login screen
 pgrep -af '^(gtklock|advina lock)'
 for d in cinnamon mate xfce; do
 	! pgrep -f "$d.*-screensaver" >/dev/null ||
@@ -527,7 +528,7 @@ fi
 echo "== after"
 bash is-locked.sh 2>&1 | tee after.log
 [[ -n $(pgrep -x cosmic-comp) ]] || # tells nobody: see the pictures
-	grep -qE '^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
+	grep -qE '^LockedHint=yes|^Class=greeter|^[0-9]+ (gtklock|advina lock)|^\(true|screen locked' after.log
 SH
 	screenshot "${how}-lock" >&2 || true
 	echo 'sendkey shift' | vm_monitor "${VM_WORK}/monitor"
@@ -536,7 +537,7 @@ SH
 	sleep 8
 	screenshot "${how}-unlocked" >&2 || true
 	guest 'echo "== unlocked"; bash is-locked.sh 2>&1 | tee after.log
-		! grep -qE "^LockedHint=yes|^[0-9]+ (gtklock|advina lock)|^\\(true|screen locked" after.log' >>"${out}/${how}-lock.log" 2>&1 || echo "the password after ${how}"
+		! grep -qE "^LockedHint=yes|^Class=greeter|^[0-9]+ (gtklock|advina lock)|^\\(true|screen locked" after.log' >>"${out}/${how}-lock.log" 2>&1 || echo "the password after ${how}"
 	guest 'sudo loginctl unlock-sessions' || true
 }
 lock() { # Super+L locks in KDE, the password opens; a link opens a program
