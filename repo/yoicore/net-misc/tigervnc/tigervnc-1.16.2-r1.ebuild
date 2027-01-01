@@ -249,8 +249,7 @@ pkg_postinst() {
 	xdg_pkg_postinst
 
 	use server && ver_replacing -lt 1.13.1-r3 && {
-		elog 'OpenRC users: please migrate to one service per display as documented here:'
-		elog 'https://wiki.gentoo.org/wiki/TigerVNC#Migrating_from_1.13.1-r2_or_lower:'
+		elog 'OpenRC users: please use one service per display: ln -s tigervnc /etc/init.d/tigervnc.1'
 		elog
 	}
 

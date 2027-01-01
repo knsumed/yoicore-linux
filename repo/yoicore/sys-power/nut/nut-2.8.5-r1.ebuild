@@ -205,6 +205,10 @@ src_install() {
 		mv "${i}" "${i/.sample/}" || die
 	done
 
+	# upsd.users and upsmon.conf hold passwords
+	fowners root:nut /etc/nut/{nut,ups,upsd,upsmon,upssched}.conf /etc/nut/upsd.users
+	fperms 0640 /etc/nut/{nut,ups,upsd,upsmon,upssched}.conf /etc/nut/upsd.users
+
 	local DOCS=( AUTHORS MAINTAINERS NEWS.adoc README.adoc TODO.adoc UPGRADING.adoc )
 	einstalldocs
 

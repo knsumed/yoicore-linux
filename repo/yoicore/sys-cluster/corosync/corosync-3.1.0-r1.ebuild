@@ -83,6 +83,8 @@ src_configure() {
 src_install() {
 	default
 	newinitd "${FILESDIR}"/${PN}.initd ${PN}
+	# yoiCore: instead of the SysV script
+	newinitd "${FILESDIR}"/${PN}-notifyd.initd ${PN}-notifyd
 
 	insinto /etc/logrotate.d
 	newins "${FILESDIR}"/${PN}.logrotate ${PN}

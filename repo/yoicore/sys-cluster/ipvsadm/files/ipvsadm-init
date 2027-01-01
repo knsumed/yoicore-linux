@@ -17,6 +17,7 @@ checkconfig() {
 }
 
 start() {
+	checkconfig || return 1
 	ebegin "Starting ipvsadm"
 	einfo "Clearing previous rules"
 	ipvsadm -C

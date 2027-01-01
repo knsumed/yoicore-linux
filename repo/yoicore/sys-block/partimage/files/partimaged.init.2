@@ -4,21 +4,26 @@
 
 PARTIMAGED="/usr/sbin/partimaged"
 
-failed_startup() {
-	eerror "The PartImage daemon did not start up correctly."
-	eerror "Perhaps you compiled it with SSL support but forgot to run the ebuild config?"
-	return 1
-}
-
 depend() {
 	need net
+}
+
+start_pre() {
+	local d=/etc/partimaged
+	# servercert.cnf is there when the daemon uses SSL
+	[ -e ${d}/servercert.cnf ] && [ ! -e ${d}/partimaged.key ] || return 0
+	ebegin "Creating a self-signed certificate in ${d}"
+	( umask 077; openssl req -new -x509 -nodes -newkey rsa:2048 -days 3650 -config ${d}/servercert.cnf \
+		-keyout ${d}/partimaged.key -out ${d}/partimaged.cert 2>/dev/null ) &&
+		chown partimag ${d}/partimaged.key && chmod 644 ${d}/partimaged.cert
+	eend $?
 }
 
 start() {
 	ebegin "Starting partimaged"
 	start-stop-daemon --start --exec ${PARTIMAGED} \
 	    -- ${PARTIMAGED_OPTS} --daemon
-	eend $? || failed_startup
+	eend $?
 }
 
 stop() {

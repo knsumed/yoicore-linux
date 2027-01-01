@@ -17,6 +17,12 @@ RDEPEND="
 	net-mail/dovecot
 	"
 
+src_prepare() {
+	default
+	# yoiCore: its signal handlers removed the pid file and went on; END removes it too
+	sed -i "/SIG{'\(INT\|QUIT\|TERM\)'}/,/};/s/remove_pidfile();/exit(0);/" poolmon || die
+}
+
 src_install() {
 	dobin poolmon
 	dodoc README

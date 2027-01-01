@@ -6,11 +6,10 @@ depend() {
 	need wwwoffled
 	use dns
 
-	if [ -n ${IFACE} ];
+	if [ -n "${IFACE}" ];
 	then
 		need net.${IFACE}
 	else
-		ewarn "No IFACE is defined in /etc/conf.d/wwwoffle-online"
 		need net
 	fi
 }
@@ -18,7 +17,7 @@ depend() {
 start() {
 	ebegin "Starting wwwoffled-online"
 	wwwoffle -online -c /etc/wwwoffle/wwwoffle.conf
-	wwwoffle -fetch -c /etc/wwwoffle/wwwoffle.conf & > /dev/null 2>&1
+	wwwoffle -fetch -c /etc/wwwoffle/wwwoffle.conf > /dev/null 2>&1 &
 	eend $?
 }
 

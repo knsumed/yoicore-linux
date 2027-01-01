@@ -9,7 +9,7 @@ start() {
 
 stop() {
   ebegin "Shutting down wmacpimond daemon"
-	killall wmacpimonmd &>/dev/null
-	rm /var/tmp/wmacpimon.prc &>/dev/null
+	killall wmacpimond >/dev/null 2>&1
+	rm /var/tmp/wmacpimon.prc >/dev/null 2>&1
   eend $? "Failed to stop wmacpimond"
 }

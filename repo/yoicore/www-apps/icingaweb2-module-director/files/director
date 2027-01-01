@@ -9,7 +9,8 @@ pidfile="/run/${RC_SVCNAME}.pid"
 command_user="nobody:icingaweb2"
 
 depend() {
-        need apache2 mysql php-fpm icinga2
+        need net
+        use apache2 mysql php-fpm icinga2
 }
 
 start_pre() {

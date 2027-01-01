@@ -17,6 +17,10 @@ command_args="--master=${K8S_APISERVER} --kubeconfig=${KUBECONFIG} \
 
 extra_commands="clear"
 
+start_pre() {
+    checkpath -d -m 0750 "/var/log/${RC_SVCNAME}"
+}
+
 clear() {
     "${command}" --cleanup-config
 }

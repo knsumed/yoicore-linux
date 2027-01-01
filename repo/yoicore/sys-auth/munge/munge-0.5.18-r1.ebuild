@@ -65,7 +65,8 @@ src_install() {
 		rm -rf "${ED}"/var/run || die
 	fi
 
-	dodir /etc/munge
+	# its key is made at the first start
+	keepdir /etc/munge
 	keepdir /var/{lib,log}/munge
 
 	local d

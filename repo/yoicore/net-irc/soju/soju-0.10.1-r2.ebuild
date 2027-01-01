@@ -75,6 +75,8 @@ src_install() {
 
 	keepdir /etc/soju
 	insinto /etc/soju
+	# yoiCore: ircs:// does not start without a certificate
+	sed -i 's|^listen ircs://$|# for the network: listen ircs:// and tls CERT KEY, see soju(1)\nlisten irc+insecure://localhost|' config.in || die
 	newins config.in config
 	newinitd "${FILESDIR}"/soju.initd soju
 	einstalldocs

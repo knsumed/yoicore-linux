@@ -94,49 +94,8 @@ src_install() {
 	fowners partimag:root /etc/partimaged/partimagedusers
 }
 
-pkg_config() {
-	if use ssl; then
-		local confdir="${EROOT}"/etc/partimaged
-		local privkey="${confdir}"/partimaged.key
-		local cnf="${confdir}"/servercert.cnf
-		local csr="${confdir}"/partimaged.csr
-		local cert="${confdir}"/partimaged.cert
-
-		ewarn "Please customize /etc/partimaged/servercert.cnf before you continue!"
-		ewarn "Press Ctrl-C to break now for it, or press enter to continue."
-		read
-		if [ ! -f "${privkey}" ]; then
-			einfo "Generating unencrypted private key: ${privkey}"
-			openssl genrsa -out "${privkey}" 2048 || die
-		else
-			einfo "Private key already exists: ${privkey}"
-		fi
-		if [ ! -f "${csr}" ]; then
-			einfo "Generating certificate request: ${csr}"
-			openssl req -new -x509 -outform PEM -out "${csr}" -key "${privkey}" -config "${cnf}" || die
-		else
-			einfo "Certificate request already exists: ${csr}"
-		fi
-		if [ ! -f "${cert}" ]; then
-			einfo "Generating self-signed certificate: ${cert}"
-			openssl x509 -in "${csr}" -out "${cert}" -signkey "${privkey}" || die
-		else
-			einfo "Self-signed certifcate already exists: ${cert}"
-		fi
-		einfo "Setting permissions"
-		chmod 600 "${privkey}" || die
-		chown partimag:root "${privkey}" || die
-		chmod 644 "${cert}" "${csr}" || die
-		chown root:root "${cert}" "${csr}" || die
-		einfo "Done"
-	else
-		einfo "SSL is disabled, not building certificates"
-	fi
-}
-
 pkg_postinst() {
 	if use ssl; then
-		einfo "To create the required SSL certificates, please do:"
-		einfo "emerge --config =${PF}"
+		einfo "The first start makes a self-signed certificate from /etc/partimaged/servercert.cnf"
 	fi
 }

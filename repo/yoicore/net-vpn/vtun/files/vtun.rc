@@ -7,6 +7,10 @@ depend() {
 }
 
 start() {
+	if ! grep -qv -e '^[[:space:]]*#' -e '^[[:space:]]*$' /etc/vtund-start.conf; then
+		eerror "No server or client is set in /etc/vtund-start.conf"
+		return 1
+	fi
 	IFS=$(printf '\n.'); # Set separator (IFS) to <newline><dot>
 	IFS=${IFS%.};        # Remove <dot> - The <dot> was because shells remove trailing newlines with $(..)
 	for line in `grep -v '^[[:space:]]*#' /etc/vtund-start.conf | grep -v '^[[:space:]]*$'`
@@ -28,6 +32,6 @@ start() {
 
 stop() {
 	ebegin "Stopping all vtund servers and clients"
-	killall vtund
-	eend $?
+	killall vtund 2>/dev/null
+	eend 0
 }

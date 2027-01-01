@@ -14,6 +14,11 @@ start_stop_daemon_args="--user ${user} --group ${group} \
 	--stdout /var/log/${RC_SVCNAME}/${RC_SVCNAME}.log \
 	--stderr /var/log/${RC_SVCNAME}/${RC_SVCNAME}.log"
 
+start_pre() {
+	# for its self-signed certificate
+	checkpath -d -o "${user}:${group}" /run/kubernetes
+}
+
 depend() {
 	after net
 }

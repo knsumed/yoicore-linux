@@ -16,6 +16,14 @@ start_stop_daemon_args="\
   --umask ${AIRDCPPD_UMASK} \
 "
 
+start_pre() {
+  if [ ! -e "${AIRDCPPD_HOME}/.airdc++/WebServer.xml" ]; then
+    eerror "Make the first configuration with:"
+    eerror "su -s /bin/sh ${AIRDCPPD_USER} -c 'airdcppd --configure'"
+    return 1
+  fi
+}
+
 depend() {
   need localmount net
 }

@@ -18,6 +18,9 @@ RDEPEND="dev-lang/perl[berkdb]
 src_prepare() {
 	default
 
+	# yoiCore: in taint mode perl refuses to open the pid file
+	sed -i 's/^if (defined $daemon_pidfile) {$/&\n    ($daemon_pidfile) = $daemon_pidfile =~ m{^(.*)$};/' pop-before-smtp || die
+
 	# enable syslog
 	sed -i \
 		-e "/^=cut #============================= syslog ===========================START=$/d" \
@@ -31,5 +34,5 @@ src_install() {
 	dodoc README ChangeLog TODO contrib/README.QUICKSTART
 	insinto /etc
 	doins pop-before-smtp-conf.pl
-	newinitd "${FILESDIR}/pop-before-smtp.init" pop-before.smtp
+	newinitd "${FILESDIR}/pop-before-smtp.init" pop-before-smtp
 }

@@ -1,12 +1,19 @@
 #!/sbin/openrc-run
-# Copyright 2007-2025 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-command=${RC_PREFIX}/usr/bin/stalwart-mail
-pidfile=${RC_PREFIX}/var/run/stalwart-mail/pid
-command_args="--config /opt/stalwart-mail/etc/config.toml"
-command_background="yes"
 name="Stalwart mail server"
+home=/opt/stalwart-mail
+config="${STALWART_CONFIG:-${home}/etc/config.json}"
+command=/usr/bin/stalwart
+command_args="--config ${config}"
+command_background=true
+command_user="stalwart-mail:stalwart-mail"
+capabilities="^cap_net_bind_service"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="${output_log}"
+retry="TERM/30/KILL/5"
+: "${rc_ulimit:=-n 65536}"
 
 depend()
 {
@@ -17,5 +24,16 @@ depend()
 
 start_pre()
 {
-	checkpath -d -m 0755 -o stalwart-mail:stalwart-mail `dirname ${pidfile}`
+	if [ ! -e "${config}" ] && [ -e "${config%.json}.toml" ]; then
+		eerror "${config%.json}.toml is the configuration of version 0.15. Migrate it first:"
+		eerror "https://github.com/stalwartlabs/stalwart/blob/main/UPGRADING/v0_16.md"
+		return 1
+	fi
+	# the two in /var are the defaults of the first setup
+	checkpath -d -m 0750 -o "${command_user}" "${home}" "${config%/*}" /var/lib/stalwart /var/log/stalwart
+	checkpath -f -m 0600 -o "${command_user}" "${output_log}"
+	if [ ! -e "${config}" ]; then
+		einfo "First setup: open http://localhost:8080/admin"
+		einfo "The user admin and its password are in ${output_log}"
+	fi
 }

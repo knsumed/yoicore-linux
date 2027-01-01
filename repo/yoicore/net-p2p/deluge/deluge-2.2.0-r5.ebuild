@@ -73,6 +73,19 @@ python_prepare_all() {
 	)
 	sed -i "${args[@]}" -- 'deluge/core/preferencesmanager.py' || die
 
+	# yoiCore: pyOpenSSL 26 has no certificate requests, without this the daemon cannot make its key
+	sed -i \
+		-e '/^    # Generate cert request$/d' \
+		-e '/^    req = crypto.X509Req()$/d' \
+		-e '/^    subj = req.get_subject()$/d' \
+		-e "/^    setattr(subj, 'CN', 'Deluge Daemon')$/d" \
+		-e '/^    req\.set_pubkey(pkey)$/d' \
+		-e '/^    req\.sign(pkey, digest)$/d' \
+		-e "s/^    cert.set_issuer(req.get_subject())$/    cert.get_subject().CN = 'Deluge Daemon'/" \
+		-e 's/^    cert.set_subject(req.get_subject())$/    cert.set_issuer(cert.get_subject())/' \
+		-e 's/req.get_pubkey()/pkey/' \
+		deluge/crypto_utils.py || die
+
 	distutils-r1_python_prepare_all
 }
 

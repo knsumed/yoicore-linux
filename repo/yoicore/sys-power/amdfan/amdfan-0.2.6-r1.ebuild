@@ -61,6 +61,12 @@ python_compile_all() {
 }
 
 src_install() {
+	cat >> dist/openrc/amdfan <<-EOF || die
+
+		start_pre() {
+		    [ -e /etc/amdfan.yml ] || amdfan print-default --configuration > /etc/amdfan.yml
+		}
+	EOF
 	newinitd dist/openrc/amdfan amdfan
 	systemd_dounit dist/systemd/amdfan.service
 

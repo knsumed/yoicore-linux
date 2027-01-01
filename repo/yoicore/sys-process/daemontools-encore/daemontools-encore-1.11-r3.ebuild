@@ -27,6 +27,12 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-1.11-use-posix-complaint-functions.patch
 )
 
+src_prepare() {
+	default
+	# yoiCore: with an empty /service it stopped at once and never saw the first service
+	sed -i 's/if (all_stopped) break;/if (exit_asap \&\& all_stopped) break;/' svscan.c || die
+}
+
 src_compile() {
 	use static && append-ldflags -static
 	# bug #944231

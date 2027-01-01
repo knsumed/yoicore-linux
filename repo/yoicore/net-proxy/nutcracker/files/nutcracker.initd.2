@@ -12,10 +12,13 @@ depend() {
 }
 
 checkconf() {
+	if [ ! -r "${CONF_FILE}" ]; then
+		eerror "${CONF_FILE} is missing, there are examples in /etc/nutcracker"
+		return 1
+	fi
 	ebegin "Testing configuration"
 	${NUTCRACKER_BIN} --test-conf \
-		--conf-file=${CONF_FILE} \
-		>/dev/null 2>&1
+		--conf-file=${CONF_FILE}
 	eend $?
 }
 

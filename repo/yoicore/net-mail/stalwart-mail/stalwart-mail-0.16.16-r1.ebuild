@@ -92,17 +92,6 @@ src_install() {
 	einstalldocs
 }
 
-pkg_config() {
-	if [[ ! -d ${ROOT}/opt/stalwart-mail ]]; then
-		einfo "Initializing standard config in ${ROOT}/opt/stalwart-mail"
-		"${ROOT}"/usr/bin/stalwart-mail --init "${ROOT}"/opt/stalwart-mail
-	else
-		einfo "It appears you already have a config in stalwart-mail."
-		einfo "Please remove ${ROOT}/opt/stalwart-mail and run this again"
-		einfo "if you want to create a new clean standard config."
-	fi
-}
-
 pkg_postinst() {
 	ewarn "If you are upgrading from v0.15.5 and below, this version includes"
 	ewarn "breaking changes to the internal directory, calendar and contacts."

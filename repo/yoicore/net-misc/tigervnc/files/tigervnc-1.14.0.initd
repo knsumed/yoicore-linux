@@ -56,8 +56,8 @@ checkconfig() {
 checkwarn() {
 	if [ "${should_warn}" = "1" ]; then
 		ewarn 'Running /etc/init.d/tigervnc in compatibility mode'
-		ewarn 'Please migrate to one service per display as detailed here:'
-		ewarn 'https://wiki.gentoo.org/wiki/TigerVNC#Migrating_from_1.13.1-r2_or_lower:'
+		ewarn 'Please use one service per display, for display :1:'
+		ewarn 'ln -s tigervnc /etc/init.d/tigervnc.1'
 	fi
 }
 

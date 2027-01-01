@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+
+description="Sends DBus signals or SNMP traps on corosync events"
+command=/usr/sbin/corosync-notifyd
+# see corosync-notifyd(8), for SNMP traps: -s -m MANAGER
+command_args="-f ${NOTIFYD_OPTS:--d}"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+
+depend() {
+	need corosync
+	use dbus
+}

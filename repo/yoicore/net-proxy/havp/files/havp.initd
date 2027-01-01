@@ -45,7 +45,7 @@ start() {
 		--owner "${HAVP_USER:-havp}:${HAVP_GROUP:-havp}" --mode 0750 /var/tmp/havp
 	
 	ebegin "Starting HTTP AntiVirus Proxy"
-	start-stop-daemon --start --exec /usr/sbin/havp > /dev/null
+	start-stop-daemon --start --exec /usr/sbin/havp
 	eend $?
 }
 
@@ -54,6 +54,6 @@ stop() {
 	get_havp_opt PIDFILE
 
 	ebegin "Stopping HTTP AntiVirus Proxy"
-	start-stop-daemon --stop --pidfile=${HAVD_PIDFILE:-/var/run/havp/havp.pid}
+	start-stop-daemon --stop --pidfile=${HAVP_PIDFILE:-/var/run/havp/havp.pid}
 	eend $?
 }
