@@ -31,7 +31,7 @@ BDEPEND="
 "
 
 src_prepare() {
-	xdg_src_prepare
+	default
 	# yoiCore: there is no systemctl
 	sed -i 's/systemctl/loginctl/' src/jgmenu-init.sh src/jgmenu-themes.sh || die
 }
