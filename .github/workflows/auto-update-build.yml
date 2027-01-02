@@ -1,0 +1,112 @@
+# One round of auto-update.yml (architecture C157): builds the lists of the plan, each
+# on its own runner, with what the round before built.  Not started by hand.
+name: auto-update-build
+on:
+  workflow_call:
+    inputs:
+      round:
+        type: number
+        required: true
+      jobs:
+        description: JSON list of job numbers
+        type: string
+        required: true
+      stage3_chain:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read # the artifacts of the round before
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(inputs.jobs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOB: ${{ matrix.job }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - name: The round before
+        id: before
+        run: |
+          [ "${{ inputs.round }}" = 1 ] && exit
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "built-$(( ${{ inputs.round }} - 1 ))-$JOB" -D "$RUNNER_TEMP/before" || exit 0
+          # Finished already?
+          [ "$(cat "$RUNNER_TEMP/before/state")" = continue ] || echo "skip=1" >> "$GITHUB_OUTPUT"
+      - name: The commit of the plan
+        id: base
+        if: ${{ !steps.before.outputs.skip }}
+        run: echo "sha=$(jq -r .base "$RUNNER_TEMP/plan/plan.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: ${{ !steps.before.outputs.skip }}
+        with:
+          persist-credentials: false # builds see the checkout
+          ref: ${{ steps.base.outputs.sha }}
+      - name: Prepare the runner
+        if: ${{ !steps.before.outputs.skip }}
+        run: |
+          if [ -s "$RUNNER_TEMP/plan/changes.patch" ]; then git apply "$RUNNER_TEMP/plan/changes.patch"; fi
+          sudo tests/ci/bootstrap-step.sh prepare
+          sudo mkdir -p work/stage3 && sudo chown -R "$USER" work
+      - name: Restore the stage3
+        if: ${{ !steps.before.outputs.skip }}
+        uses: actions/cache/restore@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ inputs.stage3_chain }}
+          fail-on-cache-miss: true
+      - name: Unpack
+        if: ${{ !steps.before.outputs.skip }}
+        run: |
+          sudo tests/ci/images-step.sh unpack /nonexistent work/stage3
+          if [ -d "$RUNNER_TEMP/before" ]; then
+            sudo mkdir -p /mnt/yoi/var/cache/binpkgs
+            sudo cp -r "$RUNNER_TEMP/before/." /mnt/yoi/var/cache/binpkgs
+          fi
+      - name: Build
+        id: build
+        if: ${{ !steps.before.outputs.skip }}
+        env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          set -o pipefail
+          umask 077
+          [ -n "$YOI_SUBKEYS" ] || { echo "the signing keys are not set (docs/signing.md)"; exit 1; }
+          printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+          printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+          list=$(jq -r --argjson n "$JOB" '.jobs[$n] | join(" ")' "$RUNNER_TEMP/plan/plan.json")
+          # Limited, so that a big compilation ends and not the runner.
+          sudo systemd-run --scope --quiet -p MemoryMax=14G env YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" \
+            YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase" tests/ci/images-step.sh sets "$list" 290 | tee -a "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
+      - name: Keep what is new
+        id: keep
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          sudo mkdir -p /mnt/yoi/var/cache/{binpkgs,harvest}
+          sudo chown -R "$USER" /mnt/yoi/var/cache/{binpkgs,harvest}
+          tools/auto_update.py harvest /mnt/yoi/var/cache/binpkgs "$RUNNER_TEMP/plan/published" /mnt/yoi/var/cache/harvest
+          echo "${{ steps.build.outputs.state }}" > /mnt/yoi/var/cache/harvest/state
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.keep.outcome == 'success' }}
+        with:
+          name: built-${{ inputs.round }}-${{ matrix.job }}
+          path: /mnt/yoi/var/cache/harvest
+          retention-days: 3
+          compression-level: 0
+      - name: Logs
+        if: ${{ always() && !steps.before.outputs.skip }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ inputs.round }}-${{ matrix.job }}
+          path: work/ci/logs
+          retention-days: 14
+          compression-level: 9

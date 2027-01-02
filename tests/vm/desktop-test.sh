@@ -24,6 +24,8 @@
 # steps of this checkout's installer run on it: for a desktop that the ISO's
 # installer does not offer yet.
 #
+# With --login --installed nothing is installed: the disk that candidate-test.sh left is used.
+#
 # SLOW_GPU=SECONDS (with --login): the graphics driver takes that long to load,
 # as on real computers.  LATE_GETTY=SECONDS: the text login of tty2 comes that
 # long after the login screen, which must not have taken that console (C89).
@@ -33,7 +35,7 @@
 # welcome program installs and updates one (flatpak-window.log).
 # Needs VM_DISK=60G.
 #
-# Usage: tests/vm/desktop-test.sh [--login [--checkout]] DESKTOP ISO
+# Usage: tests/vm/desktop-test.sh [--login [--checkout | --installed]] DESKTOP ISO
 # DESKTOP: a name of the table below (--login: without lxqt-wayland, which is
 # not a choice of the installer; those after openbox: only with --login).
 # Output: work/vm/desktop-<name>/{verdict.txt,*.png,*.log}
@@ -41,9 +43,10 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SETTLE=${SETTLE:-40}
-login='' checkout=''
+login='' checkout='' installed=''
 [[ ${1:-} != --login ]] || { login=1; shift; }
 [[ ${1:-} != --checkout ]] || { checkout=1; shift; }
+[[ ${1:-} != --installed ]] || { installed=1; shift; }
 desktop=${1:?usage: $0 [--login [--checkout]] DESKTOP ISO} iso=${2:?usage: $0 [--login [--checkout]] DESKTOP ISO}
 x11='' bare=''
 # bare: nothing on the screen until a program opens.
@@ -127,7 +130,7 @@ verdict() { # PASS|FAIL reason
 	[[ $1 == PASS ]]
 }
 
-"${VM_TOP}/tests/vm/e2e-install.sh" --fs btrfs --firmware bios \
+[[ ${installed} ]] || "${VM_TOP}/tests/vm/e2e-install.sh" --fs btrfs --firmware bios \
 	--desktop "$([[ ${login} && ! ${checkout} ]] && echo "${desktop}" || echo none)" \
 	--install-only --keep "${iso}" || verdict FAIL "the installation failed"
 

@@ -1,0 +1,245 @@
+# The distribution stays up to date by itself (architecture C157).  Every night:
+#   plan     the newer versions (tools/watch.py) as recipes, our changes kept;
+#   build    two rounds on up to four runners (auto-update-build.yml);
+#   gate     what was not built, or would break a published package, stays out;
+#   try      an installed system with KDE Plasma takes the updates, starts again
+#            and passes the desktop test (tests/vm/candidate-test.sh);
+#   publish  recipes to main, binpkgs to the binhost.
+# Nothing is published that was not tried.  What fails is in maintenance/held.tsv
+# and is tried again later; what the robot leaves alone, in maintenance/by-hand.txt.
+# To stop it: Actions, auto-update, "...", Disable workflow.
+name: auto-update
+on:
+  schedule:
+    - cron: '41 18 * * *'
+  workflow_dispatch:
+    inputs:
+      max:
+        description: packages to build at most
+        default: '48'
+      dry_run:
+        description: publish nothing
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+env:
+  STAGE3_CHAIN: '50409245817' # as in binpkgs.yml
+  IMAGE_CHAIN: '50642388643'  # as in monthly-iso.yml
+jobs:
+  # GitHub deletes a cache that nobody reads for seven days; the monthly ISO starts from this one.
+  caches:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - run: sudo mkdir -p /mnt/ckpt && sudo chown "$USER" /mnt/ckpt
+      - uses: actions/cache/restore@v4
+        with:
+          path: /mnt/ckpt
+          key: img-${{ env.IMAGE_CHAIN }}-none
+          restore-keys: img-${{ env.IMAGE_CHAIN }}-
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      stage3: ${{ env.STAGE3_CHAIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - name: Gentoo, GURU, and the engine
+        run: |
+          git clone -q --depth 1 https://github.com/gentoo-mirror/gentoo.git "$RUNNER_TEMP/gentoo"
+          git clone -q --depth 1 https://github.com/gentoo-mirror/guru.git "$RUNNER_TEMP/guru"
+          sudo tests/ci/bootstrap-step.sh portage
+          echo "PORTAGE_SRC=/opt/portage-src" >> "$GITHUB_ENV"
+          bash=$(pipeline/host-bash.sh) # on its own line: a failure stops the job
+          echo "YOI_BASH=$bash" >> "$GITHUB_ENV"
+      - name: Plan
+        id: plan
+        env:
+          MAX: ${{ inputs.max || '48' }}
+        run: |
+          mkdir -p plan
+          tools/watch.py "$RUNNER_TEMP/gentoo" "$RUNNER_TEMP/guru" > plan/watch.md || true # 1: something is urgent
+          grep -q '^## Newer version upstream' plan/watch.md
+          tests/ci/published.sh > plan/published
+          tools/auto_update.py plan "$RUNNER_TEMP/gentoo" "$RUNNER_TEMP/guru" plan/watch.md plan/published plan --max "$MAX" | tee plan/plan.log
+          echo "jobs=$(jq -c '[range(.jobs | length)]' plan/plan.json)" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat plan/plan.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan
+          retention-days: 14
+  first:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    uses: ./.github/workflows/auto-update-build.yml
+    with:
+      round: 1
+      jobs: ${{ needs.plan.outputs.jobs }}
+      stage3_chain: ${{ needs.plan.outputs.stage3 }}
+    secrets: inherit
+  second:
+    needs: [plan, first]
+    if: ${{ !cancelled() && needs.first.result != 'skipped' }}
+    uses: ./.github/workflows/auto-update-build.yml
+    with:
+      round: 2
+      jobs: ${{ needs.plan.outputs.jobs }}
+      stage3_chain: ${{ needs.plan.outputs.stage3 }}
+    secrets: inherit
+  gate:
+    needs: [plan, first, second]
+    if: ${{ !cancelled() && needs.first.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - id: base
+        run: echo "sha=$(jq -r .base plan/plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ steps.base.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: built-*
+          path: built
+      - name: Gate
+        run: |
+          sudo tests/ci/bootstrap-step.sh portage
+          compgen -G 'built/*/Packages' # no build worked at all: a fault of the machines
+          PYTHONPATH=/opt/portage-src/lib tools/auto_update.py gate plan plan/published candidate $(ls -d built/built-2-* built/built-1-* 2>/dev/null) | tee gate.log
+          { echo '```'; cat gate.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: candidate
+          retention-days: 3
+          compression-level: 0
+  try:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - id: base
+        run: echo "sha=$(jq -r .base "$RUNNER_TEMP/plan/plan.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ steps.base.outputs.sha }}
+      - name: QEMU and KVM
+        timeout-minutes: 10
+        run: |
+          # A line to the mirror that goes silent once took all of the ten minutes: give up early, try again.
+          printf 'Acquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99timeout
+          # A broken third-party source (403) must not skip the install.
+          { sudo timeout -k 5 150 apt-get -qq update || :; }; sudo apt-get -qq install -y qemu-system-x86 qemu-system-gui \
+            qemu-system-modules-opengl qemu-utils imagemagick xvfb bluez-test-tools >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: candidate
+      - name: The ISO that is offered
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/iso && cd work/iso
+          gh release download -R "$GITHUB_REPOSITORY" -p 'yoicore-*.iso' -p 'SHA256SUMS*'
+          ../../tests/vm/verify-iso.sh .
+      - name: Try
+        run: tests/vm/candidate-test.sh candidate work/iso/yoicore-*.iso
+      - name: Broken packages
+        run: cat work/vm/candidate/broken.tsv; { echo '```'; cat work/vm/candidate/broken.tsv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tried
+          path: |
+            work/vm/candidate/
+            work/vm/desktop-*/
+            work/vm/*.serial.log
+          retention-days: 14
+          if-no-files-found: ignore
+  publish:
+    needs: [plan, gate, try]
+    if: ${{ !cancelled() && needs.try.result == 'success' && !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write # main, and the releases of the binhost
+      actions: write  # recipes.yml: a push with the built-in token starts nothing
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: tried
+          path: ${{ runner.temp }}/tried
+      - name: Recipes to main
+        run: |
+          git config user.name "yoiCore maintenance"
+          git config user.email maintainers@yoicore.invalid
+          git config credential.https://github.com.helper '!gh auth git-credential'
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            rm -rf "$RUNNER_TEMP/publish"
+            tools/auto_update.py finish "$RUNNER_TEMP/plan" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/tried/candidate/broken.tsv" "$RUNNER_TEMP/publish" | tee finish.out
+            python3 tools/check_imports.py repo/yoicore
+            git add -A repo/yoicore maintenance
+            n=$(grep -c '^updated:' finish.out || true)
+            git diff --cached --quiet || git commit -q -m "Automatic update: $n" -m "$(grep '^updated:' finish.out | cut -c1-200)"
+            ! git push -q origin HEAD:main || exit 0
+          done
+          exit 1
+      - name: Binpkgs to the binhost
+        env:
+          KEEP_PUBLISHED: 1
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          grep -q '^CPV: ' "$RUNNER_TEMP/publish/Packages" || { echo "nothing to publish"; exit 0; }
+          for i in 1 2; do
+            pipeline/publish-binhost.sh "$RUNNER_TEMP/publish" && exit
+          done
+          exit 1 # the recipes are there: the next plan builds these packages again
+      - name: The branch recipes
+        if: ${{ !cancelled() }}
+        run: |
+          gh workflow run recipes.yml -R "$GITHUB_REPOSITORY" --ref main
+          { echo '```'; cat finish.out; echo; cat maintenance/held.tsv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

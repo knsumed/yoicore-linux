@@ -1,0 +1,171 @@
+# Copyright 2026 yoiCore-linux contributors
+# SPDX-License-Identifier: GPL-2.0-only
+"""Unit tests for tools/auto_update.py."""
+
+import argparse
+import datetime
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import auto_update as au  # noqa: E402
+import binhost_links  # noqa: E402
+
+
+def block(cpv, **fields):
+    return "\n".join([f"CPV: {cpv}", *(f"{k}: {v}" for k, v in fields.items())])
+
+
+def group(*atoms, again=(), members=None, imported=()):
+    return {"atoms": [f"={a}" for a in atoms], "again": [f"={a}" for a in again], "imported": list(imported),
+            "members": members or [[au.cp_of(a), "0", a.removeprefix(au.cp_of(a) + "-")] for a in atoms]}
+
+
+def test_reads_the_watch_report():
+    report = ("# Watch\n\n## Urgent (2)\n\n- net-misc/curl 8.1: 8.2\n- dev-libs/a 1: security advisory [x](y), z\n"
+              "\n## Newer version upstream (1)\n\n- app-misc/b 1.0-r1: 1.1\n"
+              "\n## Newer, still testing in Gentoo (1)\n\n- app-misc/c 1: 2\n")
+    assert au.wanted(report) == [("net-misc/curl", "8.1", "8.2"), ("app-misc/b", "1.0-r1", "1.1")]
+
+
+def test_some_packages_are_left_to_a_human():
+    rules = "# comment\nsys-libs/glibc 2.43*\nllvm-core/* # toolchain\n"
+    assert not au.by_hand("sys-libs/glibc", "2.43-r10", rules)
+    assert au.by_hand("sys-libs/glibc", "2.44", rules)
+    assert au.by_hand("llvm-core/clang", "22.1.9", rules)
+    assert not au.by_hand("app-misc/b", "1", rules)
+
+
+def test_the_list_by_hand_has_the_toolchain():
+    rules = au.BY_HAND.read_text()
+    assert all(au.by_hand(cp, "999", rules) for cp in (
+        "sys-libs/glibc", "llvm-core/llvm", "dev-lang/rust-bin", "dev-qt/qtbase", "dev-libs/openssl", "gui-wm/advina"))
+    assert not any(au.by_hand(cp, "999", rules) for cp in ("www-client/firefox-bin", "sys-kernel/vanilla-kernel", "net-misc/curl"))
+
+
+def test_a_kde_release_and_the_kernel_go_together():
+    groups = au.grouped([("kde-plasma/kwin", "6.1", "6.2"), ("virtual/dist-kernel", "6.18.1", "6.18.1_p1"),
+                         ("app-misc/b", "6.1", "6.2"), ("kde-plasma/libplasma", "6.1-r2", "6.2"),
+                         ("sys-kernel/vanilla-kernel", "6.18.1-r1", "6.18.2")])
+    assert [[m[0] for m in g] for g in groups] == [
+        ["kde-plasma/kwin", "kde-plasma/libplasma"], ["app-misc/b"], ["sys-kernel/vanilla-kernel", "virtual/dist-kernel"]]
+    assert groups[2][1] == ("virtual/dist-kernel", "6.18.1", "6.18.2")
+
+
+def test_a_new_subslot_builds_its_users_again():
+    published = binhost_links.parse("\n\n".join([
+        block("a/user-1", RDEPEND=">=dev-libs/x-1:0/5= dev-libs/y:="), block("a/other-1", RDEPEND="dev-libs/x:1/5="),
+        block("a/free-1", RDEPEND="dev-libs/x"), block("a/build-1", DEPEND="dev-libs/x:0/5=[ssl]")]))
+    assert au.rebuilds({"dev-libs/x": ("0", "6")}, published) == ["a/build-1", "a/user-1"]
+    assert au.rebuilds({"dev-libs/x": ("0", "5")}, published) == []
+
+
+def test_jobs_have_what_their_packages_are_built_for():
+    users = [f"a/u{n}-1" for n in range(40)]
+    jobs = au.split([group("a/b-1"), group("dev-libs/x-2", again=users)], 4)
+    assert len(jobs) == 4 and sum("=a/b-1" in j for j in jobs) == 1
+    assert all("=dev-libs/x-2" in j for j in jobs)
+    assert sorted(a for j in jobs for a in j if a.startswith("=a/u")) == sorted(f"={u}" for u in users)
+    assert au.split([], 4) == []
+
+
+def problems(text):
+    return set(binhost_links.undeclared(text, set()))
+
+
+def test_gate():
+    published = "\n\n".join(["ARCH: amd64", block("dev-libs/x-1", SLOT="0", PROVIDES="x86_64: libx.so.1", BUILD_TIME="1"),
+                             block("a/user-1-r1", SLOT="0", RDEPEND="dev-libs/x", REQUIRES="x86_64: libx.so.1", BUILD_TIME="1")])
+    x2 = block("dev-libs/x-2", SLOT="0", PROVIDES="x86_64: libx.so.2", BUILD_TIME="2")
+    user = block("a/user-1-r2", SLOT="0", RDEPEND="dev-libs/x", REQUIRES="x86_64: libx.so.2", BUILD_TIME="2")
+    fine = block("a/fine-2", SLOT="0", BUILD_TIME="2")
+    lonely, free, lost = group("dev-libs/x-2"), group("a/fine-2"), group("a/lost-1")
+    # The library alone would break its user; the next attempt builds that one again too.
+    good, why = au.check([lonely, free, lost], {"dev-libs/x-2": x2, "a/fine-2": fine}, published, problems)
+    assert good == [free] and why == {0: "rebuild a/user-1-r1", 2: "not built: a/lost-1"}
+    both = group("dev-libs/x-2", again=["a/user-1-r2"])
+    assert au.check([both], {"dev-libs/x-2": x2, "a/user-1-r2": user}, published, problems) == ([both], {})
+    # An update that itself lacks a library.
+    bad = block("a/fine-2", SLOT="0", REQUIRES="x86_64: libnone.so.3", BUILD_TIME="2")
+    assert au.check([free], {"a/fine-2": bad}, published, problems) == ([], {0: "a/fine lacks libnone.so.3"})
+
+
+@pytest.fixture
+def main_branch(tmp_path, monkeypatch):
+    repo = tmp_path / "top/repo/yoicore"
+    for cp in ("a/one", "a/two", "a/three"):
+        (repo / cp).mkdir(parents=True)
+        (repo / cp / f"{cp[2:]}-1.ebuild").write_text("old\n")
+    for d in ("eclass", "licenses", "profiles"):
+        (repo / d).mkdir()
+        (repo / d / "categories").write_text("a\n")
+    (repo / "IMPORTS").write_text("# top\na/one-1\tgentoo@1\td\na/two-1\tgentoo@1\td\na/three-1\tgentoo@1\td\n")
+    top = tmp_path / "top"
+    (top / "maintenance").mkdir()
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(top), "-c", "user.name=t", "-c", "user.email=t@t.invalid", *a],
+                              check=True, capture_output=True, text=True).stdout
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "base")
+    for name, value in (("TOP", top), ("REPO", repo), ("HELD", top / "maintenance/held.tsv")):
+        monkeypatch.setattr(au, name, value)
+    return top, repo, git
+
+
+def test_finish_takes_what_passed_and_notes_the_rest(main_branch, tmp_path):
+    top, repo, git = main_branch
+    base = git("rev-parse", "HEAD").strip()
+    plan, candidate = tmp_path / "plan", tmp_path / "candidate"
+    plan.mkdir()
+    for n in ("one", "two", "three"):
+        (repo / f"a/{n}/{n}-1.ebuild").rename(repo / f"a/{n}/{n}-2.ebuild")
+    (repo / "IMPORTS").write_text("# top\na/one-2\tgentoo@2\te\na/two-2\tgentoo@2\te\na/three-2\tgentoo@2\te\n")
+    git("add", "-A")
+    (plan / "changes.patch").write_text(git("diff", "--cached", "--binary", base))
+    git("reset", "-q", "--hard")
+    (repo / "a/three/three-1.ebuild").write_text("ours, meanwhile\n")
+    git("commit", "-qam", "meanwhile")
+    groups = [group("a/one-2"), group("a/two-2"), group("a/three-2")]
+    (plan / "plan.json").write_text(json.dumps({"base": base, "groups": groups, "refused": [["a/four", "2", "no\trecipe"]], "jobs": []}))
+    entries = {}
+    for n in ("one", "two", "three"):
+        (candidate / "a").mkdir(parents=True, exist_ok=True)
+        (candidate / f"a/{n}").write_text(n)
+        entries[block(f"a/{n}-2", PATH=f"a/{n}", SLOT="0")] = candidate
+    au.write(candidate, "PACKAGES: 0", entries)
+    (candidate / "gate.json").write_text(json.dumps({"good": groups, "failed": []}))
+    (tmp_path / "broken").write_text("a/two\ttwo does not start\n")
+    a = argparse.Namespace(plan=plan, candidate=candidate, broken=tmp_path / "broken", out=tmp_path / "out")
+    assert au.finish(a) == 0
+    assert [f.name for f in (repo / "a/one").iterdir()] == ["one-2.ebuild"]
+    assert [f.name for f in (repo / "a/two").iterdir()] == ["two-1.ebuild"]
+    assert (repo / "a/three/three-1.ebuild").read_text() == "ours, meanwhile\n"
+    assert (repo / "IMPORTS").read_text().splitlines()[1:] == ["a/one-2\tgentoo@2\te", "a/two-1\tgentoo@1\td", "a/three-1\tgentoo@1\td"]
+    assert (tmp_path / "out/a/one").exists() and not (tmp_path / "out/a/two").exists()
+    later = (datetime.date.today() + datetime.timedelta(au.WAIT)).isoformat()
+    assert au.read_held(au.HELD.read_text()) == {("a/two", "2"): (later, "a/two: two does not start"), ("a/four", "2"): (later, "no recipe")}
+
+
+def test_a_system_that_does_not_start_publishes_nothing(main_branch, tmp_path):
+    top, repo, git = main_branch
+    plan, candidate = tmp_path / "plan", tmp_path / "candidate"
+    plan.mkdir()
+    candidate.mkdir()
+    (plan / "changes.patch").write_text("")
+    groups = [group("a/one-1"), group("a/two-1")]
+    (plan / "plan.json").write_text(json.dumps({"base": git("rev-parse", "HEAD").strip(), "groups": groups, "refused": [], "jobs": []}))
+    au.write(candidate, "PACKAGES: 0", {})
+    (candidate / "gate.json").write_text(json.dumps({"good": groups, "failed": []}))
+    (tmp_path / "broken").write_text("*\tthe system does not start\n")
+    au.finish(argparse.Namespace(plan=plan, candidate=candidate, broken=tmp_path / "broken", out=tmp_path / "out"))
+    day = datetime.date.today()
+    assert [v[0] for v in au.read_held(au.HELD.read_text()).values()] == [
+        (day + datetime.timedelta(1)).isoformat(), (day + datetime.timedelta(2)).isoformat()]
+    assert not git("status", "--short", "repo")

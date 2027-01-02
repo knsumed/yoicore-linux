@@ -1,0 +1,30 @@
+# A new ISO every month by itself (architecture C157): images.yml makes it from main,
+# install-test.yml installs it in nine ways and offers it for download if all pass.
+name: monthly-iso
+on:
+  schedule:
+    - cron: '23 9 4 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write # starts the two workflows
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: The ISO, then its test
+        run: |
+          newest() { gh api "repos/$GH_REPO/git/matching-refs/tags/iso-" --jq '.[].ref' | sort | tail -n 1; }
+          before=$(newest)
+          sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          gh workflow run images.yml --ref main -f stage3_chain=50409245817 -f chain=50642388643 \
+            -f step=33 -f max_steps=40 -f source="$sha"
+          sleep 60
+          # A long one goes on in further runs of its own.
+          while [ "$(gh run list -w images.yml -L 1 --json status --jq '.[0].status')" != completed ]; do sleep 120; done
+          [ "$(newest)" != "$before" ] || { echo "no new ISO: see the last run of images"; exit 1; }
+          gh workflow run install-test.yml --ref main

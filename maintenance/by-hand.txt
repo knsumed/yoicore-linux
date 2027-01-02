@@ -1,0 +1,87 @@
+# What the robot (tools/auto_update.py, architecture C157) never changes alone.
+# PACKAGE [VERSIONS]: shell patterns; with VERSIONS, only those new versions are
+# left to it.  Checks: the newest version is in the daily "watch" report.
+
+# The toolchain, and what every program is built with (C40, C111).
+sys-libs/glibc 2.43*
+sys-libs/libxcrypt
+sys-devel/*
+llvm-core/*
+llvm-runtimes/*
+dev-util/spirv-llvm-translator
+dev-ml/llvm
+dev-lang/rust*
+dev-lang/ghc*
+dev-lang/swift*
+dev-haskell/*
+dev-lang/python
+dev-lang/perl
+perl-core/*
+dev-lang/ruby
+virtual/rust
+virtual/libcrypt
+app-eselect/*
+dev-build/autoconf*
+dev-build/automake*
+dev-build/libtool
+dev-libs/libltdl
+app-alternatives/*
+
+# The start of the computer, logins, and the engine of the install scripts.
+sys-apps/portage
+app-admin/yoi-engine
+app-portage/*
+sys-auth/pambase
+sys-auth/elogind
+sys-apps/openrc
+sys-boot/grub
+acct-user/*
+acct-group/*
+sys-apps/baselayout
+sys-kernel/dracut
+sys-kernel/installkernel
+
+# One private interface for hundreds of programs, or builds that outlast a job.
+dev-qt/*
+net-libs/webkit-gtk*
+app-office/libreoffice
+sci-libs/hdf5
+sci-libs/gsl
+media-libs/libjxl
+media-libs/fontconfig
+
+# New branches that need other packages first.
+dev-libs/openssl 3.5.*
+media-gfx/blender 4.5.*
+app-text/calibre
+media-video/vdr
+net-fs/libnfs
+net-libs/ngtcp2
+dev-python/aioquic
+app-emacs/*
+app-editors/emacs
+sys-apps/s6*
+dev-libs/skalibs
+dev-lang/execline
+dev-db/mysql*
+gnome-base/gnome-shell 50.*
+gnome-base/gnome-session 50.*
+gnome-base/gdm 50.*
+gnome-base/gnome-settings-daemon 50.*
+x11-wm/mutter 50.*
+sci-ml/ggml
+dev-util/hip*
+dev-util/roc*
+dev-util/Tensile
+dev-build/rocm-cmake
+dev-libs/roc*
+dev-libs/roct-*
+dev-libs/rccl
+dev-libs/hipother
+sci-libs/roc*
+sci-libs/hip*
+sci-ml/torch*
+sci-ml/pytorch
+
+# The user's own desktop: its source is never changed here.
+gui-wm/advina*
