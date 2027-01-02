@@ -440,6 +440,8 @@ s=$(loginctl show-seat seat0 -p ActiveSession --value) || echo "no seat: $?"
 pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
 timeout 60 sudo loginctl unlock-sessions || { # KDE asks for the password now; Miracle unlocks too
 	ps -eo pid,user,stat,wchan:30,args --forest | grep -v '\[k'
+	# Stuck in the kernel, as below; then sudo may hang too.
+	[[ $(ps -o stat= -C elogind-daemon) != D* ]] || exit 0
 	sudo sh -c 'for p in $(pgrep "elogind|dbus-daemon|loginctl|sudo"); do cat /proc/$p/comm /proc/$p/task/*/stack; ls -l /proc/$p/fd; done; dmesg | tail -40; tail -40 /var/log/messages'
 	# The kernel waits for the virtual graphics card, which never comes back
 	# from sleep: nothing more can be tested here.
