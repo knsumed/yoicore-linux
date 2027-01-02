@@ -11,24 +11,22 @@ SRC_URI="https://github.com/${PN}/${PN}/releases/download/${PN^^}_${PV//./_}/${P
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="+clipboard +jit jpeg lilo opengl pmmu +standard usb"
+IUSE="+clipboard +jit jpeg lilo opengl pmmu slirp +standard usb"
 REQUIRED_USE="|| ( jit pmmu standard ) lilo? ( pmmu )"
-
-# LILO can be used without zlib but the zlib dependency is automagic so
-# we just require it unconditionally.
 
 RDEPEND="
 	dev-libs/gmp:0=
 	media-libs/libsdl2[video]
+	virtual/zlib:=
 	clipboard? (
 		media-libs/libsdl2[X]
 		x11-libs/libX11
 	)
 	jpeg? ( media-libs/libjpeg-turbo:= )
 	kernel_linux? ( virtual/libudev )
-	lilo? ( virtual/zlib:= )
 	opengl? ( virtual/opengl[X] )
 	pmmu? ( dev-libs/mpfr:0= )
+	slirp? ( net-libs/libslirp )
 	usb? ( virtual/libusb:1 )
 "
 
@@ -36,7 +34,7 @@ DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-1.1.0-conditional-installs.patch
+	"${FILESDIR}"/${PN}-2.3.0-conditional-installs.patch
 )
 
 ECONF_SOURCE="${S}"
@@ -72,6 +70,7 @@ multibuild_src_configure() {
 		$(use_enable jpeg nfjpeg)
 		$(use_enable clipboard nfclipbrd)
 		--disable-jit-fpu
+		$(use_enable slirp)
 	)
 
 	if [[ ${MULTIBUILD_VARIANT} == jit ]]; then

@@ -1,7 +1,7 @@
-# Copyright 2022-2025 Gentoo Authors
+# Copyright 2022-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit toolchain-funcs
 
@@ -19,14 +19,17 @@ LICENSE="GPL-3"
 SLOT="0"
 
 RDEPEND="
-	>=app-admin/himitsu-0.10:=
+	>=app-admin/himitsu-0.11:=
 	>=dev-hare/hare-ssh-0.26.0:=
+	>=dev-hare/hare-ev-0.26.3.0:=
 "
 DEPEND="
 	${RDEPEND}
-	>=dev-lang/hare-0.26.0:=
+	>=dev-lang/hare-0.26.3:=
 "
 BDEPEND="app-text/scdoc"
+
+RESTRICT="test" # no tests
 
 # All binaries are hare-built
 QA_FLAGS_IGNORED=".*"
@@ -35,9 +38,4 @@ src_configure() {
 	sed -i 's;^PREFIX=.*;PREFIX=/usr;' Makefile || die
 
 	tc-export AS LD CC AR
-}
-
-src_test() {
-	# Don't run tests if there's none (which is the case of 0.3)
-	grep -r '@test fn' . && emake check
 }

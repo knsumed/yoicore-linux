@@ -1,7 +1,7 @@
 # Copyright 2021-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit toolchain-funcs
 
@@ -25,7 +25,7 @@ LICENSE="MPL-2.0 GPL-3"
 # requires matching 0.YY.QQ harec release branch, leaving 0.YY.QQ.xx for bugfix releases
 DEPEND="
 	=dev-lang/harec-$(ver_cut 1-3)*
-	>=sys-devel/qbe-1.2
+	>=sys-devel/qbe-1.3
 "
 BDEPEND="app-text/scdoc"
 RDEPEND="

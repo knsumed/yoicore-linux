@@ -1,7 +1,7 @@
-# Copyright 1999-2026 Gentoo Authors
+# Copyright 1999-2027 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit toolchain-funcs
 
@@ -28,7 +28,5 @@ src_configure() {
 }
 
 src_test() {
-	./ttyrec -f "${T}"/test.ttyrec -- "${SHELL}" -c \
-		'echo basic; sleep .5; echo test' || die "ttyrec failed!"
-	./ttyplay "${T}"/test.ttyrec || die "ttyplay failed"
+	emake test
 }
