@@ -6,7 +6,7 @@ app-admin/sudo-1.9.17_p2-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026
 app-admin/sysklogd-2.7.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-arch/bzip2-1.0.8-r5	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-arch/gzip-1.15	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
-app-arch/lz4-1.11.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
+app-arch/lz4-1.12.0	gentoo@a3bcbf3a2d953bd509049956932126ef8704e74c	2027-01-02
 app-arch/tar-1.35-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-arch/zstd-1.6.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-18
 app-misc/ca-certificates-20261123.3.134	gentoo@f5bbf96581b8564f45ee4420f5c5e1c199a9dd85	2026-12-30	testing
@@ -9788,7 +9788,7 @@ app-accessibility/at-spi2-atk-2.46.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20
 app-accessibility/emacspeak-ss-1.9.1-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-accessibility/freetts-1.2.2-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 app-accessibility/kontrast-26.08.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
-app-admin/awscli-2.39.3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
+app-admin/awscli-2.42.5	gentoo@a3bcbf3a2d953bd509049956932126ef8704e74c	2027-01-02
 dev-python/awscrt-0.38.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-libs/aws-c-event-stream-1.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
 dev-libs/aws-c-s3-1.5.2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-23
@@ -11861,7 +11861,7 @@ virtual/qmail-1.03-r1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 mail-mta/netqmail-1.06-r14	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 virtual/checkpassword-0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24
 app-admin/ngxtop-0.0.3_pre141201-r3	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
-app-admin/ocsinventory-agent-2.10.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
+app-admin/ocsinventory-agent-2.10.6	gentoo@a3bcbf3a2d953bd509049956932126ef8704e74c	2027-01-02	testing
 app-admin/openvox-8.32.0-r2	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ruby/openfact-5.6.1	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing
 dev-ruby/scanf-1.0.0	gentoo@fd46fd0259e3e5f3e04024fef5119ed29a20eaa8	2026-12-24	testing

@@ -1,10 +1,10 @@
-# Copyright 1999-2026 Gentoo Authors
+# Copyright 1999-2027 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 DISTUTILS_USE_PEP517=standalone
-PYTHON_COMPAT=( python3_{12..15} )
+PYTHON_COMPAT=( python3_{14..15} )
 
 inherit distutils-r1 shell-completion
 
@@ -31,7 +31,7 @@ RDEPEND="
 	>=dev-python/ruamel-yaml-0.15.0[${PYTHON_USEDEP}]
 	>=dev-python/prompt-toolkit-3.0.24[${PYTHON_USEDEP}]
 	>=dev-python/distro-1.5.0[${PYTHON_USEDEP}]
-	>=dev-python/awscrt-0.36.2[${PYTHON_USEDEP}]
+	>=dev-python/awscrt-0.38.1[${PYTHON_USEDEP}]
 	>=dev-python/python-dateutil-2.1[${PYTHON_USEDEP}]
 	>=dev-python/jmespath-0.7.1[${PYTHON_USEDEP}]
 	>=dev-python/urllib3-1.25.4[${PYTHON_USEDEP}]
@@ -67,6 +67,9 @@ src_prepare() {
 		# backport from dev-python/botocore (don't get me started
 		# on the bundled forks here)
 		"${FILESDIR}/${PN}-2.38.5-py315.patch"
+
+		# prevent attempting to access the Internet during build
+		"${FILESDIR}/${PN}-2.40.3-internet.patch"
 	)
 
 	distutils-r1_src_prepare
@@ -83,7 +86,15 @@ src_prepare() {
 	rm awscli/botocore/cacert.pem || die
 }
 
+src_compile() {
+	# part of disabling Internet access
+	local -x GENTOO_BUILD=1
+	distutils-r1_src_compile
+}
+
 python_test() {
+	unset http_proxy https_proxy
+
 	local -x TZ=UTC
 
 	local EPYTEST_DESELECT=(

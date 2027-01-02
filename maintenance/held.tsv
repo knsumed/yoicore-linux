@@ -1,0 +1,12 @@
+# Updates that the robot could not make: package, version, tried again from, why (tools/auto_update.py).
+app-admin/himitsu	0.11	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+app-admin/himitsu-ssh	0.11	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+app-admin/himitsu-totp	0.11	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+app-crypt/badkeys	0.0.24	2027-01-16	there are no ebuilds to satisfy ">=dev-python/cryptography-51.0.0[python_targets_python3_12(-)?,python_targets_python3_13(-)?,python_targets_python3_14(-)?,python_targets_python3_15(-)?]"
+app-editors/gvim	9.2.1616	2027-01-02	rebuild app-editors/vim-9.2.1514-r2
+app-editors/vim-core	9.2.1616	2027-01-02	rebuild app-editors/vim-9.2.1514-r2
+dev-lang/hare	0.26.3	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+dev-lang/harec	0.26.3	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+dev-util/deblob	0.13	2027-01-02	rebuild dev-python/py-himitsu-0.0.10
+kde-plasma/plasma-bigscreen	6.8.4	2027-01-16	there are no ebuilds to satisfy ">=kde-plasma/kwayland-6.8.4:6"
+kde-plasma/plasma-nano	6.8.4	2027-01-16	there are no ebuilds to satisfy ">=kde-plasma/kwayland-6.8.4:6"
