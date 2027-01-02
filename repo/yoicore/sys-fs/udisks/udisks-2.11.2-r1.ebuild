@@ -115,6 +115,11 @@ src_install() {
 
 	# bug #865663
 	dotmpfiles data/tmpfiles.d/udisks2.conf
+
+	# yoiCore: the kernel's ntfs3 refuses a disk that Windows did not close
+	# cleanly, and udisks does not try ntfs-3g then
+	insinto /etc/udisks2
+	printf '[defaults]\nntfs_drivers=ntfs,ntfs3\n' | newins - mount_options.conf
 }
 
 pkg_preinst() {

@@ -204,6 +204,9 @@ src_install() {
 	# yoiCore: it asks the time as soon as the network is there
 	exeinto /usr/lib/NetworkManager/dispatcher.d
 	newexe examples/chrony.nm-dispatcher.onoffline 20-chrony-onoffline
+	# the same without NetworkManager; dhcpcd reads it with "."
+	insinto /lib/dhcpcd/dhcpcd-hooks
+	newins - 60-chrony <<<'[ "$if_up" != true ] || chronyc onoffline >/dev/null 2>&1'
 
 	docinto examples
 	dodoc examples/*.example*

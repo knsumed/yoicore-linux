@@ -40,7 +40,10 @@ Nothing is written before you choose Install and type `YES`. Then remove the
 medium and reboot. In QEMU, start again without `-cdrom` and `-boot d`.
 
 If it fails, the installer unmounts the disk, prints the failed step, and
-keeps the details in `/var/log/yoi-installer.log` of the live system.
+keeps the details in `/var/log/yoi-installer.log` of the live system. To send
+them to us, copy them to a second USB stick: Ctrl+Alt+F2, `lsblk` to find its
+name, then `mount /dev/sdX1 /mnt`, `cp /var/log/yoi-installer.log /mnt/` and
+`umount /mnt`. An installation that succeeded has the file too (`sudo`).
 
 ### Beside Windows
 
@@ -648,6 +651,7 @@ system installed before that, there are no versions. What always works:
 | `yoi update`: "its key is expired" or an unknown key | the computer missed the change of our key. Download [our public key](https://github.com/knsumed/yoicore-linux/tree/main/repo/yoicore/sec-keys/openpgp-keys-yoicore/files) (the newest), check that `gpg --show-keys FILE` prints `3022F7B2AA988975D6DED69862AA530BB3678F63` first, then `sudo cp FILE /usr/share/openpgp-keys/yoicore.asc` |
 | Wrong keyboard layout after the installation | in your session: the keyboard settings of the desktop. For the text console, the login screen and sway, i3 or Hyprland, with the name of your layout instead of `fr`, then restart: `sudo sed -i 's/^keymap=.*/keymap="fr"/' /etc/conf.d/keymaps`, `sudo sed -i 's/"XkbLayout" ".*"/"XkbLayout" "fr"/' /etc/X11/xorg.conf.d/00-keyboard.conf` and `sudo sed -i 's/_LAYOUT=.*/_LAYOUT="fr"/' /etc/env.d/02keyboard && sudo /usr/lib/yoi/env-update`. A few names differ on the console: `uk` there is `gb` in the other two, `be-latin1` is `be`. The password of the disk encryption keeps its layout |
 | Forgotten password | the steps of the next line, then `passwd YOURNAME`, `exit` and `reboot`. A lost password of the disk encryption cannot be replaced |
+| The system starts, but not up to the login | GRUB menu, "Advanced options", the entry with "recovery mode": a shell of the administrator. Press Enter when it asks (or type the password of root, if you gave it one). `mount -o remount,rw /` allows changes, `exit` goes on |
 | No `sudo` any more | boot the ISO's shell entry. Its keyboard is US: type `loadkeys fr` (the name of your layout in the installer) first, or passwords are typed with the wrong keys. For this first command, press the keys `loqdkeys fr` on an AZERTY keyboard, `loadkezs de` on a QWERTZ one. Then `lsblk -f` shows the partition of yoiCore (btrfs or ext4); `mount -o subvol=@ PARTITION /mnt` (ext4: without `-o subvol=@`; encrypted: `cryptsetup open` first), then `chroot /mnt` |
 
 Exit codes of `yoi`: 0 success, 1 failure, 2 usage error.

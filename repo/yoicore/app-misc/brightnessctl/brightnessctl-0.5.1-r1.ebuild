@@ -13,21 +13,31 @@ LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64"
 
-RDEPEND="virtual/udev"
+RDEPEND="
+	sys-auth/elogind
+	virtual/udev
+"
+DEPEND="sys-auth/elogind"
+BDEPEND="virtual/pkgconfig"
+
+src_prepare() {
+	default
+	sed -i 's/libsystemd/libelogind/' Makefile || die
+}
 
 src_compile() {
-	# No logind on OpenRC: the udev rule lets the "video" group write.
-	emake CC="$(tc-getCC)"
+	# elogind lets the user of the session write, the udev rule the "video" group.
+	emake CC="$(tc-getCC)" ENABLE_SYSTEMD=1
 }
 
 src_install() {
-	emake DESTDIR="${D}" PREFIX="${EPREFIX}/usr" UDEVDIR="$(get_udevdir)/rules.d" install
+	emake ENABLE_SYSTEMD=1 INSTALL_UDEV_RULES=1 DESTDIR="${D}" PREFIX="${EPREFIX}/usr" UDEVDIR="$(get_udevdir)/rules.d" install
 	einstalldocs
 }
 
 pkg_postinst() {
 	udev_reload
-	elog "Users in the \"video\" group can change the brightness."
+	elog "Outside a desktop session, only the \"video\" group can change the brightness."
 }
 
 pkg_postrm() {

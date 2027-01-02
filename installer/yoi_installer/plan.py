@@ -190,7 +190,8 @@ class InstallPlan:
         lines = [
             f"Disk:        {self.disk}  (ALL DATA WILL BE ERASED)",
             "Layout:      GPT: 1 MiB BIOS boot, 512 MiB EFI system, "
-            + ("1 GiB /boot, rest encrypted root" if self.encryption_password else "rest root"),
+            + ("1 GiB /boot, " if self.own_boot else "")
+            + ("rest encrypted root" if self.encryption_password else "rest root"),
         ] if not self.free else [
             f"Disk:        {self.disk}  (only its free space is used)",
             f"Kept:        {', '.join(self.free.kept)}",

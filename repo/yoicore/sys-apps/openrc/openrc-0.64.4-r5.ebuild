@@ -103,6 +103,13 @@ src_install() {
 
 	keepdir /lib/rc/tmp
 
+	# yoiCore: rc_shell takes no options, and plain sulogin refuses a locked root
+	exeinto /usr/libexec
+	newexe - rc-rescue-shell <<-'EOF'
+		#!/bin/sh
+		exec /sbin/sulogin --force
+	EOF
+
 	# Setup unicode defaults for silly unicode users
 	set_config_yes_no /etc/rc.conf unicode use unicode
 
@@ -141,7 +148,7 @@ pkg_preinst() {
 	fi
 
 	# set default interactive shell to sulogin if it exists
-	set_config /etc/rc.conf rc_shell /sbin/sulogin "#" test -e /sbin/sulogin
+	set_config /etc/rc.conf rc_shell /usr/libexec/rc-rescue-shell "#" test -e /sbin/sulogin
 	return 0
 }
 

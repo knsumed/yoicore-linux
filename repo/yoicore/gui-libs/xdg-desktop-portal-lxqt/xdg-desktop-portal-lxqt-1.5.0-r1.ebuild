@@ -31,3 +31,9 @@ DEPEND="
 RDEPEND="${DEPEND}
 	sys-apps/xdg-desktop-portal
 "
+
+src_install() {
+	cmake_src_install
+	# yoiCore: passwords of Flatpak programs
+	printf '\n%s\n' "org.freedesktop.impl.portal.Secret=gnome-keyring;" >> "${ED}"/usr/share/xdg-desktop-portal/lxqt-portals.conf || die
+}

@@ -40,6 +40,12 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+src_install() {
+	cmake_src_install
+	# yoiCore: it shows them, but did not say so
+	sed -i 's#^MimeType=.*#&image/heif;image/avif;image/jxl;#' "${ED}"/usr/share/applications/lximage-qt.desktop || die
+}
+
 pkg_postinst() {
 	xdg_pkg_postinst
 

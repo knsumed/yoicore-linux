@@ -313,6 +313,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
+        run("Keep the log of the installation", "sh", "-c",
+            'install -m 600 /var/log/yoi-installer.log "$1/var/log/" || :', "sh", t),
         run("Flush writes", "sync"),
         run("Unmount everything", "sh", "-c", UNMOUNT, "sh", t),
         *([run("Close the encrypted disk", "cryptsetup", "close", CRYPT)] if encrypted else ()),

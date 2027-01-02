@@ -140,8 +140,8 @@ dev-libs/boost icu
 dev-python/ipython -smp
 # ipython without notebook conversion (nbconvert pulls pandoc-style tooling)
 dev-python/ipython -nbconvert
-# R as a headless statistics runtime: no X11/cairo/Tk graphics devices (they pull gtk3, mesa and LLVM)
-dev-lang/R -X -cairo -jpeg -png -tiff -tk
+# R draws plots: windows, PNG, JPEG, TIFF and SVG
+dev-lang/R X cairo icu jpeg png tiff
 # R needs ghostscript only as a PDF/PS renderer: drop the GTK, X11 and D-Bus front-ends
 app-text/ghostscript-gpl -gtk -X -dbus
 
@@ -970,6 +970,8 @@ media-libs/sdl-mixer flac mikmod
 dev-embedded/sdcc mcs51 device-lib
 # for app-emacs/emacs-ansilove
 app-editors/emacs imagemagick
+# the fonts of the system, not only the old bitmap ones: cairo counts only with xft
+app-editors/emacs cairo sqlite webp xft
 # for mail-client/convey
 dev-libs/libpeas vala
 # for mail-filter/exim-geoip
@@ -1292,7 +1294,7 @@ games-engines/love:0 lua_single_target_luajit -lua_single_target_lua5-4
 # Their menu entries start a window; without this it is not there.
 media-sound/jacktrip gui
 sys-apps/lact gui
-sci-mathematics/octave gui
+sci-mathematics/octave gui curl fftw json sndfile
 sci-electronics/pcb gui
 # Its window stops with an error when it cannot find out the location.
 x11-misc/redshift geoclue
@@ -1310,3 +1312,20 @@ app-backup/backintime gui
 net-ftp/proftpd dso
 # its database is the embedded server of MariaDB: without it no collection
 media-sound/amarok mariadb
+# These options are off in the recipes, and the programs are of no use without
+# them: no window, no file format that people have.
+app-office/calligra calligra_features_karbon calligra_features_sheets calligra_features_stage calligra_features_words
+# for the vector drawing of Calligra
+media-gfx/pstoedit plotutils
+games-engines/scummvm a52 aac flac fluidsynth fribidi gif mp3 mpeg2 theora vorbis vpx
+kde-apps/k3b dvd ffmpeg flac lame mad sndfile taglib vcd vorbis
+media-gfx/freecad addonmgr assembly cam fem inspection openscad points reverse surface
+media-plugins/audacious-plugins aac cdda cue ffmpeg flac http libnotify opus sndfile vorbis wavpack
+media-sound/easytag flac mp3 mp4 opus speex vorbis wavpack
+media-sound/mixxx aac ffmpeg midi modplug mp3 mp4 opus rubberband shout wavpack
+media-sound/moc aac curl ffmpeg flac mad sndfile vorbis wavpack
+# not aac: that needs an encoder we do not have, and M4A works with FFmpeg's
+media-sound/soundconverter flac mp3 ogg opus vorbis
+net-p2p/deluge console gui libnotify webinterface
+# photos of an iPhone in feh
+media-libs/imlib2 heif

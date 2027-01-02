@@ -125,6 +125,8 @@ src_install() {
 	# screen lockers never reach the account phase; ten in a row lock for a minute.
 	sed -i '/pam_faillock.so authfail/a auth\t\trequired\tpam_faillock.so authsucc' stack/system-auth || die
 	grep -q 'pam_faillock.so authsucc' stack/system-auth || die
+	# yoiCore: a new password must also become the keyring's, which the login opens
+	printf -- '-password\toptional\tpam_gnome_keyring.so use_authtok\n' >> stack/passwd || die
 	dopamd -r stack/.
 	insinto /etc/security
 	newins - faillock.conf <<<$'deny = 10\nunlock_time = 60'

@@ -62,6 +62,8 @@ def scan(iface: str, again: bool = False, wait: float = 10) -> list[tuple[str, s
 
 def connect(iface: str, ssid: str, password: str | None) -> bool:
     secret = ("--passphrase", password) if password else ()
+    if password:    # iwd would use the saved one, and a wrong one typed now would go to the new system
+        _iwctl("known-networks", ssid, "forget")
     # iwd refuses "connect" for a hidden name and "connect-hidden" for a visible one.
     if not any(_iwctl(*secret, "station", iface, verb, ssid)[0]
                for verb in ("connect", "connect-hidden")):

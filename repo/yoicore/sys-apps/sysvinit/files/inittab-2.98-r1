@@ -37,7 +37,8 @@ l6r:6:wait:/sbin/reboot -dkn
 
 # new-style single-user
 su0:S:wait:/sbin/openrc single
-su1:S:wait:/sbin/sulogin
+# --force: a shell also when root has no password (locked), the default of the installer
+su1:S:wait:/sbin/sulogin --force
 
 # TERMINALS
 #x1:12345:respawn:/sbin/agetty 38400 console linux

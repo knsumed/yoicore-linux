@@ -7,6 +7,8 @@ app-editors/mousepad
 gnome-base/gnome-keyring
 gnome-extra/nm-applet
 gnome-extra/polkit-gnome
+# screen sharing in the Wayland session
+gui-libs/xdg-desktop-portal-wlr
 media-gfx/ristretto
 media-gfx/simple-scan
 media-sound/pavucontrol

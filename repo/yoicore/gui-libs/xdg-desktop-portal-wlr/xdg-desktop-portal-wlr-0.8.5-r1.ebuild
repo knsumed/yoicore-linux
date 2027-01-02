@@ -65,6 +65,14 @@ src_configure() {
 src_install() {
 	meson_src_install
 
+	# yoiCore: it ends when PipeWire is not there yet, and the session then has
+	# no screen sharing until the next login
+	cat > "${ED}"/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.wlr.service <<-'EOF' || die
+		[D-BUS Service]
+		Name=org.freedesktop.impl.portal.desktop.wlr
+		Exec=/bin/sh -c 'n=0; until [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || [ $n -ge 50 ]; do sleep 0.1; n=$((n+1)); done; exec /usr/libexec/xdg-desktop-portal-wlr'
+	EOF
+
 	# bug #915702
 	insinto /usr/share/xdg-desktop-portal
 	doins "${WORKDIR}/${P}/contrib/wlroots-portals.conf"

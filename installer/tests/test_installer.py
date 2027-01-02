@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Installer tests U-INS-1..7 (no disk is touched)."""
 
+import time
+import threading
 import io
 import subprocess
 from pathlib import Path
@@ -744,6 +746,25 @@ def test_wifi_from_the_menu(monkeypatch, tmp_path):
     assert "No Wi-Fi network found" in screen(h)
     keys(h, "enter", *"Secret", "enter", "enter")
     assert h.settings.wifi == ("Secret", None)
+
+
+def test_wifi_is_kept_after_esc_and_asked_after_a_restart(monkeypatch):
+    from yoi_installer import wifi
+    asked, left = [], threading.Event()
+    monkeypatch.setattr(wifi, "scan", lambda iface, again: [("Home", "psk")])
+    monkeypatch.setattr(wifi, "connect", lambda *a: left.wait(5))
+    monkeypatch.setattr(wifi, "wait_online", lambda status: asked.append(1) or True)
+    h = hub.Hub(DISKS, network_status=lambda: "connected (wlan0)", wifi_adapter=lambda: "wlan0")
+    configure(h)
+    assert "Choose your Wi-Fi again" in " ".join(text for text, _ in h.info("install"))
+    goto(h, "network"); keys(h, "enter", "enter", *"good password")
+    h.handle("enter"); h.handle("esc")
+    left.set()
+    end = time.monotonic() + 5
+    while not asked and time.monotonic() < end:
+        time.sleep(0.01)
+    assert h.job is None and h.settings.wifi == ("Home", "good password")
+    assert "Choose your Wi-Fi again" not in " ".join(text for text, _ in h.info("install"))
 
 
 def test_wifi_kept_on_the_installed_system():

@@ -42,6 +42,12 @@ src_configure() {
 	econf --enable-gtk3
 }
 
+src_install() {
+	default
+	# yoiCore: it shows them, but did not say so
+	sed -i 's#^MimeType=.*#&image/heif;image/avif;image/jxl;#' "${ED}"/usr/share/applications/gpicview.desktop || die
+}
+
 pkg_postinst() {
 	xdg_pkg_postinst
 	optfeature "GIF support" gui-libs/gdk-pixbuf[gif]

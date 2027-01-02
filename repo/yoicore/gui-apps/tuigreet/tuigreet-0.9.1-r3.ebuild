@@ -253,6 +253,7 @@ RDEPEND="
 	acct-user/greetd
 	gui-libs/greetd"
 DEPEND="${RDEPEND}"
+RDEPEND+=" sys-auth/elogind"
 BDEPEND="app-text/scdoc"
 
 src_unpack() {
@@ -262,6 +263,14 @@ src_unpack() {
 	else
 		cargo_src_unpack
 	fi
+}
+
+src_prepare() {
+	default
+	# yoiCore: only root may run shutdown; elogind lets the greeter's session power off
+	sed -i -e 's/Command::new("shutdown")/Command::new("loginctl")/' -e 's/arg("-h")/arg("poweroff")/' \
+		-e 's/arg("-r")/arg("reboot")/' -e '/command.arg("now");/d' src/power.rs || die
+	[[ $(grep -cE '"(loginctl|poweroff|reboot)"' src/power.rs) == 3 ]] || die
 }
 
 src_compile() {

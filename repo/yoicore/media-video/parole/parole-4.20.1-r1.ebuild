@@ -70,6 +70,12 @@ src_configure() {
 	meson_src_configure
 }
 
+src_install() {
+	meson_src_install
+	# yoiCore: it does not play a disc that is clicked; VLC does
+	sed -i 's#x-content/video-dvd;##' "${ED}"/usr/share/applications/org.xfce.Parole.desktop || die
+}
+
 pkg_postinst() {
 	xdg_desktop_database_update
 	xdg_icon_cache_update

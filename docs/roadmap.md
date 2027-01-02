@@ -399,7 +399,7 @@ build-time cycle broken by stage0, and some sets could not be counted alone
 | `@yoicore-office` | 15 | 526 | gnumeric, abiword, homebank, zathura (+ PDF), newsboat, taskwarrior, GNOME Sudoku/Mines/2048/Chess, gnuchess, cowsay, fortune, pdfarranger |
 | `@yoicore-av` | 13 | 558 | audacity, obs-studio, handbrake, celluloid, rhythmbox, cmus, mpd + ncmpcpp, cava, mediainfo, lame, opus-tools, flac |
 | `@yoicore-sec` | 15 | 522 | wireshark (Qt6), firejail, clamav, fail2ban, tor + torsocks, sslscan, testssl, minisign, arp-scan, nethogs, iftop, netcat, yubikey-manager, tpm2-tools |
-| `@yoicore-lang` | 18 | 413 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R (headless) |
+| `@yoicore-lang` | 18 | 413 | nasm, yasm, tcl/tk, swig, vala, gnuplot, ipython, black, pytest, mypy, postgresql, valkey, ocaml, erlang, nim, php (CLI), R |
 | `@yoicore-hw` | 18 | 327 | lm-sensors, powertop, acpi, cpupower, ddcutil, i2c-tools, ethtool, testdisk, ddrescue, f2fs-tools, hwloc, mdadm, lvm2, fio, flashrom, gptfdisk, parted, irqbalance |
 | `@yoicore-inet` | 19 | 468 | remmina (RDP, VNC, SSH), filezilla, qbittorrent, weechat, irssi, neomutt, msmtp, isync, lynx, w3m, profanity, lftp, iperf3, speedtest-cli, socat, mosh, sshfs, nfs-utils, wol |
 | `@yoicore-games` | 19 | 472 | stone-soup (DCSS), seven-kingdoms, stockfish, gnugo, dosbox, mednafen, GNOME games (mahjongg, iagno, four-in-a-row, tali, nibbles, robots, quadrapassel, lightsoff, swell-foop, klotski, hitori, five-or-more), nyancat |

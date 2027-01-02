@@ -313,8 +313,11 @@ class Hub:
 
         def connect(ssid, password):
             def work():
-                return wifi.connect(iface, ssid, password) and (
-                    "ok" if wifi.wait_online(self.network_status) else "no address")
+                if not wifi.connect(iface, ssid, password):
+                    return None
+                # Here and not in done(): Esc leaves the connection, and skips done().
+                self.settings.wifi, self.settings.wifi_hidden = (ssid, password), ssid not in security
+                return "ok" if wifi.wait_online(self.network_status) else "no address"
 
             def done(state):
                 if not state:
@@ -323,8 +326,6 @@ class Hub:
                     if password:
                         ask(ssid)
                     return
-                self.settings.wifi = (ssid, password)
-                self.settings.wifi_hidden = ssid not in security
                 self.message, self.message_style = f"Connected to {ssid}.", "ok"
                 if state != "ok":
                     self.message = f"Connected to {ssid}, but it gives no address: restart the router?"
@@ -588,6 +589,10 @@ class Hub:
             if self._offline():
                 lines += [("", "text"), ("No Internet: NO DESKTOP will be installed, only a text console.", "warn"),
                           ("See Internet connection, the first entry.", "warn")]
+            elif self.settings.wifi is None and (iface := self.wifi_adapter()) and iface in self.network_status():
+                # The installer was started again: the password is gone.
+                lines += [("", "text"), ("Choose your Wi-Fi again under Internet connection, or the new system "
+                                         "will not know it.", "warn")]
             return lines
         if key == "abort":
             if self.failed:

@@ -107,6 +107,12 @@ src_configure() {
 	cmake_src_configure
 }
 
+src_install() {
+	cmake_src_install
+	# yoiCore: passwords of Flatpak programs
+	printf '\n%s\n' "org.freedesktop.impl.portal.Secret=gnome-keyring;" >> "${ED}"/usr/share/xdg-desktop-portal/hyprland-portals.conf || die
+}
+
 pkg_postinst() {
 	optfeature "screen lock" "gui-apps/hypridle gui-apps/hyprlock"
 	optfeature "screen sharing" gui-libs/xdg-desktop-portal-hyprland

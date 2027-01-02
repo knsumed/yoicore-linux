@@ -163,7 +163,7 @@ multilib_src_configure() {
 		--with-cups-group=lp
 		--with-docdir="${EPREFIX}"/usr/share/cups/html
 		# See bug #863221 for adding root
-		--with-system-groups="root lpadmin"
+		--with-system-groups="root lpadmin wheel"
 		--with-xinetd="${EPREFIX}"/etc/xinetd.d
 		$(multilib_native_use_enable acl)
 		$(use_enable dbus)

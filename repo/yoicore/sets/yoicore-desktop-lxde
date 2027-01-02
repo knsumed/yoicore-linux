@@ -12,6 +12,7 @@ gnome-base/gsettings-desktop-schemas
 gnome-base/gvfs
 gnome-extra/nm-applet
 gui-libs/display-manager-init
+gui-libs/gdk-pixbuf-loader-webp
 lxde-base/lxappearance-obconf
 lxde-base/lxde-meta
 lxde-base/lxlauncher
@@ -21,6 +22,7 @@ media-fonts/noto-emoji
 media-gfx/gpicview
 media-gfx/scrot
 media-libs/libcanberra
+media-libs/libheif
 media-libs/libpulse
 media-sound/alsa-utils
 media-sound/pavucontrol

@@ -14,6 +14,7 @@ gui-apps/swaylock
 gui-apps/wlopm
 gui-apps/wlr-randr
 gui-libs/display-manager-init
+gui-libs/xdg-desktop-portal-wlr
 gui-wm/labwc
 kde-frameworks/kimageformats
 lxqt-base/lxqt-meta

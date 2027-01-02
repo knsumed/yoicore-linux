@@ -77,6 +77,12 @@ src_configure() {
 		$(use_with xmp)
 }
 
+src_install() {
+	mate_src_install
+	# yoiCore: it shows them, but did not say so
+	sed -i 's#^MimeType=.*#&image/heif;image/avif;image/jxl;#' "${ED}"/usr/share/applications/eom.desktop || die
+}
+
 pkg_postinst() {
 	gnome2_pkg_postinst
 	optfeature "webp support" gui-libs/gdk-pixbuf-loader-webp

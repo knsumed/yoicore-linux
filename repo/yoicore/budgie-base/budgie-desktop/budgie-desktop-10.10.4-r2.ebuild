@@ -102,6 +102,8 @@ src_configure() {
 
 src_install() {
 	meson_src_install
+	# yoiCore: passwords of Flatpak programs
+	printf '\n%s\n' "org.freedesktop.impl.portal.Secret=gnome-keyring;" >> "${ED}"/usr/share/xdg-desktop-portal/budgie-portals.conf || die
 	python_fix_shebang "${ED}"/usr/libexec/budgie-desktop/labwc-bridge
 	python_optimize "${ED}"/usr/libexec/budgie-desktop/labwc_bridge
 

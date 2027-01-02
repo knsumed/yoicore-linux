@@ -192,6 +192,8 @@ src_test() {
 
 src_install() {
 	edo mv linux-package "${ED}"/usr
+	# yoiCore: folders open in the file manager
+	sed -i 's#inode/directory;##' "${ED}"/usr/share/applications/kitty-open.desktop || die
 
 	# kitty currently detects and copies the system's nerd font at build
 	# time, then uses that rather than the system's at runtime
