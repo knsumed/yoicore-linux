@@ -38,7 +38,7 @@ from pathlib import Path
 import binhost_links
 import import_gentoo as ig
 import watch
-from binhost_shards import blocks, field, key
+from binhost_shards import blocks, field, key, needs
 
 TOP = Path(__file__).resolve().parent.parent
 REPO = TOP / "repo/yoicore"
@@ -201,16 +201,19 @@ class Recipes:
             raise Refused("the profile names its version")
         tree, commit = self.source(f"{cp}-{old}")
         theirs = self.trees.get(tree, Path()) / cp
-        if cp in watch.AUTHORS and not (theirs / target.name).exists():
+        source = theirs / target.name
+        if cp == "virtual/dist-kernel" and not source.exists():  # often there as _p1 only; the kernel takes both
+            source = max(theirs.glob(f"{name}-{new}_p*.ebuild"), default=source)
+        if cp in watch.AUTHORS and not source.exists():
             return self.same_recipe(cp, old, new)
-        if tree not in self.trees or not (theirs / target.name).exists():
+        if tree not in self.trees or not source.exists():
             raise Refused(f"{new} is not in {tree} yet")
 
         def before(path: str) -> bytes | None:
             """A file as it was when we took it."""
             return download(f"{MIRROR}/{tree}/{commit}/{cp}/{path}")
 
-        now = ig.rewrite_keywords((theirs / target.name).read_text())
+        now = ig.rewrite_keywords(source.read_text())
         # Our revision can be one of our own: the recipe it was made from has another.
         revisions = [old, *(f"{watch.no_revision(old)}{r}" for r in ("", *(f"-r{n}" for n in range(1, 10))))]
         base = next((b for v in revisions if (b := before(f"{name}-{v}.ebuild")) is not None), None)
@@ -242,7 +245,7 @@ class Recipes:
         for eclass in ig.eclass_closure(ig.inherited(merged.stdout), [REPO / "eclass", *dirs]):
             if not (REPO / "eclass" / f"{eclass}.eclass").exists():
                 ig.copy_eclass(ig.find_eclass(eclass, dirs), REPO / "eclass" / f"{eclass}.eclass")
-        stable = "amd64" in (ig.keywords((theirs / target.name).read_text()) or ["amd64"])
+        stable = "amd64" in (ig.keywords(source.read_text()) or ["amd64"])
         self.renamed(f"{cp}-{old}", f"{cp}-{new}", "\t".join(
             [f"{tree}@{self.heads[tree]}", datetime.date.today().isoformat()] + ([] if stable else ["testing"])))
 
@@ -263,7 +266,7 @@ class Recipes:
         new = f"{watch.no_revision(version)}-r{int(revision[1]) + 1 if revision else 1}"
         ours = REPO / cp / f"{cp.split('/')[1]}-{version}.ebuild"
         if not ours.exists():
-            raise Refused(f"{cpv} must be built again, but its recipe is gone")
+            raise Refused(f"{cpv} must be built again, but its newer recipe is not published yet")
         ours.rename(ours.with_name(f"{cp.split('/')[1]}-{new}.ebuild"))
         self.renamed(cpv, f"{cp}-{new}")
         return f"{cp}-{new}"
@@ -374,14 +377,16 @@ def plan(a: argparse.Namespace) -> int:
         return held.get((member[0], member[2]), ("",))[0] > today.isoformat()
 
     others = {cp: (cp, old, new) for cp, old, new in todo if not waits((cp, old, new))}
-    for members in grouped(todo):
+    for members in sorted(grouped(todo), key=len, reverse=True):  # a big one needs the night for itself
         members = [m for m in members if m[0] not in taken(groups)]
         if not members or any(map(waits, members)) or len(members) > room and groups:
             continue
         try:
             group = prepare(recipes, members, others, held, published)
-        except Refused as e:
+        except (Refused, OSError, SystemExit) as e:
             recipes.undo()
+            if isinstance(e, OSError):
+                e = f"{e}: no answer yet"
             print(f"refused: {' '.join(cp for cp, _, _ in members)}: {e}")
             refused += [[cp, new, str(e)] for cp, _, new in members]
             continue
@@ -458,6 +463,11 @@ def check(groups: list[dict], built: dict[str, str], published: str, problems) -
     for entry in binhost_links.parse(published).values():
         for soname in binhost_links.sonames(entry.get("PROVIDES", "")):
             provided[soname].add(entry["CP"])
+    @functools.lru_cache(maxsize=None)
+    def alone(n: int) -> set:
+        """What this update does without the others."""
+        return problems(published + "\n\n" + "\n\n".join(b for cpv, b in built.items() if n in owners.get(cp_of(cpv), [])))
+
     while True:
         good = [n for n in range(len(groups)) if n not in why]
         chosen = {cp for cp, ns in owners.items() if set(ns) & set(good)}
@@ -468,18 +478,19 @@ def check(groups: list[dict], built: dict[str, str], published: str, problems) -
             own = [n for n in owners.get(user, []) if n in good]
             cause = [n for cp in ({provider} if provider != "-" else provided.get(lack, set()))
                      for n in owners.get(cp, []) if n in good]
-            for n in cause if cause and not own else own:
+            if not own and not cause:  # it no longer brings something that others got from it
+                cause = [n for n in good if (user, lack, provider) in alone(n)] or good
+            for n in cause if not own else own:
                 bad[n].add(f"{user} lacks {lack}")
                 if not own:
                     external[n].add(user)
-            if not own and not cause:
-                raise SystemExit(f"error: {user} lacks {lack}, and no update explains it")
         if not bad:
             return [groups[n] for n in good], why
-        cpv_of = {entry["CP"]: entry["CPV"] for entry in binhost_links.parse(published).values()}
+        entries = binhost_links.parse(published).values()
         for n, texts in bad.items():
             # Packages outside the update: the next attempt builds them again too.
-            why[n] = "rebuild " + " ".join(sorted(cpv_of[u] for u in external[n])) if external[n] else "; ".join(sorted(texts)[:3])
+            why[n] = "rebuild " + " ".join(
+                sorted(e["CPV"] for e in entries if e["CP"] in external[n])) if external[n] else "; ".join(sorted(texts)[:3])
 
 
 def gate(a: argparse.Namespace) -> int:
@@ -500,7 +511,9 @@ def gate(a: argparse.Namespace) -> int:
     needed = {cp for g in good for cp in g["imported"]}
     chosen |= {cpv for cpv in built if key(built[cpv])[0] not in known and key(built[cpv])[0] in needed}
     write(a.out, header, {built[cpv]: source[cpv] for cpv in sorted(chosen)})
-    ran = {d.name.rsplit("-", 1)[1] for d in a.built}
+    # A first round that ran out of time, without the second one, is no verdict.
+    ran = {d.name.rsplit("-", 1)[1] for d in a.built
+           if d.name.startswith("built-2-") or (d / "state").read_text().strip() != "continue"}
     lost = {atom for n, job in enumerate(the_plan["jobs"]) if str(n) not in ran for atom in job}
     for n in why:
         if lost & {*the_plan["groups"][n]["atoms"], *the_plan["groups"][n]["again"]}:
@@ -520,7 +533,7 @@ def finish(a: argparse.Namespace) -> int:
     today = datetime.date.today()
     the_plan = json.loads((a.plan / "plan.json").read_text())
     gated = json.loads((a.candidate / "gate.json").read_text())
-    broken = dict(line.split("\t", 1) for line in a.broken.read_text().splitlines()) if a.broken.exists() else {}
+    broken = dict(line.split("\t", 1) for line in a.broken.read_text().split("\n") if line) if a.broken.exists() else {}
     failed = the_plan["refused"] + gated["failed"]
     header, entries = blocks((a.candidate / "Packages").read_text())
     with tempfile.TemporaryDirectory() as tmp:
@@ -532,15 +545,27 @@ def finish(a: argparse.Namespace) -> int:
             theirs = tree / "repo/yoicore"
             imports = {line.split("\t")[0]: line for line in (theirs / "IMPORTS").read_text().splitlines()}
             kept: set[str] = set()
+
+            def packages_of(g: dict) -> list[str]:
+                return [*(cp_of(atom[1:]) for atom in g["atoms"] + g["again"]), *g["imported"]]
+            dropped: set[str] = set()
+            while True:  # nor what was built against an update that stays out
+                before = len(dropped)
+                for g in gated["good"]:
+                    packages = packages_of(g)
+                    if ("*" in broken or broken.keys() & {*packages} or changed(the_plan["base"], packages)
+                            or any(key(b)[0] in packages and needs(b) & dropped for b in entries)):
+                        dropped.update(packages)
+                if len(dropped) == before:
+                    break
             for g in gated["good"]:
                 cpvs = [atom[1:] for atom in g["atoms"] + g["again"]]
-                packages = [*(cp_of(c) for c in cpvs), *g["imported"]]
+                packages = packages_of(g)
                 if bad := [f"{p}: {broken[p]}" for p in packages if p in broken] or ([broken["*"]] if "*" in broken else []):
                     failed += [[cp, new, bad[0]] for cp, _, new in g["members"]]
                     continue
-                if subprocess.run(["git", "diff", "--quiet", the_plan["base"], "HEAD", "--",
-                                   *(f"repo/yoicore/{p}" for p in packages)], cwd=TOP).returncode:
-                    print("changed on main meanwhile, left for tomorrow:", *cpvs)
+                if dropped & {*packages}:
+                    print("left for tomorrow, changed on main meanwhile or needs one that stays out:", *cpvs)
                     continue
                 kept.update(packages)
                 apply(theirs, packages, imports)
@@ -553,12 +578,19 @@ def finish(a: argparse.Namespace) -> int:
     for n, (cp, new, why) in enumerate(failed):
         rebuild = why.startswith("rebuild ") and not rows.get((cp, new), ("", ""))[1].startswith("rebuild ")
         # One bad update spoils the whole batch: spread over the next days, the good ones get through.
-        days = 1 + n % 7 if why == broken.get("*") else 0 if rebuild or why.endswith("yet") else WAIT
+        # A package that stops its machine each time costs the others of its job their night.
+        days = 1 + n % 7 if why == broken.get("*") else 7 + n % 7 if why == NO_FAULT == rows.get((cp, new), ("", ""))[1] else 0 if rebuild or why.endswith("yet") else WAIT
         later = today + datetime.timedelta(days)
         rows[cp, new] = later.isoformat(), re.sub(r"\s+", " ", why)
     HELD.write_text("# Updates that the robot could not make: package, version, tried again from, why (tools/auto_update.py).\n"
                     + "".join("\t".join([*k, *v]) + "\n" for k, v in sorted(rows.items())))
     return 0
+
+
+def changed(base: str, packages: list[str]) -> bool:
+    """On main, since the plan."""
+    return subprocess.run(["git", "diff", "--quiet", base, "HEAD", "--", *(f"repo/yoicore/{p}" for p in packages)],
+                          cwd=TOP).returncode != 0
 
 
 def apply(theirs: Path, packages: list[str], imports: dict[str, str]) -> None:

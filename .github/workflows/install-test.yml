@@ -13,7 +13,7 @@
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
 # Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
-# Manual trigger; the images workflow does not depend on it.  When all nine
+# Started by images.yml for each new ISO, or by hand.  When all nine
 # tests pass on the newest ISO, its release becomes the latest one (C103).
 name: install-test
 on:

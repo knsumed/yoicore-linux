@@ -23,7 +23,7 @@ NEEDED = re.compile(r'^\(dependency required by "([^"@]+)" \[(?:ebuild|binary)\]
 
 def package(atom):
     atom = re.sub(r"[:\[].*", "", atom.strip().lstrip("!<>=~"))
-    return re.sub(r"-\d[^/]*$", "", atom)
+    return re.sub(r"-\d+(\.\d+)*[a-z]?(_(alpha|beta|pre|rc|p)\d*)*(-r\d+)?$", "", atom)
 
 
 def requirers(lines):

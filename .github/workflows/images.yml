@@ -128,6 +128,9 @@ jobs:
         run: |
           sudo chown -R "$USER" work/iso-out
           pipeline/publish-release.sh work/iso-out /mnt/yoi/var/cache/binpkgs
+      - name: Its tests (C103)
+        if: ${{ success() && hashFiles('work/iso-out/*.iso') != '' }}
+        run: gh workflow run install-test.yml -R "$GITHUB_REPOSITORY" --ref main
       # The ISO is not part of the checkpoint: free the runner's disk for it.
       - name: Drop the ISO from the runner
         if: always()

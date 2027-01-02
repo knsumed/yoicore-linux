@@ -95,6 +95,36 @@ def test_gate():
     assert au.check([free], {"a/fine-2": bad}, published, problems) == ([], {0: "a/fine lacks libnone.so.3"})
 
 
+def test_gate_finds_an_update_that_no_longer_brings_a_library():
+    published = "\n\n".join(["ARCH: amd64", block("l/z-1", SLOT="0", PROVIDES="x86_64: libz.so.1"),
+                             block("l/x-1", SLOT="0", RDEPEND="l/z", PROVIDES="x86_64: libx.so.1"),
+                             block("a/user-1", SLOT="0", RDEPEND="l/x", REQUIRES="x86_64: libx.so.1 libz.so.1")])
+    built = {"l/x-2": block("l/x-2", SLOT="0", PROVIDES="x86_64: libx.so.1", BUILD_TIME="2"), "a/fine-2": block("a/fine-2", BUILD_TIME="2")}
+    fine = group("a/fine-2")
+    assert au.check([group("l/x-2"), fine], built, published, problems) == ([fine], {0: "rebuild a/user-1"})
+
+
+def test_gate_names_every_slot_to_build_again():
+    user = {"REQUIRES": "x86_64: libx.so.1", "RDEPEND": "l/x"}
+    published = "\n\n".join(["ARCH: amd64", block("l/x-1", PROVIDES="x86_64: libx.so.1"),
+                             block("a/u-1.5", SLOT="1", **user), block("a/u-2.5", SLOT="2", **user)])
+    assert au.check([group("l/x-2")], {"l/x-2": block("l/x-2", BUILD_TIME="2")}, published, problems)[1] == {0: "rebuild a/u-1.5 a/u-2.5"}
+
+
+def test_a_machine_that_did_not_finish_is_no_verdict(tmp_path, monkeypatch):
+    monkeypatch.setattr(au, "findings", lambda text, system: set())
+    (tmp_path / "plan.json").write_text(json.dumps({"groups": [group("a/one-2")], "jobs": [["=a/one-2"]]}))
+    (tmp_path / "published").write_text("ARCH: amd64\n\n")
+
+    def verdict(name, state):
+        au.write(tmp_path / name, "PACKAGES: 0", {})
+        (tmp_path / name / "state").write_text(f"{state}\n")
+        au.gate(argparse.Namespace(plan=tmp_path, published=tmp_path / "published", out=tmp_path / "out", built=[tmp_path / name]))
+        return json.loads((tmp_path / "out/gate.json").read_text())["failed"][0][2]
+    assert verdict("built-1-0", "continue") == au.NO_FAULT
+    assert verdict("built-1-0", "done") == verdict("built-2-0", "continue") == "not built: a/one-2"
+
+
 @pytest.fixture
 def main_branch(tmp_path, monkeypatch):
     repo = tmp_path / "top/repo/yoicore"
@@ -119,7 +149,7 @@ def main_branch(tmp_path, monkeypatch):
     return top, repo, git
 
 
-def test_finish_takes_what_passed_and_notes_the_rest(main_branch, tmp_path):
+def test_finish_takes_what_passed_and_notes_the_rest(main_branch, tmp_path, capsys):
     top, repo, git = main_branch
     base = git("rev-parse", "HEAD").strip()
     plan, candidate = tmp_path / "plan", tmp_path / "candidate"
@@ -139,11 +169,15 @@ def test_finish_takes_what_passed_and_notes_the_rest(main_branch, tmp_path):
         (candidate / "a").mkdir(parents=True, exist_ok=True)
         (candidate / f"a/{n}").write_text(n)
         entries[block(f"a/{n}-2", PATH=f"a/{n}", SLOT="0")] = candidate
+    (candidate / "a/five").write_text("five")
+    entries[block("a/five-1", PATH="a/five", SLOT="0", RDEPEND=">=a/two-2")] = candidate
+    groups.append(group("a/five-1"))
     au.write(candidate, "PACKAGES: 0", entries)
     (candidate / "gate.json").write_text(json.dumps({"good": groups, "failed": []}))
     (tmp_path / "broken").write_text("a/two\ttwo does not start\n")
     a = argparse.Namespace(plan=plan, candidate=candidate, broken=tmp_path / "broken", out=tmp_path / "out")
     assert au.finish(a) == 0
+    assert "updated: a/five-1" not in capsys.readouterr().out  # built against a/two-2
     assert [f.name for f in (repo / "a/one").iterdir()] == ["one-2.ebuild"]
     assert [f.name for f in (repo / "a/two").iterdir()] == ["two-1.ebuild"]
     assert (repo / "a/three/three-1.ebuild").read_text() == "ours, meanwhile\n"
@@ -169,3 +203,10 @@ def test_a_system_that_does_not_start_publishes_nothing(main_branch, tmp_path):
     assert [v[0] for v in au.read_held(au.HELD.read_text()).values()] == [
         (day + datetime.timedelta(1)).isoformat(), (day + datetime.timedelta(2)).isoformat()]
     assert not git("status", "--short", "repo")
+    # A machine that gives no answer twice: a week, and not with the same others.
+    (plan / "plan.json").write_text(json.dumps({"base": git("rev-parse", "HEAD").strip(), "groups": [], "jobs": [],
+                                                "refused": [["a/four", "1", au.NO_FAULT]]}))
+    (candidate / "gate.json").write_text(json.dumps({"good": [], "failed": []}))
+    for days in (0, 7):
+        au.finish(argparse.Namespace(plan=plan, candidate=candidate, broken=tmp_path / "none", out=tmp_path / "out"))
+        assert au.read_held(au.HELD.read_text())["a/four", "1"][0] == (day + datetime.timedelta(days)).isoformat()

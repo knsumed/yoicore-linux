@@ -22,6 +22,7 @@ rm -rf "${out}"
 mkdir -p "${out}"
 : >"${out}/broken.tsv"
 qpid='' web=''
+VM_SSH_TIMEOUT=7200 # an update that waits for ever is a verdict, a job that GitHub stops is none
 guest() { vm_ssh "${port}" "${key}" tester "$@"; }
 all() { # why: blames every package
 	printf '*\t%s\n' "$1" | tee -a "${out}/broken.tsv"
@@ -64,7 +65,8 @@ mapfile -t p <packages.txt
 sudo yoi install --yes "${p[@]}" </dev/null && exit
 for x in "${p[@]}"; do
 	((SECONDS < 3600)) || break
-	sudo timeout 900 yoi install --yes "$x" </dev/null || echo "not tried: $x"
+	# Without the slot where that is the version: this one moves on with an update.
+	sudo timeout 900 yoi install --yes "$x" </dev/null || sudo timeout 900 yoi install --yes "${x%:*}" </dev/null || echo "not tried: $x"
 done
 SH
 smoke() { # name
@@ -85,9 +87,9 @@ python3 -m http.server --bind 127.0.0.1 --directory "${candidate}" "${web_port}"
 web=$!
 printf '[candidate]\nsync-uri = http://10.0.2.2:%s\npriority = 99\nverify-signature = false\n' "${web_port}" |
 	guest "sudo tee /etc/yoi/binrepos.conf/candidate.conf"
+guest "sudo yoi refresh" >"${out}/refresh.log" 2>&1 || vm_die "no package lists (refresh.log)"
 guest "sudo yoi update --yes" >"${out}/update.log" 2>&1 || all "yoi update fails: $(grep -a '^error' "${out}/update.log" | tail -1)"
-guest "sudo rm /etc/yoi/binrepos.conf/candidate.conf"
-installed >"${out}/after.txt"
+installed >"${out}/after.txt" || all "the system does not answer after the update"
 while read -r cpv p; do
 	if ! grep -q " ${p//./\\.}$" "${out}/before.txt"; then
 		vm_msg "not tried: ${cpv}"
@@ -96,14 +98,16 @@ while read -r cpv p; do
 	fi
 done <"${out}/new.txt"
 smoke after
+grep -q ' packages failed$' "${out}/smoke-after.log" || all "the programs cannot be tried after the update"
 comm -13 "${out}/smoke-before.txt" "${out}/smoke-after.txt" |
 	while read -r p what; do printf '%s\t%s does not start\n' "${p}" "${what}"; done | tee -a "${out}/broken.tsv"
 
+guest "sudo yoi remove --yes --force app-misc/tmux" >/dev/null 2>&1 || true # desktop-test.sh installs it itself
 guest "sudo poweroff" || true
 vm_wait_exit "${qpid}" "$(vm_timeout 180)" || all "no power-off after the update"
 boot after || all "the system does not start after the update"
 kernel=$(sed -n 's|^sys-kernel/vanilla-kernel-\(\S*\) .*|\1|p' "${out}/new.txt")
-running=$(guest uname -r)
+running=$(guest uname -r) || all "the system does not answer after the restart"
 [[ -z ${kernel} || ${running} == "${kernel%-r*}-dist" ]] || all "the kernel ${kernel} does not start, but ${running}"
 guest "sudo poweroff" || true
 vm_wait_exit "${qpid}" "$(vm_timeout 180)" || all "no power-off after the restart"

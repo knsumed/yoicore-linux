@@ -266,7 +266,7 @@ set_list() {
 # without being installed: what it blocks may be there.  When emerge refuses a set
 # without a member to blame (a conflict between dependencies), each half is tried.
 build_set() {
-	local name=$1 file=$2 opts=$3 out rc=0 p found aside=() started members half i
+	local name=$1 file=$2 opts=$3 out rc=0 p found aside=() started members half i atom
 	out=$(mktemp)
 	for _ in $(seq 20); do
 		rc=0
@@ -297,10 +297,12 @@ build_set() {
 		fi
 	fi
 	for p in "${aside[@]}"; do
-		# Not installed here: a runtime dependency may block the builder's own packages (qpaeq: pulseaudio-daemon, pipewire).
-		CHROOT_DIR=${B} in_chroot -c "{ emerge --oneshot --onlydeps ${p} ||
-			emerge --oneshot --onlydeps --onlydeps-with-rdeps=n ${p}; } && emerge --buildpkgonly ${p}" ||
-			{ log "failed alone: ${p}"; rc=1; }
+		for atom in $(grep -P "^=\Q${p}\E-\d" "${file}" || echo "${p}"); do # the version that the list names
+			# Not installed here: a runtime dependency may block the builder's own packages (qpaeq: pulseaudio-daemon, pipewire).
+			CHROOT_DIR=${B} in_chroot -c "{ emerge --oneshot --onlydeps ${atom} ||
+				emerge --oneshot --onlydeps --onlydeps-with-rdeps=n ${atom}; } && emerge --buildpkgonly ${atom}" ||
+				{ log "failed alone: ${atom}"; rc=1; }
+		done
 	done
 	return "${rc}"
 }
@@ -384,7 +386,7 @@ build_sets() {
 		echo "state=continue"
 		return
 	fi
-	if [[ ${next} == "done" || ${from} == */* ]]; then
+	if [[ ${next} == "done" ]]; then
 		echo "state=done"
 		return
 	fi

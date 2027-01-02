@@ -55,3 +55,9 @@ def test_the_member_that_asked_for_one_side_of_a_blocker():
            '    m/pulse required by (m/pulse-ctl-1.70-r1:0/0::yoicore, ebuild scheduled for merge) USE=""\n')
     assert ec.culprits(out, {"m/songrec", "m/pulse-ctl"}) == ["m/pulse-ctl"]
     assert ec.culprits(out, {"m/other"}) == []
+
+
+def test_digits_in_a_name_are_no_version():
+    for atom in ("media-fonts/font-adobe-100dpi", "=media-fonts/font-adobe-100dpi-1.0.4-r1", "media-fonts/font-adobe-100dpi:0"):
+        assert ec.package(atom) == "media-fonts/font-adobe-100dpi"
+    assert ec.package("=x11-libs/gtk+-3.24.5_p1-r2") == "x11-libs/gtk+"

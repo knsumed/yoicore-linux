@@ -2,6 +2,7 @@
 #   plan     the newer versions (tools/watch.py) as recipes, our changes kept;
 #   build    two rounds on up to four runners (auto-update-build.yml);
 #   gate     what was not built, or would break a published package, stays out;
+#   sign     the packages, where no build ran;
 #   try      an installed system with KDE Plasma takes the updates, starts again
 #            and passes the desktop test (tests/vm/candidate-test.sh);
 #   publish  recipes to main, binpkgs to the binhost.
@@ -27,6 +28,9 @@ permissions:
 concurrency:
   group: auto-update
   cancel-in-progress: false
+defaults:
+  run:
+    shell: bash # with pipefail
 env:
   STAGE3_CHAIN: '50409245817' # as in binpkgs.yml
   IMAGE_CHAIN: '50642388643'  # as in monthly-iso.yml
@@ -36,12 +40,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: work/stage3 # part of the name of the cache
+          key: stage3-${{ env.STAGE3_CHAIN }}
+          fail-on-cache-miss: true
       - run: sudo mkdir -p /mnt/ckpt && sudo chown "$USER" /mnt/ckpt
       - uses: actions/cache/restore@v4
         with:
           path: /mnt/ckpt
           key: img-${{ env.IMAGE_CHAIN }}-none
           restore-keys: img-${{ env.IMAGE_CHAIN }}-
+          fail-on-cache-miss: true
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -86,7 +96,6 @@ jobs:
       round: 1
       jobs: ${{ needs.plan.outputs.jobs }}
       stage3_chain: ${{ needs.plan.outputs.stage3 }}
-    secrets: inherit
   second:
     needs: [plan, first]
     if: ${{ !cancelled() && needs.first.result != 'skipped' }}
@@ -95,7 +104,6 @@ jobs:
       round: 2
       jobs: ${{ needs.plan.outputs.jobs }}
       stage3_chain: ${{ needs.plan.outputs.stage3 }}
-    secrets: inherit
   gate:
     needs: [plan, first, second]
     if: ${{ !cancelled() && needs.first.result != 'skipped' }}
@@ -128,13 +136,63 @@ jobs:
           { echo '```'; cat gate.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
+          name: unsigned
+          path: candidate
+          retention-days: 3
+          compression-level: 0
+  # On a machine of its own: the builds run code that nobody has read, and never see the keys.
+  sign:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: unsigned
+      - name: Prepare the runner
+        run: |
+          sudo tests/ci/bootstrap-step.sh prepare
+          sudo mkdir -p work/stage3 && sudo chown -R "$USER" work
+      - uses: actions/cache/restore@v4
+        with:
+          path: work/stage3
+          key: stage3-${{ env.STAGE3_CHAIN }}
+          fail-on-cache-miss: true
+      - name: Sign
+        env:
+          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
+          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
+        run: |
+          python3 tools/binhost_flat.py unsigned flat
+          cp -rL flat candidate
+          cp unsigned/gate.json candidate
+          n=$(grep -c '^CPV: ' flat/Packages || true)
+          [ "$n" != 0 ] || exit 0
+          [ -n "$YOI_SUBKEYS" ] || { echo "the signing keys are not set (docs/signing.md)"; exit 1; }
+          sudo tests/ci/images-step.sh unpack /nonexistent work/stage3
+          (umask 077
+           printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
+           printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase")
+          sudo env YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase" \
+            tests/ci/images-step.sh sign "$PWD/candidate"
+          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
+          sudo chown -R "$USER" candidate
+          [ "$(python3 tools/binhost_signed_index.py flat/Packages candidate)" = "$n" ]
+      - uses: actions/upload-artifact@v4
+        with:
           name: candidate
           path: candidate
           retention-days: 3
           compression-level: 0
   try:
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.result == 'success' }}
+    needs: sign
+    if: ${{ !cancelled() && needs.sign.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -184,7 +242,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
   publish:
-    needs: [plan, gate, try]
+    needs: [sign, try]
     if: ${{ !cancelled() && needs.try.result == 'success' && !inputs.dry_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350

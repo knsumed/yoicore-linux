@@ -73,23 +73,15 @@ jobs:
       - name: Build
         id: build
         if: ${{ !steps.before.outputs.skip }}
-        env:
-          YOI_SUBKEYS: ${{ secrets.YOI_SUBKEYS }}
-          YOI_KEY_PASSPHRASE: ${{ secrets.YOI_KEY_PASSPHRASE }}
         run: |
           set -o pipefail
-          umask 077
-          [ -n "$YOI_SUBKEYS" ] || { echo "the signing keys are not set (docs/signing.md)"; exit 1; }
-          printf '%s\n' "$YOI_SUBKEYS" > "$RUNNER_TEMP/subkeys.asc"
-          printf '%s' "$YOI_KEY_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
           list=$(jq -r --argjson n "$JOB" '.jobs[$n] | join(" ")' "$RUNNER_TEMP/plan/plan.json")
-          # Limited, so that a big compilation ends and not the runner.
-          sudo systemd-run --scope --quiet -p MemoryMax=14G env YOI_SUBKEYS_FILE="$RUNNER_TEMP/subkeys.asc" \
-            YOI_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase" tests/ci/images-step.sh sets "$list" 290 | tee -a "$GITHUB_OUTPUT"
-          rm -f "$RUNNER_TEMP/subkeys.asc" "$RUNNER_TEMP/passphrase"
+          # Limited, so that a big compilation ends and not the runner.  No signing keys here: nobody
+          # has read the code that runs now (the job "sign" of auto-update.yml).
+          sudo systemd-run --scope --quiet -p MemoryMax=14G tests/ci/images-step.sh sets "$list" 290 | tee -a "$GITHUB_OUTPUT"
       - name: Keep what is new
         id: keep
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.build.outputs.state != 'failed' }}
         run: |
           sudo mkdir -p /mnt/yoi/var/cache/{binpkgs,harvest}
           sudo chown -R "$USER" /mnt/yoi/var/cache/{binpkgs,harvest}
