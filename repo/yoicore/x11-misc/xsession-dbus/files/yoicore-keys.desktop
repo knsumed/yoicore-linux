@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Keys for volume, brightness and screenshots
+Exec=/usr/libexec/yoicore-keys
+Icon=preferences-desktop-keyboard
+NoDisplay=true
+# These have their own.
+NotShowIn=KDE;GNOME;GNOME-Flashback;XFCE;X-Cinnamon;Cinnamon;MATE;LXQt;Budgie;Pantheon;COSMIC;Enlightenment;Moksha;UKUI;

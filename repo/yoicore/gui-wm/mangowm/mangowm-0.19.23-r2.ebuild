@@ -81,6 +81,18 @@ src_prepare() {
 
 		exec_once=waybar
 		exec_once=dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP && dex --autostart --environment mango
+		# volume, brightness, media and Print keys
+		bindl=NONE,XF86AudioRaiseVolume,spawn,wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+		bindl=NONE,XF86AudioLowerVolume,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+		bindl=NONE,XF86AudioMute,spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+		bindl=NONE,XF86AudioMicMute,spawn,wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+		bindl=NONE,XF86MonBrightnessUp,spawn,brightnessctl set 5%+
+		bindl=NONE,XF86MonBrightnessDown,spawn,brightnessctl set 5%-
+		bindl=NONE,XF86AudioPlay,spawn,playerctl play-pause
+		bindl=NONE,XF86AudioPause,spawn,playerctl play-pause
+		bindl=NONE,XF86AudioNext,spawn,playerctl next
+		bindl=NONE,XF86AudioPrev,spawn,playerctl previous
+		bind=NONE,Print,spawn,grim
 	EOF
 }
 

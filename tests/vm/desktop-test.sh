@@ -488,10 +488,11 @@ controls() { # the keys of every keyboard, and a place to join a network or pair
 		for k in volumeup:'0\.(4[1-9]|[5-9])' volumedown:'0\.(3|40)' audiomute:MUTED audiomute:'[0-9]$'; do
 			want=${k#*:}
 			press "${k%%:*}" >&2
-			volume | tee /dev/stderr | grep -qE "${want}" || echo "key ${k%%:*}" >&3
+			volume | tee -a /dev/stderr | grep -qE "${want}" || echo "key ${k%%:*}" >&3
 		done
 		guest 'touch before-print' || true
 		press print >&2
+		[[ ${desktop} != niri ]] || press ret >&2 # its own choice of a region: the whole screen
 		guest 'bash -s' >&2 <<'SH' || echo "key print" >&3
 . ./session-env.sh
 sleep 4
@@ -502,6 +503,9 @@ SH
 		screenshot controls >&2 || true
 		press esc >&2; press esc >&2
 		guest 'pkill "spectacle|gnome-screensho|xfce4-screensho|mate-screenshot|screengrab"' || true
+		[[ ${desktop} != gnome ]] || # "Power Off" of its menu: on the shell's own bus
+			guest '. ./session-env.sh; gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager \
+				--method org.gnome.SessionManager.CanShutdown' | tee -a /dev/stderr | grep -q true || echo "power off in the menu" >&3
 		case ${desktop} in
 		kde | gnome | cosmic | cinnamon | pantheon | advina | dms) ;; # in their own panel
 		*) guest 'pgrep -af nm-applet' >&2 || echo "no window for Wi-Fi" >&3

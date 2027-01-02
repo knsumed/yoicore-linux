@@ -112,6 +112,17 @@ src_install() {
 		    modifiers:
 		      - primary
 		    key: d
+		  - {command: wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+, action: down, modifiers: [], key: XF86AudioRaiseVolume}
+		  - {command: wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-, action: down, modifiers: [], key: XF86AudioLowerVolume}
+		  - {command: wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle, action: down, modifiers: [], key: XF86AudioMute}
+		  - {command: wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle, action: down, modifiers: [], key: XF86AudioMicMute}
+		  - {command: brightnessctl set 5%+, action: down, modifiers: [], key: XF86MonBrightnessUp}
+		  - {command: brightnessctl set 5%-, action: down, modifiers: [], key: XF86MonBrightnessDown}
+		  - {command: playerctl play-pause, action: down, modifiers: [], key: XF86AudioPlay}
+		  - {command: playerctl play-pause, action: down, modifiers: [], key: XF86AudioPause}
+		  - {command: playerctl next, action: down, modifiers: [], key: XF86AudioNext}
+		  - {command: playerctl previous, action: down, modifiers: [], key: XF86AudioPrev}
+		  - {command: grim, action: down, modifiers: [], key: Print}
 		startup_apps:
 		  - command: waybar
 		    restart_on_death: true

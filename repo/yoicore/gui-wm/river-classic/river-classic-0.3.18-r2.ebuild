@@ -71,6 +71,7 @@ src_prepare() {
 		# yoiCore: launcher, panel, and the programs of /etc/xdg/autostart
 		# (sound, network, passwords)
 		riverctl map normal Super D spawn fuzzel
+		riverctl map normal None Print spawn grim
 		dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP
 		waybar &
 		dex --autostart --environment river &

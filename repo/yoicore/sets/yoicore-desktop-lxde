@@ -20,7 +20,7 @@ media-fonts/dejavu
 media-fonts/noto
 media-fonts/noto-emoji
 media-gfx/gpicview
-media-gfx/scrot
+media-gfx/gnome-screenshot
 media-libs/libcanberra
 media-libs/libheif
 media-libs/libpulse

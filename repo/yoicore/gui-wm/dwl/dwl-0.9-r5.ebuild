@@ -59,6 +59,11 @@ BDEPEND="
 "
 
 src_prepare() {
+	# yoiCore: volume, brightness, media and Print keys
+	grep -q '^#define SHCMD' config.def.h || die
+	sed -i '/^static const Key keys\[\] = {$/r '"${FILESDIR}"'/keys.h' config.def.h || die
+	grep -q XF86AudioMute config.def.h || die
+
 	restore_config config.h
 
 	default

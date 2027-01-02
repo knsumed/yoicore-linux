@@ -115,7 +115,9 @@ src_prepare() {
 		-e 's/^command_launcher = wofi$/& --show drun/' \
 		-e 's/^command_logout = wlogout$/command_logout = (echo Stay; echo Log out) | wofi --dmenu | grep -qx "Log out" \&\& pkill -x wayfire/' \
 		-e 's/light -A 5$/brightnessctl set 5%+/' -e 's/light -U 5$/brightnessctl set 5%-/' \
-		wayfire.ini || die
+		-e 's/KEY_PRINT$/KEY_SYSRQ/' -e '/^command_screenshot/s/\.webp$/.png/' \
+		wayfire.ini || die # the Print key of keyboards is KEY_SYSRQ
+	grep -q KEY_SYSRQ wayfire.ini || die
 
 	# yoiCore: an empty layout means XKB_DEFAULT_LAYOUT, the one of the installer
 	sed -i -e '/<option name="xkb_layout"/,/<\/option>/s|<default>us</default>|<default></default>|' \
