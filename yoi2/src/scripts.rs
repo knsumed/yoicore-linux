@@ -493,13 +493,19 @@ fn installed(root: &Path, atom: &str) -> bool {
     })
 }
 
+/// Names another distribution.
+fn foreign(text: &str) -> bool {
+    ["gentoo", "portage"].iter().any(|w| text.to_lowercase().contains(w))
+}
+
 /// The messages, as Portage shows them.
 fn show(root: &Path, says: &[Say]) {
     let mut header = Some("Install additional packages for optional runtime features:");
     for s in says {
         match s {
             // As `__yoi_messages` of Portage (C104).
-            Say::Text(t) if ["gentoo", "portage"].iter().any(|w| t.to_lowercase().contains(w)) => {}
+            Say::Text(t) if foreign(t) => {}
+            Say::Optional(what, any) if foreign(what) || any.iter().any(|a| foreign(a)) => {}
             Say::Text(t) => crate::say!(" * {t}"),
             Say::Header(h) => header = Some(h),
             Say::Optional(what, any) if !any.iter().any(|all| all.split(' ').all(|a| installed(root, a))) => {
