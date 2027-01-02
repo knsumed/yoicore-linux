@@ -428,7 +428,7 @@ fi
 sleep 30
 sudo dmesg | grep 'PM: suspend exit'
 pgrep -a '^(swaylock|i3lock|hyprlock)' >locked.log || true
-s=$(loginctl show-seat seat0 -p ActiveSession --value)
+s=$(loginctl show-seat seat0 -p ActiveSession --value) || echo "no seat: $?"
 # Nobody: the second login screen of Pantheon could not use the dead graphics card.
 [[ -z $s ]] || loginctl show-session "$s" -p Id -p Class -p Desktop -p LockedHint
 pgrep -af 'kscreenlocker|screensaver|gtklock|advina-lock|gnome-shell' || true
