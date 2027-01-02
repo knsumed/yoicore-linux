@@ -201,6 +201,10 @@ src_install() {
 	insinto /etc/${PN}
 	newins examples/chrony.conf.example1 chrony.conf
 
+	# yoiCore: it asks the time as soon as the network is there
+	exeinto /usr/lib/NetworkManager/dispatcher.d
+	newexe examples/chrony.nm-dispatcher.onoffline 20-chrony-onoffline
+
 	docinto examples
 	dodoc examples/*.example*
 

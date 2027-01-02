@@ -7,6 +7,7 @@ Usage: yoi-welcome [--first] [home|updates|apps|games|desktop|pc|repair|help]
 --first: only if it was never opened (the start at the first login).
 """
 import datetime
+import grp
 import json
 import os
 import re
@@ -185,13 +186,21 @@ def has(source, root="/"):
     return folder.is_dir() and any(pattern.fullmatch(p.name) for p in folder.iterdir())
 
 
+def administrator():
+    try:
+        return grp.getgrnam("wheel").gr_gid in os.getgroups()
+    except KeyError:
+        return False
+
+
 def jobs(sources):
-    """The commands that install these; Flathub's ask for no password."""
+    """The commands that install these. Flatpak lets an administrator install without a password, and
+    with -y it does not ask another user for one: pkexec does."""
     words = " ".join(sources).split()
     own = [w for w in words if "/" in w]
     flat = [w for w in words if "/" not in w]
     return (([["pkexec", HELPER, "install", *own]] if own else [])
-            + ([["flatpak", "install", "-y", "--noninteractive", "flathub", *flat]] if flat else []))
+            + ([[*([] if administrator() else ["pkexec"]), "flatpak", "install", "-y", "--noninteractive", "flathub", *flat]] if flat else []))
 
 
 def updated(text):
@@ -416,7 +425,6 @@ class Window(QWidget):
 
         nav = QWidget(objectName="nav")
         nav.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        nav.setFixedWidth(200)
         column = QVBoxLayout(nav)
         column.setContentsMargins(10, 16, 10, 16)
         column.setSpacing(4)
@@ -424,7 +432,14 @@ class Window(QWidget):
         logo.setFixedSize(72, 68)
         column.addWidget(logo, 0, Qt.AlignmentFlag.AlignHCenter)
         column.addSpacing(10)
-        middle.addWidget(nav)
+        # Full HD at 200 % with the status bar open: not enough height for all the buttons.
+        self.nav_area = QScrollArea()
+        self.nav_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.nav_area.setWidgetResizable(True)
+        self.nav_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav_area.setFixedWidth(200)
+        self.nav_area.setWidget(nav)
+        middle.addWidget(self.nav_area)
         self.stack = QStackedWidget()
         middle.addWidget(self.stack, 1)
         self.tabs = QButtonGroup(self)
@@ -448,6 +463,7 @@ class Window(QWidget):
     def open(self, key):
         self.tabs.button(self.pages[key]).setChecked(True)
         self.tabs.button(self.pages[key]).setFocus()
+        self.nav_area.ensureWidgetVisible(self.tabs.button(self.pages[key]))
 
     def show_page(self, n):
         self.stack.setCurrentIndex(n)

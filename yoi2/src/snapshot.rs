@@ -381,6 +381,12 @@ impl Store {
         self.make_room(KEEP, &spare.into_iter().collect::<Vec<_>>(), &|| Ok(0), size + DISK_FREE)
     }
 
+    /// Deletes all versions but the newest, and waits for the space.
+    pub fn keep_newest(&self, spare: Option<u32>) -> Result<(), String> {
+        self.make_room(1, &spare.into_iter().collect::<Vec<_>>(), &|| Ok(0), 0)?;
+        cmd("btrfs", &["subvolume", "sync", &self.top.to_string_lossy()]).map(|_| ())
+    }
+
     /// Keeps the system as it is now.
     pub fn take(&self, reason: &str) -> Result<u32, String> {
         self.make_room(KEEP - 1, &[], &|| Ok(sizes(&files(&self.boot)?) + BOOT_FREE), DISK_FREE)?;

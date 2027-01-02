@@ -23,6 +23,9 @@ def test_jobs():
     j = W["jobs"](["a/b c/d", "org.x.Y"])
     assert j[0][-3:] == ["install", "a/b", "c/d"] and j[1][-2:] == ["flathub", "org.x.Y"]
     assert len(W["jobs"](["org.x.Y"])) == 1
+    for wheel, first in ((True, "flatpak"), (False, "pkexec")):
+        W["jobs"].__globals__["administrator"] = lambda: wheel
+        assert W["jobs"](["org.x.Y"])[0][0] == first
 
 
 def test_found():

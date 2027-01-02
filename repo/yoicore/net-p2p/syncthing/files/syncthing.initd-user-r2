@@ -20,5 +20,6 @@ depend() {
 }
 
 start_pre() {
+	mkdir -p "${SYNCTHING_LOGFILE%/*}"
 	checkpath -q -f -o "${command_user}" "${SYNCTHING_LOGFILE}"
 }

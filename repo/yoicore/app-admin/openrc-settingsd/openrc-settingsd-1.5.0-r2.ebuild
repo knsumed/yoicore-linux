@@ -37,6 +37,11 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+PATCHES=(
+	# yoiCore: a change of time zone in KDE switched the time service off
+	"${FILESDIR}"/${P}-ntp.patch
+)
+
 src_configure() {
 	local emesonargs=(
 		-Dopenrc=enabled

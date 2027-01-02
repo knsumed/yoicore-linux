@@ -398,7 +398,7 @@ pub fn fetch_all(client: &Client, list: &[Job], jobs: usize, quiet: bool, then: 
                         if full || e.kind() == io::ErrorKind::NotConnected || line && failed.fetch_add(1, Ordering::Relaxed) >= 2 {
                             *next.lock().unwrap() = list.len(); // the others would fail too
                         }
-                        let why = if full { "the disk is full (`yoi clean` frees the downloads)".into() } else { e.to_string() };
+                        let why = if full { "the disk is full (`sudo yoi clean` makes room)".into() } else { e.to_string() };
                         let mut errors = errors.lock().unwrap();
                         if !errors.contains(&why) {
                             errors.push(why);

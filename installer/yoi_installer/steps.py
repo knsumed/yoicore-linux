@@ -197,9 +197,10 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     # --- 4. chroot ------------------------------------------------------------------------------
     steps += [
         run("Mount /proc", "mount", "--types", "proc", "/proc", t / "proc"),
-        run("Mount /sys", "mount", "--rbind", "/sys", t / "sys"),
-        run("Mount /dev", "mount", "--rbind", "/dev", t / "dev"),
-        run("Mount /run", "mount", "--bind", "/run", t / "run"),
+        # rslave: unmounting them at the end must not unmount those of the running system
+        run("Mount /sys", "mount", "--rbind", "--make-rslave", "/sys", t / "sys"),
+        run("Mount /dev", "mount", "--rbind", "--make-rslave", "/dev", t / "dev"),
+        run("Mount /run", "mount", "--bind", "--make-rslave", "/run", t / "run"),
         chroot(plan, "Generate locales", "locale-gen"),
         chroot(plan, "Apply environment", "env", "PORTAGE_CONFIGROOT=/usr/share/yoicore/engine",
                "/usr/lib/yoi/env-update"),

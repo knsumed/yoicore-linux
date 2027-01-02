@@ -1609,3 +1609,50 @@ fn an_argument_that_is_not_utf8_is_refused() {
     let out = Command::new(env!("CARGO_BIN_EXE_yoi")).arg("search").arg(std::ffi::OsStr::from_bytes(b"c\xe9")).output().unwrap();
     assert_eq!(out.status.code(), Some(2), "{}", String::from_utf8_lossy(&out.stderr));
 }
+
+#[test]
+fn wrong_words_get_a_short_answer() {
+    let w = World::new("wrongwords");
+    for (args, want) in [
+        (&["uninstall", "vlc"][..], "Did you mean remove?"),
+        (&["upgrade"], "Did you mean update?"),
+        (&["autoremove"], "Did you mean remove --unneeded?"),
+        (&["search"], "search needs a word"),
+        (&["-S", "vlc"], "unknown option -S (see yoi --help)"),
+    ] {
+        let (ok, text) = w.yoi(args);
+        assert!(!ok && text.contains(want) && text.lines().count() == 1, "{args:?}: {text}");
+    }
+}
+
+#[test]
+fn a_python_module_is_not_the_program() {
+    let mut w = World::new("sidenote");
+    w.publish("dev-python/steam-1", "", "A module", &[]);
+    w.publish("app-misc/game-1", "", "A game", &[]);
+    w.ok(&["refresh"]);
+    assert!(w.ok(&["--dry-run", "install", "steam"]).contains("note: steam is dev-python/steam here"));
+    assert!(!w.ok(&["--dry-run", "install", "game"]).contains("flatpak search"));
+    assert!(!w.ok(&["--dry-run", "install", "dev-python/steam"]).contains("flatpak search"));
+}
+
+#[test]
+fn the_server_that_can_read_the_database_stays() {
+    let mut w = World::new("olddatabase");
+    w.publish_as("dev-db/postgresql-18.1", "SLOT: 18", &[], &|m| m.to_vec());
+    w.ok(&["refresh"]);
+    w.ok(&["install", "postgresql"]);
+    let data = w.root().join("var/lib/postgresql/18/data");
+    fs::create_dir_all(&data).unwrap();
+    let profile = w.root().join("usr/share/yoicore/repo/profiles/yoicore/amd64");
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(profile.join("packages"), "*sys-apps/base\n").unwrap();
+    w.publish_as("dev-db/postgresql-19.1", "SLOT: 19", &[], &|m| m.to_vec());
+    w.ok(&["refresh"]);
+    w.ok(&["install", "postgresql"]);
+    assert_eq!(w.ok(&["unneeded"]), "");
+    w.ok(&["remove", "--unneeded"]);
+    assert!(w.ok(&["list"]).contains("18.1"));
+    fs::remove_dir_all(&data).unwrap();
+    assert_eq!(w.ok(&["unneeded"]), "dev-db/postgresql-18.1\n");
+}

@@ -824,7 +824,7 @@ impl Scripts {
     /// Portage's `env-update`, next to its `ebuild` or in PATH: /etc/env.d
     /// goes into /etc/profile.env and /etc/ld.so.conf.
     pub fn env_update(&self, root: &Path, later: bool, notes: &mut Notes) {
-        const FAILED: &str = "/etc/env.d changed: run env-update";
+        const FAILED: &str = "/etc/env.d changed: run sudo /usr/lib/yoi/env-update";
         let tool = self.ebuild.as_ref().and_then(|e| {
             Some(e.with_file_name("env-update")).filter(|p| p.is_file()).or_else(|| find_in_path("env-update"))
         });

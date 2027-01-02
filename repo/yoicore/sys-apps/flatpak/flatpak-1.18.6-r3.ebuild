@@ -136,5 +136,10 @@ pkg_postinst() {
 	# user sees no Flathub.
 	if [[ -z ${ROOT} ]]; then
 		flatpak remotes >/dev/null || ewarn "Flathub is not set up yet: run \"flatpak remotes\" as root"
+		# It reads that file only once: a renewed key comes this way.
+		if flatpak remotes --system --show-disabled --columns=name | grep -qx flathub; then
+			sed -n 's/^GPGKey=//p' /usr/share/flatpak/remotes.d/flathub.flatpakrepo | base64 -d |
+				flatpak remote-modify --system --gpg-import=- flathub || ewarn "Flathub's key was not renewed"
+		fi
 	fi
 }

@@ -5,3 +5,5 @@ INACTIVE=-1
 EXPIRE=
 SHELL=/bin/bash
 SKEL=/etc/skel
+# No mail server by default
+CREATE_MAIL_SPOOL=no

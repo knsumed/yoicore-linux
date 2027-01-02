@@ -34,6 +34,10 @@
 <pre>sha256sum --check SHA256SUMS</pre>
 <p>On Windows. The long number must be the one written in <code>SHA256SUMS</code>:</p>
 <pre>certutil -hashfile yoicore-DATE-x86_64.iso SHA256</pre>
+<p>Optional, to check who made it: download also <code>SHA256SUMS.asc</code> and <a href="https://github.com/knsumed/yoicore-linux/tree/main/repo/yoicore/sec-keys/openpgp-keys-yoicore/files">our public key</a>, the newest file. The first command must print <code>3022F7B2AA988975D6DED69862AA530BB3678F63</code>, the last one "Good signature". Its warning about a key that is not certified is normal.</p>
+<pre>gpg --show-keys yoicore-20261224.asc
+gpg --import yoicore-20261224.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS</pre>
 <h2>2. Write it to a USB stick</h2>
 <p>Everything on the stick is lost.</p>
 <p>On Windows or macOS, use <a href="https://etcher.balena.io">balenaEtcher</a>, which is free: choose the ISO, choose the stick, Flash. Windows may then ask to format the stick: answer Cancel. With Rufus, choose "DD Image" when it asks.</p>

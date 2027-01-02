@@ -317,6 +317,11 @@ swapon --show | grep zram || bad=1
 for s in avahi-daemon cupsd ipp-usb cronie; do rc-service "$s" status || bad=1; done
 gdbus call --system --dest org.freedesktop.timedate1 --object-path /org/freedesktop/timedate1 \
 	--method org.freedesktop.DBus.Properties.Get org.freedesktop.timedate1 Timezone || bad=1
+for p in NTP CanNTP; do
+	gdbus call --system --dest org.freedesktop.timedate1 --object-path /org/freedesktop/timedate1 \
+		--method org.freedesktop.DBus.Properties.Get org.freedesktop.timedate1 $p | grep true || bad=1
+done
+findmnt -no PROPAGATION / | grep shared || bad=1
 sudo /etc/cron.weekly/fstrim || bad=1
 truncate -s 64M stick
 mkfs.exfat stick && sudo mount -o loop stick /mnt && sudo umount /mnt || bad=1

@@ -150,3 +150,9 @@ def test_signing_keys_are_extended_six_months_before():
     keys = "pub:-:255:22:AAAA:1:::-:::cSC:\nsub:-:255:22:BBBB:1:1829625870:::::s:\nsub:-:255:22:CCCC:1::::::s:"
     assert watch.expiring(keys, 1829625870 - 200 * 86400) == []
     assert "BBBB: extend it before 2027-12-24" in watch.expiring(keys, 1829625870 - 100 * 86400)[0]
+
+
+def test_flathub_key():
+    ours = "Url=https://x/\nGPGKey=AAAA\n"
+    assert watch.flathub_key(ours, "GPGKey=AAAA\r\nUrl=https://y/") == []
+    assert len(watch.flathub_key(ours, "GPGKey=BBBB\n")) == 1

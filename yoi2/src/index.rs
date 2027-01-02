@@ -351,9 +351,14 @@ impl Index {
         ends.into_iter().map(line).filter(|_| !name.contains(['/', '\n'])).collect()
     }
 
-    /// Names close to `name`, for a mistyped word; closest first, three at most.
+    /// Names close to `name`, for a mistyped word; closest first, three at most:
+    /// programs, or else the rest.
     pub fn near(&self, name: &str) -> Vec<String> {
-        nearest(name, self.names.lines().filter_map(|cp| cp.rsplit('/').next()))
+        let names = |keep: fn(&str) -> bool| {
+            nearest(name, self.names.lines().filter(|cp| keep(cp)).filter_map(|cp| cp.rsplit('/').next()))
+        };
+        let programs = names(|cp| !side(cp));
+        if programs.is_empty() { names(side) } else { programs }
     }
 
     /// Packages whose name or description contains every term (any case),
@@ -484,7 +489,7 @@ fn order(cp: &str) -> (&str, &str) {
 }
 
 /// Libraries, modules, accounts and documentation, not programs.
-fn side(cp: &str) -> bool {
+pub fn side(cp: &str) -> bool {
     let cat = cp.split('/').next().unwrap_or("");
     let programs = ["dev-build", "dev-db", "dev-debug", "dev-lang", "dev-util", "dev-vcs"];
     ["acct-group", "acct-user", "app-alternatives", "app-doc", "app-emacs", "app-vim", "virtual", "x11-plugins"].contains(&cat)
@@ -500,24 +505,27 @@ pub fn main_ones(cps: Vec<&str>) -> Vec<&str> {
     if main.len() == 1 { main } else { cps }
 }
 
-/// The words of `list` that look like `word`: a letter or two away, or
-/// starting with it.
+/// The words of `list` that look like `word`: first those that start with
+/// `word-` (-bin before the others), then a letter or two away, or starting with it.
 pub fn nearest<'a>(word: &str, list: impl Iterator<Item = &'a str>) -> Vec<String> {
     let word = word.to_lowercase();
     let far = word.chars().count().div_ceil(4).min(2);
-    let mut found: Vec<(usize, &str)> = list
+    let mut found: Vec<(usize, usize, &str)> = list
         .filter_map(|w| {
+            if let Some(rest) = w.strip_prefix(word.as_str()).filter(|r| r.starts_with('-') && word.len() > 1) {
+                return Some((usize::from(rest != "-bin"), w.len(), w));
+            }
             let d = distance(&word, &w.to_lowercase());
             if d <= far {
-                Some((d, w))
+                Some((1 + d, 0, w))
             } else {
-                (word.len() > 2 && w.starts_with(&word)).then(|| (far + w.len() - word.len(), w))
+                (word.len() > 2 && w.starts_with(&word)).then(|| (1 + far + w.len() - word.len(), 0, w))
             }
         })
         .collect();
     found.sort();
     found.dedup();
-    found.into_iter().take(3).map(|(_, w)| w.to_string()).collect()
+    found.into_iter().take(3).map(|(.., w)| w.to_string()).collect()
 }
 
 /// Letters to add, drop, change or swap between `a` and `b`.
@@ -663,6 +671,8 @@ SIZE: 5
         assert_eq!(near("firefox"), ["firefox-bin"]);
         assert_eq!(near("gti"), ["git"]);
         assert!(near("blender").is_empty());
+        let names = ["ruff", "rst", "rush", "rust-vim-tool", "rust-bin", "rustup"];
+        assert_eq!(nearest("rust", names.into_iter()), ["rust-bin", "rust-vim-tool", "rst"]);
     }
 
     #[test]

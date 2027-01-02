@@ -1,0 +1,26 @@
+--- a/init.d/root.in
++++ b/init.d/root.in
+@@ -46,17 +46,13 @@
+ 		;;
+ 	esac
+ 
+-	case "$root_opts" in
+-		*,shared,*|*,rshared,*)
++	# docker and podman need it (-v /:/host:rslave), and systemd does it too
++	case "$RC_UNAME$root_opts" in
++		*,private,*|*,rprivate,*)
++		;;
++		Linux*)
+ 			ebegin "Making root filesystem shared"
+-			case "$RC_UNAME" in
+-				Linux)
+-					mount --make-rshared /
+-				;;
+-				*)
+-					ewarn "Ignoring 'shared' option for / on non-linux"
+-				;;
+-			esac
++			mount --make-rshared /
+ 			eend $? "Root filesystem could not be made shared"
+ 		;;
+ 	esac

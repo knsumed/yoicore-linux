@@ -147,7 +147,7 @@ packages; the sets are listed in [`repo/yoicore/sets`](../repo/yoicore/sets).
 | Files of a package | `yoi files NAME` | `pacman -Ql` |
 | Which package owns a file | `yoi owner /path/to/file` | `pacman -Qo` |
 | Check installed files | `sudo yoi check NAME` | `pacman -Qkk` |
-| Delete the downloaded packages (`yoi` keeps them only after an error or `--download-only`) | `sudo yoi clean` | `pacman -Scc` |
+| Delete the downloaded packages (`yoi` keeps them only after an error or `--download-only`); on btrfs it also offers to delete [earlier versions](#going-back) of the system | `sudo yoi clean` | `pacman -Scc` |
 | Go back to the system before an update (btrfs) | `sudo yoi rollback` | - |
 
 `yoi` is the only package manager, and it is written in Rust.
@@ -448,7 +448,7 @@ home folder. On an older installation, once: `chmod 700 ~`
 
 Every desktop comes with these (`@yoicore-daily`). Printers of the network and
 recent USB printers appear by themselves. VLC opens films and music. For
-LibreOffice: `sudo yoi install app-office/libreoffice-bin` (260 MB).
+LibreOffice: `sudo yoi install app-office/libreoffice-bin`.
 
 A system installed with `iso-20261227` or before gets them with these commands;
 with the first `iso-20261228`, only the first one is needed:
@@ -528,8 +528,11 @@ then the same two commands.
 
 ## Clock
 
-chrony keeps the clock right over the network. A system installed with an ISO of
-2026-12-27 or before does not have it:
+chrony keeps the clock right over the network. Before `app-admin/openrc-settingsd`
+1.5.0-r2, a change of the time zone in KDE's settings switched it off. After the
+update, tick "Set date and time automatically" there again, or use the last two of
+these commands. A system installed with an ISO of 2026-12-27 or before does not
+have chrony, and needs all three:
 
 ```sh
 sudo yoi install net-misc/chrony
@@ -598,6 +601,13 @@ yoiCore uses OpenRC, not systemd.
 
 System messages are in `/var/log` (sysklogd); there is no `journalctl`.
 
+### A new major version of PostgreSQL
+
+It cannot read the data of the old one, so `yoi` keeps the old server as long as
+`/var/lib/postgresql/OLD/data` is there. Move the data while both are installed,
+with `pg_dumpall` or `pg_upgrade`, then delete that directory:
+`sudo yoi remove --unneeded` removes the old server.
+
 ## Going back
 
 On btrfs, the installer's default since yoi-installer 0.1.0-r12, each
@@ -612,6 +622,9 @@ versions, fewer when the disk is nearly full.
 - **Stays as it is:** `/home`, the logs and the Flatpak programs. The rest goes
   back: packages, settings, passwords, and data in `/var/lib` such as databases
   and containers. The system you leave is kept as a version too.
+
+The versions hold disk space. When the disk is full, `sudo yoi clean` offers to
+delete all but the newest.
 
 This is not a backup: the versions are on the same disk. On ext4, or on a btrfs
 system installed before that, there are no versions. What always works:
@@ -633,6 +646,7 @@ system installed before that, there are no versions. What always works:
 | No graphical login | Ctrl+Alt+F1 for a text console, then `rc-status` and the files in `/var/log` |
 | Black screen with an old NVIDIA card | see [NVIDIA](#graphics-drivers-and-firmware) |
 | `yoi update`: "its key is expired" or an unknown key | the computer missed the change of our key. Download [our public key](https://github.com/knsumed/yoicore-linux/tree/main/repo/yoicore/sec-keys/openpgp-keys-yoicore/files) (the newest), check that `gpg --show-keys FILE` prints `3022F7B2AA988975D6DED69862AA530BB3678F63` first, then `sudo cp FILE /usr/share/openpgp-keys/yoicore.asc` |
+| Wrong keyboard layout after the installation | in your session: the keyboard settings of the desktop. For the text console, the login screen and sway, i3 or Hyprland, with the name of your layout instead of `fr`, then restart: `sudo sed -i 's/^keymap=.*/keymap="fr"/' /etc/conf.d/keymaps`, `sudo sed -i 's/"XkbLayout" ".*"/"XkbLayout" "fr"/' /etc/X11/xorg.conf.d/00-keyboard.conf` and `sudo sed -i 's/_LAYOUT=.*/_LAYOUT="fr"/' /etc/env.d/02keyboard && sudo /usr/lib/yoi/env-update`. A few names differ on the console: `uk` there is `gb` in the other two, `be-latin1` is `be`. The password of the disk encryption keeps its layout |
 | Forgotten password | the steps of the next line, then `passwd YOURNAME`, `exit` and `reboot`. A lost password of the disk encryption cannot be replaced |
 | No `sudo` any more | boot the ISO's shell entry. Its keyboard is US: type `loadkeys fr` (the name of your layout in the installer) first, or passwords are typed with the wrong keys. For this first command, press the keys `loqdkeys fr` on an AZERTY keyboard, `loadkezs de` on a QWERTZ one. Then `lsblk -f` shows the partition of yoiCore (btrfs or ext4); `mount -o subvol=@ PARTITION /mnt` (ext4: without `-o subvol=@`; encrypted: `cryptsetup open` first), then `chroot /mnt` |
 

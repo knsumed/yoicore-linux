@@ -58,6 +58,8 @@ RDEPEND="${CDEPEND}
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-22.04.62-gentoo-system-users.patch
+	# yoiCore: automatic login went to GDM's settings, also with LightDM
+	"${FILESDIR}"/${PN}-26.27.3-openrc-lightdm.patch
 )
 
 python_check_deps() {

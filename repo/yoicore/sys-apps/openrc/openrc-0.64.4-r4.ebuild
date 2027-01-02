@@ -56,6 +56,7 @@ PATCHES=(
 	"${FILESDIR}"/${P}-quiet-modules.patch
 	# the order of the services follows /etc/fstab and the runlevels (display-manager)
 	"${FILESDIR}"/${P}-depconfig.patch
+	"${FILESDIR}"/${P}-root-shared.patch
 )
 
 src_configure() {

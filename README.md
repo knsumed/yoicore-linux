@@ -60,6 +60,8 @@ larger, and an Internet connection for the desktop: a cable, or
    sha256sum --check SHA256SUMS
    ```
 
+   To check the signature too: [install page](https://yoicore.pages.dev/install), step 1.
+
 2. Boot it in QEMU:
 
    ```sh

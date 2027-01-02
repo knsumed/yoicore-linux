@@ -45,7 +45,7 @@ commands:
   unhold NAME...    let them be updated again
   rollback [N]      go back to the system before an update (no number: list
                     them; in one started from the boot menu: keep it)
-  clean             delete the downloaded packages
+  clean             delete the downloaded packages, and old versions of the system
   refresh           only download the package list
 
 options:
@@ -119,7 +119,7 @@ fn parse_args() -> Result<Opts, String> {
             "-h" | "--help" => return Err(USAGE.into()),
             "help" if o.command.is_empty() => return Err(USAGE.into()),
             "--version" => return Err(format!("yoi {}", env!("CARGO_PKG_VERSION"))),
-            s if s.starts_with('-') => return Err(format!("unknown option {s}\n\n{USAGE}")),
+            s if s.starts_with('-') => return Err(format!("unknown option {s} (see yoi --help)")),
             s if o.command.is_empty() => o.command = s.to_string(),
             s => o.args.push(s.to_string()),
         }
@@ -134,8 +134,12 @@ fn main() -> ExitCode {
     let o = match parse_args() {
         Ok(o) => o,
         Err(msg) => {
-            say!("{msg}");
-            return ExitCode::from(if msg.starts_with("usage") || msg.starts_with("yoi ") { 0 } else { 2 });
+            if msg.starts_with("usage") || msg.starts_with("yoi ") {
+                say!("{msg}");
+                return ExitCode::SUCCESS;
+            }
+            eprintln!("error: {msg}");
+            return ExitCode::from(2);
         }
     };
     unsafe extern "C" {
@@ -223,6 +227,11 @@ fn run(o: &Opts) -> Result<(), String> {
         "unhold" => unhold(o),
         "clean" => clean(o),
         "rollback" => rollback(o),
+        // The words of other package managers: the nearest of ours to
+        // "uninstall" is "install".
+        c @ ("uninstall" | "delete" | "purge" | "erase") => Err(format!("unknown command '{c}'. Did you mean remove?")),
+        "upgrade" => Err("unknown command 'upgrade'. Did you mean update?".into()),
+        "autoremove" => Err("unknown command 'autoremove'. Did you mean remove --unneeded?".into()),
         c => Err(match yoi2::index::nearest(c, COMMANDS.into_iter()).as_slice() {
             [] => format!("unknown command '{c}' (see yoi --help)"),
             near => format!("unknown command '{c}'. Did you mean {}?", near.join(", ")),
@@ -713,6 +722,12 @@ fn install(o: &Opts) -> Result<(), String> {
         .map(|w| r.target_atom(w))
         .collect::<Result<Vec<Atom>, String>>()?;
     let plan = r.install(&targets).map_err(|e| e.join("\n       "))?;
+    // `yoi install steam` finds a Python module, not the game store.
+    for (w, a) in words.iter().zip(&targets).filter(|(w, a)| !plan.steps.is_empty() && !w.contains('/') && yoi2::index::side(&a.cp())) {
+        if let Some(p) = idx.versions(&a.cp()).next() {
+            say!("note: {w} is {} here: {}. Programs that yoi does not have: flatpak search {w}", a.cp(), p.desc.trim_end_matches('.'));
+        }
+    }
     // Worked out while the packages come: nobody waits for it.
     let updates = (!plan.steps.is_empty() && !o.reinstall && !o.dry_run).then(|| std::thread::spawn(|| if r.any_update() { r.update_all().ok() } else { None }));
     for p in &plan.up_to_date {
@@ -865,7 +880,7 @@ fn keep_version(o: &Opts, n: usize, before: Option<u32>) -> Option<u32> {
 fn room_to_download(cache: &Path, size: u64, spare: Option<u32>) {
     // `yoi clean` may have removed the directory.
     let _ = fs::create_dir_all(cache);
-    if snapshot::free(cache).map_or(true, |free| free >= size) {
+    if snapshot::free(cache).is_ok_and(|free| free >= size) {
         return;
     }
     let room = || {
@@ -1306,7 +1321,7 @@ fn remove_one(o: &Opts, p: &Installed, owners: &mut Owners, scripts: &Scripts) -
 
 fn trouble(cpv: &str, e: io::Error) -> String {
     match e.kind() {
-        io::ErrorKind::StorageFull => format!("{cpv}: the disk is full, not installed (`yoi clean` frees the downloads)"),
+        io::ErrorKind::StorageFull => format!("{cpv}: the disk is full, not installed (`sudo yoi clean` makes room)"),
         // yoi's own messages name the package.
         _ if e.raw_os_error().is_none() && e.to_string().contains(cpv) => e.to_string(),
         _ => format!("{cpv}: {e}"),
@@ -1471,6 +1486,7 @@ fn remove(o: &Opts) -> Result<(), String> {
         // Every other package stays with what it needs, asked for or not.
         let mut keep = best_matching(inst, &roots_without(o, &sets)?);
         keep.extend(kernels::sort(&o.root, inst).0);
+        keep.extend(databases(o, inst));
         keep.extend((0..inst.len()).filter(|i| !extra.contains(i)));
         keep.retain(|i| !doomed.contains(i));
         let needed = resolve::needed(inst, keep, &doomed)?;
@@ -1548,9 +1564,17 @@ fn unneeded(o: &Opts) -> Result<(), String> {
     Ok(())
 }
 
+/// The PostgreSQL servers whose data is still there: a newer version cannot
+/// read it. shortcut: not seen when DATA_DIR of /etc/conf.d puts it elsewhere.
+fn databases(o: &Opts, inst: &[Installed]) -> Vec<usize> {
+    let data = |slot: &str| o.root.join("var/lib/postgresql").join(slot).join("data").is_dir();
+    (0..inst.len()).filter(|&i| cp_of(&inst[i].pkg.cpv) == "dev-db/postgresql" && data(inst[i].pkg.slot_name())).collect()
+}
+
 fn not_needed(o: &Opts, inst: &[Installed]) -> Result<Vec<usize>, String> {
     let mut keep = best_matching(inst, &roots_without(o, &[])?);
     keep.extend(kernels::sort(&o.root, inst).0);
+    keep.extend(databases(o, inst));
     let needed = resolve::needed(inst, keep, &BTreeSet::new())?;
     Ok((0..inst.len()).filter(|i| !needed.contains(i)).collect())
 }
@@ -1594,7 +1618,15 @@ fn clean(o: &Opts) -> Result<(), String> {
         _ => {}
     }
     if o.root == Path::new("/") && snapshot::running().is_some() {
-        Store::open()?.drop_downloads();
+        let store = Store::open()?;
+        store.drop_downloads();
+        let old = store.list().len().saturating_sub(1);
+        let s = if old == 1 { "" } else { "s" };
+        // Not with --yes, which only meant the downloads so far; no answer is a no.
+        if old > 0 && !o.yes && confirm(o, &format!("Also delete the {old} oldest version{s} of the system (the newest one stays)?")).unwrap_or(false) {
+            let spare = Unfinished::read(&o.root).ok().flatten().and_then(|u| u.version);
+            store.keep_newest(spare)?;
+        }
     }
     sync_disks(&o.root);
     let freed = snapshot::free(&cache_dir(o))?.saturating_sub(before);
@@ -1748,6 +1780,9 @@ fn check(o: &Opts) -> Result<(), String> {
 }
 
 fn search(o: &Opts) -> Result<(), String> {
+    if o.args.is_empty() {
+        return Err("search needs a word".into());
+    }
     let idx = load_index(o)?;
     let names = vdb::names(&o.root).map_err(|e| format!("installed packages: {e}"))?;
     let inst: HashSet<&str> = names.iter().map(|cpv| cp_of(cpv)).collect();

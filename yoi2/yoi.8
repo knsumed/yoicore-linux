@@ -68,7 +68,10 @@ Go back to the system before an update. Without a number: list them; in one
 started from the boot menu: keep it.
 .TP
 .B clean
-Delete the downloaded packages.
+Delete the downloaded packages. On btrfs, also offers to delete the versions
+of the system that
+.B update
+kept, except the newest.
 .TP
 .B refresh
 Only download the package list.

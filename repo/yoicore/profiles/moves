@@ -8,6 +8,10 @@
 # published before the renamed package: yoi reads the installed file. Until the
 # package list has only the new name, a line does nothing, unless the new
 # package has the old name as a blocker (!OLD): then it replaces it at once (C140).
+#
+# That blocker is a must (a test checks it): a computer that missed the time
+# between the two gets both in one update, still with its old copy of this file.
+# With the blocker, yoi leaves the renamed package for the next update.
 
 # The source build ended: its users get the binary package, which is kept up to date.
 move app-office/libreoffice app-office/libreoffice-bin

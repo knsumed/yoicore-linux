@@ -164,6 +164,13 @@ def expiring(colons: str, now: float) -> list[str]:
             for f in fields if f[0] == "sub" and f[6] and int(f[6]) - now < 180 * 86400]
 
 
+def flathub_key(ours: str, theirs: str) -> list[str]:
+    """Flathub renewed its key: computers need ours before the old one ends (C80)."""
+    def key(text: str) -> list[str]:
+        return [line for line in text.splitlines() if line.startswith("GPGKey=")]
+    return ["sys-apps/flatpak: Flathub has a new key, take its flathub.flatpakrepo"] if key(ours) != key(theirs) else []
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gentoo", type=Path)
@@ -188,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
     for asc in sorted((a.repo / "sec-keys/openpgp-keys-yoicore/files").glob("*.asc"))[-1:]:
         urgent += expiring(subprocess.run(["gpg", "--batch", "--show-keys", "--with-colons", asc], check=True,
                                           capture_output=True, text=True).stdout, time.time())
+    try:
+        ours = (a.repo / "sys-apps/flatpak/files/flathub.flatpakrepo").read_text()
+        with urllib.request.urlopen("https://dl.flathub.org/repo/flathub.flatpakrepo", timeout=60) as r:
+            urgent += flathub_key(ours, r.read().decode())
+    except OSError as e:
+        print(f"Flathub's key was not compared: {e}", file=sys.stderr)
     for eb in sorted(a.repo.glob("*/*/*.ebuild")):
         cp = f"{eb.parent.parent.name}/{eb.parent.name}"
         ver = ig.ebuild_version(eb.parent.name, eb)
