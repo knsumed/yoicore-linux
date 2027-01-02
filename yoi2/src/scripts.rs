@@ -33,6 +33,8 @@ pub struct Scripts {
     ebuild: Option<PathBuf>,
     /// What the scripts that were recognised ask for, for `finish`.
     hooks: Mutex<BTreeSet<Hook>>,
+    /// The icon themes that files came into or left, for `Hook::Icons`.
+    themes: Mutex<BTreeSet<String>>,
     /// Postinsts that make an initramfs: `finish` runs them, in this order.
     initramfs: Mutex<Vec<(Initramfs, PathBuf, String)>>,
     runner: Runner,
@@ -534,17 +536,17 @@ impl Scripts {
             Some(v) => Some(PathBuf::from(v)),
             None => Some(PathBuf::from(ENGINE)).filter(|p| p.is_file()).or_else(|| find_in_path("ebuild")),
         };
-        Scripts { ebuild, hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild, hooks: Mutex::default(), themes: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Runs scripts with this command (tests, or a Portage outside PATH).
     pub fn with(ebuild: PathBuf) -> Scripts {
-        Scripts { ebuild: Some(ebuild), hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild: Some(ebuild), hooks: Mutex::default(), themes: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Never runs anything (`--no-scripts`).
     pub fn none() -> Scripts {
-        Scripts { ebuild: None, hooks: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
+        Scripts { ebuild: None, hooks: Mutex::default(), themes: Mutex::default(), initramfs: Mutex::default(), runner: Runner::default() }
     }
 
     /// Starts Portage while the packages are fetched or read, if enough of
@@ -610,6 +612,9 @@ impl Scripts {
             let what = format!("{TMPFILES} --create {}", found.tmpfiles.join(" "));
             self.runner.later(Job { program, args, env: Vec::new(), root: root.into(), quiet: false }, what);
         }
+        if found.hooks.contains(&Hook::Icons) {
+            self.themes.lock().unwrap().extend(themes_in(&files).map(str::to_string));
+        }
         self.hooks.lock().unwrap().extend(found.hooks.into_iter().filter(|h| files.contains(h.dir())));
     }
 
@@ -641,9 +646,10 @@ impl Scripts {
         if hooks.remove(&Hook::Env) {
             self.env_update(root, false, &mut notes);
         }
+        let themes = &std::mem::take(&mut *self.themes.lock().unwrap());
         // At the same time: no kernel or initramfs has these caches in it.
         std::thread::scope(|s| {
-            let caches: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root))).collect();
+            let caches: Vec<_> = hooks.into_iter().map(|h| s.spawn(move || run_hook(h, root, themes))).collect();
             // After env-update: their scripts use the PATH of the new packages.
             // Only in memory: after a power cut before this, the next update
             // installs these packages again (`world::Unfinished`).
@@ -843,8 +849,14 @@ impl Scripts {
     }
 }
 
+/// The icon themes in a CONTENTS file.
+fn themes_in(contents: &str) -> impl Iterator<Item = &str> {
+    let paths = contents.split(Hook::Icons.dir()).skip(1);
+    paths.filter_map(|p| p.split(['/', '\n']).next()?.split(" -> ").next())
+}
+
 /// As the eclasses do it; a tool that is not installed has nothing to refresh.
-fn run_hook(hook: Hook, root: &Path) -> Result<(), String> {
+fn run_hook(hook: Hook, root: &Path, changed: &BTreeSet<String>) -> Result<(), String> {
     let run = |tool: &str, args: &[&OsStr]| -> Result<Vec<u8>, String> {
         let Some(path) = find_in_path(tool) else { return Ok(Vec::new()) };
         // Written again anyway after a crash (Gentoo bug 819783).
@@ -887,7 +899,11 @@ fn run_hook(hook: Hook, root: &Path) -> Result<(), String> {
             let mut themes = Vec::new();
             for theme in fs::read_dir(root.join("usr/share/icons")).into_iter().flatten().flatten().map(|e| e.path()) {
                 if theme.join("index.theme").is_file() {
-                    themes.push(theme);
+                    // The large ones of KDE take half a second, and change once a month.
+                    let name = theme.file_name().unwrap_or_default().to_string_lossy();
+                    if changed.contains(&*name) || !theme.join("icon-theme.cache").exists() {
+                        themes.push(theme);
+                    }
                 } else if fs::read_dir(&theme).is_ok_and(|mut d| d.all(|e| e.is_ok_and(|e| e.file_name() == "icon-theme.cache"))) {
                     let _ = fs::remove_dir_all(&theme); // an uninstalled theme
                 }
@@ -1063,6 +1079,13 @@ mod tests {
             assert_eq!(*scripts.hooks.lock().unwrap(), BTreeSet::from([Hook::Schemas]), "{phase}");
         }
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn icon_themes_of_a_package() {
+        let contents = "dir /usr/share/icons\ndir /usr/share/icons/hicolor\nobj /usr/share/icons/My theme/a.png 0 0\n\
+                        sym /usr/share/icons/old -> new 0\nobj /usr/share/iconsx/no/a 0 0\n";
+        assert_eq!(themes_in(contents).collect::<Vec<_>>(), ["hicolor", "My theme", "old"]);
     }
 
     #[test]
