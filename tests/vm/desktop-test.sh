@@ -478,6 +478,7 @@ s.sendall(b"info status\ninfo registers\n"); time.sleep(2); print(s.recv(4096).d
 		;;
 	esac
 }
+# shellcheck disable=SC2016 # the guest expands them
 controls() { # the keys of every keyboard, and a place to join a network or pair headphones
 	local k want # not "key": guest() reads it
 	press() { echo "sendkey $1" | vm_monitor "${VM_WORK}/monitor"; sleep 3; }
