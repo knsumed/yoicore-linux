@@ -22,43 +22,43 @@
 <p>yoi is faster in eight of ten tests. Removing packages is a draw. Shorter bars are better.</p>
 <div class="bench">
   <h3>Install VLC, GIMP and OBS Studio</h3>
-  <div class="bar yoi">yoi<span style="width:45%"></span><em>5.8 s</em></div>
+  <div class="bar yoi">yoi<span style="width:44%"></span><em>5.7 s</em></div>
   <div class="bar arch">pacman<span style="width:100%"></span><em>12.9 s</em></div>
 </div>
 <div class="bench">
   <h3>Install a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:14%"></span><em>50 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>365 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:11%"></span><em>41 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>387 ms</em></div>
 </div>
 <div class="bench">
   <h3>Remove VLC, GIMP, OBS and what only they needed</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>5.0 s</em></div>
-  <div class="bar arch">pacman<span style="width:99%"></span><em>5.0 s</em></div>
+  <div class="bar yoi">yoi<span style="width:100%"></span><em>4.2 s</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>4.2 s</em></div>
 </div>
 <div class="bench">
   <h3>Remove a small package (tree)</h3>
-  <div class="bar yoi">yoi<span style="width:100%"></span><em>44 ms</em></div>
-  <div class="bar arch">pacman<span style="width:98%"></span><em>43 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:89%"></span><em>42 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>47 ms</em></div>
 </div>
 <div class="bench">
   <h3>Search for a package</h3>
-  <div class="bar yoi">yoi<span style="width:5%"></span><em>11 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>226 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:3%"></span><em>9 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>269 ms</em></div>
 </div>
 <div class="bench">
   <h3>Show a package</h3>
-  <div class="bar yoi">yoi<span style="width:3%"></span><em>6 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>228 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:2%"></span><em>6 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>256 ms</em></div>
 </div>
 <div class="bench">
   <h3>Download the full package list</h3>
-  <div class="bar yoi">yoi<span style="width:74%"></span><em>839 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:39%"></span><em>432 ms</em></div>
   <div class="bar arch">pacman<span style="width:100%"></span><em>1.1 s</em></div>
 </div>
 <div class="bench">
   <h3>Check for new packages, none there</h3>
-  <div class="bar yoi">yoi<span style="width:41%"></span><em>250 ms</em></div>
-  <div class="bar arch">pacman<span style="width:100%"></span><em>603 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:47%"></span><em>241 ms</em></div>
+  <div class="bar arch">pacman<span style="width:100%"></span><em>514 ms</em></div>
 </div>
 <div class="bench">
   <h3>List installed packages</h3>
@@ -67,17 +67,25 @@
 </div>
 <div class="bench">
   <h3>Find the owner of a file</h3>
-  <div class="bar yoi">yoi<span style="width:75%"></span><em>6 ms</em></div>
+  <div class="bar yoi">yoi<span style="width:62%"></span><em>5 ms</em></div>
   <div class="bar arch">pacman<span style="width:100%"></span><em>8 ms</em></div>
 </div>
+<h2>Newer yoi against older yoi</h2>
+<p>Version r40 unpacks packages with less work, and refreshes the icons of a theme only when that theme changed. On a KDE system, a small program with an icon (FeatherPad) needs, the median of five:</p>
+<div class="wrap"><table>
+  <tr><th></th><th>r39</th><th>r40</th></tr>
+  <tr><td>Install</td><td>0.67 s</td><td>0.28 s</td></tr>
+  <tr><td>Remove</td><td>0.49 s</td><td>0.11 s</td></tr>
+</table></div>
+<p class="dim">Packages built since 2 January 2027 also carry the checksums of their files, and unpack in about half the time. Most packages are older, so the large installation above gains little yet.</p>
 <h2>How it was measured</h2>
 <ul>
-  <li>30 December 2026, one virtual machine with 4 processors, both systems on the same disk, one after the other. Median of four rounds.</li>
-  <li>yoi 0.2.0-r26 against pacman from the Arch Linux bootstrap image 2026.12.01.</li>
-  <li>Packages were downloaded beforehand. For the three programs pacman installs 304 packages and yoi 217, because the two distributions split and build them differently.</li>
-  <li>yoi checks signatures in every test. pacman checks them in the large installation only; with its checks off, that takes 8.5 s.</li>
+  <li>2 January 2027, one virtual machine with 4 processors, both systems on the same disk, one after the other. Median of four rounds.</li>
+  <li>yoi 0.2.0-r40 against pacman 7.1.0 from the Arch Linux bootstrap image 2027.01.01.</li>
+  <li>Packages were downloaded beforehand. For the three programs pacman installs 304 packages and yoi 233, because the two distributions split and build them differently.</li>
+  <li>yoi checks signatures in every test. pacman checks them in the large installation only; with its checks off, that takes 8.7 s.</li>
   <li>The two package lists come from different servers, so those two tests also measure the network.</li>
-  <li>While yoiCore publishes new packages, for some minutes each time, yoi asks every release for its list: about 0.8 s for a check and 1.5 s for the full list. pacman is faster then.</li>
+  <li>While yoiCore publishes new packages, for some minutes each time, yoi asks every release for its list: about 0.8 s for a check and 1.5 s for the full list (measured on 30 December). pacman is faster then.</li>
 </ul>
 </main>
 <footer>
