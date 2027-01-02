@@ -287,6 +287,7 @@ wpctl inspect @DEFAULT_AUDIO_SOURCE@ | grep 'device.api = "alsa"'
 pactl info
 timeout 20 pw-cat --playback /usr/share/sounds/freedesktop/stereo/complete.oga
 SH
+	controls
 	guest 'bash -s' >"${out}/wifi.log" 2>&1 <<'SH' || echo Wi-Fi
 set -ex
 sudo modprobe mac80211_hwsim radios=2
@@ -477,6 +478,37 @@ s.sendall(b"info status\ninfo registers\n"); time.sleep(2); print(s.recv(4096).d
 		;;
 	esac
 }
+controls() { # the keys of every keyboard, and a place to join a network or pair headphones
+	local k want # not "key": guest() reads it
+	press() { echo "sendkey $1" | vm_monitor "${VM_WORK}/monitor"; sleep 3; }
+	volume() { guest 'XDG_RUNTIME_DIR=/run/user/$(id -u) wpctl get-volume @DEFAULT_AUDIO_SINK@'; }
+	{
+		guest 'XDG_RUNTIME_DIR=/run/user/$(id -u) wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.40' || true
+		for k in volumeup:'0\.(4[1-9]|[5-9])' volumedown:'0\.(3|40)' audiomute:MUTED audiomute:'[0-9]$'; do
+			want=${k#*:}
+			press "${k%%:*}" >&2
+			volume | tee /dev/stderr | grep -qE "${want}" || echo "key ${k%%:*}" >&3
+		done
+		guest 'touch before-print' || true
+		press print >&2
+		guest 'bash -s' >&2 <<'SH' || echo "key print" >&3
+. ./session-env.sh
+sleep 4
+find ~ -newer before-print \( -name "*.png" -o -name "*.jpg" \) -not -path "*/.cache/*" | grep . ||
+	pgrep -af 'spectacle|gnome-screenshot|xfce4-screensho|mate-screensho|screenshot|screengrab|slurp|satty|grim|scrot|maim|flameshot|ksnip' ||
+	{ [[ $(pgrep -c gnome-shell) != 0 ]]; }
+SH
+		screenshot controls >&2 || true
+		press esc >&2; press esc >&2
+		guest 'pkill "spectacle|gnome-screensho|xfce4-screensho|mate-screenshot|screengrab"' || true
+		case ${desktop} in
+		kde | gnome | cosmic | cinnamon | pantheon | advina | dms) ;; # in their own panel
+		*) guest 'pgrep -af nm-applet' >&2 || echo "no window for Wi-Fi" >&3
+			guest 'pgrep -af blueman-applet' >&2 || echo "no window for Bluetooth" >&3 ;;
+		esac
+	} 3>&1 >/dev/null 2>"${out}/controls.log"
+}
+
 monitor() { # KDE's system monitor has its sensors, also at the second start
 	guest 'bash -s' >"${out}/monitor.log" 2>&1 <<'SH' || echo "sensors of the system monitor"
 . ./session-env.sh

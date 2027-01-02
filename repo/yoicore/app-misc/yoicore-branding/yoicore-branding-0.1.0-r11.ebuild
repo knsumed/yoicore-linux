@@ -27,6 +27,7 @@ src_install() {
 	# On a dark square: the light logo alone cannot be seen on a light panel.
 	insinto /usr/share/icons/hicolor/scalable/apps
 	newins yoicore-app.svg yoicore.svg
+	doins yoicore-symbolic.svg # takes the colour of the panel
 	dosym ../icons/hicolor/scalable/apps/yoicore.svg /usr/share/pixmaps/yoicore.svg
 
 	insinto /usr/share/wallpapers/yoiCore/contents/images
@@ -42,8 +43,12 @@ src_install() {
 	doins kde/metadata.json
 	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents
 	doins kde/defaults
+	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents/splash
+	doins kde/Splash.qml
+	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents/splash/images
+	doins yoicore.svg kde/ring.svg
 	insinto /usr/share/plasma/look-and-feel/org.yoicore.desktop/contents/previews
-	doins kde/preview.png kde/fullscreenpreview.jpg
+	doins kde/preview.png kde/fullscreenpreview.jpg kde/splash.png
 	insinto /etc/xdg
 	doins kde/kdeglobals
 	insinto /usr/share/glib-2.0/schemas
@@ -54,6 +59,8 @@ src_install() {
 	doins login/sddm/{Main.qml,metadata.desktop,theme.conf}
 	insinto /usr/lib/sddm/sddm.conf.d
 	newins login/sddm.conf 50-yoicore.conf
+	# The colours of Plasma's login screen, which has no settings of a user.
+	dosym ../../color-schemes/YoiCore.colors /usr/share/yoicore/greeter/kdeglobals
 	insinto /usr/share/lightdm/lightdm-gtk-greeter.conf.d
 	newins login/lightdm-gtk-greeter.conf 50-yoicore.conf
 

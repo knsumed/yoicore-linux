@@ -105,6 +105,7 @@ DEPEND="${COMMON_DEPEND}
 	)
 "
 RDEPEND="${COMMON_DEPEND}
+	app-misc/yoicore-branding
 	dev-libs/kirigami-addons:6
 	>=kde-frameworks/kirigami-${KFMIN}:6
 	>=kde-plasma/kwin-${KDE_CATV}:6[X(-)]
@@ -129,6 +130,9 @@ PATCHES=(
 
 src_prepare() {
 	ecm_src_prepare
+
+	# yoiCore: the menu button shows the Eye of Ra
+	sed -i 's/start-here-kde-symbolic/yoicore-symbolic/' applets/kick{er/{main.xml,ConfigGeneral.qml},off/{main.xml,code/tools.js}} || die
 
 	if ! use ibus; then
 		sed -e "s/XCB_XCB_FOUND AND XCB_KEYSYMS_FOUND/false/" \
