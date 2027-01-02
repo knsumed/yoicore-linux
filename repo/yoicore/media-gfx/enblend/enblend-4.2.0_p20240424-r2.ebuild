@@ -46,6 +46,10 @@ DEPEND="${RDEPEND}
 	media-libs/libjpeg-turbo:=
 "
 
+# Clang programs link to it.
+RDEPEND+=" openmp? ( llvm-runtimes/openmp )"
+DEPEND+=" openmp? ( llvm-runtimes/openmp )"
+
 PATCHES=(
 	"${FILESDIR}"/${P}-doc-install-dir-fix.patch
 	"${FILESDIR}"/${P}-less-logging.patch

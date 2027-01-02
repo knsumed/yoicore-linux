@@ -18,7 +18,8 @@ SLOT="0"
 KEYWORDS="amd64"
 IUSE="openmp"
 
-RDEPEND="dev-lang/perl"
+DEPEND="openmp? ( llvm-runtimes/openmp )"
+RDEPEND="${DEPEND} dev-lang/perl"
 
 PATCHES=(
 	"${FILESDIR}"/${PN}-4.6.6-fix-perl-shebangs.patch

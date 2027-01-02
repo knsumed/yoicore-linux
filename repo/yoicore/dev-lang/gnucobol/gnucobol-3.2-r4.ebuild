@@ -19,7 +19,7 @@ RDEPEND="
 	sys-libs/ncurses:=
 	json? ( dev-libs/json-c:= )
 	xml? ( dev-libs/libxml2:= )
-	berkdb? ( sys-libs/db:4.8= )
+	berkdb? ( sys-libs/db:5.3= )
 "
 DEPEND="${RDEPEND}"
 BDEPEND="dev-build/libtool"

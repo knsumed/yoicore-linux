@@ -180,6 +180,12 @@ src_install() {
 	insinto /usr/share/vim/vimfiles/ftdetect/
 	doins "${FILESDIR}"/{ac3d,nasal}.vim
 
+	# the window to choose an aircraft and an airport
+	if use qt6; then
+		sed -i 's/^Exec=fgfs.*/Exec=fgfs --launcher/' \
+			"${ED}"/usr/share/applications/org.flightgear.FlightGear.desktop || die
+	fi
+
 	# delete duplicate files for AppDir
 	rm -r "${ED}"/usr/appdir || die
 }

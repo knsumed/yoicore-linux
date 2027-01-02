@@ -99,6 +99,7 @@ RDEPEND="
 	)
 "
 BDEPEND="
+	dev-build/autoconf-archive
 	sys-devel/gettext
 	virtual/pkgconfig
 	wayland? ( dev-util/wayland-scanner )

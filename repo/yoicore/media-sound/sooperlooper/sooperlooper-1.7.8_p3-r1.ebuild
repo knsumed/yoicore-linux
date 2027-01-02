@@ -33,7 +33,7 @@ RDEPEND="
 	wxwidgets? ( x11-libs/wxGTK:${WX_GTK_VER}= )
 "
 DEPEND="${RDEPEND}"
-BDEPEND="virtual/pkgconfig"
+BDEPEND="dev-build/autoconf-archive virtual/pkgconfig"
 
 DOCS=( OSC README )
 

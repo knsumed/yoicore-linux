@@ -39,6 +39,10 @@ DEPEND="
 RDEPEND="${DEPEND}"
 BDEPEND="dev-qt/qttools:6[linguist]"
 
+# Clang programs link to it.
+RDEPEND+=" openmp? ( llvm-runtimes/openmp )"
+DEPEND+=" openmp? ( llvm-runtimes/openmp )"
+
 pkg_pretend() {
 	[[ ${MERGE_TYPE} != binary ]] && use openmp && tc-check-openmp
 }

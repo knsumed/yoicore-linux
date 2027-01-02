@@ -56,6 +56,7 @@ src_prepare() {
 
 src_compile() {
 	tc-export OBJCOPY
+	export LD=${CHOST}-ld.bfd
 	export SIZE=$(tc-getPROG SIZE size)
 
 	if use loong; then

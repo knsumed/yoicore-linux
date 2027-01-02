@@ -94,6 +94,10 @@ DEPEND="dev-db/sqlite:3
 RDEPEND="${DEPEND}
 	kwallet? ( >=kde-frameworks/kwallet-5.34.0-r1:* )"
 
+# Clang programs link to it.
+RDEPEND+=" openmp? ( llvm-runtimes/openmp )"
+DEPEND+=" openmp? ( llvm-runtimes/openmp )"
+
 PATCHES=(
 	"${FILESDIR}"/${PN}-3.4.0_jsonschema-automagic.patch
 	"${FILESDIR}"/${PN}-3.4.1_libxcf-cmake.patch

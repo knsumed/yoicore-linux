@@ -29,6 +29,8 @@ PATCHES=(
 )
 
 src_prepare() {
+	# C23 has bool; the library's header brings its own.
+	sed -i "1i #include <stdbool.h>" src/aux_id3lib.c || die
 	default
 	eautoreconf
 }

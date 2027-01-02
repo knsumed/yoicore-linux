@@ -28,6 +28,7 @@ DEPEND="
 	)
 "
 RDEPEND="${DEPEND}"
+BDEPEND="sys-apps/help2man"
 
 src_configure() {
 	local mycmakeargs=(

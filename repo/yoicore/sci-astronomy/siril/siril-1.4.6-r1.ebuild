@@ -45,6 +45,7 @@ DEPEND="
 	git? ( dev-libs/libgit2:= )
 	heif? ( media-libs/libheif:= )
 	jpeg? ( media-libs/libjpeg-turbo:= )
+	openmp? ( llvm-runtimes/openmp )
 	jpegxl? ( media-libs/libjxl:= )
 	png? ( >=media-libs/libpng-1.6.0:= )
 	raw? ( media-libs/libraw:= )

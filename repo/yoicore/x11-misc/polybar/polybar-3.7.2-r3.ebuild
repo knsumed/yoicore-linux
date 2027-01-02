@@ -36,13 +36,13 @@ DEPEND="
 	doc? ( dev-python/sphinx )
 	i3wm? (
 		dev-libs/jsoncpp:=
-		x11-wm/i3
 	)
 	mpd? ( media-libs/libmpdclient )
 	network? ( dev-libs/libnl:3 )
 	pulseaudio? ( media-libs/libpulse )
 "
 RDEPEND="${DEPEND}"
+DEPEND+=" i3wm? ( x11-wm/i3 )"
 
 PATCHES=(
 	"${FILESDIR}/${P}-gcc15-cstdint-includes.patch"

@@ -79,6 +79,7 @@ DEPEND="${RDEPEND}
 	dev-libs/boost
 	collab? ( dev-cpp/asio )"
 BDEPEND="
+	dev-build/autoconf-archive
 	dev-lang/perl
 	virtual/pkgconfig"
 

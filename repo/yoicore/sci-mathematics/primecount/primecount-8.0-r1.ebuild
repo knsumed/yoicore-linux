@@ -15,7 +15,7 @@ KEYWORDS="amd64"
 IUSE="+executable openmp test"
 RESTRICT="!test? ( test )"
 
-DEPEND=">=sci-mathematics/primesieve-12.0:="
+DEPEND=">=sci-mathematics/primesieve-12.0:= openmp? ( llvm-runtimes/openmp )"
 RDEPEND="${DEPEND}"
 
 DOCS=(
