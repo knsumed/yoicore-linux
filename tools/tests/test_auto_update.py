@@ -212,15 +212,16 @@ def test_a_system_that_does_not_start_publishes_nothing(main_branch, tmp_path):
         assert au.read_held(au.HELD.read_text())["a/four", "1"][0] == (day + datetime.timedelta(days)).isoformat()
 
 
-def diff(old, new):
-    return f"--- a/f\n+++ b/f\n@@ -1 +1 @@\n-{old}\n+{new}\n"
+def diff(old, new, name="f"):
+    return f"--- a/{name}\n+++ b/{name}\n@@ -1 +1 @@\n-{old}\n+{new}\n"
 
 
 @pytest.fixture
 def a_recipe_with_our_patches(main_branch, tmp_path, monkeypatch):
-    """PACKAGE -> its update from 1-r1 to 2, where f says "new" and g is gone."""
+    """PACKAGE -> its update from 1-r1 to 2, where f has one of our changes already."""
     top, repo, git = main_branch
     monkeypatch.setattr(au.ig, "copy_licenses", lambda *a: None)
+    (repo / "profiles/yoicore/amd64").mkdir(parents=True)
 
     def update(cp, more="", theirs="\n"):
         name = cp.split("/")[1]
@@ -229,7 +230,7 @@ def a_recipe_with_our_patches(main_branch, tmp_path, monkeypatch):
         ours = base.replace(")\n", line % "${P}-keep" + line % "${PN}-taken" + more + ")\n")
         (repo / cp / "files").mkdir(parents=True)
         (repo / cp / f"{name}-1-r1.ebuild").write_text(ours)
-        for patch, text in (("1-keep", diff("new", "better")), ("taken", diff("old", "new")), ("odd", diff("other", "x"))):
+        for patch, text in (("1-keep", diff("good", "better", "g")), ("taken", diff("old", "new")), ("odd", diff("other", "x"))):
             (repo / cp / f"files/{name}-{patch}.patch").write_text(text)
         (repo / "IMPORTS").write_text(f"{cp}-1-r1\tgentoo@1\td\n")
         tree = tmp_path / "tree"
@@ -242,6 +243,7 @@ def a_recipe_with_our_patches(main_branch, tmp_path, monkeypatch):
             source = tmp_path / "source" / f"{name}-2"
             source.mkdir(parents=True)
             (source / "f").write_text("new\n")
+            (source / "g").write_text("good\n")
             Path(DISTDIR).mkdir()
             subprocess.run(["tar", "-cf", f"{DISTDIR}/{name}-2.tar", "-C", source.parent, source.name], check=True)
             return subprocess.CompletedProcess(arguments, 0)
