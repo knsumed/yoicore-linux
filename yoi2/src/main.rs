@@ -1110,7 +1110,7 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
     let mut changed = None; // the owners, once files of the system may have changed
     let result = std::thread::scope(|sc| {
         let (tx, rx) = mpsc::channel::<(usize, Result<merge::Image, String>)>();
-        for _ in 0..if o.download_only { 0 } else { workers.min(n) } {
+        for w in 0..if o.download_only { 0 } else { workers.min(n) } {
             let tx = tx.clone();
             let (merged, stop, gate, jobs, too_far) = (&merged, &stop, &gate, &jobs, &too_far);
             sc.spawn(move || loop {
@@ -1119,8 +1119,12 @@ fn apply(o: &Opts, idx: &Index, inst: &[Installed], plan: &Plan) -> Result<bool,
                     if stop.load(Ordering::Acquire) || merged.load(Ordering::Acquire) == n {
                         return;
                     }
-                    let first = here.first().copied();
-                    match first.filter(|k| !too_far(*k, merged.load(Ordering::Acquire))) {
+                    // In order, but one thread begins with the biggest: all
+                    // would wait for it if it began at its turn.
+                    let done = merged.load(Ordering::Acquire);
+                    let mut near = here.iter().copied().take_while(|k| !too_far(*k, done));
+                    let next = if w == 1 { near.max_by_key(|k| jobs[*k].pkg.size) } else { near.next() };
+                    match next {
                         Some(k) => break k,
                         None => here = gate.1.wait(here).unwrap(),
                     }

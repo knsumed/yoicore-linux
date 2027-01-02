@@ -132,6 +132,15 @@ BINPKG_GPG_SIGNING_GPG_HOME=\"${KEYRUN}/gnupg\""
 	MAKEOPTS="-j${YOI_JOBS}"
 	EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --usepkg --jobs=1 --load-average=${YOI_JOBS}"
 	EOF
+	# The MD5 of every file goes with the package (yoi2/src/gpkg.rs, SUMS): each
+	# computer that installs it spares a third of the work. Here ${D} is
+	# exactly what goes in.
+	cat > "${B}/etc/portage/bashrc" <<-'EOF'
+	if [[ ${MISC_FUNCTIONS_ARGS} == *__dyn_package* ]]; then
+		( set -o pipefail; cd "${D}" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r md5sum ) \
+			> "${PORTAGE_BUILDDIR}/build-info/yoi.md5" || die "yoi.md5"
+	fi
+	EOF
 }
 
 # Signing subkeys (architecture §9) from the files named by YOI_SUBKEYS_FILE and

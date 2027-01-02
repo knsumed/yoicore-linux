@@ -114,12 +114,24 @@ impl Installed {
     }
 
     pub fn contents(&self) -> io::Result<Vec<Entry>> {
-        read_contents(&self.dir.join("CONTENTS"), None)
+        let text = read_text(&self.dir.join("CONTENTS"))?.unwrap_or_default();
+        Ok(text.lines().filter_map(Entry::parse).collect())
     }
 
-    /// Only what has one of these names, in any directory.
-    pub fn contents_named(&self, names: &HashSet<&str>) -> io::Result<Vec<Entry>> {
-        read_contents(&self.dir.join("CONTENTS"), Some(names))
+    /// Gives `each` the paths of [`Installed::contents`], and whether each is a
+    /// directory: all, or those with one of these names, in any directory.
+    pub fn paths(&self, names: Option<&HashSet<&str>>, mut each: impl FnMut(bool, &str)) -> io::Result<()> {
+        let text = read_text(&self.dir.join("CONTENTS"))?.unwrap_or_default();
+        // Quicker than line by line, for a few names.
+        if names.is_some_and(|n| n.len() < 4 && !n.iter().any(|n| text.contains(n))) {
+            return Ok(());
+        }
+        for (dir, path) in text.lines().filter_map(path_of) {
+            if names.is_none_or(|n| n.contains(path.rsplit('/').next().unwrap_or(path))) {
+                each(dir, path);
+            }
+        }
+        Ok(())
     }
 
     /// Libraries of Portage's `REQUIRES` (what its programs are linked to) or
@@ -140,23 +152,15 @@ impl Installed {
     }
 }
 
-fn read_contents(path: &Path, names: Option<&HashSet<&str>>) -> io::Result<Vec<Entry>> {
-    // The name in a line, without what follows it: a link's target, checksums.
-    let named = |l: &str, names: &HashSet<&str>| {
-        let path = match l.split_once(' ') {
-            Some(("obj", rest)) => rest.rsplitn(3, ' ').nth(2),
-            Some(("sym", rest)) => rest.split_once(" -> ").map(|p| p.0),
-            Some((_, rest)) => Some(rest),
-            None => None,
-        };
-        path.is_some_and(|p| names.contains(p.rsplit('/').next().unwrap_or(p)))
-    };
-    let text = read_text(path)?.unwrap_or_default();
-    // Quicker than line by line, for a few names.
-    if names.is_some_and(|n| n.len() < 4 && !n.iter().any(|n| text.contains(n))) {
-        return Ok(Vec::new());
+/// The path in a line that [`Entry::parse`] takes, and whether it is a directory.
+fn path_of(line: &str) -> Option<(bool, &str)> {
+    let (kind, rest) = line.split_once(' ')?;
+    match kind {
+        "dir" => Some((true, rest)),
+        "obj" => Some((false, rest.rsplitn(3, ' ').nth(2)?)),
+        "sym" => Some((false, rest.rsplit_once(' ')?.0.split_once(" -> ")?.0)),
+        _ => None,
     }
-    Ok(text.lines().filter(|l| names.is_none_or(|n| named(l, n))).filter_map(Entry::parse).collect())
 }
 
 /// Runs `f` on parts of `all`, one for each processor, and returns the
@@ -331,6 +335,11 @@ mod tests {
             assert_eq!(Entry::parse(line).unwrap().line(), line);
         }
         assert_eq!(Entry::parse("obj /usr/bin/my tool x 1").unwrap().path(), "/usr/bin/my tool");
+        // The quick reading finds the same paths, and refuses the same lines.
+        for line in ["dir /a b", "obj /a b x 1", "obj /a 1", "obj a", "sym /a -> b -> c 1", "sym /a b 1", "sym /a -> b", "fif /a", "", "dir"] {
+            let all = Entry::parse(line).map(|e| (matches!(e, Entry::Dir(_)), e.path().to_string()));
+            assert_eq!(path_of(line).map(|(d, p)| (d, p.to_string())), all, "{line:?}");
+        }
         assert!(Entry::parse("dev /dev/null").is_none());
     }
 

@@ -29,17 +29,22 @@ fn err(msg: String) -> io::Error {
 pub struct Real<'a> {
     root: &'a Path,
     dirs: HashMap<String, String>,
+    /// The directory of the last file: most have the same as the one before.
+    last: (String, String),
 }
 
 impl<'a> Real<'a> {
     pub fn new(root: &'a Path) -> Real<'a> {
-        Real { root, dirs: HashMap::new() }
+        Real { root, dirs: HashMap::new(), last: Default::default() }
     }
 
     /// `path` with its parent directories resolved; its last part is kept.
     pub fn file(&mut self, path: &str) -> String {
         let (parent, name) = path.rsplit_once('/').unwrap_or(("", path));
-        format!("{}/{name}", self.dir(parent, 0))
+        if parent != self.last.0 {
+            self.last = (parent.to_string(), self.dir(parent, 0));
+        }
+        [&self.last.1, "/", name].concat()
     }
 
     /// The directory `path`, resolved to its last part ("" is the root).
@@ -129,8 +134,12 @@ impl Owners {
         }
         let parts = vdb::in_parallel(installed, |part| {
             let mut real = Real::new(root);
-            let read = |i: &Installed| names.map_or_else(|| i.contents(), |n| i.contents_named(n));
-            part.iter().map(|i| Ok(Paths::of(&mut real, &read(i)?))).collect::<io::Result<Vec<_>>>()
+            let mut read = |i: &Installed| {
+                let mut paths = Paths::default();
+                i.paths(names, |dir, path| paths.add(&mut real, dir, path))?;
+                Ok(paths)
+            };
+            part.iter().map(&mut read).collect::<io::Result<Vec<_>>>()
         });
         let parts = parts.into_iter().collect::<io::Result<Vec<_>>>()?;
         o.files.reserve(parts.iter().flatten().map(|p| p.files.len()).sum());
@@ -203,6 +212,7 @@ impl Owners {
 }
 
 /// The [`Real`] names of what a package has.
+#[derive(Default)]
 struct Paths {
     files: Vec<String>,
     dirs: HashSet<String>,
@@ -212,12 +222,17 @@ impl Paths {
     fn of(real: &mut Real, entries: &[Entry]) -> Paths {
         let mut p = Paths { files: Vec::with_capacity(entries.len()), dirs: HashSet::new() };
         for e in entries {
-            match e {
-                Entry::Dir(d) => drop(p.dirs.insert(real.dir(d, 0))),
-                _ => p.files.push(real.file(e.path())),
-            }
+            p.add(real, matches!(e, Entry::Dir(_)), e.path());
         }
         p
+    }
+
+    fn add(&mut self, real: &mut Real, dir: bool, path: &str) {
+        if dir {
+            self.dirs.insert(real.dir(path, 0));
+        } else {
+            self.files.push(real.file(path));
+        }
     }
 }
 
@@ -457,8 +472,8 @@ pub struct Image {
 
 impl Image {
     /// Reads `image`; files that did not change since `before` are not hashed
-    /// again.
-    fn read(image: &Path, before: &Image) -> io::Result<Image> {
+    /// again, nor are those of `sums`.
+    fn read(image: &Path, before: &Image, sums: &HashMap<String, String>) -> io::Result<Image> {
         let mut tree = Vec::new();
         if image.exists() {
             walk(image, "", &mut tree)?;
@@ -467,7 +482,7 @@ impl Image {
         let known: HashMap<_, _> = before.tree.iter().zip(&before.contents).map(|((rel, m), e)| (rel, (id(m), e))).collect();
         let entry = |(rel, m): &(String, fs::Metadata)| match known.get(rel) {
             Some((same, e)) if *same == id(m) => Ok((*e).clone()),
-            _ => image_entry(image, rel, m),
+            _ => image_entry(image, rel, m, sums.get(rel)),
         };
         let contents = tree.iter().map(entry).collect::<io::Result<_>>()?;
         Ok(Image { tree, contents })
@@ -480,8 +495,8 @@ pub fn unpack(root: &Path, pkg: &Path, cpv: &str) -> io::Result<Image> {
     let stage = stage_dir(root, cpv);
     let _ = fs::remove_dir_all(&stage);
     fs::DirBuilder::new().recursive(true).mode(0o700).create(&stage)?;
-    gpkg::unpack_image(pkg, &stage)?;
-    Image::read(&stage.join("image"), &Image::default())
+    let sums = gpkg::unpack_image(pkg, &stage)?;
+    Image::read(&stage.join("image"), &Image::default(), &sums)
 }
 
 /// The package a gpkg holds; an error unless it is the one the list promised:
@@ -546,7 +561,7 @@ pub fn install(
         if maybe_account {
             account = scripts.account(root, env, &image)?;
             if account {
-                files = Image::read(&image, &files)?;
+                files = Image::read(&image, &files, &HashMap::new())?;
             } else {
                 scripts.wait(&mut notes);
             }
@@ -571,10 +586,10 @@ pub fn install(
                 exchange_files(&dest, files)?;
             }
             done?;
-            files = Image::read(&image, &files)?;
+            files = Image::read(&image, &files, &HashMap::new())?;
         }
         if own_by_name(root, &stage, &files.tree)? {
-            files = Image::read(&image, &files)?;
+            files = Image::read(&image, &files, &HashMap::new())?;
         }
         let Image { tree, contents } = files;
         let mut real = Real::new(root);
@@ -810,7 +825,7 @@ fn remove_entry(dir: &Path) -> io::Result<()> {
 }
 
 /// The CONTENTS entry of a file of the unpacked image.
-fn image_entry(image: &Path, rel: &str, m: &fs::Metadata) -> io::Result<Entry> {
+fn image_entry(image: &Path, rel: &str, m: &fs::Metadata, sum: Option<&String>) -> io::Result<Entry> {
     let from = under(image, rel);
     let (path, mtime) = (rel.to_string(), m.mtime().to_string());
     let e = if m.is_dir() {
@@ -818,7 +833,7 @@ fn image_entry(image: &Path, rel: &str, m: &fs::Metadata) -> io::Result<Entry> {
     } else if m.file_type().is_symlink() {
         Entry::Sym { path, target: fs::read_link(&from)?.to_string_lossy().into_owned(), mtime }
     } else {
-        Entry::Obj { path, md5: md5_file(&from)?, mtime }
+        Entry::Obj { path, md5: sum.map_or_else(|| md5_file(&from), |s| Ok(s.clone()))?, mtime }
     };
     // CONTENTS has no quoting: such a name could claim files of others.
     let line = e.line();
@@ -1606,7 +1621,7 @@ mod tests {
         unpack(&env.root, &p, "a/foo-1").unwrap();
         let image = stage_dir(&env.root, "a/foo-1").join("image");
         fs::hard_link(image.join("usr/bin/a"), image.join("usr/bin/c")).unwrap();
-        let files = Image::read(&image, &Image::default()).unwrap();
+        let files = Image::read(&image, &Image::default(), &HashMap::new()).unwrap();
         let mut owners = Owners::load(&env.root, &[]).unwrap();
         let mut entry = crate::index::Pkg::default();
         entry.set("CPV", "a/foo-1");
