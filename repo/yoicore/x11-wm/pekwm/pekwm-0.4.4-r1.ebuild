@@ -56,6 +56,10 @@ src_configure() {
 src_install() {
 	cmake_src_install
 
+	# Its script for them only knows cmus, and asks for a setting before it
+	# changes the volume: left to yoicore-keys (x11-misc/xsession-dbus).
+	sed -i '/XF86Audio/d' "${ED}"/etc/pekwm/keys || die
+
 	# Install contributor scripts into doc folder
 	docinto contrib
 	dodoc "${S}"/contrib/lobo/*.{pl,vars,png} "${S}"/contrib/lobo/README

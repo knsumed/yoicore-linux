@@ -25,6 +25,9 @@ PDEPEND="
 
 src_install() {
 	emake DESTDIR="${D}" install
+	# The panel counts from the volume it saw last, and may change nothing:
+	# left to yoicore-keys (x11-misc/xsession-dbus).
+	sed -i '/Volume[A-Za-z]*Key = XF86/d' "${ED}"/etc/xdg/lxpanel/LXDE/panels/panel || die
 	# install session file
 	insinto /etc/X11/Sessions/
 	doins "${FILESDIR}/lxde"

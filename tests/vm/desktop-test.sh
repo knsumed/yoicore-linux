@@ -483,6 +483,7 @@ controls() { # the keys of every keyboard, and a place to join a network or pair
 	local k want # not "key": guest() reads it
 	press() { echo "sendkey $1" | vm_monitor "${VM_WORK}/monitor"; sleep 3; }
 	volume() { guest 'XDG_RUNTIME_DIR=/run/user/$(id -u) wpctl get-volume @DEFAULT_AUDIO_SINK@'; }
+	: >"${out}/controls.log" # then only appended to: several programs write in it
 	{
 		guest 'XDG_RUNTIME_DIR=/run/user/$(id -u) wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.40' || true
 		for k in volumeup:'0\.(4[1-9]|[5-9])' volumedown:'0\.(3|40)' audiomute:MUTED audiomute:'[0-9]$'; do
@@ -505,13 +506,13 @@ SH
 		guest 'pkill "spectacle|gnome-screensho|xfce4-screensho|mate-screenshot|screengrab"' || true
 		[[ ${desktop} != gnome ]] || # "Power Off" of its menu: on the shell's own bus
 			guest '. ./session-env.sh; gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager \
-				--method org.gnome.SessionManager.CanShutdown' | tee -a /dev/stderr | grep -q true || echo "power off in the menu" >&3
+				--method org.gnome.SessionManager.CanShutdown' | tee -a /dev/stderr | grep -qE 'true|uint32 [1-3]' || echo "power off in the menu" >&3
 		case ${desktop} in
 		kde | gnome | cosmic | cinnamon | pantheon | advina | dms) ;; # in their own panel
 		*) guest 'pgrep -af nm-applet' >&2 || echo "no window for Wi-Fi" >&3
 			guest 'pgrep -af blueman-applet' >&2 || echo "no window for Bluetooth" >&3 ;;
 		esac
-	} 3>&1 >/dev/null 2>"${out}/controls.log"
+	} 3>&1 >/dev/null 2>>"${out}/controls.log"
 }
 
 monitor() { # KDE's system monitor has its sensors, also at the second start
