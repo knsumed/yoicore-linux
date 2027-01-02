@@ -210,3 +210,58 @@ def test_a_system_that_does_not_start_publishes_nothing(main_branch, tmp_path):
     for days in (0, 7):
         au.finish(argparse.Namespace(plan=plan, candidate=candidate, broken=tmp_path / "none", out=tmp_path / "out"))
         assert au.read_held(au.HELD.read_text())["a/four", "1"][0] == (day + datetime.timedelta(days)).isoformat()
+
+
+def diff(old, new):
+    return f"--- a/f\n+++ b/f\n@@ -1 +1 @@\n-{old}\n+{new}\n"
+
+
+@pytest.fixture
+def a_recipe_with_our_patches(main_branch, tmp_path, monkeypatch):
+    """PACKAGE -> its update from 1-r1 to 2, where f says "new" and g is gone."""
+    top, repo, git = main_branch
+    monkeypatch.setattr(au.ig, "copy_licenses", lambda *a: None)
+
+    def update(cp, more="", theirs="\n"):
+        name = cp.split("/")[1]
+        line = '\t"${FILESDIR}/%s.patch"\n'
+        base = "EAPI=8\nPATCHES=(\n" + line % "${PN}-theirs" + ")\n\n"
+        ours = base.replace(")\n", line % "${P}-keep" + line % "${PN}-taken" + more + ")\n")
+        (repo / cp / "files").mkdir(parents=True)
+        (repo / cp / f"{name}-1-r1.ebuild").write_text(ours)
+        for patch, text in (("1-keep", diff("new", "better")), ("taken", diff("old", "new")), ("odd", diff("other", "x"))):
+            (repo / cp / f"files/{name}-{patch}.patch").write_text(text)
+        (repo / "IMPORTS").write_text(f"{cp}-1-r1\tgentoo@1\td\n")
+        tree = tmp_path / "tree"
+        (tree / cp).mkdir(parents=True)
+        (tree / "eclass").mkdir()
+        (tree / cp / f"{name}-2.ebuild").write_text("EAPI=8" + theirs + "PATCHES=(\n)\n\n")
+        monkeypatch.setattr(au, "download", lambda url: base.encode() if url.endswith("-1.ebuild") else None)
+
+        def emerge(*arguments, DISTDIR):
+            source = tmp_path / "source" / f"{name}-2"
+            source.mkdir(parents=True)
+            (source / "f").write_text("new\n")
+            Path(DISTDIR).mkdir()
+            subprocess.run(["tar", "-cf", f"{DISTDIR}/{name}-2.tar", "-C", source.parent, source.name], check=True)
+            return subprocess.CompletedProcess(arguments, 0)
+        monkeypatch.setattr(au, "emerge", emerge)
+        recipes = au.Recipes.__new__(au.Recipes)
+        recipes.trees, recipes.heads = {"gentoo": tree}, {"gentoo": "2"}
+        recipes.update(cp, "1-r1", "2")
+        return (repo / cp / f"{name}-2.ebuild").read_text()
+    return update
+
+
+def test_our_patches_go_along_as_long_as_they_are_needed(a_recipe_with_our_patches):
+    assert a_recipe_with_our_patches("a/b") == 'EAPI=8\nPATCHES=(\n)\n\n\nPATCHES+=(\n\t"${FILESDIR}/b-1-keep.patch"\n)\n'
+
+
+def test_one_that_does_not_fit_stops_the_update(a_recipe_with_our_patches):
+    with pytest.raises(au.Refused, match="our b-odd.patch does not fit"):
+        a_recipe_with_our_patches("a/b", more='\t"${FILESDIR}/${PN}-odd.patch"\n')
+
+
+def test_but_not_a_release_of_kde(a_recipe_with_our_patches):
+    text = a_recipe_with_our_patches("kde-apps/b", more='\t"${FILESDIR}/${PN}-odd.patch"\n')
+    assert "b-1-keep.patch" in text and "# b-odd.patch\n" in text and '/b-odd.patch"' not in text

@@ -224,15 +224,27 @@ class Recipes:
                 (Path(tmp) / f).write_text(text)
             merged = subprocess.run(["git", "merge-file", "-p", "ours", "base", "new"], cwd=tmp,
                                     capture_output=True, text=True)
-        if merged.returncode:
-            raise Refused("our changes of the recipe do not fit the new one")
+            lost = [h for h in re.findall(r"^<<<<<<< .*?\n(.*?)^=======$", merged.stdout, flags=re.M | re.S)
+                    if not all(re.fullmatch(r'\s*(PATCHES=\(|\)|#.*|"\$\{FILESDIR\}/[^"]+"(\s+#.*)?|)', line)
+                               for line in h.splitlines())]
+            if lost and not cp.startswith("kde-"):
+                raise Refused("our changes of the recipe do not fit the new one")
+            text = subprocess.run(["git", "merge-file", "-p", "--theirs", "ours", "base", "new"], cwd=tmp,
+                                  capture_output=True, text=True).stdout if merged.returncode else merged.stdout
+            # One program of hundreds must not stop a release of KDE: its try on a real system decides.
+            text += "".join(f"\n# Left out by tools/auto_update.py, it did not fit {new}:\n"
+                            + re.sub(r"^(?=.)", "# ", h, flags=re.M) for h in lost)
+            own = [line for line in patches((Path(tmp) / "ours").read_text())
+                   if line not in patches(base.decode()) and line not in patches(now)]
         ours.unlink()
-        target.write_text(merged.stdout)
+        target.write_text(text)
         for f in sorted((theirs / "files").rglob("*")) if (theirs / "files").is_dir() else []:
             mine = here / "files" / f.relative_to(theirs / "files")
             if not f.is_file() or mine.exists() and mine.read_bytes() == f.read_bytes():
                 continue
-            if mine.exists() and before(f"files/{f.relative_to(theirs / 'files')}") != mine.read_bytes():
+            if mine.exists() and (was := before(f"files/{f.relative_to(theirs / 'files')}")) != mine.read_bytes():
+                if was == f.read_bytes():  # only we changed it
+                    continue
                 raise Refused(f"our files/{mine.name} differs from the new one")
             mine.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, mine)
@@ -240,14 +252,60 @@ class Recipes:
                  for line in m.read_text().splitlines() if line}
         if lines:
             (here / "Manifest").write_text("".join(f"{line}\n" for line in sorted(lines)))
-        ig.copy_licenses(ig.license_names(merged.stdout), self.trees["gentoo"], REPO, list(self.trees.values()))
+        if own:
+            text = self.own_patches(cp, old, new, own, text)
+            target.write_text(text)
+        ig.copy_licenses(ig.license_names(text), self.trees["gentoo"], REPO, list(self.trees.values()))
         dirs = [t / "eclass" for t in self.trees.values()]
-        for eclass in ig.eclass_closure(ig.inherited(merged.stdout), [REPO / "eclass", *dirs]):
+        for eclass in ig.eclass_closure(ig.inherited(text), [REPO / "eclass", *dirs]):
             if not (REPO / "eclass" / f"{eclass}.eclass").exists():
                 ig.copy_eclass(ig.find_eclass(eclass, dirs), REPO / "eclass" / f"{eclass}.eclass")
         stable = "amd64" in (ig.keywords(source.read_text()) or ["amd64"])
         self.renamed(f"{cp}-{old}", f"{cp}-{new}", "\t".join(
             [f"{tree}@{self.heads[tree]}", datetime.date.today().isoformat()] + ([] if stable else ["testing"])))
+
+    def own_patches(self, cp: str, old: str, new: str, own: list[str], text: str) -> str:
+        """The recipe with those of our patches that the new source still needs, at its end."""
+        name = cp.split("/")[1]
+        files, target = REPO / cp / "files", REPO / cp / f"{name}-{new}.ebuild"
+        text = "".join(line for line in text.splitlines(keepends=True) if not any(f"/{x}\"" in line for x in own))
+        target.write_text(text)
+        keep, left = [], []
+        with tempfile.TemporaryDirectory() as tmp:
+            dist, source = Path(tmp) / "dist", Path(tmp) / "source"
+            source.mkdir()
+            if emerge("--fetchonly", "--nodeps", f"={cp}-{new}", DISTDIR=str(dist)).returncode:
+                raise Refused("its source cannot be downloaded yet")
+            for archive in sorted(dist.iterdir()) if dist.is_dir() else []:
+                if archive.is_file() and ".tar" in archive.name or archive.suffix == ".tgz":
+                    subprocess.run(["tar", "-xf", archive, "-C", source], capture_output=True)
+            trees = [d for d in source.iterdir() if d.is_dir()]
+            top = max(trees, key=lambda d: d.name.startswith(name), default=None)
+
+            def fits(patch: Path, *options: str) -> bool:  # as eapply
+                return subprocess.run(["patch", "-p1", "-f", "-s", "-g0", "--no-backup-if-mismatch", *options, "-i", patch],
+                                      cwd=top, capture_output=True).returncode == 0
+            for x in own:
+                # With its name written out: ${P} is another version now.
+                file = x.replace("${PN}", name).replace("${PV}", watch.no_revision(old)).replace(
+                    "${P}", f"{name}-{watch.no_revision(old)}")
+                if top is None or not (files / file).is_file():
+                    raise Refused(f"our {file} cannot be tried")
+                if fits(files / file, "--dry-run"):
+                    fits(files / file)
+                    keep.append(file)
+                elif not fits(files / file, "--dry-run", "-R"):  # else its authors have it now
+                    if not cp.startswith("kde-"):
+                        raise Refused(f"our {file} does not fit the new one")
+                    left.append(file)
+        for what, names in (("kept", keep), ("does not fit, left out", left)):
+            if names:
+                print(f"{cp}-{new}: our patches, {what}:", *names)
+        if left:
+            text += f"\n# Left out by tools/auto_update.py, they do not fit {new}:\n" + "".join(f"# {x}\n" for x in left)
+        if keep:
+            text += "\nPATCHES+=(\n" + "".join(f'\t"${{FILESDIR}}/{x}"\n' for x in keep) + ")\n"
+        return text
 
     def same_recipe(self, cp: str, old: str, new: str) -> None:
         """Their authors published it, the trees do not have it: our recipe, another version."""
@@ -266,6 +324,9 @@ class Recipes:
         new = f"{watch.no_revision(version)}-r{int(revision[1]) + 1 if revision else 1}"
         ours = REPO / cp / f"{cp.split('/')[1]}-{version}.ebuild"
         if not ours.exists():
+            there = [ig.ebuild_version(cp.split("/")[1], f) for f in (REPO / cp).glob("*.ebuild")]
+            if len(there) == 1:  # newer than the published one already: that one
+                return f"{cp}-{there[0]}"
             raise Refused(f"{cpv} must be built again, but its newer recipe is not published yet")
         ours.rename(ours.with_name(f"{cp.split('/')[1]}-{new}.ebuild"))
         self.renamed(cpv, f"{cp}-{new}")
@@ -296,8 +357,13 @@ class Recipes:
             imported.append(cp)
 
 
-def emerge(*arguments: str) -> subprocess.CompletedProcess:
-    env = {**os.environ, "WORKDIR": os.environ.get("WORKDIR", "/tmp/auto-update")}
+def patches(text: str) -> list[str]:
+    """Those of its PATCHES=( ... ), each on a line of its own."""
+    return re.findall(r'^\s*"\$\{FILESDIR\}/([^"]+\.(?:patch|diff))"', text, flags=re.M)
+
+
+def emerge(*arguments: str, **more: str) -> subprocess.CompletedProcess:
+    env = {**os.environ, "WORKDIR": os.environ.get("WORKDIR", "/tmp/auto-update"), **more}
     Path(env["WORKDIR"]).mkdir(parents=True, exist_ok=True)
     return subprocess.run([TOP / "tests/portage/emerge.sh", *arguments], capture_output=True, text=True, env=env)
 
