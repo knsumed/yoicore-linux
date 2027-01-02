@@ -47,6 +47,18 @@ def test_only_the_chosen_partitions_are_written():
     assert next(a for a in argvs(st) if steps.OTHER_SYSTEMS in a)[-1] == N + "1"
 
 
+def test_other_systems_on_the_shared_efi_partition(tmp_path):
+    """It is mounted already, to write: the kernel refuses it a second time read-only."""
+    for name, body in (("lsblk", ""), ("findmnt", ""), ("blkid", "echo AB-CD"), ("umount", 'rm -r "$1/EFI"'),
+                       ("mount", 'case "$*" in *" ro "*) exit 32 ;; esac\nmkdir -p "$4/EFI/ubuntu"; touch "$4/EFI/ubuntu/grubx64.efi"')):
+        (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    file = tmp_path / "35_other-systems"
+    subprocess.run(["sh", "-c", steps.OTHER_SYSTEMS, "sh", file, "/dev/vda", "/dev/vda1"], check=True,
+                   env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"})
+    assert "menuentry 'Ubuntu' " in file.read_text()
+
+
 def test_formatted_home_and_efi():
     st = steps.build_steps(plan(replace(ALL, keep=frozenset()), filesystem="ext4", encryption_password="x"))
     made = [a[-1] for a in argvs(st) if a[0].startswith("mkfs")]

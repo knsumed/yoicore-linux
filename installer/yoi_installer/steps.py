@@ -452,7 +452,8 @@ entry() { # NAME LOADER ESP
 	chmod 755 "$file"
 }
 for esp; do
-	mount -t vfat -o ro "$esp" "$dir" || continue
+	# The EFI partition that yoiCore shares is mounted to write: then "ro" is refused.
+	mount -t vfat -o ro "$esp" "$dir" 2>/dev/null || mount -t vfat "$esp" "$dir" || continue
 	# The names come from a disk: nothing that GRUB or the shell would read as a command.
 	found=$(cd "$dir/EFI" 2>/dev/null && for loader in Microsoft/Boot/bootmgfw.efi */grubx64.efi */shimx64.efi */systemd-bootx64.efi; do
 		[ -f "$loader" ] && printf '%s\n' "$loader"
