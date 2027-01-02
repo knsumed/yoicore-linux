@@ -87,6 +87,8 @@ PATCHES=(
 src_configure() {
 	export -n {CXX,LD}FLAGS
 	export STRIP="true"
+	# no object file to guess the format from
+	export LD="$(tc-getLD) -m elf_x86_64"
 
 	local myconf=(
 		--cxxflags="${CXXFLAGS}"

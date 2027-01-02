@@ -332,7 +332,8 @@ run_sets() {
 			CHROOT_DIR=${B} in_chroot -c "emerge --oneshot --noreplace dev-util/ccache &&
 				for c in clang{,++}{,-22}; do ln -sf /usr/bin/ccache /usr/lib/ccache/bin/\$c; done"
 			mkdir -p "${B}/var/cache/ccache"
-			printf 'max_size = 8G\ncompiler_check = content\nsloppiness = pch_defines,time_macros,include_file_mtime,include_file_ctime\n' \
+			# umask: a recipe that asks the compiler something as root would leave directories that the build cannot write
+			printf 'max_size = 8G\numask = 000\ncompiler_check = content\nsloppiness = pch_defines,time_macros,include_file_mtime,include_file_ctime\n' \
 				> "${B}/var/cache/ccache/ccache.conf"
 			# shellcheck disable=SC2016 # ${FEATURES} is for Portage
 			printf 'FEATURES="${FEATURES} ccache"\nCCACHE_DIR="/var/cache/ccache"\n' >> "${B}/etc/portage/make.conf/91-sets.conf"

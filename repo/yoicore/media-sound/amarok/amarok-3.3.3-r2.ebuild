@@ -7,7 +7,7 @@ ECM_HANDBOOK="forceoptional"
 KFMIN=6.9.0
 QTMIN=6.7.2
 PYTHON_COMPAT=( python3_{12..15} )
-inherit ecm kde.org optfeature python-any-r1 xdg
+inherit ecm flag-o-matic kde.org optfeature python-any-r1 xdg
 
 if [[ ${KDE_BUILD_TYPE} == release ]]; then
 	SRC_URI="mirror://kde/stable/${PN}/${PV}/${P}.tar.xz"
@@ -90,6 +90,9 @@ BDEPEND="${PYTHON_DEPS}
 "
 
 src_configure() {
+	# the header of liblastfm makes a QString of a string constant
+	append-cxxflags -UQT_NO_CAST_FROM_ASCII
+
 	local mycmakeargs=(
 		# yoiCore: its own database in the home directory, no server to set up
 		-DWITH_EMBEDDED_DB=$(usex mariadb)

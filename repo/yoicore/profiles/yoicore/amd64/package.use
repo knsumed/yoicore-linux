@@ -1975,7 +1975,7 @@ sci-libs/libticables2 usb
 sci-libs/openblas cpudetection pthread
 sci-mathematics/cadabra gui
 sci-mathematics/coq gui
-sci-mathematics/giac ao gui
+sci-mathematics/giac ao # no gui: does not compile with fltk 1.4
 sci-mathematics/primecount openmp
 sci-mathematics/spin tk
 sci-mathematics/z3 python
