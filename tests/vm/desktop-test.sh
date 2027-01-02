@@ -498,7 +498,7 @@ controls() { # the keys of every keyboard, and a place to join a network or pair
 sleep 4
 find ~ -newer before-print \( -name "*.png" -o -name "*.jpg" \) -not -path "*/.cache/*" | grep . ||
 	pgrep -af 'spectacle|gnome-screenshot|xfce4-screensho|mate-screensho|screenshot|screengrab|slurp|satty|grim|scrot|maim|flameshot|ksnip' ||
-	{ [[ $(pgrep -c gnome-shell) != 0 ]]; }
+	pgrep 'gnome-shell|enlightenment' # a window of their own: see controls.png
 SH
 		screenshot controls >&2 || true
 		press esc >&2; press esc >&2
