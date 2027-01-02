@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+  <maintainer type="person">
+    <email>leohdz172@proton.me</email>
+    <name>Leonardo Hernández Hernández</name>
+  </maintainer>
+  <upstream>
+    <bugs-to>https://codeberg.org/emersion/hydroxide/issues</bugs-to>
+    <doc>https://codeberg.org/emersion/hydroxide#readme</doc>
+    <remote-id type="codeberg">emersion/hydroxide</remote-id>
+  </upstream>
+</pkgmetadata>

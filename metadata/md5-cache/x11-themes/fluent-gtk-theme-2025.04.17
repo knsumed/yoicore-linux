@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the style of Fluent Design
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Fluent-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Fluent-gtk-theme/archive/refs/tags/2025-04-17.tar.gz -> fluent-gtk-theme-2025.04.17.gh.tar.gz
+_md5_=6da23dd37d56e842638d458098d04a3b

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Pantheon session without systemd. Must run inside a D-Bus session bus.
+#
+# Order matters: gala hands its display variables to the session manager while
+# that one is still initialising, and only then may the autostart files run.
+
+export XDG_CURRENT_DESKTOP=Pantheon XDG_SESSION_TYPE=wayland
+
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+trap 'exit 1' HUP INT TERM
+
+/usr/libexec/gnome-session-service --session=pantheon-wayland &
+gdbus wait --session --timeout 30 org.gnome.SessionManager || exit 1
+
+gala &
+gdbus wait --session --timeout 30 io.elementary.gala || exit 1
+
+gdbus call --session --dest org.gnome.SessionManager \
+	--object-path /org/gnome/SessionManager \
+	--method org.gnome.SessionManager.Initialized || exit 1
+
+# Whichever stops first ends the session: a log-out or a compositor failure.
+wait -n

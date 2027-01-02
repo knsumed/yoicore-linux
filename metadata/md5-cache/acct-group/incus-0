@@ -1,0 +1,9 @@
+DEFINED_PHASES=install preinst pretend
+DESCRIPTION=Group for app-containers/incus
+EAPI=8
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-group
+KEYWORDS=amd64
+SLOT=0
+_eclasses_=acct-group	98f1021c298fe3c4cfd53ae263367130	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=bee5a8a59018e9d54f312062081d097f

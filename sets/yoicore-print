@@ -1,0 +1,18 @@
+# yoiCore printing and scanning
+net-print/hplip
+net-print/gutenprint
+net-print/foomatic-db
+net-print/foomatic-db-engine
+net-print/splix
+net-print/brlaser
+net-print/cups-pdf
+net-print/cups-browsed
+app-admin/system-config-printer
+media-gfx/sane-airscan
+app-text/a2ps
+app-text/enscript
+net-print/epson-inkjet-printer-escpr
+app-text/tesseract
+app-text/tessdata_fast
+net-print/cups-bjnp
+app-text/unpaper

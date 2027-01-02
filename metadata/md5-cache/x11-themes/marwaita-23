@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme that keeps the character of Adwaita
+EAPI=8
+HOMEPAGE=https://github.com/darkomarko42/Marwaita
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/darkomarko42/Marwaita/archive/refs/tags/23.tar.gz -> marwaita-23.gh.tar.gz
+_md5_=cb458ba9f845e07eebe859196801a6ba

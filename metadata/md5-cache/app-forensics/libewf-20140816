@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=app-arch/bzip2:= dev-libs/openssl:= sys-apps/util-linux sys-libs/zlib:=
+DESCRIPTION=Library and tools for the Expert Witness (EnCase) disk image format
+EAPI=8
+HOMEPAGE=https://github.com/libyal/libewf-legacy
+KEYWORDS=amd64
+LICENSE=LGPL-3+
+RDEPEND=app-arch/bzip2:= dev-libs/openssl:= sys-apps/util-linux sys-libs/zlib:=
+SLOT=0
+SRC_URI=https://github.com/libyal/libewf-legacy/releases/download/20140816/libewf-20140816.tar.gz
+_md5_=795d15e8dfc90e70cae4c7957524d64f

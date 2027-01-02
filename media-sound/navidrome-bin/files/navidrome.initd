@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Navidrome music server"
+command="/usr/bin/navidrome"
+command_args="--configfile /etc/navidrome/navidrome.toml"
+command_user="navidrome:navidrome"
+command_background=true
+directory="/var/lib/navidrome"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/navidrome.log"
+error_log="/var/log/navidrome.log"
+
+depend() {
+	need net
+	after firewall
+}
+
+start_pre() {
+	checkpath --file --owner navidrome:navidrome --mode 0640 /var/log/navidrome.log
+}

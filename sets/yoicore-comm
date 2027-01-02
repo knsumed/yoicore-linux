@@ -1,0 +1,24 @@
+# yoiCore mail, chat and personal information tools
+mail-client/mutt
+net-mail/notmuch
+net-mail/fetchmail
+mail-filter/procmail
+net-mail/getmail
+net-mail/mailutils
+mail-client/claws-mail
+app-misc/abook
+app-misc/khard
+app-office/calcurse
+app-misc/remind
+app-misc/when
+net-im/pidgin
+net-voip/mumble
+www-client/elinks
+www-client/links
+net-p2p/rtorrent
+mail-client/alpine
+mail-filter/bogofilter
+mail-filter/maildrop
+net-nntp/tin
+net-nntp/slrn
+net-irc/ii

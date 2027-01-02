@@ -1,0 +1,14 @@
+BDEPEND=dev-util/rebar:0 >=sys-apps/gawk-4.1
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-lang/erlang:=
+DESCRIPTION=Django Template Language for Erlang
+EAPI=8
+HOMEPAGE=https://github.com/erlydtl/erlydtl
+INHERIT=rebar
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/erlang:=
+SLOT=0
+SRC_URI=https://github.com/erlydtl/erlydtl/archive/0.15.0.tar.gz -> erlydtl-0.15.0.tar.gz
+_eclasses_=rebar	4a4d05b95ca1c02f225eba9c931e71de	rebar-utils	6ff3a08a9fb43ffe130089e51bd1cbf0
+_md5_=fc61349f2b9eaa26d5bc175d43c759ca

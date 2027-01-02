@@ -1,0 +1,26 @@
+# yoiCore extra GTK utilities: screenshots, clipboard, notes, notifications, launchers, menu editor, dialogs, labels, disc burning, tray applets, font editing and disk tools
+xfce-extra/xfce4-screenshooter
+x11-misc/parcellite
+x11-misc/xpad
+x11-misc/zim
+xfce-extra/xfce4-notifyd
+xfce-base/xfce4-appfinder
+xfce-extra/xfce4-dict
+x11-misc/gigolo
+xfce-extra/thunar-archive-plugin
+app-cdr/xfburn
+app-office/glabels
+media-gfx/fontforge
+x11-misc/alacarte
+x11-misc/cbatticon
+media-sound/pnmixer
+media-sound/volumeicon
+lxde-base/lxtask
+lxde-base/lxinput
+lxde-base/lxrandr
+gnome-extra/zenity
+x11-misc/gxmessage
+x11-misc/gtkdialog
+x11-misc/xdialog
+sys-apps/gnome-disk-utility
+dev-util/glade

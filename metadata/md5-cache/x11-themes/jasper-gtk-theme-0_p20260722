@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Clean and warm theme for GTK
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Jasper-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Jasper-gtk-theme/archive/ec9f301ee664e59148cff556c2b15fab14d107ce.tar.gz -> jasper-gtk-theme-0_p20260722.gh.tar.gz
+_md5_=479c96fc1900304b2588b6973d165348

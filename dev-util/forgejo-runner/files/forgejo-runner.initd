@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="Runner for the actions of Forgejo"
+config="${config:-/var/lib/forgejo-runner/runner-config.yml}"
+command="/usr/bin/forgejo-runner"
+command_args="daemon -c ${config}"
+command_user="forgejo-runner"
+directory="/var/lib/forgejo-runner"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+required_files="${config}"
+
+depend() {
+	need net
+	use dns docker
+}
+
+start_pre() {
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

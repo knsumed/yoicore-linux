@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=OpenBSD manual pages
+EAPI=9
+HOMEPAGE=https://man.openbsd.org
+KEYWORDS=amd64
+LICENSE=BSD BSD-2 BSD-4 ISC MIT icu openssl
+SLOT=0
+SRC_URI=https://ftp.openbsd.org/pub/OpenBSD/8.0/amd64/comp80.tgz https://ftp.openbsd.org/pub/OpenBSD/8.0/amd64/man80.tgz
+_md5_=88d18a8e01a86b81017107b52c2064d3

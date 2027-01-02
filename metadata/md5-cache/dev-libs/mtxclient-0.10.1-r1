@@ -1,0 +1,16 @@
+BDEPEND=app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=>=dev-cpp/coeurl-0.3.1:=[ssl] dev-libs/libfmt:= dev-libs/olm dev-libs/openssl:= dev-libs/re2:= dev-libs/spdlog:= >=dev-cpp/nlohmann_json-3.11.0 test? ( dev-cpp/gtest )
+DESCRIPTION=Client API library for Matrix, built on top of libcurl
+EAPI=8
+HOMEPAGE=https://github.com/Nheko-Reborn/mtxclient
+INHERIT=cmake
+IUSE=test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=dev-cpp/coeurl-0.3.1:=[ssl] dev-libs/libfmt:= dev-libs/olm dev-libs/openssl:= dev-libs/re2:= dev-libs/spdlog:=
+RESTRICT=!test? ( test )
+SLOT=0/0.10.1
+SRC_URI=https://github.com/Nheko-Reborn/mtxclient/archive/v0.10.1.tar.gz -> mtxclient-0.10.1.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=0a2d6949f7c3d43626782295362b79c6

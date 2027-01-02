@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for FastCGI-enabled webservers
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=|| ( www-apache/mod_fcgid www-servers/lighttpd www-servers/h2o www-servers/nginx )
+SLOT=0
+_md5_=f8f395335af801496cb5a0a9a280beff

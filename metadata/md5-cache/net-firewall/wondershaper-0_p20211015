@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Limit the bandwidth of network adapters
+EAPI=8
+HOMEPAGE=https://github.com/magnific0/wondershaper
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-shells/bash sys-apps/iproute2
+SLOT=0
+SRC_URI=https://github.com/magnific0/wondershaper/archive/98792b55c2ebf4ab4cafffb0780e0c4185fdc03d.tar.gz -> wondershaper-0_p20211015.gh.tar.gz
+_md5_=4f774bf3e572b246e19c606d68ae9e9e

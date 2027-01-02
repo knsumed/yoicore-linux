@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Type 1 Font utilities
+EAPI=8
+HOMEPAGE=https://www.lcdf.org/type/#t1utils
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://www.lcdf.org/type/t1utils-1.42.tar.gz
+_md5_=e4d9fc5bca80a6a073f9454c7f2a1336

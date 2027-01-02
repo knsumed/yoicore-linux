@@ -1,0 +1,10 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=A tool to analyze qmail activity with the goal to graph everything through MRTG
+EAPI=7
+HOMEPAGE=http://dev.publicshout.org/qmrtg
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=http://dev.publicshout.org/qmrtg/download/qmrtg-2.1.tar.gz
+_md5_=83939beeb9195e7fa7b5e37a26c2be18

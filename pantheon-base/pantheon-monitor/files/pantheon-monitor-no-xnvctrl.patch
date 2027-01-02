@@ -1,0 +1,54 @@
+yoiCore: without libXNVCtrl, a static library of the NVIDIA driver package.
+Upstream lists NVIDIA cards as unsupported in any case.
+
+diff -ru a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -48,8 +48,6 @@
+     meson.get_compiler('c').find_library('pci'),
+     meson.get_compiler('vala').find_library('pci', dirs: vapidir),
+ 
+-    meson.get_compiler('c').find_library('XNVCtrl'),
+-    meson.get_compiler('vala').find_library('libxnvctrl', dirs: vapidir),
+ ]
+ 
+ config_data = configuration_data()
+diff -ru a/src/Resources/Resources.vala b/src/Resources/Resources.vala
+--- a/src/Resources/Resources.vala
++++ b/src/Resources/Resources.vala
+@@ -68,12 +68,6 @@
+                     gpu_list.add (gpu);
+                     break;
+ 
+-                case Utils.PCI_VENDOR_ID_NVIDIA:
+-                    debug ("PCI device: GPU: nVidia %s", name);
+-                    IGPU gpu = new GPUNvidia (pci_access, pci_device);
+-                    gpu_list.add (gpu);
+-                    break;
+-
+                 case Utils.PCI_VENDOR_ID_AMD:
+                     debug ("PCI device: GPU: AMD %s", name);
+                     IGPU gpu = new GPUAmd (pci_access, pci_device);
+diff -ru a/src/Views/SystemView/SystemView.vala b/src/Views/SystemView/SystemView.vala
+--- a/src/Views/SystemView/SystemView.vala
++++ b/src/Views/SystemView/SystemView.vala
+@@ -40,7 +40,7 @@
+         wrapper.append (storage_view);
+ 
+         foreach (IGPU gpu in resources.gpu_list) {
+-            if (gpu is GPUIntel || gpu is GPUNvidia) {
++            if (gpu is GPUIntel) {
+                 wrapper.append (build_no_support_label (gpu.name));
+             } else {
+                 var gpu_view = new SystemGPUView (gpu);
+diff -ru a/src/meson.build b/src/meson.build
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -65,7 +65,6 @@
+ 
+     'Resources/GPU/IGPU.vala',
+     'Resources/GPU/GPUAmd.vala',
+-    'Resources/GPU/GPUNvidia.vala',
+     'Resources/GPU/GPUIntel.vala',
+ 
+     'Resources/Hwmon/HwmonPathsParser.vala',

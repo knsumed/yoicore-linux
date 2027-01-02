@@ -1,0 +1,31 @@
+#!/sbin/openrc-run
+# Copyright 1999-2020 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+depend() {
+	need localmount
+}
+
+# yoiCore: a login screen without the driver of the graphics card stays black.
+# Wait for that driver alone, 10 seconds at most, while udev still loads modules.
+wait_graphics() {
+	local card class left=100
+	for card in /sys/bus/pci/devices/*; do
+		read -r class 2>/dev/null <"${card}/class" || continue
+		[ "${class#0x03}" != "${class}" ] || continue
+		# virtio cards have it one level below
+		while ! ls -d "${card}"/drm "${card}"/virtio*/drm 2>/dev/null | grep -q . &&
+			[ -e /run/udev/queue ] && [ "${left}" -gt 0 ]; do
+			sleep 0.1
+			left=$((left - 1))
+		done
+	done
+	return 0
+}
+
+start() {
+	wait_graphics
+	if get_bootparam "nogui" || get_bootparam "nox"; then
+		touch /run/.nogui
+	fi
+}

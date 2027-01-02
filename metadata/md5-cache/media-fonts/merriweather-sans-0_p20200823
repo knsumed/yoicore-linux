@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Sans-serif typeface that is pleasant to read on screens
+EAPI=8
+HOMEPAGE=https://github.com/SorkinType/Merriweather-Sans
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/SorkinType/Merriweather-Sans/archive/bb6bd99bf9eb756723f2428629659a638702d335.tar.gz -> merriweather-sans-0_p20200823.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=a40a44e5beb859082eb902473e27b142

@@ -1,0 +1,148 @@
+Use the startup protocol that the compositor offers (version 2).
+The file of version 1 is also under a licence that is not in @FREE.
+
+diff -ruN a/platform/CMakeLists.txt b/platform/CMakeLists.txt
+--- a/platform/CMakeLists.txt	2026-12-24 07:47:43.885408855 +0000
++++ b/platform/CMakeLists.txt	2026-12-24 07:47:43.900865231 +0000
+@@ -136,8 +136,8 @@
+ )
+ 
+ ukui_add_wayland_client_protocol(UKUI_QUICK_PLATFORM_SRCS
+-        PROTOCOL wayland/protocol//ukui-startup-v1.xml
+-        BASENAME ukui-startup-v1
++        PROTOCOL wayland/protocol/ukui-startup-v2.xml
++        BASENAME ukui-startup-v2
+         PRIVATE_CODE
+ )
+ 
+diff -ruN a/platform/wayland/registry.cpp b/platform/wayland/registry.cpp
+--- a/platform/wayland/registry.cpp	2026-12-24 07:47:43.887871870 +0000
++++ b/platform/wayland/registry.cpp	2026-12-24 07:47:43.903173071 +0000
+@@ -14,7 +14,7 @@
+ #include <wayland-client-protocol.h>
+ #include <wayland-plasma-virtual-desktop-client-protocol.h>
+ #include <wayland-ukui-blur-v1-client-protocol.h>
+-#include <wayland-ukui-startup-v1-client-protocol.h>
++#include <wayland-ukui-startup-v2-client-protocol.h>
+ 
+ #include <KWayland/Client/plasmavirtualdesktop.h>
+ 
+@@ -80,8 +80,8 @@
+         }},
+         {Registry::Interface::UkuiStartupManagement, {
+             1,
+-            QByteArrayLiteral("ukui_startup_management_v1"),
+-            &ukui_startup_management_v1_interface,
++            QByteArrayLiteral("ukui_startup_management_v2"),
++            &ukui_startup_management_v2_interface,
+             &Registry::ukuiStartupManagementAnnounced,
+             &Registry::ukuiStartupManagementRemoved
+         }},
+@@ -365,7 +365,7 @@
+ BIND(UkuiShell, ukui_shell_v1)
+ BIND(UkuiWindowManagement, ukui_window_management)
+ BIND(PlasmaVirtualDesktopManagement, org_kde_plasma_virtual_desktop_management)
+-BIND(UkuiStartupManagement, ukui_startup_management_v1)
++BIND(UkuiStartupManagement, ukui_startup_management_v2)
+ BIND(Compositor, wl_compositor)
+ BIND(UkuiBlurManager, ukui_blur_manager_v1)
+ 
+diff -ruN a/platform/wayland/registry.h b/platform/wayland/registry.h
+--- a/platform/wayland/registry.h	2026-12-24 07:47:43.887902974 +0000
++++ b/platform/wayland/registry.h	2026-12-24 07:47:43.902932923 +0000
+@@ -19,7 +19,7 @@
+ struct ukui_shell_v1;
+ struct ukui_window_management;
+ struct org_kde_plasma_virtual_desktop_management;
+-struct ukui_startup_management_v1;
++struct ukui_startup_management_v2;
+ struct ukui_blur_manager_v1;
+ struct wl_compositor;
+ 
+@@ -198,13 +198,13 @@
+     org_kde_plasma_virtual_desktop_management *bindPlasmaVirtualDesktopManagement(uint32_t name, uint32_t version) const;
+ 
+     /**
+-     * Binds the ukui_startup_management_v1 interface with @p name and @p version.
++     * Binds the ukui_startup_management_v2 interface with @p name and @p version.
+      * If the @p name does not exist or is not for the ukui startup interface,
+      * @c null will be returned.
+      *
+      * @see createUkuiStartupManager
+      **/
+-    ukui_startup_management_v1 *bindUkuiStartupManagement(uint32_t name, uint32_t version) const;
++    ukui_startup_management_v2 *bindUkuiStartupManagement(uint32_t name, uint32_t version) const;
+      /**
+      * Binds the wl_compositor with @p name and @p version.
+      * If the @p name does not exist or is not for the compositor interface,
+@@ -356,7 +356,7 @@
+     void plasmaVirtualDesktopManagementRemoved(quint32 name);
+ 
+     /**
+-     * Emitted whenever a ukui_startup_management_v1 interface gets removed.
++     * Emitted whenever a ukui_startup_management_v2 interface gets removed.
+      * @param name The name for the removed interface
+      **/
+     void ukuiStartupManagementRemoved(quint32 name);
+diff -ruN a/platform/wayland/ukui-startup-manager.cpp b/platform/wayland/ukui-startup-manager.cpp
+--- a/platform/wayland/ukui-startup-manager.cpp	2026-12-24 07:47:43.888073084 +0000
++++ b/platform/wayland/ukui-startup-manager.cpp	2026-12-24 07:47:43.916284455 +0000
+@@ -22,7 +22,7 @@
+ #include "wayland-pointer_p.h"
+ #include <QDebug>
+ 
+-#include "wayland-ukui-startup-v1-client-protocol.h"
++#include "wayland-ukui-startup-v2-client-protocol.h"
+ 
+ namespace UkuiQuick::WaylandClient {
+ class Q_DECL_HIDDEN UkuiStartupManagement::Private
+@@ -30,7 +30,7 @@
+ public:
+     Private(UkuiStartupManagement *q);
+ 
+-    WaylandPointer<ukui_startup_management_v1, ukui_startup_management_v1_destroy> manager;
++    WaylandPointer<ukui_startup_management_v2, ukui_startup_management_v2_destroy> manager;
+     EventQueue *queue = nullptr;
+     UkuiStartupManagement *q;
+ };
+@@ -72,7 +72,7 @@
+     d->manager.destroy();
+ }
+ 
+-void UkuiStartupManagement::setup(ukui_startup_management_v1* shell) const
++void UkuiStartupManagement::setup(ukui_startup_management_v2* shell) const
+ {
+     Q_ASSERT(!d->manager);
+     Q_ASSERT(shell);
+@@ -97,6 +97,9 @@
+     if (width <= 0 || height <= 0) {
+         return;
+     }
+-    ukui_startup_management_v1_set_startup_geometry(d->manager, pid, x, y, width, height);
++    auto info = ukui_startup_management_v2_create_startup_info(d->manager);
++    ukui_startup_info_v2_set_startup_geometry(info, x, y, width, height);
++    ukui_startup_info_v2_set_pid(info, pid);
++    ukui_startup_info_v2_destroy(info);
+ }
+ }
+diff -ruN a/platform/wayland/ukui-startup-manager.h b/platform/wayland/ukui-startup-manager.h
+--- a/platform/wayland/ukui-startup-manager.h	2026-12-24 07:47:43.888094205 +0000
++++ b/platform/wayland/ukui-startup-manager.h	2026-12-24 07:47:43.903343612 +0000
+@@ -26,7 +26,7 @@
+ #include <QObject>
+ #include <QPointer>
+ 
+-struct ukui_startup_management_v1;
++struct ukui_startup_management_v2;
+ using namespace KWayland::Client;
+ 
+ namespace UkuiQuick::WaylandClient {
+@@ -40,7 +40,7 @@
+     bool isValid() const;
+     void release();
+     void destroy();
+-    void setup(ukui_startup_management_v1 *shell) const;
++    void setup(ukui_startup_management_v2 *shell) const;
+     void setEventQueue(EventQueue *queue) const;
+ 
+     EventQueue *eventQueue() const;

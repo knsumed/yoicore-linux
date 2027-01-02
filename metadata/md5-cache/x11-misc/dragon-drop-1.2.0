@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/gtk+:3
+DESCRIPTION=Drag files from the terminal to a window, or drop them into it
+EAPI=8
+HOMEPAGE=https://github.com/mwh/dragon
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=x11-libs/gtk+:3
+SLOT=0
+SRC_URI=https://github.com/mwh/dragon/archive/refs/tags/v1.2.0.tar.gz -> dragon-drop-1.2.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b75fb451ccf1d76a9cd935f1c1df930e

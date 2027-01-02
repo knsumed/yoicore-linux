@@ -1,0 +1,13 @@
+DEFINED_PHASES=install
+DESCRIPTION=lex symlinks
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Base/Alternatives
+INHERIT=app-alternatives
+IUSE=+flex reflex
+KEYWORDS=amd64
+LICENSE=CC0-1.0
+RDEPEND=!<sys-devel/flex-2.6.4-r5 flex? ( >=sys-devel/flex-2.6.4-r5 ) reflex? ( sys-devel/reflex )
+REQUIRED_USE=^^ ( flex reflex )
+SLOT=0
+_eclasses_=app-alternatives	2598defe05d7258c63535236a1fe11ca
+_md5_=de0dd599e27b336ecd1eb56dcac53894

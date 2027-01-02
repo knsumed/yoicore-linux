@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile configure install
+DEPEND=berkdb? ( >=sys-libs/db-3.2:* ) gif? ( media-libs/giflib:= ) jpeg? ( media-libs/libjpeg-turbo:= ) png? ( media-libs/libpng:0= ) sys-libs/db
+DESCRIPTION=Fast, intelligent, automatic spam detector using Bayesian analysis
+EAPI=8
+HOMEPAGE=https://spamprobe.sourceforge.net/
+INHERIT=toolchain-funcs
+IUSE=berkdb gif jpeg png
+KEYWORDS=amd64
+LICENSE=QPL-1.0
+RDEPEND=berkdb? ( >=sys-libs/db-3.2:* ) gif? ( media-libs/giflib:= ) jpeg? ( media-libs/libjpeg-turbo:= ) png? ( media-libs/libpng:0= ) sys-libs/db
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/spamprobe/spamprobe-1.4d.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=583be1949aa17a70472f1121c1b7a9f4

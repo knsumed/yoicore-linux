@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install postinst prepare
+DESCRIPTION=Fast and configurable prompt theme for zsh
+EAPI=8
+HOMEPAGE=https://github.com/romkatv/powerlevel10k
+KEYWORDS=-* amd64
+LICENSE=MIT GPL-3
+RDEPEND=app-shells/zsh
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://github.com/romkatv/powerlevel10k/archive/refs/tags/v1.21.0.tar.gz -> zsh-theme-powerlevel10k-1.21.0.gh.tar.gz https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-linux-x86_64.tar.gz -> gitstatusd-1.5.4-linux-x86_64.tar.gz
+_md5_=9264cf7f3dc4b80168ba730ca5c35c9b

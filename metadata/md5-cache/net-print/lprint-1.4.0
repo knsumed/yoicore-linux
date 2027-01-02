@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=-
+DEPEND=net-print/cups net-print/pappl
+DESCRIPTION=Label Printer Application
+EAPI=8
+HOMEPAGE=https://www.msweet.org/lprint
+KEYWORDS=amd64
+LICENSE=Apache-2.0
+RDEPEND=net-print/cups net-print/pappl
+SLOT=0
+SRC_URI=https://github.com/michaelrsweet/lprint/releases/download/v1.4.0/lprint-1.4.0.tar.gz
+_md5_=d5c06adb8b4cf8f782ed35e3c97e94e9

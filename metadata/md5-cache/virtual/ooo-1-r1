@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for LibreOffice
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=app-office/libreoffice-bin
+SLOT=0
+_md5_=6c579857ecd547cf991af5b111cab677

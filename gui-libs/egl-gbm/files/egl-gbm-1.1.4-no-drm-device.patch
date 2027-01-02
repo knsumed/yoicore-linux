@@ -1,0 +1,14 @@
+drmGetDevices2() returns a negative errno when there is no /dev/dri (a boot
+with "nomodeset", a container). devices[0] is then not set, and every X server
+that loads this library through libEGL crashes at start.
+--- a/src/gbm-display.c
++++ b/src/gbm-display.c
+@@ -130,7 +130,7 @@
+     int numDevices = drmGetDevices2(0, devices, 1);
+     int fd = -1;
+ 
+-    if (numDevices == 0)
++    if (numDevices <= 0)
+         return -1;
+ 
+     if (devices[0]->nodes[DRM_NODE_RENDER])

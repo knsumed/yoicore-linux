@@ -1,0 +1,241 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	ansi_term@0.12.1
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.102
+	assert_cmd@2.2.1
+	autocfg@1.5.0
+	bit-set@0.8.0
+	bit-vec@0.8.0
+	bitflags@2.11.0
+	block2@0.6.2
+	bstr@1.12.1
+	bumpalo@3.20.2
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.57
+	cfg-if@1.0.4
+	cfg_aliases@0.2.1
+	chardetng@0.1.17
+	chrono@0.4.44
+	clap@4.6.0
+	clap_builder@4.6.0
+	clap_derive@4.6.0
+	clap_lex@1.1.0
+	colorchoice@1.0.5
+	compact_str@0.8.1
+	config@0.15.22
+	const-random@0.1.18
+	const-random-macro@0.1.16
+	convert_case@0.10.0
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	crossbeam-channel@0.5.15
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crossterm@0.28.1
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crunchy@0.2.4
+	ctrlc@3.5.2
+	darling@0.23.0
+	darling_core@0.23.0
+	darling_macro@0.23.0
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	difflib@0.4.0
+	dispatch2@0.3.1
+	dlv-list@0.5.2
+	document-features@0.2.12
+	either@1.15.0
+	encoding_rs@0.8.35
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.3.0
+	find-msvc-tools@0.1.9
+	flate2@1.1.9
+	float-cmp@0.10.0
+	fnv@1.0.7
+	foldhash@0.1.5
+	getrandom@0.2.17
+	getrandom@0.3.4
+	getrandom@0.4.2
+	hashbrown@0.14.5
+	hashbrown@0.15.5
+	hashbrown@0.16.1
+	heck@0.5.0
+	iana-time-zone@0.1.65
+	iana-time-zone-haiku@0.1.2
+	id-arena@2.3.0
+	ident_case@1.0.1
+	indexmap@2.13.0
+	indoc@2.0.7
+	instability@0.3.12
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itoa@1.0.17
+	js-sys@0.3.91
+	leb128fmt@0.1.0
+	libc@0.2.183
+	libloading@0.8.9
+	linux-raw-sys@0.12.1
+	linux-raw-sys@0.4.15
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.29
+	lru@0.12.5
+	memchr@2.8.0
+	miniz_oxide@0.8.9
+	mio@1.1.1
+	nix@0.31.2
+	normalize-line-endings@0.3.0
+	num-traits@0.2.19
+	objc2@0.6.4
+	objc2-encode@4.1.0
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	ordered-multimap@0.7.3
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	pathdiff@0.2.3
+	ppv-lite86@0.2.21
+	predicates@3.1.4
+	predicates-core@1.0.10
+	predicates-tree@1.0.13
+	prettyplease@0.2.37
+	proc-macro2@1.0.106
+	proptest@1.11.0
+	quick-error@1.2.3
+	quote@1.0.45
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.9.4
+	rand_chacha@0.9.0
+	rand_core@0.9.5
+	rand_xorshift@0.4.0
+	ratatui@0.29.0
+	rayon@1.11.0
+	rayon-core@1.13.0
+	redox_syscall@0.5.18
+	regex@1.12.3
+	regex-automata@0.4.14
+	regex-syntax@0.8.10
+	rust-ini@0.21.3
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustix@1.1.4
+	rustversion@1.0.22
+	rusty-fork@0.3.1
+	ryu@1.0.23
+	scopeguard@1.2.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.149
+	shell-words@1.1.1
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.8
+	similar@2.7.0
+	smallvec@1.15.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.117
+	tempfile@3.27.0
+	termtree@0.5.1
+	tiny-keccak@2.0.2
+	unarray@0.1.4
+	unicode-ident@1.0.24
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	unicode-xid@0.2.6
+	utf8parse@0.2.2
+	wait-timeout@0.2.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.2+wasi-0.2.9
+	wasip3@0.4.0+wasi-0.3.0-rc-2026-01-06
+	wasm-bindgen@0.2.114
+	wasm-bindgen-macro@0.2.114
+	wasm-bindgen-macro-support@0.2.114
+	wasm-bindgen-shared@0.2.114
+	wasm-encoder@0.244.0
+	wasm-metadata@0.244.0
+	wasmparser@0.244.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@1.0.2
+	wit-bindgen@0.51.0
+	wit-bindgen-core@0.51.0
+	wit-bindgen-rust@0.51.0
+	wit-bindgen-rust-macro@0.51.0
+	wit-component@0.244.0
+	wit-parser@0.244.0
+	zerocopy@0.8.48
+	zerocopy-derive@0.8.48
+	zmij@1.0.21
+"
+
+inherit cargo
+
+DESCRIPTION="Modern watch that keeps the history of a command output"
+HOMEPAGE="https://github.com/blacknon/hwatch"
+SRC_URI="
+	https://github.com/blacknon/hwatch/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CC0-1.0 ISC Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_install() {
+	cargo_src_install
+	doman man/hwatch.1
+	einstalldocs
+}

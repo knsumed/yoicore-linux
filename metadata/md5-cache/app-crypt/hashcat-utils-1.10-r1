@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=a set of small utilities that are useful in advanced password cracking
+EAPI=8
+HOMEPAGE=https://github.com/hashcat/hashcat-utils
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=!app-text/expander !net-im/zendrite
+SLOT=0
+SRC_URI=https://github.com/hashcat/hashcat-utils/archive/v1.10.tar.gz -> hashcat-utils-1.10.tar.gz
+_md5_=989e7e49dca78753af8befd01bbf60bc

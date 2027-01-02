@@ -1,0 +1,14 @@
+BDEPEND=test? ( <dev-cpp/catch-3 ) app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DESCRIPTION=Mustache implementation for modern C++
+EAPI=8
+HOMEPAGE=https://github.com/kainjow/Mustache
+INHERIT=cmake
+IUSE=test
+KEYWORDS=amd64
+LICENSE=Boost-1.0
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/kainjow/mustache/archive/04277d5552c6e46bee41a946b7d175a660ea1b3d.tar.gz -> mustache-4.1_p20211210.gh.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=152ef42159020afa873185e2cbba1bcc

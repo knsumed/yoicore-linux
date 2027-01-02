@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure prepare
+DEPEND=x11-libs/libX11 x11-libs/libXext x11-libs/libXpm x11-base/xorg-proto
+DESCRIPTION=A mixer designed for WindowMaker
+EAPI=8
+HOMEPAGE=https://www.dockapps.net/wmmixer
+INHERIT=flag-o-matic
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/libX11 x11-libs/libXext x11-libs/libXpm media-libs/alsa-oss
+SLOT=0
+SRC_URI=https://www.dockapps.net/download/wmmixer-1.9.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=95e227158937807ab63a457f97518f71

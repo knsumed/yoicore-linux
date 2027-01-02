@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig doc? ( app-text/doxygen[dot] )
+DEFINED_PHASES=compile configure install
+DEPEND=>=app-text/ghostscript-gpl-9.53.0:=
+DESCRIPTION=Library for rendering Postscript documents
+EAPI=8
+HOMEPAGE=https://www.freedesktop.org/wiki/Software/libspectre
+IUSE=debug doc
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=app-text/ghostscript-gpl-9.53.0:=
+RESTRICT=test
+SLOT=0
+SRC_URI=https://libspectre.freedesktop.org/releases/libspectre-0.2.12.tar.gz
+_md5_=eefd03019311cd25f8d744d569d40176

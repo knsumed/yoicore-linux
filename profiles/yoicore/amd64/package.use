@@ -1,0 +1,2047 @@
+# yoiCore-linux — package-specific USE defaults for the single profile.
+# Keep entries justified by a comment; prefer changing global USE in
+# make.defaults when a choice applies to many packages.
+
+# udev and tmpfiles come from systemd-utils on an OpenRC system (LFS ch. 8
+# builds udev from the systemd sources the same way).
+sys-apps/systemd-utils udev tmpfiles
+
+# Minimal @system (roadmap §4 counting rule): drop optional runtime
+# dependencies that a console base system does not need.  Each line removes
+# the packages named in its comment from the runtime closure.
+# debuginfod client/server (elfutils, binutils): curl, libmicrohttpd, json-c, libarchive.
+dev-libs/elfutils -debuginfod -libarchive
+sys-devel/binutils -debuginfod
+# LVM/device-mapper support in grub-probe: lvm2.
+sys-boot/grub -device-mapper -branding
+# tc iptables action: iptables.
+sys-apps/iproute2 -iptables
+# qmanifest: gpgme, libb2.
+app-portage/portage-utils -qmanifest
+# Password strength checks: passwdqc.
+sys-auth/pambase -passwdqc
+# Mail to root on sudo failures: virtual/mta, nullmailer.
+app-admin/sudo -sendmail
+# Networking is dhcpcd (installer step "rc-update add dhcpcd"): netifrc.
+sys-apps/openrc -netifrc
+# Man pages built with Sphinx: dev-python/sphinx and its ~30 dependencies.
+sys-fs/btrfs-progs -man
+# Portage downloads only: no HTTP/3 (ngtcp2, nghttp3) nor c-ares.
+net-misc/curl -adns -httpsrr -http3 -quic
+
+# Desktop (COSMIC, C37).
+# xdg-utils builds its man pages through xmlto's text output.
+app-text/xmlto text
+# cosmic-wallpapers converts images; svg support needs xml.
+media-gfx/imagemagick xml
+# PipeWire is the sound server (PulseAudio clients go through pipewire-pulse).
+# bluetooth: headphones; pipewire-alsa: programs that only know ALSA share the
+# card with the others; extra: pw-play and pw-record.
+media-video/pipewire sound-server bluetooth pipewire-alsa extra
+
+# Without it a Wayland desktop can neither record nor share its screen.
+kde-plasma/kwin lock screencast
+kde-plasma/plasma-workspace screencast
+kde-plasma/plasma-desktop screencast sdl input_devices_wacom
+gui-wm/niri screencast
+gui-wm/umbriel screencast
+x11-wm/muffin screencast
+media-video/obs-studio screencast nvenc pulseaudio v4l
+media-video/simplescreenrecorder screencast
+gui-apps/waybar screencast
+media-libs/tg_owt screencast
+net-im/telegram-desktop screencast
+net-im/forkgram screencast
+
+# Console base (C41): @system members that the desktop USE flags would turn
+# into GUI programs.  The desktop does not need these variants.
+app-crypt/pinentry -gtk -X -wayland
+sys-auth/polkit -gtk
+sys-apps/groff -X
+sys-process/psmisc -X
+sys-apps/dbus -X
+sys-boot/grub -truetype
+dev-cpp/eigen -opengl
+# docutils (man pages) pulls pillow; font rendering adds only freetype (checked 2026-12-24).
+# WebP, TIFF and colour management in pillow, needed by inkscape, matplotlib,
+# pdfarranger and freecad; maintainer's decision 2026-12-19 (architecture C47).
+# Adds libwebp, tiff and lcms to the base system; their OpenGL tools stay off.
+dev-python/pillow webp tiff lcms
+media-libs/libwebp -opengl
+media-libs/tiff -opengl
+# grub builds its font with freetype; harfbuzz's cairo support is only for the
+# hb-view test tool and would pull cairo and X11 into the base system.
+media-libs/harfbuzz -cairo
+# TeX Live (texlive-core, XeTeX) needs harfbuzz-icu; maintainer's decision
+# 2026-12-19 (architecture C46): it adds dev-libs/icu to the base system.
+media-libs/harfbuzz icu
+
+# --- apps set ---
+# evince renders PDF pages through poppler's cairo backend
+>=app-text/poppler-26.09.0 cairo
+# keepassxc needs minizip (via virtual/minizip) for KDBX attachments
+>=sys-libs/zlib-1.4 minizip
+
+# --- neovim ---
+# neovim supports only Lua 5.1/5.2 and LuaJIT, not the system Lua 5.4;
+# its Lua modules are built for LuaJIT alongside 5.4.
+app-editors/neovim lua_single_target_luajit
+sys-apps/nvimpager lua_single_target_luajit
+dev-lua/luv lua_single_target_luajit -lua_single_target_lua5-4
+dev-lua/lpeg lua_targets_luajit
+dev-lua/mpack lua_targets_luajit
+
+# --- net set ---
+# fwupd seccomp sandboxing requires systemd
+sys-apps/fwupd -seccomp
+# cups-filters (libppd[postscript]) prints through ghostscript's cups driver
+app-text/ghostscript-gpl cups
+
+# --- dev set ---
+# gdb's debuginfod client needs libarchive-enabled elfutils plus extra network libraries
+dev-debug/gdb -debuginfod
+
+# --- kernel ---
+# the distribution kernel builds its initramfs with dracut (USE=initramfs);
+# grub regenerates grub.cfg after each kernel install (GRUB is the default
+# bootloader).
+sys-kernel/installkernel dracut grub
+
+# --- admin set ---
+# netavark (podman networking) requires nftables' JSON output
+net-firewall/nftables json
+
+# --- media set ---
+# mpv: its on-screen controls and plugins are Lua scripts; it takes LuaJIT, not our Lua 5.4.
+media-video/mpv lua lua_single_target_luajit
+
+# --- gfx set ---
+# gimp needs babl with lcms colour management
+media-libs/babl lcms
+# gimp needs gegl with cairo and lcms support
+media-libs/gegl cairo lcms
+# gnome-clocks alarm sounds pull vorbis-tools, which needs flac
+media-sound/vorbis-tools flac
+
+# --- office set ---
+# gnome2048 pulls clutter, whose wayland USE requires egl
+media-libs/clutter egl
+# gnome2048 pulls cogl, whose wayland USE requires gles2
+media-libs/cogl gles2
+
+# --- av set ---
+# obs-studio needs ffmpeg with x264 and opus encoders
+media-video/ffmpeg x264 opus
+# ncmpcpp needs boost built with icu
+dev-libs/boost icu
+
+# --- lang set ---
+# ipython without the ipykernel/ipyparallel (Jupyter) stack
+dev-python/ipython -smp
+# ipython without notebook conversion (nbconvert pulls pandoc-style tooling)
+dev-python/ipython -nbconvert
+# R draws plots: windows, PNG, JPEG, TIFF and SVG
+dev-lang/R X cairo icu jpeg png tiff
+# R needs ghostscript only as a PDF/PS renderer: drop the GTK, X11 and D-Bus front-ends
+app-text/ghostscript-gpl -gtk -X -dbus
+
+# --- hw set ---
+# fio: skip the GTK2 GUI client (would import gtk+:2 and its themes)
+sys-block/fio -gtk
+
+# --- inet set ---
+# remmina: RDP, VNC and SSH plugins; no tray indicator (avoids libayatana-appindicator)
+net-misc/remmina -appindicator rdp vnc ssh
+
+# --- games set ---
+# libsdl2 wayland requires gles2 (REQUIRED_USE)
+media-libs/libsdl2 gles2
+# libmanette (quadrapassel) needs libgudev introspection
+dev-libs/libgudev introspection
+
+# --- devtools set ---
+# graphviz: libgd needs fontconfig for text rendering
+media-libs/gd fontconfig
+
+# --- wl set ---
+# gammastep: no GTK tray applet (avoids libayatana-appindicator and libdbusmenu)
+x11-misc/gammastep -gtk
+# orca: no braille support (avoids brltty and its Python bindings)
+app-accessibility/orca -braille
+
+# --- print set ---
+# hplip: the drivers and the scanner of older HP devices on USB, no window.
+# snmp would need net-snmp and avahi for Python, X a second scan program.
+net-print/hplip -minimal scanner -snmp -X
+net-print/gutenprint cups
+
+# --- studio set ---
+# PipeWire provides the JACK API for ardour, qjackctl, qsynth, rosegarden
+media-video/pipewire jack-sdk
+# ardour: fftw threads required by REQUIRED_USE
+sci-libs/fftw threads
+# mixxx: Qt6 base needs ICU
+dev-qt/qtbase icu
+# rosegarden: qt5compat icu must match qtbase
+dev-qt/qt5compat icu
+# picard: PyQt6 needs QML
+dev-python/pyqt6 qml
+
+# --- gtkapps set ---
+# thunar: no xfce4-panel trash plugin (avoids xfce4-panel)
+xfce-base/thunar -trash-panel-plugin
+# nemo: GObject introspection needed by its python/xapp bindings
+x11-libs/xapp introspection
+# nemo: libxmlb introspection required by its dependency chain
+dev-libs/libxmlb introspection
+# nemo: xapp needs the GTK3 libdbusmenu; no GTK2 variant (global USE gtk would pull gtk+:2)
+dev-libs/libdbusmenu gtk3 -gtk
+# xfce4-terminal: no layer-shell quake mode (avoids gtk-layer-shell, MIT-with-advertising licence)
+x11-terms/xfce4-terminal -wayland
+
+# --- vm set ---
+# qemu: only the x86_64 system emulator (edk2-bin and libvirt require a softmmu target)
+app-emulation/qemu qemu_softmmu_targets_x86_64
+# edk2-bin: needs one firmware target; x86_64 only (UEFI guests)
+sys-firmware/edk2-bin qemu_softmmu_targets_x86_64
+# qemu: pinned blobs would force the older edk2-bin 202408 and a binary ipxe; use the current firmware packages
+app-emulation/qemu -pin-upstream-blobs
+# libvirt virt-network: dnsmasq needs its lease-script helper (dhcp_release)
+net-dns/dnsmasq script
+# virt-manager: the GTK3 graphical manager (default is the CLI tools only)
+app-emulation/virt-manager gui
+# qemu: SPICE display and USB redirection for desktop guests
+app-emulation/qemu spice usb usbredir
+# spice-gtk: USB redirection, required by virt-manager[gui]
+net-misc/spice-gtk usbredir
+
+# --- qtapps set ---
+# photoqt: QML video/audio playback needs qtmultimedia[qml]
+dev-qt/qtmultimedia qml
+# photoqt/qtmultimedia: qml support requires qt5compat[qml]
+dev-qt/qt5compat qml
+# photoqt: imagemagick[hdri] required by its imagemagick backend
+media-gfx/imagemagick hdri
+# qpdfview: Qt6 poppler bindings
+app-text/poppler qt6
+
+# --- server set ---
+# haproxy: slz and zlib are mutually exclusive; keep zlib
+net-proxy/haproxy -slz
+# nginx: needs mime-types[nginx] for its mime.types file
+app-misc/mime-types nginx
+
+# --- cli3 set ---
+# libwebsockets: libuv event loop, required by ttyd
+net-libs/libwebsockets libuv
+# newt: Python bindings, required by byobu (profile tooling)
+dev-libs/newt python
+# --- emu set ---
+# qemu: 9p/virtfs host directory sharing, required by nemu
+app-emulation/qemu virtfs
+# --- edu set ---
+# gnuplot: wxWidgets terminal, required by wxmaxima
+sci-visualization/gnuplot wxwidgets
+
+# --- tex set ---
+# TeX Live collections: LaTeX extras, graphics, LuaTeX, XeTeX, MetaPost, science, dvipng, English and French
+app-text/texlive extra graphics luatex metapost png science xetex l10n_en l10n_fr
+# XeTeX engine for the xetex collection
+app-text/texlive-core xetex
+
+# --- lang2 set ---
+# fpc: sources installed, required by lazarus
+dev-lang/fpc source
+
+# --- cad set ---
+# wings: erlang wx bindings (wxwidgets) for the GUI
+dev-lang/erlang wxwidgets
+
+# --- pillow apps (C47): inkscape, matplotlib, pdfarranger, freecad ---
+# matplotlib's image comparisons read TIFF through imagemagick
+virtual/imagemagick-tools tiff
+media-gfx/imagemagick tiff
+# freecad: xerces-c with ICU transcoding, OpenCASCADE JSON export, PySide UI loader
+dev-libs/xerces-c icu
+sci-libs/opencascade json
+dev-python/pyside uitools
+
+# --- mobile set ---
+# gphoto2 requires libgphoto2 with EXIF support
+media-libs/libgphoto2 exif
+
+# --- boot set ---
+# dmraid links against the LVM2 device-mapper library built with the lvm tools.
+sys-fs/lvm2 lvm
+
+# --- gis set ---
+# grass GUI: wxpython requires wxGTK with TIFF, GStreamer media, notifications and SDL sound
+x11-libs/wxGTK tiff gstreamer libnotify sdl
+# grass GUI plots through matplotlib's wxWidgets backend
+dev-python/matplotlib wxwidgets
+
+# --- photo set ---
+# hugin needs vigra with OpenEXR support for HDR image I/O
+media-libs/vigra openexr
+# ddd only knows Xft fonts and crashes without them
+x11-libs/motif xft
+# keep fbida to the framebuffer viewer and exiftran, without the Motif ida viewer
+media-gfx/fbida -X
+# --- elec set ---
+# kicad: scripting console needs Boost.Python
+dev-libs/boost python
+
+# --- advina set ---
+# wf-recorder encodes with libx264 by default
+media-video/ffmpeg-compat x264
+# advina: seatd runs as an OpenRC service (installer, architecture C51)
+sys-auth/seatd server
+
+# --- wm set ---
+# X.Org server for the X11 window managers (i3, bspwm, openbox...): Gentoo's
+# desktop profile enables "xorg"; ours only has X client libraries.
+x11-base/xorg-server xorg
+# picom: man pages need asciidoctor (Ruby, not packaged)
+x11-misc/picom -doc
+# wayfire needs wlroots with its nested X11 backend; sway must match wlroots
+gui-libs/wlroots x11-backend
+gui-wm/sway x11-backend
+# the default configuration of sway names its wallpaper
+gui-wm/sway wallpapers
+gui-wm/swayfx tray wallpapers
+gui-apps/swaybg gdk-pixbuf
+# wf-shell uses gtk4-layer-shell through GObject introspection
+gui-libs/gtk4-layer-shell introspection
+
+# --- gnomeapps set ---
+# gnome-music browses the local library through the Tracker (tinysparql) grilo source
+media-plugins/grilo-plugins tracker
+# nautilus: the previewer (sushi) is written in gjs, whose SpiderMonkey needs LLVM <= 21 (C40)
+gnome-base/nautilus -previewer
+# gnome-calendar: no WebKit OAuth dialog in evolution-data-server
+gnome-extra/evolution-data-server -oauth-gtk3
+
+# --- kdeapps set ---
+# KIO (every KDE application) needs Qt's proxy support; libproxy is already
+# in @yoicore-desktop
+dev-qt/qtbase libproxy
+# okular's PDF backend checks signatures with NSS (already in @yoicore-desktop)
+app-text/poppler nss
+# e-books opened in the archive manager, DjVu in nothing
+kde-apps/okular djvu epub mobi
+# QML modules used by Kirigami applications (filelight, haruna, partitionmanager)
+kde-frameworks/kconfig qml
+kde-frameworks/sonnet qml
+kde-frameworks/prison qml
+# ktorrent without its QtWebEngine (Chromium) search tab, and without zeroconf
+# (KDNSSD would need avahi's mDNSResponder compatibility)
+net-p2p/ktorrent -webengine -zeroconf
+
+# --- science set ---
+# openbabel: InChI is under the IUPAC-InChi licence, not in @FREE
+sci-chemistry/openbabel -inchi
+
+# --- audio set ---
+# patchage: ganv without graphviz layout (graphviz[gtk2] would change an existing package)
+media-libs/ganv -graphviz
+
+# --- security set ---
+# aircrack-ng (airdrop-ng) uses the Python bindings of lorcon
+net-wireless/lorcon python
+
+# --- games-extra set ---
+# gnubg: GTK board (its OpenGL board needs the GUI)
+games-board/gnubg gui
+# freedroidrpg plays its music (Ogg Vorbis) through SDL_mixer 1.2
+media-libs/sdl-mixer vorbis
+# armagetronad, pingus and freedroidrpg load PNG and JPEG images through SDL_image 1.2
+media-libs/sdl-image jpeg png
+
+# --- sysmon set ---
+# duc: its X11 viewer (duc gui) draws with cairo
+sys-apps/duc cairo gui
+# cpu-x: GTK interface only (its ncurses one needs ncurses[tinfo], an @system change)
+sys-apps/cpu-x -ncurses
+
+# --- astro set ---
+# sextractor: no model fitting, which needs ATLAS (a CPU-tuned BLAS build)
+sci-astronomy/sextractor -modelfit
+# kstars draws its charts with Qt Graphs in 3D
+dev-qt/qtgraphs quick3d
+
+# --- retro set ---
+# dosbox-staging: without the Roland SC-55 emulation (its XMAME licence is not in @FREE)
+games-emulation/dosbox-staging -sc55
+# odamex: without the odalaunch server browser (it needs wxGTK[curl], a USE change of a package already in the repository)
+games-engines/odamex -odalaunch
+
+# --- music set ---
+# quodlibet: plays through GStreamer, already in the repository, instead of xine-lib
+media-sound/quodlibet gstreamer
+
+# --- bio set ---
+# emboss: without the PROSITE and REBASE databases (swiss-prot and other non-free licences)
+sci-biology/emboss minimal
+
+# --- chem set ---
+# dssp needs libcifpp's SQLite interface
+sci-libs/libcifpp sqlite
+# fig2dev (chemtool's exporter): without Ghostscript, which would need imagemagick[postscript], a USE change of a package already in the repository
+media-gfx/fig2dev -ghostscript
+# --- system ---
+# hostname(1): OpenRC's hostname service calls it; without it the system keeps
+# the kernel's default name (found by tests/vm/e2e-install.sh)
+sys-apps/coreutils hostname
+# so net-tools must not install its own (they block each other)
+sys-apps/net-tools -hostname
+
+# --- container set ---
+# docker-credential-helpers: one store is required; the Secret Service one (libsecret)
+app-containers/docker-credential-helpers keyring
+# apptainer: with its setuid starter; without it, it needs e2fsprogs[fuse], a USE change of a package already in the repository
+app-containers/apptainer suid
+
+# --- web-dev set ---
+# uwsgi: at least one language plugin is required; Python, already in @system
+www-servers/uwsgi python
+
+# --- docs-extra set ---
+# man-pages-l10n: at least one language is required; the languages of the i18n set dictionaries (German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian, Swedish)
+app-i18n/man-pages-l10n l10n_de l10n_es l10n_fr l10n_it l10n_nl l10n_pl l10n_pt-BR l10n_ru l10n_sv
+
+# --- pentest set ---
+# autogen (for tcpreplay): libopts is required; Guile 3.0, the only Guile of the repository
+sys-devel/autogen libopts guile_single_target_3-0
+
+# --- games3 set ---
+# minetest (Luanti): one Lua target is required; LuaJIT, already in the repository for neovim (C42)
+games-engines/minetest lua_single_target_luajit
+# megaglest: the map editor and model viewer need xorg-server[xvfb] at build time
+games-strategy/megaglest -editor -model-viewer
+
+# --- fonts-code set ---
+# efl (for terminology): one Lua target is required; LuaJIT, already in the repository for neovim (C42)
+dev-libs/efl lua_single_target_luajit
+
+# --- maps set ---
+# postgis (for osm2pgsql): one PostgreSQL target is required; 18, the only PostgreSQL of the repository
+dev-db/postgis postgres_targets_postgres18
+
+# --- sdr set ---
+# gnuradio: the network blocks are required by gqrx
+net-wireless/gnuradio network
+
+# --- laptop set ---
+# suspend (uswsusp): s2disk is linked statically; without compression and encryption it needs no static libgcrypt, libgpg-error and lzo
+sys-power/suspend -crypt -lzo
+
+# --- clibs set ---
+# civetweb (for prometheus-cpp): its C++ interface is required
+www-servers/civetweb cxx
+
+# protobuf 31: libprotoc does not build without libupb (Gentoo requires it from 33 on).
+dev-libs/protobuf libupb
+
+# Gentoo forces it: build systems look for libtinfo (libgnt, brltty).  libncursesw
+# links to it, so what was built before keeps working.
+sys-libs/ncurses tinfo
+# Refuses to build with Clang otherwise.
+app-forensics/honggfuzz clang
+# nls needs one language chosen in LINGUAS at build time.
+app-admin/webalizer -nls
+# Downloads the Vulkan headers during the build; OpenGL remains.
+games-strategy/warzone2100 -vulkan
+# Its drivers are in the kernel since 6.13.
+sci-libs/linux-gpib -modules
+# No Lua version it accepts is in the profile.
+sci-astronomy/celestia -lua
+net-firewall/xtables-addons xtables_addons_account xtables_addons_asn xtables_addons_condition xtables_addons_geoip xtables_addons_iface xtables_addons_ipp2p xtables_addons_pknock xtables_addons_psd xtables_addons_quota2 xtables_addons_tarpit
+# Its Python bindings need mpi4py.
+sci-chemistry/gromacs -python -gmxapi
+# It links to OpenCL whenever it finds it: declare it.
+games-util/basis_universal opencl
+# odamex reads FLTK's CMake targets, which name the static library.
+x11-libs/fltk static-libs
+# The graphical interface is what most people want from it.
+media-video/mkvtoolnix gui
+# kstars needs calib3d, which OpenCV builds only with features2d.
+media-libs/opencv features2d
+# for app-text/bibletime
+app-text/sword icu curl
+# for app-text/llpp
+dev-ml/lablgl glut
+# for games-puzzle/skladnik
+# (no gtk: nothing uses it, and GTK with printers needs CUPS, which needs avahi)
+net-dns/avahi mdnsresponder-compat -gtk
+# for app-backup/deja-dup
+gnome-base/gvfs fuse
+# for app-containers/lxc
+sys-libs/libcap static-libs
+# for app-containers/incus
+dev-libs/raft lz4
+dev-util/xdelta lzma
+sys-fs/squashfs-tools lzma
+# for media-sound/easyeffects
+dev-libs/libportal qt6
+# for media-sound/elisa
+kde-frameworks/kfilemetadata exif ffmpeg pdf taglib
+# for media-sound/paprefs
+media-video/pipewire gsettings
+# for media-sound/sound-juicer
+gnome-base/gvfs cdda
+# for media-video/aegisub
+dev-lang/luajit lua52compat
+# for media-video/cheese
+media-libs/gst-plugins-base theora
+# for media-video/kooha
+media-video/pipewire gstreamer
+# for dev-vcs/gitolite
+acct-user/git gitolite
+# for dev-util/premake
+dev-lua/luasocket lua_targets_lua5-3
+# for dev-util/watchman
+dev-cpp/glog gflags
+# for dev-util/flatpak-builder
+dev-libs/appstream compose
+# for app-misc/golly
+x11-libs/wxGTK curl
+# for app-misc/lcdproc
+media-libs/gd tiff
+# for dev-db/phpmyadmin
+dev-lang/php mysqli fpm
+# for dev-db/phpmyadmin
+app-eselect/eselect-php fpm
+# for app-office/gnucash
+app-office/gnucash guile_single_target_3-0 quotes
+# for app-emulation/wine-vanilla: its 32-bit part is Windows code, no 32-bit Linux library.
+app-emulation/wine-gecko abi_x86_32 abi_x86_64
+dev-util/mingw64-toolchain abi_x86_32
+# Its Perl build cannot use Clang's linker options.
+app-emulation/libguestfs -perl
+# for dev-qt/qtwebengine
+dev-libs/libxml2 icu
+# for kde-plasma/discover
+dev-libs/appstream qt6
+# for kde-plasma/krdp
+net-misc/freerdp server
+# for kde-plasma/kscreen
+kde-frameworks/kimageformats avif heif jpegxl raw
+media-libs/libheif x265
+kde-apps/thumbnailers pdf raw
+kde-frameworks/solid ios
+# for kde-plasma/kwin
+x11-base/xwayland libei
+# for kde-plasma/plasma-integration
+dev-qt/qtbase cups
+# for kde-apps/kaccounts-integration
+dev-qt/qtwebengine qml
+dev-qt/qtwebchannel qml
+# for kde-apps/kdenetwork-filesharing
+dev-libs/qcoro qml
+net-libs/ngtcp2 gnutls
+# for kde-misc/kweather
+dev-qt/qtcharts qml
+# for gnome-extra/cinnamon-session
+media-libs/libcanberra pulseaudio
+# for gnome-extra/gnome-contacts
+dev-libs/folks eds
+media-libs/glycin vala
+gnome-extra/evolution-data-server vala
+dev-libs/libical vala
+# for app-arch/msitools
+app-arch/gcab vala
+# for gnome-extra/gnome-user-share
+www-servers/apache apache2_modules_auth_digest apache2_modules_authn_file apache2_modules_dav apache2_modules_authz_groupfile apache2_modules_dav_fs
+# for xfce-extra/xfce4-notes-plugin
+xfce-base/libxfce4ui vala
+xfce-base/libxfce4util vala
+xfce-base/xfce4-panel vala introspection
+xfce-base/xfconf vala
+# for x11-wm/enlightenment
+dev-libs/efl drm
+# for x11-themes/fedora-backgrounds
+media-gfx/imagemagick jpegxl
+# for x11-misc/openbox-menu
+x11-wm/openbox imlib
+# for x11-misc/shutter
+virtual/imagemagick-tools perl
+media-gfx/imagemagick perl
+# for x11-misc/urxvt-font-size
+x11-terms/rxvt-unicode perl
+# for media-gfx/gnome-photos
+media-libs/gegl raw
+# for media-sound/flac123
+media-libs/flac ogg
+# for media-sound/pulseaudio-daemon
+media-plugins/alsa-plugins pulseaudio
+# for media-video/rage
+media-plugins/gst-plugins-meta ffmpeg
+# for media-plugins/frei0r-plugins
+media-libs/opencv contribdnn contrib
+# for media-plugins/photoqt-extensions
+media-gfx/photoqt extensions
+# for media-libs/ctl
+media-libs/openexr threads
+# for media-libs/libsvgtiny
+net-libs/libdom xml
+# for media-radio/js8call
+sci-libs/fftw fortran
+# for media-tv/dtv-scan-tables
+media-libs/libv4l dvb
+# for net-misc/electrum
+dev-python/pyqt6 multimedia quick
+# for net-misc/gnome-connections
+net-libs/gtk-vnc pulseaudio
+net-misc/spice-gtk vala
+# for net-misc/gnome-remote-desktop
+x11-wm/mutter screencast
+# for net-misc/libteam
+dev-libs/libnl utils
+# for net-misc/netopeer2
+net-libs/libssh server
+# for net-misc/rygel
+net-libs/gupnp-av vala
+media-libs/libmediaart vala
+# for net-misc/smb4k
+net-fs/samba cups
+# for net-im/ejabberd
+media-libs/gd webp
+# for net-im/neochat
+dev-qt/qtspeech qml
+# for net-p2p/biglybt
+dev-java/swt cairo
+# for net-p2p/deluge
+net-libs/libtorrent-rasterbar python
+# for net-vpn/networkmanager-strongswan
+net-vpn/strongswan networkmanager
+# for net-mail/mailgraph
+net-analyzer/rrdtool perl graph
+# for net-firewall/firewalld
+net-firewall/nftables python xtables
+# for net-analyzer/cacti
+dev-lang/php mysql pdo sockets
+# for net-analyzer/pnp4nagios
+dev-lang/php gd
+# for net-news/rssguard
+dev-qt/qtmultimedia gstreamer
+# for www-client/firefox
+media-libs/libvpx postproc
+# for www-client/qutebrowser
+dev-python/pyqt6 webchannel
+# for www-apps/mediawiki
+dev-lang/php calendar xmlreader intl sqlite
+# for www-apps/phpsysinfo
+dev-lang/php xslt
+# for www-apps/selfoss
+dev-lang/php curl
+# for mail-client/mutt-wizard
+mail-client/neomutt sasl notmuch
+# for app-admin/mongosh-bin
+dev-libs/cyrus-sasl kerberos
+# for app-containers/containers-common
+net-firewall/iptables nftables
+# for app-crypt/adcli
+net-nds/openldap sasl
+# for app-crypt/certbot-apache
+app-crypt/certbot certbot-apache
+# for app-crypt/certbot-dns-dnsimple
+app-crypt/certbot certbot-dns-dnsimple
+# for app-crypt/certbot-dns-nsone
+app-crypt/certbot certbot-dns-nsone
+# for app-crypt/certbot-nginx
+app-crypt/certbot certbot-nginx
+# for app-emacs/dap-mode
+app-editors/emacs gif
+# for app-emacs/exwm
+app-editors/emacs gui
+# for app-emacs/exwm
+app-emacs/emacs-common gui
+# for app-emacs/nxml-libvirt-schemas
+dev-java/ant junit
+# for app-emacs/pass
+app-admin/pass emacs
+# for app-emacs/scala-ts-mode
+app-editors/emacs tree-sitter
+# for app-emacs/vterm
+app-editors/emacs dynamic-loading
+# for app-emulation/protontricks
+app-emulation/winetricks gui
+# for app-forensics/rkhunter
+sys-process/lsof rpc
+# for app-i18n/dbskkd-cdb
+app-i18n/skk-jisyo cdb
+# for app-i18n/scim-anthy
+app-i18n/scim gtk3
+# for app-office/libreoffice
+dev-libs/xmlsec nss
+# for app-portage/mgorny-dev-scripts
+dev-libs/tree-sitter-bash python
+# for app-text/flpsed
+app-text/ghostscript-gpl X
+# for app-vim/ctx
+app-editors/vim perl
+# for app-vim/gundo
+app-editors/vim python
+# for sys-apps/policycoreutils
+sys-libs/libselinux python
+sys-process/audit python
+# for sys-apps/razercommander
+x11-libs/gdk-pixbuf gif
+# for sys-auth/AusweisApp
+dev-qt/qtscxml qml
+dev-qt/qtwebsockets qml
+# for sys-auth/sssd
+net-dns/bind gssapi
+net-nds/openldap experimental
+# for sys-process/gnome-usage
+net-misc/networkmanager vala
+app-misc/tinysparql vala
+# for sys-process/tiptop
+dev-libs/libpfm static-libs
+# for sys-process/usbtop
+net-libs/libpcap usb
+# for sci-libs/cantera
+app-text/doxygen dot
+# for sci-libs/flexiblas
+sci-libs/lapack deprecated
+# for sci-libs/netcdf-cxx
+sci-libs/netcdf logging
+# for sci-mathematics/polymake
+sci-libs/bliss gmp
+# for sci-mathematics/why3-for-spark
+dev-ml/lablgtk sourceview
+# for dev-db/pg-gvm
+dev-db/postgresql uuid
+# for dev-debug/bpftrace
+dev-libs/libbpf static-libs
+# for dev-debug/gef
+dev-libs/capstone python
+dev-libs/keystone python
+dev-util/unicorn python
+# for dev-embedded/arduino
+dev-util/astyle java
+# for gnome-base/gnome-control-center
+net-fs/samba client
+# for gnome-base/gnome-shell
+gnome-base/gnome-control-center networkmanager
+
+# LuaJIT only, or no lua5-4 support
+dev-debug/sysdig lua_single_target_luajit -lua_single_target_lua5-4
+sci-astronomy/celestia lua_single_target_luajit -lua_single_target_lua5-4
+# for app-backup/timeshift
+x11-libs/xapp vala
+# for gui-apps/quickshell
+dev-cpp/cpptrace unwind
+# for gui-apps/swaync
+gui-libs/gtk4-layer-shell vala
+# for media-video/shotcut
+media-libs/mlt xml ffmpeg sdl frei0r jack
+# for app-benchmarks/kdiskmark
+sys-block/fio aio
+# for www-misc/kiwix-desktop
+net-misc/aria2 bittorrent xmlrpc metalink
+# for media-video/syncplay
+dev-python/qtpy pyside6
+media-video/vlc lua bluray dvd flac libass libnotify matroska ogg opus pulseaudio v4l vaapi
+# for media-sound/whipper
+media-sound/sox flac
+# for sci-mathematics/giac
+sci-mathematics/pari threads
+# for games-roguelike/cataclysm-dda
+media-libs/sdl2-mixer vorbis
+# for net-wireless/urh
+net-wireless/gnuradio zeromq
+dev-python/pyqt6 testlib
+# for media-sound/mopidy
+media-plugins/gst-plugins-meta mp3 ogg flac
+# for games-simulation/simutrans
+media-sound/fluidsynth sdl
+# for gui-apps/nwg-hello
+gui-libs/gtk-layer-shell introspection
+# for net-im/kaidan
+net-libs/qxmpp gstreamer omemo
+# for games-arcade/rocksndiamonds
+media-libs/sdl2-mixer mp3
+media-libs/sdl2-image gif
+# for games-arcade/performous
+media-libs/aubio fftw blas
+# for app-admin/flatseal
+sys-apps/flatpak introspection
+# for dev-tex/culmus-latex
+media-fonts/culmus fancy
+# for dev-texlive/texlive-langchinese
+app-text/texlive-core cjk
+# for dev-python/cypari2
+sci-mathematics/pari gmp doc
+# for dev-python/flask-compress
+app-arch/brotli python
+# for dev-python/pyacoustid
+dev-python/audioread ffmpeg
+# for dev-python/pyls-spyder
+dev-python/python-lsp-server all-plugins
+# for dev-python/pytest-qt
+dev-python/qtpy testlib
+
+# --- desktops: what the sets yoicore-desktop-* need, each line changes only its package ---
+# openbox: runs /etc/xdg/autostart itself, and so starts the sound (PipeWire)
+x11-wm/openbox xdg
+# network icon in the bars of Wayland, which only know the new kind of tray icon
+gnome-extra/nm-applet appindicator
+gui-wm/sway tray
+# waybar: the modules of its default configuration
+gui-apps/waybar evdev network pulseaudio tray
+# for dev-db/pgmemcache
+dev-libs/libmemcached-awesome sasl
+# for dev-db/redict
+dev-libs/jemalloc stats
+# for app-emulation/virt-v2v
+sys-libs/libnbd ocaml
+sys-block/nbdkit python nbd libssh curl
+# for app-office/auto-multiple-choice
+app-text/texlive cjk l10n_zh pstricks humanities publishers xml
+# for app-benchmarks/phoronix-test-suite
+dev-lang/php pcntl zip
+# for app-crypt/certbot-dns-rfc2136
+app-crypt/certbot certbot-dns-rfc2136
+# for x11-misc/silent-sddm-theme
+media-fonts/redhat otf variable
+# for x11-wm/e16: its OpenGL support needs the compositor
+x11-wm/e16 xcomposite
+# for x11-wm/enlightenment: its network, Bluetooth, volume and Xwayland gadgets
+x11-wm/enlightenment bluetooth networkmanager sound xwayland
+# for the GNUstep programs: GCC is built without Objective-C, so its runtime is
+# missing; Clang uses GNUstep's own (libdispatch, already here, blocks its default)
+gnustep-base/gnustep-make libobjc2 native-exceptions
+gnustep-base/libobjc2 libdispatch
+# for dev-haskell/hpack: the hpack program itself
+dev-haskell/hpack executable
+# for pantheon-base (Vala bindings of the libraries it is written against)
+app-i18n/ibus vala
+app-text/gtkspell vala
+dev-libs/appstream vala
+media-libs/libshumate vala
+net-libs/libcloudproviders vala
+net-libs/libnma vala
+sys-apps/accountsservice vala
+sys-apps/fwupd introspection
+# non-root: the greeter runs as the user lightdm, not as root
+x11-misc/lightdm vala non-root
+# for budgie-base (Vala bindings of the libraries it is written against)
+dev-libs/libpeas:2 vala
+gui-libs/gtk-layer-shell vala
+xfce-base/libxfce4windowing vala
+gui-apps/swaybg gdk-pixbuf
+# for www-servers/mongrel2
+net-libs/mbedtls havege
+# for app-benchmarks/phoronix-test-suite
+dev-lang/php zip pcntl
+# for dev-embedded/mcu8051ide
+dev-embedded/sdcc mcs51
+# for games-arcade/tecnoballz
+media-libs/sdl-mixer mikmod
+# for app-office/auto-multiple-choice
+app-text/texlive l10n_zh cjk xml pstricks humanities publishers
+# for media-sound/mopidy-spotify
+media-plugins/gst-plugins-rs spotify
+media-sound/librespot gstreamer
+# for sci-mathematics/gretl
+sci-visualization/gnuplot cairo
+# for www-apps/baikal
+dev-lang/php xmlwriter
+# for games-action/trosh
+media-libs/devil tiff mng
+# for media-libs/libpqstego
+sci-libs/gsl cblas-external
+# for sci-chemistry/avogadro2
+sci-libs/avogadrolibs archive qt6 python
+sci-chemistry/openbabel json
+# for dev-lua/lua-resty-mysql
+dev-lua/LuaBitOp lua_targets_luajit
+# for dev-python/fastsimdjson
+dev-libs/simdjson nan
+# for media-sound/piper
+sci-libs/onnxruntime python
+sci-ml/onnx disableStaticReg
+# for media-sound/pithos
+media-plugins/gst-plugins-meta http aac
+# for dev-ml/ocaml-containers
+dev-ml/either ocamlopt
+# for dev-util/vala-language-server
+dev-libs/jsonrpc-glib vala
+# for media-video/pgsrip
+media-libs/opencv python
+# for net-misc/vmpsd
+net-analyzer/net-snmp ucd-compat
+# for www-apps/moodle
+dev-lang/php zip sodium soap
+# for games-arcade/bumprace
+media-libs/sdl-image gif
+# for net-client/starfish
+# for app-crypt/certbot-dns-rfc2136
+# for app-crypt/ekeyd
+dev-lua/luasocket lua_targets_lua5-1
+# for games-board/openriichi
+media-libs/sdl2-image tiff webp
+# for gnustep-apps/sogo
+gnustep-libs/sope ldap
+# for media-sound/qpaeq
+media-sound/pulseaudio-daemon fftw
+# for media-sound/shortwave
+media-plugins/gst-plugins-meta http pulseaudio vorbis
+# for sci-libs/onnxruntime
+# for app-vim/command-t
+app-editors/vim ruby
+# for dev-perl/Quota
+sys-fs/quota rpc
+# for media-fonts/unscii
+media-fonts/unifont utils
+# for net-nds/phpldapadmin
+dev-lang/php ldap
+# for www-apps/piwigo
+dev-lang/php exif
+# for dev-php/PHP_CodeSniffer
+# for net-dns/hash-slinger
+net-dns/unbound python
+# for x11-misc/notify-osd
+x11-misc/notify-osd minimal
+# for sys-cluster/kube-router
+net-firewall/iptables conntrack
+# for sys-cluster/libquo
+sys-apps/hwloc xml
+# for games-kids/gcompris
+dev-qt/qtsensors qml
+# for sci-libs/scalapack
+virtual/mpi fortran
+sys-cluster/openmpi fortran
+# for app-vim/lustyexplorer
+# for games-puzzle/xwelltris
+# for net-analyzer/cloudshark
+net-analyzer/wireshark lua
+# for net-p2p/feather
+media-gfx/zbar v4l
+# for www-apps/webdavcgi
+media-gfx/graphicsmagick perl
+# for app-misc/ani-cli
+net-misc/aria2 adns
+# for dev-db/pgmemcache
+# for dev-db/redict
+# for dev-perl/Bio-ASN1-EntrezGene
+sci-biology/bioperl minimal
+# for games-arcade/mrrescue
+media-libs/devil mng tiff
+# for games-arcade/opensonic
+media-libs/allegro vorbis
+# for games-arcade/opensurge
+media-libs/allegro physfs
+# for sci-biology/cmdock
+dev-libs/cxxopts icu
+# for x11-misc/revelation
+dev-libs/libpwquality python
+# for x11-misc/silent-sddm-theme
+media-fonts/redhat variable otf
+# for app-crypt/simple-tpm-pk11
+app-crypt/tpm-tools pkcs11
+# for sci-libs/cartopy
+sci-libs/gdal python
+# for sys-cluster/opencoarrays
+sys-cluster/mpich mpi-threads fortran threads
+# for x11-themes/notify-osd-icons
+# for kde-frameworks/kapidox
+media-gfx/graphviz python
+# for www-apache/libapreq2
+dev-libs/apr-util openssl
+# for media-gfx/hydrus
+dev-python/qtpy multimedia
+dev-python/pyside multimedia
+# for net-analyzer/flowgrind
+dev-libs/xmlrpc-c abyss
+# for sci-physics/rivet
+sci-libs/hdf5 cxx
+# for dev-dotnet/gtk-sharp
+dev-lang/mono minimal
+# for games-util/oversteer
+dev-python/matplotlib gtk3
+# for dev-util/coccigrep
+dev-util/coccinelle python
+# for games-engines/openxcom
+media-libs/sdl-mixer flac mikmod
+# for media-sound/justeport
+# for sys-firmware/sigrok-firmware-fx2lafw
+dev-embedded/sdcc mcs51 device-lib
+# for app-emacs/emacs-ansilove
+app-editors/emacs imagemagick
+# the fonts of the system, not only the old bitmap ones: cairo counts only with xft
+app-editors/emacs cairo sqlite webp xft
+# for mail-client/convey
+dev-libs/libpeas vala
+# for mail-filter/exim-geoip
+mail-mta/exim dlfunc
+# for media-video/bluray_info
+media-libs/libbluray aacs
+media-video/mpv bluray
+# for media-video/dvd_info
+media-video/mpv dvd
+# for www-apache/mod_backtrace
+www-servers/apache debug
+# for www-apache/mod_limitipconn
+www-servers/apache apache2_modules_status
+# for www-apache/mod_security
+www-servers/apache apache2_modules_unique_id
+# for app-emulation/virt-v2v
+sys-block/nbdkit libssh nbd curl python
+# for dev-build/buildstream
+dev-util/buildbox recc casd fuse
+# for games-action/gltron
+media-libs/sdl-sound mikmod vorbis
+# for games-rpg/kqlives
+media-libs/dumb allegro
+# for media-gfx/pqstego
+# for media-gfx/preflight
+media-libs/qhull static-libs
+# for net-voip/murmur
+dev-db/soci sqlite
+# for sci-physics/yoda
+# Clang needs the blocks runtime.
+net-misc/asterisk blocks
+dev-db/pgvector postgres_targets_postgres18
+# The extension is for GNOME Shell 42.
+x11-misc/gpaste -gnome -introspection
+# yoicore-popular: kdenlive renders titles with Qt through MLT
+media-libs/mlt qt6
+# kamoso records from webcams
+media-plugins/gst-plugins-meta v4l theora
+# gnome-boxes adds a smartcard reader to its machines
+app-emulation/qemu smartcard
+app-emulation/spice smartcard
+net-misc/spice-gtk smartcard
+# calligra, qgis and drumstick build Qt Designer plugins
+dev-qt/qttools designer qml
+# intel-compute-runtime: OpenCL; Level Zero 1.35 is newer than what it accepts
+dev-libs/intel-compute-runtime -level-zero
+# moonlight: ffmpeg is built without VA-API; decoding through Vulkan
+net-misc/moonlight -vaapi vulkan
+# lilypond: Guile 3.0, the only Guile of the repository
+media-sound/lilypond guile_single_target_3-0
+# qgis
+sci-libs/gdal spatialite sqlite geos
+x11-libs/qwt polar
+gnome-extra/aisleriot guile_single_target_3-0
+app-text/sigil -plugins
+app-emulation/open-vm-tools -resolutionkms
+www-apps/nextcloud -imagemagick
+dev-games/mygui -ogre
+sci-physics/bullet double-precision
+sys-apps/i2c-tools python
+# --- compat set ---
+# kismet talks to remote capture sources through the client side; adds no dependency
+net-libs/libwebsockets client
+# seafile
+net-libs/libwebsockets http-proxy socks5
+# mitmproxy: its eBPF program is compiled with the core library from source
+dev-lang/rust-bin rust-src
+# poedit and prusaslicer show web pages; no desktop set has a wxWidgets program
+x11-libs/wxGTK webkit spell
+# ivtvplayer; oxine
+media-video/mplayer v4l
+media-libs/xine-lib imagemagick
+# motioneye
+media-video/motion ffmpeg v4l
+# seamonkey: our SQLite and libpng lack secure-delete and APNG; it brings its own
+www-client/seamonkey -system-sqlite -system-png
+# Options that packages refused by the large import asked for.  Each adds at most
+# a small library; checked against @system and the desktop sets.
+dev-python/pillow truetype jpeg2k
+dev-lang/perl berkdb gdbm
+sys-apps/util-linux caps
+net-libs/gnutls tools pkcs11
+dev-libs/openssl rfc3779
+app-shells/bash plugins
+media-libs/freetype brotli
+dev-python/requests socks5
+sys-fs/dosfstools compat
+media-video/ffmpeg vpx lame webp sdl vaapi
+media-libs/mesa vaapi
+x11-base/xorg-server xvfb
+x11-libs/gdk-pixbuf tiff
+# for app-text/OCRmyPDF
+app-text/tesseract webp tiff
+media-libs/leptonica webp tiff
+# for dev-util/quilttools
+net-mail/notmuch python
+# for dev-db/phppgadmin
+dev-lang/php postgres
+# for app-misc/liquidctl
+net-libs/libwebsockets socks5 http-proxy
+media-video/ffmpeg xvid theora vorbis
+dev-ruby/mysql2 mariadb
+dev-libs/xapian-bindings python
+# for net-misc/seafile
+# for net-wireless/nanovna-saver
+dev-python/pyside tools
+dev-qt/qtdeclarative qmlls
+# for net-misc/moonlight
+media-libs/libsdl2 kms
+# for dev-build/osc
+app-arch/rpm python
+# for media-sound/nickvision-tagger
+media-libs/chromaprint tools
+# for www-apps/bareos-webui
+dev-lang/php mhash
+# for www-apps/davical
+dev-lang/php imap
+# for kde-apps/kdenlive
+# for app-emulation/quickemu
+app-emulation/qemu sdl
+# for sci-visualization/kst
+sci-libs/getdata cxx
+# for app-admin/keepass
+dev-dotnet/libgdiplus cairo
+# for www-apps/drupal
+dev-lang/php argon2
+media-libs/libpng apng
+dev-lang/lazarus gui qt6 -gtk
+dev-games/mygui opengl -ogre
+# These refused packages want one of several options, or a Lua that is not 5.4.
+games-engines/stratagus theora vorbis
+media-gfx/netgen -jpeg
+media-libs/libmetalink expat
+net-analyzer/ossec-hids local
+www-apps/phpBB sqlite
+app-dicts/myspell-large-en l10n_en
+games-action/descent2-freedata opl3-musicpack
+x11-libs/sdl-fakeqwerty sdl2
+dev-lua/croissant lua_targets_luajit
+dev-lua/lua-bit32 lua_targets_luajit
+dev-lua/lua-utf8-simple lua_targets_luajit
+dev-lua/lua-wcwidth lua_targets_luajit
+dev-lua/sirocco lua_targets_luajit
+dev-util/hermes lua_single_target_lua5-3
+games-misc/solarus-quest-editor lua_single_target_luajit
+games-util/rusty-path-of-building lua_single_target_luajit
+games-engines/solarus lua_single_target_luajit
+sys-cluster/lmod lua_single_target_lua5-3
+media-libs/wivrn vaapi x264
+media-video/ffmpeg-compat vpx lame webp vaapi opus xvid theora vorbis
+games-util/slade lua_single_target_lua5-3
+www-client/luakit lua_single_target_luajit
+# for dev-lua/croissant
+dev-lua/lua-term lua_targets_luajit
+dev-lua/hump lua_targets_luajit
+dev-lua/lua-argparse lua_targets_luajit
+dev-lua/compat53 lua_targets_luajit
+dev-lua/lua-tui lua_targets_luajit
+# for dev-util/hermes
+dev-lua/luafilesystem lua_targets_lua5-3
+dev-lua/luaposix lua_targets_lua5-3
+# for games-engines/openmw
+# for games-util/rusty-path-of-building
+dev-lua/lua-curlv3 lua_targets_luajit
+dev-lua/lua-utf8 lua_targets_luajit
+dev-lua/luasocket lua_targets_luajit
+# for games-util/slade
+media-libs/freeimage tiff
+# for www-client/luakit
+dev-lua/luafilesystem lua_targets_luajit
+# for media-video/h264enc
+media-video/mplayer x264
+# for media-video/oxine
+# for sys-cluster/lmod
+dev-lua/luajson lua_targets_lua5-3
+dev-lua/lua-term lua_targets_lua5-3
+dev-lua/lpeg lua_targets_lua5-3
+# for media-video/obs-vaapi
+media-libs/gst-plugins-bad vaapi
+# for media-tv/ivtvplayer
+# for dev-util/mock
+app-arch/rpm caps
+# for kde-apps/kamoso
+net-p2p/bitcoin-core gui
+# for net-p2p/bitcoin-core
+dev-libs/libsecp256k1 musig
+# for media-plugins/vdr-ttxtsubs
+media-video/vdr ttxtsubs
+# for sys-fs/bcachefs-tools
+# for sci-geosciences/qgis
+sci-libs/gdal spatialite geos sqlite
+# for media-plugins/vdr-menuorg
+media-video/vdr menuorg
+# for media-plugins/vdr-permashift
+media-video/vdr permashift
+# for media-plugins/vdr-serial
+acct-user/vdr serial
+mail-client/roundcube sqlite
+games-engines/instead lua_single_target_luajit
+dev-games/ogre glslang egl-only
+sci-libs/pcl usb vtk qt6
+app-editors/neovim -nvimpager
+sys-boot/grub mount
+# for app-misc/calamares-gentoo-livecd
+app-admin/calamares livecd
+# for media-gfx/blender
+media-libs/opensubdiv tbb
+# for sci-libs/rtabmap
+sci-libs/pcl openni
+sci-libs/vtk imaging qt6
+sci-libs/lapack lapacke
+dev-db/pg_repack postgres_targets_postgres18
+www-apps/moodle mysqli
+dev-util/llvm-mingw64 -arm64-pe -arm64ec-pe x86-64-pe i686-pe
+media-sound/ncspot -ncurses
+# openjdk 11: its bootstrap archives exist for other architectures only
+dev-java/openjdk:11 system-bootstrap
+
+# nwg-panel: its Python code uses the bindings of playerctl
+media-sound/playerctl introspection
+# pulseeffects uses its LV2 plugins
+media-libs/lsp-plugins lv2
+# init is sysvinit's: no halt, reboot, shutdown and telinit of its own (needed by sys-apps/s6-frontend)
+sys-apps/s6-linux-init -sysv-utils
+# for media-gfx/elastic
+dev-libs/template-glib vala
+# roccat-tools works with Lua 5.1 only; support for every device
+sys-apps/roccat-tools lua_single_target_lua5-1 input_devices_roccat_arvo input_devices_roccat_isku input_devices_roccat_iskufx input_devices_roccat_kiro input_devices_roccat_kone input_devices_roccat_koneplus input_devices_roccat_konepure input_devices_roccat_konepuremilitary input_devices_roccat_konepureoptical input_devices_roccat_konextd input_devices_roccat_konextdoptical input_devices_roccat_kovaplus input_devices_roccat_kova2016 input_devices_roccat_lua input_devices_roccat_nyth input_devices_roccat_pyra input_devices_roccat_ryosmk input_devices_roccat_ryosmkfx input_devices_roccat_ryostkl input_devices_roccat_savu input_devices_roccat_skeltr input_devices_roccat_sova input_devices_roccat_suora input_devices_roccat_tyon
+
+# Sound and Bluetooth without any setup (C91): the volume control of these
+# desktops follows PipeWire's default output, not the first sound card.
+cosmic-base/cosmic-settings bluetooth
+gui-apps/sfwbar pulseaudio
+gui-apps/swaync pulseaudio
+# KWin brings most of KDE Plasma: openbox and labwc manage the windows.
+lxqt-base/lxqt-meta -window-manager
+lxqt-base/lxqt-panel pulseaudio
+mate-base/mate-settings-daemon pulseaudio
+media-libs/libmatemixer pulseaudio
+net-wireless/blueman pulseaudio
+x11-misc/i3status pulseaudio
+x11-misc/polybar pulseaudio
+x11-wm/enlightenment pulseaudio
+
+# For every day (@yoicore-daily, C95): printers of the network, Android phones
+# and Windows shares in the file managers, zip files in Ark
+net-print/cups zeroconf
+kde-apps/kio-extras ios mtp samba
+gnome-base/gvfs mtp samba gphoto2 ios
+kde-apps/ark zip
+# starts with the session and tells where it opened a USB stick (@yoicore-advina)
+sys-fs/udiskie autostart libnotify
+
+# What the everyday programs were missing (C119): video formats of the graphics
+# card, MP3 and films in Audacity, pictures of the web and of phones, a webcam
+# in the camera portal, printers in GTK programs, details of files in Dolphin.
+# libcamera: the built-in camera of newer laptops with Intel IPU6 or IPU7.
+media-video/ffmpeg nvenc svt-av1 vidstab x265
+media-libs/mlt rubberband vidstab
+media-video/pipewire v4l libcamera
+media-video/handbrake gui nvenc vaapi x265
+gui-libs/gtk cups gstreamer
+x11-libs/gtk+:3 cups
+media-sound/audacity ffmpeg id3tag mpg123 opus wavpack
+media-gfx/gimp heif jpeg2k jpegxl openexr postscript webp
+media-gfx/krita color-management gif heif jpegxl openexr pdf webp
+media-gfx/darktable heif openexr webp
+media-gfx/digikam video
+app-admin/keepassxc browser
+kde-apps/dolphin semantic-desktop
+kde-misc/kdeconnect pulseaudio
+# They follow the language of the system.
+app-office/libreoffice-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW
+www-client/firefox-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW
+mail-client/thunderbird-bin l10n_ar l10n_bg l10n_ca l10n_cs l10n_da l10n_de l10n_el l10n_en-GB l10n_es l10n_es-ES l10n_et l10n_eu l10n_fi l10n_fr l10n_gl l10n_he l10n_hi l10n_hr l10n_hu l10n_id l10n_it l10n_ja l10n_ko l10n_lt l10n_lv l10n_nb l10n_nl l10n_nn l10n_pl l10n_pt l10n_pt-BR l10n_pt-PT l10n_ro l10n_ru l10n_sk l10n_sl l10n_sr l10n_sv l10n_sv-SE l10n_th l10n_tr l10n_uk l10n_vi l10n_zh-CN l10n_zh-TW
+
+# The panel of bspwm shows the network.
+x11-misc/polybar network
+# Pictures of phones and of the web, and previews of PDF files, in GNOME and the
+# GTK desktops as in KDE Plasma: HEIC, AVIF, JPEG XL
+media-libs/glycin-loaders heif jpegxl
+media-libs/libheif gdk-pixbuf
+xfce-base/tumbler pdf
+
+# Control from the phone, and qbittorrent-nox for a computer without a screen.
+net-p2p/qbittorrent webui
+# OpenMP with GCC, the first compiler of a new system: without it, a program that
+# asks for it does not find omp.h
+sys-devel/gcc openmp
+# The keyring of the desktop keeps the passwords of git (credential.helper libsecret)
+dev-vcs/git keyring
+
+# Their menu entries (and the autostart of the guest additions) need these commands:
+# tkremind, xwpe, fityk, psppire, xmaxima, VBoxClient-all
+app-misc/remind tk
+app-editors/xwpe gui
+sci-visualization/fityk wxwidgets
+sci-mathematics/pspp gui
+sci-mathematics/maxima gui
+app-emulation/virtualbox-guest-additions gui
+# One version: the command pypy3, not only pypy3.12
+dev-lang/pypy symlink
+# Commands that are installed anyway, but could not start: calcurse-caldav, the
+# lookup of CDs in abcde (its default), the reports of tsung (tsung_stats.pl)
+app-office/calcurse caldav
+media-sound/abcde musicbrainz
+net-analyzer/tsung gnuplot
+# Its own GLFW is built either for Wayland or for X: X works in every session
+media-gfx/bonzomatic -wayland
+# The player had no decoder at all; its cover plugin needs vorbis to load
+media-sound/deadbeef aac cdda flac mp3 notify opus vorbis wavpack
+# Their menu entries start a window (or, conky, know the colours by name) that
+# is otherwise not built
+app-admin/conky colour-name-map
+app-misc/far2l wxwidgets
+app-text/htmldoc fltk
+# LÖVE games are written for LuaJIT: with Lua 5.4 a fraction is an error where
+# a whole number is expected (mari0)
+games-engines/love:0 lua_single_target_luajit -lua_single_target_lua5-4
+# Their menu entries start a window; without this it is not there.
+media-sound/jacktrip gui
+sys-apps/lact gui
+sci-mathematics/octave gui curl fftw json sndfile
+sci-electronics/pcb gui
+# Its window stops with an error when it cannot find out the location.
+x11-misc/redshift geoclue
+# app-metrics/collectd: without plugins it measures nothing and does not start
+app-metrics/collectd collectd_plugins_cpu collectd_plugins_csv collectd_plugins_df collectd_plugins_disk collectd_plugins_interface collectd_plugins_load collectd_plugins_logfile collectd_plugins_memory collectd_plugins_network collectd_plugins_processes collectd_plugins_rrdtool collectd_plugins_swap collectd_plugins_syslog collectd_plugins_unixsock collectd_plugins_uptime collectd_plugins_users
+# app-misc/lcdproc: the driver of the shipped /etc/LCDd.conf
+app-misc/lcdproc lcd_devices_curses
+# ntpd: its service runs as the user ntp
+net-misc/ntp caps
+# redmine: without one of them it has no database at all
+www-apps/redmine mysql postgres sqlite
+# The window, and the helper that starts a backup when its disk is plugged in.
+app-backup/backintime gui
+# prxs builds modules for it: useless when the server loads none.
+net-ftp/proftpd dso
+# its database is the embedded server of MariaDB: without it no collection
+media-sound/amarok mariadb
+# These options are off in the recipes, and the programs are of no use without
+# them: no window, no file format that people have.
+app-office/calligra calligra_features_karbon calligra_features_sheets calligra_features_stage calligra_features_words
+# for the vector drawing of Calligra
+media-gfx/pstoedit plotutils
+games-engines/scummvm a52 aac flac fluidsynth fribidi gif mp3 mpeg2 theora vorbis vpx
+kde-apps/k3b dvd ffmpeg flac lame mad sndfile taglib vcd vorbis
+media-gfx/freecad addonmgr assembly cam fem inspection openscad points reverse surface
+media-plugins/audacious-plugins aac cdda cue ffmpeg flac http libnotify opus sndfile vorbis wavpack
+media-sound/easytag flac mp3 mp4 opus speex vorbis wavpack
+media-sound/mixxx aac ffmpeg midi modplug mp3 mp4 opus rubberband shout wavpack
+media-sound/moc aac curl ffmpeg flac mad sndfile vorbis wavpack
+# not aac: that needs an encoder we do not have, and M4A works with FFmpeg's
+media-sound/soundconverter flac mp3 ogg opus vorbis
+net-p2p/deluge console gui libnotify webinterface
+# photos of an iPhone in feh
+media-libs/imlib2 heif
+
+# Options that upstream or other distributions have on, and without which the
+# program lacks its window, usual formats or main use (C155).
+# Sound, pictures and video.
+app-cdr/brasero mp3 playlist
+app-cdr/burncdda flac vorbis
+app-cdr/cdrdao mad vorbis encode
+app-cdr/cuecue mp3
+app-cdr/graveman dvdr flac mp3 vorbis
+app-cdr/xfburn gstreamer
+app-text/libgxps tiff lcms
+app-text/poppler cjk tiff
+cosmic-base/cosmic-settings-daemon mpris
+dev-libs/libcdio cddb
+dev-qt/qtmultimedia vaapi
+dev-qt/qtpositioning geoclue
+gnome-base/gnome cups accessibility
+gnome-base/gnome-core-apps cups
+gnome-base/gnome-core-libs cups
+gnome-base/gnome-light cups
+gnome-base/gnome-settings-daemon networkmanager modemmanager smartcard
+gnome-base/gvfs archive keyring zeroconf gnome-online-accounts nfs onedrive
+gnome-extra/cinnamon-settings-daemon cups
+gnome-extra/evolution-data-server sound
+gnome-extra/gnome-commander exif gsf pdf samba taglib
+gnome-extra/nemo exif xmp
+gnustep-apps/cynthiune flac mad vorbis modplug musepack
+gnustep-base/gnustep-gui cups icu
+gui-libs/neatvnc gbm h264
+gui-libs/qdocumentview djvu postscript cups
+kde-apps/analitza eigen
+kde-apps/audiocd-kio flac vorbis
+kde-apps/cantor python qalculate
+kde-apps/gwenview raw share
+kde-apps/kate-addons lspclient sql
+kde-apps/kdemultimedia-meta gstreamer
+kde-apps/kdepim-addons itinerary markdown
+kde-apps/kget bittorrent gpg sqlite
+kde-apps/kig scripting
+kde-apps/kio-extras nfs openexr taglib
+kde-apps/kmix pulseaudio
+kde-apps/kolourpaint scanner
+kde-apps/konsole ssh
+kde-apps/kwave flac mp3 opus vorbis
+kde-apps/libkcddb musicbrainz
+kde-apps/marble shapefile
+kde-apps/okular markdown speech share
+kde-apps/thumbnailers video mobi
+kde-frameworks/kfilemetadata epub mobi
+kde-frameworks/kimageformats openexr jpeg2k eps
+kde-frameworks/purpose bluetooth
+kde-misc/krename exif office pdf taglib
+kde-misc/tellico cddb csv discid pdf scanner taglib v4l bibtex xmp
+kde-plasma/kdeplasma-addons share
+kde-plasma/kinfocenter usb
+kde-plasma/ksystemstats networkmanager
+kde-plasma/kwin-x11 lock
+kde-plasma/plasma-workspace appstream networkmanager
+kde-plasma/spectacle share
+lxqt-base/lxqt-meta powermanagement admin ssh-askpass
+lxqt-base/lxqt-panel tray cpuload networkmonitor sysstat lm-sensors colorpicker
+mate-base/mate bluetooth help
+mate-base/mate-applets netlink
+mate-base/mate-applets-meta networkmanager sensors appindicator
+mate-base/mate-control-center accountsservice
+mate-base/mate-settings-daemon libnotify rfkill accessibility
+mate-extra/caja-extensions image-converter
+mate-extra/mate-screensaver libnotify
+mate-extra/mate-sensors-applet lm-sensors libnotify
+mate-extra/mate-utils applet
+media-gfx/asymptote gsl fftw
+media-gfx/chafa avif heif jpegxl webp
+media-gfx/czkawka heif raw avif
+media-gfx/darktable openmp opencl lua gphoto2 colord cups keyring geolocation jpegxl avif jpeg2k
+media-gfx/digikam gphoto2 heif jpegxl geolocation scanner spell openmp
+media-gfx/enblend openmp
+media-gfx/engauge pdf jpeg2k
+media-gfx/eog lcms tiff xmp
+media-gfx/eom exif lcms tiff xmp
+media-gfx/feh curl exif inotify
+media-gfx/fontforge woff2 tiff gif
+media-gfx/geeqie exif heif jpeg2k jpegxl lcms raw tiff webp xmp pdf ffmpegthumbnailer spell
+media-gfx/gifsicle gui
+media-gfx/graphicsmagick tiff webp heif jpegxl jpeg2k lcms postscript
+media-gfx/graphviz gts webp
+media-gfx/gthumb heif jpegxl lcms raw tiff webp gstreamer
+media-gfx/hugin raw
+media-gfx/imagemagick heif lcms postscript webp raw fontconfig pango openexr jpeg2k djvu
+media-gfx/imv bmp gif heif icu jpegxl tiff webp
+media-gfx/inkscape exif imagemagick postscript spell cdr visio wpg
+media-gfx/krita fftw media jpeg2k
+media-gfx/nomacs raw
+media-gfx/nsxiv exif
+media-gfx/openscad pdf
+media-gfx/photoqt exif raw pdf mpv
+media-gfx/pqiv archive pdf webp imagemagick ffmpeg
+media-gfx/qimgv exif video
+media-gfx/qiv exif lcms
+media-gfx/rawtherapee openmp jpegxl
+media-gfx/simple-scan webp
+media-gfx/swayimg exif avif gif heif jpegxl raw tiff webp
+media-gfx/sxiv exif gif webp
+media-gfx/xsane tiff lcms
+media-libs/allegro opus webp
+media-libs/alure flac mp3 vorbis sndfile
+media-libs/audiofile flac
+media-libs/avidemux-plugins gui fdk lame opus vorbis vpx x264 x265 xvid dts libaom pulseaudio
+media-libs/freeimage webp raw openexr jpeg2k
+media-libs/imlib2 avif jpegxl jpeg2k raw
+media-libs/leptonica gif jpeg2k
+media-libs/libavif dav1d extras
+media-libs/libmp3splt flac
+media-libs/libopenglrecorder sound openh264 vpx
+media-libs/libquicktime ffmpeg lame vorbis x264
+media-libs/mlt vorbis sox libsamplerate rnnoise opencv
+media-libs/netpbm tiff xml
+media-libs/noise-suppression-for-voice lv2
+media-libs/opencv v4l tiff webp jpeg2k avif gtk3
+media-libs/sdl-image tiff webp
+media-libs/sdl-mixer mp3 mad
+media-libs/sdl-sound mp3 flac
+media-libs/sdl2-image avif jpegxl
+media-libs/sdl2-mixer flac opus gme wavpack
+media-libs/sdl3-image webp gif tiff avif jpegxl
+media-libs/sdl3-mixer flac mp3 opus wavpack gme mod
+media-libs/vips archive exif heif jpeg2k jpegxl lcms openexr pango fontconfig pdf raw tiff webp
+media-plugins/audacious-plugins mpris scrobbler gme libsamplerate
+media-plugins/calf gui jack lv2
+media-plugins/gst-plugins-meta a52 cdda dts dvd lame libass mpeg opus taglib vaapi vpx wavpack x264
+media-radio/direwolf hamlib gps
+media-radio/dxcc tk
+media-radio/fldigi hamlib
+media-radio/tucnak hamlib fftw
+media-radio/unixcw qt6
+media-sound/abcde flac vorbis opus wavpack normalize replaygain
+media-sound/alsaplayer flac mad ogg vorbis id3tag
+media-sound/amarok mtp ipod podcast lastfm
+media-sound/amsynth jack lv2
+media-sound/aqualung cdda cddb flac ffmpeg lame ladspa libsamplerate mp3 musepack podcast pulseaudio sndfile systray vorbis wavpack
+media-sound/ardour jack
+media-sound/ario taglib
+media-sound/asunder flac mp3 opus vorbis wavpack
+media-sound/audiotools cdda flac mp3 opus vorbis wavpack cdr
+media-sound/cmus aac mp4 opus ffmpeg cdio cddb libsamplerate wavpack
+media-sound/csound portaudio portmidi jack
+media-sound/darkice mp3 opus flac
+media-sound/deadbeef converter ffmpeg lastfm musepack
+media-sound/din jack
+media-sound/dir2ogg mp3 flac aac wavpack
+media-sound/drumgizmo cli jack
+media-sound/fluidsynth jack threads
+media-sound/fooyin gme openmpt soxr
+media-sound/gimmix taglib
+media-sound/gpodder mtp
+media-sound/grip vorbis
+media-sound/guitarix lv2
+media-sound/hydrogen jack ladspa
+media-sound/jacktrip jack
+media-sound/kid3 acoustid
+media-sound/linuxsampler jack sf2 lv2
+media-sound/lltag flac mp3 ogg
+media-sound/mhwaveedit sndfile libsamplerate ladspa sox
+media-sound/mp3blaster vorbis
+media-sound/mp3c mp3 vorbis
+media-sound/mp3splt flac
+media-sound/mp3splt-gtk gstreamer
+media-sound/mpd httpd lame flac vorbis opus wavpack sqlite upnp zeroconf webdav expat nfs samba libsamplerate shout cdio
+media-sound/mpfc flac mad vorbis wav cdda
+media-sound/ncmpc lyrics-screen outputs-screen search-screen key-screen async-connect
+media-sound/ncmpcpp taglib visualizer outputs clock
+media-sound/ncspot mpris clipboard
+media-sound/normalize mad
+media-sound/opus-tools flac
+media-sound/orca-c portmidi
+media-sound/pasystray libnotify
+media-sound/patchage jack
+media-sound/picard discid fingerprints multimedia
+media-sound/pithos libnotify
+media-sound/pnmixer libnotify
+media-sound/puddletag acoustid
+media-sound/qmmp archive cdda cddb curl enca ffmpeg flac musepack opus sndfile soxr wavpack
+media-sound/qsynth jack
+media-sound/qtractor mad vorbis libsamplerate rubberband ladspa
+media-sound/rhythmbox mtp ipod keyring libnotify daap
+media-sound/rosegarden lv2
+media-sound/seq24 jack
+media-sound/snd gui fftw gsl ladspa
+media-sound/sonata taglib
+media-sound/sonic-visualiser mad ogg opus id3tag
+media-sound/sooperlooper wxwidgets
+media-sound/sound-juicer flac vorbis
+media-sound/sox mad ogg opus encode sndfile wavpack id3tag pulseaudio
+media-sound/split2flac mp3 ogg wavpack replaygain
+media-sound/spotify-player image daemon
+media-sound/strawberry cdda chromaprint ipod mtp moodbar streaming
+media-sound/subsonic-bin ffmpeg lame
+media-sound/supercollider qt6 server jack
+media-sound/tagtool mp3
+media-sound/tenacity ffmpeg matroska vamp
+media-sound/terminatorx mad sox vorbis
+media-sound/timidity++ vorbis flac ogg
+media-sound/volumeicon libnotify
+media-sound/wavbreaker mp3 vorbis
+media-sound/xmms2 aac cdda curl ffmpeg flac mp3 opus sndfile wavpack xml
+media-sound/xwax mp3 cdda jack
+media-sound/zynaddsubfx jack
+media-tv/kodi samba nfs upnp webserver vaapi bluray udf cec zeroconf airplay pulseaudio bluetooth lcms
+media-tv/tvheadend iptv satip hdhomerun x264 vpx opus uriparser zeroconf
+media-video/aravis viewer gstreamer usb
+media-video/avidemux gui
+media-video/clapper gui
+media-video/ffmpeg jpegxl pulseaudio v4l zimg libsoxr libplacebo srt gme libaom fribidi lcms
+media-video/kaffeine dvb
+media-video/mediainfo wxwidgets
+media-video/mjpg-streamer input-uvc www
+media-video/mpv vaapi lcms archive cdda javascript rubberband
+media-video/obs-studio websocket qsv
+media-video/pipewire echo-cancel zeroconf
+media-video/qmplay2 vaapi libass extensions cdio videofilters visualizations inputs notifications
+media-video/simplescreenrecorder pulseaudio mp3 vorbis vpx x264 v4l theora
+media-video/syncplay server
+media-video/tsmuxer gui
+media-video/vlc live samba sftp upnp zeroconf taglib xml archive x264 x265 vpx theora fontconfig bidi dav1d skins srt zvbi
+media-video/webcamoid v4l pulseaudio
+phosh-base/phosh calls
+xfce-base/libxfce4ui system-info startup-notification
+xfce-base/thunar exif libnotify
+xfce-base/thunar-volman libnotify
+xfce-base/tumbler ffmpeg raw epub
+xfce-base/xfce4-meta archive editor image media pulseaudio search
+xfce-base/xfce4-settings colord libcanberra libnotify
+xfce-base/xfdesktop libnotify
+xfce-base/xfwm4 startup-notification
+xfce-extra/xfce4-mixer pulseaudio
+xfce-extra/xfce4-notifyd sound
+xfce-extra/xfce4-places-plugin libnotify
+xfce-extra/xfce4-pulseaudio-plugin libnotify libcanberra
+xfce-extra/xfce4-sensors-plugin lm-sensors libnotify
+xfce-extra/xfce4-volumed-pulse libnotify
+xfce-extra/xfce4-whiskermenu-plugin accountsservice
+xfce-extra/xfce4-xkb-plugin libnotify
+# Office, games and languages.
+app-accessibility/brltty bluetooth usb
+app-admin/conky bundled-toluapp curl ical imlib intel-backlight iostats lua-cairo lua-cairo-xlib lua-imlib lua-rsvg math mouse-events mpd pulseaudio rss wifi xinerama
+app-admin/gkrellm lm-sensors
+app-admin/passwordsafe qr yubikey
+app-admin/testdisk gui ntfs
+app-antivirus/clamav rar
+app-antivirus/clamtk kde nemo thunar
+app-arch/7zip rar
+app-arch/engrampa caja magic
+app-arch/rpm lzma
+app-arch/sasquatch lz4 lzma lzo
+app-arch/wimlib fuse ntfs
+app-backup/dar argon2 curl gcrypt gpg lz4 lzo rsync
+app-backup/fsarchiver lz4 lzma lzo
+app-benchmarks/sysbench mysql postgres
+app-crypt/certbot certbot-dns-google certbot-dns-linode certbot-dns-ovh certbot-dns-route53
+app-crypt/gnupg usb
+app-crypt/johntheripper openmp
+app-crypt/johntheripper-jumbo openmp opencl pcap
+app-dicts/verbiste gui
+app-editors/bluefish python spell
+app-editors/emact gui
+app-editors/gvim lua perl python ruby
+app-editors/gvim-classic perl python
+app-editors/jasspa-microemacs gui xpm
+app-editors/jed gui xft
+app-editors/mousepad spell
+app-editors/nano justify magic
+app-editors/pluma spell
+app-editors/qemacs gui
+app-editors/scite lua
+app-editors/tea aspell djvu pdf
+app-editors/texworks lua
+app-editors/vim lua terminal
+app-editors/vim-classic perl python terminal
+app-editors/xed spell
+app-forensics/sleuthkit aff ewf
+app-i18n/fcitx-configtool kcm
+app-i18n/ibus appindicator libnotify
+app-i18n/kime qt6
+app-i18n/mozc fcitx5 renderer
+app-i18n/rime-data extra
+app-i18n/uim gtk4 qt6
+app-misc/clifm archive
+app-misc/ddccontrol gui
+app-misc/digitemp ds2490 ds9097 ds9097u
+app-misc/ebusd mqtt
+app-misc/far2l mtp nfs rar samba sftp webdav
+app-misc/fastfetch drm elf gnome sqlite xcb xrandr
+app-misc/gramps exif geo spell
+app-misc/lirc usb
+app-misc/localsearch cue exif gsf iptc raw webp xmp xps zip
+app-misc/mc sftp
+app-misc/mosquitto websockets
+app-misc/opentrack neuralnet opencv openmp
+app-misc/recoll chm qt6
+app-misc/solaar appindicator libnotify
+app-misc/sphinx mysql stemmer xml
+app-misc/tmux sixel
+app-misc/vifm glib
+app-misc/worker avfs
+app-mobilephone/anyremote bluetooth
+app-mobilephone/gammu bluetooth curl usb
+app-mobilephone/gnokii bluetooth ical sms usb
+app-mobilephone/heimdall gui
+app-office/abiword cups latex math spell thesaurus wmf wordperfect
+app-office/dia python wmf
+app-office/glabels barcode
+app-office/gnucash aqbanking keyring ofx sqlite
+app-office/grisbi goffice ofx
+app-office/kmymoney calendar hbci holidays sql sqlcipher
+app-office/libreoffice-bin python
+app-office/lyx rtf
+app-office/mdbtools odbc
+app-office/orage libnotify
+app-office/sc-im ods plots xls xlsx
+app-office/scribus scripts
+app-office/skrooge ofx
+app-pda/gtkpod aac curl flac gstreamer mp3 vorbis
+app-pda/pilot-link bluetooth threads usb
+app-shells/nushell plugins system-clipboard
+app-text/apvlv djvu
+app-text/atril caja djvu epub keyring tiff xps
+app-text/bibletime speech
+app-text/blogc httpd make
+app-text/calibre speech unrar
+app-text/djvu tiff
+app-text/evince cups djvu gnome keyring postscript spell tiff xps
+app-text/fbpdf djvu
+app-text/feathernotes spell
+app-text/htmldoc http
+app-text/mdbook serve
+app-text/mupdf archive
+app-text/papers djvu gnome-keyring tiff
+app-text/pdfpc webkit
+app-text/pelican markdown
+app-text/qpdfview cups djvu postscript
+app-text/sword clucene utils
+app-text/texlive-core xindy
+app-text/writerperfect abiword ebook epub freehand gsf keynote pagemaker qxp zmf
+app-text/xpdf cups
+app-text/zathura-meta cb djvu postscript
+dev-db/freetds odbc
+dev-db/postgresql xml
+dev-db/sqlitebrowser sqlcipher
+dev-db/sqlitestudio cli python
+dev-lang/R tk
+dev-lang/gdl fftw hdf5 netcdf proj tiff wxwidgets
+dev-lang/gnucobol berkdb json xml
+dev-lang/php avif bcmath ffi ftp gmp sharedmem sysvipc tidy webp
+dev-lang/pypy gdbm sqlite
+dev-lang/rust-bin rust-analyzer
+dev-lang/swi-prolog archive gui yaml
+dev-python/pyqt6 speech designer positioning serialport
+dev-util/android-tools python
+dev-util/codeblocks contrib
+dev-util/cppcheck gui
+dev-util/ctags json xml yaml
+dev-util/cutter graphviz python
+dev-util/edi clang
+dev-util/geany-plugins ctags enchant geniuspaste git gpg gtkspell lsp lua markdown pretty-printer scope webhelper workbench
+dev-util/glade python
+dev-util/gnome-builder spell
+dev-util/kdevelop gdbui subversion
+dev-util/perf lzma
+dev-util/scanmem gui
+dev-util/uftrace capstone python
+dev-util/vulkan-tools cube
+dev-vcs/gitahead gnome-keyring
+dev-vcs/mercurial tk
+dev-vcs/subversion keyring
+games-action/armagetronad sound
+games-action/bzflag upnp
+games-action/wordwarvi portaudio
+games-arcade/crack-attack sdl
+games-arcade/jumpnbump gui
+games-arcade/lbreakout2 themes
+games-arcade/moleinvasion music
+games-arcade/performous midi
+games-arcade/savagewheels sound
+games-board/awale gui
+games-board/pasang-emas extras
+games-board/pychess gstreamer
+games-board/pysolfc extra-cardsets
+games-emulation/RetroArch 7zip cheevos ffmpeg filters materialui network pulseaudio sdl xmb
+games-emulation/dolphin bluetooth ffmpeg mgba retro-achievements sdl upnp
+games-emulation/dosbox-staging mt-32 slirp
+games-emulation/dosbox-x ffmpeg fluidsynth slirp
+games-emulation/eden web-service
+games-emulation/fceux archive
+games-emulation/hatari gui
+games-emulation/jgemu melonds sameboy
+games-emulation/m64py 7z
+games-emulation/mednafen flac
+games-emulation/mgba elf ffmpeg gui lua
+games-emulation/mupen64plus-audio-sdl libsamplerate speex
+games-emulation/mupen64plus-core netplay
+games-emulation/rmg netplay
+games-emulation/vbam wxwidgets
+games-engines/exult fluidsynth
+games-engines/frotz sdl sound
+games-engines/minetest leveldb
+games-engines/odamex portmidi upnp
+games-engines/scummvm-tools flac mad vorbis
+games-fps/alephone curl upnp
+games-fps/chocolate-doom fluidsynth vorbis
+games-fps/crispy-doom fluidsynth vorbis
+games-fps/dsda-doom fluidsynth mad portmidi sdl2-image vorbis xmp
+games-fps/quake2-icculus joystick sdl
+games-fps/quakespasm flac mikmod modplug mp3 opus vorbis
+games-fps/yamagi-quake2 ctf rogue xatrix
+games-misc/gBhed gui
+games-puzzle/nudoku cairo
+games-puzzle/pingus music
+games-roguelike/angband sdl sound
+games-roguelike/stone-soup sound
+games-simulation/crrcsim portaudio
+games-simulation/flightgear qt6
+games-simulation/openrct2 scripting
+games-simulation/openttd icu
+games-simulation/simutrans fontconfig upnp
+games-strategy/dopewars sdl
+games-strategy/freeciv gtk3 modpack
+games-strategy/hedgewars ffmpeg
+games-strategy/megaglest fribidi
+games-strategy/wesnoth server
+games-util/glbsp fltk
+games-util/mangohud mangoapp mangohudctl
+games-util/slade fluidsynth
+games-util/xqf geoip
+media-libs/gd avif
+media-libs/imgui glfw
+net-libs/aqbanking ofx
+sys-libs/gwenhywfar qt6
+# Network and mail.
+app-containers/distrobox gui
+app-containers/incus qemu
+app-crypt/tomb gui
+app-crypt/zulucrypt keyring kwallet
+app-emulation/libvirt virtiofsd libssh
+app-emulation/looking-glass gnome
+app-emulation/open-vm-tools gtkmm multimon
+app-emulation/qemu io-uring passt ssh vte fuse keyutils
+app-emulation/wine-proton pulseaudio ffmpeg usb v4l xinerama
+app-emulation/wine-staging pulseaudio cups v4l usb scanner smartcard gphoto2 xinerama ffmpeg
+app-emulation/wine-vanilla pulseaudio cups v4l usb scanner smartcard gphoto2 xinerama ffmpeg
+app-text/libspelling vala
+dev-libs/efl bmp heif jpeg2k jpegxl webp tiff avif ico xpm pulseaudio
+dev-libs/libcec tools
+dev-libs/libdivecomputer bluetooth
+dev-libs/libinput input_devices_wacom
+dev-libs/libnfc usb
+dev-libs/openct usb
+dev-libs/openobex bluetooth usb
+dev-libs/qtkeychain keyring
+dev-libs/weston xwayland lcms kiosk fullscreen webp
+dev-qt/qtwayland qml gnome
+mail-client/aerc notmuch
+mail-client/alpine smime passfile
+mail-client/balsa webkit sqlite
+mail-client/claws-mail archive bogofilter calendar litehtml networkmanager nntp pdf rss session sieve smime spell startup-notification
+mail-client/evolution spell archive highlight libnotify sound
+mail-client/mutt gpgme autocrypt idn pop
+mail-client/neomutt gpgme autocrypt idn lmdb
+mail-client/roundcube change-password enigma exif fileinfo
+mail-filter/spamassassin berkdb
+mail-mta/exim maildir dovecot-sasl lmtp spf srs
+mail-mta/msmtp keyring idn
+mail-mta/postfix sasl
+mail-mta/proton-mail-bridge gui
+net-analyzer/fping suid
+net-analyzer/goaccess geoip geoipv2
+net-analyzer/hydra libssh mysql rdp
+net-analyzer/monitoring-plugins ssh snmp dns fping
+net-analyzer/mtr jansson
+net-analyzer/munin cgi http
+net-analyzer/nmap ncat ndiff nping zenmap libssh2
+net-analyzer/pinger gtk3
+net-analyzer/rustscan nmap
+net-analyzer/vnstat gd
+net-analyzer/wireshark brotli http2 http3 kerberos lz4 maxminddb opus snappy sshdump wifi
+net-analyzer/zabbix server frontend curl snmp ssh libxml2
+net-client/lagrange mp3 opus webp jpegxl
+net-dialup/syncterm sdl
+net-dns/bind doh idn
+net-dns/dnsdist web doh
+net-dns/dnsmasq dnssec auth-dns idn libidn2 tftp
+net-dns/inadyn openssl
+net-dns/pdns sqlite remote tools
+net-firewall/firewalld gui
+net-fs/cifs-utils creds
+net-fs/libnfs utils
+net-fs/netatalk zeroconf
+net-fs/samba zeroconf
+net-ftp/lftp idn
+net-ftp/yafc ssh
+net-im/bitlbee otr
+net-im/chatterino libnotify qtkeychain spell
+net-im/conduit rocksdb
+net-im/element-desktop keyring
+net-im/gajim voice
+net-im/gomuks heif
+net-im/nheko voip video
+net-im/pidgin idn networkmanager sasl zeroconf
+net-im/profanity gpg libnotify omemo omemo-qrcode otr spell
+net-im/qtox spellcheck
+net-im/spectrum2 purple irc xmpp
+net-im/toxic notification qrcode
+net-irc/irssi otr
+net-irc/kvirc spell
+net-irc/quassel gui monolithic spell syslog
+net-irc/srain appindicator
+net-irc/weechat lua
+net-irc/znc perl python sasl
+net-irc/zoitechat trayicon libcanberra python perl lua plugin-fishlim
+net-libs/gnome-online-accounts ms365 kerberos
+net-libs/libetpan sasl
+net-libs/libproxy gnome
+net-libs/libsrtp openssl
+net-libs/pjproject g711 g722 gsm ilbc l16 speex opus srtp resample
+net-libs/webkit-gtk spell keyring jpegxl avif lcms pdf
+net-mail/cyrus-imapd sieve sqlite http
+net-mail/dovecot sieve managesieve sqlite lz4 argon2
+net-mail/isync sasl
+net-mail/mpop keyring idn
+net-mail/mu emacs
+net-mail/offlineimap3 keyring
+net-misc/aria2 ssh sqlite
+net-misc/asterisk pjproject srtp speex vorbis http curl
+net-misc/connman bluetooth wireguard openvpn wispr
+net-misc/curl idn
+net-misc/dhcpcd-ui libnotify
+net-misc/electrum qrcode
+net-misc/freerdp pulseaudio cups kerberos aad smartcard usb xinerama sdl
+net-misc/gerbera curl ffmpegthumbnailer exiv2 icu
+net-misc/iputils tracepath
+net-misc/minidlna zeroconf
+net-misc/nextcloud-client dolphin
+net-misc/ofono bluetooth
+net-misc/openssh security-key
+net-misc/owncloud-client keyring
+net-misc/putty gssapi
+net-misc/rdesktop pulseaudio xrandr
+net-misc/remmina keyring cups spice
+net-misc/rygel transcode tracker
+net-misc/smb4k plasma
+net-misc/spice-gtk webdav lz4
+net-misc/sunshine vaapi x264 x265 svt-av1 trayicon
+net-misc/tuba gstreamer spell webkit
+net-misc/unison gui
+net-misc/warp qrcode
+net-misc/wget idn
+net-misc/wget2 brotli idn psl
+net-misc/xrdp aac fuse freetype imlib lame opus openh264 x264
+net-news/rssguard webengine icu
+net-nntp/pan spell libnotify
+net-p2p/amule stats upnp geoip
+net-p2p/bitcoin-core qrcode zeromq
+net-p2p/deluge appindicator
+net-p2p/feather calc home qrcode
+net-p2p/monero hw-wallet
+net-p2p/rtorrent xmlrpc
+net-p2p/syncthingtray kio plasmoid
+net-print/cups-browsed zeroconf
+net-print/cups-meta zeroconf
+net-print/libcupsfilters exif tiff
+net-proxy/haproxy lua prometheus-exporter quic
+net-proxy/privoxy compression brotli editor toggle
+net-proxy/squid ssl-crtd
+net-proxy/tinyproxy reverse-proxy
+net-voip/baresip aac opus console ffmpeg v4l video vpx webrtc sndfile
+net-voip/mumble speech zeroconf
+net-vpn/eduvpn-common openvpn
+net-vpn/networkmanager-sstp gui
+net-vpn/openconnect libproxy lz4 smartcard stoken pskc gssapi
+net-vpn/strongswan eap curl
+net-vpn/vopono gui
+net-wireless/bluez midi
+net-wireless/geteduroam gui libnotify
+net-wireless/gnuradio grc channels fec dtv trellis vocoder wavelet soapy
+net-wireless/gqrx pulseaudio
+net-wireless/gr-osmosdr rtlsdr hackrf airspy bladerf soapy
+net-wireless/kismet rtlsdr libusb networkmanager
+net-wireless/sdrpp rtlsdr hackrf airspy airspyhf bladerf plutosdr
+net-wireless/soapysdr rtlsdr hackrf bladerf
+net-wireless/urh rtlsdr hackrf airspy audio
+net-wireless/wpa_supplicant wps p2p
+sys-cluster/charliecloud ch-image
+sys-cluster/nomad ui
+sys-cluster/openmpi romio cma
+sys-cluster/slurm json yaml
+sys-cluster/torque server
+www-apps/dokuwiki gd
+www-apps/tt-rss gd
+www-client/elinks brotli idn xml
+www-client/falkon kde
+www-client/links avif brotli freetype tiff webp libevent lzma
+www-client/lynx brotli idn
+www-client/qutebrowser pdf
+www-client/surf tabbed
+www-client/uget gstreamer libnotify rss appindicator
+www-client/w3m imlib
+www-plugins/lightspark curl ffmpeg rtmp
+www-servers/apache apache2_modules_access_compat apache2_modules_allowmethods apache2_modules_macro apache2_modules_md apache2_modules_version apache2_modules_reqtimeout apache2_modules_remoteip apache2_modules_ratelimit apache2_modules_proxy_balancer apache2_modules_proxy_connect apache2_modules_lbmethod_byrequests apache2_modules_slotmem_shm apache2_modules_substitute apache2_modules_watchdog apache2_modules_brotli
+www-servers/lighttpd webdav
+www-servers/nginx stream mail nginx_modules_http_addition nginx_modules_http_auth_request nginx_modules_http_dav nginx_modules_http_flv nginx_modules_http_gunzip nginx_modules_http_gzip_static nginx_modules_http_mp4 nginx_modules_http_random_index nginx_modules_http_realip nginx_modules_http_secure_link nginx_modules_http_slice nginx_modules_http_stub_status nginx_modules_http_sub nginx_modules_http_v3 nginx_modules_stream_realip nginx_modules_stream_ssl_preread
+# System, science and desktops.
+dev-qt/qt-creator designer serialterminal
+gui-apps/awww jpegxl
+gui-apps/azote heif jpegxl
+gui-apps/kanshi varlink
+gui-apps/nwg-launchers layershell
+gui-apps/rofi-wayland windowmode
+gui-apps/waybar backlight mpd mpris niri wifi
+gui-apps/waypipe dmabuf lz4
+gui-apps/wbg webp
+gui-apps/yambar sway-xkb xkb xwindow
+gui-libs/wlroots lcms
+gui-wm/labwc icons
+gui-wm/scroll wallpapers
+sci-astronomy/kstars raw
+sci-astronomy/siril curl exif ffmpeg git heif jpegxl openmp raw tiff
+sci-astronomy/stellarium gps media telescope
+sci-biology/cd-hit openmp
+sci-biology/kallisto hdf5
+sci-chemistry/molsketch openbabel
+sci-chemistry/openbabel python
+sci-chemistry/raster3d gd tiff
+sci-electronics/gtkwave judy lzma tcl
+sci-electronics/librepcb opencascade
+sci-electronics/nvc llvm
+sci-electronics/xcircuit tcl
+sci-geosciences/gpsd bluetooth usb
+sci-geosciences/grass cxx fftw geos netcdf pdal postgres sqlite threads tiff
+sci-geosciences/merkaartor exif gps
+sci-geosciences/qgis 3d geographiclib hdf5 netcdf pdal postgres python qml
+sci-geosciences/viking geoclue gps
+sci-libs/gdal gif gml jpeg2k lerc libaec netcdf pdf postgres webp xls
+sci-libs/htslib curl
+sci-libs/libsigrok bluetooth ftdi hidapi nettle serial usb
+sci-libs/libticables2 usb
+sci-libs/openblas cpudetection pthread
+sci-mathematics/cadabra gui
+sci-mathematics/coq gui
+sci-mathematics/giac ao # no gui: does not compile with fltk 1.4
+sci-mathematics/primecount openmp
+sci-mathematics/spin tk
+sci-mathematics/z3 python
+sci-misc/boinc gui
+sci-ml/llama-cpp openssl
+sci-ml/transformers torch
+sci-visualization/gle gui
+sci-visualization/gr cairo ffmpeg postscript tiff
+sci-visualization/grace fftw netcdf
+sci-visualization/gwyddion fits hdf5 jansson openexr xml
+sci-visualization/labplot eigen fftw fits hdf5 libcerf markdown matio netcdf ods origin root serial share xlsx
+sci-visualization/veusz hdf5
+sys-apps/coolercontrold liquidctl
+sys-apps/cpu-x gui
+sys-apps/fwupd bluetooth modemmanager tpm uefi
+sys-apps/memtest86+ bios64 uefi64
+sys-apps/sensei-raw-ctl gui
+sys-block/clonezilla btrfs exfat f2fs fat ntfs xfs
+sys-block/f3 extra
+sys-block/fio io-uring
+sys-block/nbdkit gnutls
+sys-block/partclone btrfs exfat f2fs fat ntfs xfs
+sys-boot/refind btrfs ntfs
+sys-boot/woeusb-ng gui
+sys-fs/ffmpegfs bluray dvd
+sys-fs/lvm2 thin
+sys-fs/mp3fs vorbis
+sys-fs/mtd-utils ubifs
+sys-fs/squashfs-tools lz4 lzo
+sys-fs/squashfuse lz4 lzma lzo
+sys-fs/udisks smart
+sys-libs/libblockdev smart
+sys-power/nut serial
+sys-process/bottom battery nvidia zfs
+sys-process/htop delayacct lm-sensors
+x11-drivers/xf86-video-intel dri
+x11-libs/gtk+:2 cups
+x11-libs/libfm exif vala
+x11-libs/pango libthai
+x11-misc/cbatticon libnotify
+x11-misc/dmenu xinerama
+x11-misc/dzen xinerama xpm
+x11-misc/gammastep geoclue
+x11-misc/i3status-rust pulseaudio
+x11-misc/mugshot webcam
+x11-misc/nitrogen xinerama
+x11-misc/polybar curl i3wm ipc mpd
+x11-misc/qterm ssh
+x11-misc/tint2 tint2conf
+x11-misc/xmobar mpd mpris wifi xpm
+x11-terms/mlterm bidi cairo xft
+x11-terms/rxvt-unicode 256-color blink fading-colors gdk-pixbuf iso14755 startup-notification unicode3 xft
+x11-terms/xterm sixel
+x11-themes/arc-theme mate xfce
+x11-themes/catppuccin-gtk latte macchiato mocha
+x11-themes/kvantum kde
+x11-themes/vertex-theme cinnamon gnome-shell mate xfce
+x11-themes/zuki-themes gnome-shell gtk2 xfce
+x11-wm/dwm xinerama
+x11-wm/e16 sound
+x11-wm/echinus xrandr
+x11-wm/fluxbox xinerama
+x11-wm/jwm xinerama xpm
+x11-wm/marco startup-notification xinerama
+x11-wm/matwm2 xft xinerama
+x11-wm/metacity xinerama
+x11-wm/qtile pulseaudio
+x11-wm/windowmaker gif tiff webp xinerama xrandr
+x11-wm/xpra brotli csc cups gstreamer html pulseaudio qrcode sound vpx webp xdg

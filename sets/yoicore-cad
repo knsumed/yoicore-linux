@@ -1,0 +1,14 @@
+# yoiCore CAD, 3D modelling and 3D printing
+media-gfx/openscad
+media-gfx/librecad
+media-gfx/solvespace
+media-libs/assimp
+media-gfx/povray
+media-gfx/wings
+sci-electronics/gerbv
+dev-python/trimesh
+dev-python/pycollada
+media-libs/opencollada
+sci-libs/cgcode
+sci-libs/vtk
+media-gfx/freecad

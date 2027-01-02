@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+# Copyright 1999-2005 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+depend() {
+	need net
+}
+
+start_pre() {
+	case "${INTFTPD_OPTS}" in
+		*"-s ")
+			eerror "Set INTFTPD_PATH, the directory it offers, in /etc/conf.d/${RC_SVCNAME}"
+			return 1 ;;
+	esac
+}
+
+start() {
+	ebegin "Starting tftpd"
+	/usr/sbin/in.tftpd -l ${INTFTPD_OPTS}
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping tftpd"
+	start-stop-daemon --stop --exec /usr/sbin/in.tftpd
+	eend $?
+}

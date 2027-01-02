@@ -1,0 +1,32 @@
+Accept msgpack up to 1.2.4.  Upstream borg commits of the 1.4-maint branch, in 1.4.6rc1:
+  98333440 support msgpack 1.2.2
+  084f3fbc support msgpack 1.2.3
+  4986aa04 support msgpack 1.2.4
+Upstream checked each version against borg's use of it; no other code changed for them.
+
+diff --git a/pyproject.toml b/pyproject.toml
+index c60d128b..19f96398 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -35,7 +35,7 @@ dependencies = [
+     # Please note:
+     # Using any other msgpack version is not supported by Borg development and
+     # any feedback related to issues caused by this will be ignored.
+-    "msgpack >=1.0.3, <=1.2.1",
++    "msgpack >=1.0.3, <=1.2.4",
+     "packaging",
+ ]
+ 
+diff --git a/src/borg/helpers/msgpack.py b/src/borg/helpers/msgpack.py
+index ae634e2e..8c5f7c83 100644
+--- a/src/borg/helpers/msgpack.py
++++ b/src/borg/helpers/msgpack.py
+@@ -145,7 +145,7 @@ def is_supported_msgpack():
+     version_check = os.environ.get('BORG_MSGPACK_VERSION_CHECK', 'yes').strip().lower()
+ 
+     return version_check == 'no' or (
+-        (1, 0, 3) <= msgpack.version[:3] <= (1, 2, 1) and
++        (1, 0, 3) <= msgpack.version[:3] <= (1, 2, 4) and
+         msgpack.version not in []
+     )
+ 

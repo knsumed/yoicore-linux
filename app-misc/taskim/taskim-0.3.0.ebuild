@@ -1,0 +1,155 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.0
+	allocator-api2@0.2.21
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	autocfg@1.4.0
+	backtrace@0.3.75
+	bitflags@2.9.1
+	bumpalo@3.17.0
+	cassowary@0.3.0
+	castaway@0.2.3
+	cc@1.2.25
+	cfg-if@1.0.0
+	chrono@0.4.41
+	color-eyre@0.6.5
+	color-spantrace@0.3.0
+	compact_str@0.8.1
+	core-foundation-sys@0.8.7
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	deranged@0.4.0
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.12
+	eyre@0.6.12
+	fnv@1.0.7
+	foldhash@0.1.5
+	getrandom@0.3.3
+	gimli@0.31.1
+	hashbrown@0.15.3
+	heck@0.5.0
+	iana-time-zone@0.1.63
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	indenter@0.3.3
+	indexmap@2.9.0
+	indoc@2.0.6
+	instability@0.3.7
+	itertools@0.13.0
+	itoa@1.0.15
+	js-sys@0.3.77
+	lazy_static@1.5.0
+	libc@0.2.172
+	linux-raw-sys@0.4.15
+	lock_api@0.4.13
+	log@0.4.27
+	lru@0.12.5
+	memchr@2.7.4
+	miniz_oxide@0.8.8
+	mio@1.0.4
+	num-conv@0.1.0
+	num-traits@0.2.19
+	num_threads@0.1.7
+	object@0.36.7
+	once_cell@1.21.3
+	owo-colors@4.2.1
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	paste@1.0.15
+	pin-project-lite@0.2.16
+	powerfmt@0.2.0
+	proc-macro2@1.0.95
+	quote@1.0.40
+	r-efi@5.2.0
+	ratatui@0.28.1
+	redox_syscall@0.5.12
+	rustc-demangle@0.1.24
+	rustix@0.38.44
+	rustversion@1.0.21
+	ryu@1.0.20
+	scopeguard@1.2.0
+	serde@1.0.219
+	serde_derive@1.0.219
+	serde_json@1.0.140
+	serde_yaml@0.9.34+deprecated
+	sharded-slab@0.1.7
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.5
+	smallvec@1.15.0
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.101
+	thread_local@1.1.8
+	time@0.3.41
+	time-core@0.1.4
+	time-macros@0.2.22
+	tracing@0.1.41
+	tracing-core@0.1.33
+	tracing-error@0.2.1
+	tracing-subscriber@0.3.20
+	unicode-ident@1.0.18
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unsafe-libyaml@0.2.11
+	uuid@1.17.0
+	valuable@0.1.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.61.2
+	windows-implement@0.60.0
+	windows-interface@0.59.1
+	windows-link@0.1.1
+	windows-result@0.3.4
+	windows-strings@0.4.2
+	windows-sys@0.59.0
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen-rt@0.39.0
+"
+
+inherit cargo
+
+DESCRIPTION="TUI Task Manager with vim-ish motions"
+HOMEPAGE="https://github.com/RohanAdwankar/taskim"
+SRC_URI="
+	https://github.com/RohanAdwankar/taskim/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,8 @@
+[org.gnome.desktop.interface:Budgie]
+color-scheme='prefer-dark'
+gtk-theme='Materia'
+icon-theme='Papirus'
+
+[org.gnome.desktop.background:Budgie]
+picture-uri='file:///usr/share/backgrounds/yoicore.png'
+picture-uri-dark='file:///usr/share/backgrounds/yoicore.png'

@@ -1,0 +1,159 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.86.0"
+
+CRATES="
+	anstream@0.6.20
+	anstyle@1.0.11
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	anyhow@1.0.98
+	autocfg@1.5.0
+	bitflags@2.9.1
+	camino@1.1.10
+	cargo-platform@0.2.0
+	cargo-util-schemas@0.8.2
+	cargo_metadata@0.21.0
+	cfg-if@1.0.1
+	clap@4.5.42
+	clap_builder@4.5.42
+	clap_derive@4.5.41
+	clap_lex@0.7.5
+	colorchoice@1.0.4
+	displaydoc@0.2.5
+	dunce@1.0.5
+	eieio@1.0.0
+	equivalent@1.0.2
+	erased-serde@0.4.6
+	filetime@0.2.25
+	form_urlencoded@1.2.1
+	fruity__bbqsrc@0.2.0
+	fwdansi@1.1.0
+	hashbrown@0.15.4
+	heck@0.5.0
+	hermit-abi@0.5.2
+	icu_collections@2.0.0
+	icu_locale_core@2.0.0
+	icu_normalizer@2.0.0
+	icu_normalizer_data@2.0.0
+	icu_properties@2.0.1
+	icu_properties_data@2.0.1
+	icu_provider@2.0.0
+	idna@1.0.3
+	idna_adapter@1.2.1
+	indexmap@2.10.0
+	iref@1.4.3
+	is-terminal@0.4.16
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.15
+	libc@0.2.174
+	libredox@0.1.9
+	litemap@0.8.0
+	log@0.4.27
+	malloced@1.3.1
+	memchr@2.7.5
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	ordered-float@2.10.1
+	os_str_bytes@2.4.0
+	pathos@0.3.0
+	pct-str@1.2.0
+	percent-encoding@2.3.1
+	potential_utf@0.1.2
+	proc-macro2@1.0.95
+	quote@1.0.40
+	redox_syscall@0.5.17
+	ryu@1.0.20
+	semver@1.0.26
+	serde@1.0.219
+	serde-untagged@0.1.7
+	serde-value@0.7.0
+	serde_derive@1.0.219
+	serde_json@1.0.142
+	serde_spanned@0.6.9
+	serde_spanned@1.0.0
+	smallvec@1.15.1
+	stable_deref_trait@1.2.0
+	strsim@0.11.1
+	syn@2.0.104
+	synstructure@0.13.2
+	termcolor@1.4.1
+	thiserror@1.0.69
+	thiserror@2.0.12
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.12
+	tinystr@0.8.1
+	toml@0.8.23
+	toml@0.9.5
+	toml_datetime@0.6.11
+	toml_datetime@0.7.0
+	toml_edit@0.22.27
+	toml_parser@1.0.2
+	toml_write@0.1.2
+	toml_writer@1.0.2
+	typeid@1.0.3
+	unicode-ident@1.0.18
+	unicode-xid@0.2.6
+	url@2.5.4
+	utf8-decode@1.0.1
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	version_check@0.9.5
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windirs@1.0.1
+	windows-link@0.1.3
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-targets@0.52.6
+	windows-targets@0.53.3
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.12
+	writeable@0.6.1
+	yoke@0.8.0
+	yoke-derive@0.8.0
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.2
+	zerovec@0.11.4
+	zerovec-derive@0.11.1
+"
+
+inherit cargo
+
+DESCRIPTION="Compile Rust projects against the Android NDK without hassle"
+HOMEPAGE="https://github.com/bbqsrc/cargo-ndk"
+SRC_URI="
+	https://github.com/bbqsrc/cargo-ndk/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MIT Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,29 @@
+# all options: https://github.com/prymitive/karma/blob/main/docs/CONFIGURATION.md
+alertmanager:
+  interval: 60s
+  servers:
+    - name: local
+      uri: http://localhost:9093
+      timeout: 10s
+      proxy: true
+annotations:
+  default:
+    hidden: false
+  hidden:
+    - help
+labels:
+  color:
+    static:
+      - job
+    unique:
+      - cluster
+      - instance
+      - "@receiver"
+listen:
+  # karma has no login here, "0.0.0.0" opens it to the network
+  address: "127.0.0.1"
+  port: 8080
+  prefix: /
+log:
+  config: false
+  level: info

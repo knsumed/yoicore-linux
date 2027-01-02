@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure install test
+DESCRIPTION=HTTP request/response parser for C
+EAPI=8
+HOMEPAGE=https://github.com/nodejs/http-parser
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0/2.9.4
+SRC_URI=https://github.com/nodejs/http-parser/archive/v2.9.4.tar.gz -> http-parser-2.9.4.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=95d83aa38af792ea79e7f78d81264c9c

@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Block signals before running programs (a generic "nohup")
+EAPI=8
+HOMEPAGE=https://vapier.github.io/nosig/
+KEYWORDS=amd64
+LICENSE=Unlicense
+SLOT=0
+SRC_URI=https://github.com/vapier/nosig/archive/v2.tar.gz -> nosig-2.tar.gz
+_md5_=809978a54c35bc4d505ad7a64e224dc4

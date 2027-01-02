@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/cereal:= dev-haskell/lens:= dev-haskell/megaparsec:= dev-haskell/optparse-applicative:= dev-haskell/resourcet:= dev-haskell/rio:= dev-haskell/unliftio:= >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/hspec )
+DESCRIPTION=Advanced keyboard remapping utility
+EAPI=8
+HOMEPAGE=https://hackage.haskell.org/package/kmonad
+INHERIT=haskell-cabal
+IUSE=test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)]
+RESTRICT=!test? ( test )
+SLOT=0/0.4.3
+SRC_URI=https://hackage.haskell.org/package/kmonad-0.4.3/kmonad-0.4.3.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=504e66066cf0d4f08b3872ea26388fc8

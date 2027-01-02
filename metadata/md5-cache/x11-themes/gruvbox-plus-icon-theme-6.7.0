@@ -1,0 +1,11 @@
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Icon theme in the Gruvbox colours
+EAPI=8
+HOMEPAGE=https://github.com/SylEleuth/gruvbox-plus-icon-pack
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/SylEleuth/gruvbox-plus-icon-pack/archive/refs/tags/v6.7.0.tar.gz -> gruvbox-plus-icon-theme-6.7.0.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=b089dbec92875baa0a2e1babd2844cd5

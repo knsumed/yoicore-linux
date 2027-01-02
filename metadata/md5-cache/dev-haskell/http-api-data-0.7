@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/cookie-0.5.1:=[profile?] <dev-haskell/cookie-0.6:=[profile?] >=dev-haskell/hashable-1.4.4.0:=[profile?] <dev-haskell/hashable-1.6:=[profile?] >=dev-haskell/http-types-0.12.4:=[profile?] <dev-haskell/http-types-0.13:=[profile?] >=dev-haskell/tagged-0.8.8:=[profile?] <dev-haskell/tagged-0.9:=[profile?] >=dev-haskell/text-iso8601-0.1.1:=[profile?] >=dev-haskell/time-compat-1.9.5:=[profile?] <dev-haskell/time-compat-1.10:=[profile?] >=dev-haskell/uuid-types-1.0.6:=[profile?] <dev-haskell/uuid-types-1.1:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/text-1.2.3.0:=[profile?] <dev-haskell/text-2.2:=[profile?] text-show? ( >=dev-haskell/text-show-3.10.5:=[profile?] <dev-haskell/text-show-3.12:=[profile?] ) >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/hspec-2.7.1 <dev-haskell/hspec-2.12 >=dev-haskell/quickcheck-2.13.1 <dev-haskell/quickcheck-2.16 >=dev-haskell/quickcheck-instances-0.3.25.2 <dev-haskell/quickcheck-instances-0.4 dev-haskell/text ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Converting to/from HTTP API data like URL pieces, headers and query parameters
+EAPI=8
+HOMEPAGE=https://github.com/fizruk/https-api-data
+INHERIT=haskell-cabal
+IUSE=text-show doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/cookie-0.5.1:=[profile?] <dev-haskell/cookie-0.6:=[profile?] >=dev-haskell/hashable-1.4.4.0:=[profile?] <dev-haskell/hashable-1.6:=[profile?] >=dev-haskell/http-types-0.12.4:=[profile?] <dev-haskell/http-types-0.13:=[profile?] >=dev-haskell/tagged-0.8.8:=[profile?] <dev-haskell/tagged-0.9:=[profile?] >=dev-haskell/text-iso8601-0.1.1:=[profile?] >=dev-haskell/time-compat-1.9.5:=[profile?] <dev-haskell/time-compat-1.10:=[profile?] >=dev-haskell/uuid-types-1.0.6:=[profile?] <dev-haskell/uuid-types-1.1:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/text-1.2.3.0:=[profile?] <dev-haskell/text-2.2:=[profile?] text-show? ( >=dev-haskell/text-show-3.10.5:=[profile?] <dev-haskell/text-show-3.12:=[profile?] ) dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.7
+SRC_URI=https://hackage.haskell.org/package/http-api-data-0.7/http-api-data-0.7.tar.gz https://hackage.haskell.org/package/http-api-data-0.7/revision/1.cabal -> http-api-data-0.7-rev1.cabal
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7715e5801dfdbc69d31fd6158b7d2a9e

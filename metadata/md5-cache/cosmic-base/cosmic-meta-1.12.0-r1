@@ -1,0 +1,10 @@
+DEFINED_PHASES=-
+DESCRIPTION=Meta package for cosmic-base
+EAPI=8
+HOMEPAGE=https://github.com/pop-os/cosmic-epoch
+IUSE=+fonts +gnome-keyring +greeter gtk +monitor store +viewer
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-4.0 GPL-3 GPL-3+ MPL-2.0
+RDEPEND==cosmic-base/cosmic-applets-1.12* =cosmic-base/cosmic-app-library-1.12* =cosmic-base/cosmic-bg-1.12* =cosmic-base/cosmic-comp-1.12* =cosmic-base/cosmic-edit-1.12* =cosmic-base/cosmic-files-1.12* greeter? ( =cosmic-base/cosmic-greeter-1.12* ) =cosmic-base/cosmic-icons-1.12* =cosmic-base/cosmic-idle-1.12* =cosmic-base/cosmic-initial-setup-1.12* =cosmic-base/cosmic-launcher-1.12* monitor? ( =cosmic-base/cosmic-monitor-1.12* ) =cosmic-base/cosmic-notifications-1.12* =cosmic-base/cosmic-osd-1.12* =cosmic-base/cosmic-panel-1.12* =cosmic-base/cosmic-player-1.12* =cosmic-base/cosmic-randr-1.12* =cosmic-base/cosmic-screenshot-1.12* =cosmic-base/cosmic-session-1.12*[greeter=] =cosmic-base/cosmic-settings-1.12* =cosmic-base/cosmic-settings-daemon-1.12* =cosmic-base/cosmic-sound-theme-1.12* store? ( =cosmic-base/cosmic-store-1.12* ) =cosmic-base/cosmic-term-1.12* viewer? ( =cosmic-base/cosmic-viewer-1.12* ) =cosmic-base/cosmic-workspaces-epoch-1.12* =cosmic-base/pop-launcher-1.12* =cosmic-base/xdg-desktop-portal-cosmic-1.12* gtk? ( >=sys-apps/xdg-desktop-portal-gtk-1.15.3 ) fonts? ( media-fonts/open-sans:0 media-fonts/noto:0 ) gnome-keyring? ( >=gnome-base/gnome-keyring-46.2 )
+SLOT=0
+_md5_=0f6cd46ce0bd0597a736963750bc201d

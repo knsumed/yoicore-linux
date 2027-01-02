@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=-
+DEPEND=virtual/zlib:=
+DESCRIPTION=Sun java jar compatible archiver
+EAPI=8
+HOMEPAGE=https://savannah.nongnu.org/projects/fastjar
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=virtual/zlib:=
+SLOT=0
+SRC_URI=https://download.savannah.nongnu.org/releases/fastjar/fastjar-0.98.tar.gz
+_md5_=f74a0fb9e2cb651fc5b3c97de3fd5f7c

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		yoi installs, updates and removes signed binary packages from the
+		yoiCore binhost, like pacman: it never compiles. It reads Portage's
+		binhost index and writes Portage's installed-package database, so
+		Portage stays usable on the same system.
+	</longdescription>
+</pkgmetadata>

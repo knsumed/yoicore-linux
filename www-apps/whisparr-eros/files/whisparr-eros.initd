@@ -1,0 +1,7 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+pidfile="/run/whisparr-eros.pid"
+command="/usr/bin/whisparr-eros"
+command_user="whisparr-eros:whisparr-eros"
+command_background=true

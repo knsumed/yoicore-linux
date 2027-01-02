@@ -1,0 +1,43 @@
+--- a/src/mount.c
++++ b/src/mount.c
+@@ -688,8 +688,9 @@
+ 	.read        = ldapfuse_read,
+ };
+ 
+-static bool ldapfuse_get_options(int *argc, const char ***argv)
++static bool ldapfuse_get_options(int *argc, char ***argv)
+ {
++	struct HXopt6_result result;
+ 	unsigned int query_for_p = false;
+ 	struct HXoption options_table[] = {
+ 		{.sh = 'D', .type = HXTYPE_STRING, .ptr = &ldapfuse_binddn,
+@@ -706,15 +707,17 @@
+ 		HXOPT_TABLEEND,
+ 	};
+ 
+-	if (HX_getopt(options_table, argc, argv, HXOPT_USAGEONERR) !=
+-	    HXOPT_ERR_SUCCESS) {
+-		const char **p;
++	if (HX_getopt6(options_table, *argc, *argv, &result,
++	    HXOPT_USAGEONERR | HXOPT_DUP_ARGS) != HXOPT_ERR_SUCCESS) {
++		char **p;
+ 		fprintf(stderr, "Command-line was:");
+ 		for (p = (*argv); *p != NULL; ++p)
+ 			fprintf(stderr, " \"%s\"", *p);
+ 		fprintf(stderr, "\n");
+ 		return false;
+ 	}
++	*argc = result.dup_argc;
++	*argv = result.dup_argv;
+ 
+ 	if (query_for_p) {
+ 		hxmc_t *tmp = NULL;
+@@ -742,7 +745,7 @@
+ 		return EXIT_FAILURE;
+ 	}
+ 
+-	if (!ldapfuse_get_options(&argc, const_cast3(const char ***, &argv)))
++	if (!ldapfuse_get_options(&argc, &argv))
+ 		return EXIT_FAILURE;
+ 
+ 	if (argc < 3) {

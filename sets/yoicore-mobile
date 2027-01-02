@@ -1,0 +1,17 @@
+# yoiCore phones, tablets, cameras and portable devices
+dev-util/android-tools
+dev-util/android-udev-rules
+app-mobilephone/heimdall
+media-libs/libmtp
+sys-fs/simple-mtpfs
+app-pda/libimobiledevice
+app-pda/ifuse
+app-pda/usbmuxd
+media-libs/libgphoto2
+media-gfx/gphoto2
+net-misc/modemmanager
+sys-apps/usb_modeswitch
+app-mobilephone/gammu
+app-text/ebook-tools
+media-sound/gpodder
+sys-block/f3

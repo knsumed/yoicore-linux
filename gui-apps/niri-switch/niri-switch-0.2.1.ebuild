@@ -1,0 +1,211 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	anstream@0.6.19
+	anstyle@1.0.11
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.3
+	anstyle-wincon@3.0.9
+	async-broadcast@0.7.2
+	async-channel@2.5.0
+	async-executor@1.13.2
+	async-io@2.5.0
+	async-lock@3.4.0
+	async-process@2.4.0
+	async-recursion@1.1.1
+	async-signal@0.2.12
+	async-task@4.7.1
+	async-trait@0.1.88
+	atomic-waker@1.1.2
+	autocfg@1.5.0
+	bitflags@2.9.1
+	blocking@1.6.2
+	cairo-rs@0.20.12
+	cairo-sys-rs@0.20.10
+	cfg-expr@0.20.1
+	cfg-if@1.0.1
+	cfg_aliases@0.2.1
+	clap@4.5.41
+	clap_builder@4.5.41
+	clap_derive@4.5.41
+	clap_lex@0.7.5
+	colorchoice@1.0.4
+	concurrent-queue@2.5.0
+	crossbeam-utils@0.8.21
+	endi@1.1.0
+	enumflags2@0.7.12
+	enumflags2_derive@0.7.12
+	equivalent@1.0.2
+	errno@0.3.13
+	event-listener@5.4.0
+	event-listener-strategy@0.5.4
+	fastrand@2.3.0
+	field-offset@0.3.6
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-executor@0.3.31
+	futures-io@0.3.31
+	futures-lite@2.6.0
+	futures-macro@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	gdk-pixbuf@0.20.10
+	gdk-pixbuf-sys@0.20.10
+	gdk4@0.9.6
+	gdk4-sys@0.9.6
+	getrandom@0.3.3
+	gio@0.20.12
+	gio@0.21.0
+	gio-sys@0.20.10
+	gio-sys@0.21.0
+	gl@0.14.0
+	gl_generator@0.14.0
+	glib@0.20.12
+	glib@0.21.0
+	glib-build-tools@0.21.0
+	glib-macros@0.20.12
+	glib-macros@0.21.0
+	glib-sys@0.20.10
+	glib-sys@0.21.0
+	gobject-sys@0.20.10
+	gobject-sys@0.21.0
+	graphene-rs@0.20.10
+	graphene-sys@0.20.10
+	gsk4@0.9.6
+	gsk4-sys@0.9.6
+	gtk4@0.9.7
+	gtk4-layer-shell@0.5.0
+	gtk4-layer-shell-sys@0.3.0
+	gtk4-macros@0.9.5
+	gtk4-sys@0.9.6
+	hashbrown@0.15.4
+	heck@0.5.0
+	hermit-abi@0.5.2
+	hex@0.4.3
+	indexmap@2.10.0
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.15
+	khronos_api@3.1.0
+	libc@0.2.174
+	linux-raw-sys@0.9.4
+	log@0.4.27
+	memchr@2.7.5
+	memoffset@0.9.1
+	niri-ipc@25.5.1
+	nix@0.30.1
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	ordered-stream@0.2.0
+	pango@0.20.12
+	pango-sys@0.20.10
+	parking@2.2.1
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	piper@0.2.4
+	pkg-config@0.3.32
+	polling@3.9.0
+	proc-macro-crate@3.3.0
+	proc-macro2@1.0.95
+	quote@1.0.40
+	r-efi@5.3.0
+	rustc_version@0.4.1
+	rustix@1.0.8
+	ryu@1.0.20
+	semver@1.0.26
+	serde@1.0.219
+	serde_derive@1.0.219
+	serde_json@1.0.141
+	serde_repr@0.1.20
+	serde_spanned@0.6.9
+	signal-hook-registry@1.4.5
+	slab@0.4.10
+	smallvec@1.15.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	syn@2.0.104
+	system-deps@7.0.5
+	target-lexicon@0.13.2
+	tempfile@3.20.0
+	toml@0.8.23
+	toml_datetime@0.6.11
+	toml_edit@0.22.27
+	tracing@0.1.41
+	tracing-attributes@0.1.30
+	tracing-core@0.1.34
+	uds_windows@1.1.0
+	unicode-ident@1.0.18
+	utf8parse@0.2.2
+	version-compare@0.2.0
+	wasi@0.14.2+wasi-0.2.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.1.3
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-targets@0.52.6
+	windows-targets@0.53.3
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.12
+	wit-bindgen-rt@0.39.0
+	xml-rs@0.8.27
+	zbus@5.9.0
+	zbus_macros@5.9.0
+	zbus_names@4.2.0
+	zvariant@5.6.0
+	zvariant_derive@5.6.0
+	zvariant_utils@3.2.0
+"
+
+inherit cargo
+
+DESCRIPTION="Fast task switcher for the niri compositor"
+HOMEPAGE="https://github.com/Kiki-Bouba-Team/niri-switch"
+SRC_URI="
+	https://github.com/Kiki-Bouba-Team/niri-switch/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions GPL-3+ MIT Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	gui-libs/gtk4-layer-shell
+	gui-libs/gtk:4
+	media-libs/graphene
+	x11-libs/cairo
+	x11-libs/gdk-pixbuf:2
+	x11-libs/pango
+"
+RDEPEND="${DEPEND}
+	gui-wm/niri
+"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

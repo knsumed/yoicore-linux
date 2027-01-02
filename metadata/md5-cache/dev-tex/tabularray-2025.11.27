@@ -1,0 +1,15 @@
+BDEPEND=dev-tex/ninecolors dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric doc? ( app-arch/unzip ) virtual/latex-base >=sys-apps/texinfo-4.2-r5
+DEFINED_PHASES=compile install postinst postrm
+DEPEND=dev-tex/ninecolors dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric
+DESCRIPTION=Typeset tabulars and arrays with LATEX3
+EAPI=8
+HOMEPAGE=https://www.ctan.org/pkg/tabularray/
+INHERIT=latex-package
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=LPPL-1.3c
+RDEPEND=dev-tex/ninecolors dev-texlive/texlive-latexrecommended >=dev-texlive/texlive-latexextra-2012 dev-texlive/texlive-plaingeneric virtual/latex-base
+SLOT=0
+SRC_URI=https://github.com/lvjr/tabularray/archive/refs/tags/2025C.tar.gz -> tabularray-2025.11.27.tar.gz doc? ( https://github.com/lvjr/tabularray/releases/download/2025C/tabularray-2025C.zip -> tabularray-2025.11.27-doc.zip )
+_eclasses_=edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	latex-package	f6529cd874a632d3343b4d264a70a0bc
+_md5_=2c33130fe0a8e4363ce1389aeaccbd54

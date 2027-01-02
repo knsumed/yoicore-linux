@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=PolyGlotMan man page translator AKA RosettaMan
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/polyglotman/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=Artistic
+RESTRICT=test
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/polyglotman/rman-3.2.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ce9f17c2d9c3d8385b49dfe3f529dd75

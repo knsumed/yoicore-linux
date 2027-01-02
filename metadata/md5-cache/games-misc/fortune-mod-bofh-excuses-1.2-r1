@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Excuses from Bastard Operator from Hell
+EAPI=7
+HOMEPAGE=http://pages.cs.wisc.edu/~ballard/bofh/
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=games-misc/fortune-mod
+SLOT=0
+SRC_URI=mirror://gentoo/fortune-bofh-excuses-1.2.tar.gz
+_md5_=c26f1dcb726387549656aeaeb718daa0

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Quotes from Norbert Tretkowski
+EAPI=7
+HOMEPAGE=https://fortune-mod-fvl.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=games-misc/fortune-mod
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/fortune-mod-fvl/fortune-mod-norbert.tretkowski-20030120.tar.gz
+_md5_=e929cd12a175828769a96bd1dbafe09a

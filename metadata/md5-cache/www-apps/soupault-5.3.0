@@ -1,0 +1,15 @@
+BDEPEND=dev-lang/ocaml dev-ml/dune
+DEFINED_PHASES=compile install test
+DEPEND=>=dev-lang/ocaml-4.14:=[ocamlopt?] >=dev-ml/dune-2.0.0 >=dev-ml/camomile-2.0.0:=[ocamlopt?] >=dev-ml/ocaml-tsort-2.2.0:=[ocamlopt?] >=dev-ml/lua-ml-0.9.3:=[ocamlopt?] dev-ml/digestif:=[ocamlopt?] >=dev-ml/ocaml-base64-3.0.0:=[ocamlopt?] >=dev-ml/jingoo-1.4.2:=[ocamlopt?] >=dev-ml/spelll-0.4:=[ocamlopt?] >=dev-ml/ocaml-yaml-2.0.0:=[ocamlopt?] >=dev-ml/ocaml-csv-2.4:=[ocamlopt?] >=dev-ml/ezjsonm-1.2.0:=[ocamlopt?] >=dev-ml/re-1.9.0:=[ocamlopt?] >=dev-ml/otoml-1.0.5:=[ocamlopt?] >=dev-ml/ocaml-fileutils-0.6.3:=[ocamlopt?] >=dev-ml/ocaml-containers-3.9:=[ocamlopt?] >=dev-ml/markup-1.0.1:=[ocamlopt?] >=dev-ml/lambdasoup-1.1.1:=[ocamlopt?] >=dev-ml/logs-0.7.0:=[ocamlopt?] >=dev-ml/fmt-0.8.9:=[ocamlopt?] >=dev-ml/odate-0.6:=[ocamlopt?] >=dev-ml/cmarkit-0.3.0:=[ocamlopt?] !www-apps/soupault-bin dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+DESCRIPTION=Static website generator based on HTML rewriting
+EAPI=8
+HOMEPAGE=https://soupault.net
+INHERIT=dune
+IUSE=+ocamlopt
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=dev-lang/ocaml-4.14:=[ocamlopt?] >=dev-ml/dune-2.0.0 >=dev-ml/camomile-2.0.0:=[ocamlopt?] >=dev-ml/ocaml-tsort-2.2.0:=[ocamlopt?] >=dev-ml/lua-ml-0.9.3:=[ocamlopt?] dev-ml/digestif:=[ocamlopt?] >=dev-ml/ocaml-base64-3.0.0:=[ocamlopt?] >=dev-ml/jingoo-1.4.2:=[ocamlopt?] >=dev-ml/spelll-0.4:=[ocamlopt?] >=dev-ml/ocaml-yaml-2.0.0:=[ocamlopt?] >=dev-ml/ocaml-csv-2.4:=[ocamlopt?] >=dev-ml/ezjsonm-1.2.0:=[ocamlopt?] >=dev-ml/re-1.9.0:=[ocamlopt?] >=dev-ml/otoml-1.0.5:=[ocamlopt?] >=dev-ml/ocaml-fileutils-0.6.3:=[ocamlopt?] >=dev-ml/ocaml-containers-3.9:=[ocamlopt?] >=dev-ml/markup-1.0.1:=[ocamlopt?] >=dev-ml/lambdasoup-1.1.1:=[ocamlopt?] >=dev-ml/logs-0.7.0:=[ocamlopt?] >=dev-ml/fmt-0.8.9:=[ocamlopt?] >=dev-ml/odate-0.6:=[ocamlopt?] >=dev-ml/cmarkit-0.3.0:=[ocamlopt?] !www-apps/soupault-bin dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+SLOT=0
+SRC_URI=https://codeberg.org/PataphysicalSociety/soupault/archive/5.3.0.tar.gz -> soupault-5.3.0.tar.gz
+_eclasses_=dune	44a9750279aef8579ebe983de0bf61e7	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399
+_md5_=e1f979dc4dca8bd835129973aeb3fa74

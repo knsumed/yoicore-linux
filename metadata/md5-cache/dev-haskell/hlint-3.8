@@ -1,0 +1,16 @@
+BDEPEND=emacs? ( app-editors/emacs ) app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/aeson-1.3:=[profile?] >=dev-haskell/ansi-terminal-0.8.1:=[profile?] >=dev-haskell/cmdargs-0.10.22:=[profile?] >=dev-haskell/cpphs-1.20.1:=[profile?] >=dev-haskell/data-default-0.3:=[profile?] >=dev-haskell/deriving-aeson-0.2:=[profile?] >=dev-haskell/extra-1.7.3:=[profile?] dev-haskell/file-embed:=[profile?] >=dev-haskell/filepattern-0.1.1:=[profile?] >=dev-haskell/ghc-lib-parser-9.8:=[profile?] <dev-haskell/ghc-lib-parser-9.9:=[profile?] >=dev-haskell/ghc-lib-parser-ex-9.8.0.0:=[profile?] <dev-haskell/ghc-lib-parser-ex-9.8.1:=[profile?] >=dev-haskell/refact-0.3:=[profile?] dev-haskell/text:=[profile?] >=dev-haskell/uniplate-1.5:=[profile?] dev-haskell/unordered-containers:=[profile?] dev-haskell/utf8-string:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= gpl? ( >=dev-haskell/hscolour-1.21:=[profile?] ) hsyaml? ( >=dev-haskell/hsyaml-0.2:=[profile?] >=dev-haskell/hsyaml-aeson-0.2:=[profile?] ) !hsyaml? ( >=dev-haskell/yaml-0.5.0:=[profile?] ) >=dev-haskell/cabal-3.4.1.0 hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Source code suggestions
+EAPI=8
+HOMEPAGE=https://github.com/ndmitchell/hlint#readme
+INHERIT=ghc-package haskell-cabal elisp-common optfeature
+IUSE=emacs +ghc-lib +gpl hsyaml +threads test doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/aeson-1.3:=[profile?] >=dev-haskell/ansi-terminal-0.8.1:=[profile?] >=dev-haskell/cmdargs-0.10.22:=[profile?] >=dev-haskell/cpphs-1.20.1:=[profile?] >=dev-haskell/data-default-0.3:=[profile?] >=dev-haskell/deriving-aeson-0.2:=[profile?] >=dev-haskell/extra-1.7.3:=[profile?] dev-haskell/file-embed:=[profile?] >=dev-haskell/filepattern-0.1.1:=[profile?] >=dev-haskell/ghc-lib-parser-9.8:=[profile?] <dev-haskell/ghc-lib-parser-9.9:=[profile?] >=dev-haskell/ghc-lib-parser-ex-9.8.0.0:=[profile?] <dev-haskell/ghc-lib-parser-ex-9.8.1:=[profile?] >=dev-haskell/refact-0.3:=[profile?] dev-haskell/text:=[profile?] >=dev-haskell/uniplate-1.5:=[profile?] dev-haskell/unordered-containers:=[profile?] dev-haskell/utf8-string:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= gpl? ( >=dev-haskell/hscolour-1.21:=[profile?] ) hsyaml? ( >=dev-haskell/hsyaml-0.2:=[profile?] >=dev-haskell/hsyaml-aeson-0.2:=[profile?] ) !hsyaml? ( >=dev-haskell/yaml-0.5.0:=[profile?] ) dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/3.8
+SRC_URI=https://hackage.haskell.org/package/hlint-3.8/hlint-3.8.tar.gz
+_eclasses_=elisp-common	af0b23d31469d538d402c81481e6343e	ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	optfeature	58cc13bdc4e9a204077e1e7c9a1d7988	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f7c7157f0c5add1420a5e5189b6c2715

@@ -1,0 +1,14 @@
+BDEPEND=x11-apps/bdftopcf x11-apps/mkfontscale X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=M+ Japanese bitmap fonts
+EAPI=7
+HOMEPAGE=https://mplus-fonts.osdn.jp/about-en.html
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=mplus-fonts
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=mirror://sourceforge.jp/mplus-fonts/5030/mplus_bitmap_fonts-2.2.4.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=7d2ad857b986b57c813547fa63a20407

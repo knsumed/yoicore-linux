@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=app-arch/bzip2 virtual/zlib:=
+DESCRIPTION=A PGP packet visualizer
+EAPI=8
+HOMEPAGE=https://www.mew.org/~kazu/proj/pgpdump/
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=app-arch/bzip2 virtual/zlib:=
+SLOT=0
+SRC_URI=https://www.mew.org/~kazu/proj/pgpdump/pgpdump-0.38.tar.gz
+_md5_=e8bf3243f0d5e8196e2c1cd6d731b784

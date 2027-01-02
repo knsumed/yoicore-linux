@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=High quality set of animated mouse cursors
+EAPI=8
+HOMEPAGE=https://store.kde.org/p/999966/
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+RDEPEND=x11-libs/libXcursor
+SLOT=0
+SRC_URI=mirror://gentoo/5533-Silver-XCursors-3D-0.4.tar.bz2
+_md5_=b6deed74b426626d4ae8ce38fea27a46

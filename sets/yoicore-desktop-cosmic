@@ -1,0 +1,12 @@
+# yoiCore desktop: COSMIC, complete: session, panel, settings, files, terminal
+@yoicore-session-wayland
+app-accessibility/orca
+app-arch/file-roller
+app-crypt/pinentry-gnome3
+cosmic-base/cosmic-greeter
+cosmic-base/cosmic-meta
+cosmic-base/cosmic-store
+gnome-base/gnome-keyring
+x11-themes/adw-gtk3
+# AV1 videos in the player
+media-plugins/gst-plugins-aom

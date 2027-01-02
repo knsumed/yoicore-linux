@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Tells SwayOSD about keys such as Caps Lock and volume"
+command="/usr/bin/swayosd-libinput-backend"
+command_background=true
+pidfile="/run/swayosd.pid"
+
+depend() {
+	need dbus
+}

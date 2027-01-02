@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=The E16 online help
+EAPI=8
+HOMEPAGE=https://www.enlightenment.org https://sourceforge.net/projects/enlightenment/
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/enlightenment/e16-docs-0.16.8.0.2.tar.gz
+_md5_=ec78fdcbc9654314cf437e1d29b406ac

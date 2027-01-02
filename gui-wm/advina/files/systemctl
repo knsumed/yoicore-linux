@@ -1,0 +1,9 @@
+#!/bin/sh
+# yoiCore has no systemd. Only advina sees this file: its buttons Sleep,
+# Restart and Shut down, and its question whether Bluetooth is running.
+case $* in
+suspend | reboot | poweroff) exec loginctl "$1" ;;
+"is-active --quiet bluetooth.service") exec rc-service --quiet bluetooth status ;;
+esac
+echo "systemctl $*: not on yoiCore" >&2
+exit 1

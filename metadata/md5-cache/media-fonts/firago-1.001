@@ -1,0 +1,14 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm prepare setup
+DEPEND=app-arch/unzip
+DESCRIPTION=A continuation of FiraSans
+EAPI=8
+HOMEPAGE=https://carrois.com/fira/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://carrois.com/downloads/FiraGO/Download_Folder_FiraGO_1001.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=912c2268bb90765cccd6db91ed749091

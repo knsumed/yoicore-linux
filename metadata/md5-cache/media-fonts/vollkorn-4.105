@@ -1,0 +1,15 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Vollkorn, the free and healthy typeface for bread and butter use
+EAPI=7
+HOMEPAGE=http://vollkorn-typeface.com/
+INHERIT=font
+IUSE=+otf +ttf X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+REQUIRED_USE=|| ( otf ttf )
+RESTRICT=strip binchecks
+SLOT=0
+SRC_URI=http://vollkorn-typeface.com/download/vollkorn-4-105.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=e1a24a898cd09604d41fd7b931d46b10

@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile configure install prepare
+DEPEND=>=sys-libs/slang-2 gpm? ( sys-libs/gpm ) gui? ( x11-libs/libX11 xft? ( >=media-libs/freetype-2 x11-libs/libXft ) ) gui? ( x11-libs/libXt x11-base/xorg-proto )
+DESCRIPTION=Console S-Lang-based editor
+EAPI=7
+HOMEPAGE=https://www.jedsoft.org/jed/
+IUSE=gpm gui xft
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=sys-libs/slang-2 gpm? ( sys-libs/gpm ) gui? ( x11-libs/libX11 xft? ( >=media-libs/freetype-2 x11-libs/libXft ) )
+SLOT=0
+SRC_URI=https://www.jedsoft.org/releases/jed/jed-0.99-19.tar.bz2
+_md5_=f561f8e48e213426619bb0cb0fe37e50

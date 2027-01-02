@@ -1,0 +1,26 @@
+xscreensaver locks by itself before sleep. When it was first, LXQt never let go
+of the sleep (it came after the 5 seconds elogind waits at most), or showed
+"Screen Saver Error" because the screen was locked already.
+
+--- a/lxqtscreensaver.cpp
++++ b/lxqtscreensaver.cpp
+@@ -200,7 +200,7 @@
+ {
+     Q_UNUSED(status)
+     Q_Q(ScreenSaver);
+-    if (err == 0)
++    if (err == 0 || isScreenSaverLocked())
+         Q_EMIT q->activated();
+     else
+     {
+@@ -284,7 +284,9 @@
+ void ScreenSaver::lockScreen()
+ {
+     Q_D(ScreenSaver);
+-    if (!d->isScreenSaverLocked()) {
++    if (d->isScreenSaverLocked()) {
++        Q_EMIT done();
++    } else {
+         QStringList args = QProcess::splitCommand(d->lock_command);
+         if (args.isEmpty()) {
+             qWarning() << Q_FUNC_INFO << "Empty screen lock_command";

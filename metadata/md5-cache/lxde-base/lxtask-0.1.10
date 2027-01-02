@@ -1,0 +1,12 @@
+BDEPEND=>=dev-util/intltool-0.40.0 sys-devel/gettext virtual/pkgconfig
+DEFINED_PHASES=configure
+DEPEND=dev-libs/glib:2 x11-libs/gtk+:3
+DESCRIPTION=LXDE Task manager
+EAPI=7
+HOMEPAGE=https://wiki.lxde.org/en/LXTask
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-libs/glib:2 x11-libs/gtk+:3
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/lxde/lxtask-0.1.10.tar.xz
+_md5_=e50481022db71cfd803afe11726e93a0

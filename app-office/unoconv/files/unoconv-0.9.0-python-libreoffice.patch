@@ -1,0 +1,40 @@
+yoiCore: Python 3.12 dropped distutils (only versions like "3.3" are compared
+here), and LibreOffice dropped unohelper.absolutize()
+--- a/unoconv
++++ b/unoconv
+@@ -16,7 +16,7 @@
+ 
+ from __future__ import print_function
+ 
+-from distutils.version import LooseVersion
++LooseVersion = lambda v: [int(n) for n in v.split('.')]
+ import getopt
+ import glob
+ import os
+@@ -1000,7 +1000,7 @@
+                 inputurl = 'private:stream'
+             else:
+                 if os.path.exists(inputfn):
+-                    inputurl = unohelper.absolutize(self.cwd, unohelper.systemPathToFileUrl(inputfn))
++                    inputurl = unohelper.systemPathToFileUrl(os.path.abspath(inputfn))
+                 else:
+                     inputurl = inputfn
+             document = self.desktop.loadComponentFromURL( inputurl , "_blank", 0, inputprops )
+@@ -1014,7 +1014,7 @@
+                 if os.path.exists(op.template):
+                     info(1, "Template file: %s" % op.template)
+                     templateprops = UnoProps(OverwriteStyles=True)
+-                    templateurl = unohelper.absolutize(self.cwd, unohelper.systemPathToFileUrl(op.template))
++                    templateurl = unohelper.systemPathToFileUrl(os.path.abspath(op.template))
+                     document.StyleFamilies.loadStylesFromURL(templateurl, templateprops)
+                 else:
+                     print('unoconv: template file `%s\' does not exist.' % op.template, file=sys.stderr)
+@@ -1157,7 +1157,7 @@
+                 else:
+                     outputfn = realpath(inbase + os.extsep + outputfmt.extension)
+ 
+-                outputurl = unohelper.absolutize( self.cwd, unohelper.systemPathToFileUrl(outputfn) )
++                outputurl = unohelper.systemPathToFileUrl(os.path.abspath(outputfn))
+ 
+             info(1, "Output file: %s" % outputurl)
+ 

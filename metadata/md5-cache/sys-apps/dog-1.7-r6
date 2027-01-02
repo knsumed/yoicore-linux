@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Dog is better than cat
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=mirror://gentoo/dog-1.7.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e6b0eb44b428ec8ffd6f92f05103f8c1

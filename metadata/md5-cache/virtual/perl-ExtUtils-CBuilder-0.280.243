@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for ExtUtils-CBuilder
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/ExtUtils-CBuilder-0.280.243 ) dev-lang/perl:= !<perl-core/ExtUtils-CBuilder-0.280.243 !>perl-core/ExtUtils-CBuilder-0.280.243-r999
+SLOT=0
+_md5_=b4f6d58273b1d389a56026d9f3b2c059

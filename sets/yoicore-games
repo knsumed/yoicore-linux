@@ -1,0 +1,20 @@
+# yoiCore free games and emulators
+games-roguelike/stone-soup
+games-board/stockfish
+games-board/gnugo
+games-emulation/dosbox
+games-emulation/mednafen
+games-board/gnome-mahjongg
+games-arcade/gnome-nibbles
+games-arcade/gnome-robots
+games-board/iagno
+games-board/four-in-a-row
+games-puzzle/quadrapassel
+games-puzzle/lightsoff
+games-puzzle/swell-foop
+games-board/tali
+games-strategy/seven-kingdoms
+games-puzzle/gnome-klotski
+games-puzzle/hitori
+games-puzzle/five-or-more
+games-misc/nyancat

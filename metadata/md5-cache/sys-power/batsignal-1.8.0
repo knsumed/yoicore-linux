@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/libnotify
+DESCRIPTION=A lightweight battery monitor daemon
+EAPI=8
+HOMEPAGE=https://github.com/electrickite/batsignal
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=ISC
+RDEPEND=x11-libs/libnotify
+SLOT=0
+SRC_URI=https://github.com/electrickite/batsignal/archive/refs/tags/1.8.0.tar.gz -> batsignal-1.8.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=8bf898a128e4f64c815d00ccf46997b5

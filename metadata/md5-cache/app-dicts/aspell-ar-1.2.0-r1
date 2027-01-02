@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Arabic) language dictionary
+EAPI=8
+HOMEPAGE=http://aspell.net
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=mirror://gnu/aspell/dict/ar/aspell6-ar-1.2-0.tar.bz2
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=71a0dc2a4328a15976fbe1b137b4572f

@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig nls? ( sys-devel/gettext ) virtual/pkgconfig
+DEFINED_PHASES=configure install prepare
+DEPEND=nls? ( virtual/libintl ) lm-sensors? ( sys-apps/lm-sensors:= )
+DESCRIPTION=System performance tools for Linux
+EAPI=8
+HOMEPAGE=https://sysstat.github.io/ https://github.com/sysstat/sysstat
+INHERIT=systemd toolchain-funcs
+IUSE=dcron debug lm-sensors nls selinux systemd
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=nls? ( virtual/libintl ) lm-sensors? ( sys-apps/lm-sensors:= ) !dcron? ( !sys-process/dcron ) selinux? ( sec-policy/selinux-sysstat )
+REQUIRED_USE=dcron? ( !systemd )
+SLOT=0
+SRC_URI=https://github.com/sysstat/sysstat/archive/v12.8.1.tar.gz -> sysstat-12.8.1.tar.gz
+_eclasses_=systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=24cba7f7633e2bc2987c199377393455

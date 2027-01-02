@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig nls? ( sys-devel/gettext )
+DEFINED_PHASES=configure install prepare
+DEPEND=dev-libs/expat dev-libs/libxml2:= curl? ( net-misc/curl[ssl] ) doc? ( app-text/docbook-xsl-stylesheets dev-libs/libxslt ) openssl? ( dev-libs/openssl:= ) !openssl? ( || ( app-crypt/gnupg app-crypt/freepg ) app-crypt/gpgme:= dev-libs/libgcrypt:= ) test? ( net-libs/gnutls ) dev-libs/json-c:=
+DESCRIPTION=Client library for accessing ISDS SOAP services
+EAPI=8
+HOMEPAGE=https://www.datovka.cz/cs/pages/libdatovka.html
+IUSE=+curl debug doc nls openssl test
+KEYWORDS=amd64
+LICENSE=LGPL-3
+RDEPEND=dev-libs/expat dev-libs/libxml2:= curl? ( net-misc/curl[ssl] ) doc? ( app-text/docbook-xsl-stylesheets dev-libs/libxslt ) openssl? ( dev-libs/openssl:= ) !openssl? ( || ( app-crypt/gnupg app-crypt/freepg ) app-crypt/gpgme:= dev-libs/libgcrypt:= ) dev-libs/json-c:=
+RESTRICT=!test? ( test )
+SLOT=0/11
+SRC_URI=https://datovka.nic.cz/libdatovka/libdatovka-0.8.0.tar.xz
+_md5_=24341e6e565a1e427acdd364729bd92e

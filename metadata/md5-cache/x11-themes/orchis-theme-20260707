@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Material Design theme for GTK desktops
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Orchis-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Orchis-theme/archive/refs/tags/2026-07-07.tar.gz -> orchis-theme-20260707.gh.tar.gz
+_md5_=f122668e71616ecd92895746dafa0814

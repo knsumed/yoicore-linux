@@ -1,0 +1,10 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=small C library for reading LZW compressed files (.Z)
+EAPI=8
+HOMEPAGE=https://github.com/vapier/liblzw
+IUSE=static-libs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://github.com/vapier/liblzw/releases/download/v0.3/liblzw-0.3.tar.xz
+_md5_=f2433cf1eac578d2f1cdd1e67fbc33b3

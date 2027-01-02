@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=An anarchist FAQ
+EAPI=8
+HOMEPAGE=http://www.anarchistfaq.org/afaq/index.html
+INHERIT=desktop
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-misc/xdg-utils
+SLOT=0
+SRC_URI=https://salsa.debian.org/debian/anarchism/-/archive/debian/15.3-3/anarchism-debian-15.3-3.tar.gz -> anarchism-15.3.tar.gz
+_eclasses_=desktop	e447b5f77146d69797e9f03ff177f3f1
+_md5_=50dbbfb6f22306782d5509a8b0f26b3d

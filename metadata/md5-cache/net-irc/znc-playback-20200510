@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DEPEND=net-irc/znc:=
+DESCRIPTION=A ZNC module to control buffer playback
+EAPI=7
+HOMEPAGE=https://github.com/jpnurmi/znc-playback
+KEYWORDS=amd64
+LICENSE=Apache-2.0
+RDEPEND=net-irc/znc:=
+SLOT=0
+SRC_URI=https://github.com/jpnurmi/znc-playback/archive/8dd128bfe2b24b2cc6a9ea2e2d28bfaa28d2a833.tar.gz -> znc-playback-20200510.tar.gz
+_md5_=a913c55be330dc584c2fc434b0e5af23

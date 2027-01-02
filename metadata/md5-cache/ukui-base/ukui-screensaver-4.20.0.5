@@ -1,0 +1,15 @@
+BDEPEND=app-alternatives/ninja >=dev-build/cmake-3.28.5 dev-util/glib-utils virtual/pkgconfig dev-qt/qttools:6[linguist]
+DEFINED_PHASES=compile configure install postinst postrm preinst prepare test
+DEPEND=dev-db/sqlite:3 dev-libs/glib:2 dev-libs/gsettings-qt dev-libs/libpwquality dev-libs/openssl:= dev-qt/qtbase:6=[dbus,gui,network,sql,sqlite,widgets,X,xml] dev-qt/qtmultimedia:6 dev-qt/qtsvg:6 kde-frameworks/kwindowsystem:6[wayland,X] kde-frameworks/networkmanager-qt:6 kde-plasma/kwayland:6 kde-plasma/libkscreen:6= media-gfx/qrencode:= media-libs/imlib2 media-libs/libmatemixer media-libs/taglib:= media-video/ffmpeg:= media-video/mpv:=[libmpv] net-misc/networkmanager sys-auth/elogind sys-libs/pam ukui-base/kylin-nm-plugin ukui-base/libkysdk-applications ukui-base/libkysdk-base ukui-base/libkysdk-system ukui-base/ukui-control-center ukui-base/ukui-interface x11-libs/libX11 x11-libs/libXrandr x11-libs/libXtst x11-libs/libxcb:= x11-libs/libxkbcommon x11-misc/lightdm
+DESCRIPTION=Screen lock and screensaver of the UKUI desktop
+EAPI=8
+HOMEPAGE=https://gitee.com/openkylin/ukui-screensaver
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=ukui
+KEYWORDS=amd64
+LICENSE=BSD GPL-2+ GPL-3+ LGPL-2 LGPL-3 MIT
+RDEPEND=dev-db/sqlite:3 dev-libs/glib:2 dev-libs/gsettings-qt dev-libs/libpwquality dev-libs/openssl:= dev-qt/qtbase:6=[dbus,gui,network,sql,sqlite,widgets,X,xml] dev-qt/qtmultimedia:6 dev-qt/qtsvg:6 kde-frameworks/kwindowsystem:6[wayland,X] kde-frameworks/networkmanager-qt:6 kde-plasma/kwayland:6 kde-plasma/libkscreen:6= media-gfx/qrencode:= media-libs/imlib2 media-libs/libmatemixer media-libs/taglib:= media-video/ffmpeg:= media-video/mpv:=[libmpv] net-misc/networkmanager sys-auth/elogind sys-libs/pam ukui-base/kylin-nm-plugin ukui-base/libkysdk-applications ukui-base/libkysdk-base ukui-base/libkysdk-system ukui-base/ukui-control-center ukui-base/ukui-interface x11-libs/libX11 x11-libs/libXrandr x11-libs/libXtst x11-libs/libxcb:= x11-libs/libxkbcommon x11-misc/lightdm media-fonts/noto
+SLOT=0
+SRC_URI=mirror://debian/pool/main/u/ukui-screensaver/ukui-screensaver_4.20.0.5.orig.tar.xz https://snapshot.debian.org/archive/debian/20261223T000000Z/pool/main/u/ukui-screensaver/ukui-screensaver_4.20.0.5.orig.tar.xz mirror://debian/pool/main/u/ukui-screensaver/ukui-screensaver_4.20.0.5-1.debian.tar.xz https://snapshot.debian.org/archive/debian/20261223T000000Z/pool/main/u/ukui-screensaver/ukui-screensaver_4.20.0.5-1.debian.tar.xz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	gnome2-utils	a8cf148ec7f5ae0b1f1d33ae5f7f9e88	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	ukui	d8aa1ea1a5abe04cf815db39e0ba812f	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=f712f30e07a4bac1aa126e48b0e26bc9

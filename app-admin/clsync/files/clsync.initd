@@ -1,0 +1,24 @@
+#!/sbin/openrc-run
+# Copyright 1999-2017 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+[ -n "${CLSYNC_CONF}" ] && conffile="--config-file ${CLSYNC_CONF}"
+[ -n "${CLSYNC_NICE}" ] && cmd_nice="--nice ${CLSYNC_NICE}"
+[ -n "${CLSYNC_IONICE}" ] && cmd_ionice="--ionice ${CLSYNC_IONICE}"
+
+command="/usr/bin/clsync"
+pidfile="/var/run/${SVCNAME}.pid"
+command_args="--background --output=syslog --pid-file=${pidfile} \
+${conffile} ${CLSYNC_OPTS}"
+start_stop_daemon_args="${cmd_nice} ${cmd_ionice}"
+
+start_pre() {
+	[ -n "${CLSYNC_CONF}${CLSYNC_OPTS}" ] && return 0
+	grep -qs '^[[:space:]]*watch-dir' /etc/clsync/clsync.conf && return 0
+	eerror "Write your settings in /etc/clsync/clsync.conf (or CLSYNC_OPTS in /etc/conf.d/${RC_SVCNAME})"
+	return 1
+}
+
+depend() {
+    use net
+}

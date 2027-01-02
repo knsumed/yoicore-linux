@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=sys-libs/ncurses:0=
+DESCRIPTION=color-coded graph of load averages over time
+EAPI=8
+HOMEPAGE=https://www.daveltd.com/src/util/ttyload https://github.com/lindes/ttyload
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=ISC
+RESTRICT=test
+SLOT=0
+SRC_URI=https://www.daveltd.com/src/util/ttyload/ttyload-0.5.3.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=25e8a86223abbbf37dd1c497975f78e0

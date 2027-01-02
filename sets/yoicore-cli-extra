@@ -1,0 +1,22 @@
+# yoiCore modern command-line tools
+app-shells/starship
+app-shells/atuin
+sys-apps/eza
+sys-apps/lsd
+sys-process/procs
+sys-process/bottom
+dev-util/git-delta
+app-editors/helix
+app-misc/ranger
+app-misc/nnn
+app-misc/mc
+sys-process/parallel
+sys-apps/pv
+net-misc/aria2
+net-misc/httpie
+sys-apps/the_silver_searcher
+app-arch/pigz
+net-misc/whois
+app-crypt/age
+app-admin/pass
+app-misc/task

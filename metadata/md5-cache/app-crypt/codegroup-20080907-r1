@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=configure install
+DESCRIPTION=encode / decode binary file as five letter codegroups
+EAPI=8
+HOMEPAGE=https://www.fourmilab.ch/codegroup/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://www.fourmilab.ch/codegroup/codegroup.zip -> codegroup-20080907.zip
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=194834561bc06edc9071a6c2cf5e928b

@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Interlingua dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://extensions.openoffice.org/en/project/interlingua-dictionario-orthographic-e-regulas-de-division-de-parolas
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/aoo-extensions/dict-ia-2014-05-18.oxt -> myspell-ia-20140518.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=a192164527f1ebf4c4743232bed2d506

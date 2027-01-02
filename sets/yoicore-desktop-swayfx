@@ -1,0 +1,15 @@
+# yoiCore desktop: swayfx (sway with blur, shadows and round corners) in place of sway
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/grim
+gui-apps/kanshi
+gui-apps/mako
+gui-apps/slurp
+gui-apps/swaybg
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/wdisplays
+gui-apps/wmenu
+gui-libs/xdg-desktop-portal-wlr
+gui-terms/foot
+gui-wm/swayfx

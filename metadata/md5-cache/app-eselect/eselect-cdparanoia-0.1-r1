@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manage /usr/bin/cdparanoia symlink
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Eselect
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-eselect/eselect-lib-bin-symlink
+SLOT=0
+_md5_=9d764418b4fd6a4b1e529f1bc5969e1f

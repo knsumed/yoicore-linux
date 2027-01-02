@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=xml? ( dev-libs/libxml2:= ) sys-kernel/linux-headers
+DESCRIPTION=simple tuning app for DVB cards
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/dvbtools
+INHERIT=toolchain-funcs
+IUSE=xml
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=xml? ( dev-libs/libxml2:= )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/dvbtools/dvbtune-0.5.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=1222a5789602672f5ca59b918066039f

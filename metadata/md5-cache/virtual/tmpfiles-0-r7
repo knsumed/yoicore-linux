@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual to select between different tmpfiles.d handlers
+EAPI=8
+IUSE=systemd
+KEYWORDS=amd64
+RDEPEND=kernel_linux? ( !prefix-guest? ( systemd? ( sys-apps/systemd ) !systemd? ( || ( sys-apps/systemd-utils[tmpfiles] sys-apps/seedfiles ) ) ) )
+SLOT=0
+_md5_=e2ea7b9c88052c96f884f35ecf84cc19

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Soothing pastel theme for btop
+EAPI=8
+HOMEPAGE=https://github.com/catppuccin
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=sys-process/btop
+SLOT=0
+SRC_URI=https://github.com/catppuccin/btop/releases/download/1.0.0/themes.tar.gz -> catppuccin-btop-1.0.0.tar.gz
+_md5_=1092587c4cc48f5ade87418dc97fd30c

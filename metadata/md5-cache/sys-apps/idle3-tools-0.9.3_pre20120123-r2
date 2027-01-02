@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile
+DESCRIPTION=Set, get or disable the value of the idle3 timer found on WD HDDs
+EAPI=8
+HOMEPAGE=http://idle3-tools.sourceforge.net/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3+
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~conikost/files/idle3-tools-0.9.3_pre20120123.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a63c28c3969f4990a6ed209d743524ba

@@ -1,0 +1,12 @@
+The list of key bindings was used after realloc() had moved it: a crash at start
+
+--- a/bindings.c
++++ b/bindings.c
+@@ -54,6 +54,7 @@
+ 	for(b = *set, i = 1; b->key; b++, i++);
+ 
+ 	*set = realloc(*set, (i + 1) * sizeof(struct binding));
++	b = *set + i - 1; /* realloc() can move the set */
+ 	(b+1)->key = 0; /* Make last one be the terminating binding. */
+ 
+ 	/* Keep bindings sorted by command. */

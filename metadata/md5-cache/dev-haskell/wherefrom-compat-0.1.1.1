@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-lang/ghc-9.2.4:= >=dev-haskell/cabal-3.6.3.0 hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=A compatibility layer for GHC's 'wherefrom' function
+EAPI=8
+HOMEPAGE=https://hackage.haskell.org/package/wherefrom-compat
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=BSD-2
+RDEPEND=>=dev-lang/ghc-9.2.4:= dev-lang/ghc:=[profile?]
+RESTRICT=test
+SLOT=0/0.1.1.1
+SRC_URI=https://hackage.haskell.org/package/wherefrom-compat-0.1.1.1/wherefrom-compat-0.1.1.1.tar.gz https://hackage.haskell.org/package/wherefrom-compat-0.1.1.1/revision/1.cabal -> wherefrom-compat-0.1.1.1-rev1.cabal
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e8b1f638e8f1bd9de99b69783c989f68

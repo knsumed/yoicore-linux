@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=compile install postinst postrm setup
+DESCRIPTION=Persian and Arabic typeface
+EAPI=8
+HOMEPAGE=https://github.com/rastikerdar/vazirmatn
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/rastikerdar/vazirmatn/archive/refs/tags/v33.003.tar.gz -> vazirmatn-33.003.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=f4bfc8cd6940fc911c6bdf1a85f2005c

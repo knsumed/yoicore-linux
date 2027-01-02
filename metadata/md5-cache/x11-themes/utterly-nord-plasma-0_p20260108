@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Plasma theme in the Nord colours with Kvantum and Konsole support
+EAPI=8
+HOMEPAGE=https://github.com/HimDek/Utterly-Nord-Plasma
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/HimDek/Utterly-Nord-Plasma/archive/ae0de9d555b518226627b2d10ee5df4a18073c60.tar.gz -> utterly-nord-plasma-0_p20260108.gh.tar.gz
+_md5_=c4a1c4f572e45b023e1ce2e3ef619408

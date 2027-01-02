@@ -1,0 +1,13 @@
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=Simple system info written in C
+EAPI=8
+HOMEPAGE=https://github.com/13-CF/afetch/
+INHERIT=savedconfig
+IUSE=savedconfig savedconfig
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=!sci-biology/hmmer:2
+SLOT=0
+SRC_URI=https://github.com/13-CF/afetch/archive/refs/tags/V2.2.0.tar.gz -> afetch-2.2.0.tar.gz
+_eclasses_=portability	3c2334cdfbb30bc4b33c85164fe832bf	savedconfig	416c77d87c0ef6f659f930ef8bedfa53
+_md5_=dbf2d7a726f0ead1263fc2660709644e

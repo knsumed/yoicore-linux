@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/libXtst x11-libs/libX11
+DESCRIPTION=Move mouse pointer with keyboard
+EAPI=8
+HOMEPAGE=https://github.com/sfarajli/vimouse
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-libs/libX11 x11-libs/libXtst
+SLOT=0
+SRC_URI=https://github.com/sfarajli/vimouse/archive/refs/tags/v0.11.tar.gz -> vimouse-0.11.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b1d2d90d5873ee12219fe0c3739bb0c2

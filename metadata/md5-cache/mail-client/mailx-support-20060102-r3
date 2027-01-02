@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Provides lockspool utility
+EAPI=7
+HOMEPAGE=http://www.openbsd.org/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=!mail-mta/opensmtpd
+SLOT=0
+SRC_URI=mirror://gentoo/mailx-support-20060102.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3ec15bc2630bb2b9d1fd2fb837b80db5

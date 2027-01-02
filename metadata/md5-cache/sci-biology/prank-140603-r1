@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Probabilistic Alignment Kit
+EAPI=8
+HOMEPAGE=http://wasabiapp.org/software/prank/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=http://wasabiapp.org/download/prank/prank.source.140603.tgz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=bdd650261a6ea20116014cf3925b6f71

@@ -1,0 +1,14 @@
+DEFINED_PHASES=configure install postinst
+DESCRIPTION=Utility to ping multiple hosts at once
+EAPI=8
+HOMEPAGE=https://fping.org/ https://github.com/schweikert/fping/
+IDEPEND=filecaps? ( sys-libs/libcap )
+INHERIT=fcaps
+IUSE=debug suid +filecaps
+KEYWORDS=amd64
+LICENSE=fping
+RESTRICT=test
+SLOT=0
+SRC_URI=https://fping.org/dist/fping-5.6.tar.gz https://github.com/schweikert/fping/releases/download/v5.6/fping-5.6.tar.gz
+_eclasses_=fcaps	c94316d02a37fb5cbe79b7d41c729119
+_md5_=ebd11dd47334fc76b3f040dddec5369c

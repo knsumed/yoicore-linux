@@ -1,0 +1,27 @@
+# yoiCore maps, GPS and geographic information
+sci-libs/proj
+sci-libs/geos
+sci-libs/gdal
+sci-libs/libgeotiff
+sci-libs/shapelib
+sci-libs/libspatialindex
+sci-libs/pdal
+dev-db/spatialite
+dev-libs/freexl
+sci-geosciences/librttopo
+sci-geosciences/laszip
+sci-geosciences/gpsd
+sci-geosciences/gpsbabel
+sci-geosciences/gpxsee
+sci-geosciences/routino
+sci-geosciences/osmctools
+sci-geosciences/geocode-glib
+sci-geosciences/xtide
+sci-geosciences/gmt
+sci-geosciences/grass
+sci-geosciences/gtk-g-rays2
+media-libs/libshumate
+dev-python/pyproj
+dev-python/shapely
+dev-python/rtree
+app-misc/geoclue

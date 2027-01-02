@@ -1,0 +1,9 @@
+#!/bin/sh
+# yoiCore: session bus of the X11 sessions. This directory is read by startx and
+# by the session scripts of LightDM, SDDM and GDM, which then run ${command}.
+# dbus is built without X support, so "dbus-launch --exit-with-session" ends its
+# bus at once when there is no terminal, as under a login screen.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ] && [ -n "${command}" ] &&
+	[ -x /usr/bin/dbus-run-session ]; then
+	command="/usr/bin/dbus-run-session -- ${command}"
+fi

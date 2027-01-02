@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile configure install test
+DEPEND=pcre? ( dev-libs/libpcre2 ) ccache? ( virtual/zlib:= ) test? ( dev-libs/boost )
+DESCRIPTION=Simplified Wrapper and Interface Generator
+EAPI=8
+HOMEPAGE=http://www.swig.org/ https://github.com/swig/swig
+INHERIT=toolchain-funcs
+IUSE=ccache doc pcre test
+KEYWORDS=amd64
+LICENSE=GPL-3+ BSD BSD-2
+RDEPEND=pcre? ( dev-libs/libpcre2 ) ccache? ( virtual/zlib:= )
+RESTRICT=!test? ( test ) test
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/swig/swig-4.3.1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=47f77f8b046d2748a47e746c512f67ac

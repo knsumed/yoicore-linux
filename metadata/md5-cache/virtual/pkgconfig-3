@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for the pkg-config implementation
+EAPI=8
+IUSE=+native-symlinks
+KEYWORDS=amd64
+RDEPEND=dev-util/pkgconf[native-symlinks(+)=]
+SLOT=0
+_md5_=23ad8b7ea2101750f9b234b9d4b4b536

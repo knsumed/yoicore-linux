@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=configure install
+DESCRIPTION=Program for converting the DAA and GBI files to ISO
+EAPI=8
+HOMEPAGE=https://aluigi.org/mytoolz.htm
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://aluigi.org/mytoolz/daa2iso.zip -> daa2iso-0.1.7e.zip
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0559c5e1bdac27e49913b1037f9d29c5

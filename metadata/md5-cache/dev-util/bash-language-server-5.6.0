@@ -1,0 +1,13 @@
+BDEPEND=>=net-libs/nodejs-18.19.30[npm]
+DEFINED_PHASES=install postinst unpack
+DESCRIPTION=A language server for Bash
+EAPI=8
+HOMEPAGE=https://github.com/bash-lsp/bash-language-server
+INHERIT=optfeature
+KEYWORDS=amd64
+LICENSE=BSD-2 ISC MIT
+RDEPEND=>=net-libs/nodejs-18.19.30
+SLOT=0
+SRC_URI=mirror://npm/bash-language-server/-/bash-language-server-5.6.0.tgz https://github.com/ingenarel/guru-depfiles/releases/download/bash-language-server-5.6.0-deps.tar.xz/bash-language-server-5.6.0-deps.tar.xz
+_eclasses_=optfeature	58cc13bdc4e9a204077e1e7c9a1d7988
+_md5_=30ea4f79e6c56a1f421b72c3e961aec6

@@ -1,0 +1,16 @@
+BDEPEND=sys-apps/groff
+DEFINED_PHASES=compile install prepare
+DEPEND=>=sys-apps/ucspi-tcp-0.88
+DESCRIPTION=A serialmail is a collection of tools for passing mail across serial links
+EAPI=7
+HOMEPAGE=http://cr.yp.to/serialmail.html
+INHERIT=toolchain-funcs
+IUSE=static
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=>=sys-apps/ucspi-tcp-0.88 virtual/daemontools
+RESTRICT=test
+SLOT=0
+SRC_URI=https://cr.yp.to/software/serialmail-0.75.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ddebba4eaa01635738a52c7d8163a4a9

@@ -1,0 +1,25 @@
+# yoiCore electronics: schematics, PCB, simulation, HDL, logic analysers, microcontrollers
+sci-electronics/kicad
+sci-electronics/kicad-symbols
+sci-electronics/kicad-footprints
+sci-electronics/kicad-templates
+sci-electronics/gnucap
+sci-electronics/gspiceui
+sci-electronics/xoscope
+sci-electronics/nvc
+sci-electronics/xnec2c
+sci-electronics/systemc
+sci-electronics/espresso-ab
+dev-embedded/esptool
+dev-embedded/platformio
+dev-embedded/sdcc
+dev-embedded/gputils
+dev-embedded/dfu-programmer
+dev-embedded/picotool
+dev-embedded/gpsim
+dev-embedded/avra
+dev-embedded/urjtag
+dev-embedded/gnusim8085
+app-mobilephone/dfu-util
+net-dialup/cutecom
+net-dialup/moserial

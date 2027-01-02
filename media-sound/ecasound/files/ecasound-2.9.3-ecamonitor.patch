@@ -1,0 +1,21 @@
+ecamonitor: string.split() left with Python 2
+
+--- a/ecatools/ecamonitor
++++ b/ecatools/ecamonitor
+@@ -22,7 +22,6 @@
+ import curses
+ import re
+ import socket
+-import string
+ import sys
+ import time
+ 
+@@ -142,7 +141,7 @@
+ 
+     if len(sys.argv) > 1:
+         destination = sys.argv[1]
+-        address = string.split(destination, ':')
++        address = destination.split(':')
+         remote_host = address[0]
+         if len(address) > 1:
+             remote_port = int(address[1])

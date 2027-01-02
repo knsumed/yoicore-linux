@@ -1,0 +1,14 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings ) X? ( media-gfx/ebdftopcf )
+DEFINED_PHASES=compile install postinst postrm prepare setup
+DESCRIPTION=Linux Font Project fixed-width fonts
+EAPI=7
+HOMEPAGE=https://sourceforge.net/projects/xfonts/
+INHERIT=font font-ebdftopcf
+IUSE=X X
+KEYWORDS=amd64
+LICENSE=public-domain
+RESTRICT=strip binchecks
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/xfonts/lfpfonts-fix-src-0.83.tar.bz2
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4	font-ebdftopcf	bad7712286165c97dd5bf8877e5c1548
+_md5_=3c134831a5bbcfbdf6b5e3b1283c049b

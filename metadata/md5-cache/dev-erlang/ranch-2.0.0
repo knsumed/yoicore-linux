@@ -1,0 +1,15 @@
+BDEPEND=dev-util/rebar:0 >=sys-apps/gawk-4.1
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-lang/erlang:=
+DESCRIPTION=Socket acceptor pool for TCP protocols
+EAPI=7
+HOMEPAGE=https://github.com/ninenines/ranch
+INHERIT=rebar
+KEYWORDS=amd64
+LICENSE=ISC
+RDEPEND=dev-lang/erlang:=
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/ninenines/ranch/archive/2.0.0.tar.gz -> ranch-2.0.0.tar.gz
+_eclasses_=rebar	4a4d05b95ca1c02f225eba9c931e71de	rebar-utils	6ff3a08a9fb43ffe130089e51bd1cbf0
+_md5_=fcf05882a8885eb5d01a309d1fe6ac7f

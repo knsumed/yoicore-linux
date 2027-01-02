@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=RFC1413-compliant identd server supporting masqueraded connections
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=http://cats.meow.at/~peter/pimpd_0.8.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f8da2a8e033b0b77adfec3c358944e61

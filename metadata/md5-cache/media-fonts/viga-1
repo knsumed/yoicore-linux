@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Sans-serif font with great personality and good on-screen performance
+EAPI=7
+HOMEPAGE=https://www.fontsquirrel.com/fonts/viga
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~jstein/dist/viga-1.tar.xz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=5ec02a2218dfe7ba3022e9506a14f4e1

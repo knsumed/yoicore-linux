@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+   <upstream>
+       <remote-id type="github">tldr-pages/tldr-python-client</remote-id>
+       <remote-id type="pypi">tldr</remote-id>
+       <bugs-to>https://github.com/tldr-pages/tldr-python-client/issues</bugs-to>
+       <changelog>https://github.com/tldr-pages/tldr-python-client/blob/main/CHANGELOG.md</changelog>
+   </upstream>
+   <maintainer type="person">
+       <email>contrib_x@protonmail.com</email>
+       <name>James Kalyan</name>
+   </maintainer>
+   <stabilize-allarches/>
+</pkgmetadata>

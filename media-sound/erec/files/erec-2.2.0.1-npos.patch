@@ -1,0 +1,22 @@
+npos did not fit in "unsigned": every long option was a crash
+
+--- a/argh/argh.cc
++++ b/argh/argh.cc
+@@ -153,7 +153,7 @@
+     else if(longo.substr(0, 5) == "with-")   { nega=false; longo.erase(0, 5); }
+     
+ NegaDone:
+-    unsigned p = longo.find('=');
++    std::string::size_type p = longo.find('=');
+     if(p == longo.npos)p = longo.find(':');
+     string option;
+     if(p != longo.npos) {option=longo.substr(p+1);longo.erase(p);}
+@@ -360,7 +360,7 @@
+     bool needeol = true;
+     for(unsigned a=0; a < desc.size(); )
+     {
+-        unsigned b = desc.find('\n', a);
++        std::string::size_type b = desc.find('\n', a);
+         if(!needeol){printf("%*s", space+6, "");needeol=true;}
+         if(b == desc.npos) { printf("%s", desc.c_str()+a); break; }
+         printf("%s", desc.substr(a, b-a).c_str());

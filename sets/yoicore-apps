@@ -1,0 +1,13 @@
+# yoiCore desktop applications
+mail-client/thunderbird-bin
+app-admin/keepassxc
+net-p2p/transmission
+app-text/evince
+gnome-extra/gnome-calculator
+app-arch/file-roller
+net-im/dino
+app-text/hunspell
+app-dicts/myspell-en
+app-dicts/myspell-fr
+app-editors/gedit
+gnome-extra/gnome-system-monitor

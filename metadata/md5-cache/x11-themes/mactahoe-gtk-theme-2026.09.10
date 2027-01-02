@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2 sys-apps/which
+DEFINED_PHASES=install prepare
+DESCRIPTION=GTK theme in the style of macOS Tahoe
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/MacTahoe-gtk-theme
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/MacTahoe-gtk-theme/archive/refs/tags/2026-09-10.tar.gz -> mactahoe-gtk-theme-2026.09.10.gh.tar.gz
+_md5_=acd16ff7778166d86724614ee579559c

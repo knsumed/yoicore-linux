@@ -1,0 +1,16 @@
+BDEPEND=gtk? ( virtual/pkgconfig ) xml? ( virtual/pkgconfig )
+DEFINED_PHASES=compile install test
+DEPEND=gtk? ( x11-libs/gtk+:3 ) sqlite? ( dev-db/sqlite:= ) xml? ( dev-libs/libxml2:= )
+DESCRIPTION=C semantic parser
+EAPI=7
+HOMEPAGE=https://sparse.wiki.kernel.org/index.php/Main_Page
+INHERIT=toolchain-funcs
+IUSE=gtk sqlite test xml
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=gtk? ( x11-libs/gtk+:3 ) sqlite? ( dev-db/sqlite:= ) xml? ( dev-libs/libxml2:= )
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://www.kernel.org/pub/software/devel/sparse/dist/sparse-0.6.4.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0f48786d36cce427bb066236e0d5b4a8

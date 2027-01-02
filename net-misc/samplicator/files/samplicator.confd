@@ -1,0 +1,8 @@
+# Config file for /etc/init.d/samplicator
+
+# Various options.
+# run `samplicator -h` for valid cmdline options
+OPTS="-S -p 2000"
+
+# The receivers: in a config file, or as HOST/PORT at the end of OPTS
+#CONFIG="-c /etc/samplicator/receiver.conf"

@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Geek code generator
+EAPI=7
+HOMEPAGE=https://sourceforge.net/projects/geekcode
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/geekcode/geekcode-1.7.3.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c02ac314e8416132b029d308699906eb

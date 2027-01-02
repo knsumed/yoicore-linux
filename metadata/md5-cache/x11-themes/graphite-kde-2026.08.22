@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Dark and elegant theme for Plasma
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Graphite-kde-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Graphite-kde-theme/archive/refs/tags/2026-08-22.tar.gz -> graphite-kde-2026.08.22.gh.tar.gz
+_md5_=806dcdda442cdc4378e27187b7b10c45

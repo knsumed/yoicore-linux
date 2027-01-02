@@ -1,0 +1,10 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install
+DESCRIPTION=Global Self-consistent, Hierarchical, High-resolution Shoreline programs data
+EAPI=8
+HOMEPAGE=https://www.ngdc.noaa.gov/mgg/shorelines/gshhs.html
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/oldversions/version2.2.0/gshhs+wdbii_2.2.0.zip
+_md5_=231c78b045013f8201f71c8a1ec950db

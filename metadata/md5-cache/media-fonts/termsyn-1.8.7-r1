@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Monospaced font based on terminus and tamsyn
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/termsyn/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/termsyn/files/termsyn-1.8.7.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=97328a72dab788b9936cdd5d67b5d2f7

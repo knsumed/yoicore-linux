@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install postinst prepare
+DESCRIPTION=Utility to change the binutils version being used
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Toolchain
+IUSE=+native-symlinks
+KEYWORDS=amd64
+LICENSE=GPL-2 GPL-2+
+RDEPEND=sys-apps/gentoo-functions
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/toolchain/binutils-config/binutils-config-5.6.tar.xz
+_md5_=16bd9be31d2185409a820d8d1dc8243f

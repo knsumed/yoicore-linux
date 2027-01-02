@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for basic TeX binaries (tex, kpathsea)
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=app-text/texlive-core
+SLOT=0
+_md5_=75860afc732bfb65951127d14dfdfc39

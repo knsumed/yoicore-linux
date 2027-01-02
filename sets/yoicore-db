@@ -1,0 +1,19 @@
+# yoiCore databases, clients and data tools
+dev-db/mariadb
+dev-db/mariadb-connector-c
+dev-db/pgbouncer
+dev-db/pgcli
+dev-db/litecli
+dev-db/sqlitebrowser
+dev-db/unixODBC
+dev-db/etcd
+dev-db/sqlcipher
+dev-db/pspg
+dev-db/mydumper
+dev-db/kyotocabinet
+dev-db/tokyocabinet
+dev-libs/leveldb
+dev-libs/rocksdb
+dev-libs/xapian
+net-analyzer/rrdtool
+app-office/mdbtools

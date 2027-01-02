@@ -1,0 +1,9 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Utilities for converting between and manipulating mac fonts and unix fonts
+EAPI=7
+HOMEPAGE=https://fondu.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://fondu.sourceforge.net/fondu_src-060102.tgz
+_md5_=a123e234af245a8aeb2f6f66efb6fffe

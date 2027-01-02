@@ -1,0 +1,13 @@
+yoiCore: reset_base belongs to btop_tools.cpp, which is initialized later in
+our link order; reading it here crashed every start
+--- a/src/btop_theme.cpp
++++ b/src/btop_theme.cpp
+@@ -37,7 +37,7 @@
+ namespace fs = std::filesystem;
+ 
+ string Term::fg, Term::bg;
+-string Fx::reset = reset_base;
++string Fx::reset = "\x1b[0m";
+ 
+ namespace Theme {
+ 

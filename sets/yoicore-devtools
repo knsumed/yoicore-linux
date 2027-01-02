@@ -1,0 +1,19 @@
+# yoiCore extra developer tools
+dev-util/meld
+dev-vcs/tig
+app-editors/ghex
+dev-util/ctags
+dev-util/cscope
+dev-util/cppcheck
+app-text/doxygen
+media-gfx/graphviz
+dev-util/bear
+dev-util/gperf
+dev-util/re2c
+dev-util/quilt
+app-text/asciidoc
+dev-python/sphinx
+app-text/editorconfig-core-c
+dev-vcs/mercurial
+llvm-core/lldb
+app-benchmarks/hyperfine

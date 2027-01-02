@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>vowstar@gmail.com</email>
+		<name>Huang Rui</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">llvm/circt</remote-id>
+	</upstream>
+	<longdescription lang="en">
+		CIRCT is an umbrella project containing reusable compiler
+		infrastructure for hardware design tools. It provides hardware
+		intermediate representations, transformations, and command-line tools
+		built on LLVM and MLIR.
+	</longdescription>
+	<longdescription lang="zh">
+		CIRCT 是一个为硬件设计工具提供可复用编译器基础设施的项目。它基于 LLVM
+		和 MLIR，提供硬件中间表示、转换流程和命令行工具。
+	</longdescription>
+</pkgmetadata>

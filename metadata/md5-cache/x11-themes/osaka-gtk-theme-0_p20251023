@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Solarized Osaka colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Osaka-GTK-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Osaka-GTK-Theme/archive/0faa853682a45868c9e08a5354a4761a187cf101.tar.gz -> osaka-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=be11c3c1835c4beea4a9779aa6a1ed02

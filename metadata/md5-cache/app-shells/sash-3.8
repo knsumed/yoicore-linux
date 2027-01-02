@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=static? ( virtual/zlib:=[static-libs] ) !static? ( >=virtual/zlib-1.2.3:= )
+DESCRIPTION=A small (static) UNIX Shell
+EAPI=7
+HOMEPAGE=https://www.canb.auug.org.au/~dbell/
+INHERIT=toolchain-funcs flag-o-matic
+IUSE=static
+KEYWORDS=amd64
+LICENSE=sash
+RDEPEND=!static? ( static? ( virtual/zlib:=[static-libs] ) !static? ( >=virtual/zlib-1.2.3:= ) )
+SLOT=0
+SRC_URI=https://www.canb.auug.org.au/~dbell/programs/sash-3.8.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a0d00dc4508f0df4c210112e2b3a18d4

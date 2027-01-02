@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Samuel BAUER</name>
+		<email>samuel.bauer@yahoo.fr</email>
+	</maintainer>
+	<maintainer type="person">
+		<email>alexander@tsoy.me</email>
+		<name>Alexander Tsoy</name>
+	</maintainer>
+	<use>
+		<flag name="cli">Build stand-alone CLI application</flag>
+		<flag name="jack">Enable jack output and jackmidi input (CLI only)</flag>
+		<flag name="lv2">Build LV2 plugin</flag>
+		<flag name="midi">Enable midifile input via <pkg>media-libs/libsmf</pkg> (CLI only)</flag>
+	</use>
+</pkgmetadata>

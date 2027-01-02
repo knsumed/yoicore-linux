@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Lato font
+EAPI=8
+HOMEPAGE=https://www.latofonts.com/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=http://distcache.FreeBSD.org/ports-distfiles/lato/Lato2OFL.zip -> lato-2.zip https://www.latofonts.com/files/Lato2OFL.zip -> lato-2.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=dcbb3cadacd2378ac5a9aeacc71317fc

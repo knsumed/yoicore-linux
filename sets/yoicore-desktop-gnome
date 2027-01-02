@@ -1,0 +1,22 @@
+# yoiCore desktop: GNOME, complete, with its login screen GDM
+@yoicore-session-base
+app-accessibility/orca
+app-arch/file-roller
+app-crypt/pinentry-gnome3
+gnome-base/gdm
+gnome-base/gnome
+gnome-base/gnome-control-center
+gnome-base/gnome-shell
+gnome-extra/gnome-shell-extension-appindicator
+gnome-extra/gnome-software
+gnome-extra/gnome-tweaks
+gui-apps/gnome-console
+media-gfx/simple-scan
+gui-libs/display-manager-init
+sys-apps/xdg-desktop-portal-gnome
+x11-base/xwayland
+# AV1 videos in the player
+media-plugins/gst-plugins-aom
+# DVDs, and their sound
+media-plugins/gst-plugins-a52dec
+media-plugins/gst-plugins-resindvd

@@ -1,0 +1,17 @@
+gsd-a11y-settings /usr/libexec/gsd-a11y-settings
+gsd-color /usr/libexec/gsd-color
+gsd-datetime /usr/libexec/gsd-datetime
+gsd-housekeeping /usr/libexec/gsd-housekeeping
+gsd-keyboard /usr/libexec/gsd-keyboard
+gsd-media-keys /usr/libexec/gsd-media-keys
+gsd-power /usr/libexec/gsd-power
+gsd-print-notifications /usr/libexec/gsd-print-notifications
+gsd-rfkill /usr/libexec/gsd-rfkill
+gsd-screensaver-proxy /usr/libexec/gsd-screensaver-proxy
+gsd-sharing /usr/libexec/gsd-sharing
+gsd-sound /usr/libexec/gsd-sound
+gsd-usb-protection /usr/libexec/gsd-usb-protection
+gsd-xsettings /usr/libexec/gsd-xsettings
+bluetooth io.elementary.bluetooth -s
+agent-polkit /usr/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit
+settings-daemon io.elementary.settings-daemon

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Autostart programs and volume keys for X11 window managers without them
+EAPI=8
+HOMEPAGE=https://forge.yoicore.invalid/yoicore/yoicore-linux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-misc/brightnessctl media-sound/playerctl media-video/wireplumber sys-apps/dbus x11-apps/xinit x11-misc/dex x11-misc/sxhkd
+SLOT=0
+_md5_=1d8787cf3e8c4bf253819c0043f6f294

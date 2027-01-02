@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for mail implementations
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( net-mail/mailutils[clients] mail-client/mailx mail-client/s-nail )
+SLOT=0
+_md5_=31f2b5057eceddcf18cf7ae0e36b6181

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Mobile and privacy friendly configuration for Firefox
+EAPI=7
+HOMEPAGE=https://gitlab.com/postmarketOS/mobile-config-firefox
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://gitlab.com/postmarketOS/mobile-config-firefox/-/archive/2.1.0/mobile-config-firefox-2.1.0.tar.bz2
+_md5_=6d94a56aa2a77444894a88d9d5b08dcb

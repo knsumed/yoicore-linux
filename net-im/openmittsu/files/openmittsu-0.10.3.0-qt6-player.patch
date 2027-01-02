@@ -1,0 +1,59 @@
+Qt 6 has other signals, no playlists, and the volume in QAudioOutput. With the old signals
+opening a chat with an audio or video message ended in an uncaught exception.
+
+--- a/src/widgets/player/Player.cpp
++++ b/src/widgets/player/Player.cpp
+@@ -105,10 +105,10 @@
+ 			OPENMITTSU_CONNECT(m_player, metaDataChanged(), this, metaDataChanged());
+ 			OPENMITTSU_CONNECT(m_playlist, currentIndexChanged(int), this, playlistPositionChanged(int));
+ 			OPENMITTSU_CONNECT(m_player, mediaStatusChanged(QMediaPlayer::MediaStatus), this, statusChanged(QMediaPlayer::MediaStatus));
+-			OPENMITTSU_CONNECT(m_player, bufferStatusChanged(int), this, bufferingProgress(int));
+-			OPENMITTSU_CONNECT(m_player, videoAvailableChanged(bool), this, videoAvailableChanged(bool));
+-			OPENMITTSU_CONNECT(m_player, error(QMediaPlayer::Error), this, displayErrorMessage());
+-			OPENMITTSU_CONNECT(m_player, stateChanged(QMediaPlayer::State), this, stateChanged(QMediaPlayer::State));
++			connect(m_player, &QMediaPlayer::bufferProgressChanged, this, [this](float filled) { bufferingProgress(qRound(filled * 100)); });
++			// hasVideoChanged is left out: its slot makes the video full screen as soon as a chat shows it
++			connect(m_player, &QMediaPlayer::errorOccurred, this, &Player::displayErrorMessage);
++			connect(m_player, &QMediaPlayer::playbackStateChanged, this, &Player::stateChanged);
+ 
+ 			if (m_useVideoWidget) {
+ 				m_videoWidget = m_ui->videoWidget;
+@@ -136,22 +136,22 @@
+ 			controls->setVolume(m_player->volume());
+ #else
+ 			controls->setState(m_player->playbackState());
+-			controls->setVolume(m_audioOutput->volume());
++			controls->setVolume(qRound(m_audioOutput->volume() * 100));
+ #endif
+ 			controls->setMuted(controls->isMuted());
+ 
+ 			OPENMITTSU_CONNECT(controls, play(), m_player, play());
+ 			OPENMITTSU_CONNECT(controls, pause(), m_player, pause());
+ 			OPENMITTSU_CONNECT(controls, stop(), m_player, stop());
+-			OPENMITTSU_CONNECT(controls, changeVolume(int), m_player, setVolume(int));
+-			OPENMITTSU_CONNECT(controls, changeMuting(bool), m_player, setMuted(bool));
++			connect(controls, &PlayerControls::changeVolume, m_audioOutput, [this](int volume) { m_audioOutput->setVolume(volume / 100.0f); });
++			connect(controls, &PlayerControls::changeMuting, m_audioOutput, &QAudioOutput::setMuted);
+ 			if (m_useVideoWidget) {
+ 				OPENMITTSU_CONNECT(controls, stop(), m_videoWidget, update());
+ 			}
+ 
+-			OPENMITTSU_CONNECT(m_player, stateChanged(QMediaPlayer::State), controls, setState(QMediaPlayer::State));
+-			OPENMITTSU_CONNECT(m_player, volumeChanged(int), controls, setVolume(int));
+-			OPENMITTSU_CONNECT(m_player, mutedChanged(bool), controls, setMuted(bool));
++			connect(m_player, &QMediaPlayer::playbackStateChanged, controls, &PlayerControls::setState);
++			connect(m_audioOutput, &QAudioOutput::volumeChanged, controls, [controls](float volume) { controls->setVolume(qRound(volume * 100)); });
++			connect(m_audioOutput, &QAudioOutput::mutedChanged, controls, &PlayerControls::setMuted);
+ 
+ 			if (m_useVideoWidget) {
+ 				//m_fullScreenButton = new QPushButton(tr("Fullscreen"), this);
+@@ -205,6 +205,9 @@
+ 			for (auto &url : urls) {
+ #if defined(QT_VERSION) && (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+ 				m_playlist->addMedia(url);
++#else
++				// Qt 6 has no playlists; a message has exactly one file
++				m_player->setSource(url);
+ #endif
+ 			}
+ 		}

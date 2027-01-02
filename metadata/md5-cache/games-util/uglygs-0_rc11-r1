@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=net-analyzer/rrdtool[graph] dev-lang/perl
+DESCRIPTION=Quickly searches the network for game servers
+EAPI=7
+HOMEPAGE=http://uglygs.uglypunk.com/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=net-analyzer/rrdtool[graph] dev-lang/perl
+SLOT=0
+SRC_URI=ftp://ftp.uglypunk.com/uglygs/current/uglygs-rc11.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=f368ed3cbb7dc22314637c148a286acc

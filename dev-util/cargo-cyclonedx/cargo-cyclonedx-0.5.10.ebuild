@@ -1,0 +1,313 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.86.0"
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.1
+	ahash@0.8.11
+	aho-corasick@1.1.2
+	annotate-snippets@0.11.5
+	anstream@0.6.20
+	anstyle@1.0.14
+	anstyle-parse@0.2.2
+	anstyle-query@1.0.0
+	anstyle-wincon@3.0.10
+	anyhow@1.0.80
+	assert_cmd@2.1.2
+	assert_fs@1.1.1
+	autocfg@1.1.0
+	backtrace@0.3.74
+	base64@0.21.7
+	base64@0.22.1
+	bit-set@0.5.3
+	bit-vec@0.6.3
+	bitflags@1.3.2
+	bitflags@2.4.1
+	borrow-or-share@0.2.4
+	bstr@1.8.0
+	bumpalo@3.16.0
+	bytecount@0.6.8
+	camino@1.2.6
+	cargo-lock@11.0.1
+	cargo-platform@0.1.4
+	cargo-platform@0.3.1
+	cargo_metadata@0.18.1
+	cargo_metadata@0.23.1
+	cfg-if@1.0.0
+	clap@4.4.11
+	clap_builder@4.4.11
+	clap_derive@4.4.7
+	clap_lex@0.6.0
+	color-eyre@0.6.5
+	color-spantrace@0.3.0
+	colorchoice@1.0.0
+	colored@2.2.0
+	comma@1.0.0
+	console@0.15.7
+	crossbeam-channel@0.5.15
+	crossbeam-utils@0.8.21
+	deranged@0.3.9
+	diff@0.1.13
+	difflib@0.4.0
+	displaydoc@0.2.5
+	doc-comment@0.3.3
+	either@1.9.0
+	encode_unicode@0.3.6
+	env_filter@0.1.4
+	env_logger@0.11.2
+	equivalent@1.0.1
+	errno@0.3.6
+	eyre@0.6.12
+	fancy-regex@0.11.0
+	fastrand@2.0.1
+	float-cmp@0.9.0
+	fluent-uri@0.4.1
+	fnv@1.0.7
+	form_urlencoded@1.2.1
+	fraction@0.13.1
+	getrandom@0.2.11
+	gimli@0.31.1
+	globset@0.4.13
+	globwalk@0.9.1
+	hashbrown@0.16.1
+	heck@0.4.1
+	heck@0.5.0
+	hex@0.4.3
+	humantime@2.1.0
+	icu_collections@1.5.0
+	icu_locid@1.5.0
+	icu_locid_transform@1.5.0
+	icu_locid_transform_data@1.5.0
+	icu_normalizer@1.5.0
+	icu_normalizer_data@1.5.0
+	icu_properties@1.5.1
+	icu_properties_data@1.5.0
+	icu_provider@1.5.0
+	icu_provider_macros@1.5.0
+	idna@1.0.3
+	idna_adapter@1.2.0
+	ignore@0.4.20
+	indenter@0.3.4
+	indexmap@2.13.0
+	indicatif@0.17.11
+	insta@1.34.0
+	is_terminal_polyfill@1.70.1
+	iso8601@0.6.1
+	itertools@0.11.0
+	itoa@1.0.9
+	js-sys@0.3.69
+	jsonschema@0.17.1
+	lazy_static@1.4.0
+	levenshtein@1.0.5
+	libc@0.2.183
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.4.11
+	litemap@0.7.4
+	lock_api@0.4.12
+	log@0.4.20
+	memchr@2.6.4
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	nom@7.1.3
+	normalize-line-endings@0.3.0
+	num@0.4.3
+	num-bigint@0.4.6
+	num-cmp@0.1.0
+	num-complex@0.4.6
+	num-conv@0.1.0
+	num-integer@0.1.46
+	num-iter@0.1.45
+	num-rational@0.4.2
+	num-traits@0.2.19
+	number_prefix@0.4.0
+	object@0.36.7
+	once_cell@1.18.0
+	once_cell_polyfill@1.70.1
+	ordered-float@5.1.0
+	owo-colors@3.5.0
+	owo-colors@4.2.3
+	pad@0.1.6
+	parking_lot@0.12.3
+	parking_lot_core@0.9.10
+	pathdiff@0.2.1
+	percent-encoding@2.3.1
+	phf@0.11.2
+	phf_generator@0.11.2
+	phf_macros@0.11.2
+	phf_shared@0.11.2
+	pin-project-lite@0.2.17
+	portable-atomic@1.13.1
+	powerfmt@0.2.0
+	predicates@3.0.4
+	predicates-core@1.0.6
+	predicates-tree@1.0.9
+	pretty_assertions@1.4.0
+	prettydiff@0.7.0
+	proc-macro2@1.0.103
+	purl@0.1.3
+	quote@1.0.35
+	rand@0.8.5
+	rand_core@0.6.4
+	redox_syscall@0.4.1
+	redox_syscall@0.5.3
+	ref-cast@1.0.25
+	ref-cast-impl@1.0.25
+	regex@1.10.2
+	regex-automata@0.4.3
+	regex-syntax@0.8.2
+	rustc-demangle@0.1.27
+	rustc_version@0.4.1
+	rustfix@0.8.2
+	rustix@0.38.21
+	ryu@1.0.15
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.143
+	serde_spanned@1.1.0
+	sharded-slab@0.1.7
+	similar@2.3.0
+	siphasher@0.3.11
+	smallvec@1.15.1
+	spanned@0.3.0
+	spdx@0.13.2
+	stable_deref_trait@1.2.0
+	strsim@0.10.0
+	strum@0.28.0
+	strum_macros@0.28.0
+	syn@2.0.111
+	synstructure@0.13.1
+	tempfile@3.8.1
+	termtree@0.4.1
+	thiserror@1.0.69
+	thiserror@2.0.18
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.18
+	thread_local@1.1.7
+	time@0.3.36
+	time-core@0.1.2
+	time-macros@0.2.18
+	tinystr@0.7.6
+	toml@0.9.12+spec-1.1.0
+	toml_datetime@0.7.5+spec-1.1.0
+	toml_parser@1.1.0+spec-1.1.0
+	toml_writer@1.1.0+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-error@0.2.1
+	tracing-subscriber@0.3.22
+	ui_test@0.27.1
+	unicase@2.7.0
+	unicode-ident@1.0.12
+	unicode-width@0.1.14
+	unicode-width@0.2.2
+	url@2.5.4
+	utf16_iter@1.0.5
+	utf8_iter@1.0.4
+	utf8parse@0.2.1
+	uuid@1.6.1
+	validator@0.20.0
+	valuable@0.1.1
+	version_check@0.9.4
+	wait-timeout@0.2.0
+	walkdir@2.4.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.92
+	wasm-bindgen-backend@0.2.92
+	wasm-bindgen-macro@0.2.92
+	wasm-bindgen-macro-support@0.2.92
+	wasm-bindgen-shared@0.2.92
+	web-time@1.1.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.6
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.1.3
+	windows-sys@0.45.0
+	windows-sys@0.48.0
+	windows-sys@0.60.2
+	windows-targets@0.42.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows-targets@0.53.3
+	windows_aarch64_gnullvm@0.42.2
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.42.2
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.42.2
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.42.2
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.42.2
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.42.2
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.42.2
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.15
+	winnow@1.0.0
+	write16@1.0.0
+	writeable@0.5.5
+	xml-rs@0.8.19
+	yaml-rust@0.4.5
+	yansi@0.5.1
+	yoke@0.7.5
+	yoke-derive@0.7.5
+	zerocopy@0.7.35
+	zerocopy-derive@0.7.35
+	zerofrom@0.1.5
+	zerofrom-derive@0.1.5
+	zerovec@0.10.4
+	zerovec-derive@0.10.3
+"
+
+inherit cargo
+
+DESCRIPTION="Creates CycloneDX Software Bill of Materials (SBOM) from Rust (Cargo) projects"
+HOMEPAGE="https://github.com/CycloneDX/cyclonedx-rust-cargo"
+SRC_URI="
+	https://github.com/CycloneDX/cyclonedx-rust-cargo/archive/refs/tags/cargo-cyclonedx-${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/cyclonedx-rust-cargo-cargo-cyclonedx-${PV}"
+
+LICENSE="Apache-2.0"
+# Dependent crate licenses
+LICENSE+=" MIT MIT-0 MPL-2.0 Unicode-3.0 Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package cargo-cyclonedx
+}
+
+src_install() {
+	cargo_src_install --path cargo-cyclonedx
+	einstalldocs
+}

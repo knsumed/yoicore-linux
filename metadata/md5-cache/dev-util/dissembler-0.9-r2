@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=polymorphs bytecode to a printable ASCII string
+EAPI=8
+HOMEPAGE=http://www.securiteam.com/tools/5MP0L2KFPA.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=ISC
+SLOT=0
+SRC_URI=https://repo.palkeo.com/repositories/mirror7.meh.or.id/Tools/OTHER_TOOLS/ShellCode/dissembler_0.9.tgz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0810b195a44835e598208a2dd358346d

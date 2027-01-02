@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		The yoiCore-linux artwork: the logo (and a copy without its white
+		background), the grey terminal logo, the GRUB theme and the
+		system-wide fastfetch configuration.
+	</longdescription>
+</pkgmetadata>

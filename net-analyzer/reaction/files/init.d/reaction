@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+command="/usr/bin/reaction"
+command_args="start --config /etc/reaction.d"
+command_background="yes"
+pidfile="/run/reaction/reaction.pid"
+
+
+start_pre() {
+	if [ -z "$(ls /etc/reaction.d)" ]; then
+		eerror "Write a configuration in /etc/reaction.d first"
+		return 1
+	fi
+	checkpath --mode 0750 --directory /var/lib/reaction
+	checkpath --mode 0750 --directory /run/reaction
+}

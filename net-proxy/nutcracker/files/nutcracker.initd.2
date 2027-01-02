@@ -1,0 +1,44 @@
+#!/sbin/openrc-run
+# Copyright 1999-2016 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+USER="${USER:-nobody}"
+PIDFILE="${PIDFILE:-/run/nutcracker/nutcracker.pid}"
+NUTCRACKER_BIN="${NUTCRACKER_BIN:-/usr/sbin/nutcracker}"
+CONF_FILE="${CONF_FILE:-/etc/nutcracker/nutcracker.yml}"
+
+depend() {
+    need net
+}
+
+checkconf() {
+	if [ ! -r "${CONF_FILE}" ]; then
+		eerror "${CONF_FILE} is missing, there are examples in /etc/nutcracker"
+		return 1
+	fi
+	ebegin "Testing configuration"
+	${NUTCRACKER_BIN} --test-conf \
+		--conf-file=${CONF_FILE}
+	eend $?
+}
+
+start() {
+	checkconf || exit 1
+	# it writes the file as ${USER}
+	checkpath -d -o "${USER}" /run/nutcracker
+        ebegin "Starting Nutcracker"
+        start-stop-daemon --start -u ${USER} \
+		--name ${SVCNAME} \
+                --exec ${NUTCRACKER_BIN} -- \
+		--conf-file="${CONF_FILE}" \
+                --pid-file=${PIDFILE} \
+		${NUTCRACKER_OPTS}
+        eend $?
+}
+
+stop() {
+        ebegin "Stopping Nutcracker"
+        start-stop-daemon --stop --pidfile "${PIDFILE}"
+        eend $?
+}
+

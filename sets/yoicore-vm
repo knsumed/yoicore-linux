@@ -1,0 +1,8 @@
+# yoiCore virtual machines (QEMU, libvirt)
+app-emulation/qemu
+app-emulation/libvirt
+app-emulation/virt-manager
+app-emulation/virt-viewer
+sys-firmware/edk2-bin
+sys-firmware/seabios-bin
+app-emulation/virtiofsd

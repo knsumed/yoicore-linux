@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="WebDAV server"
+command="/usr/bin/webdav-server"
+command_args="-c /etc/webdav-server-rs/config.toml"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+required_files="/etc/webdav-server-rs/config.toml"
+
+depend() {
+	need net
+	use dns
+}

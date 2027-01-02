@@ -1,0 +1,178 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.86.0"
+
+CRATES="
+	aho-corasick@1.1.5
+	alloca@0.4.0
+	anes@0.1.6
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	autocfg@1.5.1
+	bitflags@1.3.2
+	bitflags@2.13.2
+	bumpalo@3.20.3
+	cast@0.3.0
+	cc@1.6.0
+	cfg-if@1.0.5
+	chacha20@0.10.2
+	ciborium@0.2.2
+	ciborium-io@0.2.2
+	ciborium-ll@0.2.2
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_lex@1.1.1
+	colorchoice@1.0.5
+	convert_case@0.10.0
+	cpufeatures@0.3.1
+	criterion@0.8.2
+	criterion-plot@0.8.2
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crunchy@0.2.4
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	defmt@1.1.1
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	derive_builder@0.20.2
+	derive_builder_core@0.20.2
+	derive_builder_macro@0.20.2
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	directories@6.0.0
+	dirs-sys@0.5.0
+	document-features@0.2.12
+	either@1.19.0
+	env_filter@2.0.0
+	env_logger@0.11.11
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.5.0
+	find-msvc-tools@0.1.14
+	fnv@1.0.7
+	futures-core@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.4.3
+	half@2.7.1
+	hashbrown@0.17.1
+	ident_case@1.0.1
+	indexmap@2.14.2
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itoa@1.0.18
+	jiff@0.2.38
+	jiff-core@0.1.1
+	jiff-static@0.2.38
+	js-sys@0.3.106
+	libc@0.2.190
+	libredox@0.1.25
+	linux-raw-sys@0.12.1
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.34
+	memchr@2.8.3
+	mio@1.2.4
+	num-traits@0.2.19
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	oorandom@11.1.5
+	option-ext@0.2.0
+	page_size@0.6.0
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	pin-project-lite@0.2.17
+	plotters@0.3.7
+	plotters-backend@0.3.7
+	plotters-svg@0.3.7
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	proc-macro2@1.0.107
+	quote@1.0.47
+	r-efi@6.0.0
+	rand@0.10.3
+	rand_core@0.10.1
+	rayon@1.12.0
+	rayon-core@1.13.0
+	redox_syscall@0.5.18
+	redox_users@0.5.3
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc_version@0.4.1
+	rustix@1.1.5
+	rustversion@1.0.23
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	serde_spanned@1.1.2
+	shlex@2.0.1
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	slab@0.4.12
+	smallvec@1.16.2
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.6
+	tempfile@3.27.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	tinytemplate@1.2.1
+	toml@1.1.8+spec-1.1.0
+	toml_datetime@1.1.2+spec-1.1.0
+	toml_parser@1.1.5+spec-1.1.0
+	toml_writer@1.1.3+spec-1.1.0
+	unicode-ident@1.0.26
+	unicode-segmentation@1.13.3
+	utf8parse@0.2.2
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.129
+	wasm-bindgen-macro@0.2.129
+	wasm-bindgen-macro-support@0.2.129
+	wasm-bindgen-shared@0.2.129
+	web-sys@0.3.106
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	winnow@1.0.4
+	zerocopy@0.8.62
+	zerocopy-derive@0.8.62
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Collection of screen savers for the terminal"
+HOMEPAGE="https://github.com/oiwn/tarts"
+SRC_URI="
+	https://github.com/oiwn/tarts/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

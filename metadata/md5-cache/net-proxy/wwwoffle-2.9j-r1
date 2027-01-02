@@ -1,0 +1,13 @@
+BDEPEND=app-alternatives/lex dev-lang/perl
+DEFINED_PHASES=configure install postinst preinst prepare
+DEPEND=acct-group/wwwoffle acct-user/wwwoffle gnutls? ( net-libs/gnutls:= ) zlib? ( virtual/zlib:= )
+DESCRIPTION=Web caching proxy suitable for non-permanent Internet connections
+EAPI=8
+HOMEPAGE=https://www.gedanken.org.uk/software/wwwoffle/
+IUSE=gnutls zlib
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=acct-group/wwwoffle acct-user/wwwoffle gnutls? ( net-libs/gnutls:= ) zlib? ( virtual/zlib:= )
+SLOT=0
+SRC_URI=https://www.gedanken.org.uk/software/wwwoffle/download/wwwoffle-2.9j.tgz
+_md5_=d68523d7d9197a791fd3fa5132e93f86

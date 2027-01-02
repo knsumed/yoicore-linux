@@ -1,0 +1,10 @@
+DEFINED_PHASES=-
+DESCRIPTION=Meta package for MATE panel applets
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+IUSE=appindicator networkmanager sensors
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND==mate-base/mate-applets-1.28* appindicator? ( =mate-extra/mate-indicator-applet-1.28* ) networkmanager? ( gnome-extra/nm-applet ) sensors? ( =mate-extra/mate-sensors-applet-1.28* )
+SLOT=0
+_md5_=b542964823b04051797a2d9185176982

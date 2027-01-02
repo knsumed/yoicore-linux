@@ -1,0 +1,9 @@
+DEFINED_PHASES=install preinst pretend
+DESCRIPTION=Group for www-servers/copyparty
+EAPI=9
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-group
+KEYWORDS=amd64
+SLOT=0
+_eclasses_=acct-group	98f1021c298fe3c4cfd53ae263367130	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=6fd68400daa7be45894dd5f586cb8845

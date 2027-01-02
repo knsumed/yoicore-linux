@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Read text one word at a time in the terminal
+EAPI=8
+HOMEPAGE=https://github.com/pasky/speedread
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/perl
+SLOT=0
+SRC_URI=https://github.com/pasky/speedread/archive/refs/tags/v1.0.tar.gz -> speedread-1.0.gh.tar.gz
+_md5_=6d26c9ec5fbd24bf97bc43925ece351e

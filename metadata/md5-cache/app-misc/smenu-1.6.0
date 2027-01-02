@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=sys-libs/ncurses:=
+DESCRIPTION=Selection filter for the terminal
+EAPI=8
+HOMEPAGE=https://github.com/p-gen/smenu
+KEYWORDS=amd64
+LICENSE=MPL-2.0
+RDEPEND=sys-libs/ncurses:=
+SLOT=0
+SRC_URI=https://github.com/p-gen/smenu/archive/refs/tags/v1.6.0.tar.gz -> smenu-1.6.0.gh.tar.gz
+_md5_=4e0ac7decf22da2a8a82ee7205d29afb

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for daemontools
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=|| ( sys-process/daemontools sys-process/daemontools-encore )
+SLOT=0
+_md5_=9db001ce81ce4feebf204bc597a0e671

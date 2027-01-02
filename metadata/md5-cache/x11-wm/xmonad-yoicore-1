@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install
+DEPEND=>=dev-lang/ghc-9.0.2:= x11-wm/xmonad:= x11-wm/xmonad-contrib:=
+DESCRIPTION=xmonad with a panel and a place for the icons of programs
+EAPI=8
+HOMEPAGE=https://github.com/knsumed/yoicore-linux
+INHERIT=ghc-package
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=dev-lang/ghc-9.0.2:= x11-wm/xmonad:= x11-wm/xmonad-contrib:= media-video/wireplumber x11-misc/trayer-srg x11-misc/xmobar
+SLOT=0
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399
+_md5_=173863e2a7d36073e354f771494bba39

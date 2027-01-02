@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for basic LaTeX binaries
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=dev-texlive/texlive-latexrecommended dev-texlive/texlive-fontutils dev-texlive/texlive-fontsrecommended
+SLOT=0
+_md5_=6f8e3eb767e4216af5d0a6d574bbc34d

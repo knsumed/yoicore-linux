@@ -1,0 +1,10 @@
+DEFINED_PHASES=-
+DESCRIPTION=Metapackage for a fully configured cups printer setup
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+IUSE=+browsed +foomatic foomatic-db-ppds pdf +postscript +poppler zeroconf
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=net-print/cups[zeroconf?] net-print/libppd[postscript?,poppler?] net-print/libcupsfilters[pdf?,poppler(+)?] net-print/cups-filters[foomatic?] browsed? ( net-print/cups-browsed ) foomatic-db-ppds? ( net-print/foomatic-db-ppds ) pdf? ( app-text/mupdf ) postscript? ( >=app-text/ghostscript-gpl-9.09[cups] )
+SLOT=0
+_md5_=4869b1ceaac769528cea9ff682416cc5

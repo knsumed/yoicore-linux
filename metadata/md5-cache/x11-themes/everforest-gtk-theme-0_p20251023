@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Everforest colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Everforest-GTK-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Everforest-GTK-Theme/archive/9b8be4d6648ae9eaae3dd550105081f8c9054825.tar.gz -> everforest-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=fa7caf74e58528dfbecd55a88cc3b342

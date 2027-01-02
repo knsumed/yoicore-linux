@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+# Copyright 1999-2021 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+export IPFS_PATH=${IPFS_PATH:-/var/lib/ipfs/.ipfs}
+
+pidfile="/run/ipfs.pid"
+command="/usr/bin/ipfs"
+command_args="daemon --enable-gc --migrate"
+command_background=yes
+output_log="/var/log/ipfs/ipfs.log"
+error_log="/var/log/ipfs/ipfs.err"
+command_user="ipfs:ipfs"
+retry=60
+start_stop_daemon_args="--wait 1000"
+
+start_pre() {
+	[ -e "${IPFS_PATH}/config" ] && return
+	ebegin "Creating the IPFS repository in ${IPFS_PATH}"
+	# start-stop-daemon would record this as the daemon
+	setpriv --reuid ipfs --regid ipfs --init-groups "${command}" init >/dev/null
+	eend $?
+}
+
+depend() {
+	need net
+}

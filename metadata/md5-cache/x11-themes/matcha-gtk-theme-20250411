@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc
+DEFINED_PHASES=install
+DESCRIPTION=Flat theme for GTK desktops, after Arc
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Matcha-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Matcha-gtk-theme/archive/refs/tags/2025-04-11.tar.gz -> matcha-gtk-theme-20250411.gh.tar.gz
+_md5_=1b82494ec21f9eadb7e3aad89164b4f8

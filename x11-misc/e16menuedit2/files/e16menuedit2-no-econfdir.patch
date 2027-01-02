@@ -1,0 +1,13 @@
+yoiCore: without ECONFDIR it crashed at every start.
+
+--- a/src/e16menuedit2.c	2026-12-31 06:51:04.289121620 +0000
++++ b/src/e16menuedit2.c	2026-12-31 06:51:04.291499521 +0000
+@@ -224,7 +224,7 @@
+ 
+   /* get E path */
+   tmp = getenv ("ECONFDIR");
+-  gv.epath = g_strdup_printf (tmp);
++  gv.epath = g_strdup (tmp);
+   
+   if (!gv.epath)
+   {

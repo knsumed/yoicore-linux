@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+YACY_HOME="${YACY_HOME:-/usr/share/yacy}"
+
+name="YaCy"
+command=/usr/bin/java
+command_args="${JAVA_OPTIONS} -server -Djava.awt.headless=true -Dfile.encoding=UTF-8 -classpath '.:htroot:lib/*' net.yacy.yacy"
+command_background=true
+command_user="${YACY_USER:-yacy}"
+directory="${YACY_HOME}"
+pidfile=/run/yacy.pid
+output_log=/var/log/yacy/yacy.log
+error_log=/var/log/yacy/yacy.log
+start_stop_daemon_args="--nicelevel ${NICENESS:-0}"
+retry="TERM/${WAIT_ON_STOP:-180}/KILL/5"
+
+depend() {
+	need net
+}

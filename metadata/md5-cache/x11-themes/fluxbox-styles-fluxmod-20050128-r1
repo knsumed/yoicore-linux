@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=A collection of FluxBox themes from FluxMod
+EAPI=7
+HOMEPAGE=https://tenr.de/styles/
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=mirror://gentoo/fluxbox-styles-fluxmod-20050128.tar.bz2
+_md5_=b0377cdb1e9db1aaf845f8a588206297

@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DESCRIPTION=A ham radio callsign DXCC lookup utility
+EAPI=8
+HOMEPAGE=http://fkurz.net/ham/dxcc.html
+IUSE=tk
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-lang/perl tk? ( dev-perl/Tk )
+SLOT=0
+SRC_URI=http://fkurz.net/ham/dxcc/dxcc-20191204.tar.gz
+_md5_=f91f17cc4957873592a6a097e8e239df

@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install postinst
+DEPEND=acct-group/bitflu acct-user/bitflu dev-perl/Danga-Socket dev-perl/Sys-Syscall
+DESCRIPTION=BitTorrent client, written in Perl and is designed to run as a daemon
+EAPI=7
+HOMEPAGE=http://bitflu.workaround.ch
+KEYWORDS=amd64
+LICENSE=Artistic-2 GPL-2
+RDEPEND=acct-group/bitflu acct-user/bitflu dev-perl/Danga-Socket dev-perl/Sys-Syscall
+SLOT=0
+SRC_URI=http://bitflu.workaround.ch/bitflu/bitflu-1.52.tgz
+_md5_=62db8e35d8f19e3b2aa6aa4280ecc58d

@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=ngrok is a reverse proxy, firewall, and API gateway
+EAPI=8
+HOMEPAGE=https://ngrok.com
+KEYWORDS=amd64
+LICENSE=MIT
+RESTRICT=mirror strip
+SLOT=0
+SRC_URI=https://bin.equinox.io/a/h2cqbjsNLj7/ngrok-v3-3.39.13-linux-amd64.tar.gz -> ngrok-bin-3.39.13-amd64.tar.gz
+_md5_=081efe04eade5f78ff9d0d7c1084e317

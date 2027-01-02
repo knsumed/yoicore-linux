@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=An HTML preprocessor
+EAPI=8
+HOMEPAGE=http://htp.sourceforge.net/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=Clarified-Artistic
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/htp/htp-1.19.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a49f89275985c9db52e11d5d451193fe

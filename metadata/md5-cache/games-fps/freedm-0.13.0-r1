@@ -1,0 +1,9 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=A 32-level game designed for competitive deathmatch play
+EAPI=8
+HOMEPAGE=https://freedoom.github.io
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=~games-fps/freedm-data-0.13.0 || ( games-engines/uzdoom games-engines/odamex games-fps/chocolate-doom games-fps/dsda-doom )
+SLOT=0
+_md5_=1f89f9d89a056058fc46b79dd7281442

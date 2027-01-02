@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Getopt-Long
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/Getopt-Long-2.580.0 ) dev-lang/perl:= !<perl-core/Getopt-Long-2.580.0 !>perl-core/Getopt-Long-2.580.0-r999
+SLOT=0
+_md5_=f2eee88e4c8734b2ab1fe2b42e8ea6eb

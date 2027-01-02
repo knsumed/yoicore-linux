@@ -1,0 +1,9 @@
+DEFINED_PHASES=postinst pretend
+DESCRIPTION=A skeleton, statically managed /dev
+EAPI=8
+HOMEPAGE=https://bugs.gentoo.org/107875
+IDEPEND=sys-apps/makedev
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+_md5_=abd975d516426ced49d9641ced1f90e1

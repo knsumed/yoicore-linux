@@ -1,0 +1,14 @@
+BDEPEND=dev-util/wayland-scanner
+DEFINED_PHASES=compile install prepare
+DEPEND=dev-libs/wayland
+DESCRIPTION=List Wayland toplevels
+EAPI=8
+HOMEPAGE=https://git.sr.ht/~leon_plickat/lswt/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/wayland
+SLOT=0
+SRC_URI=https://git.sr.ht/~leon_plickat/lswt/archive/v2.0.0.tar.gz -> lswt-2.0.0.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=1b55d89c80f3a55b4f022777ee900a6e

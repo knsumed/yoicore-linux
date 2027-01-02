@@ -1,0 +1,9 @@
+# Flags that make no sense on this profile.
+abi_x86_32
+abi_x86_x32
+split-usr
+multilib
+
+# One LLVM for the whole system (C40): slot 22, the newest Mesa supports.
+llvm_slot_23
+llvm_slot_24

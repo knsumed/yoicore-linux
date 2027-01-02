@@ -1,0 +1,76 @@
+pam_openrc: count logins that come during another one
+
+svc_lock() does not wait: a login or logout that comes while another one starts
+the user's services gets no lock and is not counted. Its logout then is, the
+count reaches 0 too early, and the services stop under the sessions still open.
+Wait for the lock, and read the state of the service only once it is held.
+Seen with several SSH logins within a second. Not sent upstream yet.
+--- a/src/pam_openrc/pam_openrc.c
++++ b/src/pam_openrc/pam_openrc.c
+@@ -1,3 +1,4 @@
++#include <fcntl.h>
+ #include <pwd.h>
+ #include <grp.h>
+ #include <security/pam_modules.h>
+@@ -39,6 +40,24 @@
+ 	return ret;
+ }
+ 
++/* svc_lock() fails when the lock is taken: a login or logout during another
++ * one would then not be counted. Wait instead. The file is never removed, as
++ * the waiters hold it open, and it is not inherited by the user's services. */
++static int
++lock_logins(const char *name)
++{
++	int fd = openat(rc_dirfd(RC_DIR_EXCLUSIVE), name, O_WRONLY | O_CREAT | O_CLOEXEC, 0664);
++
++	if (fd == -1)
++		return -1;
++	if (flock(fd, LOCK_EX) == -1) {
++		elog(LOG_ERR, "flock: %s", strerror(errno));
++		close(fd);
++		return -1;
++	}
++	return fd;
++}
++
+ static int
+ exec_openrc(pam_handle_t *pamh, bool opening, bool quiet)
+ {
+@@ -91,19 +110,20 @@
+ 
+ 	xasprintf(&svc_name, "user.%s", user->pw_name);
+ 
+-	service_status = rc_service_state(svc_name);
+-	if (service_status & RC_SERVICE_STARTED && !(service_status & RC_SERVICE_HOTPLUGGED)) {
+-		elog(LOG_INFO, "%s started and not hotplugged, skipping session.", svc_name);
+-		goto out;
+-	}
+-
+ 	elog(LOG_INFO, opening ? "starting session" : "stopping session");
+ 
+-	if ((fd = svc_lock(pam_lock, false)) == -1) {
++	if ((fd = lock_logins(pam_lock)) == -1) {
+ 		ret = PAM_SESSION_ERR;
+ 		goto out;
+ 	}
+ 
++	/* Under the lock: another login may not have marked the service hotplugged yet. */
++	service_status = rc_service_state(svc_name);
++	if (service_status & RC_SERVICE_STARTED && !(service_status & RC_SERVICE_HOTPLUGGED)) {
++		elog(LOG_INFO, "%s started and not hotplugged, skipping session.", svc_name);
++		goto unlock;
++	}
++
+ 	if (!(script = rc_service_resolve(svc_name))) {
+ 		if (!(script = rc_service_resolve("user"))) {
+ 			elog(LOG_ERR, "Failed to resolve %s.", svc_name);
+@@ -148,7 +168,7 @@
+ 	free(logins);
+ 
+ unlock:
+-	svc_unlock(pam_lock, fd);
++	close(fd);
+ out:
+ 	if (opening)
+ 		import_env(pamh, user->pw_name);

@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Italian dictionaries for myspell/hunspell
+EAPI=8
+HOMEPAGE=https://extensions.libreoffice.org/en/extensions/show/italian-dictionary-thesaurus-hyphenation-patterns
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/874d181c_dict-it.oxt -> myspell-it-20221123.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=104296b8f5ec159821754eacbc91a7c0

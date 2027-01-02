@@ -1,0 +1,16 @@
+BDEPEND=dev-lang/ocaml dev-ml/dune
+DEFINED_PHASES=compile install test
+DEPEND=dev-ml/seq:=[ocamlopt?] dev-ml/either:=[ocamlopt?] dev-ml/dune-configurator:=[ocamlopt?] test? ( >=dev-ml/qcheck-0.91:=[ocamlopt?] dev-ml/yojson:=[ocamlopt?] dev-ml/iter:=[ocamlopt?] dev-ml/gen:=[ocamlopt?] dev-ml/csexp:=[ocamlopt?] dev-ml/uutf:=[ocamlopt?] dev-ml/mdx:=[ocamlopt?] ) dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+DESCRIPTION=Modular, clean and powerful extension of the OCaml standard library
+EAPI=8
+HOMEPAGE=https://github.com/c-cube/ocaml-containers
+INHERIT=dune
+IUSE=+ocamlopt test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-ml/seq:=[ocamlopt?] dev-ml/either:=[ocamlopt?] dev-ml/dune-configurator:=[ocamlopt?] dev-lang/ocaml:=[ocamlopt?] dev-ml/dune:=
+RESTRICT=!test? ( test )
+SLOT=0/3.18
+SRC_URI=https://github.com/c-cube/ocaml-containers/releases/download/v3.18/containers-3.18.tbz -> ocaml-containers-3.18.gh.tbz
+_eclasses_=dune	44a9750279aef8579ebe983de0bf61e7	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399
+_md5_=0699bdaffba059e4a0f4258bfecfa4d4

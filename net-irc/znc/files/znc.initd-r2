@@ -1,0 +1,53 @@
+#!/sbin/openrc-run
+# Copyright 1999-2017 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+extra_commands="config"
+extra_started_commands="reload save"
+command="/usr/bin/znc"
+command_args="--datadir \"${ZNC_DATADIR}\" --foreground"
+command_background="yes"
+pidfile="${ZNC_PIDFILE:-/run/znc/znc.pid}"
+user=${ZNC_USER:-znc}
+group=${ZNC_GROUP:-znc}
+start_stop_daemon_args="--chdir \"${ZNC_DATADIR}\" --user ${user} --group ${group} ${ZNC_SSDARGS}"
+retry="${ZNC_TERMTIMEOUT}"
+
+required_dirs="${ZNC_DATADIR}"
+
+depend() {
+	use dns logger
+}
+
+config() {
+	if [ -e "${ZNC_DATADIR}/configs/znc.conf" ]; then
+		eerror "${ZNC_DATADIR}/configs/znc.conf already exists"
+		return 1
+	fi
+	ZNC_NO_LAUNCH_AFTER_MAKECONF=1 setpriv --reuid "${user}" --regid "${group}" --init-groups \
+		"${command}" --makeconf --datadir "${ZNC_DATADIR}"
+}
+
+start_pre() {
+	if [ ! -e "${ZNC_DATADIR}/configs/znc.conf" ]; then
+		eerror "ZNC is not configured yet. Run: rc-service ${RC_SVCNAME} config"
+		return 1
+	fi
+	checkpath -d -m 0770 -o ${user}:${group} "$(dirname ${pidfile})"
+}
+
+stop_post() {
+	rm -f "${pidfile}"
+}
+
+reload() {
+	ebegin "Reloading ZNC Configuration File from Disk"
+	start-stop-daemon --signal SIGHUP --pidfile "${pidfile}"
+	eend $?
+}
+
+save() {
+	ebegin "Saving ZNC Configuration File to Disk"
+	start-stop-daemon --signal SIGUSR1 --pidfile "${pidfile}"
+	eend $?
+}

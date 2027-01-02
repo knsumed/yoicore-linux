@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Icons, fonts and backgrounds of the menus of RetroArch
+EAPI=8
+HOMEPAGE=https://github.com/libretro/retroarch-assets
+KEYWORDS=amd64
+LICENSE=CC-BY-3.0 CC-BY-4.0 Apache-2.0 BitstreamVera OFL-1.1 mplus-fonts
+RESTRICT=mirror
+SLOT=0
+SRC_URI=https://github.com/libretro/retroarch-assets/archive/refs/tags/v1.22.0.tar.gz -> retroarch-assets-1.22.0.gh.tar.gz
+_md5_=a268defb212d3b503c8a62b1331dbdfb

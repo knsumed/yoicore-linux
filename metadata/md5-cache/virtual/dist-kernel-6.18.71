@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual to depend on any Distribution Kernel
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( ~sys-kernel/gentoo-kernel-bin-6.18.71 ~sys-kernel/gentoo-kernel-6.18.71 ~sys-kernel/vanilla-kernel-6.18.71 )
+SLOT=0/6.18.71
+_md5_=3e6d31eecdcfe07c9904cdc52362fdb0

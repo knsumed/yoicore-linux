@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Data files for poppler to support uncommon encodings without xpdfrc
+EAPI=8
+HOMEPAGE=https://poppler.freedesktop.org/
+KEYWORDS=amd64
+LICENSE=AGPL-3+ BSD GPL-2 MIT
+SLOT=0
+SRC_URI=https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz https://dev.gentoo.org/~sam/distfiles/app-text/poppler-data/poppler-data-0.4.11-2-extra.tar.xz
+_md5_=ea0c5cc30a7dd7b3f8b3e9fa30f69ce3

@@ -1,0 +1,10 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=prepare
+DESCRIPTION=An asyncronous replacement resolver library
+EAPI=8
+HOMEPAGE=https://www.chiark.greenend.org.uk/~ian/adns
+KEYWORDS=amd64
+LICENSE=GPL-3+
+SLOT=0
+SRC_URI=https://www.chiark.greenend.org.uk/~ian/adns/ftp/adns-1.7.0.tar.gz
+_md5_=03aeef686be7841d62a0ba56ecf42816

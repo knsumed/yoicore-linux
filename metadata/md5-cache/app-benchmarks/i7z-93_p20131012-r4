@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile configure install
+DEPEND=sys-libs/ncurses:0= qt6? ( policykit? ( sys-auth/polkit ) dev-qt/qtbase:6[gui,widgets] )
+DESCRIPTION=A better i7 (and now i3, i5) reporting tool for Linux
+EAPI=8
+HOMEPAGE=https://github.com/ajaiantilal/i7z
+INHERIT=desktop qmake-utils toolchain-funcs
+IUSE=policykit qt6
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-libs/ncurses:0= qt6? ( policykit? ( sys-auth/polkit ) dev-qt/qtbase:6[gui,widgets] )
+SLOT=0
+SRC_URI=https://github.com/ajaiantilal/i7z/archive/5023138d7c35c4667c938b853e5ea89737334e92.tar.gz -> i7z-93_p20131012.tar.gz
+_eclasses_=desktop	e447b5f77146d69797e9f03ff177f3f1	qmake-utils	91f1d001b598c8e4730a7a36b2c1849d	qt-utils	5b7ae92788820ab4495683740521513c	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c028eca9c8cfb7b8e15bc1a4573f7c41

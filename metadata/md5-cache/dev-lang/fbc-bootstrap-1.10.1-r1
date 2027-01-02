@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install
+DEPEND=sys-libs/ncurses:=
+DESCRIPTION=Bootstrap package for dev-lang/fbc
+EAPI=8
+HOMEPAGE=https://www.freebasic.net
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=FDL-1.2 GPL-2+ LGPL-2.1+
+RDEPEND=sys-libs/ncurses:=
+SLOT=0
+SRC_URI=https://github.com/freebasic/fbc/releases/download/1.10.1/FreeBASIC-1.10.1-source-bootstrap.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ed29709a057d023457491a943f72b03c

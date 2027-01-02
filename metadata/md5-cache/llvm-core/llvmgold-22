@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=LLVMgold plugin symlink for autoloading
+EAPI=8
+HOMEPAGE=https://llvm.org/
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=llvm-core/llvm:22[binutils-plugin] !llvm-core/llvm:0
+SLOT=0
+_md5_=f3c1f0708a0eca9c373a7c5e63598e53

@@ -1,0 +1,214 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.5
+	allocator-api2@0.2.21
+	anyhow@1.0.104
+	approx@0.5.1
+	atomic-waker@1.1.2
+	autocfg@1.5.1
+	base64@0.22.1
+	base64@0.23.1
+	bitflags@1.3.2
+	bitflags@2.13.2
+	bumpalo@3.20.3
+	by_address@1.2.1
+	bytes@1.12.1
+	castaway@0.2.4
+	cfg-if@1.0.5
+	chacha20@0.10.2
+	chrono@0.4.45
+	compact_str@0.9.1
+	convert_case@0.10.0
+	cpufeatures@0.3.1
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	darling@0.24.1
+	darling_core@0.24.1
+	darling_macro@0.24.1
+	deranged@0.5.9
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	displaydoc@0.2.7
+	document-features@0.2.12
+	either@1.19.0
+	equivalent@1.0.3
+	errno@0.3.14
+	foldhash@0.2.0
+	form_urlencoded@1.2.2
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-io@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.4.3
+	hashbrown@0.17.1
+	heck@0.5.0
+	http@1.5.0
+	http-body@1.1.0
+	http-body-util@0.1.5
+	httparse@1.10.1
+	hyper@1.12.0
+	hyper-util@0.1.21
+	icu_collections@2.4.0
+	icu_locale_core@2.4.0
+	icu_normalizer@2.4.0
+	icu_normalizer_data@2.4.0
+	icu_properties@2.4.0
+	icu_properties_data@2.4.0
+	icu_provider@2.4.0
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indoc@2.0.8
+	instability@0.3.14
+	ipnet@2.12.2
+	itertools@0.14.0
+	itoa@1.0.18
+	js-sys@0.3.107
+	kasuari@0.4.13
+	kvm-bindings@0.14.2
+	kvm-ioctls@0.25.1
+	libc@0.2.191
+	libm@0.2.16
+	line-clipping@0.3.8
+	linux-raw-sys@0.12.1
+	litemap@0.8.3
+	litrs@1.0.1
+	lock_api@0.4.14
+	log@0.4.35
+	lru@0.18.5
+	memchr@2.8.3
+	mio@1.2.4
+	num-conv@0.2.2
+	num-traits@0.2.19
+	num_threads@0.1.8
+	once_cell@1.21.4
+	palette@0.7.7
+	palette_derive@0.7.7
+	palette_math@0.7.7
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	portable-atomic@1.15.0
+	potential_utf@0.1.6
+	powerfmt@0.2.1
+	proc-macro2@1.0.107
+	qapi@0.15.0
+	qapi-codegen@0.11.3
+	qapi-parser@0.11.0
+	qapi-qmp@0.15.0
+	qapi-spec@0.3.2
+	quote@1.0.47
+	r-efi@6.0.0
+	rand@0.10.3
+	rand_core@0.10.1
+	ratatui@0.30.2
+	ratatui-core@0.1.2
+	ratatui-crossterm@0.1.2
+	ratatui-widgets@0.3.2
+	redox_syscall@0.5.18
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	reqwest@0.13.5
+	rustc_version@0.4.1
+	rustix@1.1.6
+	rustversion@1.0.23
+	ryu@1.0.23
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.154
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	slab@0.4.12
+	smallvec@1.16.4
+	socket2@0.6.5
+	stable_deref_trait@1.2.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.28.0
+	strum_macros@0.28.0
+	syn@2.0.119
+	syn@3.0.9
+	sync_wrapper@1.0.2
+	synstructure@0.14.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	time@0.3.55
+	time-core@0.1.9
+	tinystr@0.8.5
+	tokio@1.54.1
+	tower@0.5.3
+	tower-http@0.6.11
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.44
+	tracing-core@0.1.36
+	try-lock@0.2.5
+	tui-input@0.15.5
+	unicode-ident@1.0.27
+	unicode-segmentation@1.13.3
+	unicode-truncate@2.0.1
+	unicode-width@0.2.3
+	url@2.5.8
+	utf8_iter@1.1.0
+	utf_types@1.0.0
+	uuid@1.29.0
+	vmm-sys-util@0.15.0
+	want@0.3.2
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.130
+	wasm-bindgen-futures@0.4.80
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	web-sys@0.3.107
+	which@8.0.6
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	writeable@0.6.4
+	yoke@0.8.4
+	yoke-derive@0.8.4
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.8
+	zerotrie@0.2.5
+	zerovec@0.11.9
+	zerovec-derive@0.11.7
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="TUI for creating and managing virtual machines on Linux"
+HOMEPAGE="https://github.com/pythops/kudu"
+SRC_URI="
+	https://github.com/pythops/kudu/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3+"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD MIT Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	app-emulation/qemu
+	dev-libs/libisoburn
+	net-misc/passt
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,17 @@
+# yoiCore desktop: Wayfire with its panel, its settings program and a terminal
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/grim
+gui-apps/kanshi
+gui-apps/mako
+gui-apps/slurp
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/wcm
+gui-apps/wdisplays
+gui-apps/wf-shell
+gui-apps/wofi
+gui-libs/wayfire-plugins-extra
+gui-libs/xdg-desktop-portal-wlr
+gui-terms/alacritty
+gui-wm/wayfire

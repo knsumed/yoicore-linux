@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile install prepare unpack
+DESCRIPTION=Precise Super Nintendo core for RetroArch
+EAPI=7
+HOMEPAGE=https://github.com/libretro/bsnes-libretro
+INHERIT=libretro-core
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=GPL-3 ISC
+SLOT=0
+SRC_URI=https://github.com/libretro/bsnes-libretro/archive/8bed8ea19c7b052daba8dd78cb456d29a4718988.tar.gz -> libretro-bsnes-0_pre20261228.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	libretro-core	ae950968743a16d28d87ea74758f3d87	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3f089ad1900eda7ca339f8b2de035094

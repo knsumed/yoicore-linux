@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure install
+DEPEND=>=dev-lang/perl-5.6.1 dev-perl/perl-ldap dev-perl/URI virtual/perl-Digest-MD5 dev-perl/Authen-SASL
+DESCRIPTION=A general purpose LDAP editor
+EAPI=7
+HOMEPAGE=http://led.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-lang/perl-5.6.1 dev-perl/perl-ldap dev-perl/URI virtual/perl-Digest-MD5 dev-perl/Authen-SASL
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/led/led-1.111.tar.gz
+_md5_=1cbc14655b39ab1fe2e6f81b9c139668

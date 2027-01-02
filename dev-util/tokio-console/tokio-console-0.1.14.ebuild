@@ -1,0 +1,327 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.74.0"
+
+CRATES="
+	addr2line@0.25.1
+	adler2@2.0.1
+	aho-corasick@1.1.3
+	allocator-api2@0.2.21
+	anstream@0.6.20
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	anyhow@1.0.100
+	async-trait@0.1.89
+	atomic-waker@1.1.2
+	autocfg@1.5.0
+	automod@1.0.15
+	axum@0.8.5
+	axum-core@0.5.4
+	backtrace@0.3.76
+	base64@0.21.7
+	base64@0.22.1
+	bitflags@2.9.4
+	byteorder@1.5.0
+	bytes@1.10.1
+	cassowary@0.3.0
+	castaway@0.2.4
+	cfg-if@1.0.3
+	cfg_aliases@0.2.1
+	clap@4.5.48
+	clap_builder@4.5.48
+	clap_complete@4.5.58
+	clap_derive@4.5.47
+	clap_lex@0.7.5
+	color-eyre@0.6.5
+	color-spantrace@0.3.0
+	colorchoice@1.0.4
+	compact_str@0.8.1
+	content_inspector@0.2.4
+	convert_case@0.7.1
+	crc32fast@1.5.0
+	crossbeam-channel@0.5.15
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crossterm@0.28.1
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	derive_more@2.0.1
+	derive_more-impl@2.0.1
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	displaydoc@0.2.5
+	document-features@0.2.11
+	dunce@1.0.5
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	eyre@0.6.12
+	fastrand@2.3.0
+	filetime@0.2.26
+	fixedbitset@0.5.7
+	flate2@1.1.2
+	fnv@1.0.7
+	foldhash@0.1.5
+	form_urlencoded@1.2.2
+	futures@0.3.31
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-executor@0.3.31
+	futures-io@0.3.31
+	futures-macro@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	getrandom@0.2.16
+	getrandom@0.3.3
+	gimli@0.32.3
+	glob@0.3.3
+	h2@0.4.12
+	hashbrown@0.15.5
+	hashbrown@0.16.0
+	hdrhistogram@7.5.4
+	heck@0.5.0
+	http@1.3.1
+	http-body@1.0.1
+	http-body-util@0.1.3
+	httparse@1.10.1
+	httpdate@1.0.3
+	humantime@2.3.0
+	humantime-serde@1.1.1
+	hyper@1.7.0
+	hyper-timeout@0.5.2
+	hyper-util@0.1.17
+	icu_collections@2.0.0
+	icu_locale_core@2.0.0
+	icu_normalizer@2.0.0
+	icu_normalizer_data@2.0.0
+	icu_properties@2.0.1
+	icu_properties_data@2.0.1
+	icu_provider@2.0.0
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indenter@0.3.4
+	indexmap@2.11.4
+	indoc@2.0.6
+	instability@0.3.9
+	io-uring@0.7.10
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itertools@0.14.0
+	itoa@1.0.15
+	lazy_static@1.5.0
+	libc@0.2.176
+	libredox@0.1.10
+	linux-raw-sys@0.11.0
+	linux-raw-sys@0.4.15
+	litemap@0.8.0
+	litrs@0.4.2
+	lock_api@0.4.13
+	log@0.4.28
+	lru@0.12.5
+	matchers@0.2.0
+	matchit@0.8.4
+	memchr@2.7.6
+	memoffset@0.9.1
+	mime@0.3.17
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.0.4
+	multimap@0.10.1
+	nix@0.29.0
+	nom@7.1.3
+	normalize-line-endings@0.3.0
+	nu-ansi-term@0.50.1
+	num-traits@0.2.19
+	object@0.37.3
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	option-ext@0.2.0
+	os_pipe@1.2.2
+	owo-colors@4.2.3
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	paste@1.0.15
+	percent-encoding@2.3.2
+	petgraph@0.7.1
+	pin-project@1.1.10
+	pin-project-internal@1.1.10
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	potential_utf@0.1.3
+	prettyplease@0.2.37
+	proc-macro2@1.0.101
+	prost@0.14.1
+	prost-build@0.14.1
+	prost-derive@0.14.1
+	prost-types@0.14.1
+	quote@1.0.41
+	r-efi@5.3.0
+	ratatui@0.29.0
+	rayon@1.11.0
+	rayon-core@1.13.0
+	redox_syscall@0.5.17
+	redox_users@0.5.2
+	regex@1.11.3
+	regex-automata@0.4.11
+	regex-syntax@0.8.6
+	rustc-demangle@0.1.26
+	rustix@0.38.44
+	rustix@1.1.2
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.145
+	serde_spanned@1.0.2
+	sharded-slab@0.1.7
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.6
+	similar@2.7.0
+	slab@0.4.11
+	smallvec@1.15.1
+	snapbox@0.6.21
+	snapbox-macros@0.3.10
+	socket2@0.6.0
+	stable_deref_trait@1.2.0
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.106
+	sync_wrapper@1.0.2
+	synstructure@0.13.2
+	tempfile@3.23.0
+	terminal_size@0.4.3
+	thiserror@2.0.17
+	thiserror-impl@2.0.17
+	thread_local@1.1.9
+	tinystr@0.8.1
+	tokio@1.47.1
+	tokio-macros@2.5.0
+	tokio-stream@0.1.17
+	tokio-util@0.7.16
+	tokio-vsock@0.7.2
+	toml@0.9.7
+	toml_datetime@0.7.2
+	toml_edit@0.23.6
+	toml_parser@1.0.3
+	toml_writer@1.0.3
+	tonic@0.14.2
+	tonic-build@0.14.2
+	tonic-prost@0.14.2
+	tonic-prost-build@0.14.2
+	tonic-web@0.14.2
+	tower@0.5.2
+	tower-http@0.6.6
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-attributes@0.1.30
+	tracing-core@0.1.34
+	tracing-error@0.2.1
+	tracing-journald@0.3.1
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.20
+	try-lock@0.2.5
+	trycmd@0.15.10
+	unicode-ident@1.0.19
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	url@2.5.7
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	valuable@0.1.1
+	vsock@0.5.1
+	wait-timeout@0.2.1
+	walkdir@2.5.0
+	want@0.3.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasi@0.14.7+wasi-0.2.4
+	wasip2@1.0.1+wasi-0.2.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.1
+	windows-targets@0.52.6
+	windows-targets@0.53.4
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.13
+	wit-bindgen@0.46.0
+	writeable@0.6.1
+	yoke@0.8.0
+	yoke-derive@0.8.0
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.2
+	zerovec@0.11.4
+	zerovec-derive@0.11.1
+"
+
+inherit cargo
+
+DESCRIPTION="A debugger for async rust!"
+HOMEPAGE="https://github.com/tokio-rs/console"
+SRC_URI="
+	https://github.com/tokio-rs/console/archive/refs/tags/tokio-console-v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/console-tokio-console-v${PV}"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+BDEPEND="
+	dev-libs/protobuf
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_compile() {
+	cargo_src_compile --package tokio-console
+}
+
+src_install() {
+	cargo_src_install --path tokio-console
+	einstalldocs
+}

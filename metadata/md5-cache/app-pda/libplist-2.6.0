@@ -1,0 +1,12 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure install
+DESCRIPTION=Support library to deal with Apple Property Lists (Binary & XML)
+EAPI=8
+HOMEPAGE=https://libimobiledevice.org/
+IUSE=test
+KEYWORDS=amd64
+LICENSE=GPL-2+ LGPL-2.1+
+RESTRICT=!test? ( test )
+SLOT=0/4
+SRC_URI=https://github.com/libimobiledevice/libplist/releases/download/2.6.0/libplist-2.6.0.tar.bz2
+_md5_=14a924ab0e4d1bdfbf91a1c9496ef224

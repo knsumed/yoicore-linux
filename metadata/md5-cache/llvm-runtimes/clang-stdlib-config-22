@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Default C++ library configuration for clang
+EAPI=8
+HOMEPAGE=https://clang.llvm.org/
+IUSE=default-libcxx
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=default-libcxx? ( >=llvm-runtimes/libcxx-22[static-libs] ) !default-libcxx? ( sys-devel/gcc )
+SLOT=22
+_md5_=59ca8fa218f49442d0b1640be7144325

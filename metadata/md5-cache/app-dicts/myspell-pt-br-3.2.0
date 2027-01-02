@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Brazilian dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://pt-br.libreoffice.org/projetos/vero
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=LGPL-3 MPL-1.1
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/veroptbrv320aoc.oxt https://wiki.documentfoundation.org/images/f/ff/DicSin-BR.oxt -> myspell-pt-br-3.2.0-thes.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=ea5d5761a7d22e4f8cb7546c59898e31

@@ -1,0 +1,190 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	anyhow@1.0.58
+	async-trait@0.1.56
+	atty@0.2.14
+	autocfg@1.1.0
+	base64@0.13.0
+	bitflags@1.3.2
+	bumpalo@3.10.0
+	bytes@1.2.0
+	cc@1.0.73
+	cfg-if@1.0.0
+	chrono@0.4.19
+	clap@3.2.13
+	clap_complete@3.2.3
+	clap_derive@3.2.7
+	clap_lex@0.2.4
+	config@0.13.1
+	core-foundation@0.9.3
+	core-foundation-sys@0.8.3
+	dbus@0.9.6
+	dbus-tokio@0.7.5
+	directories-next@2.0.0
+	dirs-sys-next@0.1.2
+	encoding_rs@0.8.31
+	env_logger@0.9.0
+	fastrand@1.7.0
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	form_urlencoded@1.0.1
+	futures-channel@0.3.21
+	futures-core@0.3.21
+	futures-macro@0.3.21
+	futures-sink@0.3.21
+	futures-task@0.3.21
+	futures-util@0.3.21
+	getrandom@0.2.7
+	h2@0.3.13
+	hashbrown@0.12.3
+	heck@0.4.0
+	hermit-abi@0.1.19
+	hex@0.4.3
+	http@0.2.8
+	http-body@0.4.5
+	httparse@1.7.1
+	httpdate@1.0.2
+	humantime@2.1.0
+	hyper@0.14.20
+	hyper-rustls@0.23.0
+	hyper-tls@0.5.0
+	idna@0.2.3
+	indexmap@1.9.1
+	instant@0.1.12
+	ipnet@2.5.0
+	itoa@1.0.2
+	js-sys@0.3.58
+	lazy_static@1.4.0
+	libc@0.2.126
+	libdbus-sys@0.2.2
+	linked-hash-map@0.5.6
+	log@0.4.17
+	matches@0.1.9
+	memchr@2.5.0
+	mime@0.3.16
+	minimal-lexical@0.2.1
+	mio@0.8.4
+	native-tls@0.2.10
+	nom@7.1.1
+	num-integer@0.1.45
+	num-traits@0.2.15
+	once_cell@1.13.0
+	openssl@0.10.41
+	openssl-macros@0.1.0
+	openssl-probe@0.1.5
+	openssl-sys@0.9.75
+	os_str_bytes@6.2.0
+	pathdiff@0.2.1
+	percent-encoding@2.1.0
+	pin-project-lite@0.2.9
+	pin-utils@0.1.0
+	pkg-config@0.3.25
+	proc-macro-error@1.0.4
+	proc-macro-error-attr@1.0.4
+	proc-macro2@1.0.40
+	pure-rust-locales@0.5.6
+	quote@1.0.20
+	redox_syscall@0.2.13
+	redox_users@0.4.3
+	remove_dir_all@0.5.3
+	reqwest@0.11.11
+	ring@0.16.20
+	rustls@0.20.6
+	rustls-pemfile@1.0.0
+	ryu@1.0.10
+	schannel@0.1.20
+	sct@0.7.0
+	security-framework@2.6.1
+	security-framework-sys@2.6.1
+	serde@1.0.139
+	serde_derive@1.0.139
+	serde_json@1.0.82
+	serde_urlencoded@0.7.1
+	slab@0.4.7
+	socket2@0.4.4
+	spin@0.5.2
+	strsim@0.10.0
+	syn@1.0.98
+	tempfile@3.3.0
+	termcolor@1.1.3
+	terminal_size@0.1.17
+	textwrap@0.15.0
+	thiserror@1.0.31
+	thiserror-impl@1.0.31
+	tinyvec@1.6.0
+	tinyvec_macros@0.1.0
+	tokio@1.20.0
+	tokio-native-tls@0.3.0
+	tokio-rustls@0.23.4
+	tokio-util@0.7.3
+	tower-service@0.3.2
+	tracing@0.1.35
+	tracing-core@0.1.28
+	try-lock@0.2.3
+	unicode-bidi@0.3.8
+	unicode-ident@1.0.2
+	unicode-normalization@0.1.21
+	untrusted@0.7.1
+	url@2.2.2
+	vcpkg@0.2.15
+	version_check@0.9.4
+	want@0.3.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.81
+	wasm-bindgen-backend@0.2.81
+	wasm-bindgen-futures@0.4.31
+	wasm-bindgen-macro@0.2.81
+	wasm-bindgen-macro-support@0.2.81
+	wasm-bindgen-shared@0.2.81
+	web-sys@0.3.58
+	webpki@0.22.0
+	webpki-roots@0.22.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.5
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.36.1
+	windows_aarch64_msvc@0.36.1
+	windows_i686_gnu@0.36.1
+	windows_i686_msvc@0.36.1
+	windows_x86_64_gnu@0.36.1
+	windows_x86_64_msvc@0.36.1
+	winreg@0.10.1
+	yaml-rust@0.4.5
+"
+
+inherit cargo
+
+DESCRIPTION="Weather in the terminal with a segment layout"
+HOMEPAGE="https://github.com/gourlaysama/girouette"
+SRC_URI="
+	https://github.com/gourlaysama/girouette/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" BSD ISC MPL-2.0 Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+	sys-apps/dbus
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export OPENSSL_NO_VENDOR=1
+	cargo_src_configure
+}

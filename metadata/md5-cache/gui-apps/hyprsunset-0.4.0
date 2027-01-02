@@ -1,0 +1,14 @@
+BDEPEND=>=dev-util/hyprwayland-scanner-0.4.6 dev-util/wayland-scanner virtual/pkgconfig app-alternatives/ninja >=dev-build/cmake-3.28.5
+DEFINED_PHASES=compile configure install prepare test
+DEPEND=>=gui-libs/hyprutils-0.14.5:= >=dev-libs/hyprlang-0.6.8:= dev-libs/wayland >=dev-libs/hyprland-protocols-0.8.0 dev-libs/wayland-protocols
+DESCRIPTION=Blue light filter for Hyprland
+EAPI=8
+HOMEPAGE=https://github.com/hyprwm/hyprsunset
+INHERIT=cmake
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=gui-libs/hyprutils-0.14.5:= >=dev-libs/hyprlang-0.6.8:= dev-libs/wayland
+SLOT=0
+SRC_URI=https://github.com/hyprwm/hyprsunset/archive/refs/tags/v0.4.0.tar.gz -> hyprsunset-0.4.0.gh.tar.gz
+_eclasses_=cmake	3530055400d05e64deaba3042af30af6	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=7ce40c2b924e6d5b1284c4225dd81e56

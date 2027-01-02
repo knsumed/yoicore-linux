@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=The note that keeps pip out of the Python of the system
+EAPI=8
+HOMEPAGE=https://peps.python.org/pep-0668/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!dev-python/gentoo-common
+SLOT=0
+_md5_=023080f25a9c4c83b9e99374aa8e5dbf

@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Copyright 1999-2024 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+command="/usr/bin/goaccess"
+name="GoAccess"
+description="Real-time web log analyzer"
+config="${CONFIG:-/etc/goaccess/goaccess.conf}"
+command_args="--real-time-html --daemonize -p $config ${OPTS}"
+pidfile="/run/goaccess/${RC_SVCNAME}.pid"
+start_stop_daemon_args="-q"
+
+start_pre() {
+	local log="$(sed -n 's/^log-file[[:space:]]*//p' "${config}" | head -n1)"
+	[ -n "${log}" ] || case " ${OPTS}" in *" -f"*|*" --log-file"*) return 0 ;; esac
+	[ -r "${log}" ] && return 0
+	eerror "${log:-The log} is missing: set log-file and log-format in ${config} to those of your web server"
+	return 1
+}
+
+depend() {
+	need net
+}

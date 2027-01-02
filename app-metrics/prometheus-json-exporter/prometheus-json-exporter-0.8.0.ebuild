@@ -1,0 +1,148 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit go-module
+
+DESCRIPTION="Prometheus exporter which scrapes remote JSON by JSONPath"
+HOMEPAGE="https://github.com/prometheus-community/json_exporter"
+
+EGO_SUM=(
+	"dario.cat/mergo v1.0.1"
+	"dario.cat/mergo v1.0.1/go.mod"
+	"github.com/Masterminds/goutils v1.1.1"
+	"github.com/Masterminds/goutils v1.1.1/go.mod"
+	"github.com/Masterminds/semver/v3 v3.4.0"
+	"github.com/Masterminds/semver/v3 v3.4.0/go.mod"
+	"github.com/Masterminds/sprig/v3 v3.3.0"
+	"github.com/Masterminds/sprig/v3 v3.3.0/go.mod"
+	"github.com/alecthomas/kingpin/v2 v2.4.0"
+	"github.com/alecthomas/kingpin/v2 v2.4.0/go.mod"
+	"github.com/alecthomas/units v0.0.0-20240927000941-0f3dac36c52b"
+	"github.com/alecthomas/units v0.0.0-20240927000941-0f3dac36c52b/go.mod"
+	"github.com/beorn7/perks v1.0.1"
+	"github.com/beorn7/perks v1.0.1/go.mod"
+	"github.com/cespare/xxhash/v2 v2.3.0"
+	"github.com/cespare/xxhash/v2 v2.3.0/go.mod"
+	"github.com/coreos/go-systemd/v22 v22.7.0"
+	"github.com/coreos/go-systemd/v22 v22.7.0/go.mod"
+	"github.com/davecgh/go-spew v1.1.0/go.mod"
+	"github.com/davecgh/go-spew v1.1.1"
+	"github.com/davecgh/go-spew v1.1.1/go.mod"
+	"github.com/frankban/quicktest v1.14.6"
+	"github.com/frankban/quicktest v1.14.6/go.mod"
+	"github.com/golang-jwt/jwt/v5 v5.3.1"
+	"github.com/golang-jwt/jwt/v5 v5.3.1/go.mod"
+	"github.com/google/go-cmp v0.7.0"
+	"github.com/google/go-cmp v0.7.0/go.mod"
+	"github.com/google/uuid v1.6.0"
+	"github.com/google/uuid v1.6.0/go.mod"
+	"github.com/huandu/xstrings v1.5.0"
+	"github.com/huandu/xstrings v1.5.0/go.mod"
+	"github.com/jpillora/backoff v1.0.0"
+	"github.com/jpillora/backoff v1.0.0/go.mod"
+	"github.com/klauspost/compress v1.19.1"
+	"github.com/klauspost/compress v1.19.1/go.mod"
+	"github.com/kr/pretty v0.3.1"
+	"github.com/kr/pretty v0.3.1/go.mod"
+	"github.com/kr/text v0.2.0"
+	"github.com/kr/text v0.2.0/go.mod"
+	"github.com/kylelemons/godebug v1.1.0"
+	"github.com/kylelemons/godebug v1.1.0/go.mod"
+	"github.com/mdlayher/socket v0.6.0"
+	"github.com/mdlayher/socket v0.6.0/go.mod"
+	"github.com/mdlayher/vsock v1.3.0"
+	"github.com/mdlayher/vsock v1.3.0/go.mod"
+	"github.com/mitchellh/copystructure v1.2.0"
+	"github.com/mitchellh/copystructure v1.2.0/go.mod"
+	"github.com/mitchellh/reflectwalk v1.0.2"
+	"github.com/mitchellh/reflectwalk v1.0.2/go.mod"
+	"github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822"
+	"github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod"
+	"github.com/mwitkow/go-conntrack v0.0.0-20190716064945-2f068394615f"
+	"github.com/mwitkow/go-conntrack v0.0.0-20190716064945-2f068394615f/go.mod"
+	"github.com/pmezard/go-difflib v1.0.0"
+	"github.com/pmezard/go-difflib v1.0.0/go.mod"
+	"github.com/prometheus/client_golang v1.24.1"
+	"github.com/prometheus/client_golang v1.24.1/go.mod"
+	"github.com/prometheus/client_model v0.6.2"
+	"github.com/prometheus/client_model v0.6.2/go.mod"
+	"github.com/prometheus/common v0.70.1"
+	"github.com/prometheus/common v0.70.1/go.mod"
+	"github.com/prometheus/exporter-toolkit v0.17.1"
+	"github.com/prometheus/exporter-toolkit v0.17.1/go.mod"
+	"github.com/prometheus/procfs v0.21.1"
+	"github.com/prometheus/procfs v0.21.1/go.mod"
+	"github.com/rogpeppe/go-internal v1.9.0"
+	"github.com/rogpeppe/go-internal v1.9.0/go.mod"
+	"github.com/shopspring/decimal v1.4.0"
+	"github.com/shopspring/decimal v1.4.0/go.mod"
+	"github.com/spf13/cast v1.7.0"
+	"github.com/spf13/cast v1.7.0/go.mod"
+	"github.com/stretchr/objx v0.1.0/go.mod"
+	"github.com/stretchr/objx v0.4.0/go.mod"
+	"github.com/stretchr/objx v0.5.0/go.mod"
+	"github.com/stretchr/objx v0.5.2/go.mod"
+	"github.com/stretchr/testify v1.7.1/go.mod"
+	"github.com/stretchr/testify v1.8.0/go.mod"
+	"github.com/stretchr/testify v1.8.4/go.mod"
+	"github.com/stretchr/testify v1.9.0/go.mod"
+	"github.com/stretchr/testify v1.11.1"
+	"github.com/stretchr/testify v1.11.1/go.mod"
+	"github.com/xhit/go-str2duration/v2 v2.1.0"
+	"github.com/xhit/go-str2duration/v2 v2.1.0/go.mod"
+	"go.uber.org/goleak v1.3.0"
+	"go.uber.org/goleak v1.3.0/go.mod"
+	"go.yaml.in/yaml/v2 v2.4.4"
+	"go.yaml.in/yaml/v2 v2.4.4/go.mod"
+	"golang.org/x/crypto v0.54.0"
+	"golang.org/x/crypto v0.54.0/go.mod"
+	"golang.org/x/net v0.57.0"
+	"golang.org/x/net v0.57.0/go.mod"
+	"golang.org/x/oauth2 v0.36.0"
+	"golang.org/x/oauth2 v0.36.0/go.mod"
+	"golang.org/x/sync v0.22.0"
+	"golang.org/x/sync v0.22.0/go.mod"
+	"golang.org/x/sys v0.47.0"
+	"golang.org/x/sys v0.47.0/go.mod"
+	"golang.org/x/text v0.40.0"
+	"golang.org/x/text v0.40.0/go.mod"
+	"golang.org/x/time v0.15.0"
+	"golang.org/x/time v0.15.0/go.mod"
+	"google.golang.org/protobuf v1.36.11"
+	"google.golang.org/protobuf v1.36.11/go.mod"
+	"gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod"
+	"gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod"
+	"gopkg.in/yaml.v3 v3.0.1"
+	"gopkg.in/yaml.v3 v3.0.1/go.mod"
+	"k8s.io/client-go v0.35.3"
+	"k8s.io/client-go v0.35.3/go.mod"
+)
+go-module_set_globals
+
+SRC_URI="
+	https://github.com/prometheus-community/json_exporter/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${EGO_SUM_SRC_URI}
+"
+S="${WORKDIR}/json_exporter-${PV}"
+
+LICENSE="Apache-2.0"
+# Dependent module licenses
+LICENSE+=" BSD ISC MIT"
+SLOT="0"
+KEYWORDS="amd64"
+
+BDEPEND="
+	>=dev-lang/go-1.25.0
+"
+
+src_compile() {
+	mkdir -p "${S}"/bin || die
+	ego build -o "${S}"/bin/${PN} .
+}
+
+src_install() {
+	dobin bin/*
+	einstalldocs
+}

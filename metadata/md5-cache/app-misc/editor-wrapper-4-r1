@@ -1,0 +1,8 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Wrapper scripts that will execute EDITOR or PAGER
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+_md5_=e81ae6edfded25fe7e1e12921a4570aa

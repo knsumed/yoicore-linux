@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DEPEND=app-arch/bzip2 virtual/zlib:= virtual/libiconv
+DESCRIPTION=Extract ALZ archives
+EAPI=8
+HOMEPAGE=http://kippler.com/win/unalz/
+KEYWORDS=amd64
+LICENSE=ZLIB
+RDEPEND=app-arch/bzip2 virtual/zlib:= virtual/libiconv
+SLOT=0
+SRC_URI=mirror://debian/pool/main/u/unalz/unalz_0.65.orig.tar.gz -> unalz-0.65.tgz
+_md5_=9535b1d151f570068f2e50336990431e

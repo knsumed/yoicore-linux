@@ -1,0 +1,84 @@
+yoiCore: without a PulseAudio server the reconnect called itself until the
+stack was full; the mixer module runs inside the desktop, so all of it crashed.
+Retry from the main loop instead, also at the start: PipeWire is started by the
+session after the modules are loaded
+--- a/src/modules/mixer/lib/epulse.c
++++ b/src/modules/mixer/lib/epulse.c
+@@ -510,6 +510,7 @@
+ }
+ 
+ static Eina_Bool _epulse_connect(void *data);
++static Ecore_Timer *_retry = NULL;
+ 
+ static void
+ _epulse_pa_state_cb(pa_context *context, void *data)
+@@ -579,7 +580,10 @@
+       case PA_CONTEXT_FAILED:
+          WRN("PA_CONTEXT_FAILED");
+          ecore_event_add(DISCONNECTED, NULL, NULL, NULL);
+-         _epulse_connect(data);
++         /* From the main loop: without a server this callback runs inside
++            pa_context_connect(). */
++         if (!_retry)
++           _retry = ecore_timer_add(1.0, _epulse_connect, data);
+          return;
+ 
+       case PA_CONTEXT_TERMINATED:
+@@ -597,6 +601,11 @@
+    pa_proplist *proplist;
+    Epulse_Context *c = data;
+ 
++   if (c->context)
++     {
++        pa_context_unref(c->context);
++        c->context = NULL;
++     }
+    proplist = pa_proplist_new();
+    pa_proplist_sets(proplist, PA_PROP_APPLICATION_NAME, "Efl Volume Control");
+    pa_proplist_sets(proplist, PA_PROP_APPLICATION_ID,
+@@ -617,6 +626,7 @@
+      }
+ 
+    pa_proplist_free(proplist);
++   _retry = NULL;
+    return ECORE_CALLBACK_DONE;
+ 
+  err:
+@@ -656,18 +666,15 @@
+ 
+    /* The reason of compares with EINA_TRUE is because ECORE_CALLBACK_RENEW 
+       is EINA_TRUE. The function _epulse_connect returns ECORE_CALLBACK_RENEW
+-      when could not connect to pulse.
++      when could not connect to pulse. The sound server can start after the
++      desktop, so keep trying.
+    */
+-   if (_epulse_connect(ctx) == EINA_TRUE)
+-      goto err;
++   if ((_epulse_connect(ctx) == EINA_TRUE) && (!_retry))
++      _retry = ecore_timer_add(1.0, _epulse_connect, ctx);
+ 
+  end:
+    _init_count++;
+    return _init_count;
+-
+- err:
+-   free(ctx);
+-   return 0;
+ }
+ 
+ void
+@@ -680,7 +687,13 @@
+    if (_init_count > 0)
+       return;
+ 
+-   pa_context_unref(ctx->context);
++   if (_retry)
++     {
++        ecore_timer_del(_retry);
++        _retry = NULL;
++     }
++   if (ctx->context)
++     pa_context_unref(ctx->context);
+    free(ctx);
+    ctx = NULL;
+ }

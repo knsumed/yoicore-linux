@@ -1,0 +1,16 @@
+# yoiCore desktop: mango (package mangowm, before that maomaowm) with a panel, and the launcher and terminal of its default configuration
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/grim
+gui-apps/kanshi
+gui-apps/mako
+gui-apps/slurp
+gui-apps/swaybg
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/waybar
+gui-apps/wdisplays
+gui-libs/xdg-desktop-portal-wlr
+gui-terms/foot
+gui-wm/mangowm
+x11-misc/rofi

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install unpack
+DESCRIPTION=Updated config.sub and config.guess file from GNU
+EAPI=8
+HOMEPAGE=https://savannah.gnu.org/projects/config
+KEYWORDS=amd64
+LICENSE=GPL-3+-with-autoconf-exception
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/base-system/gnuconfig/gnuconfig-20260517.tar.xz
+_md5_=db9b8fc5a69ac2442a8d33408e8a82e2

@@ -1,0 +1,16 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=dev-libs/libpcre2 test? ( dev-util/cmocka )
+DESCRIPTION=Generate help for Makefile
+EAPI=7
+HOMEPAGE=https://github.com/oz123/mh
+INHERIT=toolchain-funcs
+IUSE=test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/libpcre2
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/oz123/mh/archive/refs/tags/v1.4.1.tar.gz -> mh-1.4.1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9cf9af821115c920076abd4a66658d57

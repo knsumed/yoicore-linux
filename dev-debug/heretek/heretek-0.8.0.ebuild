@@ -1,0 +1,264 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	ansi-to-tui@7.0.0
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.100
+	arborium@2.1.1
+	arborium-c@2.1.0
+	arborium-cpp@2.1.0
+	arborium-highlight@2.1.0
+	arborium-rust@2.1.0
+	arborium-sysroot@2.1.0
+	arborium-theme@2.1.0
+	arborium-tree-sitter@2.1.0
+	autocfg@1.5.0
+	backon@1.6.0
+	base64@0.22.1
+	bitflags@2.10.0
+	bitvec@1.0.1
+	block-buffer@0.10.4
+	bumpalo@3.19.0
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.46
+	cfg-if@1.0.4
+	chrono@0.4.42
+	clap@4.5.52
+	clap-cargo@0.18.3
+	clap_builder@4.5.52
+	clap_derive@4.5.49
+	clap_lex@0.7.6
+	colorchoice@1.0.4
+	compact_str@0.8.1
+	console@0.15.11
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crc32fast@1.5.0
+	crossterm@0.28.1
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.7
+	darling@0.20.11
+	darling@0.21.3
+	darling_core@0.20.11
+	darling_core@0.21.3
+	darling_macro@0.20.11
+	darling_macro@0.21.3
+	deku@0.20.0
+	deku_derive@0.20.0
+	digest@0.10.7
+	displaydoc@0.2.5
+	dlmalloc@0.2.12
+	either@1.15.0
+	encode_unicode@1.0.0
+	env_filter@0.1.4
+	env_logger@0.11.8
+	equivalent@1.0.2
+	errno@0.3.14
+	evalexpr@13.0.0
+	fastrand@2.3.0
+	find-msvc-tools@0.1.5
+	flate2@1.1.5
+	fnv@1.0.7
+	foldhash@0.1.5
+	form_urlencoded@1.2.2
+	funty@2.0.0
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-macro@0.3.31
+	futures-task@0.3.31
+	futures-timer@3.0.3
+	futures-util@0.3.31
+	generic-array@0.14.7
+	getrandom@0.2.16
+	glob@0.3.3
+	gloo-timers@0.3.0
+	hashbrown@0.15.5
+	hashbrown@0.16.0
+	heck@0.5.0
+	hex@0.4.3
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.1
+	icu_properties_data@2.1.1
+	icu_provider@2.1.1
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indexmap@2.12.0
+	indoc@2.0.7
+	insta@1.43.2
+	instability@0.3.9
+	is_terminal_polyfill@1.70.2
+	itertools@0.13.0
+	itoa@1.0.15
+	jiff@0.2.16
+	jiff-static@0.2.16
+	js-sys@0.3.82
+	libc@0.2.177
+	linux-raw-sys@0.4.15
+	litemap@0.8.1
+	lock_api@0.4.14
+	log@0.4.28
+	lru@0.12.5
+	memchr@2.7.6
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.1.0
+	no_std_io2@0.9.1
+	nom@7.1.3
+	num-traits@0.2.19
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	portable-atomic@1.11.1
+	portable-atomic-util@0.2.4
+	potential_utf@0.1.4
+	proc-macro-crate@3.4.0
+	proc-macro2@1.0.103
+	quote@1.0.42
+	radium@0.7.0
+	ratatui@0.29.0
+	redox_syscall@0.5.18
+	regex@1.12.2
+	regex-automata@0.4.13
+	regex-syntax@0.8.8
+	relative-path@1.9.3
+	ring@0.17.14
+	rstest@0.26.1
+	rstest_macros@0.26.1
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustls@0.23.35
+	rustls-pki-types@1.13.0
+	rustls-webpki@0.103.8
+	rustversion@1.0.22
+	ryu@1.0.20
+	scopeguard@1.2.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	sha2@0.10.9
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.6
+	simd-adler32@0.3.7
+	simdutf8@0.1.5
+	similar@2.7.0
+	slab@0.4.11
+	smallvec@1.15.1
+	stable_deref_trait@1.2.1
+	static_assertions@1.1.0
+	streaming-iterator@0.1.9
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	subtle@2.6.1
+	syn@2.0.110
+	synstructure@0.13.2
+	tap@1.0.1
+	test-assets-ureq@0.3.0
+	thiserror@1.0.69
+	thiserror-impl@1.0.69
+	tinystr@0.8.2
+	tokio@1.48.0
+	toml_datetime@0.7.3
+	toml_edit@0.23.7
+	toml_parser@1.0.4
+	tree-sitter-language@0.1.6
+	tui-input@0.14.0
+	typenum@1.19.0
+	unicode-ident@1.0.22
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	untrusted@0.9.0
+	ureq@2.12.1
+	url@2.5.7
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	version_check@0.9.5
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.105
+	wasm-bindgen-macro@0.2.105
+	wasm-bindgen-macro-support@0.2.105
+	wasm-bindgen-shared@0.2.105
+	webpki-roots@0.26.11
+	webpki-roots@1.0.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.13
+	writeable@0.6.2
+	wyz@0.5.1
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.2
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+"
+
+inherit cargo
+
+DESCRIPTION="A GDB TUI Dashboard"
+HOMEPAGE="https://github.com/wcampbell0x2a/heretek"
+SRC_URI="
+	https://github.com/wcampbell0x2a/heretek/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" AGPL-3 Apache-2.0 BSD CDLA-Permissive-2.0 ISC MIT Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	dev-debug/gdb
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

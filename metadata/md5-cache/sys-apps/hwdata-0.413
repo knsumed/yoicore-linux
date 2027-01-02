@@ -1,0 +1,12 @@
+DEFINED_PHASES=configure
+DESCRIPTION=Hardware identification and configuration data
+EAPI=8
+HOMEPAGE=https://github.com/vcrhonek/hwdata
+INHERIT=edo
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/vcrhonek/hwdata/archive/refs/tags/v0.413.tar.gz -> hwdata-0.413.tar.gz
+_eclasses_=edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831
+_md5_=2f3628506f624070f5ba2d717b943094

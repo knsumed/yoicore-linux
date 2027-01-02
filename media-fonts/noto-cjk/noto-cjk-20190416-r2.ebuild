@@ -1,0 +1,31 @@
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=7
+
+COMMIT="be6c059ac1587e556e2412b27f5155c8eb3ddbe6"
+inherit font
+
+DESCRIPTION="Google's CJK font family"
+HOMEPAGE="https://fonts.google.com/noto https://github.com/notofonts/noto-cjk"
+SRC_URI="https://github.com/notofonts/noto-cjk/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/${PN}-${COMMIT}"
+
+LICENSE="OFL-1.1"
+SLOT="0"
+KEYWORDS="amd64"
+IUSE=""
+
+RESTRICT="binchecks strip"
+
+FONT_CONF=( "${FILESDIR}/70-noto-cjk.conf" ) # From ArchLinux
+FONT_SUFFIX="ttc"
+
+src_install() {
+	# yoiCore: in every desktop, so Regular and Bold only: 88 of 294 MiB.
+	find . -name '*.ttc' ! -name '*-Regular.ttc' ! -name '*-Bold.ttc' -delete || die
+	font_src_install
+	# yoiCore: enabled, or Japanese and Chinese get the Korean shapes. Before
+	# 65-nonlatin.conf, which puts the Korean font first.
+	dosym ../conf.avail/70-noto-cjk.conf /etc/fonts/conf.d/64-noto-cjk.conf
+}

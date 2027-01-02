@@ -1,0 +1,12 @@
+BDEPEND=dev-util/gtk-update-icon-cache
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Flat, colourful icon theme with circular folders
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Tela-circle-icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Tela-circle-icon-theme/archive/refs/tags/2026-07-07.tar.gz -> tela-circle-icon-theme-20260707.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=7199962dd5618660c2ba273f8eeb379f

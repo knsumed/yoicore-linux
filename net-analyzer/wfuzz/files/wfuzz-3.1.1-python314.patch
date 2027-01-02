@@ -1,0 +1,114 @@
+yoiCore: Python 3.14 has no imp, pipes, distutils and cElementTree, setuptools no pkg_resources.
+
+diff -ur a/src/wfuzz/externals/moduleman/loader.py b/src/wfuzz/externals/moduleman/loader.py
+--- a/src/wfuzz/externals/moduleman/loader.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/externals/moduleman/loader.py	2026-12-31 06:57:15.170323612 +0000
+@@ -1,6 +1,6 @@
+ import inspect
+ import logging
+-import imp
++import importlib.util
+ import os.path
+ 
+ 
+@@ -54,12 +54,14 @@
+ 
+         dirname, filename = os.path.split(filename)
+         fn = os.path.splitext(filename)[0]
+-        exten_file = None
+         module = None
+ 
+         try:
+-            exten_file, filename, description = imp.find_module(fn, [dirname])
+-            module = imp.load_module(fn, exten_file, filename, description)
++            filename = os.path.join(dirname, fn + ".py")
++            spec = importlib.util.spec_from_file_location(fn, filename)
++            loaded = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(loaded)
++            module = loaded
+         except ImportError as msg:
+             self.__logger.critical(
+                 "__load_py_from_file. Filename: %s Exception, msg=%s" % (filename, msg)
+@@ -73,9 +75,6 @@
+             )
+             # raise msg
+             pass
+-        finally:
+-            if exten_file:
+-                exten_file.close()
+ 
+         if module is None:
+             return
+diff -ur a/src/wfuzz/helpers/file_func.py b/src/wfuzz/helpers/file_func.py
+--- a/src/wfuzz/helpers/file_func.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/helpers/file_func.py	2026-12-31 06:57:15.170490587 +0000
+@@ -1,7 +1,6 @@
+ import os
+ import sys
+ import re
+-import pkg_resources
+ 
+ from chardet.universaldetector import UniversalDetector
+ import chardet
+@@ -15,7 +14,7 @@
+ 
+     filter_help_text = None
+     try:
+-        fname = pkg_resources.resource_filename("wfuzz", FILTER_HELP_FILE)
++        fname = get_path(os.path.join("..", FILTER_HELP_FILE))
+         filter_help_text = open(fname).read()
+     except IOError:
+         filter_help_text = open(get_path(FILTER_HELP_DEV_FILE)).read()
+diff -ur a/src/wfuzz/plugin_api/base.py b/src/wfuzz/plugin_api/base.py
+--- a/src/wfuzz/plugin_api/base.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/plugin_api/base.py	2026-12-31 06:57:15.188708649 +0000
+@@ -10,7 +10,6 @@
+ 
+ import sys
+ import os
+-from distutils import util
+ 
+ # python 2 and 3: iterator
+ from builtins import object
+@@ -74,7 +73,7 @@
+         )
+ 
+     def _bool(self, value):
+-        return bool(util.strtobool(value))
++        return value.lower() in ("y", "yes", "t", "true", "on", "1")
+ 
+ 
+ class BasePrinter:
+diff -ur a/src/wfuzz/plugins/payloads/burpitem.py b/src/wfuzz/plugins/payloads/burpitem.py
+--- a/src/wfuzz/plugins/payloads/burpitem.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/plugins/payloads/burpitem.py	2026-12-31 06:57:15.170574558 +0000
+@@ -4,7 +4,7 @@
+ from wfuzz.fuzzrequest import FuzzRequest
+ from wfuzz.plugin_api.base import BasePayload
+ from wfuzz.helpers.obj_dyn import rgetattr
+-import xml.etree.cElementTree as ET
++import xml.etree.ElementTree as ET
+ from base64 import b64decode
+ 
+ 
+diff -ur a/src/wfuzz/plugins/scripts/screenshot.py b/src/wfuzz/plugins/scripts/screenshot.py
+--- a/src/wfuzz/plugins/scripts/screenshot.py	2026-01-21 15:28:31.000000000 +0000
++++ b/src/wfuzz/plugins/scripts/screenshot.py	2026-12-31 06:57:15.170629404 +0000
+@@ -3,7 +3,7 @@
+ 
+ import subprocess
+ import tempfile
+-import pipes
++import shlex
+ import os
+ import re
+ 
+@@ -42,7 +42,7 @@
+         subprocess.call(
+             [
+                 "cutycapt",
+-                "--url=%s" % pipes.quote(fuzzresult.url),
++                "--url=%s" % shlex.quote(fuzzresult.url),
+                 "--out=%s" % filename,
+                 "--insecure",
+                 "--print-backgrounds=on",

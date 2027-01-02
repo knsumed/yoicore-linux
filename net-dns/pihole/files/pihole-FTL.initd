@@ -1,0 +1,33 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="DNS server that blocks advertisements"
+command="/usr/bin/pihole-FTL"
+command_args="-f"
+command_user="pihole:pihole"
+command_background="true"
+# its own pid file is /run/pihole-FTL.pid
+pidfile="/run/openrc-pihole-FTL.pid"
+capabilities="^cap_net_bind_service,^cap_net_raw,^cap_net_admin,^cap_sys_nice,^cap_chown,^cap_sys_time"
+retry="TERM/60/KILL/5"
+extra_started_commands="reload"
+
+depend() {
+	need net
+	provide dns
+}
+
+start_pre() {
+	checkpath --directory --owner "${command_user}" /run/pihole
+	/usr/share/pihole/pihole-FTL-prestart.sh
+}
+
+stop_post() {
+	/usr/share/pihole/pihole-FTL-poststop.sh
+}
+
+reload() {
+	ebegin "Reloading ${RC_SVCNAME}"
+	start-stop-daemon --signal HUP --pidfile "${pidfile}"
+	eend $?
+}

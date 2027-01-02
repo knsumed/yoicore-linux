@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Scans the shares of a SMB/NetBIOS network
+EAPI=8
+HOMEPAGE=http://nmbscan.g76r.eu/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-alternatives/awk net-dns/bind net-fs/samba net-misc/iputils sys-apps/net-tools
+SLOT=0
+SRC_URI=http://nmbscan.g76r.eu/down/nmbscan-1.2.5.tar.gz
+_md5_=1db3d8924ca31dea2228b6a2bbaa655a

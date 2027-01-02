@@ -1,0 +1,139 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.3
+	anstream@0.6.18
+	anstyle@1.0.10
+	anstyle-parse@0.2.6
+	anstyle-query@1.1.2
+	anstyle-wincon@3.0.7
+	anyhow@1.0.98
+	autocfg@1.4.0
+	bitflags@2.9.0
+	camino@1.2.1
+	cargo-platform@0.3.1
+	cargo_metadata@0.23.1
+	cfg-if@1.0.0
+	cfg_aliases@0.2.1
+	clap@4.5.37
+	clap_builder@4.5.37
+	clap_derive@4.5.32
+	clap_lex@0.7.4
+	colorchoice@1.0.3
+	comma@1.0.0
+	console@0.15.11
+	console@0.16.1
+	convert_case@0.10.0
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	derive_more@2.1.0
+	derive_more-impl@2.1.0
+	document-features@0.2.12
+	dyn-clone@1.0.19
+	encode_unicode@1.0.0
+	env_home@0.1.0
+	equivalent@1.0.2
+	errno@0.3.11
+	fastrand@2.3.0
+	fuzzy-matcher@0.3.7
+	getrandom@0.3.2
+	hashbrown@0.16.1
+	heck@0.5.0
+	indexmap@2.12.1
+	inquire@0.9.1
+	insta@1.42.2
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.15
+	libc@0.2.172
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.9.4
+	litrs@1.0.0
+	lock_api@0.4.12
+	log@0.4.27
+	memchr@2.7.4
+	mio@1.0.4
+	nix@0.30.1
+	once_cell@1.21.3
+	parking_lot@0.12.3
+	parking_lot_core@0.9.10
+	pin-project@1.1.10
+	pin-project-internal@1.1.10
+	proc-macro2@1.0.95
+	quote@1.0.40
+	r-efi@5.2.0
+	redox_syscall@0.5.11
+	regex@1.11.1
+	regex-automata@0.4.9
+	regex-syntax@0.8.5
+	rexpect@0.6.2
+	rustc_version@0.4.1
+	rustix@1.0.5
+	rustversion@1.0.22
+	ryu@1.0.20
+	scopeguard@1.2.0
+	semver@1.0.26
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.145
+	signal-hook@0.3.17
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.5
+	similar@2.7.0
+	smallvec@1.15.0
+	strsim@0.11.1
+	syn@2.0.100
+	tempfile@3.19.1
+	thiserror@2.0.12
+	thiserror-impl@2.0.12
+	thread_local@1.1.8
+	toml_datetime@0.7.3
+	toml_edit@0.23.9
+	toml_parser@1.0.4
+	toml_writer@1.0.4
+	unicode-ident@1.0.18
+	unicode-segmentation@1.12.0
+	unicode-width@0.2.0
+	utf8parse@0.2.2
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	which@8.0.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-link@0.2.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.14
+	winsafe@0.0.19
+	wit-bindgen-rt@0.39.0
+"
+
+inherit cargo
+
+DESCRIPTION="Cargo subcommand for configuring Cargo profile"
+HOMEPAGE="https://github.com/Kobzol/cargo-wizard"
+SRC_URI="
+	https://github.com/Kobzol/cargo-wizard/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

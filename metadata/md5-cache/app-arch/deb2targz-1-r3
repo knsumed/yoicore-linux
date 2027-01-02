@@ -1,0 +1,10 @@
+DEFINED_PHASES=install unpack
+DESCRIPTION=Convert a .deb file to a .tar.gz archive
+EAPI=7
+HOMEPAGE=http://www.miketaylor.org.uk/tech/deb/
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=dev-lang/perl
+SLOT=0
+SRC_URI=http://www.miketaylor.org.uk/tech/deb/deb2targz
+_md5_=ad4d25ebc19fc1be63a99fd7af23a94b

@@ -1,0 +1,26 @@
+A session that starts without an adapter stored "Bluetooth off", and switched off the
+adapter that came later.
+
+diff --git a/src/Services/Manager.vala b/src/Services/Manager.vala
+index 0b9f757..c2b5e21 100644
+--- a/src/Services/Manager.vala
++++ b/src/Services/Manager.vala
+@@ -269,12 +269,14 @@ public class Bluetooth.ObjectManager : Object {
+             }
+         }
+ 
+-        if (active != is_powered) {
+-            is_powered = active;
++        if (active == is_powered) {
++            return;
+         }
++        is_powered = active;
+ 
+-        if (settings.get_boolean ("enabled") != is_powered) {
+-            settings.set_boolean ("enabled", is_powered);
++        // Only a switch that was turned: no adapter, or one that is just starting, is not "off".
++        if ((active || !adapters.is_empty) && settings.get_boolean ("enabled") != active) {
++            settings.set_boolean ("enabled", active);
+         }
+     }
+ 

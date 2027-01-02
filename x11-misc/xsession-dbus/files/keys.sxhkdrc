@@ -1,0 +1,16 @@
+XF86AudioRaiseVolume
+	wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+XF86AudioLowerVolume
+	wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+XF86AudioMute
+	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+XF86AudioMicMute
+	wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+XF86MonBrightnessUp
+	brightnessctl set 5%+
+XF86MonBrightnessDown
+	brightnessctl set 5%-
+XF86Audio{Play,Pause,Next,Prev,Stop}
+	playerctl {play-pause,play-pause,next,previous,stop}
+Print
+	if command -v gnome-screenshot; then gnome-screenshot -i; else scrot "$HOME/Screenshot %Y-%m-%d %H-%M-%S.png"; fi

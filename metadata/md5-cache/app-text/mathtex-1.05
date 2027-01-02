@@ -1,0 +1,14 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=compile install postinst
+DESCRIPTION=Lets you easily embed LaTeX math in your own html pages, blogs, wikis, etc
+EAPI=8
+HOMEPAGE=https://www.ctan.org/pkg/mathtex
+INHERIT=toolchain-funcs
+IUSE=png
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-text/dvipng virtual/latex-base
+SLOT=0
+SRC_URI=https://mirrors.ctan.org/support/mathtex.zip -> mathtex-1.05.zip
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ee6eb9247b21a5118f309946c0660dd0

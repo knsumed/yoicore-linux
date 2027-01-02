@@ -1,0 +1,807 @@
+PySNMP 7: snake_case names; the walks must ask for the next objects themselves; end when all
+answers are here (its dispatcher never returns); print the usage for --help
+--- a/snmpclitools/cli/main.py
++++ b/snmpclitools/cli/main.py
+@@ -4,6 +4,7 @@
+ # Copyright (c) 2005-2019, Ilya Etingof <etingof@gmail.com>
+ # License: https://www.pysnmp.com/snmpclitools/license.html
+ #
++import asyncio
+ import sys
+ 
+ from pysnmp import error
+@@ -54,7 +55,7 @@
+         PYSNMP_VERSION,
+         PYASN1_VERSION,
+         sys.version.replace("\n", ""),
+-        debug and ",".join(debug.flagMap.keys()) or "",
++        debug and ",".join(debug.FLAG_MAP.keys()) or "",
+     )
+ 
+ 
+@@ -64,7 +65,8 @@
+ class MainScannerMixIn:
+     def t_help(self, s):
+         """-h|--help"""
+-        self.rv.append(base.ConfigToken("help"))
++        sys.stdout.write(sys.modules[type(self).__module__].getUsage())
++        sys.exit(0)
+ 
+     def t_versioninfo(self, s):
+         """-V|--version"""
+@@ -128,7 +130,7 @@
+ 
+     def n_Dump(self, cbCtx, node):
+         if debug:
+-            debug.setLogger(debug.Debug("io"))
++            debug.set_logger(debug.Debug("io"))
+ 
+     def n_Debug(self, cbCtx, node):
+         if debug:
+@@ -136,12 +138,26 @@
+                 f = node[2].attr
+             else:
+                 f = node[1].attr
+-            debug.setLogger(debug.Debug(*f.split(",")))
++            debug.set_logger(debug.Debug(*f.split(",")))
+ 
+ 
+ def generator(cbCtx, ast):
+     snmpEngine, ctx = cbCtx
+ 
+-    ctx["mibViewController"] = view.MibViewController(snmpEngine.getMibBuilder())
++    ctx["mibViewController"] = view.MibViewController(snmpEngine.get_mib_builder())
+ 
+     return _MainGenerator().preorder((snmpEngine, ctx), ast)
++
++
++def runDispatcher(snmpEngine):
++    """Run until no answer is awaited: PySNMP's own dispatcher never returns."""
++    dispatcher = snmpEngine.transport_dispatcher
++
++    async def work():
++        # a trap waits for no answer, but its socket is opened by the loop
++        await asyncio.sleep(0.2)
++        while dispatcher.jobs_are_pending():
++            await asyncio.sleep(0.02)
++
++    dispatcher.loop.run_until_complete(work())
++    dispatcher.close_dispatcher()
+--- a/snmpclitools/cli/mibview.py
++++ b/snmpclitools/cli/mibview.py
+@@ -284,7 +284,7 @@
+     if "mibViewProxy" not in ctx:
+         ctx["mibViewProxy"] = MibViewProxy(ctx["mibViewController"])
+ 
+-    #    compiler.addMibCompiler(snmpEngine.getMibBuilder())
++    #    compiler.add_mib_compiler(snmpEngine.get_mib_builder())
+ 
+     snmpEngine, ctx = _MibViewGenerator().preorder((snmpEngine, ctx), ast)
+ 
+@@ -294,19 +294,19 @@
+     if "MibBorrowers" not in ctx:
+         ctx["MibBorrowers"] = [DEFAULT_MIB_BORROWER_URL]
+ 
+-    compiler.addMibCompiler(
+-        snmpEngine.getMibBuilder(), sources=ctx["MibDir"], borrowers=ctx["MibBorrowers"]
++    compiler.add_mib_compiler(
++        snmpEngine.get_mib_builder(), sources=ctx["MibDir"], borrowers=ctx["MibBorrowers"]
+     )
+ 
+     if "MibFiles" in ctx:
+-        mibBuilder = snmpEngine.getMibBuilder()
++        mibBuilder = snmpEngine.get_mib_builder()
+ 
+         for mibFile in ctx["MibFiles"]:
+             if mibFile.lower() == "all":
+-                mibBuilder.loadModules()
++                mibBuilder.load_modules()
+ 
+             else:
+-                mibBuilder.loadModules(mibFile)
++                mibBuilder.load_modules(mibFile)
+ 
+     return snmpEngine, ctx
+ 
+@@ -368,9 +368,9 @@
+             self.DEFAULT_MIB_DIRS = os.environ["PYSNMPMIBDIRS"].split(os.pathsep)
+ 
+         if self.DEFAULT_MIB_DIRS:
+-            mibViewController.mibBuilder.setMibSources(
++            mibViewController.mibBuilder.set_mib_sources(
+                 *(
+-                    mibViewController.mibBuilder.getMibSources()
++                    mibViewController.mibBuilder.get_mib_sources()
+                     + tuple(
+                         builder.ZipMibSource(m).init() for m in self.DEFAULT_MIB_DIRS
+                     )
+@@ -378,7 +378,7 @@
+             )
+ 
+         if self.DEFAULT_MIBS:
+-            mibViewController.mibBuilder.loadModules(*self.DEFAULT_MIBS)
++            mibViewController.mibBuilder.load_modules(*self.DEFAULT_MIBS)
+ 
+         self.__oidValue = univ.ObjectIdentifier()
+         self.__intValue = univ.Integer()
+@@ -386,8 +386,8 @@
+         self.__bitsValue = rfc1902.Bits()
+ 
+     def getPrettyOidVal(self, mibViewController, oid, val):
+-        prefix, label, suffix = mibViewController.getNodeName(oid)
+-        modName, nodeDesc, _suffix = mibViewController.getNodeLocation(prefix)
++        prefix, label, suffix = mibViewController.get_node_name(oid)
++        modName, nodeDesc, _suffix = mibViewController.get_node_location(prefix)
+ 
+         out = ""
+ 
+@@ -416,9 +416,9 @@
+                     out += ".0"
+ 
+                 else:
+-                    m, n, s = mibViewController.getNodeLocation(prefix[:-1])
++                    m, n, s = mibViewController.get_node_location(prefix[:-1])
+ 
+-                    (rowNode,) = mibViewController.mibBuilder.importSymbols(m, n)
++                    (rowNode,) = mibViewController.mibBuilder.import_symbols(m, n)
+ 
+                     if self.buildNumericIndices:
+                         out += "." + ".".join([str(x) for x in suffix])
+@@ -450,7 +450,7 @@
+             if isinstance(val, univ.Null):
+                 return out + val.prettyPrint()
+ 
+-            (mibNode,) = mibViewController.mibBuilder.importSymbols(modName, nodeDesc)
++            (mibNode,) = mibViewController.mibBuilder.import_symbols(modName, nodeDesc)
+ 
+             if hasattr(mibNode, "syntax"):
+                 syntax = mibNode.syntax
+@@ -496,7 +496,7 @@
+                     out += "%d.%d" % (d, m)
+ 
+             elif self.__oidValue.isSuperTypeOf(val):
+-                oid, label, suffix = mibViewController.getNodeName(val)
++                oid, label, suffix = mibViewController.get_node_name(val)
+                 out += ".".join(label + tuple(str(x) for x in suffix))
+ 
+             elif not self.buildEnums and (
+--- a/snmpclitools/cli/pdu.py
++++ b/snmpclitools/cli/pdu.py
+@@ -10,6 +10,7 @@
+ from pyasn1.type import univ
+ from pysnmp import error
+ from pysnmp.proto import rfc1902
++from pysnmp.proto.api import v2c
+ 
+ from snmpclitools.cli import base
+ 
+@@ -104,7 +105,7 @@
+         mibViewCtl = ctx["mibViewController"]
+ 
+         if "modName" in ctx:
+-            mibViewCtl.mibBuilder.loadModules(ctx["modName"])
++            mibViewCtl.mibBuilder.load_modules(ctx["modName"])
+ 
+         if "objectName" in ctx:
+             objectName = ctx["objectName"]
+@@ -115,10 +116,10 @@
+         modName = ctx.get("modName", "")
+ 
+         if objectName:
+-            oid, label, suffix = mibViewCtl.getNodeName(objectName, modName)
++            oid, label, suffix = mibViewCtl.get_node_name(objectName, modName)
+ 
+         else:
+-            oid, label, suffix = mibViewCtl.getFirstNodeName(modName)
++            oid, label, suffix = mibViewCtl.get_first_node_name(modName)
+ 
+         if sys.version_info[0] < 3:
+             intTypes = (int, long)
+@@ -129,23 +130,23 @@
+         if [x for x in suffix if not isinstance(x, intTypes)]:
+             raise error.PySnmpError(f"Cant resolve object at: {suffix}")
+ 
+-        modName, nodeDesc, _suffix = mibViewCtl.getNodeLocation(oid)
++        modName, nodeDesc, _suffix = mibViewCtl.get_node_location(oid)
+ 
+-        (mibNode,) = mibViewCtl.mibBuilder.importSymbols(modName, nodeDesc)
++        (mibNode,) = mibViewCtl.mibBuilder.import_symbols(modName, nodeDesc)
+ 
+         if not hasattr(self, "_MibTableColumn"):
+-            (self._MibTableColumn,) = mibViewCtl.mibBuilder.importSymbols(
++            (self._MibTableColumn,) = mibViewCtl.mibBuilder.import_symbols(
+                 "SNMPv2-SMI", "MibTableColumn"
+             )
+ 
+         if isinstance(mibNode, self._MibTableColumn):
+             # Table column
+             if "objectIndices" in ctx:
+-                modName, nodeDesc, _suffix = mibViewCtl.getNodeLocation(
++                modName, nodeDesc, _suffix = mibViewCtl.get_node_location(
+                     mibNode.name[:-1]
+                 )
+ 
+-                (mibNode,) = mibViewCtl.mibBuilder.importSymbols(modName, nodeDesc)
++                (mibNode,) = mibViewCtl.mibBuilder.import_symbols(modName, nodeDesc)
+ 
+                 suffix = suffix + mibNode.getInstIdFromIndices(*ctx["objectIndices"])
+ 
+@@ -184,6 +185,30 @@
+     _ReadPduGenerator().preorder(cbCtx, ast)
+ 
+ 
++def walkNext(generator, snmpEngine, varBindRow, cbFun, cbCtx, *bulkArgs):
++    """Request what follows varBindRow: PySNMP 7 no longer does it by itself."""
++    errorIndication, varBinds = v2c.apiPDU.get_next_varbinds(
++        varBindRow, origVarBinds=cbCtx["varBinds"]
++    )
++
++    if errorIndication and not cbCtx.get("ignoreNonIncreasingOids"):
++        sys.stderr.write("Error: %s\n" % errorIndication)
++        return
++
++    if varBinds:
++        cbCtx["varBinds"] = varBinds
++        generator.send_varbinds(
++            snmpEngine,
++            cbCtx["addrName"],
++            cbCtx.get("contextEngineId"),
++            cbCtx.get("contextName", ""),
++            *bulkArgs,
++            varBinds,
++            cbFun,
++            cbCtx,
++        )
++
++
+ # Write class
+ 
+ 
+@@ -249,11 +274,11 @@
+         snmpEngine, ctx = cbCtx
+         mibViewCtl = ctx["mibViewController"]
+         if ctx["varType"] == "=":
+-            modName, nodeDesc, suffix = mibViewCtl.getNodeLocation(ctx["varName"])
+-            (mibNode,) = mibViewCtl.mibBuilder.importSymbols(modName, nodeDesc)
++            modName, nodeDesc, suffix = mibViewCtl.get_node_location(ctx["varName"])
++            (mibNode,) = mibViewCtl.mibBuilder.import_symbols(modName, nodeDesc)
+ 
+             if hasattr(mibNode, "syntax"):
+-                (MibTableColumn,) = mibViewCtl.mibBuilder.importSymbols(
++                (MibTableColumn,) = mibViewCtl.mibBuilder.import_symbols(
+                     "SNMPv2-SMI", "MibTableColumn"
+                 )
+ 
+--- a/snmpclitools/cli/secmod.py
++++ b/snmpclitools/cli/secmod.py
+@@ -11,25 +11,25 @@
+ from snmpclitools.cli import base
+ 
+ AUTH_PROTOCOLS = {
+-    "MD5": config.usmHMACMD5AuthProtocol,
+-    "SHA": config.usmHMACSHAAuthProtocol,
+-    "SHA-224": config.usmHMAC128SHA224AuthProtocol,
+-    "SHA-256": config.usmHMAC192SHA256AuthProtocol,
+-    "SHA-384": config.usmHMAC256SHA384AuthProtocol,
+-    "SHA-512": config.usmHMAC384SHA512AuthProtocol,
+-    "NONE": config.usmNoAuthProtocol,
++    "MD5": config.USM_AUTH_HMAC96_MD5,
++    "SHA": config.USM_AUTH_HMAC96_SHA,
++    "SHA-224": config.USM_AUTH_HMAC128_SHA224,
++    "SHA-256": config.USM_AUTH_HMAC192_SHA256,
++    "SHA-384": config.USM_AUTH_HMAC256_SHA384,
++    "SHA-512": config.USM_AUTH_HMAC384_SHA512,
++    "NONE": config.USM_AUTH_NONE,
+ }
+ 
+ PRIV_PROTOCOLS = {
+-    "DES": config.usmDESPrivProtocol,
+-    "3DES": config.usm3DESEDEPrivProtocol,
+-    "AES": config.usmAesCfb128Protocol,
+-    "AES-128": config.usmAesCfb128Protocol,
+-    "AES-192": config.usmAesCfb192Protocol,
+-    "AES-192-BLMT": config.usmAesBlumenthalCfb192Protocol,
+-    "AES-256": config.usmAesCfb256Protocol,
+-    "AES-256-BLMT": config.usmAesBlumenthalCfb256Protocol,
+-    "NONE": config.usmNoPrivProtocol,
++    "DES": config.USM_PRIV_CBC56_DES,
++    "3DES": config.USM_PRIV_CBC168_3DES,
++    "AES": config.USM_PRIV_CFB128_AES,
++    "AES-128": config.USM_PRIV_CFB128_AES,
++    "AES-192": config.USM_PRIV_CFB192_AES,
++    "AES-192-BLMT": config.USM_PRIV_CFB192_AES_BLUMENTHAL,
++    "AES-256": config.USM_PRIV_CFB256_AES,
++    "AES-256-BLMT": config.USM_PRIV_CFB256_AES_BLUMENTHAL,
++    "NONE": config.USM_PRIV_NONE,
+ }
+ 
+ 
+@@ -420,29 +420,29 @@
+ 
+         if "localizedAuthKey" in ctx:
+             ctx["authKey"] = _unhexKey(ctx.pop("localizedAuthKey"))
+-            authKeyType = config.usmKeyTypeLocalized
++            authKeyType = config.USM_KEY_TYPE_LOCALIZED
+ 
+         elif "masterAuthKey" in ctx:
+             ctx["authKey"] = _unhexKey(ctx.pop("masterAuthKey"))
+-            authKeyType = config.usmKeyTypeMaster
++            authKeyType = config.USM_KEY_TYPE_MASTER
+ 
+         else:
+-            authKeyType = config.usmKeyTypePassphrase
++            authKeyType = config.USM_KEY_TYPE_PASSPHRASE
+ 
+         if "localizedPrivKey" in ctx:
+             ctx["privKey"] = _unhexKey(ctx.pop("localizedPrivKey"))
+-            privKeyType = config.usmKeyTypeLocalized
++            privKeyType = config.USM_KEY_TYPE_LOCALIZED
+ 
+         elif "masterPrivKey" in ctx:
+             ctx["privKey"] = _unhexKey(ctx.pop("masterPrivKey"))
+-            privKeyType = config.usmKeyTypeMaster
++            privKeyType = config.USM_KEY_TYPE_MASTER
+ 
+         else:
+-            privKeyType = config.usmKeyTypePassphrase
++            privKeyType = config.USM_KEY_TYPE_PASSPHRASE
+ 
+         if (
+-            authKeyType == config.usmKeyTypeLocalized
+-            or privKeyType == config.usmKeyTypeLocalized
++            authKeyType == config.USM_KEY_TYPE_LOCALIZED
++            or privKeyType == config.USM_KEY_TYPE_LOCALIZED
+         ):
+             # Wildcard security engine ID assocciating localized keys
+             # with any authoritative SNMP engine
+@@ -463,21 +463,21 @@
+ 
+         if "authKey" in ctx:
+             if "authProtocol" not in ctx:
+-                ctx["authProtocol"] = config.usmHMACMD5AuthProtocol
++                ctx["authProtocol"] = config.USM_AUTH_HMAC96_MD5
+ 
+         else:
+-            ctx["authProtocol"] = config.usmNoAuthProtocol
++            ctx["authProtocol"] = config.USM_AUTH_NONE
+             ctx["authKey"] = None
+ 
+         if "privKey" in ctx:
+             if "privProtocol" not in ctx:
+-                ctx["privProtocol"] = config.usmDESPrivProtocol
++                ctx["privProtocol"] = config.USM_PRIV_CBC56_DES
+ 
+         else:
+-            ctx["privProtocol"] = config.usmNoPrivProtocol
++            ctx["privProtocol"] = config.USM_PRIV_NONE
+             ctx["privKey"] = None
+ 
+-        config.addV3User(
++        config.add_v3_user(
+             snmpEngine,
+             ctx["securityName"],
+             ctx["authProtocol"],
+@@ -492,10 +492,10 @@
+ 
+         # edit SNMP engine boots/uptime
+ 
+-        mibBuilder = snmpEngine.msgAndPduDsp.mibInstrumController.mibBuilder
++        mibBuilder = snmpEngine.get_mib_builder()
+ 
+         if "engineBoots" in ctx:
+-            (snmpEngineBoots,) = mibBuilder.importSymbols(
++            (snmpEngineBoots,) = mibBuilder.import_symbols(
+                 "__SNMP-FRAMEWORK-MIB", "snmpEngineBoots"
+             )
+             snmpEngineBoots.setSyntax(
+@@ -503,7 +503,7 @@
+             )
+ 
+         if "engineTime" in ctx:
+-            (snmpEngineTime,) = mibBuilder.importSymbols(
++            (snmpEngineTime,) = mibBuilder.import_symbols(
+                 "__SNMP-FRAMEWORK-MIB", "snmpEngineTime"
+             )
+             snmpEngineTime.setSyntax(
+@@ -517,11 +517,11 @@
+         ctx["securityName"] = "my-agent"
+         ctx["securityLevel"] = "noAuthNoPriv"
+ 
+-        config.addV1System(snmpEngine, ctx["securityName"], ctx["communityName"])
++        config.add_v1_system(snmpEngine, ctx["securityName"], ctx["communityName"])
+ 
+     ctx["paramsName"] = ctx["securityName"]
+ 
+-    config.addTargetParams(
++    config.add_target_parameters(
+         snmpEngine,
+         ctx["paramsName"],
+         ctx["securityName"],
+--- a/snmpclitools/cli/target.py
++++ b/snmpclitools/cli/target.py
+@@ -94,12 +94,12 @@
+     DEFAULT_PORT = "161"
+     SNMP_DOMAIN_MAP = {
+         "udp": (
+-            udp.snmpUDPDomain,
++            udp.SNMP_UDP_DOMAIN,
+             udp.UdpAsyncioTransport,
+             lambda h, p: (socket.gethostbyname(h), int(p)),
+         ),
+         "udp6": (
+-            udp6.snmpUDP6Domain,
++            udp6.SNMP_UDP6_DOMAIN,
+             udp6.Udp6AsyncioTransport,
+             lambda h, p: (_getaddrinfo(h, p, socket.AF_INET6, socket.SOCK_DGRAM)[0][4]),
+         ),
+@@ -205,7 +205,7 @@
+         snmpEngine, ctx = cbCtx
+         ctx["addrName"] = ctx["paramsName"]
+ 
+-        config.addTargetAddr(
++        config.add_target_address(
+             snmpEngine,
+             ctx["addrName"],
+             ctx["transportDomain"],
+@@ -217,10 +217,10 @@
+             tagList=ctx.get("transportTag", ""),
+         )
+ 
+-        config.addSocketTransport(
++        config.add_transport(
+             snmpEngine,
+             ctx["transportDomain"],
+-            ctx["transportModule"]().openClientMode(),
++            ctx["transportModule"]().open_client_mode(),
+         )
+ 
+ 
+--- a/snmpclitools/scripts/snmpbulkwalk.py
++++ b/snmpclitools/scripts/snmpbulkwalk.py
+@@ -15,6 +15,7 @@
+ from pysnmp.entity import engine
+ from pysnmp.entity.rfc3413 import cmdgen
+ from pysnmp.proto import rfc1902
++from pysnmp.proto import rfc1905
+ 
+ from snmpclitools.cli import base
+ from snmpclitools.cli import main
+@@ -138,26 +139,31 @@
+     errorIndication,
+     errorStatus,
+     errorIndex,
+-    varBindTable,
++    varBinds,
+     cbCtx,
+ ):
+     if errorIndication:
+-        if errorIndication != "oidNotIncreasing" or not ctx.get(
+-            "ignoreNonIncreasingOids"
+-        ):
+-            sys.stderr.write("Error: %s\n" % errorIndication)
+-            return
++        sys.stderr.write("Error: %s\n" % errorIndication)
++        return
+ 
+     if errorStatus:
+         sys.stderr.write(
+             "%s at %s\n"
+             % (
+                 errorStatus.prettyPrint(),
+-                errorIndex and varBindTable[0][int(errorIndex) - 1] or "?",
++                errorIndex and cbCtx["varBinds"][int(errorIndex) - 1][0] or "?",
+             )
+         )
+         return
+ 
++    columns = len(cbCtx["myHeadVars"])
++    fixed = min(cbCtx.get("nonRepeaters", 0), columns)
++    step = columns - fixed or 1
++    varBindTable = [
++        varBinds[:fixed] + varBinds[i : i + columns - fixed]
++        for i in range(fixed, max(len(varBinds) - step, fixed) + 1, step)
++    ]
++
+     for varBindRow in varBindTable:
+         colIdx = -1
+         inTableFlag = 0
+@@ -165,7 +171,10 @@
+         for oid, val in varBindRow:
+             colIdx += 1
+ 
+-            if cbCtx["myHeadVars"][colIdx].isPrefixOf(oid):
++            if (
++                cbCtx["myHeadVars"][colIdx].isPrefixOf(oid)
++                and val.tagSet != rfc1905.EndOfMibView.tagSet
++            ):
+                 sys.stdout.write(
+                     "%s\n"
+                     % cbCtx["mibViewProxy"].getPrettyOidVal(
+@@ -180,7 +189,15 @@
+         if not inTableFlag:
+             return  # stop on end-of-table
+ 
+-    return True  # continue walking
++    pdu.walkNext(
++        cmdgen.BulkCommandGenerator(),
++        snmpEngine,
++        varBindRow,
++        cbFun,
++        cbCtx,
++        cbCtx.get("nonRepeaters", 0),
++        cbCtx.get("maxRepetitions", 25),
++    )
+ 
+ 
+ def start():
+@@ -205,7 +222,7 @@
+ 
+         ctx["myHeadVars"] = [rfc1902.ObjectName(x[0]) for x in ctx["varBinds"]]
+ 
+-        cmdgen.BulkCommandGenerator().sendVarBinds(
++        cmdgen.BulkCommandGenerator().send_varbinds(
+             snmpEngine,
+             ctx["addrName"],
+             ctx.get("contextEngineId"),
+@@ -219,7 +236,7 @@
+ 
+         sys.stdout.write("Press Ctrl-C to stop.\n")
+ 
+-        snmpEngine.transportDispatcher.runDispatcher()
++        main.runDispatcher(snmpEngine)
+ 
+     except KeyboardInterrupt:
+         sys.stderr.write("Shutting down...\n")
+--- a/snmpclitools/scripts/snmpget.py
++++ b/snmpclitools/scripts/snmpget.py
+@@ -116,7 +116,7 @@
+         target.generator((snmpEngine, ctx), ast)
+         pdu.readPduGenerator((snmpEngine, ctx), ast)
+ 
+-        cmdgen.GetCommandGenerator().sendVarBinds(
++        cmdgen.GetCommandGenerator().send_varbinds(
+             snmpEngine,
+             ctx["addrName"],
+             ctx.get("contextEngineId"),
+@@ -128,7 +128,7 @@
+ 
+         sys.stdout.write("Press Ctrl-C to stop.\n")
+ 
+-        snmpEngine.transportDispatcher.runDispatcher()
++        main.runDispatcher(snmpEngine)
+ 
+     except KeyboardInterrupt:
+         sys.stderr.write("Shutting down...\n")
+--- a/snmpclitools/scripts/snmpset.py
++++ b/snmpclitools/scripts/snmpset.py
+@@ -117,7 +117,7 @@
+         target.generator((snmpEngine, ctx), ast)
+         pdu.writePduGenerator((snmpEngine, ctx), ast)
+ 
+-        cmdgen.SetCommandGenerator().sendVarBinds(
++        cmdgen.SetCommandGenerator().send_varbinds(
+             snmpEngine,
+             ctx["addrName"],
+             ctx.get("contextEngineId"),
+@@ -129,7 +129,7 @@
+ 
+         sys.stdout.write("Press Ctrl-C to stop.\n")
+ 
+-        snmpEngine.transportDispatcher.runDispatcher()
++        main.runDispatcher(snmpEngine)
+ 
+     except KeyboardInterrupt:
+         sys.stderr.write("Shutting down...\n")
+--- a/snmpclitools/scripts/snmptranslate.py
++++ b/snmpclitools/scripts/snmptranslate.py
+@@ -131,10 +131,10 @@
+     _null = univ.Null()
+ 
+     def getPrettyOidVal(self, mibViewController, oid, val):
+-        prefix, label, suffix = mibViewController.getNodeName(oid)
+-        modName, nodeDesc, _suffix = mibViewController.getNodeLocation(prefix)
++        prefix, label, suffix = mibViewController.get_node_name(oid)
++        modName, nodeDesc, _suffix = mibViewController.get_node_location(prefix)
+ 
+-        (mibNode,) = mibViewController.mibBuilder.importSymbols(modName, nodeDesc)
++        (mibNode,) = mibViewController.mibBuilder.import_symbols(modName, nodeDesc)
+ 
+         out = ""
+ 
+@@ -192,7 +192,7 @@
+     snmpEngine = engine.SnmpEngine()
+ 
+     # Load up MIB texts (DESCRIPTION, etc.)
+-    mibBuilder = snmpEngine.getMibBuilder()
++    mibBuilder = snmpEngine.get_mib_builder()
+     mibBuilder.loadTexts = True
+ 
+     ctx = {}
+@@ -241,7 +241,7 @@
+                 break
+ 
+             try:
+-                oid, label, suffix = ctx["mibViewController"].getNextNodeName(oid)
++                oid, label, suffix = ctx["mibViewController"].get_next_node_name(oid)
+ 
+             except NoSuchObjectError:
+                 break
+--- a/snmpclitools/scripts/snmptrap.py
++++ b/snmpclitools/scripts/snmptrap.py
+@@ -167,37 +167,37 @@
+ 
+         # Initialize v1 PDU with passed params, then proxy it into v2c PDU
+         v1Pdu = v1.TrapPDU()
+-        v1.apiTrapPDU.setDefaults(v1Pdu)
++        v1.apiTrapPDU.set_defaults(v1Pdu)
+ 
+         if "EnterpriseOid" in ctx:
+-            v1.apiTrapPDU.setEnterprise(v1Pdu, ctx["EnterpriseOid"])
++            v1.apiTrapPDU.set_enterprise(v1Pdu, ctx["EnterpriseOid"])
+ 
+         if "AgentName" in ctx:
+-            v1.apiTrapPDU.setAgentAddr(v1Pdu, ctx["AgentName"])
++            v1.apiTrapPDU.set_agent_address(v1Pdu, ctx["AgentName"])
+ 
+         if "GenericTrap" in ctx:
+-            v1.apiTrapPDU.setGenericTrap(v1Pdu, ctx["GenericTrap"])
++            v1.apiTrapPDU.set_generic_trap(v1Pdu, ctx["GenericTrap"])
+ 
+         if "SpecificTrap" in ctx:
+-            v1.apiTrapPDU.setSpecificTrap(v1Pdu, ctx["SpecificTrap"])
++            v1.apiTrapPDU.set_specific_trap(v1Pdu, ctx["SpecificTrap"])
+ 
+         if "Uptime" in ctx:
+-            v1.apiTrapPDU.setTimeStamp(v1Pdu, ctx["Uptime"])
++            v1.apiTrapPDU.set_timestamp(v1Pdu, ctx["Uptime"])
+ 
+-        ctx["pdu"] = rfc2576.v1ToV2(v1Pdu)
++        ctx["pdu"] = rfc2576.v1_to_v2(v1Pdu)
+ 
+     def n_TrapV2cParams_exit(self, cbCtx, node):
+         snmpEngine, ctx = cbCtx
+ 
+         if "informMode" in ctx:
+             pdu = v2c.InformRequestPDU()
+-            v2c.apiPDU.setDefaults(pdu)
++            v2c.apiPDU.set_defaults(pdu)
+ 
+         else:
+             pdu = v2c.TrapPDU()
+-            v2c.apiTrapPDU.setDefaults(pdu)
++            v2c.apiTrapPDU.set_defaults(pdu)
+ 
+-        v2c.apiPDU.setVarBinds(
++        v2c.apiPDU.set_varbinds(
+             pdu,
+             [
+                 (
+@@ -227,11 +227,11 @@
+         sys.stderr.write("%s\n" % errorIndication)
+         return
+ 
+-    errorStatus = v2c.apiPDU.getErrorStatus(pdu)
+-    varBinds = v2c.apiPDU.getVarBinds(pdu)
++    errorStatus = v2c.apiPDU.get_error_status(pdu)
++    varBinds = v2c.apiPDU.get_varbinds(pdu)
+ 
+     if errorStatus:
+-        errorIndex = v2c.apiPDU.getErrorIndex(pdu)
++        errorIndex = v2c.apiPDU.get_error_index(pdu)
+         sys.stderr.write(
+             "%s at %s\n"
+             % (
+@@ -269,11 +269,11 @@
+         generator((snmpEngine, ctx), ast)
+ 
+         if "varBinds" in ctx:
+-            v2c.apiPDU.setVarBinds(
+-                ctx["pdu"], v2c.apiPDU.getVarBinds(ctx["pdu"]) + ctx["varBinds"]
++            v2c.apiPDU.set_varbinds(
++                ctx["pdu"], v2c.apiPDU.get_varbinds(ctx["pdu"]) + ctx["varBinds"]
+             )
+         else:
+-            v2c.apiPDU.setVarBinds(ctx["pdu"], v2c.apiPDU.getVarBinds(ctx["pdu"]))
++            v2c.apiPDU.set_varbinds(ctx["pdu"], v2c.apiPDU.get_varbinds(ctx["pdu"]))
+ 
+         if "informMode" not in ctx and ctx["versionId"] == 3:  # TRAP v3 only
+             if snmpEngine.snmpEngineID != ctx["securityEngineId"]:
+@@ -281,7 +281,7 @@
+                     f"TRAP message must be sent from engine ID: {snmpEngine.snmpEngineID.prettyPrint()} but got: {ctx['securityEngineId'].prettyPrint()}"
+                 )
+ 
+-        ntforg.NotificationOriginator().sendPdu(
++        ntforg.NotificationOriginator().send_pdu(
+             snmpEngine,
+             ctx["addrName"],
+             ctx.get("contextEngineId"),
+@@ -293,7 +293,7 @@
+ 
+         sys.stdout.write("Press Ctrl-C to stop.\n")
+ 
+-        snmpEngine.transportDispatcher.runDispatcher()
++        main.runDispatcher(snmpEngine)
+ 
+     except KeyboardInterrupt:
+         sys.stderr.write("Shutting down...\n")
+--- a/snmpclitools/scripts/snmpwalk.py
++++ b/snmpclitools/scripts/snmpwalk.py
+@@ -16,6 +16,7 @@
+ from pysnmp.entity import engine
+ from pysnmp.entity.rfc3413 import cmdgen
+ from pysnmp.proto import rfc1902
++from pysnmp.proto import rfc1905
+ 
+ from snmpclitools.cli import base
+ from snmpclitools.cli import main
+@@ -119,34 +120,34 @@
+     errorIndication,
+     errorStatus,
+     errorIndex,
+-    varBindTable,
++    varBinds,
+     cbCtx,
+ ):
+     if errorIndication:
+-        if errorIndication != "oidNotIncreasing" or not ctx.get(
+-            "ignoreNonIncreasingOids"
+-        ):
+-            sys.stderr.write("Error: %s\n" % errorIndication)
+-            return
++        sys.stderr.write("Error: %s\n" % errorIndication)
++        return
+ 
+     if errorStatus:
+         sys.stderr.write(
+             "%s at %s\n"
+             % (
+                 errorStatus.prettyPrint(),
+-                errorIndex and varBindTable[0][int(errorIndex) - 1] or "?",
++                errorIndex and cbCtx["varBinds"][int(errorIndex) - 1][0] or "?",
+             )
+         )
+         return
+ 
+-    for varBindRow in varBindTable:
++    for varBindRow in [varBinds]:
+         colIdx = -1
+         inTableFlag = 0
+ 
+         for oid, val in varBindRow:
+             colIdx += 1
+ 
+-            if cbCtx["myHeadVars"][colIdx].isPrefixOf(oid):
++            if (
++                cbCtx["myHeadVars"][colIdx].isPrefixOf(oid)
++                and val.tagSet != rfc1905.EndOfMibView.tagSet
++            ):
+                 sys.stdout.write(
+                     "%s\n"
+                     % cbCtx["mibViewProxy"].getPrettyOidVal(
+@@ -162,7 +163,7 @@
+         if not inTableFlag:
+             return  # stop on end-of-table
+ 
+-    return True  # continue walking
++    pdu.walkNext(cmdgen.NextCommandGenerator(), snmpEngine, varBindRow, cbFun, cbCtx)
+ 
+ 
+ def start():
+@@ -185,7 +186,7 @@
+ 
+         ctx["myHeadVars"] = [rfc1902.ObjectName(x[0]) for x in ctx["varBinds"]]
+ 
+-        cmdgen.NextCommandGenerator().sendVarBinds(
++        cmdgen.NextCommandGenerator().send_varbinds(
+             snmpEngine,
+             ctx["addrName"],
+             ctx.get("contextEngineId"),
+@@ -197,7 +198,7 @@
+ 
+         sys.stdout.write("Press Ctrl-C to stop.\n")
+ 
+-        snmpEngine.transportDispatcher.runDispatcher()
++        main.runDispatcher(snmpEngine)
+ 
+     except KeyboardInterrupt:
+         sys.stderr.write("Shutting down...\n")

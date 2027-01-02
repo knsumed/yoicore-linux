@@ -1,0 +1,141 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	ahash@0.8.11
+	allocator-api2@0.2.18
+	anstream@0.6.15
+	anstyle@1.0.8
+	anstyle-parse@0.2.5
+	anstyle-query@1.1.1
+	anstyle-wincon@3.0.4
+	autocfg@1.3.0
+	bitflags@2.6.0
+	block-buffer@0.10.4
+	byteorder@1.5.0
+	cassowary@0.3.0
+	cfg-if@1.0.0
+	clap@4.5.15
+	clap_builder@4.5.15
+	clap_derive@4.5.13
+	clap_lex@0.7.2
+	colorchoice@1.0.2
+	cpufeatures@0.2.13
+	crossterm@0.27.0
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.6
+	digest@0.10.7
+	dirs@5.0.1
+	dirs-sys@0.4.1
+	either@1.13.0
+	equivalent@1.0.1
+	generic-array@0.14.7
+	getrandom@0.2.15
+	hashbrown@0.14.5
+	heck@0.4.1
+	heck@0.5.0
+	indexmap@2.3.0
+	indoc@2.0.5
+	is_terminal_polyfill@1.70.1
+	itertools@0.12.1
+	libc@0.2.155
+	libredox@0.1.3
+	lock_api@0.4.12
+	log@0.4.22
+	lru@0.12.4
+	memchr@2.7.4
+	mio@0.8.11
+	once_cell@1.19.0
+	option-ext@0.2.0
+	parking_lot@0.12.3
+	parking_lot_core@0.9.10
+	paste@1.0.15
+	ppv-lite86@0.2.20
+	proc-macro2@1.0.86
+	quote@1.0.36
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	ratatui@0.25.0
+	redox_syscall@0.5.3
+	redox_users@0.4.5
+	rust-embed@8.5.0
+	rust-embed-impl@8.5.0
+	rust-embed-utils@8.5.0
+	rustversion@1.0.17
+	same-file@1.0.6
+	scopeguard@1.2.0
+	serde@1.0.207
+	serde_derive@1.0.207
+	serde_spanned@0.6.7
+	sha2@0.10.8
+	signal-hook@0.3.17
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.2
+	smallvec@1.13.2
+	stability@0.1.1
+	strsim@0.11.1
+	strum@0.25.0
+	strum_macros@0.25.3
+	syn@1.0.109
+	syn@2.0.74
+	thiserror@1.0.63
+	thiserror-impl@1.0.63
+	toml@0.8.19
+	toml_datetime@0.6.8
+	toml_edit@0.22.20
+	typenum@1.17.0
+	unicode-ident@1.0.12
+	unicode-segmentation@1.11.0
+	unicode-width@0.1.13
+	utf8parse@0.2.2
+	version_check@0.9.5
+	walkdir@2.5.0
+	wasi@0.11.0+wasi-snapshot-preview1
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.9
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	winnow@0.6.18
+	zerocopy@0.7.35
+	zerocopy-derive@0.7.35
+"
+
+inherit cargo
+
+DESCRIPTION="Terminal-based typing test"
+HOMEPAGE="https://github.com/max-niederman/ttyper"
+SRC_URI="
+	https://github.com/max-niederman/ttyper/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" MIT MPL-2.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

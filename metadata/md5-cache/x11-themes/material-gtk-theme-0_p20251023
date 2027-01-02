@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Material colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Material-GTK-Themes
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Material-GTK-Themes/archive/55f4639ad6a9128f885305a60d230c5842711259.tar.gz -> material-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=b68153cf6fb6f798796b70e5bbaeed8d

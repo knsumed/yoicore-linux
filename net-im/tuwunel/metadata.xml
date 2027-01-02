@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>gentoo-bugzilla@vimja.email</email>
+		<name>Niklaus 'vimja' Hofer</name>
+	</maintainer>
+	<use>
+		<flag name="sentry">Enable support for sentry telemetry</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">matrix-construct/tuwunel</remote-id>
+	</upstream>
+</pkgmetadata>

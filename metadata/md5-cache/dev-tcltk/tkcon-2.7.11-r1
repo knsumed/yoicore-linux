@@ -1,0 +1,13 @@
+DEFINED_PHASES=install prepare
+DEPEND=dev-lang/tk:*
+DESCRIPTION=Tk GUI console
+EAPI=8
+HOMEPAGE=http://tkcon.sourceforge.net/
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-lang/tk:*
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/wjoye/tkcon/archive/v2.7.11.tar.gz -> tkcon-2.7.11.tar.gz
+_md5_=d48fbab0083c2bb82da556f39181d2fe

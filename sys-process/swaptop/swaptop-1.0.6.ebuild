@@ -1,0 +1,199 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	addr2line@0.25.1
+	adler2@2.0.1
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	autocfg@1.5.0
+	backtrace@0.3.76
+	bitflags@2.10.0
+	bumpalo@3.19.0
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.49
+	cfg-if@1.0.4
+	chrono@0.4.42
+	color-eyre@0.6.5
+	color-spantrace@0.3.0
+	compact_str@0.8.1
+	convert_case@0.10.0
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	crossterm@0.28.1
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	deranged@0.5.5
+	derive_more@2.1.0
+	derive_more-impl@2.1.0
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	document-features@0.2.12
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	eyre@0.6.12
+	find-msvc-tools@0.1.5
+	flate2@1.1.5
+	fnv@1.0.7
+	foldhash@0.1.5
+	getrandom@0.2.17
+	gimli@0.32.3
+	hashbrown@0.15.5
+	hashbrown@0.17.1
+	heck@0.5.0
+	hex@0.4.3
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	indenter@0.3.4
+	indexmap@2.14.0
+	indoc@2.0.7
+	instability@0.3.10
+	itertools@0.13.0
+	itoa@1.0.15
+	js-sys@0.3.83
+	lazy_static@1.5.0
+	libc@0.2.178
+	libredox@0.1.16
+	linux-raw-sys@0.11.0
+	linux-raw-sys@0.4.15
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.29
+	lru@0.12.5
+	memchr@2.7.6
+	miniz_oxide@0.8.9
+	mio@1.1.1
+	ntapi@0.4.1
+	num-conv@0.1.0
+	num-traits@0.2.19
+	num_threads@0.1.7
+	objc2-core-foundation@0.3.2
+	objc2-io-kit@0.3.2
+	object@0.37.3
+	once_cell@1.21.3
+	option-ext@0.2.0
+	owo-colors@4.2.3
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	partition-identity@0.3.0
+	paste@1.0.15
+	pin-project-lite@0.2.16
+	powerfmt@0.2.0
+	proc-macro2@1.0.103
+	proc-mounts@0.3.0
+	procfs@0.17.0
+	procfs-core@0.17.0
+	quote@1.0.42
+	ratatui@0.29.0
+	redox_syscall@0.5.18
+	redox_users@0.5.2
+	rustc-demangle@0.1.26
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustix@1.1.2
+	rustversion@1.0.22
+	ryu@1.0.20
+	scopeguard@1.2.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_spanned@0.6.9
+	sharded-slab@0.1.7
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.7
+	simd-adler32@0.3.8
+	smallvec@1.15.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	syn@2.0.111
+	sysinfo@0.35.2
+	tasklist@0.3.1
+	thiserror@1.0.69
+	thiserror@2.0.17
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.17
+	thread_local@1.1.9
+	time@0.3.44
+	time-core@0.1.6
+	toml@0.8.23
+	toml_datetime@0.6.11
+	toml_edit@0.22.27
+	toml_write@0.1.2
+	tracing@0.1.43
+	tracing-core@0.1.35
+	tracing-error@0.2.1
+	tracing-subscriber@0.3.22
+	unicode-ident@1.0.22
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	valuable@0.1.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.106
+	wasm-bindgen-macro@0.2.106
+	wasm-bindgen-macro-support@0.2.106
+	wasm-bindgen-shared@0.2.106
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.61.3
+	windows-collections@0.2.0
+	windows-core@0.61.2
+	windows-core@0.62.2
+	windows-future@0.2.1
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.1.3
+	windows-link@0.2.1
+	windows-numerics@0.2.0
+	windows-result@0.3.4
+	windows-result@0.4.1
+	windows-strings@0.4.2
+	windows-strings@0.5.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows-threading@0.1.0
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@0.7.15
+"
+
+inherit cargo
+
+DESCRIPTION="Swap usage monitor"
+HOMEPAGE="https://github.com/luis-ota/swaptop"
+SRC_URI="
+	https://github.com/luis-ota/swaptop/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,11 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=suid, sgid file and directory checking
+EAPI=8
+HOMEPAGE=https://linukz.org/sxid.shtml https://github.com/taem/sxid
+IUSE=selinux
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=virtual/mailx selinux? ( sec-policy/selinux-sxid )
+SLOT=0
+SRC_URI=https://linukz.org/download/sxid-4.20130802.tar.gz
+_md5_=39021c7fcb87bc3f672c439251917e78

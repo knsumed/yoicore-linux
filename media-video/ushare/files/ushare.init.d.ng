@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# Copyright 1999-2014 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+depend() {
+	use net
+}
+
+start_pre() {
+	grep -q '^USHARE_DIR=.' /etc/ushare.conf && return 0
+	eerror "Set USHARE_DIR (and USHARE_IFACE) in /etc/ushare.conf"
+	return 1
+}
+
+start() {
+	ebegin "Starting uShare"
+	start-stop-daemon --start --quiet -u ushare \
+	--exec /usr/bin/ushare -- -D --cfg=/etc/ushare.conf
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping uShare"
+	start-stop-daemon --stop --quiet --exec /usr/bin/ushare
+	eend $?
+}

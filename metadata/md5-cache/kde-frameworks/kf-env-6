@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Environment setting required for all KDE Frameworks apps to run
+EAPI=8
+HOMEPAGE=https://community.kde.org/Frameworks
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!kde-frameworks/kf-env:5 >=x11-misc/xdg-utils-1.2.1-r1
+SLOT=6
+_md5_=f05504f6f406d6f8a721b229fc8288f4

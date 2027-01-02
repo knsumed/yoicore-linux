@@ -1,0 +1,15 @@
+BDEPEND=app-shells/tcsh dev-lang/perl virtual/latex-base virtual/pkgconfig
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-libs/glib:2 ~sci-biology/hmmer-2.3.2
+DESCRIPTION=Intelligent algorithms for DNA searches
+EAPI=8
+HOMEPAGE=http://www.ebi.ac.uk/Wise2/
+INHERIT=toolchain-funcs
+IUSE=doc
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/glib:2 ~sci-biology/hmmer-2.3.2
+SLOT=0
+SRC_URI=ftp://ftp.ebi.ac.uk/pub/software/wise2/wise2.4.0alpha.tar.gz https://dev.gentoo.org/~mgorny/dist/wise-2.4.0_alpha-patchset.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9b77c7050425ee280b3ebac7af0ec317

@@ -1,0 +1,36 @@
+libConfuse writes a long: with the smaller fields of Config it wrote over their neighbours.
+The value read for modifiers was dropped.
+--- a/src/conf.c
++++ b/src/conf.c
+@@ -103,13 +103,15 @@
+ 
+ static Bool config_file_parse(Config* obj, char* file) {
+ 	cfg_bool_t modifiers = obj->modifiers ? cfg_true : cfg_false;
++	long enable = obj->enable, disable = obj->disable;
++	long poll = obj->poll, delay = obj->delay;
+ 	cfg_opt_t opts[] = {
+ 		CFG_SIMPLE_STR("property", &obj->property),
+-		CFG_SIMPLE_INT("enable", &obj->enable),
+-		CFG_SIMPLE_INT("disable", &obj->disable),
++		CFG_SIMPLE_INT("enable", &enable),
++		CFG_SIMPLE_INT("disable", &disable),
+ 		CFG_SIMPLE_BOOL("modifiers", &modifiers),
+-		CFG_SIMPLE_INT("poll", &obj->poll),
+-		CFG_SIMPLE_INT("delay", &obj->delay),
++		CFG_SIMPLE_INT("poll", &poll),
++		CFG_SIMPLE_INT("delay", &delay),
+ 		CFG_SIMPLE_STR("pidfile", &obj->pid_file),
+ 		CFG_END()
+ 	};
+@@ -117,6 +119,11 @@
+ 	int res = cfg_parse(cfg, file);
+ 	cfg_free(cfg);
+ 	if (res == CFG_SUCCESS) {
++		obj->modifiers = modifiers == cfg_true;
++		obj->enable = enable;
++		obj->disable = disable;
++		obj->poll = poll;
++		obj->delay = delay;
+ 		return True;
+ 	}
+ 	else if (res == CFG_FILE_ERROR) {

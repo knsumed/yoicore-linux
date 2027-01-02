@@ -1,0 +1,10 @@
+DEFINED_PHASES=install test
+DESCRIPTION=Command-line flags module for Unix shell scripts
+EAPI=8
+HOMEPAGE=https://github.com/kward/shflags
+IUSE=examples
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+SLOT=0
+SRC_URI=https://github.com/kward/shflags/archive/v1.3.0.tar.gz -> shflags-1.3.0.tgz
+_md5_=6c5ff135e8394206bdcec358c16e9fe1

@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=compile install postinst postrm setup
+DESCRIPTION=Serif typeface with the metrics of Georgia
+EAPI=8
+HOMEPAGE=https://github.com/SorkinType/Gelasio
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/SorkinType/Gelasio/archive/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2.tar.gz -> gelasio-0_p20260606.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=765b3c47d1cd68599028819881c39301

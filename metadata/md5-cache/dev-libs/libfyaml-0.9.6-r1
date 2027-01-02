@@ -1,0 +1,9 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Fully feature complete YAML parser and emitter
+EAPI=8
+HOMEPAGE=https://pantoniou.github.io/libfyaml
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz
+_md5_=a06154460e3f33ea3ba4b6131eabb9c8

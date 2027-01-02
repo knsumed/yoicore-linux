@@ -1,0 +1,9 @@
+DEFINED_PHASES=install unpack
+DESCRIPTION=UTS #51 Unicode Emoji
+EAPI=8
+HOMEPAGE=https://unicode.org/emoji/techindex.html
+KEYWORDS=amd64
+LICENSE=unicode
+SLOT=0
+SRC_URI=https://unicode.org/Public/18.0.0/emoji/emoji-sequences.txt -> unicode-emoji-sequences-18.0.0.txt https://unicode.org/Public/18.0.0/emoji/emoji-test.txt -> unicode-emoji-test-18.0.0.txt https://unicode.org/Public/18.0.0/emoji/emoji-zwj-sequences.txt -> unicode-emoji-zwj-sequences-18.0.0.txt https://unicode.org/Public/18.0.0/ucd/emoji/emoji-data.txt -> unicode-emoji-data-18.0.0.txt https://unicode.org/Public/18.0.0/ucd/emoji/emoji-variation-sequences.txt -> unicode-emoji-variation-sequences-18.0.0.txt
+_md5_=fd824df30e5d70559c095651e32f913e

@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install prepare
+DEPEND=sys-libs/ncurses:0=
+DESCRIPTION=A very minimal imitation of the famous GNU Emacs editor
+EAPI=7
+HOMEPAGE=https://web.archive.org/web/20171126221613/http://hunter.apana.org.au/~cjb/Code/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=sys-libs/ncurses:0= !app-editors/ee
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/ersatz-emacs-20060515.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c173281d3fe8b22a453b50cc60cb7b55

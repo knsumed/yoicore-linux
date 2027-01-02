@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Detect the content format of a disk or disk image
+EAPI=7
+HOMEPAGE=http://disktype.sourceforge.net/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/disktype/disktype-9.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a696eb3d28000f75ff5a832c5f2bfa98

@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install prepare unpack
+DEPEND=media-libs/libglvnd
+DESCRIPTION=Nintendo DS core for RetroArch
+EAPI=7
+HOMEPAGE=https://github.com/libretro/melonDS
+INHERIT=libretro-core
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=media-libs/libglvnd
+SLOT=0
+SRC_URI=https://github.com/libretro/melonDS/archive/e67278ed388452bce6d41b54180d26065fd65e21.tar.gz -> libretro-melonds-0_pre20261224.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	libretro-core	ae950968743a16d28d87ea74758f3d87	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=422c3cdcbd54f8bf482c4060fd2889c8

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Cross platform Makefile tool
+EAPI=8
+HOMEPAGE=https://tmake.sourceforge.net
+KEYWORDS=amd64
+LICENSE=HPND
+RDEPEND=>=dev-lang/perl-5
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/tmake/tmake-2.12.tar.bz2
+_md5_=74c56df10ff4c5eb490929b3f297c3f9

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Emoji picker for wofi
+EAPI=8
+HOMEPAGE=https://github.com/Zeioth/wofi-emoji
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash gui-apps/wl-clipboard gui-apps/wofi gui-apps/wtype
+SLOT=0
+SRC_URI=https://github.com/Zeioth/wofi-emoji/archive/refs/tags/v1.1.0.tar.gz -> wofi-emoji-1.1.0.gh.tar.gz
+_md5_=d040da25a0854d730fd08f745f10fc55

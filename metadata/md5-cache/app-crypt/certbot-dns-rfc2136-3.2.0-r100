@@ -1,0 +1,9 @@
+DEFINED_PHASES=postinst
+DESCRIPTION=RFC 2136 DNS Authenticator plugin for Certbot (Let’s Encrypt Client)
+EAPI=8
+HOMEPAGE=https://github.com/certbot/certbot https://pypi.org/project/certbot-dns-rfc2136/ https://certbot-dns-rfc2136.readthedocs.io/en/stable/ https://letsencrypt.org/
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=>=app-crypt/certbot-3.2.0-r100[certbot-dns-rfc2136]
+SLOT=0
+_md5_=6aa4da88f69e2c475b62fef621d7f421

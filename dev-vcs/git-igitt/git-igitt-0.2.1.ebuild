@@ -1,0 +1,334 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.4
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	ansi-to-tui@8.0.1
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.101
+	approx@0.5.1
+	arc-swap@1.8.2
+	atomic@0.6.1
+	atty@0.2.14
+	autocfg@1.5.0
+	base64@0.22.1
+	bincode@1.3.3
+	bit-set@0.5.3
+	bit-vec@0.6.3
+	bitflags@1.3.2
+	bitflags@2.13.1
+	block-buffer@0.10.4
+	bumpalo@3.19.1
+	by_address@1.2.1
+	bytemuck@1.25.2
+	castaway@0.2.4
+	cc@1.2.56
+	cfg-if@1.0.4
+	cfg_aliases@0.2.2
+	chrono@0.4.43
+	clap@4.5.58
+	clap_builder@4.5.58
+	clap_lex@1.0.0
+	colorchoice@1.0.4
+	compact_str@0.9.1
+	convert_case@0.10.0
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crc32fast@1.5.0
+	critical-section@1.2.0
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crypto-common@0.1.7
+	csscolorparser@0.6.2
+	darling@0.23.0
+	darling_core@0.23.0
+	darling_macro@0.23.0
+	deltae@0.3.2
+	deranged@0.5.6
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	destructure_traitobject@0.2.0
+	digest@0.10.7
+	dirs-next@1.0.2
+	dirs-sys-next@0.1.2
+	displaydoc@0.2.5
+	document-features@0.2.12
+	either@1.15.0
+	equivalent@1.0.2
+	errno@0.3.14
+	euclid@0.22.14
+	fancy-regex@0.11.0
+	fast-srgb8@1.0.0
+	filedescriptor@0.8.3
+	find-msvc-tools@0.1.9
+	finl_unicode@1.4.0
+	fixedbitset@0.4.2
+	flate2@1.1.9
+	fnv@1.0.7
+	foldhash@0.2.0
+	form_urlencoded@1.2.2
+	generic-array@0.14.7
+	getrandom@0.2.17
+	getrandom@0.3.4
+	getrandom@0.4.3
+	git2@0.20.4
+	gleisbau@0.7.3
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heck@0.5.0
+	hermit-abi@0.1.19
+	hex@0.4.3
+	humantime@2.3.0
+	iana-time-zone@0.1.65
+	iana-time-zone-haiku@0.1.2
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.2
+	icu_properties_data@2.1.2
+	icu_provider@2.1.1
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indexmap@2.13.0
+	indoc@2.0.7
+	instability@0.3.12
+	is_terminal_polyfill@1.70.2
+	itertools@0.14.0
+	itoa@1.0.17
+	jobserver@0.1.34
+	js-sys@0.3.85
+	kasuari@0.4.12
+	lab@0.11.0
+	lazy_static@1.5.0
+	libc@0.2.182
+	libgit2-sys@0.18.3+1.9.2
+	libm@0.2.16
+	libredox@0.1.12
+	libz-sys@1.1.23
+	line-clipping@0.3.7
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.11.0
+	litemap@0.8.1
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.29
+	log-mdc@0.1.0
+	log4rs@1.4.0
+	lru@0.18.1
+	mac_address@1.1.8
+	memchr@2.8.0
+	memmem@0.1.1
+	memoffset@0.9.1
+	minimal-lexical@0.2.1
+	miniz_oxide@0.8.9
+	mio@1.1.1
+	mock_instant@0.6.0
+	nix@0.29.0
+	nom@7.1.3
+	nom@8.0.0
+	num-conv@0.2.0
+	num-derive@0.4.2
+	num-traits@0.2.19
+	num_threads@0.1.7
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.2
+	onig@6.5.1
+	onig_sys@69.9.1
+	ordered-float@2.10.1
+	ordered-float@4.6.0
+	palette@0.7.6
+	palette_derive@0.7.6
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pest@2.8.8
+	pest_derive@2.8.8
+	pest_generator@2.8.8
+	pest_meta@2.8.8
+	phf@0.11.3
+	phf_codegen@0.11.3
+	phf_generator@0.11.3
+	phf_macros@0.11.3
+	phf_shared@0.11.3
+	pkg-config@0.3.32
+	platform-dirs@0.3.0
+	plist@1.8.0
+	portable-atomic@1.14.0
+	potential_utf@0.1.4
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	proc-macro2@1.0.106
+	quick-xml@0.38.4
+	quote@1.0.44
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.8.7
+	rand@0.9.2
+	rand_chacha@0.9.0
+	rand_core@0.6.4
+	rand_core@0.9.5
+	ratatui@0.30.2
+	ratatui-core@0.1.2
+	ratatui-crossterm@0.1.2
+	ratatui-macros@0.7.2
+	ratatui-termina@0.1.0
+	ratatui-termwiz@0.1.2
+	ratatui-widgets@0.3.2
+	redox_syscall@0.5.18
+	redox_users@0.4.6
+	regex@1.12.3
+	regex-automata@0.4.14
+	regex-syntax@0.8.9
+	rustc_version@0.4.1
+	rustix@1.1.3
+	rustversion@1.0.22
+	ryu@1.0.23
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.27
+	serde@1.0.228
+	serde-value@0.7.0
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.149
+	serde_spanned@1.0.4
+	serde_yaml@0.9.34+deprecated
+	sha2@0.10.9
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.8
+	simdutf8@0.1.5
+	siphasher@1.0.3
+	smallvec@1.15.1
+	stable_deref_trait@1.2.1
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.28.0
+	strum_macros@0.28.0
+	syn@1.0.109
+	syn@2.0.116
+	synstructure@0.13.2
+	syntect@5.3.0
+	termina@0.3.3
+	terminfo@0.9.0
+	termios@0.3.3
+	termwiz@0.23.3
+	textwrap@0.16.2
+	thiserror@1.0.69
+	thiserror@2.0.18
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.18
+	thread-id@5.1.0
+	time@0.3.47
+	time-core@0.1.8
+	time-macros@0.2.27
+	tinystr@0.8.2
+	toml@0.9.12+spec-1.1.0
+	toml_datetime@0.7.5+spec-1.1.0
+	toml_parser@1.0.8+spec-1.1.0
+	toml_writer@1.0.6+spec-1.1.0
+	typemap-ors@1.0.0
+	typenum@1.20.1
+	ucd-trie@0.1.7
+	unicode-ident@1.0.23
+	unicode-segmentation@1.12.0
+	unicode-truncate@2.0.1
+	unicode-width@0.2.0
+	unicode-xid@0.2.6
+	unsafe-any-ors@1.0.0
+	unsafe-libyaml@0.2.11
+	url@2.5.8
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	uuid@1.24.0
+	vcpkg@0.2.15
+	version_check@0.9.5
+	vtparse@0.6.2
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.2+wasi-0.2.9
+	wasm-bindgen@0.2.108
+	wasm-bindgen-macro@0.2.108
+	wasm-bindgen-macro-support@0.2.108
+	wasm-bindgen-shared@0.2.108
+	wezterm-bidi@0.2.3
+	wezterm-blob-leases@0.1.1
+	wezterm-color-types@0.3.0
+	wezterm-dynamic@0.2.1
+	wezterm-dynamic-derive@0.1.1
+	wezterm-input-types@0.1.0
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.61.2
+	winnow@0.7.14
+	wit-bindgen@0.51.0
+	writeable@0.6.2
+	yaml-rust@0.4.5
+	yansi@1.0.1
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerocopy@0.8.39
+	zerocopy-derive@0.8.39
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+	zmij@1.0.21
+"
+
+inherit cargo
+
+DESCRIPTION="Terminal browser for structured Git graphs"
+HOMEPAGE="https://github.com/git-bahn/git-igitt"
+SRC_URI="
+	https://github.com/git-bahn/git-igitt/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" 0BSD Apache-2.0 Unicode-3.0 Unicode-DFS-2016 WTFPL-2 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	>=dev-libs/libgit2-1.9.2:=
+	dev-libs/oniguruma:=
+	sys-libs/zlib:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export LIBGIT2_NO_VENDOR=1
+	export RUSTONIG_SYSTEM_LIBONIG=1
+	cargo_src_configure
+}

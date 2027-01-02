@@ -1,0 +1,40 @@
+WINDOW and ITEM are opaque in our ncurses: use the accessors.
+--- a/src/popup.c
++++ b/src/popup.c
+@@ -156,7 +156,7 @@
+ 	assert(popup_form != NULL && win_form != NULL);
+ 	assert(set_form_win(popup_form, win_form) == E_OK);
+ 
+-	int diff_rows = popup_form->cols - win_form->_maxx-2;
++	int diff_rows = popup_form->cols - (getmaxx(win_form) - 1)-2;
+ 
+ 	/*
+ 	 * There isn't enough rows for the form so we resize win_body and
+@@ -165,11 +165,11 @@
+ 	 * of them).
+ 	 */
+ 	if (diff_rows > 0) {
+-		wresize(win_body, win_body->_maxy, win_body->_maxx + diff_rows);
+-		wresize(win_form, win_form->_maxy, win_form->_maxx - 2 + diff_rows);
++		wresize(win_body, (getmaxy(win_body) - 1), (getmaxx(win_body) - 1) + diff_rows);
++		wresize(win_form, (getmaxy(win_form) - 1), (getmaxx(win_form) - 1) - 2 + diff_rows);
+ 	}
+ 
+-	inner = derwin(win_form, win_form->_maxy-2, win_form->_maxx, 2, 0);
++	inner = derwin(win_form, (getmaxy(win_form) - 1)-2, (getmaxx(win_form) - 1), 2, 0);
+ 	assert(inner != NULL);
+ 	set_form_sub(popup_form, inner);
+ 
+--- a/src/renderers.c
++++ b/src/renderers.c
+@@ -289,8 +289,8 @@
+ 	unpost_menu(main_menu);
+ 
+ 	for (i = 0; i < nb_items; i++) {
+-		free((void *) main_items[i]->description.str);
+-		free((void *) main_items[i]->name.str);
++		free((void *) item_description(main_items[i]));
++		free((void *) item_name(main_items[i]));
+ 
+ 		data = item_userptr(main_items[i]);
+ 		free((void *) data->dbus_name);

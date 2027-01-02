@@ -1,0 +1,10 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Copy from tmux to the system clipboard
+EAPI=8
+HOMEPAGE=https://github.com/tmux-plugins/tmux-yank
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-misc/tmux || ( gui-apps/wl-clipboard x11-misc/xclip x11-misc/xsel )
+SLOT=0
+SRC_URI=https://github.com/tmux-plugins/tmux-yank/archive/refs/tags/v2.3.0.tar.gz -> tmux-yank-2.3.0.gh.tar.gz
+_md5_=7961196dafcd0142a69350d0bbd248ae

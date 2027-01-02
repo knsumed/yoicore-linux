@@ -1,0 +1,184 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	aho-corasick@1.1.4
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anyhow@1.0.103
+	async-trait@0.1.89
+	base64@0.22.1
+	bitflags@1.3.2
+	bitflags@2.13.0
+	block-buffer@0.12.1
+	bumpalo@3.20.3
+	byteorder@1.5.0
+	bytes@1.12.1
+	camino@1.2.4
+	cargo-platform@0.3.3
+	cargo_metadata@0.23.1
+	cfg-if@1.0.4
+	chacha20@0.10.1
+	clap@4.6.1
+	clap_builder@4.6.0
+	clap_derive@4.6.1
+	clap_lex@1.1.0
+	cmov@0.5.4
+	colorchoice@1.0.5
+	colored@3.1.1
+	console@0.15.11
+	const-oid@0.10.2
+	cpufeatures@0.3.0
+	crossbeam-channel@0.5.16
+	crossbeam-utils@0.8.22
+	crypto-common@0.2.2
+	ctutils@0.4.2
+	defmt@1.1.1
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	digest@0.11.3
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	encode_unicode@1.0.0
+	env_filter@2.0.0
+	env_logger@0.11.11
+	equivalent@1.0.2
+	errno@0.3.14
+	fallible-iterator@0.2.0
+	fastrand@2.4.1
+	fixedbitset@0.4.2
+	futures-channel@0.3.32
+	futures-core@0.3.32
+	futures-sink@0.3.32
+	futures-task@0.3.32
+	futures-util@0.3.32
+	getrandom@0.2.17
+	getrandom@0.4.3
+	hashbrown@0.17.1
+	heck@0.5.0
+	hmac@0.13.0
+	hybrid-array@0.4.13
+	indexmap@2.14.0
+	indicatif@0.17.11
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.18
+	jiff@0.2.32
+	jiff-static@0.2.32
+	js-sys@0.3.103
+	libc@0.2.186
+	libredox@0.1.18
+	linux-raw-sys@0.12.1
+	lock_api@0.4.14
+	log@0.4.33
+	md-5@0.11.0
+	memchr@2.8.3
+	mio@1.2.1
+	number_prefix@0.4.0
+	objc2-core-foundation@0.3.2
+	objc2-system-configuration@0.3.2
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	option-ext@0.2.0
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	petgraph@0.6.5
+	phf@0.13.1
+	phf_shared@0.13.1
+	pin-project-lite@0.2.17
+	portable-atomic@1.13.1
+	portable-atomic-util@0.2.7
+	postgres@0.19.14
+	postgres-protocol@0.6.12
+	postgres-types@0.2.14
+	proc-macro2@1.0.106
+	quote@1.0.46
+	r-efi@6.0.0
+	rand@0.10.2
+	rand_core@0.10.1
+	redox_syscall@0.5.18
+	redox_users@0.5.2
+	regex@1.13.0
+	regex-automata@0.4.15
+	regex-syntax@0.8.11
+	rustix@1.1.4
+	rustversion@1.0.23
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_json@1.0.150
+	sha2@0.11.0
+	siphasher@1.0.3
+	slab@0.4.12
+	smallvec@1.15.2
+	socket2@0.6.4
+	stringprep@0.1.5
+	strip-ansi-escapes@0.2.1
+	strsim@0.11.1
+	syn@2.0.118
+	tempfile@3.27.0
+	thiserror@2.0.18
+	thiserror-impl@2.0.18
+	tinyvec@1.12.0
+	tinyvec_macros@0.1.1
+	tokio@1.52.3
+	tokio-postgres@0.7.18
+	tokio-util@0.7.18
+	typenum@1.20.1
+	unicode-bidi@0.3.18
+	unicode-ident@1.0.24
+	unicode-normalization@0.1.25
+	unicode-properties@0.1.4
+	unicode-width@0.2.2
+	utf8parse@0.2.2
+	vte@0.14.1
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasi@0.14.7+wasi-0.2.4
+	wasip2@1.0.4+wasi-0.2.12
+	wasite@1.0.2
+	wasm-bindgen@0.2.126
+	wasm-bindgen-macro@0.2.126
+	wasm-bindgen-macro-support@0.2.126
+	wasm-bindgen-shared@0.2.126
+	web-sys@0.3.103
+	web-time@1.1.0
+	whoami@2.1.2
+	windows-link@0.2.1
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	wit-bindgen@0.57.1
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="cargo-tree for Debian packaging"
+HOMEPAGE="https://github.com/kpcyrd/cargo-debstatus"
+SRC_URI="
+	https://github.com/kpcyrd/cargo-debstatus/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3+ MIT"
+# Dependent crate licenses
+LICENSE+=" MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

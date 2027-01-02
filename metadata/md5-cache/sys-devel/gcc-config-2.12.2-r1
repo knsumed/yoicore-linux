@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install postinst prepare
+DESCRIPTION=Utility to manage compilers
+EAPI=8
+HOMEPAGE=https://gitweb.gentoo.org/proj/gcc-config.git/
+IUSE=+cc-wrappers +native-symlinks
+KEYWORDS=amd64
+LICENSE=GPL-2 GPL-2+
+RDEPEND=>=sys-apps/gentoo-functions-0.10
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/toolchain/gcc-config/gcc-config-2.12.2.tar.xz
+_md5_=a8bbabdb755d9605bcd0fe04fe5cc763

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>freijon@kagimail.com</email>
+		<name>Jonas Frei</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">rs/curlie</remote-id>
+		<remote-id type="gitlab">freijon_gentoo/net-misc/curlie</remote-id>
+		<bugs-to>https://github.com/rs/curlie/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

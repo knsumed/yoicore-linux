@@ -1,0 +1,254 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	addr2line@0.24.2
+	adler2@2.0.0
+	android-tzdata@0.1.1
+	android_system_properties@0.1.5
+	anstream@0.6.18
+	anstyle@1.0.10
+	anstyle-parse@0.2.6
+	anstyle-query@1.1.2
+	anstyle-wincon@3.0.7
+	anyhow@1.0.97
+	atomic-waker@1.1.2
+	autocfg@1.4.0
+	backtrace@0.3.74
+	base64@0.22.1
+	bitflags@2.9.0
+	block-buffer@0.10.4
+	bumpalo@3.17.0
+	byteorder@1.5.0
+	bytes@1.10.1
+	cc@1.2.17
+	cfg-if@1.0.0
+	chrono@0.4.40
+	clap@4.5.32
+	clap_builder@4.5.32
+	clap_derive@4.5.32
+	clap_lex@0.7.4
+	colorchoice@1.0.3
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.7
+	cpufeatures@0.2.17
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crypto-common@0.1.6
+	digest@0.10.7
+	displaydoc@0.2.5
+	either@1.15.0
+	encoding_rs@0.8.35
+	equivalent@1.0.2
+	errno@0.3.10
+	fastrand@2.3.0
+	fnv@1.0.7
+	foreign-types@0.3.2
+	foreign-types-shared@0.1.1
+	form_urlencoded@1.2.1
+	futures-channel@0.3.31
+	futures-core@0.3.31
+	futures-io@0.3.31
+	futures-sink@0.3.31
+	futures-task@0.3.31
+	futures-util@0.3.31
+	generic-array@0.14.7
+	getrandom@0.2.15
+	getrandom@0.3.2
+	gimli@0.31.1
+	h2@0.4.8
+	hashbrown@0.15.2
+	heck@0.5.0
+	http@1.3.1
+	http-body@1.0.1
+	http-body-util@0.1.3
+	httparse@1.10.1
+	hyper@1.6.0
+	hyper-rustls@0.27.5
+	hyper-tls@0.6.0
+	hyper-util@0.1.10
+	iana-time-zone@0.1.62
+	iana-time-zone-haiku@0.1.2
+	icu_collections@1.5.0
+	icu_locid@1.5.0
+	icu_locid_transform@1.5.0
+	icu_locid_transform_data@1.5.0
+	icu_normalizer@1.5.0
+	icu_normalizer_data@1.5.0
+	icu_properties@1.5.1
+	icu_properties_data@1.5.0
+	icu_provider@1.5.0
+	icu_provider_macros@1.5.0
+	idna@1.0.3
+	idna_adapter@1.2.0
+	indexmap@2.8.0
+	ipnet@2.11.0
+	is_terminal_polyfill@1.70.1
+	itoa@1.0.15
+	js-sys@0.3.77
+	libc@0.2.171
+	linux-raw-sys@0.9.3
+	litemap@0.7.5
+	log@0.4.26
+	memchr@2.7.4
+	mime@0.3.17
+	miniz_oxide@0.8.5
+	mio@1.0.3
+	native-tls@0.2.14
+	num-traits@0.2.19
+	num_enum@0.7.3
+	num_enum_derive@0.7.3
+	object@0.36.7
+	once_cell@1.21.1
+	openssl@0.10.71
+	openssl-macros@0.1.1
+	openssl-probe@0.1.6
+	openssl-sys@0.9.106
+	ordered-float@2.10.1
+	percent-encoding@2.3.1
+	pin-project-lite@0.2.16
+	pin-utils@0.1.0
+	pkg-config@0.3.32
+	proc-macro-crate@3.3.0
+	proc-macro2@1.0.94
+	quote@1.0.40
+	r-efi@5.2.0
+	rayon@1.10.0
+	rayon-core@1.12.1
+	reqwest@0.12.15
+	ring@0.17.14
+	rustc-demangle@0.1.24
+	rustix@1.0.3
+	rustls@0.23.25
+	rustls-pemfile@2.2.0
+	rustls-pki-types@1.11.0
+	rustls-webpki@0.103.0
+	rustversion@1.0.20
+	ryu@1.0.20
+	schannel@0.1.27
+	security-framework@2.11.1
+	security-framework-sys@2.14.0
+	serde@1.0.219
+	serde-aux@4.6.0
+	serde-value@0.7.0
+	serde_derive@1.0.219
+	serde_json@1.0.140
+	serde_urlencoded@0.7.1
+	sha1@0.10.6
+	shlex@1.3.0
+	slab@0.4.9
+	smallvec@1.14.0
+	socket2@0.5.8
+	stable_deref_trait@1.2.0
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@2.0.100
+	sync_wrapper@1.0.2
+	synstructure@0.13.1
+	system-configuration@0.6.1
+	system-configuration-sys@0.6.0
+	tempfile@3.19.1
+	tinystr@0.7.6
+	tokio@1.44.1
+	tokio-native-tls@0.3.1
+	tokio-rustls@0.26.2
+	tokio-util@0.7.14
+	toml_datetime@0.6.8
+	toml_edit@0.22.24
+	tower@0.5.2
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.41
+	tracing-core@0.1.33
+	try-lock@0.2.5
+	typenum@1.18.0
+	unicode-ident@1.0.18
+	untrusted@0.9.0
+	url@2.5.4
+	utf16_iter@1.0.5
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	vcpkg@0.2.15
+	version_check@0.9.5
+	want@0.3.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	wasm-bindgen@0.2.100
+	wasm-bindgen-backend@0.2.100
+	wasm-bindgen-futures@0.4.50
+	wasm-bindgen-macro@0.2.100
+	wasm-bindgen-macro-support@0.2.100
+	wasm-bindgen-shared@0.2.100
+	web-sys@0.3.77
+	windows-core@0.52.0
+	windows-link@0.1.1
+	windows-registry@0.4.0
+	windows-result@0.3.2
+	windows-strings@0.3.1
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.52.6
+	windows-targets@0.53.0
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	winnow@0.7.4
+	wit-bindgen-rt@0.39.0
+	write16@1.0.0
+	writeable@0.5.5
+	yoke@0.7.5
+	yoke-derive@0.7.5
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.1
+	zerovec@0.10.4
+	zerovec-derive@0.10.3
+"
+
+inherit cargo
+
+DESCRIPTION="Convert Xbox and Xbox 360 disc images to the GOD format"
+HOMEPAGE="https://github.com/iliazeus/iso2god-rs"
+SRC_URI="
+	https://github.com/iliazeus/iso2god-rs/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/openssl:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export OPENSSL_NO_VENDOR=1
+	cargo_src_configure
+}

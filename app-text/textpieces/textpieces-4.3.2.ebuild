@@ -1,0 +1,315 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.25.1
+	adler2@2.0.1
+	aho-corasick@1.1.5
+	anyhow@1.0.104
+	arrayvec@0.7.8
+	async-channel@2.5.0
+	async-executor@1.14.0
+	async-fs@2.2.0
+	async-io@2.6.0
+	async-lock@3.4.2
+	async-net@2.0.0
+	async-process@2.5.0
+	async-signal@0.2.14
+	async-task@4.7.1
+	atomic-waker@1.1.2
+	autocfg@1.5.1
+	backtrace@0.3.76
+	base64@0.23.1
+	bit-set@0.8.0
+	bit-vec@0.8.0
+	bitflags@2.13.2
+	block@0.1.6
+	block-buffer@0.12.1
+	blocking@1.7.0
+	bumpalo@3.20.3
+	cairo-rs@0.22.9
+	cairo-sys-rs@0.22.9
+	cc@1.5.1
+	cfg-expr@0.20.10
+	cfg-if@1.0.5
+	cobs@0.3.0
+	concurrent-queue@2.5.0
+	const-oid@0.10.2
+	cpp_demangle@0.5.1
+	cpufeatures@0.3.1
+	crossbeam-channel@0.5.17
+	crossbeam-utils@0.8.23
+	crypto-common@0.2.2
+	deluxe@0.5.0
+	deluxe-core@0.5.0
+	deluxe-macros@0.5.0
+	derive-debug@0.1.2
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	digest@0.11.3
+	dirs@7.0.0
+	dirs-sys@0.5.0
+	either@1.18.0
+	embedded-io@0.4.0
+	embedded-io@0.6.1
+	enum-iterator@2.3.0
+	enum-iterator-derive@1.5.0
+	equivalent@1.0.2
+	errno@0.3.14
+	event-listener@5.4.2
+	event-listener-strategy@0.5.4
+	fancy-regex@0.19.2
+	fastrand@2.5.0
+	field-offset@0.3.6
+	find-msvc-tools@0.1.14
+	findshlibs@0.10.2
+	futures@0.3.34
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-executor@0.3.34
+	futures-io@0.3.34
+	futures-lite@2.6.1
+	futures-macro@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	gdk-pixbuf@0.22.0
+	gdk-pixbuf-sys@0.22.9
+	gdk4@0.11.5
+	gdk4-sys@0.11.5
+	getrandom@0.3.4
+	getrandom@0.4.3
+	gettext-rs@0.7.0
+	gettext-sys@0.21.4
+	gimli@0.32.3
+	gio@0.22.10
+	gio-sys@0.22.9
+	glib@0.22.10
+	glib-macros@0.22.9
+	glib-sys@0.22.9
+	gobject-sys@0.22.9
+	graphene-rs@0.22.8
+	graphene-sys@0.22.9
+	gsettings-macro@0.2.3
+	gsk4@0.11.5
+	gsk4-sys@0.11.5
+	gtk4@0.11.5
+	gtk4-macros@0.11.5
+	gtk4-sys@0.11.5
+	hashbrown@0.17.1
+	heck@0.4.1
+	heck@0.5.0
+	hermit-abi@0.5.3
+	hex@0.4.3
+	html-escape@0.2.15
+	hybrid-array@0.4.15
+	if_chain@1.0.3
+	indexmap@2.14.2
+	ipc-channel@0.22.0
+	itertools@0.15.0
+	itoa@1.0.18
+	js-sys@0.3.106
+	lazy_static@1.5.1
+	libadwaita@0.9.2
+	libadwaita-sys@0.9.2
+	libc@0.2.190
+	libredox@0.1.25
+	linux-raw-sys@0.12.1
+	locale_config@0.3.0
+	log@0.4.34
+	malloc_buf@0.0.6
+	markdown@1.0.0
+	md5@0.8.1
+	memchr@2.8.3
+	memoffset@0.9.1
+	miniz_oxide@0.8.9
+	mio@1.2.3
+	nu-ansi-term@0.50.3
+	objc@0.2.7
+	objc-foundation@0.1.1
+	objc_id@0.1.1
+	object@0.37.3
+	once_cell@1.21.4
+	option-ext@0.2.0
+	pango@0.22.9
+	pango-sys@0.22.9
+	parking@2.2.1
+	pin-project-lite@0.2.17
+	piper@0.2.5
+	pkg-config@0.3.34
+	polling@3.11.0
+	pollster@1.0.1
+	postcard@1.1.3
+	ppv-lite86@0.2.21
+	proc-macro-crate@1.3.1
+	proc-macro-crate@3.5.0
+	proc-macro-error@1.0.4
+	proc-macro-error-attr@1.0.4
+	proc-macro2@1.0.107
+	procspawn@1.0.2
+	quick-xml@0.39.4
+	quote@1.0.47
+	quoted_printable@0.5.2
+	r-efi@5.3.0
+	r-efi@6.0.0
+	rand@0.9.5
+	rand_chacha@0.9.0
+	rand_core@0.9.5
+	redox_users@0.5.3
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc-demangle@0.1.28
+	rustc-hash@2.1.3
+	rustc_version@0.4.1
+	rustix@1.1.5
+	rustversion@1.0.23
+	ryu@1.0.23
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	serde_spanned@1.1.1
+	serde_yaml@0.9.34+deprecated
+	sha1@0.11.0
+	sha2@0.11.0
+	sharded-slab@0.1.7
+	shlex@2.0.1
+	signal-hook-registry@1.4.8
+	slab@0.4.12
+	smallvec@1.16.2
+	smol@2.0.2
+	sourceview5@0.11.2
+	sourceview5-sys@0.11.2
+	strsim@0.10.0
+	syn@1.0.109
+	syn@2.0.119
+	syn@3.0.6
+	system-deps@7.0.8
+	system-deps@9.0.0
+	target-lexicon@0.13.5
+	temp-dir@0.1.16
+	tempfile@3.27.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	thread_local@1.1.10
+	toml@1.1.6+spec-1.1.0
+	toml_datetime@0.6.11
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.19.15
+	toml_edit@0.25.15+spec-1.1.0
+	toml_parser@1.1.3+spec-1.1.0
+	toml_writer@1.1.2+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing-log@0.2.0
+	tracing-subscriber@0.3.23
+	typenum@1.20.1
+	unicode-id@0.3.7
+	unicode-ident@1.0.26
+	unicode-xid@0.2.6
+	unsafe-libyaml@0.2.11
+	urlencoding@2.1.3
+	uuid@1.27.0
+	valuable@0.1.1
+	version-compare@0.2.1
+	version_check@0.9.5
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen@0.2.129
+	wasm-bindgen-macro@0.2.129
+	wasm-bindgen-macro-support@0.2.129
+	wasm-bindgen-shared@0.2.129
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows@0.61.3
+	windows-collections@0.2.0
+	windows-core@0.61.2
+	windows-future@0.2.1
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.1.3
+	windows-link@0.2.1
+	windows-numerics@0.2.0
+	windows-result@0.3.4
+	windows-strings@0.4.2
+	windows-sys@0.61.2
+	windows-threading@0.1.0
+	winnow@0.5.40
+	winnow@1.0.4
+	wit-bindgen@0.57.1
+	xml@1.4.0
+	xml-rs@1.0.0
+	zerocopy@0.8.59
+	zerocopy-derive@0.8.59
+	zmij@1.0.23
+"
+
+declare -A GIT_CRATES=(
+	[textpieces-core]="https://gitlab.com/liferooter/textpieces-core;2e79205e045fa16d0e2d416f671a5a2b4850df28;textpieces-core-%commit%"
+	[textpieces-foundations]="https://gitlab.com/liferooter/textpieces-core;2e79205e045fa16d0e2d416f671a5a2b4850df28;textpieces-core-%commit%/foundations"
+	[textpieces-function-actions]="https://gitlab.com/liferooter/textpieces-core;2e79205e045fa16d0e2d416f671a5a2b4850df28;textpieces-core-%commit%/action-providers/functions"
+	[textpieces-script-actions]="https://gitlab.com/liferooter/textpieces-core;2e79205e045fa16d0e2d416f671a5a2b4850df28;textpieces-core-%commit%/action-providers/scripts"
+)
+
+inherit cargo gnome2-utils meson xdg
+
+DESCRIPTION="Powerful scratchpad with ability to perform a lot of text transformations"
+HOMEPAGE="https://apps.gnome.org/TextPieces"
+SRC_URI="
+	https://gitlab.com/liferooter/textpieces/-/archive/${PV}/textpieces-${PV}.tar.bz2 -> ${P}.tar.bz2
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="GPL-3+"
+# Dependent crate licenses
+LICENSE+=" 0BSD Apache-2.0 MIT MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/glib:2
+	gui-libs/gtk:4
+	gui-libs/gtksourceview:5
+	gui-libs/libadwaita:1
+	x11-libs/cairo
+	x11-libs/pango
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	dev-libs/appstream
+	dev-util/blueprint-compiler
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	meson_src_configure
+	# upstream sets CARGO_HOME to this directory: point it to the vendored crates
+	ln -s "${CARGO_HOME}" "${BUILD_DIR}/cargo-home" || die
+}
+
+src_compile() {
+	meson_src_compile
+}
+
+src_install() {
+	meson_src_install
+}
+
+pkg_postinst() {
+	xdg_pkg_postinst
+	gnome2_schemas_update
+}
+
+pkg_postrm() {
+	xdg_pkg_postrm
+	gnome2_schemas_update
+}

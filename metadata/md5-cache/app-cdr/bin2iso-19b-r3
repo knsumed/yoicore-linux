@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=converts RAW format (.bin/.cue) files to ISO/WAV format
+EAPI=8
+HOMEPAGE=http://users.andara.com/~doiron/bin2iso/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=mirror://gentoo/bin2iso-19b.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9eef1a2480fb5724a48743f6a99c8470

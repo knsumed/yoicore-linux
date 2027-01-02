@@ -1,0 +1,9 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Material Design theme for GTK
+EAPI=8
+HOMEPAGE=https://github.com/daniruiz/flat-remix-gtk
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/daniruiz/flat-remix-gtk/archive/refs/tags/20240730.tar.gz -> flat-remix-gtk-20240730.gh.tar.gz
+_md5_=fd632a8ec533afa68bd1fe84e586c5de

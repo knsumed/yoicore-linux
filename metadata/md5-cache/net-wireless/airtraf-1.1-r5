@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install prepare
+DEPEND=net-libs/libpcap sys-libs/ncurses:=
+DESCRIPTION=AirTraf 802.11b Wireless traffic sniffer
+EAPI=8
+HOMEPAGE=http://www.elixar.com/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=net-libs/libpcap sys-libs/ncurses:=
+SLOT=0
+SRC_URI=http://www.elixar.com/airtraf-1.1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=d9ed3dda5fd5acde65de0bb99f26f33e

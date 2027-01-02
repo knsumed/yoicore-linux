@@ -1,0 +1,15 @@
+BDEPEND=app-text/xmlto
+DEFINED_PHASES=compile
+DEPEND=>=sys-libs/libsepol-3.11
+DESCRIPTION=SELinux Common Intermediate Language (CIL) Compiler
+EAPI=8
+HOMEPAGE=https://github.com/SELinuxProject/selinux/wiki
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=sys-libs/libsepol-3.11
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/SELinuxProject/selinux/releases/download/3.11/secilc-3.11.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=519e2056ee2a302216754b78ddcde19a

@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile configure install
+DESCRIPTION=Generate Encapsulated Postscript Format files from one-page Postscript documents
+EAPI=7
+HOMEPAGE=https://telematics.tm.kit.edu/staff_bless.php?tab=%5B1512%5D#tabpanel-1512
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/ghostscript-gpl !<app-text/texlive-core-2007-r7
+SLOT=0
+SRC_URI=https://tm.kit.edu/~bless/ps2eps-1.68.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c627975d0ab792877f4b64728317dd58

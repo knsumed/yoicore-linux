@@ -1,0 +1,11 @@
+yoiCore: without ~/.config no configuration was loaded and the start crashed
+--- a/src/options.cpp
++++ b/src/options.cpp
+@@ -660,6 +660,7 @@
+             return "";
+         }
+         config = home + XDG_DEFAULT_CONFIG_HOME;
++        MKDIR( config.c_str() , S_IRWXU);
+         if (! DoesFileExist(config)) {
+             return "";
+         }

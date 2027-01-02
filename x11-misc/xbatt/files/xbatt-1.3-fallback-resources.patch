@@ -1,0 +1,11 @@
+yoiCore: Xt reads the list up to a NULL; without it the start crashed
+--- a/xbatt.c
++++ b/xbatt.c
+@@ -222,6 +222,7 @@
+ String fallback_resouces[] = {
+     "*width: 39",
+     "*height: 39",
++    NULL
+ };
+ 
+ int main(

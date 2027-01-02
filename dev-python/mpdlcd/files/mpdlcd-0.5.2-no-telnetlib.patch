@@ -1,0 +1,59 @@
+telnetlib left Python 3.13; the protocol is plain lines
+
+Binary files orig/mpdlcd-0.5.2/mpdlcd/__pycache__/__init__.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig/mpdlcd-0.5.2/mpdlcd/vendor/__pycache__/__init__.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/vendor/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/__init__.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/screen.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/screen.cpython-313.pyc differ
+Binary files orig/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/server.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/server.cpython-313.pyc differ
+Binary files orig/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/widgets.cpython-313.pyc and src/mpdlcd-0.5.2/mpdlcd/vendor/lcdproc/__pycache__/widgets.cpython-313.pyc differ
+--- a/mpdlcd/vendor/lcdproc/server.py
++++ b/mpdlcd/vendor/lcdproc/server.py
+@@ -24,7 +24,7 @@
+ # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ import logging
+-import telnetlib
++import socket
+ import unicodedata
+ import urllib.parse
+ import select
+@@ -44,12 +44,20 @@
+         self.debug = debug
+         self.hostname = hostname
+         self.port = port
+-        self.tn = telnetlib.Telnet(self.hostname, self.port)
++        self.tn = socket.create_connection((self.hostname, self.port)).makefile("rwb", buffering=0)
+         self.charset = charset
+         self.server_info = dict()
+         self.screens = dict()
+         self.keys = list()
+ 
++    def read_line(self):
++        """ Read one line, EOFError when the server has gone """
++
++        line = self.tn.readline()
++        if not line:
++            raise EOFError("connection closed")
++        return line
++
+     def start_session(self):
+         """ Start Session """
+ 
+@@ -94,7 +102,7 @@
+         if self.debug:
+             print("Telnet Request:  %s" % (command_string))
+         while True:
+-            response = urllib.parse.unquote(self.tn.read_until(b"\n").decode())
++            response = urllib.parse.unquote(self.read_line().decode())
+             if "success" in response:   # Normal successful reply
+                 break
+             if "huh" in response:       # Something went wrong
+@@ -115,7 +123,7 @@
+         LCDd generates strings for key presses, menu events & screen visibility changes.
+         """
+         if select.select([self.tn], [], [], 0) == ([self.tn], [], []):
+-            response = urllib.parse.unquote(self.tn.read_until(b"\n").decode())
++            response = urllib.parse.unquote(self.read_line().decode())
+             if self.debug:
+                 print("Telnet Poll: %s" % (response[:-1]))
+             # TODO Keep track of which screen is displayed

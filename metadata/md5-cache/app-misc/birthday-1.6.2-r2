@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure
+DESCRIPTION=Displays a list of events happening in the near future
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/birthday/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/birthday/birthday-1.6.2.tar.bz2
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=330a97e1eb581db356318edcd2ecb044

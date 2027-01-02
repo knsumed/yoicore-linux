@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=A program (and preload library) to fake system date
+EAPI=8
+HOMEPAGE=https://packages.qa.debian.org/d/datefudge.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=mirror://debian/pool/main/d/datefudge/datefudge_1.27.tar.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=8787413a9b54dbc4aa812694f7b6b655

@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/aeson-2.2:=[profile?] <dev-haskell/aeson-2.4:=[profile?] >=dev-haskell/base64-bytestring-1.0:=[profile?] <dev-haskell/base64-bytestring-1.3:=[profile?] >=dev-haskell/cborg-0.2:=[profile?] <dev-haskell/cborg-0.4:=[profile?] >=dev-haskell/scientific-0.3:=[profile?] <dev-haskell/scientific-0.4:=[profile?] >=dev-haskell/text-1.1:=[profile?] <dev-haskell/text-2.2:=[profile?] >=dev-haskell/vector-0.10:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/base16-bytestring-1.0 <dev-haskell/base16-bytestring-1.1 >=dev-haskell/tasty-0.11 <dev-haskell/tasty-1.6 >=dev-haskell/tasty-hunit-0.9 <dev-haskell/tasty-hunit-0.11 ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=A library for encoding JSON as CBOR
+EAPI=8
+HOMEPAGE=https://github.com/well-typed/cborg
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/aeson-2.2:=[profile?] <dev-haskell/aeson-2.4:=[profile?] >=dev-haskell/base64-bytestring-1.0:=[profile?] <dev-haskell/base64-bytestring-1.3:=[profile?] >=dev-haskell/cborg-0.2:=[profile?] <dev-haskell/cborg-0.4:=[profile?] >=dev-haskell/scientific-0.3:=[profile?] <dev-haskell/scientific-0.4:=[profile?] >=dev-haskell/text-1.1:=[profile?] <dev-haskell/text-2.2:=[profile?] >=dev-haskell/vector-0.10:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.2.7.0
+SRC_URI=https://hackage.haskell.org/package/cborg-json-0.2.7.0/cborg-json-0.2.7.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=2da309259fb98aba7ea9991cdeb9ed4f

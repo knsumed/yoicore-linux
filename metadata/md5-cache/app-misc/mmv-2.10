@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Move/copy/append/link multiple files according to a set of wildcard patterns
+EAPI=8
+HOMEPAGE=https://github.com/rrthomas/mmv
+KEYWORDS=amd64
+LICENSE=LGPL-2
+SLOT=0
+SRC_URI=https://github.com/rrthomas/mmv/releases/download/v2.10/mmv-2.10.tar.gz
+_md5_=e073c77df057b5f981f3416f6489a697

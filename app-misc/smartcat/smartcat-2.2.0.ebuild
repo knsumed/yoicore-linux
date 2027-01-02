@@ -1,0 +1,188 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.21.0
+	adler@1.0.2
+	aho-corasick@1.1.3
+	anstream@0.6.14
+	anstyle@1.0.7
+	anstyle-parse@0.2.4
+	anstyle-query@1.0.3
+	anstyle-wincon@3.0.3
+	autocfg@1.3.0
+	backtrace@0.3.71
+	base64@0.22.1
+	bitflags@2.5.0
+	bumpalo@3.16.0
+	bytes@1.6.0
+	cc@1.0.97
+	cfg-if@1.0.0
+	clap@4.5.4
+	clap_builder@4.5.2
+	clap_derive@4.5.4
+	clap_lex@0.7.0
+	colorchoice@1.0.1
+	dashmap@5.5.3
+	env_filter@0.1.0
+	env_logger@0.11.3
+	equivalent@1.0.1
+	errno@0.3.9
+	fastrand@2.1.0
+	fnv@1.0.7
+	form_urlencoded@1.2.1
+	futures@0.3.30
+	futures-channel@0.3.30
+	futures-core@0.3.30
+	futures-executor@0.3.30
+	futures-io@0.3.30
+	futures-sink@0.3.30
+	futures-task@0.3.30
+	futures-util@0.3.30
+	getrandom@0.2.15
+	gimli@0.28.1
+	glob@0.3.1
+	h2@0.4.4
+	hashbrown@0.14.5
+	heck@0.5.0
+	hermit-abi@0.3.9
+	http@1.1.0
+	http-body@1.0.0
+	http-body-util@0.1.1
+	httparse@1.8.0
+	humantime@2.1.0
+	hyper@1.3.1
+	hyper-rustls@0.26.0
+	hyper-util@0.1.3
+	idna@0.5.0
+	indexmap@2.2.6
+	ipnet@2.9.0
+	is_terminal_polyfill@1.70.0
+	itoa@1.0.11
+	js-sys@0.3.69
+	lazy_static@1.4.0
+	libc@0.2.154
+	linux-raw-sys@0.4.13
+	lock_api@0.4.12
+	log@0.4.21
+	memchr@2.7.2
+	mime@0.3.17
+	mime_guess@2.0.4
+	miniz_oxide@0.7.2
+	mio@0.8.11
+	num_cpus@1.16.0
+	object@0.32.2
+	once_cell@1.19.0
+	parking_lot@0.12.2
+	parking_lot_core@0.9.10
+	percent-encoding@2.3.1
+	pin-project@1.1.5
+	pin-project-internal@1.1.5
+	pin-project-lite@0.2.14
+	pin-utils@0.1.0
+	proc-macro2@1.0.82
+	quote@1.0.36
+	redox_syscall@0.5.1
+	regex@1.10.4
+	regex-automata@0.4.6
+	regex-syntax@0.8.3
+	reqwest@0.12.4
+	ring@0.17.8
+	rustc-demangle@0.1.24
+	rustix@0.38.34
+	rustls@0.22.4
+	rustls-pemfile@2.1.2
+	rustls-pki-types@1.7.0
+	rustls-webpki@0.102.3
+	ryu@1.0.18
+	scopeguard@1.2.0
+	serde@1.0.202
+	serde_derive@1.0.202
+	serde_json@1.0.117
+	serde_spanned@0.6.5
+	serde_urlencoded@0.7.1
+	serial_test@2.0.0
+	serial_test_derive@2.0.0
+	slab@0.4.9
+	smallvec@1.13.2
+	socket2@0.5.7
+	spin@0.9.8
+	strsim@0.11.1
+	subtle@2.5.0
+	syn@2.0.63
+	sync_wrapper@0.1.2
+	tempfile@3.10.1
+	tinyvec@1.6.0
+	tinyvec_macros@0.1.1
+	tokio@1.37.0
+	tokio-rustls@0.25.0
+	tokio-util@0.7.11
+	toml@0.8.12
+	toml_datetime@0.6.5
+	toml_edit@0.22.12
+	tower@0.4.13
+	tower-layer@0.3.2
+	tower-service@0.3.2
+	tracing@0.1.40
+	tracing-core@0.1.32
+	try-lock@0.2.5
+	unicase@2.7.0
+	unicode-bidi@0.3.15
+	unicode-ident@1.0.12
+	unicode-normalization@0.1.23
+	untrusted@0.9.0
+	url@2.5.0
+	utf8parse@0.2.1
+	version_check@0.9.4
+	want@0.3.1
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasm-bindgen@0.2.92
+	wasm-bindgen-backend@0.2.92
+	wasm-bindgen-futures@0.4.42
+	wasm-bindgen-macro@0.2.92
+	wasm-bindgen-macro-support@0.2.92
+	wasm-bindgen-shared@0.2.92
+	web-sys@0.3.69
+	webpki-roots@0.26.1
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-targets@0.48.5
+	windows-targets@0.52.5
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.5
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.5
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.5
+	windows_i686_gnullvm@0.52.5
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.5
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.5
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.5
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.5
+	winnow@0.6.8
+	winreg@0.52.0
+	zeroize@1.7.0
+"
+
+inherit cargo
+
+DESCRIPTION="Putting a brain behind cat"
+HOMEPAGE="https://github.com/efugier/smartcat"
+SRC_URI="
+	https://github.com/efugier/smartcat/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD ISC MIT MPL-2.0 Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

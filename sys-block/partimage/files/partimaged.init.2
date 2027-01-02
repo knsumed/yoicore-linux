@@ -1,0 +1,33 @@
+#!/sbin/openrc-run
+# Copyright 2005-2010 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License, v2 or later
+
+PARTIMAGED="/usr/sbin/partimaged"
+
+depend() {
+	need net
+}
+
+start_pre() {
+	local d=/etc/partimaged
+	# servercert.cnf is there when the daemon uses SSL
+	[ -e ${d}/servercert.cnf ] && [ ! -e ${d}/partimaged.key ] || return 0
+	ebegin "Creating a self-signed certificate in ${d}"
+	( umask 077; openssl req -new -x509 -nodes -newkey rsa:2048 -days 3650 -config ${d}/servercert.cnf \
+		-keyout ${d}/partimaged.key -out ${d}/partimaged.cert 2>/dev/null ) &&
+		chown partimag ${d}/partimaged.key && chmod 644 ${d}/partimaged.cert
+	eend $?
+}
+
+start() {
+	ebegin "Starting partimaged"
+	start-stop-daemon --start --exec ${PARTIMAGED} \
+	    -- ${PARTIMAGED_OPTS} --daemon
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping partimaged"
+	start-stop-daemon --stop --exec ${PARTIMAGED}
+	eend $?
+}

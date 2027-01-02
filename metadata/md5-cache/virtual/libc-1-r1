@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for the C library
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=!prefix-guest? ( elibc_glibc? ( sys-libs/glibc:2.2 ) elibc_musl? ( sys-libs/musl ) ) prefix-guest? ( !sys-libs/glibc !sys-libs/musl )
+SLOT=0
+_md5_=a3b8dd9ee639acd754bce1fc33de9d5f

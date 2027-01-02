@@ -1,0 +1,14 @@
+DEFINED_PHASES=install postinst postrm preinst setup
+DESCRIPTION=Music player for the servers Navidrome, Jellyfin and OpenSubsonic
+EAPI=8
+HOMEPAGE=https://github.com/jeffvli/feishin
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=chromium-2 desktop xdg
+KEYWORDS=-* amd64
+LICENSE=GPL-3 MIT BSD
+RDEPEND=app-accessibility/at-spi2-core:2 dev-libs/expat dev-libs/glib:2 dev-libs/nspr dev-libs/nss media-libs/alsa-lib media-libs/mesa net-print/cups sys-apps/dbus virtual/libudev x11-libs/cairo x11-libs/gtk+:3 x11-libs/libX11 x11-libs/libXcomposite x11-libs/libXdamage x11-libs/libXext x11-libs/libXfixes x11-libs/libXrandr x11-libs/libxcb x11-libs/libxkbcommon x11-libs/pango x11-misc/xdg-utils media-video/mpv
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://github.com/jeffvli/feishin/releases/download/v1.17.0/Feishin-linux-x64.tar.xz -> feishin-bin-1.17.0.tar.xz
+_eclasses_=chromium-2	6be3cf193def84c82ddae5c1f21ddbe5	desktop	e447b5f77146d69797e9f03ff177f3f1	linux-info	efd923656513c879204fec6638eadee5	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=12ead7bf1911064fa60601fa30db57b2

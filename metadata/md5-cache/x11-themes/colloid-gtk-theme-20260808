@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Modern and clean theme for GTK desktops
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Colloid-gtk-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Colloid-gtk-theme/archive/refs/tags/2026-08-08.tar.gz -> colloid-gtk-theme-20260808.gh.tar.gz
+_md5_=6fce0bf381d06cc0dcc0dcf972b56363

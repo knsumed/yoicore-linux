@@ -1,0 +1,13 @@
+BDEPEND=virtual/pkgconfig nls? ( sys-devel/gettext )
+DEFINED_PHASES=configure
+DEPEND=dev-libs/popt >=media-libs/libexif-0.6.22
+DESCRIPTION=Small CLI util to show EXIF infos hidden in JPEG files
+EAPI=8
+HOMEPAGE=https://libexif.github.io/ https://github.com/libexif/exif
+IUSE=nls
+KEYWORDS=amd64
+LICENSE=LGPL-2+
+RDEPEND=dev-libs/popt >=media-libs/libexif-0.6.22
+SLOT=0
+SRC_URI=https://github.com/libexif/exif/releases/download/exif-0_6_22-release/exif-0.6.22.tar.xz
+_md5_=56107b7bc63e7c861d4bf972eada5fa1

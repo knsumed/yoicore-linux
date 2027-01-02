@@ -1,0 +1,16 @@
+# yoiCore desktop: Openbox with the tint2 panel, a launcher and its settings program
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/obconf
+x11-misc/picom
+x11-misc/rofi
+x11-misc/tint2
+x11-misc/xss-lock
+x11-terms/xfce4-terminal
+x11-terms/xterm
+x11-wm/openbox

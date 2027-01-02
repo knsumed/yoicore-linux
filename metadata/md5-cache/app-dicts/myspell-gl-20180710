@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=Galician dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://extensions.libreoffice.org/en/extensions/show/corrector-ortografico-para-galego
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=GPL-2 LGPL-2.1
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/corrector-18-07-para-galego.oxt -> myspell-gl-20180710.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=81e98e6d14c344f030b4d108d5ec30a2

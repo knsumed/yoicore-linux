@@ -1,0 +1,14 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Fonts from the Linux Libertine Open Fonts Project
+EAPI=7
+HOMEPAGE=https://libertine-fonts.org/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=|| ( GPL-2-with-font-exception OFL-1.1 )
+RDEPEND=!<x11-libs/pango-1.20.4
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/linuxlibertine/LinLibertineOTF_5.3.0_2012_07_02.tgz https://downloads.sourceforge.net/linuxlibertine/LinLibertineTTF_5.3.0_2012_07_02.tgz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=c8e96cafe45b9f6588c32f7226beec86

@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/data-default-0.5:=[profile?] <dev-haskell/data-default-0.9:=[profile?] >=dev-haskell/tzdata-0.1:=[profile?] <dev-haskell/tzdata-0.3:=[profile?] >=dev-haskell/vector-0.9:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/hunit-1.2 <dev-haskell/hunit-1.7 >=dev-haskell/quickcheck-2.4 <dev-haskell/quickcheck-3 dev-haskell/tasty dev-haskell/tasty-hunit dev-haskell/tasty-quickcheck dev-haskell/tasty-th ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Efficient time zone handling
+EAPI=8
+HOMEPAGE=https://github.com/ysangkok/haskell-tz
+INHERIT=haskell-cabal
+IUSE=+template-haskell doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=Apache-2.0
+RDEPEND=>=dev-haskell/data-default-0.5:=[profile?] <dev-haskell/data-default-0.9:=[profile?] >=dev-haskell/tzdata-0.1:=[profile?] <dev-haskell/tzdata-0.3:=[profile?] >=dev-haskell/vector-0.9:=[profile?] <dev-haskell/vector-0.14:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.1.3.6
+SRC_URI=https://hackage.haskell.org/package/tz-0.1.3.6/tz-0.1.3.6.tar.gz https://hackage.haskell.org/package/tz-0.1.3.6/revision/9.cabal -> tz-0.1.3.6-rev9.cabal
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b1645167033a423ec611023e57e036f0

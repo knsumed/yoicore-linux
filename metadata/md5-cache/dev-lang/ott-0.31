@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DEPEND=>=dev-lang/ocaml-3.9
+DESCRIPTION=Ott is a tool for writing definitions of programming languages and calculi.
+EAPI=8
+HOMEPAGE=http://www.cl.cam.ac.uk/~pes20/ott/
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-lang/ocaml-3.9
+SLOT=0
+SRC_URI=https://github.com/ott-lang/ott/archive/0.31.tar.gz -> ott-0.31.tar.gz
+_md5_=e7680174de3b70e25f4d522f887c54b0

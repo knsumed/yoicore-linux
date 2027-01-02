@@ -1,0 +1,201 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	adler@1.0.2
+	ahash@0.8.11
+	aho-corasick@1.1.3
+	allocator-api2@0.2.18
+	anyhow@1.0.86
+	argh@0.1.12
+	argh_derive@0.1.12
+	argh_shared@0.1.12
+	arrayref@0.3.8
+	arrayvec@0.7.6
+	autocfg@1.3.0
+	base64@0.21.7
+	bitflags@1.3.2
+	bitflags@2.6.0
+	bytemuck@1.17.1
+	bytemuck_derive@1.7.1
+	calloop@0.12.4
+	calloop-wayland-source@0.2.0
+	cc@1.1.15
+	cfg-if@1.0.0
+	cfg_aliases@0.1.1
+	concurrent-queue@2.5.0
+	crc32fast@1.4.2
+	crossbeam-utils@0.8.20
+	cstr@0.2.12
+	cursor-icon@1.1.0
+	data-url@0.3.1
+	defaults@0.2.0
+	deranged@0.3.11
+	dlib@0.5.2
+	downcast-rs@1.2.1
+	either@1.13.0
+	equivalent@1.0.1
+	errno@0.3.9
+	error-chain@0.12.4
+	euclid@0.22.11
+	fdeflate@0.3.4
+	fern@0.6.2
+	flate2@1.0.31
+	float-cmp@0.9.0
+	fontconfig@0.8.0
+	fontdue@0.8.0
+	freedesktop-icon-lookup@0.1.3
+	freedesktop_entry_parser@1.3.0
+	getrandom@0.2.15
+	hashbrown@0.14.5
+	hermit-abi@0.4.0
+	hostname@0.3.1
+	humantime@2.1.0
+	imagesize@0.12.0
+	indexmap@2.4.0
+	itertools@0.12.1
+	itoa@1.0.11
+	kurbo@0.10.4
+	kurbo@0.9.5
+	levenshtein@1.0.5
+	libc@0.2.158
+	libloading@0.8.5
+	libm@0.2.8
+	linux-raw-sys@0.4.14
+	log@0.4.22
+	lyon_geom@1.0.5
+	match_cfg@0.1.0
+	memchr@2.7.4
+	memmap2@0.8.0
+	memmap2@0.9.4
+	minimal-lexical@0.2.1
+	miniz_oxide@0.7.4
+	nix@0.28.0
+	nom@7.1.3
+	num-conv@0.1.0
+	num-traits@0.2.19
+	num_threads@0.1.7
+	once_cell@1.19.0
+	oneshot@0.1.8
+	pico-args@0.5.0
+	pin-project-lite@0.2.14
+	pkg-config@0.3.30
+	png@0.17.13
+	polling@3.7.3
+	powerfmt@0.2.0
+	proc-macro2@1.0.86
+	quick-xml@0.34.0
+	quickcheck@1.0.3
+	quickcheck_macros@1.0.0
+	quote@1.0.37
+	rand@0.8.5
+	rand_core@0.6.4
+	raqote@0.8.4
+	regex@1.10.6
+	regex-automata@0.4.7
+	regex-syntax@0.8.4
+	resvg@0.40.0
+	rgb@0.8.48
+	roxmltree@0.19.0
+	rustix@0.38.35
+	scoped-tls@1.0.1
+	serde@1.0.209
+	serde_derive@1.0.209
+	serde_spanned@0.6.7
+	shlex@1.3.0
+	simd-adler32@0.3.7
+	simplecss@0.2.1
+	siphasher@0.3.11
+	slab@0.4.9
+	smallvec@1.13.2
+	smithay-client-toolkit@0.18.1
+	strict-num@0.1.1
+	sublime_fuzzy@0.7.0
+	svgtypes@0.14.0
+	sw-composite@0.7.16
+	syn@1.0.109
+	syn@2.0.76
+	syslog@6.1.1
+	test-case@3.3.1
+	test-case-core@3.3.1
+	test-case-macros@3.3.1
+	thiserror@1.0.63
+	thiserror-impl@1.0.63
+	time@0.3.36
+	time-core@0.1.2
+	time-macros@0.2.18
+	tini@1.3.0
+	tiny-skia@0.11.4
+	tiny-skia-path@0.11.4
+	toml@0.8.19
+	toml_datetime@0.6.8
+	toml_edit@0.22.20
+	tracing@0.1.40
+	tracing-core@0.1.32
+	ttf-parser@0.20.0
+	typed-arena@2.0.2
+	unicode-ident@1.0.12
+	unicode-segmentation@1.11.0
+	usvg@0.40.0
+	version_check@0.9.5
+	wasi@0.11.0+wasi-snapshot-preview1
+	wayland-backend@0.3.6
+	wayland-client@0.31.5
+	wayland-csd-frame@0.3.0
+	wayland-cursor@0.31.5
+	wayland-protocols@0.31.2
+	wayland-protocols-wlr@0.2.0
+	wayland-scanner@0.31.4
+	wayland-sys@0.31.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@0.6.18
+	xcursor@0.3.8
+	xdg@2.5.2
+	xkbcommon@0.7.0
+	xkeysym@0.2.1
+	xmlwriter@0.1.0
+	yeslogic-fontconfig-sys@5.0.0
+	zerocopy@0.7.35
+	zerocopy-derive@0.7.35
+"
+
+inherit cargo
+
+DESCRIPTION="Minimal menu for Wayland compositors"
+HOMEPAGE="https://github.com/l4l/yofi"
+SRC_URI="
+	https://github.com/l4l/yofi/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD BSD-2 ISC MPL-2.0 Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	media-libs/fontconfig
+	x11-libs/libxkbcommon
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Kurdi) language dictionary
+EAPI=8
+HOMEPAGE=http://aspell.net
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=mirror://gnu/aspell/dict/ku/aspell5-ku-0.20-1.tar.bz2
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=d1036185e04217232b1b9b165da83bab

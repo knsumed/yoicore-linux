@@ -1,0 +1,14 @@
+DEFINED_PHASES=install postinst postrm preinst prepare
+DESCRIPTION=Bootable USB stick that starts the ISO files copied onto it
+EAPI=8
+HOMEPAGE=https://www.ventoy.net/
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=desktop xdg
+KEYWORDS=-* amd64
+LICENSE=GPL-3+
+RDEPEND=app-arch/xz-utils sys-apps/util-linux sys-auth/polkit sys-block/parted sys-fs/dosfstools x11-libs/gtk+:3
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-linux.tar.gz
+_eclasses_=desktop	e447b5f77146d69797e9f03ff177f3f1	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=b72d4da172d84dfc10d933721551e39a

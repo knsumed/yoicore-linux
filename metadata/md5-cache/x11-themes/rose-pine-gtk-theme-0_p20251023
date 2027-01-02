@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Rose Pine colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme/archive/c4fdfa62a9eb6941a36b2cd5026fc64123aaa0dd.tar.gz -> rose-pine-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=ac64c6da4ea2e3a91bb1d434b8664318

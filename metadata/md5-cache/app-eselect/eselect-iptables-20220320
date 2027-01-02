@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages the {,/usr}/sbin/iptables symlink
+EAPI=7
+HOMEPAGE=https://gitweb.gentoo.org/proj/eselect-iptables.git/
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=app-admin/eselect
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~chutzpah/dist/iptables/eselect-iptables-20220320.tar.xz https://dev.gentoo.org/~sam/distfiles/app-eselect/eselect-iptables/eselect-iptables-20220320.tar.xz
+_md5_=d556040a86eb8038cdd8473d0d7d08b5

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>sighunter@gmx.de</email>
+		<name>Sebastian Engel</name>
+	</maintainer>
+	<use>
+		<flag name="gme">Build the libgme input plugin using <pkg>media-libs/game-music-emu</pkg></flag>
+		<flag name="openmpt">Build the OpenMPT input plugin using <pkg>media-libs/libopenmpt</pkg></flag>
+		<flag name="pipewire">Enable sound support via native PipeWire backend</flag>
+		<flag name="projectm">Enable the projectM visualization plugin</flag>
+		<flag name="replaygain">Enable support for Replay Gain scanning using <pkg>media-libs/libebur128</pkg> instead of using ffmpeg</flag>
+		<flag name="soundtouch">Build the SoundTouch-based DSP plugin using <pkg>media-libs/libsoundtouch</pkg></flag>
+		<flag name="soxr">Build the SoX-based resampler plugin using <pkg>media-libs/soxr</pkg></flag>
+	</use>
+	<upstream>
+		<remote-id type="github">fooyin/fooyin</remote-id>
+	</upstream>
+</pkgmetadata>

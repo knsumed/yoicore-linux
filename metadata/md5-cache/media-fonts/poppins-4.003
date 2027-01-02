@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm prepare setup
+DESCRIPTION=Geometric sans-serif typeface for Latin and Devanagari
+EAPI=8
+HOMEPAGE=https://github.com/itfoundry/poppins
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/itfoundry/poppins/archive/refs/tags/v4.003.tar.gz -> poppins-4.003.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=70d842ee69d2a7ccf737ae677c0bc05d

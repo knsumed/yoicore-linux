@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Monospaced companion of the Roboto font family
+EAPI=8
+HOMEPAGE=https://github.com/googlefonts/RobotoMono
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/googlefonts/RobotoMono/archive/refs/tags/v3.001.tar.gz -> roboto-mono-3.001.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=7dfdecd5f7dd840f54ae2d71971f5ba3

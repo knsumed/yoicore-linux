@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="DNS proxy that blocks advertisements"
+command="/usr/bin/blocky"
+command_args="--config /etc/blocky/config.yml"
+command_user="blocky:blocky"
+command_background="true"
+pidfile="/run/${RC_SVCNAME}.pid"
+capabilities="^cap_net_bind_service"
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+required_files="/etc/blocky/config.yml"
+
+depend() {
+	need net
+	provide dns
+}
+
+start_pre() {
+	checkpath --file --owner "${command_user}" "${output_log}"
+}

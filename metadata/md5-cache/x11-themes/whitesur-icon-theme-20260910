@@ -1,0 +1,12 @@
+BDEPEND=dev-util/gtk-update-icon-cache
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Icon theme in the style of macOS
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/WhiteSur-icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/WhiteSur-icon-theme/archive/refs/tags/2026-09-10.tar.gz -> whitesur-icon-theme-20260910.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=7fad8eea861fb017e22c4e1950e3eda3

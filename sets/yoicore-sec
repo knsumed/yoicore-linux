@@ -1,0 +1,16 @@
+# yoiCore security and privacy tools
+net-analyzer/wireshark
+sys-apps/firejail
+app-antivirus/clamav
+net-analyzer/fail2ban
+net-vpn/tor
+net-proxy/torsocks
+net-analyzer/sslscan
+net-analyzer/testssl
+app-crypt/minisign
+net-analyzer/arp-scan
+net-analyzer/nethogs
+net-analyzer/iftop
+net-analyzer/netcat
+app-crypt/yubikey-manager
+app-crypt/tpm2-tools

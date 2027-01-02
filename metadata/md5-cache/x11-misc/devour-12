@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/libX11
+DESCRIPTION=Hide the terminal window while a graphical program runs
+EAPI=8
+HOMEPAGE=https://github.com/salman-abedin/devour
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/libX11
+SLOT=0
+SRC_URI=https://github.com/salman-abedin/devour/archive/refs/tags/12.tar.gz -> devour-12.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c3e01b5d6ae84049843795d9fe28ae9e

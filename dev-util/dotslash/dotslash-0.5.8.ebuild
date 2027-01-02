@@ -1,0 +1,176 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	adler2@2.0.0
+	aho-corasick@1.1.3
+	anstream@0.6.19
+	anstyle@1.0.11
+	anstyle-parse@0.2.0
+	anstyle-query@1.0.0
+	anstyle-wincon@3.0.7
+	anyhow@1.0.98
+	arbitrary@1.4.1
+	arrayref@0.3.6
+	arrayvec@0.7.6
+	assert_matches@1.5.0
+	autocfg@1.1.0
+	bitflags@2.9.0
+	blake3@1.8.2
+	block-buffer@0.10.2
+	buck-resources@1.0.0
+	bumpalo@3.16.0
+	bzip2@0.5.0
+	bzip2-sys@0.1.11+1.0.8
+	cc@1.2.10
+	cfg-if@1.0.1
+	cfg_aliases@0.2.1
+	colorchoice@1.0.0
+	constant_time_eq@0.3.1
+	cpufeatures@0.2.9
+	crc32fast@1.4.2
+	crossbeam-deque@0.8.6
+	crossbeam-epoch@0.9.18
+	crossbeam-utils@0.8.21
+	crypto-common@0.1.6
+	derive_arbitrary@1.4.1
+	digest@0.10.7
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	dunce@1.0.5
+	equivalent@1.0.0
+	errno@0.3.10
+	fastrand@2.3.0
+	filetime@0.2.25
+	flate2@1.1.2
+	fs2@0.4.3
+	generic-array@0.14.7
+	getrandom@0.2.16
+	getrandom@0.3.3
+	hashbrown@0.15.2
+	indexmap@2.10.0
+	is_terminal_polyfill@1.70.1
+	itoa@0.4.8
+	itoa@1.0.14
+	jobserver@0.1.33
+	libc@0.2.174
+	libredox@0.1.3
+	libz-rs-sys@0.5.1
+	linux-raw-sys@0.9.4
+	lockfree-object-pool@0.1.6
+	log@0.4.27
+	lzma-sys@0.1.20
+	memchr@2.7.5
+	memmap2@0.9.5
+	memoffset@0.9.1
+	miniz_oxide@0.8.8
+	nix@0.30.1
+	normalize-line-endings@0.3.0
+	once_cell@1.21.3
+	option-ext@0.2.0
+	pkg-config@0.3.32
+	ppv-lite86@0.2.21
+	proc-macro2@1.0.95
+	quote@1.0.40
+	r-efi@5.2.0
+	rand@0.8.5
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	rayon-core@1.12.1
+	redox_syscall@0.5.6
+	redox_users@0.5.0
+	regex@1.11.1
+	regex-automata@0.4.9
+	regex-syntax@0.8.5
+	rustix@1.0.8
+	ryu@0.2.8
+	ryu@1.0.17
+	serde@1.0.219
+	serde_derive@1.0.219
+	serde_json@1.0.140
+	serde_jsonrc@0.1.0
+	sha2@0.10.9
+	shlex@1.3.0
+	simd-adler32@0.3.7
+	similar@2.2.0
+	snapbox@0.6.18
+	snapbox-macros@0.3.10
+	subtle@2.6.1
+	syn@2.0.101
+	tar@0.4.44
+	tempfile@3.20.0
+	thiserror@1.0.69
+	thiserror@2.0.12
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.12
+	typenum@1.17.0
+	unicode-ident@1.0.16
+	utf8parse@0.2.1
+	version_check@0.9.5
+	wasi@0.11.0+wasi-snapshot-preview1
+	wasi@0.14.2+wasi-0.2.4
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.48.0
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-targets@0.48.5
+	windows-targets@0.52.6
+	windows-targets@0.53.2
+	windows_aarch64_gnullvm@0.48.5
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.48.5
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.48.5
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.48.5
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.48.5
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.48.5
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.48.5
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	wit-bindgen-rt@0.39.0
+	xattr@1.5.0
+	xz2@0.1.7
+	zerocopy@0.8.25
+	zerocopy-derive@0.8.25
+	zip@3.0.0
+	zlib-rs@0.5.1
+	zopfli@0.8.1
+	zstd@0.13.2
+	zstd-safe@7.2.1
+	zstd-sys@2.0.12+zstd.1.5.6
+"
+
+inherit cargo
+
+DESCRIPTION="Command-line tool to facilitate fetching an executable, caching it, and then running it"
+HOMEPAGE="https://github.com/facebook/dotslash"
+SRC_URI="
+	https://github.com/facebook/dotslash/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD BSD-2 Boost-1.0 MIT MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

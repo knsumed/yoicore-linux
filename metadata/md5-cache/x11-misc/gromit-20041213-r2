@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=x11-libs/gtk+:2
+DESCRIPTION=GRaphics Over MIscellaneous Things, a presentation helper
+EAPI=8
+HOMEPAGE=https://www.home.unix-ag.org/simon/gromit
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/gtk+:2
+SLOT=0
+SRC_URI=https://www.home.unix-ag.org/simon/gromit/gromit-20041213.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e8c140958f1e66b57ba0d7b193348468

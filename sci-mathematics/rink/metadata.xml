@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM 'https://www.gentoo.org/dtd/metadata.dtd'>
+<pkgmetadata>
+	<maintainer type="person">
+		<name>demize</name>
+		<email>demize@unstable.systems</email>
+	</maintainer>
+	<upstream>
+		<maintainer status="active">
+			<name>tiffany352</name>
+			<email>tiffany@tiffnix.com</email>
+		</maintainer>
+		<remote-id type="codeberg">tiffany/rink</remote-id>
+		<bugs-to>https://codeberg.org/tiffany/rink/issues/new</bugs-to>
+		<changelog>https://rinkcalc.app/releases/</changelog>
+	</upstream>
+	<use>
+		<flag name="bundle-files">Bundles the definition files into the application.
+			Recommended only for tests, as the definition files are installed
+			globally.
+		</flag>
+	</use>
+</pkgmetadata>

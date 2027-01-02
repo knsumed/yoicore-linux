@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig virtual/pkgconfig
+DEFINED_PHASES=compile install postinst postrm prepare
+DEPEND=sys-auth/elogind
+DESCRIPTION=Read and control device brightness (backlight, LEDs)
+EAPI=8
+HOMEPAGE=https://github.com/Hummer12007/brightnessctl
+INHERIT=toolchain-funcs udev
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=sys-auth/elogind virtual/udev
+SLOT=0
+SRC_URI=https://github.com/Hummer12007/brightnessctl/archive/0.5.1.tar.gz -> brightnessctl-0.5.1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	udev	1a23882bb73bc31c64a6f00a5e515f34
+_md5_=47a35ef688637835e18294b889cfdc40

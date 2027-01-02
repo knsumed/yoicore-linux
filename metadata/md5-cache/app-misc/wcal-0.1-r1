@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=ISO weekly calendar
+EAPI=8
+HOMEPAGE=https://github.com/leahneukirchen/wcal
+KEYWORDS=amd64
+LICENSE=CC0-1.0
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/leahneukirchen/wcal/archive/v0.1.tar.gz -> wcal-0.1.tar.gz
+_md5_=f4efba73ed51cdedf4cf4f0743285c1a

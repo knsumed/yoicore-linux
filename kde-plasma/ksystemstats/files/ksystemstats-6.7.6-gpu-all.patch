@@ -1,0 +1,15 @@
+yoiCore: the first page of the system monitor asks for gpu/all/usage and
+shows an error without it: virtual machines and some cards have none.
+--- a/plugins/gpu/GpuPlugin.cpp
++++ b/plugins/gpu/GpuPlugin.cpp
+@@ -48,9 +48,7 @@
+         });
+         d->backend->start();
+ 
+-        if (d->backend->deviceCount() > 0) {
+-            d->allGpus = new AllGpus(d->container.get());
+-        }
++        d->allGpus = new AllGpus(d->container.get());
+     }
+ }
+ 

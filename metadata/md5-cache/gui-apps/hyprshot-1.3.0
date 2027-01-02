@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Screenshot utility for Hyprland
+EAPI=8
+HOMEPAGE=https://github.com/Gustash/Hyprshot
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-misc/jq app-shells/bash gui-apps/grim gui-apps/slurp gui-apps/wl-clipboard x11-libs/libnotify
+SLOT=0
+SRC_URI=https://github.com/Gustash/Hyprshot/archive/refs/tags/1.3.0.tar.gz -> hyprshot-1.3.0.gh.tar.gz
+_md5_=b59a3be74f8ec96c333e1bd758436b85

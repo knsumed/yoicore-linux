@@ -1,0 +1,7 @@
+# yoiCore: more packages from the stable Gentoo tree, first batch (GNOME applications and others)
+gnome-extra/cinnamon-session
+gnome-extra/evolution-ews
+gnome-extra/gnome-contacts
+gnome-extra/gnome-user-share
+gnome-extra/libgda
+gnome-extra/yelp

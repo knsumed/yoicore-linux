@@ -1,0 +1,74 @@
+yoiCore: with OpenRC 0.64 the session stopped as soon as GNOME Shell was ready:
+its service replaced OpenRC's PATH by the session's (ebegin and eend were not
+found, so the start counted as failed), and gnome-settings-daemon, a service
+without a command, failed to start.
+
+GNOME Shell also took the address of the private bus that GDM starts, while
+gnome-session and gnome-settings-daemon are on the bus of the user's services:
+volume, microphone and media keys, the power button, log out and power off did
+nothing. Upstream commit 2075a02, plus the environment of the session, which
+gnome-session gives to GDM's bus only.
+
+diff -ru a/data/openrc/gnome-settings-daemon b/data/openrc/gnome-settings-daemon
+--- a/data/openrc/gnome-settings-daemon
++++ b/data/openrc/gnome-settings-daemon
+@@ -1,6 +1,5 @@
+ #!/sbin/openrc-run
+ 
+-supervisor=supervise-daemon
+ description="GNOME Settings Daemon"
+ #pidfile="/tmp/gnome-shell.pid"
+ 
+@@ -23,3 +22,12 @@
+ #	need gsd-wwan
+ #	need gsd-xsettings
+ }
++
++# Only a group of the services above: without this OpenRC reports a failure.
++start() {
++	:
++}
++
++stop() {
++	:
++}
+diff -ru a/data/openrc/gnome-shell b/data/openrc/gnome-shell
+--- a/data/openrc/gnome-shell
++++ b/data/openrc/gnome-shell
+@@ -31,6 +31,15 @@
+ 
+ 	# Now we'll get the environ from that
+ 	while read -d $'\0' line ; do
+-		export "${line}"
++		case ${line} in
++			# ebegin, eend... of OpenRC are found through PATH
++			PATH=*) PATH="${PATH}:${line#PATH=}" ;;
++			# GDM's private bus: gnome-session and gnome-settings-daemon are not on it
++			DBUS_SESSION_BUS_ADDRESS=*) ;;
++			*) export "${line}" ;;
++		esac
+ 	done < /proc/$(cat ${_gsl_file})/environ
++	# The programs started by the bus need this environment too
++	grep -zv '^DBUS_SESSION_BUS_ADDRESS=' /proc/$(cat ${_gsl_file})/environ |
++		xargs -0 dbus-update-activation-environment || ewarn "environment of the session bus not updated"
+ }
+diff -ru a/data/openrc/gnome-shell.gnome-login b/data/openrc/gnome-shell.gnome-login
+--- a/data/openrc/gnome-shell.gnome-login
++++ b/data/openrc/gnome-shell.gnome-login
+@@ -31,6 +31,15 @@
+ 
+ 	# Now we'll get the environ from that
+ 	while read -d $'\0' line ; do
+-		export "${line}"
++		case ${line} in
++			# ebegin, eend... of OpenRC are found through PATH
++			PATH=*) PATH="${PATH}:${line#PATH=}" ;;
++			# GDM's private bus: gnome-session and gnome-settings-daemon are not on it
++			DBUS_SESSION_BUS_ADDRESS=*) ;;
++			*) export "${line}" ;;
++		esac
+ 	done < /proc/$(cat ${_gsl_file})/environ
++	# The programs started by the bus need this environment too
++	grep -zv '^DBUS_SESSION_BUS_ADDRESS=' /proc/$(cat ${_gsl_file})/environ |
++		xargs -0 dbus-update-activation-environment || ewarn "environment of the session bus not updated"
+ }

@@ -1,0 +1,10 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Library implementation of ECMA-234 API for the generation of enhanced metafiles
+EAPI=7
+HOMEPAGE=http://libemf.sourceforge.net/
+IUSE=doc static-libs
+KEYWORDS=amd64
+LICENSE=LGPL-2.1 GPL-2
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/libemf/libemf-1.0.13.tar.gz
+_md5_=d342d2ad03adb2e7a61873b052e66bd8

@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Yacc: Yet Another Compiler-Compiler
+EAPI=8
+HOMEPAGE=http://dinosaur.compilertools.net/#yacc
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=ftp://metalab.unc.edu/pub/Linux/devel/compiler-tools/yacc-1.9.1.tar.Z https://dev.gentoo.org/~arthurzam/distfiles/dev-util/yacc/yacc-1.9.1-modern-C.patch.xz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=e09479171394677bb5aec40eda78ecd3

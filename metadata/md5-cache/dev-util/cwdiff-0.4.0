@@ -1,0 +1,12 @@
+BDEPEND=sys-apps/help2man
+DEFINED_PHASES=install
+DESCRIPTION=A script that wraps wdiff to support directories and colorize the output
+EAPI=8
+HOMEPAGE=https://github.com/junghans/cwdiff
+IUSE=mercurial
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/wdiff sys-apps/diffutils mercurial? ( dev-vcs/mercurial )
+SLOT=0
+SRC_URI=https://github.com/junghans/cwdiff/archive/v0.4.0.tar.gz -> cwdiff-0.4.0.tar.gz
+_md5_=95c57a86999cc7391ee5c5315482fa06

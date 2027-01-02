@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DEPEND=dev-libs/libxml2:2 x11-libs/gtk+:3 dev-libs/glib:2 x11-libs/gdk-pixbuf:2
+DESCRIPTION=Obsidian Gnome Theme, based upon Adwaita-Maia dark skin
+EAPI=8
+HOMEPAGE=https://github.com/madmaxms/theme-obsidian-2
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/libxml2:2 x11-libs/gtk+:3
+SLOT=0
+SRC_URI=https://github.com/madmaxms/theme-obsidian-2/archive/v2.25.tar.gz -> obsidian2-gtk-theme-2.25.tar.gz
+_md5_=d6bafc244367ba82d72822ab5903637a

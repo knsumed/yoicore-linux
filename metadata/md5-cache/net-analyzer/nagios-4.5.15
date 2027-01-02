@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=The Nagios metapackage
+EAPI=9
+HOMEPAGE=https://www.nagios.org/
+KEYWORDS=amd64
+LICENSE=metapackage
+RDEPEND=~net-analyzer/nagios-core-4.5.15 || ( net-analyzer/nagios-plugins net-analyzer/monitoring-plugins )
+SLOT=0
+_md5_=022dfc4e8dfeeb881513642a84e2906b

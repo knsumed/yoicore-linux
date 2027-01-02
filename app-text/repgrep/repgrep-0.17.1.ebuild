@@ -1,0 +1,237 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.96.0"
+
+CRATES="
+	aho-corasick@1.1.5
+	alloca@0.4.0
+	allocator-api2@0.2.21
+	android_system_properties@0.1.6
+	anes@0.1.6
+	anstyle@1.0.14
+	anyhow@1.0.104
+	approx@0.5.1
+	autocfg@1.5.1
+	base64-simd@0.8.0
+	bitflags@2.13.1
+	bstr@1.13.1
+	bumpalo@3.20.3
+	by_address@1.2.1
+	cast@0.3.0
+	castaway@0.2.4
+	cc@1.4.4
+	cfg-if@1.0.4
+	chardet@0.2.4
+	chrono@0.4.45
+	ciborium@0.2.2
+	ciborium-io@0.2.2
+	ciborium-ll@0.2.2
+	clap@4.6.6
+	clap_builder@4.6.6
+	clap_lex@1.1.0
+	compact_str@0.9.1
+	console@0.16.4
+	const_format@0.2.36
+	const_format_proc_macros@0.2.34
+	convert_case@0.10.0
+	core-foundation-sys@0.8.7
+	criterion@0.8.2
+	criterion-plot@0.8.2
+	crossbeam-deque@0.8.7
+	crossbeam-epoch@0.9.20
+	crossbeam-queue@0.3.13
+	crossbeam-utils@0.8.22
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	crunchy@0.2.4
+	darling@0.24.1
+	darling_core@0.24.1
+	darling_macro@0.24.1
+	deranged@0.5.8
+	derive_more@2.1.1
+	derive_more-impl@2.1.1
+	diff@0.1.13
+	document-features@0.2.12
+	either@1.18.0
+	encode_unicode@1.0.0
+	encoding@0.2.33
+	encoding-index-japanese@1.20141219.5
+	encoding-index-korean@1.20141219.5
+	encoding-index-simpchinese@1.20141219.5
+	encoding-index-singlebyte@1.20141219.5
+	encoding-index-tradchinese@1.20141219.5
+	encoding_index_tests@0.1.4
+	equivalent@1.0.2
+	errno@0.3.14
+	fastrand@2.5.0
+	filedescriptor@0.8.3
+	find-msvc-tools@0.1.11
+	flexi_logger@0.31.10
+	foldhash@0.2.0
+	futures-core@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.4.3
+	grep-matcher@0.1.9
+	grep-pcre2@0.1.10
+	grep-regex@0.1.14
+	half@2.7.1
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heck@0.5.0
+	hermit-abi@0.5.2
+	hex@0.4.3
+	iana-time-zone@0.1.65
+	iana-time-zone-haiku@0.1.2
+	ident_case@1.0.1
+	indoc@2.0.7
+	insta@1.48.0
+	instability@0.3.13
+	itertools@0.13.0
+	itertools@0.14.0
+	itoa@1.0.18
+	jobserver@0.1.35
+	js-sys@0.3.104
+	kasuari@0.4.12
+	konst@0.2.20
+	konst_macro_rules@0.2.19
+	lexopt@0.3.2
+	libc@0.2.189
+	libm@0.2.16
+	line-clipping@0.3.8
+	linux-raw-sys@0.12.1
+	litrs@1.0.0
+	lock_api@0.4.14
+	log@0.4.34
+	lru@0.18.3
+	memchr@2.8.3
+	memmap@0.7.0
+	mio@1.2.2
+	nu-ansi-term@0.50.3
+	num-conv@0.2.2
+	num-traits@0.2.19
+	num_cpus@1.17.0
+	num_threads@0.1.7
+	once_cell@1.21.4
+	oorandom@11.1.5
+	outref@0.5.2
+	page_size@0.6.0
+	palette@0.7.7
+	palette_derive@0.7.7
+	palette_math@0.7.7
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	paste@1.0.15
+	pcre2@0.2.11
+	pcre2-sys@0.2.10
+	pin-project-lite@0.2.17
+	pkg-config@0.3.34
+	plotters@0.3.7
+	plotters-backend@0.3.7
+	plotters-svg@0.3.7
+	portable-atomic@1.15.0
+	powerfmt@0.2.0
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.107
+	quote@1.0.47
+	r-efi@6.0.0
+	ratatui@0.30.2
+	ratatui-core@0.1.2
+	ratatui-crossterm@0.1.2
+	ratatui-widgets@0.3.2
+	rayon@1.12.0
+	rayon-core@1.13.0
+	redox_syscall@0.5.18
+	regex@1.13.1
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	rustc_version@0.4.1
+	rustix@1.1.4
+	rustversion@1.0.23
+	ryu@1.0.23
+	safe-transmute@0.11.3
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	shlex@2.0.1
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.5
+	signal-hook-registry@1.4.8
+	similar@2.7.0
+	slab@0.4.12
+	smallvec@1.15.2
+	static_assertions@1.1.0
+	strsim@0.11.1
+	strum@0.28.0
+	strum_macros@0.28.0
+	syn@2.0.119
+	syn@3.0.4
+	tempfile@3.27.0
+	thiserror@1.0.69
+	thiserror@2.0.20
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.20
+	time@0.3.55
+	time-core@0.1.9
+	tinytemplate@1.2.1
+	unicode-ident@1.0.24
+	unicode-segmentation@1.13.3
+	unicode-truncate@2.0.1
+	unicode-width@0.2.2
+	unicode-xid@0.2.6
+	vsimd@0.8.0
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.127
+	wasm-bindgen-macro@0.2.127
+	wasm-bindgen-macro-support@0.2.127
+	wasm-bindgen-shared@0.2.127
+	web-sys@0.3.104
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.61.2
+	yansi@1.0.1
+	zerocopy@0.8.56
+	zerocopy-derive@0.8.56
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Interactive replacer for ripgrep"
+HOMEPAGE="https://github.com/acheronfail/repgrep"
+SRC_URI="
+	https://github.com/acheronfail/repgrep/archive/refs/tags/${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="Unlicense"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 CC0-1.0 LGPL-3 MIT ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+RDEPEND="
+	sys-apps/ripgrep
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=preexec and precmd functions of zsh for bash
+EAPI=8
+HOMEPAGE=https://github.com/rcaloras/bash-preexec
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash
+SLOT=0
+SRC_URI=https://github.com/rcaloras/bash-preexec/archive/refs/tags/0.7.0.tar.gz -> bash-preexec-0.7.0.gh.tar.gz
+_md5_=94e6765ea07ea3d7573957731f50d46a

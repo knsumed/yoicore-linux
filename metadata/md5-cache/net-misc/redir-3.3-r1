@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Redir is a port redirector
+EAPI=8
+HOMEPAGE=https://github.com/troglobit/redir
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://github.com/troglobit/redir/releases/download/v3.3/redir-3.3.tar.xz
+_md5_=9360afddd0810a20705d457ef9b39bf4

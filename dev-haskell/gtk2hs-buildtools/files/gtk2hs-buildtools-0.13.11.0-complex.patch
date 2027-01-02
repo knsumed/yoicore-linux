@@ -1,0 +1,23 @@
+diff -ru a/c2hs/c/CAST.hs b/c2hs/c/CAST.hs
+--- a/c2hs/c/CAST.hs	2026-12-24 10:41:35.474341375 +0000
++++ b/c2hs/c/CAST.hs	2026-12-24 10:41:35.498621160 +0000
+@@ -1067,6 +1067,9 @@
+     put_ bh (CBoolType at) = do
+             putByte bh 15
+             put_ bh at
++    put_ bh (CComplexType at) = do
++            putByte bh 16
++            put_ bh at
+     get bh = do
+             h <- getByte bh
+             case h of
+@@ -1123,6 +1126,9 @@
+               15 -> do
+                     at <- get bh
+                     return (CBoolType at)
++              16 -> do
++                    at <- get bh
++                    return (CComplexType at)
+ 
+ instance Binary CStorageSpec where
+     put_ bh (CAuto aa) = do

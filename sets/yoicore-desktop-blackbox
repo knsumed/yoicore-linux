@@ -1,0 +1,13 @@
+# yoiCore desktop: Blackbox, the original of Fluxbox and Openbox, with a launcher
+@yoicore-session-x11
+@yoicore-session-wm
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/picom
+x11-misc/rofi
+x11-misc/xss-lock
+x11-terms/xterm
+x11-wm/blackbox

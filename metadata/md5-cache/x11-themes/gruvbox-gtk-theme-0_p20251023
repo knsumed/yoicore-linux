@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Gruvbox colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Gruvbox-GTK-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Gruvbox-GTK-Theme/archive/578cd220b5ff6e86b078a6111d26bb20ec8c733f.tar.gz -> gruvbox-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=c2aacc415919f5d20132eee033907bc5

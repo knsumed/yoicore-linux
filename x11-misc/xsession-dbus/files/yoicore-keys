@@ -1,0 +1,8 @@
+#!/bin/sh
+# yoicore-keys: the volume, brightness, media and Print keys in the X11 window
+# managers that do not answer them.  Started by /etc/xdg/autostart.
+[ -z "${WAYLAND_DISPLAY}" ] || exit 0
+# The window manager takes its own keys first: those that it or the user chose
+# stay, since X gives a key to the first program that asks.
+sleep 5
+exec sxhkd -c /usr/share/yoicore/keys.sxhkdrc

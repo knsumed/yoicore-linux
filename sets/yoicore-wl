@@ -1,0 +1,17 @@
+# yoiCore Wayland desktop tools and accessibility
+gui-apps/wl-clipboard
+gui-apps/grim
+gui-apps/slurp
+gui-apps/swappy
+gui-apps/mako
+gui-apps/wofi
+x11-misc/ydotool
+x11-misc/gammastep
+x11-themes/papirus-icon-theme
+x11-themes/adwaita-icon-theme
+x11-themes/adw-gtk3
+app-accessibility/espeak-ng
+app-accessibility/speech-dispatcher
+app-accessibility/orca
+gui-apps/gnome-console
+gui-apps/waypipe

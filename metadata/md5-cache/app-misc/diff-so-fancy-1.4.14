@@ -1,0 +1,14 @@
+BDEPEND=test? ( dev-util/bats dev-vcs/git )
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-lang/perl test? ( dev-util/bats-assert dev-util/bats-support )
+DESCRIPTION=Good-lookin' diffs. Actually... nah... The best-lookin' diffs
+EAPI=8
+HOMEPAGE=https://github.com/so-fancy/diff-so-fancy
+IUSE=test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-lang/perl
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/so-fancy/diff-so-fancy/archive/refs/tags/v1.4.14.tar.gz -> diff-so-fancy-1.4.14.tar.gz
+_md5_=60b62180d51310c3767d0066cb4158ea

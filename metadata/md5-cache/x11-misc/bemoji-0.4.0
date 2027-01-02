@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Emoji picker that remembers your favourites, for Wayland and X11
+EAPI=8
+HOMEPAGE=https://github.com/marty-oehme/bemoji
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=net-misc/curl || ( dev-libs/bemenu x11-misc/rofi x11-misc/dmenu gui-apps/fuzzel gui-apps/wofi )
+SLOT=0
+SRC_URI=https://github.com/marty-oehme/bemoji/archive/refs/tags/v0.4.0.tar.gz -> bemoji-0.4.0.gh.tar.gz
+_md5_=bd824dec0dd88c931808a9cc2bc43054

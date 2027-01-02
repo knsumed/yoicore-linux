@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=A very fast and simple package for creating and reading constant data bases
+EAPI=8
+HOMEPAGE=https://www.corpit.ru/mjt/tinycdb.html
+INHERIT=toolchain-funcs
+IUSE=static-libs
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=!dev-db/cdb
+RESTRICT=test
+SLOT=0
+SRC_URI=https://www.corpit.ru/mjt/tinycdb/tinycdb-0.81.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=d07c929b3611f43ed48f761997a8db04

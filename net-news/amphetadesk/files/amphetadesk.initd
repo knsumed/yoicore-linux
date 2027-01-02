@@ -1,0 +1,6 @@
+#!/sbin/openrc-run
+
+command=/usr/share/amphetadesk/AmphetaDesk.pl
+command_background=true
+directory=/usr/share/amphetadesk
+pidfile=/run/amphetadesk.pid

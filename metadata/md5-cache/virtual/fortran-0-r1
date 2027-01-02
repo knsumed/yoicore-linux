@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Fortran Compiler
+EAPI=8
+IUSE=openmp
+KEYWORDS=amd64
+RDEPEND=|| ( sys-devel/gcc[fortran,openmp?] sys-devel/gcc-apple[fortran,openmp?] )
+SLOT=0
+_md5_=f973a877a0da6fa02e1d28cefa1be762

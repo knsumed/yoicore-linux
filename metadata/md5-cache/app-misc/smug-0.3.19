@@ -1,0 +1,13 @@
+BDEPEND=>=dev-lang/go-1.26 >=dev-lang/go-1.24.11:= app-arch/unzip
+DEFINED_PHASES=compile install unpack
+DESCRIPTION=Session manager and task runner for tmux
+EAPI=8
+HOMEPAGE=https://github.com/ivaaaan/smug
+INHERIT=go-module shell-completion
+KEYWORDS=amd64
+LICENSE=MIT Apache-2.0 BSD BSD-2
+RDEPEND=app-misc/tmux
+SLOT=0
+SRC_URI=https://github.com/ivaaaan/smug/archive/refs/tags/v0.3.19.tar.gz -> smug-0.3.19.gh.tar.gz mirror://goproxy//github.com/spf13/pflag/@v/v1.0.10.zip -> github.com%2Fspf13%2Fpflag%2F@v%2Fv1.0.10.zip mirror://goproxy//github.com/spf13/pflag/@v/v1.0.10.mod -> github.com%2Fspf13%2Fpflag%2F@v%2Fv1.0.10.mod mirror://goproxy//gopkg.in/check.v1/@v/v0.0.0-20161208181325-20d25e280405.zip -> gopkg.in%2Fcheck.v1%2F@v%2Fv0.0.0-20161208181325-20d25e280405.zip mirror://goproxy//gopkg.in/check.v1/@v/v0.0.0-20161208181325-20d25e280405.mod -> gopkg.in%2Fcheck.v1%2F@v%2Fv0.0.0-20161208181325-20d25e280405.mod mirror://goproxy//gopkg.in/yaml.v3/@v/v3.0.1.zip -> gopkg.in%2Fyaml.v3%2F@v%2Fv3.0.1.zip mirror://goproxy//gopkg.in/yaml.v3/@v/v3.0.1.mod -> gopkg.in%2Fyaml.v3%2F@v%2Fv3.0.1.mod
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	go-env	45700f9aca0a5bd59e0542b62d40e631	go-module	3d4b6f3f29b3ebdeb708785b3cb1743b	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	shell-completion	42587a281b8b546975e45fad82edcb50	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b1c2286d8f62091c4a99f413fe65243b

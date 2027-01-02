@@ -1,0 +1,13 @@
+DEFINED_PHASES=compile install prepare
+DEPEND=dev-libs/jansson
+DESCRIPTION=A json parser for the shell
+EAPI=8
+HOMEPAGE=https://github.com/keenerd/jshon
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=dev-libs/jansson
+SLOT=0
+SRC_URI=https://github.com/keenerd/jshon/archive/refs/tags/20131105.tar.gz -> jshon-20131105.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=068c3d6a0aac80822e2224ad88836b98

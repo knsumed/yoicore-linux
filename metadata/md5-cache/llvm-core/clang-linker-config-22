@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Default linker configuration for clang
+EAPI=8
+HOMEPAGE=https://clang.llvm.org/
+IUSE=default-lld
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=default-lld? ( llvm-core/lld:22 ) !default-lld? ( sys-devel/binutils )
+SLOT=22
+_md5_=5b64e1eef40497192e1bcb14a33e32d5

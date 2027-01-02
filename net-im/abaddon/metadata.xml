@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<!-- maintainer-needed -->
+	<use>
+		<flag name="voice">Voice support</flag>
+		<flag name="rnnoise">Support for noise reduction using media-libs/rnnoise</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">uowuo/abaddon</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,15 @@
+BDEPEND=|| ( dev-lang/fbc-bootstrap dev-lang/fbc ) sys-devel/binutils
+DEFINED_PHASES=compile install prepare
+DEPEND=sys-libs/ncurses:= gpm? ( sys-libs/gpm ) libffi? ( dev-libs/libffi ) opengl? ( virtual/opengl ) X? ( x11-libs/libX11 x11-libs/libXext x11-libs/libXpm x11-libs/libXrandr x11-libs/libXrender )
+DESCRIPTION=A free/open source, multi-platform BASIC compiler
+EAPI=8
+HOMEPAGE=https://www.freebasic.net
+INHERIT=toolchain-funcs
+IUSE=gpm libffi opengl X
+KEYWORDS=amd64
+LICENSE=FDL-1.2 GPL-2+ LGPL-2.1+
+RDEPEND=sys-libs/ncurses:= gpm? ( sys-libs/gpm ) libffi? ( dev-libs/libffi ) opengl? ( virtual/opengl ) X? ( x11-libs/libX11 x11-libs/libXext x11-libs/libXpm x11-libs/libXrandr x11-libs/libXrender ) sys-devel/binutils
+SLOT=0
+SRC_URI=https://github.com/freebasic/fbc/archive/1.10.1.tar.gz -> fbc-1.10.1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3ab08914528f2707c63f24764e7b8c7a

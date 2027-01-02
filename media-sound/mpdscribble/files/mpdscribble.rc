@@ -1,0 +1,25 @@
+#!/sbin/openrc-run
+
+depend() {
+	need net
+	use mpd
+}
+
+start_pre() {
+	grep -Eq '^[[:space:]]*(username|file)[[:space:]]*=[[:space:]]*[^[:space:]]' /etc/mpdscribble.conf && return 0
+	eerror "Set username and password in /etc/mpdscribble.conf"
+	return 1
+}
+
+start () {
+	ebegin "Starting Music Player Daemon Audioscrobbler client"
+	start-stop-daemon --start --exec /usr/bin/mpdscribble -- --pidfile /var/run/mpdscribble.pid
+	eend $?
+}
+
+stop () {
+	ebegin "Stopping Music Player Daemon Audioscrobbler client"
+	start-stop-daemon --stop --quiet -p /var/run/mpdscribble.pid --exec /usr/bin/mpdscribble || eerror "mpdscribble is not running"
+	rm -f /var/run/mpdscribble.pid
+	eend $?
+}

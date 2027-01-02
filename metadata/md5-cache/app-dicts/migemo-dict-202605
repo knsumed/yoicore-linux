@@ -1,0 +1,10 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=Dictionary files for the Migemo and C/Migemo
+EAPI=8
+HOMEPAGE=https://skk-dev.github.io/dict/
+IUSE=unicode
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=mirror://gentoo/migemo-dict-202605.tar.xz https://dev.gentoo.org/~hattya/distfiles/migemo-dict-202605.tar.xz
+_md5_=4650ed7d265b40913810c920c2e17f22

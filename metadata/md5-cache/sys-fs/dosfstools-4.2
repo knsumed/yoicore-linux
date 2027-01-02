@@ -1,0 +1,12 @@
+BDEPEND=iconv? ( virtual/libiconv ) test? ( app-editors/vim-core )
+DEFINED_PHASES=configure install
+DESCRIPTION=DOS filesystem tools - provides mkdosfs, mkfs.msdos, mkfs.vfat
+EAPI=7
+HOMEPAGE=https://github.com/dosfstools/dosfstools
+IUSE=compat +iconv test
+KEYWORDS=amd64
+LICENSE=GPL-3
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz
+_md5_=b03bfdaad178ffc15ab79f76064471a1

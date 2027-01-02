@@ -1,0 +1,7 @@
+# yoiCore TeX Live and LaTeX editors
+app-text/texlive
+dev-tex/latexmk
+dev-tex/biber
+app-office/texstudio
+app-office/lyx
+app-editors/gummi

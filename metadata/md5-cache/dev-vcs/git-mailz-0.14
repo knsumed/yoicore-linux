@@ -1,0 +1,13 @@
+BDEPEND=test? ( dev-util/cram )
+DEFINED_PHASES=compile install
+DESCRIPTION=Send a collection of patches as emails
+EAPI=7
+HOMEPAGE=https://github.com/roman-neuhauser/git-mailz/
+IUSE=test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/zsh dev-vcs/git virtual/mta
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=http://codex.sigpipe.cz/git-mailz/git-mailz-0.14.tar.gz
+_md5_=c5b1844b548af78596521d4089d0ae38

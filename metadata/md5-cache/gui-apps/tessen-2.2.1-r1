@@ -1,0 +1,14 @@
+DEFINED_PHASES=postinst
+DEPEND=app-text/scdoc
+DESCRIPTION=an interactive menu to autotype and copy pass and gopass data
+EAPI=8
+HOMEPAGE=https://github.com/ayushnix/tessen
+INHERIT=optfeature
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/scdoc || ( app-admin/pass app-admin/gopass )
+RESTRICT=test
+SLOT=0
+SRC_URI=https://github.com/ayushnix/tessen/archive/v2.2.1.tar.gz -> tessen-2.2.1.tar.gz
+_eclasses_=optfeature	58cc13bdc4e9a204077e1e7c9a1d7988
+_md5_=5fdd0cd1f334e5a58234fdba671175ba

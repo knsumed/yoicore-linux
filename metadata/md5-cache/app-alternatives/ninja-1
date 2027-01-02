@@ -1,0 +1,13 @@
+DEFINED_PHASES=install
+DESCRIPTION=ninja symlinks
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Base/Alternatives
+INHERIT=app-alternatives
+IUSE=+reference samurai
+KEYWORDS=amd64
+LICENSE=CC0-1.0
+RDEPEND=!<dev-build/ninja-1.11.1-r3 reference? ( >=dev-build/ninja-1.11.1-r3 ) samurai? ( dev-build/samurai )
+REQUIRED_USE=^^ ( reference samurai )
+SLOT=0
+_eclasses_=app-alternatives	2598defe05d7258c63535236a1fe11ca
+_md5_=fada9041de216f3b3a054c9c4ba27dbf

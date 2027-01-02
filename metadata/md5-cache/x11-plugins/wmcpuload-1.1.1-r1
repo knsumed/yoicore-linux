@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=x11-libs/libX11 x11-libs/libXext x11-libs/libXpm x11-libs/libICE
+DESCRIPTION=Dockapp for monitoring CPU usage with a LCD display
+EAPI=8
+HOMEPAGE=https://www.dockapps.net/wmcpuload
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=x11-libs/libX11 x11-libs/libXext x11-libs/libXpm
+SLOT=0
+SRC_URI=https://www.dockapps.net/download/wmcpuload-1.1.1.tar.gz
+_md5_=05bd2ee8924c94bebde421c8db8f4db9

@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Lua eselect module
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-admin/eselect !dev-lang/lua:0
+SLOT=0
+_md5_=4252453d6f8e8b2dd23a4d1d16b202ba

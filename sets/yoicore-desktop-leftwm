@@ -1,0 +1,16 @@
+# yoiCore desktop: LeftWM with a panel, and the launcher, lock and terminal of its default configuration
+@yoicore-session-x11
+@yoicore-session-wm
+gui-terms/alacritty
+media-gfx/feh
+media-gfx/gnome-screenshot
+x11-misc/arandr
+x11-misc/dmenu
+x11-misc/dunst
+x11-misc/i3lock
+x11-misc/leftwm-theme
+x11-misc/picom
+x11-misc/slock
+x11-misc/tint2
+x11-misc/xss-lock
+x11-wm/leftwm

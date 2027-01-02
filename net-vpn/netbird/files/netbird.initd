@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Client daemon of the NetBird overlay network"
+command="/usr/bin/netbird"
+command_args="service run"
+command_background="yes"
+pidfile="/run/netbird.pid"
+
+depend() {
+	need net
+	after firewall
+	use dns logger
+}

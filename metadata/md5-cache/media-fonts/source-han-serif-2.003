@@ -1,0 +1,15 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Pan-CJK OpenType/CFF font family
+EAPI=8
+HOMEPAGE=https://github.com/adobe-fonts/source-han-serif/
+INHERIT=font
+IUSE=l10n_ja l10n_ko +l10n_zh-CN l10n_zh-TW X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+REQUIRED_USE=|| ( l10n_ja l10n_ko l10n_zh-CN l10n_zh-TW )
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=l10n_ja? ( https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/12_SourceHanSerifJP.zip -> source-han-serif-ja-2.003.zip ) l10n_ko? ( https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/13_SourceHanSerifKR.zip -> source-han-serif-ko-2.003.zip ) l10n_zh-CN? ( https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/14_SourceHanSerifCN.zip -> source-han-serif-zh_CN-2.003.zip ) l10n_zh-TW? ( https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/15_SourceHanSerifTW.zip -> source-han-serif-zh_TW-2.003.zip )
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=40138caba2c9d7da4dc7098af7260a3f

@@ -1,0 +1,12 @@
+DEFINED_PHASES=compile configure install prepare
+DESCRIPTION=The network swiss army knife
+EAPI=8
+HOMEPAGE=https://nc110.sourceforge.io
+INHERIT=toolchain-funcs flag-o-matic
+IUSE=ipv6 static
+KEYWORDS=amd64
+LICENSE=netcat
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/nc110/nc110.20180111.tar.xz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=0e3f6357e50b975975093185c285516d

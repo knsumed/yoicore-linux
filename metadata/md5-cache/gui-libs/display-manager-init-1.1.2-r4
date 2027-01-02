@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=RC init files for starting display and login managers
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:X11
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-apps/gentoo-functions !<=sys-apps/sysvinit-2.98 !<=x11-apps/xinit-1.4.1
+SLOT=0
+_md5_=dbcb7d467d3ea068fa61ffb282c87985

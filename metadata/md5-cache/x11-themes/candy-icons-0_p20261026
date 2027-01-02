@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Icon theme with sweet gradients
+EAPI=8
+HOMEPAGE=https://github.com/EliverLara/candy-icons
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-frameworks/breeze-icons
+SLOT=0
+SRC_URI=https://github.com/EliverLara/candy-icons/archive/750fe2ca7909a721179ec34336042b15808d8ab9.tar.gz -> candy-icons-0_p20261026.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=08662e5da319e86875129af270c07e89

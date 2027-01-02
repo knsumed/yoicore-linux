@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install
+DEPEND=>=sys-apps/sg3_utils-1.45:0=
+DESCRIPTION=Utility to output and modify parameters on a SCSI device, like hdparm
+EAPI=8
+HOMEPAGE=https://sg.danny.cz/sg/sdparm.html
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=sys-apps/sg3_utils-1.45:0=
+SLOT=0
+SRC_URI=https://sg.danny.cz/sg/p/sdparm-1.12.tgz
+_md5_=53aa115ffb2183f48ebac58ebf2b7f43

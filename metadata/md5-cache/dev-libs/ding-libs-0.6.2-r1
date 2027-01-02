@@ -1,0 +1,13 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install
+DEPEND=test? ( dev-libs/check )
+DESCRIPTION=Set of utility libraries (mostly used by sssd)
+EAPI=8
+HOMEPAGE=https://github.com/SSSD/ding-libs
+IUSE=test
+KEYWORDS=amd64
+LICENSE=LGPL-3 GPL-3
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/SSSD/ding-libs/releases/download/0.6.2/ding-libs-0.6.2.tar.gz
+_md5_=cc9f37fa97b69eef253a2199311ddad9

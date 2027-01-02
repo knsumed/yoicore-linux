@@ -1,0 +1,19 @@
+# yoiCore education, learning and board games
+media-gfx/tuxpaint
+media-gfx/tuxpaint-stamps
+app-misc/gtypist
+app-misc/klavaro
+sci-astronomy/stellarium
+x11-misc/xplanet
+sci-astronomy/xephem
+sci-mathematics/maxima
+sci-mathematics/wxmaxima
+sci-mathematics/octave
+sci-electronics/iverilog
+sci-electronics/gtkwave
+sci-electronics/ngspice
+sci-electronics/xcircuit
+net-dialup/minicom
+net-dialup/picocom
+dev-embedded/avrdude
+dev-embedded/openocd

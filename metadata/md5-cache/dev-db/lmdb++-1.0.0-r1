@@ -1,0 +1,12 @@
+DEFINED_PHASES=install test
+DESCRIPTION=C++11 wrapper for the LMDB database library
+EAPI=8
+HOMEPAGE=https://github.com/hoytech/lmdbxx
+IUSE=test
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=dev-db/lmdb
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://github.com/hoytech/lmdbxx/archive/1.0.0.tar.gz -> lmdbxx-1.0.0.tar.gz
+_md5_=d1ef90597d3408fe0b2d498285e8a837

@@ -1,0 +1,10 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install
+DESCRIPTION=Unicode Common Locale Data Repository
+EAPI=8
+HOMEPAGE=https://cldr.unicode.org/
+KEYWORDS=amd64
+LICENSE=unicode
+SLOT=0
+SRC_URI=https://unicode.org/Public/cldr/49/cldr-common-49.zip -> unicode-cldr-common-49.0.zip
+_md5_=3e9e26ca1b0912be35d234632fb4d76d

@@ -1,0 +1,225 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.96.0"
+
+CRATES="
+	allocator-api2@0.2.21
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	arc-swap@1.9.2
+	bitflags@1.3.2
+	bitflags@2.13.2
+	block-buffer@0.10.4
+	bstr@1.13.1
+	byteorder@1.5.0
+	bytes@1.12.1
+	camino@1.2.6
+	cargo-manifest@0.20.0
+	cargo-platform@0.3.3
+	cargo_metadata@0.23.1
+	cfg-if@1.0.5
+	clap@4.6.7
+	clap-cargo@0.19.0
+	clap_builder@4.6.7
+	clap_derive@4.6.7
+	clap_lex@1.1.1
+	clru@0.6.3
+	colorchoice@1.0.5
+	core_detect@1.0.0
+	cpufeatures@0.2.17
+	crc32fast@1.5.2
+	crossbeam-channel@0.5.17
+	crossbeam-utils@0.8.23
+	crypto-common@0.1.7
+	dashmap@6.2.1
+	defmt@1.1.1
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	diff@0.1.13
+	digest@0.10.7
+	dunce@1.0.5
+	either@1.18.0
+	encoding_rs@0.8.41
+	equivalent@1.0.2
+	errno@0.3.14
+	faster-hex@0.10.0
+	fastrand@2.5.0
+	filetime@0.2.29
+	fnv@1.0.7
+	foldhash@0.2.0
+	generic-array@0.14.7
+	getopts@0.2.24
+	getrandom@0.4.3
+	gix@0.87.1
+	gix-actor@0.42.0
+	gix-attributes@0.35.0
+	gix-bitmap@0.4.0
+	gix-chunk@0.8.0
+	gix-command@0.10.1
+	gix-commitgraph@0.39.0
+	gix-config@0.60.0
+	gix-config-value@0.19.1
+	gix-date@0.16.0
+	gix-diff@0.67.1
+	gix-dir@0.29.1
+	gix-discover@0.55.0
+	gix-error@0.3.2
+	gix-features@0.49.1
+	gix-filter@0.34.0
+	gix-fs@0.22.1
+	gix-glob@0.27.1
+	gix-hash@0.26.2
+	gix-hashtable@0.16.0
+	gix-ignore@0.22.1
+	gix-imara-diff@0.2.5
+	gix-index@0.55.0
+	gix-lock@24.0.0
+	gix-macros@0.1.6
+	gix-note@0.1.1
+	gix-object@0.64.1
+	gix-odb@0.84.0
+	gix-pack@0.74.2
+	gix-packetline@0.22.2
+	gix-path@0.12.6
+	gix-pathspec@0.20.0
+	gix-protocol@0.65.1
+	gix-quote@0.8.0
+	gix-ref@0.67.1
+	gix-refspec@0.45.1
+	gix-revision@0.49.1
+	gix-revwalk@0.35.0
+	gix-sec@0.14.2
+	gix-shallow@0.13.0
+	gix-status@0.34.1
+	gix-submodule@0.34.0
+	gix-tempfile@24.0.0
+	gix-trace@0.1.21
+	gix-transport@0.59.2
+	gix-traverse@0.61.0
+	gix-url@0.38.0
+	gix-utils@0.3.6
+	gix-validate@0.11.4
+	gix-worktree@0.56.0
+	gix-worktree-stream@0.36.1
+	gix-zlib@0.1.0
+	hash32@0.3.1
+	hashbrown@0.14.5
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heapless@0.8.0
+	heck@0.5.0
+	indexmap@2.14.2
+	indoc@2.0.7
+	is_terminal_polyfill@1.70.2
+	itertools@0.15.0
+	itoa@1.0.18
+	jiff@0.2.37
+	jiff-core@0.1.1
+	jiff-static@0.2.37
+	jiff-tzdb@0.1.8
+	jiff-tzdb-platform@0.1.3
+	libc@0.2.189
+	linux-raw-sys@0.12.1
+	lock_api@0.4.14
+	log@0.4.34
+	memchr@2.8.3
+	memmap2@0.9.11
+	multiversion@0.9.0
+	multiversion-macros@0.9.0
+	multiversion_no_op@1.0.0
+	nonempty@0.12.0
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	pretty_assertions@1.4.1
+	proc-macro2@1.0.107
+	prodash@31.0.0
+	pulldown-cmark@0.13.4
+	pulldown-cmark-escape@0.11.0
+	quote@1.0.47
+	r-efi@6.0.0
+	redox_syscall@0.5.18
+	regex-automata@0.4.18
+	rustdoc-json@0.9.10
+	rustdoc-types@0.61.0
+	rustix@1.1.5
+	rustup-toolchain@0.1.10
+	rustversion@1.0.23
+	same-file@1.0.6
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	serde_spanned@0.6.9
+	serde_spanned@1.1.1
+	sha1@0.10.7
+	sha1-checked@0.10.0
+	simdutf8@0.1.5
+	smallvec@1.16.1
+	stable_deref_trait@1.2.1
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.6
+	tempfile@3.27.0
+	termcolor@1.4.1
+	thiserror@2.0.20
+	thiserror-impl@2.0.20
+	tinyvec@1.13.3
+	toml@0.8.23
+	toml@1.1.6+spec-1.1.0
+	toml_datetime@0.6.11
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.22.27
+	toml_parser@1.1.3+spec-1.1.0
+	toml_writer@1.1.2+spec-1.1.0
+	tracing@0.1.44
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	typenum@1.20.1
+	unicase@2.9.0
+	unicode-bom@2.0.3
+	unicode-ident@1.0.26
+	unicode-normalization@0.1.25
+	unicode-width@0.2.2
+	utf8parse@0.2.2
+	version_check@0.9.5
+	walkdir@2.5.0
+	winapi-util@0.1.11
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	winnow@0.7.15
+	winnow@1.0.4
+	yansi@1.0.1
+	zlib-rs@0.6.8
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Cargo command to create the README.md from your crate's documentation"
+HOMEPAGE="https://github.com/orium/cargo-rdme"
+SRC_URI="
+	https://github.com/orium/cargo-rdme/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MPL-2.0"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD MIT Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

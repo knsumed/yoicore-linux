@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=ZSH port of Fish history search (up arrow)
+EAPI=8
+HOMEPAGE=https://github.com/zsh-users/zsh-history-substring-search
+INHERIT=readme.gentoo-r1 shell-completion
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=app-shells/zsh
+SLOT=0
+SRC_URI=https://github.com/zsh-users/zsh-history-substring-search/archive/refs/tags/v1.1.0.tar.gz -> zsh-history-substring-search-1.1.0.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	readme.gentoo-r1	9ca94b2d607e7454ca6cfb44ab8ce327	shell-completion	42587a281b8b546975e45fad82edcb50	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7408b58d95a413450586bbe7455a616b

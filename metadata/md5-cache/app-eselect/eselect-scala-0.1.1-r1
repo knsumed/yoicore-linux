@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages multiple Scala versions
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=>=app-admin/eselect-1.0.2
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~gienah/distfiles/eselect-scala-0.1.1.tar.gz
+_md5_=0cff7d46d8f2d0e69f3fbc71ff2ea846

@@ -1,0 +1,14 @@
+BDEPEND=verify-sig? ( sec-keys/openpgp-keys-phosh ) >=dev-build/meson-1.2.3 app-alternatives/ninja virtual/pkgconfig verify-sig? ( || ( app-alternatives/gpg app-crypt/gnupg[-alternatives(-)] ) >=app-portage/gemato-20.15 )
+DEFINED_PHASES=compile configure install postinst postrm preinst test unpack
+DESCRIPTION=Phosh wallpapers and other artwork
+EAPI=8
+HOMEPAGE=https://gitlab.gnome.org/guidog/phosh-wallpapers
+IDEPEND=dev-util/desktop-file-utils x11-misc/shared-mime-info
+INHERIT=gnome2-utils meson verify-sig xdg
+IUSE=verify-sig
+KEYWORDS=amd64
+LICENSE=CC0-1.0 CC-BY-SA-4.0 GPL-3+
+SLOT=0
+SRC_URI=https://sources.phosh.mobi/releases/phosh-wallpapers/phosh-wallpapers-0.42.0.tar.xz verify-sig? ( https://sources.phosh.mobi/releases/phosh-wallpapers/phosh-wallpapers-0.42.0.tar.xz.asc )
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	gnome2-utils	a8cf148ec7f5ae0b1f1d33ae5f7f9e88	meson	f990f5a3b7a6d0e70ea5571a03a763dd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	sysroot	4c36abaf94ebd3ab32f8abea9a444121	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	verify-sig	f0b3a8c93ad67e5137bbf53281fed014	xdg	3ef49a87c52c8b77c476351195dfe575	xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=8ec4f65109e993bb5ecf19b348b24581

@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Manages ctags implementations
+EAPI=9
+HOMEPAGE=https://wiki.gentoo.org/wiki/Project:Emacs
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=>=app-admin/eselect-1.2.3
+SLOT=0
+SRC_URI=https://distfiles.gentoo.org/pub/proj/emacs/eselect-emacs-1.20.tar.xz
+_md5_=71392515c9d448182bf3df821414ac54

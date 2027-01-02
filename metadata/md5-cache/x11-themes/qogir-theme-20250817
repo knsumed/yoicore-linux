@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Flat design theme for GTK desktops
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Qogir-theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Qogir-theme/archive/refs/tags/2025-08-17.tar.gz -> qogir-theme-20250817.gh.tar.gz
+_md5_=ba84ab4ee4d339ff196e9cb49504b62d

@@ -1,0 +1,14 @@
+DEFINED_PHASES=compile install prepare unpack
+DEPEND=media-libs/libglvnd
+DESCRIPTION=PlayStation core for RetroArch, drawn by the graphics card
+EAPI=7
+HOMEPAGE=https://github.com/libretro/beetle-psx-libretro
+INHERIT=libretro-core
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=media-libs/libglvnd
+SLOT=0
+SRC_URI=https://github.com/libretro/beetle-psx-libretro/archive/942961947767fb672464ee785516cb47fbfe1af5.tar.gz -> libretro-beetle-psx-0_pre20261230.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	libretro-core	ae950968743a16d28d87ea74758f3d87	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=407f0bf296a039333e73962e006d96ed

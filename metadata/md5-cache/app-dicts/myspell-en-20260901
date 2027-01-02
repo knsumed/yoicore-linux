@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=English dictionaries for myspell/hunspell
+EAPI=8
+HOMEPAGE=https://extensions.libreoffice.org/extensions/english-dictionaries https://github.com/marcoagpinto/aoo-mozilla-en-dict https://proofingtoolgui.org
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=BSD MIT LGPL-3+
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/41/1788231883/dict-en-20260901.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=31e1a537621d19af76f65a7c6b8d951f

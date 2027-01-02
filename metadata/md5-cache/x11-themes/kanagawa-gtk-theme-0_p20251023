@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Kanagawa colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Kanagawa-GKT-Theme
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Kanagawa-GKT-Theme/archive/55ca4ba249eba21f861b9866b71ab41bb8930318.tar.gz -> kanagawa-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=4b2b61c5b8070efb5c18b43cf5b0943d

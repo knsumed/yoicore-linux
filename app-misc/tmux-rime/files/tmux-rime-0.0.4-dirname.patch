@@ -1,0 +1,14 @@
+dirname() wrote to a constant: a crash without $SHELL
+
+--- a/tmux-rime.c
++++ b/tmux-rime.c
+@@ -31,7 +31,8 @@
+     ;
+     if (prefix == NULL)
+       prefix = "/bin/sh";
+-    prefix = dirname(dirname(prefix));
++    // dirname() writes to its argument
++    prefix = dirname(dirname(strdup(prefix)));
+   }
+   // prefix=/
+   if (strlen(prefix) == 1)

@@ -1,0 +1,13 @@
+# yoiCore desktop: MATE, complete
+@yoicore-session-x11
+app-accessibility/orca
+app-crypt/pinentry-gnome3
+gnome-base/gnome-keyring
+gnome-extra/nm-applet
+mate-base/mate
+mate-extra/mate-indicator-applet
+mate-extra/mate-polkit
+media-gfx/simple-scan
+media-sound/pavucontrol
+net-wireless/blueman
+x11-misc/mate-notification-daemon

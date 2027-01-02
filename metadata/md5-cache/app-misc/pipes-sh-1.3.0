@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Animated pipes terminal screensaver
+EAPI=8
+HOMEPAGE=https://github.com/pipeseroni/pipes.sh
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/bash sys-libs/ncurses
+SLOT=0
+SRC_URI=https://github.com/pipeseroni/pipes.sh/archive/refs/tags/v1.3.0.tar.gz -> pipes-sh-1.3.0.gh.tar.gz
+_md5_=c82992f3eab5f181556dfba8921e4374

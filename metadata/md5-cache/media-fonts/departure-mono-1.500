@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=A monospaced pixel font with a lo-fi, techy vibe
+EAPI=8
+HOMEPAGE=https://departuremono.com/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://github.com/rektdeckard/departure-mono/releases/download/v1.500/DepartureMono-1.500.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=290bf802c5e1d80cba6bb5dec00006a7

@@ -1,0 +1,14 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install
+DESCRIPTION=A remake of the 1996 classic game Z, with network play
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/zedonline/
+INHERIT=wrapper
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-libs/glib:2 media-libs/freetype media-libs/libglvnd net-misc/curl x11-libs/cairo x11-libs/gdk-pixbuf:2 x11-libs/gtk+:3 x11-libs/pango
+RESTRICT=strip
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/project/zedonline/releases/ZED%20Online%20v0.3.2%20Linux.zip
+_eclasses_=wrapper	ebaa3beeb43f7e533872b6c37168c7ad
+_md5_=45118eb03e5b3a140499efddbc9daebe

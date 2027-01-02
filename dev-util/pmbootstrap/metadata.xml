@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Anna</name>
+		<email>cyber+gentoo@sysrq.in</email>
+	</maintainer>
+	<maintainer type="person">
+		<name>Jason Blackwell</name>
+		<email>blackwell@disroot.org</email>
+	</maintainer>
+	<upstream>
+		<bugs-to>https://gitlab.nura.eco/nura/pmbootstrap/-/work_items</bugs-to>
+		<doc>https://docs.nura.eco/pmbootstrap/main/index.html</doc>
+	</upstream>
+</pkgmetadata>

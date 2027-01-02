@@ -1,0 +1,284 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	addr2line@0.19.0
+	adler@1.0.2
+	aho-corasick@1.1.2
+	ansi_colours@1.2.1
+	anstream@0.6.7
+	anstyle@1.0.3
+	anstyle-parse@0.2.1
+	anstyle-query@1.0.0
+	anstyle-wincon@3.0.2
+	async-trait@0.1.64
+	atty@0.2.14
+	autocfg@1.1.0
+	backtrace@0.3.67
+	base64@0.21.0
+	bat@0.23.0
+	bincode@1.3.3
+	bitflags@1.3.2
+	bitflags@2.4.0
+	block-buffer@0.10.3
+	bstr@1.7.0
+	bytemuck@1.13.0
+	byteorder@1.5.0
+	bytesize@1.1.0
+	cc@1.0.79
+	cfg-if@1.0.0
+	cfg_aliases@0.1.1
+	cfg_aliases@0.2.1
+	clap@4.5.8
+	clap_builder@4.5.8
+	clap_derive@4.5.8
+	clap_lex@0.7.0
+	clircle@0.3.0
+	color-eyre@0.6.3
+	color-spantrace@0.2.0
+	colorchoice@1.0.0
+	config@0.14.0
+	console@0.15.5
+	const-random@0.1.17
+	const-random-macro@0.1.16
+	content_inspector@0.2.4
+	convert_case@0.6.0
+	cpufeatures@0.2.5
+	crc32fast@1.3.2
+	crunchy@0.2.2
+	crypto-common@0.1.6
+	ctrlc@3.4.4
+	daemonize@0.5.0
+	digest@0.10.6
+	dirs@5.0.1
+	dirs-sys@0.4.1
+	dlv-list@0.5.2
+	dotenv@0.15.0
+	dotenv-parser@0.1.3
+	either@1.9.0
+	encode_unicode@0.3.6
+	encoding@0.2.33
+	encoding-index-japanese@1.20141219.5
+	encoding-index-korean@1.20141219.5
+	encoding-index-simpchinese@1.20141219.5
+	encoding-index-singlebyte@1.20141219.5
+	encoding-index-tradchinese@1.20141219.5
+	encoding_index_tests@0.1.4
+	encoding_rs@0.8.33
+	encoding_rs_io@0.1.7
+	env_logger@0.10.0
+	equivalent@1.0.0
+	errno@0.2.8
+	errno@0.3.8
+	errno-dragonfly@0.1.2
+	eyre@0.6.12
+	flate2@1.0.25
+	fnv@1.0.7
+	form_urlencoded@1.1.0
+	fuchsia-cprng@0.1.1
+	generic-array@0.14.6
+	getrandom@0.2.8
+	gimli@0.27.1
+	globset@0.4.14
+	grep@0.3.1
+	grep-cli@0.1.10
+	grep-matcher@0.1.7
+	grep-printer@0.2.1
+	grep-regex@0.1.12
+	grep-searcher@0.1.13
+	haikunator@0.1.2
+	hashbrown@0.12.3
+	hashbrown@0.13.2
+	hashbrown@0.14.3
+	heck@0.5.0
+	hermit-abi@0.1.19
+	hermit-abi@0.3.1
+	home@0.5.9
+	humantime@2.1.0
+	idna@0.3.0
+	indenter@0.3.3
+	indexmap@1.9.2
+	indexmap@2.2.1
+	io-lifetimes@1.0.5
+	is-terminal@0.4.3
+	is_ci@1.1.1
+	itoa@1.0.5
+	json5@0.4.1
+	lazy_static@1.5.0
+	libc@0.2.155
+	line-wrap@0.1.1
+	linked-hash-map@0.5.6
+	linux-raw-sys@0.1.4
+	linux-raw-sys@0.4.13
+	log@0.4.22
+	memchr@2.6.3
+	memmap2@0.9.2
+	minimal-lexical@0.2.1
+	miniz_oxide@0.6.2
+	nix@0.28.0
+	nix@0.29.0
+	nom@7.1.3
+	nu-ansi-term@0.47.0
+	object@0.30.3
+	once_cell@1.19.0
+	onig@6.4.0
+	onig_sys@69.8.1
+	option-ext@0.2.0
+	ordered-multimap@0.6.0
+	owo-colors@3.5.0
+	owo-colors@4.0.0
+	path_abs@0.5.1
+	pathdiff@0.2.1
+	percent-encoding@2.2.0
+	pest@2.5.5
+	pest_derive@2.5.5
+	pest_generator@2.5.5
+	pest_meta@2.5.5
+	pin-project-lite@0.2.9
+	pkg-config@0.3.26
+	plist@1.4.3
+	pretty_env_logger@0.5.0
+	proc-macro2@1.0.74
+	quick-xml@0.28.1
+	quote@1.0.35
+	rand@0.3.23
+	rand@0.4.6
+	rand_core@0.3.1
+	rand_core@0.4.2
+	rdrand@0.4.0
+	redox_syscall@0.2.16
+	redox_users@0.4.3
+	regex@1.10.5
+	regex-automata@0.4.4
+	regex-syntax@0.6.29
+	regex-syntax@0.8.2
+	rgb@0.8.35
+	rlimit@0.10.1
+	ron@0.8.1
+	rust-ini@0.19.0
+	rustc-demangle@0.1.21
+	rustix@0.36.8
+	rustix@0.38.30
+	rustversion@1.0.11
+	ryu@1.0.12
+	safemem@0.3.3
+	same-file@1.0.6
+	semver@1.0.16
+	serde@1.0.203
+	serde_derive@1.0.203
+	serde_json@1.0.120
+	serde_spanned@0.6.5
+	serde_yaml@0.8.26
+	serde_yaml@0.9.34+deprecated
+	sha2@0.10.6
+	sharded-slab@0.1.4
+	shellexpand@3.1.0
+	std_prelude@0.2.12
+	strsim@0.11.0
+	strum@0.26.3
+	strum_macros@0.26.4
+	supports-color@2.1.0
+	syn@1.0.107
+	syn@2.0.46
+	syntect@5.0.0
+	syscall-numbers@3.1.1
+	termcolor@1.4.0
+	thiserror@1.0.38
+	thiserror-impl@1.0.38
+	thread_local@1.1.5
+	time@0.3.20
+	time-core@0.1.0
+	time-macros@0.2.8
+	tiny-keccak@2.0.2
+	tinyvec@1.6.0
+	tinyvec_macros@0.1.1
+	toml@0.8.9
+	toml_datetime@0.6.5
+	toml_edit@0.21.1
+	tracing@0.1.37
+	tracing-core@0.1.30
+	tracing-error@0.2.0
+	tracing-subscriber@0.3.16
+	typenum@1.16.0
+	ucd-trie@0.1.5
+	unicode-bidi@0.3.10
+	unicode-ident@1.0.6
+	unicode-normalization@0.1.22
+	unicode-segmentation@1.10.1
+	unicode-width@0.1.10
+	unsafe-libyaml@0.2.11
+	url@2.3.1
+	utf8parse@0.2.1
+	valuable@0.1.0
+	version_check@0.9.4
+	walkdir@2.3.2
+	wasi@0.11.0+wasi-snapshot-preview1
+	which@6.0.1
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.6
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-sys@0.42.0
+	windows-sys@0.45.0
+	windows-sys@0.48.0
+	windows-sys@0.52.0
+	windows-targets@0.42.1
+	windows-targets@0.48.0
+	windows-targets@0.52.0
+	windows_aarch64_gnullvm@0.42.1
+	windows_aarch64_gnullvm@0.48.0
+	windows_aarch64_gnullvm@0.52.0
+	windows_aarch64_msvc@0.42.1
+	windows_aarch64_msvc@0.48.0
+	windows_aarch64_msvc@0.52.0
+	windows_i686_gnu@0.42.1
+	windows_i686_gnu@0.48.0
+	windows_i686_gnu@0.52.0
+	windows_i686_msvc@0.42.1
+	windows_i686_msvc@0.48.0
+	windows_i686_msvc@0.52.0
+	windows_x86_64_gnu@0.42.1
+	windows_x86_64_gnu@0.48.0
+	windows_x86_64_gnu@0.52.0
+	windows_x86_64_gnullvm@0.42.1
+	windows_x86_64_gnullvm@0.48.0
+	windows_x86_64_gnullvm@0.52.0
+	windows_x86_64_msvc@0.42.1
+	windows_x86_64_msvc@0.48.0
+	windows_x86_64_msvc@0.52.0
+	winnow@0.5.36
+	winsafe@0.0.19
+	yaml-rust@0.4.5
+"
+
+inherit cargo
+
+DESCRIPTION="Put bad Linux applications in a box with only their files"
+HOMEPAGE="https://github.com/queer/boxxy"
+SRC_URI="
+	https://github.com/queer/boxxy/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CC0-1.0 ISC LGPL-3+ MPL-2.0 Unicode-DFS-2016"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-libs/oniguruma:=
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export RUSTONIG_SYSTEM_LIBONIG=1
+	cargo_src_configure
+}

@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=<dev-haskell/clock-0.9:=[profile?] <dev-haskell/colour-2.4:=[profile?] >=dev-haskell/hosc-0.21:=[profile?] <dev-haskell/hosc-0.22:=[profile?] <dev-haskell/network-3.3:=[profile?] >=dev-haskell/parsec-3.1.12:=[profile?] <dev-haskell/parsec-3.2:=[profile?] <dev-haskell/primitive-0.10:=[profile?] <dev-haskell/random-1.4:=[profile?] <dev-haskell/text-2.2:=[profile?] ~dev-haskell/tidal-core-1.10.1:=[profile?] >=dev-haskell/tidal-link-1.2:=[profile?] <dev-haskell/tidal-link-1.3:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/hspec-2.11.9 dev-haskell/tidal-core ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Pattern language for improvised music
+EAPI=8
+HOMEPAGE=https://tidalcycles.org/
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=<dev-haskell/clock-0.9:=[profile?] <dev-haskell/colour-2.4:=[profile?] >=dev-haskell/hosc-0.21:=[profile?] <dev-haskell/hosc-0.22:=[profile?] <dev-haskell/network-3.3:=[profile?] >=dev-haskell/parsec-3.1.12:=[profile?] <dev-haskell/parsec-3.2:=[profile?] <dev-haskell/primitive-0.10:=[profile?] <dev-haskell/random-1.4:=[profile?] <dev-haskell/text-2.2:=[profile?] ~dev-haskell/tidal-core-1.10.1:=[profile?] >=dev-haskell/tidal-link-1.2:=[profile?] <dev-haskell/tidal-link-1.3:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/1.10.1
+SRC_URI=https://hackage.haskell.org/package/tidal-1.10.1/tidal-1.10.1.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=6157a0727ff145a0bb9f531e9c120d3c

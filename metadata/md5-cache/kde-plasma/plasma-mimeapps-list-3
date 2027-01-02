@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=Default mimeapps list for KDE Plasma
+EAPI=8
+HOMEPAGE=https://specifications.freedesktop.org/mime-apps-spec/mime-apps-spec-1.0.1.html
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=!<kde-plasma/plasma-desktop-6.2.4-r1 !=kde-plasma/plasma-desktop-6.2.5-r0
+SLOT=0
+_md5_=34681eac4fa41e53e472543c22d7d5c7

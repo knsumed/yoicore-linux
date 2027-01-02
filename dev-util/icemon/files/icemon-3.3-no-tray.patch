@@ -1,0 +1,57 @@
+Start on a desktop without a system tray (niri, sway, plain GNOME): the tray
+icon and its menu entry exist only when there is one.
+
+--- a/src/mainwindow.cc
++++ b/src/mainwindow.cc
+@@ -172,7 +172,7 @@
+ 
+ void MainWindow::closeEvent(QCloseEvent *e)
+ {
+-    if (m_systemTrayIcon->isVisible())
++    if (m_systemTrayIcon && m_systemTrayIcon->isVisible())
+     {
+         QSettings settings;
+         const bool shownBefore = settings.value(QStringLiteral("programWillKeepRunningWarningShown")).toBool();
+@@ -207,8 +207,10 @@
+     auto view = StatusViewFactory::create(viewId, this);
+     setView(view);
+ 
+-    m_showInSystemTrayAction->setChecked(showSystemTray);
+-    updateSystemTrayVisible();
++    if (m_systemTrayIcon) {
++        m_showInSystemTrayAction->setChecked(showSystemTray);
++        updateSystemTrayVisible();
++    }
+ }
+ 
+ void MainWindow::writeSettings()
+@@ -216,7 +218,8 @@
+     QSettings settings;
+     settings.setValue(QStringLiteral("geometry"), saveGeometry());
+     settings.setValue(QStringLiteral("windowState"), saveState());
+-    settings.setValue(QStringLiteral("showSystemTray"), m_systemTrayIcon->isVisible());
++    if (m_systemTrayIcon)
++        settings.setValue(QStringLiteral("showSystemTray"), m_systemTrayIcon->isVisible());
+     settings.setValue(QStringLiteral("currentView"), (m_view ? m_view->id() : QString()));
+     settings.sync();
+ }
+@@ -394,7 +397,8 @@
+     if (!m_monitor->schedulerState()) {
+         m_jobStatsWidget->clear();
+         m_jobStatsWidget->setVisible(false);
+-        m_systemTrayIcon->setToolTip(tr("Scheduler is offline."));
++        if (m_systemTrayIcon)
++            m_systemTrayIcon->setToolTip(tr("Scheduler is offline."));
+         return;
+     }
+ 
+@@ -445,7 +449,8 @@
+ 
+     m_jobStatsWidget->setText(tr("| Active jobs: %1").arg(text));
+     m_jobStatsWidget->setVisible(true);
+-    m_systemTrayIcon->setToolTip(tr("Active jobs: %1").arg(textNoHTML));
++    if (m_systemTrayIcon)
++        m_systemTrayIcon->setToolTip(tr("Active jobs: %1").arg(textNoHTML));
+ }
+ 
+ void MainWindow::setCurrentNet(const QByteArray &netname)

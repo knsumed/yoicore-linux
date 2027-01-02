@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=GTK theme in the Nightfox colours
+EAPI=8
+HOMEPAGE=https://github.com/Fausto-Korpsvart/Nightfox-GTK-Theme
+KEYWORDS=amd64
+LICENSE=AGPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/Fausto-Korpsvart/Nightfox-GTK-Theme/archive/f0212f2aa0d3d6cc0b313020d2d0122f313eafc9.tar.gz -> nightfox-gtk-theme-0_p20251023.gh.tar.gz
+_md5_=c81347cb785af4b9e08b43236b683ebe

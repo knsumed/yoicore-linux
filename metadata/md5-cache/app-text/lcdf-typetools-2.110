@@ -1,0 +1,15 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure
+DEPEND=kpathsea? ( virtual/tex-base dev-libs/kpathsea:= )
+DESCRIPTION=Font utilities for eg manipulating OTF
+EAPI=8
+HOMEPAGE=https://lcdf.org/type/#typetools https://github.com/kohler/lcdf-typetools
+INHERIT=toolchain-funcs flag-o-matic
+IUSE=+kpathsea
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=kpathsea? ( virtual/tex-base dev-libs/kpathsea:= )
+SLOT=0
+SRC_URI=https://lcdf.org/type/lcdf-typetools-2.110.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=fc14dc7e5b48fb9e06438e89330b026b

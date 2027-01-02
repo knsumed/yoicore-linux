@@ -1,0 +1,10 @@
+DEFINED_PHASES=install test
+DESCRIPTION=A utility for solving diff/patch rejects
+EAPI=7
+HOMEPAGE=http://ftp.suse.com/pub/people/mason/rej/
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=dev-lang/perl !<app-editors/mp-5 !dev-lang/qu-prolog !dev-util/mpatch
+SLOT=0
+SRC_URI=http://ftp.suse.com/pub/people/mason/rej/rej-0.16.tar.gz
+_md5_=f5829a7efd80d560883ce113f96e79bf

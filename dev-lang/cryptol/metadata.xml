@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>haskell@gentoo.org</email>
+		<name>Gentoo Haskell</name>
+	</maintainer>
+	<use>
+		<flag name="ffi">Enable the foreign function interface</flag>
+		<flag name="relocatable">Don&#39;t use the Cabal-provided data directory for looking up Cryptol libraries.</flag>
+	</use>
+	<upstream>
+		<remote-id type="hackage">cryptol</remote-id>
+		<remote-id type="github">GaloisInc/cryptol</remote-id>
+	</upstream>
+</pkgmetadata>

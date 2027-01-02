@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=returns the disc id for the cd in the cd-rom drive
+EAPI=8
+HOMEPAGE=https://github.com/taem/cd-discid
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://github.com/taem/cd-discid/archive/upstream/1.4.tar.gz -> cd-discid-1.4.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ca1739002361f9f69984dd5af804e9d0

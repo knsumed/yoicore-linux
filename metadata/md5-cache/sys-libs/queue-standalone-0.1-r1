@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DEPEND=!sys-libs/glibc
+DESCRIPTION=Install <sys/queue.h> from glibc
+EAPI=7
+HOMEPAGE=https://www.gnu.org/software/libc/libc.html
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+_md5_=f59eee64230d9ae3cb02dbe1ebfc9b01

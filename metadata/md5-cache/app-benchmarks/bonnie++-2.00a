@@ -1,0 +1,10 @@
+DEFINED_PHASES=configure prepare
+DESCRIPTION=Hard drive bottleneck testing benchmark suite
+EAPI=7
+HOMEPAGE=https://www.coker.com.au/bonnie++/
+IUSE=debug
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=https://www.coker.com.au/bonnie++/bonnie++-2.00a.tgz
+_md5_=0e9a3e16973ad8e5bb7602851b37d1e2

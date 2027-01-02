@@ -1,0 +1,10 @@
+DEFINED_PHASES=install
+DESCRIPTION=Screenshot script for Sway
+EAPI=8
+HOMEPAGE=https://github.com/vitalijr2/swayshot
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=app-misc/jq gui-apps/grim gui-apps/slurp gui-apps/wl-clipboard gui-wm/sway
+SLOT=0
+SRC_URI=https://github.com/vitalijr2/swayshot/archive/refs/tags/2.8.0.tar.gz -> swayshot-2.8.0.gh.tar.gz
+_md5_=c6bbc3e5559bf809a12e0ff814dfd3d0

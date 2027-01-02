@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile configure prepare
+DESCRIPTION=Shared library to implement the scrypt algorithm
+EAPI=8
+HOMEPAGE=https://github.com/technion/libscrypt
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD-2
+SLOT=0
+SRC_URI=https://github.com/technion/libscrypt/archive/v1.22.tar.gz -> libscrypt-1.22.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a8e5c30eb5f4f5022833dfdcbe2a115d

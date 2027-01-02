@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>haskell@gentoo.org</email>
+		<name>Gentoo Haskell</name>
+	</maintainer>
+	<use>
+		<flag name="representable">Define Representable instance from adjunctions package</flag>
+	</use>
+	<upstream>
+		<remote-id type="hackage">chimera</remote-id>
+		<remote-id type="github">Bodigrim/chimera</remote-id>
+	</upstream>
+</pkgmetadata>

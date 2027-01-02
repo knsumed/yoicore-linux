@@ -1,0 +1,20 @@
+# yoiCore extra GTK desktop applications
+app-editors/gnome-text-editor
+app-editors/mousepad
+dev-util/geany
+dev-util/geany-plugins
+xfce-base/thunar
+gnome-extra/nemo
+media-gfx/ristretto
+app-misc/gnote
+sci-calculators/galculator
+dev-util/catfish
+app-misc/solaar
+media-gfx/gnome-font-viewer
+x11-terms/xfce4-terminal
+xfce-extra/xfce4-taskmanager
+app-arch/xarchiver
+media-gfx/geeqie
+media-gfx/gpicview
+media-gfx/gnome-screenshot
+net-wireless/blueman

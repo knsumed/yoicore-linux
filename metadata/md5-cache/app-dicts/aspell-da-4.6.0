@@ -1,0 +1,13 @@
+DEFINED_PHASES=configure install
+DEPEND=app-text/aspell
+DESCRIPTION=Aspell (Danish) language dictionary
+EAPI=8
+HOMEPAGE=https://github.com/mortenivar/aspell-da
+INHERIT=aspell-dict-r1
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-text/aspell
+SLOT=0
+SRC_URI=https://github.com/mortenivar/aspell-da/archive/refs/tags/4.6.0.tar.gz -> aspell-da-4.6.0.tar.gz
+_eclasses_=aspell-dict-r1	33512bdd1f3f9a8ffbb26832ee5fb687
+_md5_=22530d604a04c7676263863adc5c2246

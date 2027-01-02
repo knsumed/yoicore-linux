@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Libertinus font
+EAPI=8
+HOMEPAGE=https://github.com/alerque/libertinus
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.zip -> libertinus-7.051.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=b3ce7fe9fd2b5d682ee03530467b6f73

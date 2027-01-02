@@ -1,0 +1,12 @@
+BDEPEND=x11-libs/fltk:1=
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/fltk:1=
+DESCRIPTION=User-friendly program to show you what is using up all your disk space
+EAPI=7
+HOMEPAGE=https://xdiskusage.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=x11-libs/fltk:1=
+SLOT=0
+SRC_URI=https://xdiskusage.sourceforge.net/xdiskusage-1.52.tgz
+_md5_=67357f3c1930ed96c86123a53cc80300

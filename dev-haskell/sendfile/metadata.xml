@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>haskell@gentoo.org</email>
+		<name>Gentoo Haskell</name>
+	</maintainer>
+	<use>
+		<flag name="portable">Explicitly enable portable sendfile support (implemented in Haskell)</flag>
+	</use>
+	<upstream>
+		<remote-id type="hackage">sendfile</remote-id>
+		<remote-id type="github">Happstack/sendfile</remote-id>
+	</upstream>
+</pkgmetadata>

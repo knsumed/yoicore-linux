@@ -1,0 +1,12 @@
+getopt_long() read behind the end of the array: a crash
+
+--- a/pinns/src/pinns.c
++++ b/pinns/src/pinns.c
+@@ -66,6 +66,7 @@
+       {"uid-mapping", optional_argument, NULL, UID_MAPPING},
+       {"gid-mapping", optional_argument, NULL, GID_MAPPING},
+       {"sysctl", optional_argument, NULL, 's'},
++      {0},
+   };
+ 
+   sysctls = calloc(argc/2, sizeof(char *));

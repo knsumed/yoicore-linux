@@ -1,0 +1,28 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+
+description="Firewall rules of ferm"
+extra_started_commands="reload"
+required_files="/etc/ferm.conf"
+
+depend() {
+	need localmount
+	before net
+	provide firewall
+}
+
+start() {
+	ebegin "Setting the firewall rules"
+	/usr/sbin/ferm /etc/ferm.conf
+	eend $?
+}
+
+stop() {
+	ebegin "Removing the firewall rules"
+	/usr/sbin/ferm -F /etc/ferm.conf
+	eend $?
+}
+
+reload() {
+	start
+}

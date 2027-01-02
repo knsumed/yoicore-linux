@@ -1,0 +1,27 @@
+# yoiCore astronomy: planetariums, telescope control and astronomical image processing
+sci-astronomy/celestia
+sci-astronomy/kstars
+sci-libs/indilib
+sci-libs/stellarsolver
+sci-libs/libnova
+sci-astronomy/ser-player
+sci-astronomy/pyephem
+sci-astronomy/erfa
+sci-astronomy/pal
+sci-astronomy/gnuastro
+sci-astronomy/sextractor
+sci-astronomy/swarp
+sci-astronomy/missfits
+sci-astronomy/stiff
+sci-astronomy/skymaker
+sci-astronomy/weightwatcher
+sci-astronomy/stuff
+sci-astronomy/wcstools
+sci-astronomy/funtools
+sci-astronomy/montage
+sci-astronomy/fitspng
+sci-astronomy/fitsh
+sci-astronomy/xfitsview
+dev-python/emcee
+dev-python/lmfit
+dev-python/fitsio

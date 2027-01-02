@@ -1,0 +1,13 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=A userscript that allows you to play "up next"/recommended youtube videos
+EAPI=8
+HOMEPAGE=https://github.com/cvzi/mpv-youtube-upnext
+INHERIT=mpv-plugin
+IUSE=+autoload
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=media-video/mpv[lua]
+SLOT=0
+SRC_URI=https://github.com/cvzi/mpv-youtube-upnext/archive/6c0428285c44edbe3809eda8335ef4789da1bf19.tar.gz -> mpv-youtube-upnext-20240513.tar.gz
+_eclasses_=mpv-plugin	d5b74b0d4b9aa2b088badc969f11de7a
+_md5_=95e219f965b5cad2edf30a44de99b18f

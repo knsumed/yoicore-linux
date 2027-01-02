@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		The lists of packages that yoi installs together (yoi install @name),
+		the list of the base system, and the settings with which the install
+		scripts of packages run.
+	</longdescription>
+</pkgmetadata>

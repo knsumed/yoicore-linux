@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=Motif Reference Manual
+EAPI=8
+HOMEPAGE=https://motif.ics.com/ https://www.ist.co.uk/motif/motif_refs.html
+KEYWORDS=amd64
+LICENSE=OPL
+SLOT=0
+SRC_URI=ftp://ftp.ics.com/openmotif/openmotif-2.3.0-manual.pdf.tgz
+_md5_=966456005e19870282b93ef2e1a343ed

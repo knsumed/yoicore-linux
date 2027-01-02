@@ -1,0 +1,14 @@
+BDEPEND=|| ( ( dev-lang/python:3.14 dev-python/sphinx[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 dev-python/sphinx[python_targets_python3_13(-)] ) ( dev-lang/python:3.12 dev-python/sphinx[python_targets_python3_12(-)] ) ) sys-devel/gettext virtual/pkgconfig || ( ( dev-lang/python:3.14 >=dev-build/scons-4.4.0[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 >=dev-build/scons-4.4.0[python_targets_python3_13(-)] ) ( dev-lang/python:3.12 >=dev-build/scons-4.4.0[python_targets_python3_12(-)] ) )
+DEFINED_PHASES=compile configure install setup
+DEPEND=dev-libs/glib:2 dev-libs/json-glib sys-apps/util-linux virtual/libelf:=
+DESCRIPTION=Find duplicate files and other clutter, and write a script that removes it
+EAPI=8
+HOMEPAGE=https://github.com/sahib/rmlint
+INHERIT=python-any-r1 scons-utils toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=dev-libs/glib:2 dev-libs/json-glib sys-apps/util-linux virtual/libelf:=
+SLOT=0
+SRC_URI=https://github.com/sahib/rmlint/archive/refs/tags/v2.11.0.tar.gz -> rmlint-2.11.0.gh.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	python-any-r1	891415dfe39ad9b41b461f2b86354af0	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	scons-utils	578ea0f3ec78f687f07728af19d8d002	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a29f76f512feede19e7126d671e4efa9

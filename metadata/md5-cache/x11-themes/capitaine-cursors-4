@@ -1,0 +1,10 @@
+BDEPEND=app-alternatives/bc gnome-base/librsvg x11-apps/xcursorgen
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Mouse cursors inspired by macOS and based on Breeze, dark and light
+EAPI=8
+HOMEPAGE=https://github.com/keeferrourke/capitaine-cursors
+KEYWORDS=amd64
+LICENSE=LGPL-3
+SLOT=0
+SRC_URI=https://github.com/keeferrourke/capitaine-cursors/archive/refs/tags/r4.tar.gz -> capitaine-cursors-4.gh.tar.gz
+_md5_=88224b809b7a61ab1fb0538106c38d02

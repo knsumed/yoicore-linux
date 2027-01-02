@@ -1,0 +1,10 @@
+# Sends the firmware to the HP LaserJets that need it each time they are switched on.
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="0517", RUN+="hplj1000"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="1317", RUN+="hplj1005"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="4117", RUN+="hplj1018"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="2b17", RUN+="hplj1020"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="3d17", RUN+="hpljP1005"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="3e17", RUN+="hpljP1006"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="4817", RUN+="hpljP1007"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="4917", RUN+="hpljP1008"
+ACTION=="add", SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="3f17", RUN+="hpljP1505"

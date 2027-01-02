@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/constraints-extras:=[profile?] dev-haskell/crypton:=[profile?] >dev-haskell/dependent-sum-0.7:=[profile?] <dev-haskell/generic-arbitrary-1.1:=[profile?] dev-haskell/hashable:=[profile?] >=dev-haskell/hnix-store-core-0.8:=[profile?] dev-haskell/hspec:=[profile?] dev-haskell/quickcheck:=[profile?] dev-haskell/text:=[profile?] dev-haskell/unordered-containers:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/attoparsec ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Test utilities and instances
+EAPI=8
+HOMEPAGE=https://github.com/haskell-nix/hnix-store
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=Apache-2.0
+RDEPEND=dev-haskell/constraints-extras:=[profile?] dev-haskell/crypton:=[profile?] >dev-haskell/dependent-sum-0.7:=[profile?] <dev-haskell/generic-arbitrary-1.1:=[profile?] dev-haskell/hashable:=[profile?] >=dev-haskell/hnix-store-core-0.8:=[profile?] dev-haskell/hspec:=[profile?] dev-haskell/quickcheck:=[profile?] dev-haskell/text:=[profile?] dev-haskell/unordered-containers:=[profile?] dev-haskell/vector:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/0.2.0.0
+SRC_URI=https://github.com/haskell-nix/hnix-store/archive/refs/tags/tests-0.2.0.0.tar.gz -> hnix-store-tests-0.2.0.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=bdbf6a8e35675478dcf1cff7cefeb3b9

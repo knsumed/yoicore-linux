@@ -1,0 +1,11 @@
+DEFINED_PHASES=install prepare
+DEPEND=!sci-biology/ncbi-tools++
+DESCRIPTION=Subcheck checks srt subtitle files for errors
+EAPI=7
+HOMEPAGE=http://subcheck.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=!sci-biology/ncbi-tools++
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/subcheck/subcheck-0.78.2.tar.gz
+_md5_=1ff1d4cda13bb5a9d7e84fb488c63be3

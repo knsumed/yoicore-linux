@@ -1,0 +1,14 @@
+BDEPEND=dev-vcs/git app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=dev-haskell/async:= dev-haskell/attoparsec:= dev-haskell/data-default:= >=dev-haskell/filepath-bytestring-1.4.2.1.4:= dev-haskell/hslogger:= dev-haskell/ifelse:= >=dev-haskell/network-2.6:= >=dev-haskell/network-uri-2.6:= >=dev-haskell/optparse-applicative-0.14.1:= dev-haskell/quickcheck:= dev-haskell/split:= dev-haskell/text:= >=dev-haskell/unix-compat-0.5:= dev-haskell/utf8-string:= >=dev-lang/ghc-8.10.6:= >=dev-haskell/cabal-3.2.1.0
+DESCRIPTION=A tool to repair damaged git repositories
+EAPI=8
+HOMEPAGE=https://git-repair.branchable.com/
+INHERIT=haskell-cabal
+KEYWORDS=amd64
+LICENSE=AGPL-3
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= dev-vcs/git sys-libs/ncurses:=[unicode(+)]
+SLOT=0
+SRC_URI=https://hackage.haskell.org/package/git-repair-1.20230814/git-repair-1.20230814.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ba91d8e6120370f6e00b131954a10e0a

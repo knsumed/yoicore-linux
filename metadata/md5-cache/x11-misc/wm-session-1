@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=X11 session for window managers that start no panel, sound or network programs
+EAPI=8
+HOMEPAGE=https://github.com/knsumed/yoicore-linux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-apps/dbus x11-misc/dex
+SLOT=0
+_md5_=9f40fd8cc08d0e912caed01a15413361

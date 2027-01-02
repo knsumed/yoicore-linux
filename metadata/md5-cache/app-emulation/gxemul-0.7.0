@@ -1,0 +1,14 @@
+DEFINED_PHASES=configure install prepare
+DEPEND=X? ( x11-libs/libX11 ) X? ( x11-base/xorg-proto )
+DESCRIPTION=A Machine Emulator, Mainly emulates MIPS, but supports other CPU types
+EAPI=8
+HOMEPAGE=http://gxemul.sourceforge.net/
+INHERIT=flag-o-matic toolchain-funcs
+IUSE=debug X
+KEYWORDS=amd64
+LICENSE=BSD public-domain
+RDEPEND=X? ( x11-libs/libX11 )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/project/gxemul/GXemul/0.7.0/gxemul-0.7.0.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=674068c0953cc30b440186f39f597d58

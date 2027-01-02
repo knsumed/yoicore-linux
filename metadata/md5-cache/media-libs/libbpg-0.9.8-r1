@@ -1,0 +1,15 @@
+BDEPEND=dev-lang/yasm dev-build/cmake
+DEFINED_PHASES=compile install prepare
+DEPEND=media-libs/libjpeg-turbo:= media-libs/libpng:= sys-process/numactl bpgview? ( media-libs/sdl-image media-libs/libsdl )
+DESCRIPTION=Better Portable Graphics reference implementation
+EAPI=8
+HOMEPAGE=https://bellard.org/bpg/
+INHERIT=toolchain-funcs
+IUSE=bpgview jctvc
+KEYWORDS=amd64
+LICENSE=MIT LGPL-2.1 GPL-2 jctvc? ( BSD )
+RDEPEND=media-libs/libjpeg-turbo:= media-libs/libpng:= sys-process/numactl bpgview? ( media-libs/sdl-image media-libs/libsdl )
+SLOT=0
+SRC_URI=https://bellard.org/bpg/libbpg-0.9.8.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=af7817b7d704309c35298689d07dd0dd

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="project">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore-linux</name>
+	</maintainer>
+	<longdescription>
+		Test package for the compiler-flag fallback ladder of yoi. It fails
+		to build with -march=x86-64-v2 or higher and builds with -march=x86-64.
+		Masked; never installed on user systems.
+	</longdescription>
+</pkgmetadata>

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for the internet super-server daemon
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( sys-apps/xinetd sys-apps/netkit-base sys-apps/ucspi-tcp net-misc/ipsvd net-misc/inetutils[inetd] )
+SLOT=0
+_md5_=7e0f4667f2db7c469bc3553f279bbde8

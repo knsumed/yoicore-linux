@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>maintainers@yoicore.invalid</email>
+		<name>yoiCore maintainers</name>
+	</maintainer>
+	<longdescription lang="en">
+		advina is a Wayland desktop written in Rust (iced): its own compositor
+		(smithay), panel, launcher, lock screen and settings, started as the
+		"advina" session.  Packaged as published upstream, without patches.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">knsumed/advina</remote-id>
+	</upstream>
+</pkgmetadata>

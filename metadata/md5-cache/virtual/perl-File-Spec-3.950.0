@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for File-Spec
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/File-Spec-3.950.0 ) dev-lang/perl:= !<perl-core/File-Spec-3.950.0 !>perl-core/File-Spec-3.950.0-r999
+SLOT=0
+_md5_=b4f6d58273b1d389a56026d9f3b2c059

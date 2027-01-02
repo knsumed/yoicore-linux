@@ -1,0 +1,12 @@
+BDEPEND=dev-util/gtk-update-icon-cache
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Material Design icon theme based on Paper
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/vimix-icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-4.0
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/vimix-icon-theme/archive/refs/tags/2025-08-26.tar.gz -> vimix-icon-theme-2025.08.26.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=3cde9ef41b884901a7edeeeb08c4efc1

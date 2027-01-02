@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=configure
+DEPEND=x11-libs/libX11 x11-base/xorg-proto
+DESCRIPTION=yeahconsole turns an xterm or rxvt-unicode into a game-like console
+EAPI=8
+HOMEPAGE=http://phrat.de/yeahtools.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=x11-libs/libX11 x11-terms/xterm
+SLOT=0
+SRC_URI=http://phrat.de/yeahconsole-0.3.4.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=9405a7739b5b76ea832aa7230e288d2e

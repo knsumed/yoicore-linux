@@ -1,0 +1,11 @@
+BDEPEND=dev-lang/sassc dev-libs/glib:2
+DEFINED_PHASES=install
+DESCRIPTION=Flat Material Design theme for GTK desktops
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/vimix-gtk-themes
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/gtk-engines-murrine
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/vimix-gtk-themes/archive/refs/tags/2025-06-20.tar.gz -> vimix-gtk-themes-20250620.gh.tar.gz
+_md5_=342f6387f9ee5f612c813f6533b1678b

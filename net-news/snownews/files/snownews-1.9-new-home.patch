@@ -1,0 +1,37 @@
+--- a/setup.c
++++ b/setup.c
+@@ -423,6 +423,17 @@
+     }
+ }
+ 
++// With its parents: a new user has no ~/.config and ~/.local/share
++static int MakePath (char* path)
++{
++    for (char* s = path; (s = strchr (s+1, '/'));) {
++	*s = 0;
++	mkdir (path, S_IRWXU);
++	*s = '/';
++    }
++    return mkdir (path, S_IRWXU) < 0 && errno != EEXIST ? -1 : 0;
++}
++
+ // Create snownews' config directories if they do not exist yet,
+ // load global configuration settings and caches.
+ //
+@@ -441,14 +452,14 @@
+     ConfigFilePath ("", dirname, sizeof(dirname));
+     struct stat dirtest;
+     if (0 > stat (dirname, &dirtest)) {
+-	if (0 > mkdir (dirname, S_IRWXU))
++	if (0 > MakePath (dirname))
+ 	    MainQuit (dirname, strerror (errno));
+     } else if (!S_ISDIR (dirtest.st_mode))
+ 	MainQuit (dirname, "is a file");
+ 
+     CacheFilePath ("", dirname, sizeof(dirname));
+     if (0 > stat (dirname, &dirtest)) {
+-	if (0 > mkdir (dirname, S_IRWXU))
++	if (0 > MakePath (dirname))
+ 	    MainQuit (dirname, strerror (errno));
+     } else if (!S_ISDIR (dirtest.st_mode))
+ 	MainQuit (dirname, "is a file");

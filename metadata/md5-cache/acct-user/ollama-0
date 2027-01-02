@@ -1,0 +1,11 @@
+DEFINED_PHASES=install postinst preinst prerm pretend setup
+DESCRIPTION=A user for ollama
+EAPI=9
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-user
+IUSE=cuda
+KEYWORDS=amd64
+RDEPEND=acct-group/ollama cuda? ( acct-group/video )
+SLOT=0
+_eclasses_=acct-user	c6c1098282f2c949dddbbd42acc6c8c6	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=11bff01716379760d2d3d28056935e21

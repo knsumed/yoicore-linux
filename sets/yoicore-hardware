@@ -1,0 +1,8 @@
+# yoiCore hardware support (architecture C53): that of every computer, and the driver of
+# NVIDIA. Part of @yoicore-desktop. Never take the driver out of this set: installed
+# systems have the set, and `yoi remove --unneeded` would remove their driver.
+@yoicore-hardware-common
+x11-drivers/nvidia-drivers
+gui-libs/egl-wayland
+gui-libs/egl-gbm
+media-libs/nvidia-vaapi-driver

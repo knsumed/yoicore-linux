@@ -1,0 +1,43 @@
+#!/sbin/openrc-run
+
+opts="${opts} reload"
+
+PIDFILE=/var/run/mailscanner.pid
+
+depend() {
+	need net mta
+	use logger dns
+}
+
+start() {
+	ebegin "Starting MailScanner"
+	#/usr/sbin/check_MailScanner >/dev/null
+	# yoiCore: "PID file" of MailScanner.conf
+	start-stop-daemon --start --pidfile ${PIDFILE} \
+		--exec /usr/sbin/MailScanner -- /etc/MailScanner/MailScanner.conf ${OPT}
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping MailScanner"
+	start-stop-daemon --stop --quiet --retry 20 --pidfile ${PIDFILE}
+	eend $?
+}
+
+reload() {
+	ebegin "Reloading MailScanner workers:"
+	pid=`pidof -x MailScanner`
+	if [ -n "$pid" ] ;
+	then
+		/bin/kill -HUP $pid
+		eend $?
+	else 
+		eend 1
+	fi
+}
+
+restart() {
+	svc_stop
+	sleep ${RESTART_DELAY}
+	svc_start
+}

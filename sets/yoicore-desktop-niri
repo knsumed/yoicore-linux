@@ -1,0 +1,14 @@
+# yoiCore desktop: niri with the bar, launcher, locker and terminal of its default configuration
+@yoicore-session-wayland
+@yoicore-session-wm
+app-accessibility/orca
+gui-apps/fuzzel
+gui-apps/mako
+gui-apps/swaybg
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/waybar
+gui-apps/xwayland-satellite
+gui-terms/alacritty
+gui-wm/niri
+sys-apps/xdg-desktop-portal-gnome

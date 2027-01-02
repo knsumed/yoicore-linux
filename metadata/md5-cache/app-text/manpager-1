@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install
+DESCRIPTION=Enable colorization of man pages
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=936926d972a05321b5c018a5bcf0f50b

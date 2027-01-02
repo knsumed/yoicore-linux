@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for SSH client and server
+EAPI=7
+IUSE=minimal
+KEYWORDS=amd64
+RDEPEND=minimal? ( || ( net-misc/dropbear virtual/openssh ) ) !minimal? ( || ( virtual/openssh net-misc/dropbear ) )
+SLOT=0
+_md5_=a4a01d6dd7827e35432498f9d87a3f19

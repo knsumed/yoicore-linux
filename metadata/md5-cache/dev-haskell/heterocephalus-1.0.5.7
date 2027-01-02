@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/blaze-html-0.9.1.2:=[profile?] >=dev-haskell/blaze-markup-0.8.2.8:=[profile?] >=dev-haskell/dlist-1.0:=[profile?] >=dev-haskell/parsec-3.1.14.0:=[profile?] >=dev-haskell/shakespeare-2.0.26:=[profile?] >=dev-haskell/template-haskell-compat-v0208-0.1.7:=[profile?] >=dev-haskell/text-1.2.4.1:=[profile?] >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( >=dev-haskell/doctest-0.10 dev-haskell/glob ) hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=A type-safe template engine for working with front end development tools
+EAPI=8
+HOMEPAGE=https://github.com/arowM/heterocephalus#readme
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile test
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=dev-haskell/blaze-html-0.9.1.2:=[profile?] >=dev-haskell/blaze-markup-0.8.2.8:=[profile?] >=dev-haskell/dlist-1.0:=[profile?] >=dev-haskell/parsec-3.1.14.0:=[profile?] >=dev-haskell/shakespeare-2.0.26:=[profile?] >=dev-haskell/template-haskell-compat-v0208-0.1.7:=[profile?] >=dev-haskell/text-1.2.4.1:=[profile?] >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+RESTRICT=!test? ( test )
+SLOT=0/1.0.5.7
+SRC_URI=https://hackage.haskell.org/package/heterocephalus-1.0.5.7/heterocephalus-1.0.5.7.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3c442497162401aaa31ce0f4cdf7c190

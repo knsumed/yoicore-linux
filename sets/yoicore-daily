@@ -1,0 +1,63 @@
+# yoiCore, what a computer for every day needs, whatever the desktop (in
+# @yoicore-hardware, C95).  The installer enables the services.
+# Printers and scanners, on USB and on the network, without a driver to choose
+net-print/cups
+net-print/cups-filters
+net-print/gutenprint
+net-print/hplip
+net-print/brlaser
+net-print/splix
+net-print/foo2zjs
+net-print/epson-inkjet-printer-escpr
+net-print/ipp-usb
+net-dns/avahi
+sys-auth/nss-mdns
+media-gfx/sane-backends
+media-gfx/sane-airscan
+# USB Wi-Fi and 4G sticks that first show themselves as a CD
+sys-apps/usb_modeswitch
+# Sharing the connection (Wi-Fi hotspot): NetworkManager starts it itself
+net-dns/dnsmasq
+# Firewall: what comes in is closed, but for the services in its rules (C106)
+net-firewall/ufw
+# Welcome: updates, programs, games, repair (C107)
+app-admin/yoi-welcome
+# USB sticks and disks of Windows and cameras
+sys-fs/exfatprogs
+sys-fs/ntfs3g
+# AppImages with the older runtime need libfuse.so.2
+sys-fs/fuse:0
+# Swap in compressed memory, weekly jobs (TRIM of SSDs)
+sys-block/zram-init
+sys-process/cronie
+# Date, time, host name and language in the desktops' settings
+app-admin/openrc-settingsd
+# Colour profiles, Thunderbolt
+x11-misc/colord
+sys-apps/bolt
+# Gamepads and virtual reality, for Steam and other games
+games-util/game-device-udev-rules
+# Films and music
+media-video/vlc
+# Archives
+app-arch/7zip
+app-arch/unrar
+app-arch/unzip
+app-arch/zip
+# Fonts: Chinese, Japanese, Korean, and those that Office files ask for
+media-fonts/noto-cjk
+media-fonts/liberation-fonts
+# Spelling, in the languages of the installer's short list
+app-dicts/myspell-de
+app-dicts/myspell-en
+app-dicts/myspell-es
+app-dicts/myspell-fr
+app-dicts/myspell-it
+app-dicts/myspell-pt-br
+# Terminal
+app-shells/bash-completion
+net-misc/wget
+sys-apps/usbutils
+sys-process/htop
+# Old logs are compressed, then deleted
+app-admin/logrotate

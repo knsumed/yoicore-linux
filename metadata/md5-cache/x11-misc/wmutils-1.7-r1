@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=x11-libs/libxcb:= x11-libs/xcb-util x11-libs/xcb-util-cursor
+DESCRIPTION=Small tools to manipulate X windows
+EAPI=8
+HOMEPAGE=https://github.com/wmutils/core
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=ISC
+RDEPEND=x11-libs/libxcb:= x11-libs/xcb-util x11-libs/xcb-util-cursor !games-misc/wtf !x11-misc/lsw
+SLOT=0
+SRC_URI=https://github.com/wmutils/core/archive/refs/tags/v1.7.tar.gz -> wmutils-1.7.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=c500aa9818a8a104e8360608749fd30b

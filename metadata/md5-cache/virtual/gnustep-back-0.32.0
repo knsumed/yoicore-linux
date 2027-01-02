@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for back-end component for the GNUstep GUI Library
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( ~gnustep-base/gnustep-back-cairo-0.32.0 ~gnustep-base/gnustep-back-art-0.32.0 ~gnustep-base/gnustep-back-xlib-0.32.0 )
+SLOT=0
+_md5_=d776d5e8c462589bc43a7f57bb9a0b7f

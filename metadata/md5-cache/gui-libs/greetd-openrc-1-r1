@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=OpenRC service for greetd
+EAPI=8
+HOMEPAGE=https://git.sr.ht/~kennylevinsen/greetd
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=gui-libs/greetd >=gui-libs/display-manager-init-1.1.2-r4
+SLOT=0
+_md5_=1beccc1f2f3512611af4838e8af2e1e4

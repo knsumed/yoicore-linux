@@ -1,0 +1,36 @@
+errno is no plain variable any more, and exit() is declared in stdlib.h.
+diff -ru a/error.h b/error.h
+--- a/error.h	1998-11-15 02:28:23.000000000 +0000
++++ b/error.h	2026-12-26 13:12:17.119562423 +0000
+@@ -1,7 +1,7 @@
+ #ifndef ERROR_H
+ #define ERROR_H
+ 
+-extern int errno;
++#include <errno.h>
+ 
+ extern int error_intr;
+ extern int error_nomem;
+diff -ru a/leapsecs_read.c b/leapsecs_read.c
+--- a/leapsecs_read.c	1998-11-15 02:28:23.000000000 +0000
++++ b/leapsecs_read.c	2026-12-26 13:12:17.111620125 +0000
+@@ -2,7 +2,7 @@
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <errno.h>
+-extern int errno;
++#include <stdlib.h>
+ #include "tai.h"
+ #include "leapsecs.h"
+ 
+diff -ru a/maildirserial.c b/maildirserial.c
+--- a/maildirserial.c	1998-11-15 02:28:23.000000000 +0000
++++ b/maildirserial.c	2026-12-26 13:12:17.123544322 +0000
+@@ -1,5 +1,7 @@
+ #include <sys/types.h>
+ #include <sys/stat.h>
++#include <stdlib.h>
++#include "exit.h"
+ #include "sgetopt.h"
+ #include "scan.h"
+ #include "stralloc.h"

@@ -1,0 +1,4 @@
+#!/bin/sh
+PATH=/usr/libexec/advina:${PATH:-/usr/local/bin:/usr/bin:/bin}
+export PATH
+exec /usr/libexec/advina/advina-compositor "$@"

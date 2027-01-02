@@ -1,0 +1,16 @@
+BDEPEND=test? ( x11-base/xorg-server[xvfb] x11-apps/xhost )
+DEFINED_PHASES=compile install prepare test
+DEPEND=dev-lang/tcl:0= dev-tcltk/tdom
+DESCRIPTION=Tcl Standard Library
+EAPI=8
+HOMEPAGE=http://www.tcl-lang.org/software/tcllib/
+INHERIT=virtualx
+IUSE=examples test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-lang/tcl:0= dev-tcltk/tdom
+RESTRICT=!test? ( test ) !test? ( test )
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/tcllib/tcllib/2.0/tcllib-2.0.tar.xz
+_eclasses_=virtualx	9741d451eb64ea8bb9faee90d68a9b68
+_md5_=7025be6ee5a0c644053535f6c0f52e7c

@@ -1,0 +1,13 @@
+https://github.com/freebasic/fbc/issues/170
+https://bugs.gentoo.org/799860
+--- a/makefile
++++ b/makefile
+@@ -1412,7 +1412,7 @@
+   BOOTSTRAP_LIBS := -lncurses -lm -pthread
+ endif
+ $(BOOTSTRAP_FBC): rtlib $(BOOTSTRAP_OBJ)
+-	$(QUIET_LINK)$(CC) -o $@ $(libdir)/fbrt0.o bootstrap/$(FBTARGET)/*.o $(libdir)/libfb.a $(BOOTSTRAP_LIBS)
++	$(QUIET_LINK)$(CC) -o $@ $(libdir)/fbrt0.o bootstrap/$(FBTARGET)/*.o $(libdir)/libfb.a $(BOOTSTRAP_LIBS) -ltinfo $(LDFLAGS)
+ 
+ .PHONY: clean-bootstrap
+ clean-bootstrap:

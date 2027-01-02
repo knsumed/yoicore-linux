@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install
+DEPEND=dev-cpp/gtkmm:4.0 dev-libs/libevdev gui-libs/gtk4-layer-shell media-video/wireplumber:=
+DESCRIPTION=On-screen display of volume and brightness for Wayland
+EAPI=8
+HOMEPAGE=https://github.com/System64fumo/syshud
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=dev-cpp/gtkmm:4.0 dev-libs/libevdev gui-libs/gtk4-layer-shell media-video/wireplumber:=
+SLOT=0
+SRC_URI=https://github.com/System64fumo/syshud/archive/ef3fb52ea37f57170a5e91b266ed9a449de9d2e9.tar.gz -> syshud-0_p20260907.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=7de301224acd82e0c28554b9ebdb968f

@@ -1,0 +1,54 @@
+# Packages that got another category or name: yoi replaces the installed old
+# one, and renames it in the lists of the user (C118).
+#
+#   move OLD-CATEGORY/OLD-NAME NEW-CATEGORY/NEW-NAME
+#
+# Add new lines at the end, and never delete one: a computer may be a year
+# behind. A new line needs a new revision of app-misc/yoicore-sets, and must be
+# published before the renamed package: yoi reads the installed file. Until the
+# package list has only the new name, a line does nothing, unless the new
+# package has the old name as a blocker (!OLD): then it replaces it at once (C140).
+#
+# That blocker is a must (a test checks it): a computer that missed the time
+# between the two gets both in one update, still with its old copy of this file.
+# With the blocker, yoi leaves the renamed package for the next update.
+
+# The source build ended: its users get the binary package, which is kept up to date.
+move app-office/libreoffice app-office/libreoffice-bin
+
+# Arduino IDE 1 needs an AVR compiler of the system, which we do not have; IDE 2 downloads its own.
+move dev-embedded/arduino dev-embedded/arduino-ide
+
+# The same program was there under two names: the better recipe stays.
+move app-admin/ansible-molecule app-admin/molecule
+move dev-util/tflint-bin app-admin/tflint
+move app-misc/cheat app-text/cheat
+move app-misc/ckb app-misc/ckb-next
+move app-misc/dragon x11-misc/dragon-drop
+move app-misc/felix-rs app-misc/felix
+move app-misc/jo app-text/jo
+move app-misc/sigrs app-misc/sig
+move app-misc/todo app-misc/todo-txt
+move sys-fs/android-file-transfer-linux app-mobilephone/android-file-transfer
+move app-text/pandoc-crossref-bin app-text/pandoc-crossref
+move dev-go/gotestsum dev-util/gotestsum
+move dev-util/sh dev-util/shfmt
+move dev-vcs/jj dev-vcs/jujutsu
+move dux-desktop/dux-gop sys-process/dgop
+move dux-desktop/dux-search app-misc/danksearch
+move dux-desktop/dux-shell gui-apps/dms
+move gui-apps/ReGreet gui-apps/regreet
+move media-gfx/pencil media-gfx/pencil2d
+move media-libs/ffms2 media-libs/ffmpegsource
+move dev-python/cairosvg media-gfx/cairosvg
+move x11-themes/pop-icon-theme cosmic-base/pop-icon-theme
+move net-fs/s3fs net-fs/s3fs-fuse
+move net-mail/offlineimap net-mail/offlineimap3
+move net-misc/knockd net-misc/knock
+move net-misc/proxychains net-proxy/proxychains-ng
+move sys-cluster/k9scli sys-cluster/k9s
+move sys-cluster/kops sys-cluster/kops-bin
+
+# The engine that runs the install scripts for yoi.
+# The old name stays in the package list for a yoi before -r27, which does not read this file.
+move sys-apps/portage app-admin/yoi-engine

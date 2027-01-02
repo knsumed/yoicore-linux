@@ -1,0 +1,11 @@
+DEFINED_PHASES=-
+DEPEND=media-libs/xine-lib media-libs/alsa-lib
+DESCRIPTION=Utility for Xine decoding support in transKode
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/transkode
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=media-libs/xine-lib media-libs/alsa-lib
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/transkode/xineadump-0.1.tar.bz2
+_md5_=7c34d76dcded67d1a233d8f4e18e723a

@@ -1,0 +1,11 @@
+DEFINED_PHASES=configure install
+DESCRIPTION=IE Cookie Parser
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/odessa/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/odessa/galleta_20040505_1.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=ec1f59bc63e25c20764b948b64ca28cf

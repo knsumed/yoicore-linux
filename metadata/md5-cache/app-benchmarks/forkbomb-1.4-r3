@@ -1,0 +1,9 @@
+DEFINED_PHASES=install prepare
+DESCRIPTION=Controlled fork() bomber for testing heavy system load
+EAPI=8
+HOMEPAGE=http://home.tiscali.cz:8080/~cz210552/forkbomb.html
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=http://home.tiscali.cz:8080/~cz210552/distfiles/forkbomb-1.4.tar.gz
+_md5_=462c249af13edcd5a7a9bb80c05aa34f

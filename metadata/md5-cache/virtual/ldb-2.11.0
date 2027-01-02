@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for samba project's ldb
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=net-fs/samba:0/2.11.0
+SLOT=0/2.11.0
+_md5_=457b94bb55695ab6da3dcb0ce215c34b

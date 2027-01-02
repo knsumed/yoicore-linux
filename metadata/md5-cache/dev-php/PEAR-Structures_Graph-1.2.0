@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DESCRIPTION=Graph datastructure manipulation library
+EAPI=8
+HOMEPAGE=https://pear.php.net/package/Structures_Graph
+KEYWORDS=amd64
+LICENSE=LGPL-2.1
+PDEPEND=dev-php/PEAR-PEAR
+RDEPEND=dev-lang/php:*
+SLOT=0
+SRC_URI=https://pear.php.net/get/Structures_Graph-1.2.0.tgz
+_md5_=cd34b89019ea0d9de5e4bf6fd82fc5ab

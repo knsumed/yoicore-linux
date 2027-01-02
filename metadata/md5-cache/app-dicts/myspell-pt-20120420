@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install unpack
+DESCRIPTION=Portuguese dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=https://natura.di.uminho.pt/wiki/doku.php?id=dicionarios:main
+INHERIT=myspell-r2
+IUSE=+preao
+KEYWORDS=amd64
+LICENSE=GPL-2 MIT
+SLOT=0
+SRC_URI=http://darkstar.ist.utl.pt/openoffice.org/pt/oo3x-pt-PT.oxt preao? ( http://darkstar.ist.utl.pt/openoffice.org/pt/oo3x-pt-PT-preao.oxt )
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=e79d49053f22750a7b53568333d54c30

@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/aeson-2.0:= <dev-haskell/aeson-2.3:= dev-haskell/ansi-terminal:= >=dev-haskell/arithmoi-0.12:= >=dev-haskell/async-2.2:= <dev-haskell/async-2.3:= >=dev-haskell/base-compat-0.6:= dev-haskell/blaze-html:= >=dev-haskell/bv-sized-1.0:= <dev-haskell/bv-sized-1.1:= dev-haskell/criterion-measurement:= >=dev-haskell/cryptohash-sha256-0.11:= <dev-haskell/cryptohash-sha256-0.12:= dev-haskell/extra:= >=dev-haskell/file-embed-0.0.16:= >=dev-haskell/gitrev-1.0:= >=dev-haskell/graphscc-1.0.4:= >=dev-haskell/haskeline-0.7:= <dev-haskell/haskeline-0.9:= >=dev-haskell/heredoc-0.2:= dev-haskell/language-c99:= dev-haskell/language-c99-simple:= >=dev-haskell/libbf-0.6:= <dev-haskell/libbf-0.7:= >=dev-haskell/memotrie-0.6:= <dev-haskell/memotrie-0.7:= >=dev-haskell/monad-control-1.0:= >=dev-haskell/monadlib-3.7.2:= dev-haskell/optparse-applicative:= >=dev-haskell/panic-0.3:= >=dev-haskell/parameterized-utils-2.0.2:= dev-haskell/pretty-show:= >=dev-haskell/prettyprinter-1.7.0:= dev-haskell/primitive:= >=dev-haskell/rme-what4-0.1:= <dev-haskell/rme-what4-0.2:= >=dev-haskell/sbv-9.1:= >=dev-haskell/simple-smt-1.0.1:= dev-haskell/strict:= dev-haskell/temporary:= >=dev-haskell/text-1.1:= >=dev-haskell/tf-random-0.5:= >=dev-haskell/toml-parser-2.0:= <dev-haskell/toml-parser-2.1:= >=dev-haskell/transformers-base-0.4:= dev-haskell/vector:= >=dev-haskell/what4-1.6:= <dev-haskell/what4-1.9:= >=dev-lang/ghc-9.0.2:= ffi? ( dev-haskell/hgmp:= >=dev-haskell/libffi-0.2:= ) sci-mathematics/z3 dev-haskell/alex >=dev-haskell/cabal-3.4.1.0 dev-haskell/happy test? ( dev-haskell/tasty dev-haskell/tasty-hunit )
+DESCRIPTION=Cryptol: The Language of Cryptography
+EAPI=8
+HOMEPAGE=https://tools.galois.com/cryptol
+INHERIT=haskell-cabal
+IUSE=+ffi +relocatable test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=sci-mathematics/z3 dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] virtual/zlib:=
+RESTRICT=!test? ( test )
+SLOT=0/3.6.0
+SRC_URI=https://hackage.haskell.org/package/cryptol-3.6.0/cryptol-3.6.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=3606c0ed0e6d01c6cf02e7289ddd190c

@@ -1,0 +1,26 @@
+# yoiCore maps and GIS tools: OpenStreetMap editors and import tools, GPS track viewers and loggers, tide and coastline data, geodesy and raster Python libraries
+sci-geosciences/merkaartor
+sci-geosciences/viking
+sci-geosciences/foxtrotgps
+sci-geosciences/osm2pgsql
+sci-geosciences/gpx-viewer
+sci-geosciences/gpscorrelate
+sci-geosciences/readosm
+sci-geosciences/GeographicLib
+sci-geosciences/geopy
+sci-geosciences/folium
+sci-geosciences/rasterio
+sci-geosciences/affine
+sci-geosciences/pymap3d
+sci-geosciences/xyzservices
+sci-geosciences/s2geometry
+sci-geosciences/tcd-utils
+sci-geosciences/gshhs
+sci-geosciences/gshhs-data
+sci-geosciences/mtkbabel
+sci-geosciences/mc2bsbh
+sci-geosciences/gmaptool
+sci-geosciences/owntracks-recorder
+dev-python/owslib
+dev-python/geographiclib
+sci-libs/ogdi

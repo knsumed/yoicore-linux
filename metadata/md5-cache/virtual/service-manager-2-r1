@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for various service managers
+EAPI=8
+IUSE=systemd
+KEYWORDS=amd64
+RDEPEND=!prefix-guest? ( systemd? ( sys-apps/systemd ) !systemd? ( || ( sys-apps/openrc kernel_linux? ( || ( sys-apps/s6-rc[system-init(-)] sys-process/runit[system-init(-)] ) ) ) ) )
+SLOT=0
+_md5_=4f0cfdcf4f0077f4f1470e3816b2d012

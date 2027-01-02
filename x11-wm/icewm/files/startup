@@ -1,0 +1,4 @@
+#!/bin/sh
+# yoiCore: run by icewm-session, unless there is a ~/.config/icewm/startup or a
+# ~/.icewm/startup: the programs of /etc/xdg/autostart (sound, network, passwords)
+exec dex --autostart --environment ICEWM

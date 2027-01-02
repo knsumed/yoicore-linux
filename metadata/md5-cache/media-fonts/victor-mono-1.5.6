@@ -1,0 +1,15 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=A free programming font with cursive italics and ligatures
+EAPI=8
+HOMEPAGE=https://rubjo.github.io/victor-mono/
+INHERIT=font
+IUSE=+otf ttf X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+REQUIRED_USE=|| ( otf ttf )
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=https://github.com/rubjo/victor-mono/raw/v1.5.6/public/VictorMonoAll.zip -> victor-mono-1.5.6.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=b67cb2f613fe0ab9852b28aa64e527e6

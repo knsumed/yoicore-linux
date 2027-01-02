@@ -1,0 +1,12 @@
+BDEPEND=app-editors/vim-core
+DEFINED_PHASES=-
+DESCRIPTION=Diskless Remote Boot in Linux
+EAPI=8
+HOMEPAGE=https://drbl.org
+KEYWORDS=amd64
+LICENSE=GPL-2
+PDEPEND=sys-block/clonezilla
+RDEPEND=net-misc/ipcalc sys-devel/bc sys-fs/e2fsprogs net-misc/wakeonlan
+SLOT=0
+SRC_URI=https://github.com/stevenshiau/drbl/archive/refs/tags/v5.4.2.tar.gz -> drbl-5.4.2.tar.gz
+_md5_=9d415159a2a37370165937a88726a824

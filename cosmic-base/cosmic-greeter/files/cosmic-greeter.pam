@@ -1,0 +1,10 @@
+# this file was copied from the one provided by greetd at /etc/pam.d/greetd
+# this should be sufficient to get cosmic-greeter working for the time being,
+# until a better pamfile is written
+auth            include         login
+account         include         login
+password        include         login
+session         include         login
+# yoiCore: the login password opens the keyring, as with GDM and SDDM
+-auth           optional        pam_gnome_keyring.so
+-session        optional        pam_gnome_keyring.so auto_start

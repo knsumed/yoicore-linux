@@ -1,0 +1,24 @@
+#!/sbin/openrc-run
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Keeps the No-IP address of this computer up to date"
+supervisor="supervise-daemon"
+command="/usr/bin/noip-duc"
+required_files="/etc/default/noip-duc"
+
+depend() {
+	need net
+	after dns
+}
+
+start_pre() {
+	# The program reads its settings only from the environment
+	set -a
+	. /etc/default/noip-duc
+	set +a
+	if [ -z "${NOIP_USERNAME}" ] || [ -z "${NOIP_PASSWORD}" ]; then
+		eerror "Write your No-IP user name and password in /etc/default/noip-duc"
+		return 1
+	fi
+}

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for texi2dvi (and texi2pdf)
+EAPI=7
+KEYWORDS=amd64
+RDEPEND=dev-texlive/texlive-plaingeneric sys-apps/texinfo virtual/latex-base
+SLOT=0
+_md5_=e7adb87b10a50bd38df3643d59ebbb3e

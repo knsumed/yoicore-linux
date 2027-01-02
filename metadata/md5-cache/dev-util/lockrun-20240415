@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare
+DESCRIPTION=Run cronjobs with overrun protection
+EAPI=8
+HOMEPAGE=http://www.unixwiz.net/tools/lockrun.html
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://downloads.uls.co.za/gentoo/lockrun/lockrun-20240415.c.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=de9ef256cfd8c1dc06d72035644bc8f1

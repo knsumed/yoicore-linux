@@ -1,0 +1,151 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.91.0"
+
+CRATES="
+	android_system_properties@0.1.6
+	anstream@1.0.0
+	anstyle@1.0.14
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	async-channel@2.5.0
+	atomic-waker@1.1.2
+	base64@0.22.1
+	bitflags@2.13.1
+	block-buffer@0.10.4
+	block2@0.6.2
+	bytes@1.12.1
+	cfg-if@1.0.4
+	cfg_aliases@0.2.2
+	clap@4.6.6
+	clap_builder@4.6.6
+	clap_derive@4.6.4
+	clap_lex@1.1.0
+	colorchoice@1.0.5
+	concurrent-queue@2.5.0
+	cpufeatures@0.2.17
+	crossbeam-utils@0.8.22
+	crypto-common@0.1.7
+	digest@0.10.7
+	dispatch2@0.3.1
+	equivalent@1.0.2
+	errno@0.3.14
+	event-listener@5.4.2
+	event-listener-strategy@0.5.4
+	fnv@1.0.7
+	form_urlencoded@1.2.2
+	futures@0.3.34
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-executor@0.3.34
+	futures-io@0.3.34
+	futures-macro@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	generic-array@0.14.7
+	h2@0.4.18
+	hashbrown@0.17.1
+	headers@0.4.1
+	headers-core@0.3.0
+	heck@0.5.0
+	http@1.5.0
+	http-body@1.1.0
+	http-body-util@0.1.5
+	httparse@1.10.1
+	httpdate@1.0.3
+	hyper@1.11.0
+	hyper-util@0.1.20
+	indexmap@2.14.0
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.18
+	libc@0.2.189
+	lock_api@0.4.14
+	log@0.4.34
+	memchr@2.8.3
+	mime@0.3.17
+	mime_guess@2.0.5
+	mio@1.2.2
+	nix@0.31.3
+	objc2@0.6.4
+	objc2-cloud-kit@0.3.2
+	objc2-core-data@0.3.2
+	objc2-core-foundation@0.3.2
+	objc2-core-graphics@0.3.2
+	objc2-core-image@0.3.2
+	objc2-core-location@0.3.2
+	objc2-core-text@0.3.2
+	objc2-encode@4.1.0
+	objc2-foundation@0.3.2
+	objc2-io-surface@0.3.2
+	objc2-quartz-core@0.3.2
+	objc2-ui-kit@0.3.2
+	objc2-user-notifications@0.3.2
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	os_info@3.15.0
+	parking@2.2.1
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	percent-encoding@2.3.2
+	pin-project@1.1.13
+	pin-project-internal@1.1.13
+	pin-project-lite@0.2.17
+	proc-macro2@1.0.107
+	quote@1.0.47
+	redox_syscall@0.5.18
+	ryu@1.0.23
+	scoped-tls@1.0.1
+	scopeguard@1.2.0
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	serde_urlencoded@0.7.1
+	sha1@0.10.7
+	signal-hook-registry@1.4.8
+	slab@0.4.12
+	smallvec@1.15.2
+	socket2@0.6.5
+	strsim@0.11.1
+	syn@2.0.119
+	syn@3.0.3
+	tokio@1.53.1
+	tokio-macros@2.7.2
+	tokio-util@0.7.19
+	tower-service@0.3.3
+	tracing@0.1.44
+	tracing-core@0.1.36
+	typenum@1.20.1
+	unicase@2.9.0
+	unicode-ident@1.0.24
+	unicode-width@0.2.2
+	utf8parse@0.2.2
+	version_check@0.9.5
+	warp@0.4.3
+	wasi@0.11.1+wasi-snapshot-preview1
+	windows-link@0.2.1
+	windows-sys@0.61.2
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="A fast configurable port scanner with reasonable defaults"
+HOMEPAGE="https://github.com/mrjackwills/havn"
+SRC_URI="
+	https://github.com/mrjackwills/havn/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

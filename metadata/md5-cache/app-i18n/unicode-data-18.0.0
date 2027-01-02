@@ -1,0 +1,10 @@
+DEFINED_PHASES=install unpack
+DEPEND=app-arch/unzip
+DESCRIPTION=Unicode data from unicode.org
+EAPI=8
+HOMEPAGE=https://unicode.org/ucd/
+KEYWORDS=amd64
+LICENSE=unicode
+SLOT=0
+SRC_URI=https://unicode.org/Public/18.0.0/ucd/UCD.zip -> unicode-data-18.0.0-UCD.zip https://unicode.org/Public/18.0.0/ucd/Unihan.zip -> unicode-data-18.0.0-Unihan.zip
+_md5_=f57e900653679726f19680bec73778bf

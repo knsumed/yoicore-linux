@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=compile install prepare
+DEPEND=!app-editors/ersatz-emacs sys-libs/ncurses:=
+DESCRIPTION=An easy to use text editor. A subset of aee
+EAPI=7
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=BSD-2
+RDEPEND=!app-editors/ersatz-emacs sys-libs/ncurses:=
+SLOT=0
+SRC_URI=mirror://gentoo/ee-1.5.2.src.tgz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=395ce07237a2a0dcf42f7768b8b2ef70

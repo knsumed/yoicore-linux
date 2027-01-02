@@ -1,0 +1,9 @@
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=COSMIC DE Sound Theme
+EAPI=8
+HOMEPAGE=https://github.com/pop-os/cosmic-sound-theme
+KEYWORDS=amd64
+LICENSE=CC-BY-SA-4.0
+SLOT=0
+SRC_URI=https://github.com/fsvm88/cosmic-overlay/releases/download/1.12.0/cosmic-sound-theme-1.12.0.full.tar.zst
+_md5_=075c9893eeb3067be8162fa9b428c161

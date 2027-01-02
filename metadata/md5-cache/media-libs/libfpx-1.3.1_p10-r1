@@ -1,0 +1,13 @@
+BDEPEND=>=app-portage/elt-patches-20250306
+DEFINED_PHASES=configure install prepare
+DESCRIPTION=Library for manipulating FlashPIX images
+EAPI=8
+HOMEPAGE=https://github.com/ImageMagick/libfpx
+INHERIT=flag-o-matic libtool
+IUSE=static-libs
+KEYWORDS=amd64
+LICENSE=Flashpix
+SLOT=0/1
+SRC_URI=mirror://imagemagick/delegates/libfpx-1.3.1-10.tar.bz2
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	libtool	6a96cd90e5da8c7c615015479f46f1a4	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=fcda551e77236cac8f9d29196ac7e2af

@@ -1,0 +1,15 @@
+BDEPEND=test? ( dev-gap/browse )
+DEFINED_PHASES=compile configure install prepare test
+DESCRIPTION=GAP documentation structure and tooling
+EAPI=8
+HOMEPAGE=https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc/index.html
+INHERIT=gap-pkg
+IUSE=examples test
+KEYWORDS=amd64
+LICENSE=GPL-2+
+RDEPEND=sci-mathematics/gap
+RESTRICT=!test? ( test )
+SLOT=0
+SRC_URI=https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc/GAPDoc-1.6.11.tar.gz
+_eclasses_=estack	c61c368a76fdf3a82fdf8dbaebea3804	gap-pkg	97eaaa00d91cd412949d9f187cc63e7c
+_md5_=3d9a8e0a59954498231b4daafc96f137

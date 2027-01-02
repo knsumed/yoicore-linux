@@ -1,0 +1,13 @@
+BDEPEND=app-arch/unzip X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Fonts for the Tibetan and Himalayan languages
+EAPI=7
+HOMEPAGE=http://www.thdl.org/
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=GPL-2
+SLOT=0
+SRC_URI=mirror://gentoo/TibetanMachineUnicodeFont-1.901.zip
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=554dc9ff982cbbc5e8d24e552bf41c47

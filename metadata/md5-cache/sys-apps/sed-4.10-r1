@@ -1,0 +1,15 @@
+BDEPEND=nls? ( sys-devel/gettext ) verify-sig? ( sec-keys/openpgp-keys-sed ) verify-sig? ( || ( app-alternatives/gpg app-crypt/gnupg[-alternatives(-)] ) >=app-portage/gemato-20.15 )
+DEFINED_PHASES=configure install test unpack
+DEPEND=!static? ( acl? ( virtual/acl ) nls? ( virtual/libintl ) selinux? ( sys-libs/libselinux ) xattr? ( sys-apps/attr ) ) static? ( acl? ( virtual/acl[static-libs(+)] ) nls? ( virtual/libintl[static-libs(+)] ) selinux? ( sys-libs/libselinux[static-libs(+)] ) xattr? ( sys-apps/attr[static-libs(+)] ) )
+DESCRIPTION=Super-useful stream editor
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/sed/
+INHERIT=branding flag-o-matic verify-sig
+IUSE=acl nls selinux static test-full xattr verify-sig
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=!static? ( acl? ( virtual/acl ) nls? ( virtual/libintl ) selinux? ( sys-libs/libselinux ) xattr? ( sys-apps/attr ) )
+SLOT=0
+SRC_URI=mirror://gnu/sed/sed-4.10.tar.xz verify-sig? ( mirror://gnu/sed/sed-4.10.tar.xz.sig )
+_eclasses_=branding	f4638a0ddf300b69a7009d060b145530	eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	verify-sig	f0b3a8c93ad67e5137bbf53281fed014
+_md5_=fc5ecd192c132afe39a3bba93c96eceb

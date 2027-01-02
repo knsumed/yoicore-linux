@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/async-2.2.5:= dev-haskell/cabal:= >=dev-haskell/ghc-lib-parser-9.2:= <dev-haskell/ghc-lib-parser-9.13:= dev-haskell/ghc-lib-parser-ex:= dev-haskell/monad-loops:= dev-haskell/optparse-applicative:= dev-haskell/path:= dev-haskell/path-io:= dev-haskell/regex-tdfa:= dev-haskell/split:= dev-haskell/syb:= dev-haskell/unicode-show:= dev-haskell/utf8-string:= dev-haskell/yaml:= >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0 test? ( dev-haskell/diff dev-haskell/hspec )
+DESCRIPTION=Extensible Haskell pretty printer
+EAPI=8
+HOMEPAGE=https://github.com/mihaimaruseac/hindent
+INHERIT=haskell-cabal
+IUSE=test
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=dev-libs/gmp:0= dev-libs/libffi:= sys-libs/ncurses:=[unicode(+)] || ( ( >=dev-haskell/text-1.2.3.0 <dev-haskell/text-1.3 ) ( >=dev-haskell/text-2.0 <dev-haskell/text-2.2 ) )
+RESTRICT=!test? ( test )
+SLOT=0/6.3.0
+SRC_URI=https://hackage.haskell.org/package/hindent-6.3.0/hindent-6.3.0.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=adc938dbfd89750ed120095a89d000df

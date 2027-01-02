@@ -1,0 +1,10 @@
+BDEPEND=sys-apps/texinfo
+DEFINED_PHASES=-
+DESCRIPTION=Displays info about resources used by a program
+EAPI=8
+HOMEPAGE=https://www.gnu.org/software/time/
+KEYWORDS=amd64
+LICENSE=GPL-3+
+SLOT=0
+SRC_URI=mirror://gnu/time/time-1.10.tar.gz
+_md5_=582dd4765ab49a7803d087be16df2567

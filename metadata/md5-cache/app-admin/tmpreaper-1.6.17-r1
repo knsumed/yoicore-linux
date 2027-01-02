@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst
+DEPEND=sys-apps/util-linux sys-fs/e2fsprogs
+DESCRIPTION=A utility for removing files based on when they were last accessed
+EAPI=8
+HOMEPAGE=https://packages.debian.org/sid/tmpreaper
+IUSE=selinux
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-apps/util-linux sys-fs/e2fsprogs selinux? ( sec-policy/selinux-tmpreaper )
+SLOT=0
+SRC_URI=mirror://debian/pool/main/t/tmpreaper/tmpreaper_1.6.17.tar.gz
+_md5_=33c77b99bde125809b29cb23086e3d8c

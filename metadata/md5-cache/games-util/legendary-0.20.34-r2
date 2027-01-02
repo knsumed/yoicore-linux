@@ -1,0 +1,16 @@
+BDEPEND=python_single_target_python3_13? ( dev-lang/python:3.13 ) python_single_target_python3_14? ( dev-lang/python:3.14 ) python_single_target_python3_13? ( >=dev-python/gpep517-16[python_targets_python3_13(-)] dev-python/setuptools[python_targets_python3_13(-)] ) python_single_target_python3_14? ( >=dev-python/gpep517-16[python_targets_python3_14(-)] dev-python/setuptools[python_targets_python3_14(-)] )
+DEFINED_PHASES=compile configure install prepare setup test
+DEPEND=python_single_target_python3_13? ( dev-lang/python:3.13 ) python_single_target_python3_14? ( dev-lang/python:3.14 )
+DESCRIPTION=A free and open-source replacement for the Epic Games Launcher
+EAPI=8
+HOMEPAGE=https://legendary.gl/ https://pypi.org/project/legendary-gl/ https://github.com/derrod/legendary
+INHERIT=distutils-r1
+IUSE=webview python_single_target_python3_13 python_single_target_python3_14
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=python_single_target_python3_13? ( dev-python/filelock[python_targets_python3_13(-)] <dev-python/requests-3.0[python_targets_python3_13(-)] webview? ( dev-python/pywebview[python_targets_python3_13(-)] ) ) python_single_target_python3_14? ( dev-python/filelock[python_targets_python3_14(-)] <dev-python/requests-3.0[python_targets_python3_14(-)] webview? ( dev-python/pywebview[python_targets_python3_14(-)] ) ) python_single_target_python3_13? ( dev-lang/python:3.13 ) python_single_target_python3_14? ( dev-lang/python:3.14 )
+REQUIRED_USE=^^ ( python_single_target_python3_13 python_single_target_python3_14 )
+SLOT=0
+SRC_URI=https://github.com/derrod/legendary/archive/0.20.34.tar.gz -> legendary-0.20.34.gh.tar.gz
+_eclasses_=distutils-r1	6677d7d05e23dd9692377d57c59af59b	eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	flag-o-matic	fd3558f73f6503093adee69adf41020d	multibuild	83db098a835f71feb71761f72a694aa2	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	ninja-utils	d063ea1900a793f93eb095010d6d9156	out-of-source-utils	8e5093bd27b7f541a1913271f25d633a	python-single-r1	47d8ac9be330c9366112b78fd4f8ce57	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=88030e2830acd48d6d0ad45b31a69207

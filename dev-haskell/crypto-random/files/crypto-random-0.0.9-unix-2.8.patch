@@ -1,0 +1,12 @@
+diff -ru a/Crypto/Random/Entropy/Unix.hs b/Crypto/Random/Entropy/Unix.hs
+--- a/Crypto/Random/Entropy/Unix.hs	2026-12-24 10:41:35.516579719 +0000
++++ b/Crypto/Random/Entropy/Unix.hs	2026-12-24 10:41:35.519726822 +0000
+@@ -48,7 +48,7 @@
+         Just h  -> closeDev h >> return (Just filepath)
+ 
+ openDev :: String -> IO (Maybe H)
+-openDev filepath = (Just `fmap` openFd filepath ReadOnly Nothing fileFlags)
++openDev filepath = (Just `fmap` openFd filepath ReadOnly fileFlags)
+     `E.catch` \(_ :: IOException) -> return Nothing
+   where fileFlags = defaultFileFlags { nonBlock = True }
+ 

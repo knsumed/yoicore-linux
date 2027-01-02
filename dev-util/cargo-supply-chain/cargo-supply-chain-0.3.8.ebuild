@@ -1,0 +1,157 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+CRATES="
+	adler2@2.0.1
+	anyhow@1.0.100
+	base64@0.22.1
+	bitflags@2.10.0
+	bpaf@0.9.22
+	bpaf_derive@0.5.21
+	bumpalo@3.19.1
+	camino@1.2.2
+	cargo-platform@0.3.2
+	cargo_metadata@0.23.1
+	cc@1.2.53
+	cfg-if@1.0.4
+	console@0.15.11
+	core-foundation@0.9.4
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	csv@1.4.0
+	csv-core@0.1.13
+	dirs@6.0.0
+	dirs-sys@0.5.0
+	displaydoc@0.2.5
+	dyn-clone@1.0.20
+	encode_unicode@1.0.0
+	errno@0.3.14
+	filetime@0.2.27
+	find-msvc-tools@0.1.8
+	flate2@1.1.8
+	form_urlencoded@1.2.2
+	getrandom@0.2.17
+	humantime@2.3.0
+	humantime-serde@1.1.1
+	icu_collections@2.1.1
+	icu_locale_core@2.1.1
+	icu_normalizer@2.1.1
+	icu_normalizer_data@2.1.1
+	icu_properties@2.1.2
+	icu_properties_data@2.1.2
+	icu_provider@2.1.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indicatif@0.17.11
+	is_ci@1.2.0
+	itoa@1.0.17
+	js-sys@0.3.85
+	libc@0.2.180
+	libredox@0.1.12
+	linux-raw-sys@0.11.0
+	litemap@0.8.1
+	log@0.4.29
+	memchr@2.7.6
+	miniz_oxide@0.8.9
+	number_prefix@0.4.0
+	once_cell@1.21.3
+	openssl-probe@0.1.6
+	option-ext@0.2.0
+	owo-colors@4.2.3
+	percent-encoding@2.3.2
+	portable-atomic@1.13.0
+	potential_utf@0.1.4
+	proc-macro2@1.0.106
+	quote@1.0.43
+	redox_syscall@0.7.0
+	redox_users@0.5.2
+	ring@0.17.14
+	rustix@1.1.3
+	rustls@0.23.36
+	rustls-native-certs@0.7.3
+	rustls-pemfile@2.2.0
+	rustls-pki-types@1.14.0
+	rustls-webpki@0.103.9
+	rustversion@1.0.22
+	ryu@1.0.22
+	schannel@0.1.28
+	schemars@0.8.22
+	schemars_derive@0.8.22
+	security-framework@2.11.1
+	security-framework-sys@2.15.0
+	semver@1.0.27
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	serde_derive_internals@0.29.1
+	serde_json@1.0.149
+	shlex@1.3.0
+	simd-adler32@0.3.8
+	smallvec@1.15.1
+	stable_deref_trait@1.2.1
+	subtle@2.6.1
+	supports-color@3.0.2
+	syn@2.0.114
+	synstructure@0.13.2
+	tar@0.4.44
+	thiserror@2.0.18
+	thiserror-impl@2.0.18
+	tinystr@0.8.2
+	unicode-ident@1.0.22
+	unicode-width@0.2.2
+	untrusted@0.9.0
+	ureq@2.12.1
+	url@2.5.8
+	utf8_iter@1.0.4
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.108
+	wasm-bindgen-macro@0.2.108
+	wasm-bindgen-macro-support@0.2.108
+	wasm-bindgen-shared@0.2.108
+	web-time@1.1.0
+	webpki-roots@0.26.11
+	webpki-roots@1.0.5
+	windows-link@0.2.1
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	writeable@0.6.2
+	xattr@1.6.1
+	yoke@0.8.1
+	yoke-derive@0.8.1
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.2
+	zerotrie@0.2.3
+	zerovec@0.11.5
+	zerovec-derive@0.11.2
+	zmij@1.0.16
+"
+
+inherit cargo
+
+DESCRIPTION="Gather author, contributor and publisher data on crates in your dependency graph"
+HOMEPAGE="https://github.com/rust-secure-code/cargo-supply-chain"
+SRC_URI="
+	https://github.com/rust-secure-code/cargo-supply-chain/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT ZLIB )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CDLA-Permissive-2.0 ISC MIT MPL-2.0 Unicode-3.0"
+SLOT="0"
+KEYWORDS="amd64"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

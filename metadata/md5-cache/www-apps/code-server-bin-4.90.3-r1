@@ -1,0 +1,14 @@
+BDEPEND=virtual/pkgconfig
+DEFINED_PHASES=install postinst prepare
+DESCRIPTION=VS Code in the browser (binary version with unbundled node and ripgrep)
+EAPI=8
+HOMEPAGE=https://coder.com/
+INHERIT=systemd
+KEYWORDS=amd64
+LICENSE=MIT ISC BSD Apache-2.0 BSD-2 PYTHON 0BSD LGPL-2.1+ LGPL-2.1+
+RDEPEND=app-crypt/libsecret >=net-libs/nodejs-20.0.0[ssl] sys-apps/ripgrep virtual/krb5
+RESTRICT=test
+SLOT=0
+SRC_URI=amd64? ( https://github.com/coder/code-server/releases/download/v4.90.3/code-server-4.90.3-linux-amd64.tar.gz -> code-server-bin-4.90.3-amd64.tar.gz ) arm64? ( https://github.com/coder/code-server/releases/download/v4.90.3/code-server-4.90.3-linux-arm64.tar.gz -> code-server-bin-4.90.3-arm64.tar.gz )
+_eclasses_=systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=b653c4cd332e9ea129f5ac393e76a327

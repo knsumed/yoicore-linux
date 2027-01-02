@@ -1,0 +1,349 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+COMMIT="e92fb5ef21bc920b16814764be1934664f17f996"
+
+RUST_MIN_VER="1.85.0"
+
+CRATES="
+	adler2@2.0.1
+	allocator-api2@0.2.21
+	android_system_properties@0.1.5
+	anstream@0.6.21
+	anstyle@1.0.13
+	anstyle-parse@0.2.7
+	anstyle-query@1.1.4
+	anstyle-wincon@3.0.10
+	anyhow@1.0.100
+	atom_syndication@0.12.7
+	autocfg@1.5.0
+	base64@0.22.1
+	bitflags@2.9.4
+	block2@0.5.1
+	bumpalo@3.19.0
+	bytes@1.10.1
+	calloop@0.13.0
+	calloop-wayland-source@0.3.0
+	cassowary@0.3.0
+	castaway@0.2.4
+	cc@1.2.40
+	cesu8@1.1.0
+	cfg-if@1.0.3
+	chrono@0.4.42
+	clap@4.5.48
+	clap_builder@4.5.48
+	clap_derive@4.5.47
+	clap_lex@0.7.5
+	clipboard-win@5.4.1
+	colorchoice@1.0.4
+	combine@4.6.7
+	compact_str@0.8.1
+	concurrent-queue@2.5.0
+	convert_case@0.7.1
+	copypasta@0.10.2
+	core-foundation@0.10.1
+	core-foundation-sys@0.8.7
+	crc32fast@1.5.0
+	crossbeam-utils@0.8.21
+	crossterm@0.28.1
+	crossterm@0.29.0
+	crossterm_winapi@0.9.1
+	cursor-icon@1.2.0
+	darling@0.20.11
+	darling_core@0.20.11
+	darling_macro@0.20.11
+	derive_more@2.0.1
+	derive_more-impl@2.0.1
+	diligent-date-parser@0.1.5
+	directories@6.0.0
+	dirs-sys@0.5.0
+	displaydoc@0.2.5
+	dlib@0.5.2
+	document-features@0.2.11
+	downcast-rs@1.2.1
+	either@1.15.0
+	encoding_rs@0.8.35
+	equivalent@1.0.2
+	errno@0.3.14
+	error-code@3.3.2
+	fallible-iterator@0.3.0
+	fallible-streaming-iterator@0.1.9
+	find-msvc-tools@0.1.3
+	flate2@1.1.2
+	fnv@1.0.7
+	foldhash@0.1.5
+	form_urlencoded@1.2.2
+	futf@0.1.5
+	gethostname@1.0.2
+	getrandom@0.2.16
+	getrandom@0.3.3
+	hard-xml@1.41.0
+	hard-xml-derive@1.41.0
+	hashbrown@0.15.5
+	hashlink@0.10.0
+	heck@0.5.0
+	hermit-abi@0.5.2
+	html-escape@0.2.13
+	html2text@0.15.5
+	html5ever@0.35.0
+	iana-time-zone@0.1.64
+	iana-time-zone-haiku@0.1.2
+	icu_collections@2.0.0
+	icu_locale_core@2.0.0
+	icu_normalizer@2.0.0
+	icu_normalizer_data@2.0.0
+	icu_properties@2.0.1
+	icu_properties_data@2.0.1
+	icu_provider@2.0.0
+	ident_case@1.0.1
+	idna@1.1.0
+	idna_adapter@1.2.1
+	indoc@2.0.6
+	instability@0.3.9
+	is_terminal_polyfill@1.70.1
+	itertools@0.13.0
+	itoa@1.0.15
+	jetscii@0.5.3
+	jni@0.21.1
+	jni-sys@0.3.0
+	js-sys@0.3.81
+	lazy_static@1.5.0
+	libc@0.2.176
+	libloading@0.8.9
+	libredox@0.1.10
+	libsqlite3-sys@0.35.0
+	linux-raw-sys@0.11.0
+	linux-raw-sys@0.4.15
+	litemap@0.8.0
+	litrs@0.4.2
+	lock_api@0.4.13
+	log@0.4.28
+	lru@0.12.5
+	mac@0.1.1
+	markup5ever@0.35.0
+	match_token@0.35.0
+	memchr@2.7.6
+	memmap2@0.9.8
+	miniz_oxide@0.8.9
+	mio@1.0.4
+	ndk-context@0.1.1
+	new_debug_unreachable@1.0.6
+	num-traits@0.2.19
+	num_cpus@1.17.0
+	objc-sys@0.3.5
+	objc2@0.5.2
+	objc2@0.6.2
+	objc2-app-kit@0.2.2
+	objc2-core-data@0.2.2
+	objc2-core-image@0.2.2
+	objc2-encode@4.1.0
+	objc2-foundation@0.2.2
+	objc2-foundation@0.3.1
+	objc2-metal@0.2.2
+	objc2-quartz-core@0.2.2
+	once_cell@1.21.3
+	once_cell_polyfill@1.70.1
+	opml@1.1.6
+	option-ext@0.2.0
+	parking_lot@0.12.4
+	parking_lot_core@0.9.11
+	paste@1.0.15
+	percent-encoding@2.3.2
+	phf@0.11.3
+	phf_codegen@0.11.3
+	phf_generator@0.11.3
+	phf_shared@0.11.3
+	pin-project-lite@0.2.16
+	pkg-config@0.3.32
+	polling@3.11.0
+	potential_utf@0.1.3
+	ppv-lite86@0.2.21
+	precomputed-hash@0.1.1
+	proc-macro2@1.0.101
+	quick-xml@0.37.5
+	quote@1.0.41
+	r-efi@5.3.0
+	r2d2@0.8.10
+	r2d2_sqlite@0.31.0
+	rand@0.8.5
+	rand@0.9.2
+	rand_chacha@0.9.0
+	rand_core@0.6.4
+	rand_core@0.9.3
+	ratatui@0.29.0
+	redox_syscall@0.5.17
+	redox_users@0.5.2
+	ring@0.17.14
+	rss@2.0.12
+	rusqlite@0.37.0
+	rustix@0.38.44
+	rustix@1.1.2
+	rustls@0.23.32
+	rustls-pki-types@1.12.0
+	rustls-webpki@0.103.7
+	rustversion@1.0.22
+	ryu@1.0.20
+	same-file@1.0.6
+	scheduled-thread-pool@0.2.7
+	scoped-tls@1.0.1
+	scopeguard@1.2.0
+	serde@1.0.228
+	serde_core@1.0.228
+	serde_derive@1.0.228
+	shlex@1.3.0
+	signal-hook@0.3.18
+	signal-hook-mio@0.2.4
+	signal-hook-registry@1.4.6
+	siphasher@1.0.1
+	slab@0.4.11
+	smallvec@1.15.1
+	smithay-client-toolkit@0.19.2
+	smithay-clipboard@0.7.2
+	stable_deref_trait@1.2.0
+	static_assertions@1.1.0
+	string_cache@0.8.9
+	string_cache_codegen@0.5.4
+	strsim@0.11.1
+	strum@0.26.3
+	strum_macros@0.26.4
+	subtle@2.6.1
+	syn@1.0.109
+	syn@2.0.106
+	synstructure@0.13.2
+	tendril@0.4.3
+	thiserror@1.0.69
+	thiserror@2.0.17
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.17
+	tinystr@0.8.1
+	unicode-ident@1.0.19
+	unicode-segmentation@1.12.0
+	unicode-truncate@1.1.0
+	unicode-width@0.1.14
+	unicode-width@0.2.0
+	untrusted@0.9.0
+	ureq@2.12.1
+	url@2.5.7
+	utf-8@0.7.6
+	utf8-width@0.1.7
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	uuid@1.18.1
+	vcpkg@0.2.15
+	walkdir@2.5.0
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasi@0.14.7+wasi-0.2.4
+	wasip2@1.0.1+wasi-0.2.4
+	wasm-bindgen@0.2.104
+	wasm-bindgen-backend@0.2.104
+	wasm-bindgen-macro@0.2.104
+	wasm-bindgen-macro-support@0.2.104
+	wasm-bindgen-shared@0.2.104
+	wayland-backend@0.3.11
+	wayland-client@0.31.11
+	wayland-csd-frame@0.3.0
+	wayland-cursor@0.31.11
+	wayland-protocols@0.32.9
+	wayland-protocols-wlr@0.3.9
+	wayland-scanner@0.31.7
+	wayland-sys@0.31.7
+	web-sys@0.3.81
+	web_atoms@0.1.3
+	webbrowser@1.0.5
+	webpki-roots@0.26.11
+	webpki-roots@1.0.2
+	winapi@0.3.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-util@0.1.11
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	windows-core@0.62.1
+	windows-implement@0.60.1
+	windows-interface@0.59.2
+	windows-link@0.2.0
+	windows-result@0.4.0
+	windows-strings@0.5.0
+	windows-sys@0.45.0
+	windows-sys@0.52.0
+	windows-sys@0.59.0
+	windows-sys@0.60.2
+	windows-sys@0.61.1
+	windows-targets@0.42.2
+	windows-targets@0.52.6
+	windows-targets@0.53.4
+	windows_aarch64_gnullvm@0.42.2
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_gnullvm@0.53.0
+	windows_aarch64_msvc@0.42.2
+	windows_aarch64_msvc@0.52.6
+	windows_aarch64_msvc@0.53.0
+	windows_i686_gnu@0.42.2
+	windows_i686_gnu@0.52.6
+	windows_i686_gnu@0.53.0
+	windows_i686_gnullvm@0.52.6
+	windows_i686_gnullvm@0.53.0
+	windows_i686_msvc@0.42.2
+	windows_i686_msvc@0.52.6
+	windows_i686_msvc@0.53.0
+	windows_x86_64_gnu@0.42.2
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnu@0.53.0
+	windows_x86_64_gnullvm@0.42.2
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_gnullvm@0.53.0
+	windows_x86_64_msvc@0.42.2
+	windows_x86_64_msvc@0.52.6
+	windows_x86_64_msvc@0.53.0
+	wit-bindgen@0.46.0
+	writeable@0.6.1
+	wsl@0.1.0
+	x11-clipboard@0.9.3
+	x11rb@0.13.2
+	x11rb-protocol@0.13.2
+	xcursor@0.3.10
+	xkeysym@0.2.1
+	xmlparser@0.13.6
+	yoke@0.8.0
+	yoke-derive@0.8.0
+	zerocopy@0.8.27
+	zerocopy-derive@0.8.27
+	zerofrom@0.1.6
+	zerofrom-derive@0.1.6
+	zeroize@1.8.2
+	zerotrie@0.2.2
+	zerovec@0.11.4
+	zerovec-derive@0.11.1
+"
+
+inherit cargo
+
+DESCRIPTION="RSS and Atom reader for the terminal"
+HOMEPAGE="https://github.com/ckampfe/russ"
+SRC_URI="
+	https://github.com/ckampfe/russ/archive/${COMMIT}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/russ-${COMMIT}"
+
+LICENSE="AGPL-3+"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD Boost-1.0 CDLA-Permissive-2.0 ISC MIT MPL-2.0 Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+DEPEND="
+	dev-db/sqlite:3
+	x11-libs/libxkbcommon
+"
+RDEPEND="${DEPEND}"
+BDEPEND="
+	virtual/pkgconfig
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"
+
+src_configure() {
+	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+	cargo_src_configure
+}

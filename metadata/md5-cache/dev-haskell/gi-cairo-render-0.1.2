@@ -1,0 +1,15 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-haskell/haskell-gi-base-0.24:=[profile?] <dev-haskell/haskell-gi-base-0.27:=[profile?] >=dev-haskell/text-1.0.0.0:=[profile?] <dev-haskell/text-3:=[profile?] >=dev-haskell/utf8-string-0.2:=[profile?] <dev-haskell/utf8-string-1.1:=[profile?] >=dev-lang/ghc-8.10.6:= x11-libs/cairo x11-libs/cairo[glib] >=dev-haskell/c2hs-0.28 <dev-haskell/c2hs-0.30 >=dev-haskell/cabal-3.2.1.0 virtual/pkgconfig hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=GI friendly Binding to the Cairo library
+EAPI=8
+HOMEPAGE=https://github.com/cohomology/gi-cairo-render
+INHERIT=haskell-cabal
+IUSE=+svg doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-haskell/haskell-gi-base-0.24:=[profile?] <dev-haskell/haskell-gi-base-0.27:=[profile?] >=dev-haskell/text-1.0.0.0:=[profile?] <dev-haskell/text-3:=[profile?] >=dev-haskell/utf8-string-0.2:=[profile?] <dev-haskell/utf8-string-1.1:=[profile?] >=dev-lang/ghc-8.10.6:= x11-libs/cairo x11-libs/cairo[glib] dev-lang/ghc:=[profile?]
+SLOT=0/0.1.2
+SRC_URI=https://hackage.haskell.org/package/gi-cairo-render-0.1.2/gi-cairo-render-0.1.2.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=a704a3c4ea4b1b2f926f71ba630d421b

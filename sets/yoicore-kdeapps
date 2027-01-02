@@ -1,0 +1,20 @@
+# yoiCore KDE applications (KDE Gear on KDE Frameworks 6, usable in any desktop)
+kde-apps/dolphin
+kde-apps/konsole
+kde-apps/kate
+kde-apps/kwrite
+kde-apps/okular
+kde-apps/gwenview
+kde-apps/ark
+kde-apps/kcalc
+kde-apps/filelight
+kde-apps/kcharselect
+kde-apps/kolourpaint
+kde-apps/kdialog
+kde-apps/kompare
+kde-misc/kdiff3
+kde-plasma/spectacle
+sys-block/partitionmanager
+media-video/haruna
+net-p2p/ktorrent
+kde-apps/k3b

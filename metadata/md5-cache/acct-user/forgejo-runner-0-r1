@@ -1,0 +1,12 @@
+BDEPEND=docker? ( acct-group/docker ) podman? ( acct-group/docker ) lxc? ( acct-group/lxc )
+DEFINED_PHASES=install postinst preinst prerm pretend setup
+DESCRIPTION=Forgejo-Runner user account
+EAPI=8
+IDEPEND=!prefix? ( >=sys-apps/shadow-4.6 )
+INHERIT=acct-user
+IUSE=+docker podman lxc
+KEYWORDS=amd64
+RDEPEND=acct-group/forgejo-runner docker? ( acct-group/docker ) podman? ( acct-group/docker ) lxc? ( acct-group/lxc )
+SLOT=0
+_eclasses_=acct-user	c6c1098282f2c949dddbbd42acc6c8c6	edo	e472083829a6e7ff43a197cf536728a2	edob	357e125b8c5cad0deccb625e537ea831	user-info	9bc91a5977c2453c0a861b26f65057ea
+_md5_=afd880163e807e673c9c37c0fadb7007

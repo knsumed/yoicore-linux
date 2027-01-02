@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for system loggers
+EAPI=8
+IUSE=systemd
+KEYWORDS=amd64
+RDEPEND=systemd? ( >=sys-apps/systemd-38 ) !systemd? ( || ( app-admin/metalog app-admin/rsyslog app-admin/socklog app-admin/sysklogd app-admin/syslog-ng net-misc/inetutils[syslogd] sys-apps/busybox[syslog] ) )
+SLOT=0
+_md5_=1f99b4cf787c54699430f7fac19e6d4e

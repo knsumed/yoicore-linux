@@ -1,0 +1,15 @@
+BDEPEND=dev-libs/fcgi media-libs/libjpeg-turbo media-libs/tiff memcached? ( dev-libs/libmemcached-awesome ) png? ( media-libs/libpng ) webp? ( media-libs/libwebp ) avif? ( media-libs/libavif ) jpeg2k? ( media-libs/openjpeg ) apache2? ( www-servers/apache[apache2_modules_proxy,apache2_modules_proxy_fcgi] ) lighttpd? ( www-servers/lighttpd ) virtual/pkgconfig
+DEFINED_PHASES=configure install
+DEPEND=dev-libs/fcgi media-libs/libjpeg-turbo media-libs/tiff memcached? ( dev-libs/libmemcached-awesome ) png? ( media-libs/libpng ) webp? ( media-libs/libwebp ) avif? ( media-libs/libavif ) jpeg2k? ( media-libs/openjpeg ) apache2? ( www-servers/apache[apache2_modules_proxy,apache2_modules_proxy_fcgi] ) lighttpd? ( www-servers/lighttpd ) llvm-runtimes/openmp
+DESCRIPTION=High performance image server for high resolution and scientific images
+EAPI=8
+HOMEPAGE=https://iipimage.sourceforge.io
+INHERIT=systemd
+IUSE=png webp avif jpeg2k memcached lighttpd apache2
+KEYWORDS=amd64
+LICENSE=GPL-3+
+RDEPEND=acct-user/iipsrv acct-group/iipsrv dev-libs/fcgi media-libs/libjpeg-turbo media-libs/tiff memcached? ( dev-libs/libmemcached-awesome ) png? ( media-libs/libpng ) webp? ( media-libs/libwebp ) avif? ( media-libs/libavif ) jpeg2k? ( media-libs/openjpeg ) apache2? ( www-servers/apache[apache2_modules_proxy,apache2_modules_proxy_fcgi] ) lighttpd? ( www-servers/lighttpd ) llvm-runtimes/openmp
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/iipimage/IIP%20Server/iipsrv-1.3/iipsrv-1.3.tar.bz2
+_eclasses_=systemd	a964c0cbe818b5729da1dbfcee5be861	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=739ed6ce9e152c5f7d711a462a691323

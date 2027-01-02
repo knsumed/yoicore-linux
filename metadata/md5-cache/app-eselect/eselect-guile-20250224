@@ -1,0 +1,9 @@
+DEFINED_PHASES=install
+DESCRIPTION=GNU Guile eselect module
+EAPI=8
+HOMEPAGE=https://wiki.gentoo.org/wiki/No_homepage
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=app-admin/eselect
+SLOT=0
+_md5_=c2803c050ad433b2788b37b92c42f050

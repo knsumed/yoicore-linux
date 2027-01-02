@@ -1,0 +1,8 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual to select between different udev daemon providers
+EAPI=8
+IUSE=systemd
+KEYWORDS=amd64
+RDEPEND=systemd? ( >=sys-apps/systemd-217 ) !systemd? ( sys-apps/systemd-utils[udev] )
+SLOT=0
+_md5_=843439e477c723904323354bdebb4045

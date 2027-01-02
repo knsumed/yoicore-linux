@@ -1,0 +1,15 @@
+BDEPEND=sys-libs/binutils-libs:= virtual/pkgconfig
+DEFINED_PHASES=compile configure install prepare test
+DESCRIPTION=Programming language supporting functional, imperative & object-oriented styles
+EAPI=8
+HOMEPAGE=https://ocaml.org/
+INHERIT=flag-o-matic stored-cc
+IUSE=emacs flambda latex +ocamlopt xemacs
+KEYWORDS=amd64
+LICENSE=QPL-1.0 LGPL-2
+PDEPEND=emacs? ( app-emacs/ocaml-mode ) xemacs? ( app-xemacs/ocaml )
+RDEPEND=sys-libs/binutils-libs:=
+SLOT=0/4.14.2
+SRC_URI=https://github.com/ocaml/ocaml/archive/4.14.2.tar.gz -> ocaml-4.14.2.tar.gz
+_eclasses_=flag-o-matic	fd3558f73f6503093adee69adf41020d	stored-cc	41210bc2702cd0f1c16c735acdc6d9c2	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=5c46f051135eaf68050101ec07732dae

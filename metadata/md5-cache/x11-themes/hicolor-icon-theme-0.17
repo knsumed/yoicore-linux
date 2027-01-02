@@ -1,0 +1,13 @@
+BDEPEND=app-arch/xz-utils
+DEFINED_PHASES=postinst postrm
+DESCRIPTION=Fallback theme for the freedesktop icon theme specification
+EAPI=7
+HOMEPAGE=https://freedesktop.org/wiki/Software/icon-theme
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-2
+RESTRICT=binchecks strip
+SLOT=0
+SRC_URI=https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.17.tar.xz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=4a2fa5b7e43e471640e64c843474dc48

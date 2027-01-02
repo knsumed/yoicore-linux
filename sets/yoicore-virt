@@ -1,0 +1,12 @@
+# yoiCore virtualization and containers
+app-emulation/virt-what
+app-containers/buildah
+app-containers/skopeo
+app-containers/docker
+app-containers/docker-cli
+app-containers/docker-compose
+app-containers/cri-tools
+sys-cluster/kubectl
+app-containers/containerd
+app-containers/podman-compose
+app-containers/slirp4netns

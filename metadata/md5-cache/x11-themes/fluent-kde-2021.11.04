@@ -1,0 +1,11 @@
+BDEPEND=app-shells/bash
+DEFINED_PHASES=install
+DESCRIPTION=Theme for Plasma in the style of Fluent Design
+EAPI=8
+HOMEPAGE=https://github.com/vinceliuice/Fluent-kde
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=kde-plasma/plasma-workspace
+SLOT=0
+SRC_URI=https://github.com/vinceliuice/Fluent-kde/archive/refs/tags/2021-11-04.tar.gz -> fluent-kde-2021.11.04.gh.tar.gz
+_md5_=eba8e36259ae11cc73d11bc7dd948ba8

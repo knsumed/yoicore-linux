@@ -1,0 +1,12 @@
+BDEPEND=app-arch/unzip
+DEFINED_PHASES=install prepare unpack
+DESCRIPTION=Esperanto dictionaries for myspell/hunspell
+EAPI=7
+HOMEPAGE=http://nlp.fi.muni.cz/projekty/esperanto_spell_checker/
+INHERIT=myspell-r2
+KEYWORDS=amd64
+LICENSE=GPL-2+
+SLOT=0
+SRC_URI=https://extensions.libreoffice.org/assets/downloads/z/dict-eo.oxt
+_eclasses_=myspell-r2	acc7dcea51c5ad8fd80e5f04fb6d1f9f
+_md5_=1ed29267ee3c5f4bf0728bb45b923c63

@@ -1,0 +1,253 @@
+# Copyright 2026 yoiCore-linux contributors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.88.0"
+
+CRATES="
+	aho-corasick@1.1.5
+	anstream@1.0.1
+	anstyle@1.0.15
+	anstyle-parse@1.0.1
+	anstyle-query@1.1.6
+	anstyle-wincon@3.0.12
+	arrayvec@0.7.9
+	atomic-waker@1.1.2
+	aws-lc-rs@1.20.0
+	aws-lc-sys@0.48.0
+	base64@0.23.1
+	bitflags@2.13.2
+	block2@0.6.2
+	bumpalo@3.20.4
+	bytes@1.12.2
+	cc@1.14.0
+	cfg-if@1.0.5
+	cfg_aliases@0.2.2
+	chacha20@0.10.2
+	clap@4.6.10
+	clap_builder@4.6.10
+	clap_complete@4.6.12
+	clap_derive@4.6.9
+	clap_lex@1.1.2
+	cmake@0.1.58
+	colorchoice@1.0.6
+	combine@4.6.10
+	console@0.16.8
+	cookie@0.18.4
+	cookie_store@0.22.1
+	core-foundation@0.10.1
+	core-foundation-sys@0.8.7
+	cpufeatures@0.3.2
+	csv@1.4.0
+	csv-core@0.1.13
+	ctrlc@3.5.4
+	deranged@0.5.9
+	dispatch2@0.3.1
+	displaydoc@0.2.7
+	document-features@0.2.12
+	dunce@1.0.5
+	encode_unicode@1.0.0
+	env_filter@2.1.0
+	env_logger@0.11.13
+	equivalent@1.0.3
+	find-msvc-tools@0.1.18
+	foldhash@0.2.0
+	form_urlencoded@1.2.3
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-io@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	getrandom@0.2.17
+	getrandom@0.4.4
+	hashbrown@0.17.2
+	heck@0.5.0
+	http@1.6.0
+	http-body@1.1.0
+	http-body-util@0.1.5
+	httparse@1.10.1
+	httpdate@1.0.3
+	hyper@1.13.1
+	hyper-rustls@0.27.10
+	hyper-util@0.1.22
+	icu_collections@2.4.0
+	icu_locale_core@2.4.0
+	icu_normalizer@2.4.0
+	icu_normalizer_data@2.4.0
+	icu_properties@2.4.0
+	icu_properties_data@2.4.0
+	icu_provider@2.4.0
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indexmap@2.15.0
+	indicatif@0.18.6
+	ipnet@2.12.3
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.19
+	jiff@1.1.1
+	jiff-core@1.1.1
+	jiff-static@1.1.1
+	jiff-tzdb@1.0.0
+	jiff-tzdb-platform@1.0.0
+	jni@0.22.4
+	jni-macros@0.22.4
+	jni-sys@0.4.1
+	jni-sys-macros@0.4.1
+	jobserver@0.1.35
+	js-sys@0.3.107
+	libc@0.2.191
+	litemap@0.8.3
+	litrs@1.1.0
+	log@0.4.35
+	lru-slab@0.1.3
+	memchr@2.8.4
+	mio@1.2.6
+	nix@0.32.0
+	num-conv@0.2.2
+	objc2@0.6.5
+	objc2-encode@4.1.0
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	openssl-probe@0.2.2
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.19
+	pkg-config@0.3.34
+	portable-atomic@1.15.0
+	portable-atomic-util@0.2.8
+	potential_utf@0.1.6
+	powerfmt@0.2.1
+	proc-macro2@1.0.107
+	psl-types@2.0.11
+	publicsuffix@2.3.0
+	quinn@0.11.12
+	quinn-proto@0.11.19
+	quinn-udp@0.5.16
+	quote@1.0.47
+	r-efi@7.2.0
+	rand@0.10.5
+	rand_core@0.10.1
+	rand_pcg@0.10.3
+	regex@1.13.2
+	regex-automata@0.4.19
+	regex-syntax@0.8.12
+	reqwest@0.13.5
+	ring@0.17.14
+	rustc-hash@2.1.4
+	rustc_version@0.4.1
+	rustls@0.23.49
+	rustls-native-certs@0.8.5
+	rustls-pki-types@1.16.0
+	rustls-platform-verifier@0.7.1
+	rustls-platform-verifier-android@0.2.0
+	rustls-webpki@0.103.17
+	rustversion@1.0.23
+	ryu@1.0.23
+	same-file@1.0.6
+	schannel@0.1.31
+	security-framework@3.7.0
+	security-framework-sys@2.17.0
+	semver@1.0.28
+	serde@1.0.230
+	serde_core@1.0.230
+	serde_derive@1.0.230
+	serde_json@1.0.157
+	shlex@2.0.1
+	simd_cesu8@1.2.1
+	simdutf8@0.1.5
+	slab@0.4.12
+	smallvec@1.16.6
+	socket2@0.6.7
+	stable_deref_trait@1.2.1
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@2.0.119
+	syn@3.0.10
+	sync_wrapper@1.0.3
+	synstructure@0.14.0
+	thiserror@2.0.21
+	thiserror-impl@2.0.21
+	time@0.3.55
+	time-core@0.1.9
+	time-macros@0.2.32
+	tinystr@0.8.5
+	tinyvec@1.13.3
+	tokio@1.54.2
+	tokio-rustls@0.26.6
+	tower@0.5.3
+	tower-http@0.6.11
+	tower-layer@0.3.3
+	tower-service@0.3.3
+	tracing@0.1.44
+	tracing-core@0.1.37
+	try-lock@0.2.5
+	unicode-ident@1.0.27
+	unicode-width@0.2.3
+	unit-prefix@0.5.2
+	untrusted@0.9.0
+	url@2.5.9
+	utf8_iter@1.1.0
+	utf8parse@0.2.2
+	utf_types@1.0.0
+	version_check@0.9.5
+	vt100@0.18.1
+	vte@0.15.0
+	walkdir@2.5.1
+	want@0.3.2
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen@0.2.130
+	wasm-bindgen-futures@0.4.80
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-shared@0.2.130
+	web-sys@0.3.107
+	web-time@1.1.0
+	webpki-root-certs@1.0.12
+	winapi-util@0.1.11
+	windows-link@0.101.0
+	windows-link@0.2.1
+	windows-sys@0.101.0
+	windows-sys@0.52.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	writeable@0.6.4
+	yoke@0.8.4
+	yoke-derive@0.8.4
+	zerofrom@0.1.8
+	zerofrom-derive@0.1.8
+	zeroize@1.9.2
+	zerotrie@0.2.5
+	zerovec@0.11.9
+	zerovec-derive@0.11.7
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Unofficial client for the Cloudflare speed test"
+HOMEPAGE="https://github.com/code-inflation/cfspeedtest"
+SRC_URI="
+	https://github.com/code-inflation/cfspeedtest/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="MIT"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CDLA-Permissive-2.0 ISC Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="amd64"
+
+BDEPEND="
+	dev-build/cmake
+"
+
+QA_FLAGS_IGNORED="usr/bin/.*"

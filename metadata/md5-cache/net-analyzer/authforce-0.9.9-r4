@@ -1,0 +1,13 @@
+BDEPEND=nls? ( sys-devel/gettext )
+DEFINED_PHASES=configure install prepare
+DEPEND=sys-libs/readline:= curl? ( net-misc/curl )
+DESCRIPTION=An HTTP authentication brute forcer
+EAPI=7
+HOMEPAGE=http://www.divineinvasion.net/authforce/
+IUSE=curl nls
+KEYWORDS=amd64
+LICENSE=GPL-2
+RDEPEND=sys-libs/readline:= curl? ( net-misc/curl )
+SLOT=0
+SRC_URI=http://www.divineinvasion.net/authforce/authforce-0.9.9.tar.gz
+_md5_=ee6817ce2d1c37b545d92d2c42592e01

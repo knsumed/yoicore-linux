@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DEPEND=net-print/cups
+DESCRIPTION=ssh-lpr backend for cups -- print to remote systems over ssh
+EAPI=8
+HOMEPAGE=http://www.masella.name/technical/sshlpr.html
+KEYWORDS=amd64
+LICENSE=public-domain
+RDEPEND=net-print/cups sys-apps/shadow virtual/openssh
+SLOT=0
+SRC_URI=https://dev.gentoo.org/~radhermit/distfiles/sshlpr-1.tar.gz
+_md5_=c18ed093789bd3e9b840b83bc130eae0

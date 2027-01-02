@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+
+pidfile=/run/${SVCNAME}.pid
+
+command_user="openhab:openhab"
+command="/usr/bin/openhab"
+command_args="daemon"
+command_background=true
+
+depend() {
+	need net
+}
+
+# yoiCore: "openhab stop" does not wait for the end.
+retry="TERM/60/KILL/5"

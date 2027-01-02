@@ -1,0 +1,9 @@
+DEFINED_PHASES=-
+DESCRIPTION=HMM-based speech synthesis system (HTS) engine and API
+EAPI=8
+HOMEPAGE=https://hts-engine.sourceforge.net/
+KEYWORDS=amd64
+LICENSE=BSD
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/hts-engine/hts_engine_API-1.10.tar.gz
+_md5_=80134d73bfa7d5f863b76106ac1c5c1d

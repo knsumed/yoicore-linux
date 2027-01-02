@@ -1,0 +1,16 @@
+# yoiCore desktop: Hyprland with its own tools, a bar, a launcher and a terminal
+@yoicore-session-wayland
+@yoicore-session-wm
+gui-apps/fuzzel
+gui-apps/grim
+gui-apps/hypridle
+gui-apps/hyprland-guiutils
+gui-apps/hyprlock
+gui-apps/hyprpaper
+gui-apps/hyprpicker
+gui-apps/mako
+gui-apps/slurp
+gui-apps/waybar
+gui-libs/xdg-desktop-portal-hyprland
+gui-wm/hyprland
+x11-terms/kitty

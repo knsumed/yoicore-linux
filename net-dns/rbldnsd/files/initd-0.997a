@@ -1,0 +1,37 @@
+#!/sbin/openrc-run
+# Copyright 1999-2013 Gentoo Foundation
+# Distributed under the terms of the GNU General Public License v2
+
+start_pre() {
+	local z f
+	# with -w the files are somewhere else
+	case " ${OPTIONS}" in *" -w"*) return 0 ;; esac
+	for z in ${ZONES}; do
+		for f in $(echo "${z##*:}" | tr ',' ' '); do
+			[ -e "/var/db/rbldnsd/${f}" ] && continue
+			eerror "/var/db/rbldnsd/${f} is missing: set ZONES in /etc/conf.d/${RC_SVCNAME}"
+			return 1
+		done
+	done
+}
+
+start() {
+    ebegin "Starting rbldnsd"
+
+    start-stop-daemon --start --quiet --pidfile /run/rbldnsd.pid \
+	--exec /usr/sbin/rbldnsd -- \
+	-r /var/db/rbldnsd \
+	-p /run/rbldnsd.pid \
+	$(for x in ${LISTEN}; do echo "-b ${x}"; done) \
+	${OPTIONS} \
+	${ZONES}
+
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping rbldnsd"
+    start-stop-daemon --stop --quiet --pidfile /run/rbldnsd.pid \
+	--exec /usr/sbin/rbldnsd
+    eend $?
+}

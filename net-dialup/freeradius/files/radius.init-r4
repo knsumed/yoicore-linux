@@ -1,0 +1,38 @@
+#!/sbin/openrc-run
+# Copyright 1999-2020 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+command=/usr/sbin/radiusd
+command_args="${RADIUSD_OPTS}"
+pidfile="${pidfile:-/run/radiusd/radiusd.pid}"
+extra_started_commands="reload"
+
+depend() {
+	need localmount
+	use dns
+}
+
+start_pre() {
+	if [ ! -f /etc/raddb/radiusd.conf ] ; then
+		eerror "No /etc/raddb/radiusd.conf file exists!"
+		return 1
+	fi
+
+	# yoiCore: the shipped eap module reads these certificates; like upstream make test ones.
+	if grep -qs 'certdir}/server.pem' /etc/raddb/mods-enabled/eap && [ ! -e /etc/raddb/certs/server.pem ]; then
+		ebegin "Making test certificates in /etc/raddb/certs (replace them, see the README.md there)"
+		(cd /etc/raddb/certs && sh ./bootstrap) >/dev/null 2>&1
+		eend $? || return 1
+		chown -R "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" /etc/raddb/certs
+	fi
+	checkpath -m0750 -o "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" -d \
+		$(dirname ${pidfile}) "${RADIUSD_LOGPATH:-/var/log/radius}"
+	checkpath -m0750 -o "${RADIUSD_USER:-root}:${RADIUSD_GROUP:-root}" -d \
+		$(dirname ${pidfile}) /run/radiusd
+}
+
+reload() {
+	ebegin "Reloading radiusd"
+	kill -HUP $(cat ${pidfile})
+	eend $?
+}

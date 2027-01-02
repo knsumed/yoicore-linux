@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Java Runtime Environment (JRE)
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( virtual/jdk:1.8 dev-java/openjdk-jre-bin:8 )
+SLOT=1.8
+_md5_=5ddaa1b235f1222b8818b4ecd95e2ba4

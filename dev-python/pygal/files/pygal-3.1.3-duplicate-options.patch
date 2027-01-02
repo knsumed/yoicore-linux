@@ -1,0 +1,13 @@
+pygal_gen.py: argparse refuses the options that two classes share
+
+--- a/pygal_gen.py
++++ b/pygal_gen.py
+@@ -38,7 +38,7 @@
+ parser.add_argument('--version', action='version',
+                     version='pygal %s' % pygal.__version__)
+ 
+-for key in pygal.config.CONFIG_ITEMS:
++for key in {key.name: key for key in pygal.config.CONFIG_ITEMS}.values():
+     opt_name = key.name
+     val = key.value
+     opts = {}

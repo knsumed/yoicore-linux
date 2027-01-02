@@ -1,0 +1,10 @@
+BDEPEND=dev-libs/libxslt
+DEFINED_PHASES=prepare
+DESCRIPTION=The Blue Obelisk Data Repository listing element and isotope properties
+EAPI=8
+HOMEPAGE=https://sourceforge.net/projects/bodr
+KEYWORDS=amd64
+LICENSE=MIT
+SLOT=0
+SRC_URI=https://downloads.sourceforge.net/bodr/bodr-10.tar.bz2
+_md5_=7f74525f686048cad3c68792a61f35b5

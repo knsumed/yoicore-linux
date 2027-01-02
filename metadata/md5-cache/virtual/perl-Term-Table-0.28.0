@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Term-Table
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/Term-Table-0.28.0 ) dev-lang/perl:= !<perl-core/Term-Table-0.28.0 !>perl-core/Term-Table-0.28.0-r999
+SLOT=0
+_md5_=3113490bf263b6f89f07e07c507834e6

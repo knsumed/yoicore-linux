@@ -1,0 +1,2 @@
+# arguments for prometheus mongodb exporter
+command_args="--mongodb.uri=mongodb://localhost:27017"

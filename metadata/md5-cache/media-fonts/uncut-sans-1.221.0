@@ -1,0 +1,13 @@
+BDEPEND=X? ( >=x11-apps/mkfontscale-1.2.0 media-fonts/encodings )
+DEFINED_PHASES=install postinst postrm setup
+DESCRIPTION=Contemporary sans-serif typeface
+EAPI=8
+HOMEPAGE=https://github.com/kaspernordkvist/uncut_sans
+INHERIT=font
+IUSE=X
+KEYWORDS=amd64
+LICENSE=OFL-1.1
+SLOT=0
+SRC_URI=https://github.com/kaspernordkvist/uncut_sans/archive/refs/tags/v1.221.0.tar.gz -> uncut-sans-1.221.0.gh.tar.gz
+_eclasses_=font	9248ee2e9ac35c888e1ae71773a632f4
+_md5_=36ef9a113e6aae32355e54841d7ac76c

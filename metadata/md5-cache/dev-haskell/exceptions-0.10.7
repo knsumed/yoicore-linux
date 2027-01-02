@@ -1,0 +1,16 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=dev-lang/ghc-8.8.1:= >=dev-haskell/cabal-3.0.0.0 hscolour? ( dev-haskell/hscolour )
+DESCRIPTION=Extensible optionally-pure exceptions
+EAPI=8
+HOMEPAGE=https://github.com/ekmett/exceptions/
+INHERIT=haskell-cabal
+IUSE=doc hscolour hoogle profile
+KEYWORDS=amd64
+LICENSE=BSD
+RDEPEND=>=dev-lang/ghc-8.8.1:= dev-lang/ghc:=[profile?]
+RESTRICT=test
+SLOT=0/0.10.7
+SRC_URI=https://hackage.haskell.org/package/exceptions-0.10.7/exceptions-0.10.7.tar.gz https://hackage.haskell.org/package/exceptions-0.10.7/revision/1.cabal -> exceptions-0.10.7-rev1.cabal
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=4dd8ae1d682a433a0175b5fb76e4c858

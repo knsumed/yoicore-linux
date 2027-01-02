@@ -1,0 +1,12 @@
+DEFINED_PHASES=install postinst postrm
+DESCRIPTION=Folder icons that match the Sweet themes
+EAPI=8
+HOMEPAGE=https://github.com/EliverLara/Sweet-folders
+INHERIT=xdg-utils
+KEYWORDS=amd64
+LICENSE=GPL-3
+RDEPEND=x11-themes/candy-icons
+SLOT=0
+SRC_URI=https://github.com/EliverLara/Sweet-folders/archive/40a5d36e50437901c7eaa1119bb9ae8006e2fe5c.tar.gz -> sweet-folders-0_p20250215.gh.tar.gz
+_eclasses_=xdg-utils	42869b3c8d86a70ef3cf75165a395e09
+_md5_=4a393f2e300035699d8ae5a99dd6e547

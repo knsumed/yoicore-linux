@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for CPAN-Meta
+EAPI=8
+KEYWORDS=amd64
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/CPAN-Meta-2.150.13 ) dev-lang/perl:= !<perl-core/CPAN-Meta-2.150.13 !>perl-core/CPAN-Meta-2.150.13-r999 >=virtual/perl-JSON-PP-2.271.30
+SLOT=0
+_md5_=a00cbc0713430713d2fa04d1edb212a1

@@ -1,0 +1,15 @@
+BDEPEND=app-text/dos2unix
+DEFINED_PHASES=compile configure install postinst postrm prepare setup test
+DEPEND=>=sci-mathematics/agda-2.8.0.2:= >=dev-haskell/filemanip-0.3.6.2:= <dev-haskell/filemanip-0.4:= >=dev-haskell/text-1.2.3.1:= <dev-haskell/text-2.2:= >=dev-lang/ghc-9.0.2:= >=dev-haskell/cabal-3.4.1.0
+DESCRIPTION=Agda standard library
+EAPI=8
+HOMEPAGE=https://wiki.portal.chalmers.se/agda/
+INHERIT=haskell-cabal
+IUSE=profile
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=>=sci-mathematics/agda-2.8.0.2:= >=dev-haskell/filemanip-0.3.6.2:= <dev-haskell/filemanip-0.4:= >=dev-haskell/text-1.2.3.1:= <dev-haskell/text-2.2:= >=dev-lang/ghc-9.0.2:= dev-lang/ghc:=[profile?]
+SLOT=0
+SRC_URI=https://github.com/agda/agda-stdlib/archive/v2.3.tar.gz -> agda-stdlib-2.8.0.2.2.3.tar.gz
+_eclasses_=ghc-package	72a691379521620cee2b91159683f88f	haskell-cabal	2fda85d715af8124c5b95a5aab686ef5	multilib	fc812e8eb2170022c28272d80a1f9e77	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=906e05650b55a5aedf685f7ce7ed5b37

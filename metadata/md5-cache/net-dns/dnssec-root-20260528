@@ -1,0 +1,10 @@
+BDEPEND=>=dev-perl/XML-XPath-1.420.0
+DEFINED_PHASES=compile install prepare unpack
+DESCRIPTION=The DNSSEC root key(s)
+EAPI=8
+HOMEPAGE=https://www.iana.org/dnssec/
+KEYWORDS=amd64
+LICENSE=public-domain
+SLOT=0
+SRC_URI=https://data.iana.org/root-anchors/root-anchors.xml -> root-anchors-20260528.xml https://data.iana.org/root-anchors/root-anchors.p7s -> root-anchors-20260528.p7s https://data.iana.org/root-anchors/icannbundle.pem -> icannbundle-20260528.pem
+_md5_=93a1854217783100b11014571e339e45

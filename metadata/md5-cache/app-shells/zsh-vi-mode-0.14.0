@@ -1,0 +1,10 @@
+DEFINED_PHASES=compile install postinst
+DESCRIPTION=Better Vi mode for Zsh
+EAPI=8
+HOMEPAGE=https://github.com/jeffreytse/zsh-vi-mode
+KEYWORDS=amd64
+LICENSE=MIT
+RDEPEND=app-shells/zsh
+SLOT=0
+SRC_URI=https://github.com/jeffreytse/zsh-vi-mode/archive/refs/tags/v0.14.0.tar.gz -> zsh-vi-mode-0.14.0.gh.tar.gz
+_md5_=b0834d0989601a8291d427956b8f87e9

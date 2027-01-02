@@ -1,0 +1,11 @@
+DEFINED_PHASES=compile install prepare test
+DESCRIPTION=libcrypt wrapper for LiteSpeedTech
+EAPI=8
+HOMEPAGE=https://github.com/litespeedtech/libbcrypt/
+INHERIT=toolchain-funcs
+KEYWORDS=amd64
+LICENSE=CC0-1.0 public-domain
+SLOT=0
+SRC_URI=https://github.com/litespeedtech/libbcrypt/archive/55ff64349dec3012cfbbb1c4f92d4dbd46920213.tar.gz -> lsbcrypt-1.0.0.gh.tar.gz
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5
+_md5_=458c4e237372370aa94f7f5becd606a3
