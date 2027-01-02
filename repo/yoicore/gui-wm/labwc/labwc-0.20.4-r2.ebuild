@@ -72,7 +72,7 @@ src_install() {
 	mv "${ED}"/usr/share/doc/${PN} "${ED}"/usr/share/doc/${PF} || die
 
 	insinto /etc/xdg/labwc
-	doins "${FILESDIR}"/autostart
+	doins "${FILESDIR}"/{autostart,rc.xml}
 	# yoiCore: OpenRC starts no session bus
 	sed -i -e 's|^Exec=|Exec=dbus-run-session |' "${ED}"/usr/share/wayland-sessions/labwc.desktop || die
 }

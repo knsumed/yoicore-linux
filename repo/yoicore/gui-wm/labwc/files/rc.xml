@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- yoiCore: read by labwc when there is no ~/.config/labwc/rc.xml (copy it there
+     to change it). The keys of labwc, and the ones it lacks. -->
+<labwc_config>
+  <keyboard>
+    <default />
+    <keybind key="Print"><action name="Execute" command="grim" /></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="pactl set-source-mute @DEFAULT_SOURCE@ toggle" /></keybind>
+    <keybind key="XF86AudioPlay"><action name="Execute" command="playerctl play-pause" /></keybind>
+    <keybind key="XF86AudioPause"><action name="Execute" command="playerctl play-pause" /></keybind>
+    <keybind key="XF86AudioNext"><action name="Execute" command="playerctl next" /></keybind>
+    <keybind key="XF86AudioPrev"><action name="Execute" command="playerctl previous" /></keybind>
+  </keyboard>
+</labwc_config>
