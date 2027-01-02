@@ -3,6 +3,7 @@
 import datetime
 import json
 import runpy
+import types
 from pathlib import Path
 
 import pytest
@@ -239,3 +240,16 @@ def test_no_restart_during_an_installation(window):
         window.process = busy
         window.refresh_buttons()
         assert window.restart_button.isEnabled() == (busy is None)
+
+
+def test_pantheons_welcome_comes_first(monkeypatch):
+    ours = W["after_desktops_own"]
+    found, slept = [0, 0, 1], []
+    monkeypatch.setattr(ours.__globals__["subprocess"], "run", lambda *a, **k: types.SimpleNamespace(returncode=found.pop(0)))
+    monkeypatch.setattr(ours.__globals__["time"], "sleep", slept.append)
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+    ours()
+    assert slept == [] and len(found) == 3
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "Pantheon")
+    ours()
+    assert found == [] and len(slept) == 3

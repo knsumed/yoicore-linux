@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import QByteArray, QPointF, QProcess, QProcessEnvironment, QRectF, QSize, Qt, QTimer, QUrl
@@ -1030,6 +1031,16 @@ def dark():
     return p
 
 
+def after_desktops_own(wait=3):
+    """Pantheon greets a new user too: its window first, then ours."""
+    if "Pantheon" not in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+        return
+    time.sleep(wait)        # both start at the same time
+    while subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", r"^(/usr/bin/)?io\.elementary\.onboarding"],
+                         stdout=subprocess.DEVNULL).returncode == 0:
+        time.sleep(wait)
+
+
 def main(args):
     first = "--first" in args
     names = [a for a in args if a != "--first"]
@@ -1039,6 +1050,8 @@ def main(args):
     seen = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config", "yoi-welcome-seen")
     if first and seen.exists():
         return 0
+    if first:
+        after_desktops_own()
     app = QApplication(sys.argv[:1])
     app.setApplicationName("yoi-welcome")
     app.setApplicationDisplayName("yoi")
