@@ -257,7 +257,7 @@ def screen(h, w=100, ht=30):
 
 
 def configure(h):
-    goto(h, "disk"); keys(h, "enter", "enter")                       # first disk
+    goto(h, "disk"); keys(h, "enter", "enter", "enter")              # first disk, erased
     goto(h, "filesystem"); keys(h, "enter", "down", "enter")          # ext4
     goto(h, "hostname"); keys(h, "enter", *["backspace"] * 7, "bad host!", "enter")
     assert "invalid hostname" in screen(h)

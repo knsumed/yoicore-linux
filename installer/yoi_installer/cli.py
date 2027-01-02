@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
          stdin=None, out=None) -> int:
     args = build_parser().parse_args(argv)
     out = out or sys.stdout
+    h = None
     try:
         if args.answers:
             plan = answers.load(args.answers)
@@ -79,13 +80,14 @@ def main(argv: list[str] | None = None, runner=None, executor: Executor | None =
                 from yoi_installer.screen import run_curses
                 runner = run_curses
             h = hub.Hub(disks.list_disks(), firmware=disks.firmware_mode(), rootfs=args.rootfs,
-                        network_status=disks.network_status, free_space=disks.free_space)
+                        network_status=disks.network_status, free_space=disks.free_space, partitions=disks.read_manual)
             plan = hub.run(h, runner)
     except PlanError as exc:
         print(f"yoi-installer: {exc}", file=sys.stderr)
         return 2
     except (KeyboardInterrupt, hub.Cancelled):
-        print("Cancelled; nothing was changed.", file=out)
+        print("Cancelled; only the partitions written with cfdisk were changed." if h and h.partitioned
+              else "Cancelled; nothing was changed.", file=out)
         return 1
 
     if not args.dry_run and os.geteuid() != 0 and executor is None:

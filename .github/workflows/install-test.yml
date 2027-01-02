@@ -7,19 +7,21 @@
 #   rollback     btrfs, BIOS: back to the system before an update (encrypted too)
 #   windows      beside a stand-in for Windows, in the free space of its disk:
 #                its partitions unchanged, both systems start from the menu
+#   manual       partitions made before: an EFI partition shared with that stand-in and
+#                another, /home kept, swap; all three systems in the menu
 #   wifi         the installer finds a simulated network and connects to it
 #   system       French keyboard, yoi install/remove/update, signatures
 #                (tests/vm/system-test.sh, E2E-5)
 # Every test first checks the ISO file (tests/vm/verify-iso.sh, E2E-6).
-# Manual trigger; the images workflow does not depend on it.  When all eight
+# Manual trigger; the images workflow does not depend on it.  When all nine
 # tests pass on the newest ISO, its release becomes the latest one (C103).
 name: install-test
 on:
   workflow_dispatch:
     inputs:
       tests:
-        description: 'JSON list: bios, uefi, encrypted, rollback, windows, wifi, advina, desktops, system'
-        default: '["bios","uefi","encrypted","rollback","windows","wifi","advina","system"]'
+        description: 'JSON list: bios, uefi, encrypted, rollback, windows, manual, wifi, advina, desktops, system'
+        default: '["bios","uefi","encrypted","rollback","windows","manual","wifi","advina","system"]'
       tag:
         description: "ISO release tag (empty: the newest ISO)"
         required: false
@@ -65,6 +67,7 @@ jobs:
             encrypted) tests/vm/e2e-install.sh --fs btrfs --firmware uefi --encrypt 'yoi 2026!' work/iso/yoicore-*.iso ;;
             rollback) tests/vm/e2e-install.sh --fs btrfs --firmware bios work/iso/yoicore-*.iso ;;
             windows) tests/vm/e2e-install.sh --fs btrfs --windows work/iso/yoicore-*.iso ;;
+            manual) tests/vm/e2e-install.sh --fs btrfs --manual work/iso/yoicore-*.iso ;;
             wifi) tests/vm/wifi-test.sh work/iso/yoicore-*.iso ;;
             advina) VM_DISK=40G tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
             desktops) OTHER_DESKTOPS=1 VM_DISK=60G tests/vm/e2e-install.sh --fs btrfs --firmware uefi --desktop advina work/iso/yoicore-*.iso ;;
@@ -86,7 +89,7 @@ jobs:
           if-no-files-found: ignore
   offer:
     needs: install
-    if: ${{ !inputs.tag && inputs.tests == '["bios","uefi","encrypted","rollback","windows","wifi","advina","system"]' }}
+    if: ${{ !inputs.tag && inputs.tests == '["bios","uefi","encrypted","rollback","windows","manual","wifi","advina","system"]' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

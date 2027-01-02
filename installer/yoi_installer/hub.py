@@ -30,13 +30,13 @@ import subprocess
 import textwrap
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 from zoneinfo import available_timezones
 
 from yoi_installer import __version__, wifi
-from yoi_installer.disks import Disk, FreeSpace
+from yoi_installer.disks import KEEP, MOUNTS, Disk, FreeSpace, Manual, Partition
 from yoi_installer.plan import DESKTOPS, FILESYSTEMS, InstallPlan, PlanError, User
 
 PRODUCT = "yoiCore-linux"
@@ -57,6 +57,7 @@ KEYMAPS = ["us", "uk", "fr", "fr-latin9", "fr-bepo", "be-latin1", "cf", "fr_CH",
            "jp106", "us-acentos", "dvorak"]
 AGAIN = "\n"      # "Search again": no network has this name
 HIDDEN = "\n\n"   # "Hidden network": its name is typed
+CFDISK, DONE = "cfdisk", "done"     # not names of partitions: those start with /dev
 
 # Menu: (key, label); None is a blank separator line.
 MENU: list[tuple[str, str] | None] = [
@@ -95,7 +96,8 @@ class Settings:
     locale: str = "en_US.UTF-8"
     timezone: str = "UTC"
     disk: str | None = None
-    free: FreeSpace | None = None       # install there; None: erase the disk
+    free: FreeSpace | None = None       # install there; neither: erase the disk
+    manual: Manual | None = None
     filesystem: str = "btrfs"
     encryption_password: str | None = None      # None: not encrypted
     firmware: str = "uefi"
@@ -127,6 +129,8 @@ class Choice:
     options: list[tuple[str, str]]          # (value, label)
     on_pick: Callable[[str], None]
     cursor: int = 0
+    help: str = ""
+    on_esc: Callable[[], None] | None = None    # back to the question before
     query: str = ""
     searching: bool = False
 
@@ -166,6 +170,10 @@ class Hub:
     wifi_adapter: Callable[[], str | None] = field(default=wifi.adapter)
     # Where to install beside another system, or why it cannot be done.
     free_space: Callable[[str], FreeSpace | str] = field(default=lambda disk: "unknown")
+    partitions: Callable[[str], Manual] = field(default=lambda disk: Manual("", "", ()))
+    partitioned: bool = False           # cfdisk changed a disk
+    # A program that needs the terminal, and what to do after it (yoi_installer.screen).
+    command: tuple[list[str], Callable[[], None]] | None = None
     no_free_space: str = ""             # the reason, for the chosen disk
     settings: Settings = field(default_factory=Settings)
     cursor: int = 0                     # index in ENTRIES
@@ -265,6 +273,8 @@ class Hub:
                 c.searching, c.query, c.cursor = False, "", 0
             else:
                 self.prompt = None
+                if c.on_esc:
+                    c.on_esc()
         elif key == "enter" and vis:
             self.prompt = None
             c.on_pick(vis[c.cursor][0])
@@ -401,22 +411,102 @@ class Hub:
             return
         s = self.settings
 
-        def use(path, free):
-            s.disk, s.free = path, free
-
         def pick(path):
             free = self.free_space(path)
             self.no_free_space = free if isinstance(free, str) else ""
-            if isinstance(free, str):
-                use(path, None)
-                return
-            # Esc here changes nothing: it must not turn "free space" into "erase".
-            self._choose(f"Use of {path}",
-                         [("erase", "Erase the whole disk (ALL ITS DATA IS LOST)"),
-                          ("free", f"Free space, keep the rest: {free.size_gib:.1f} GiB for yoiCore")],
-                         "free" if s.free and s.disk == path else "erase",
-                         lambda v: use(path, free if v == "free" else None))
+
+            def use(v):
+                if v == "free" and self.no_free_space:
+                    ask()
+                elif v == "manual":
+                    self._manual(path, s.manual if s.disk == path else None)
+                else:
+                    s.disk, s.free, s.manual = path, free if v == "free" else None, None
+            options = [("erase", "Erase the whole disk (ALL ITS DATA IS LOST)"),
+                       ("free", "Dual or triple boot: " + (
+                           "not possible now" if self.no_free_space else
+                           f"keep the other systems, {free.size_gib:.1f} GiB of free space for yoiCore")),
+                       ("manual", "Manual partitioning: make and choose the partitions yourself")]
+
+            def ask():
+                # Esc here changes nothing: it must not turn "free space" into "erase".
+                self._choose(f"Use of {path}", options, "erase" if s.disk != path else
+                             "free" if s.free else "manual" if s.manual else "erase", use)
+                self.prompt.help = (f"Dual or triple boot: {self.no_free_space}" if self.no_free_space else
+                                    "Dual or triple boot: Windows and the other Linux systems stay, and the "
+                                    "menu at each start offers them all.")
+            ask()
         self._choose("Disk", [(d.path, f"{d.path}  {d.label()}") for d in self.disks], s.disk, pick)
+
+    def _manual(self, path, before: Manual | None, current=CFDISK):
+        """The partitions of a disk: what each one is for, and cfdisk to change them (C156)."""
+        s = self.settings
+        m = self.partitions(path)
+        if before and before.table == m.table:
+            m = replace(m, uses=before.uses, keep=before.keep)
+
+        def changed():
+            if self.partitions(path).table != m.table:
+                self.partitioned = True
+                if s.disk == path:      # what was chosen is no longer there
+                    s.disk = s.free = s.manual = None
+            self._manual(path, m)
+
+        def done():
+            s.disk, s.free, s.manual = path, None, m
+            if why := m.problem(s.firmware, self._need_boot()):
+                self.message, self.message_style = f"{path}: {why}.", "warn"
+
+        def pick(v):
+            self.message = ""
+            if v == CFDISK:
+                self.command = ["cfdisk", path], changed
+            elif v == DONE:
+                done()
+            else:
+                self._use_of(path, m, next(p for p in m.parts if p.node == v))
+        mounts = {node: mount for mount, node in m.uses.items()}
+        need = ["/ (16 GiB, more for a desktop)"]
+        if s.firmware == "uefi":
+            need.append("/boot/efi (512 MiB, type EFI System)")
+        elif m.label != "dos":
+            need.append("1 MiB of type BIOS boot, without a use")
+        if why := self._need_boot():
+            need.append(f"/boot (1 GiB, for {why})")
+        self._choose(f"Partitions of {path}", [
+            (CFDISK, "[Change partitions]"),
+            *((p.node, f"{p.label()} {mounts.get(p.node, '-')}") for p in m.parts),
+            (DONE, "[Done]")], current, pick)
+        self.prompt.help = (
+            f"Needed: {'; '.join(need)}. If you want: /home, swap.\n"
+            "[Change partitions] opens cfdisk: it writes on the disk when you choose Write there. "
+            "Choose a partition to say what it is for: nothing is formatted before Install.")
+
+    def _use_of(self, path, m: Manual, p: Partition):
+        names = {"/": "the system", "/boot": "start files", "/boot/efi": "EFI system", "/home": "your files",
+                 "swap": "memory on disk"}
+        options = [("", "Leave it alone")]
+        for mount in MOUNTS:
+            if p.fstype in KEEP.get(mount, ()) and (mount != "/boot/efi" or p.is_esp):
+                options.append((f"{mount} keep", f"{mount}, keep its files ({names[mount]})"))
+            options.append((mount, f"{mount}, FORMAT it ({names[mount]})"))
+        now = next((mount for mount, node in m.uses.items() if node == p.node), "")
+
+        def pick(v):
+            mount, _, keep = v.partition(" ")
+            uses = {k: node for k, node in m.uses.items() if node != p.node and k != mount}
+            if mount:
+                uses[mount] = p.node
+            self._manual(path, replace(m, uses=uses, keep=(m.keep & uses.keys()) - {mount}
+                                       | ({mount} if keep else set())), p.node)
+        self._choose(f"Use of {p.node}", options, now + " keep" if now in m.keep else now, pick)
+        self.prompt.help = (f"Now on it: {p.fstype or 'nothing known'}"
+                            + (f", named {p.name}" if p.name else "") + ".")
+        self.prompt.on_esc = lambda: self._manual(path, m, p.node)
+
+    def _need_boot(self) -> str:
+        s = self.settings
+        return InstallPlan("", filesystem=s.filesystem, encryption_password=s.encryption_password).need_boot()
 
     def _open_filesystem(self):
         self._choose("Filesystem", [("btrfs", "btrfs (recommended: can undo an update)"),
@@ -528,7 +618,8 @@ class Hub:
         warning = (" NO DESKTOP: there is no Internet connection."
                    if self.settings.desktop != "none" and plan.desktop == "none" else "")
         action = (f"install in {plan.free.size_gib:.1f} GiB of free space of {plan.disk} and keep its "
-                  f"{len(plan.free.kept)} partitions" if plan.free else f"ERASE {plan.disk} and install")
+                  f"{len(plan.free.kept)} partitions" if plan.free else
+                  f"FORMAT {', '.join(plan.manual.formatted().values())} and install" if plan.manual else f"ERASE {plan.disk} and install")
         self.prompt = TextInput("Install", f"Type YES to {action}.{warning}", confirm)
 
     # -- model ----------------------------------------------------------------------------------------
@@ -544,7 +635,7 @@ class Hub:
     def build_plan(self) -> InstallPlan:
         s = self.settings
         kw = dict(disk=s.disk, filesystem=s.filesystem, encryption_password=s.encryption_password,
-                  firmware=s.firmware, free=s.free,
+                  firmware=s.firmware, free=s.free, manual=s.manual,
                   hostname=s.hostname, timezone=s.timezone, locale=s.locale, keymap=s.keymap,
                   user=User(s.user_name, password=s.user_password, sudo=True),
                   root_password=s.root_password, desktop=self._desktop(), wifi=s.wifi,
@@ -562,7 +653,7 @@ class Hub:
             "keymap": s.keymap,
             "locale": s.locale,
             "timezone": s.timezone,
-            "disk": f"{s.disk} (free space)" if s.free else s.disk or "not set",
+            "disk": f"{s.disk} (free space)" if s.free else f"{s.disk} (manual)" if s.manual else s.disk or "not set",
             "filesystem": s.filesystem,
             "encryption": "yes" if s.encryption_password else "no",
             "bootloader": f"GRUB ({s.firmware.upper()})",
@@ -597,6 +688,8 @@ class Hub:
         if key == "abort":
             if self.failed:
                 return [("Leave the installer. The last attempt may already have changed the disk.", "warn")]
+            if self.partitioned:
+                return [("Leave the installer. The changes written with cfdisk stay.", "warn")]
             return [("Leave the installer. Nothing has been written to disk.", "text")]
         lines = [(f"{label}: {self.value(key)}", "text"), ("", "text")]
         if key == "disk":
@@ -606,12 +699,15 @@ class Hub:
             if self.settings.free:
                 lines += [("", "text"), ("Kept as they are:", "dim"),
                           *((f"  {p}", "dim") for p in self.settings.free.kept)]
+            elif m := self.settings.manual:
+                lines += [("", "text"), *((f"  {m.uses[x]}  {x}{', kept' if x in m.keep else ', FORMATTED'}", "dim")
+                                          for x in MOUNTS if x in m.uses)]
             else:
                 lines += [("", "text"), ("The whole disk is ERASED and used (GPT): BIOS boot, EFI system "
                                          "partition, root.", "dim"), ("", "text"),
-                          (f"To keep Windows instead: not possible now. {self.no_free_space}"
+                          (f"Dual boot: not possible now. {self.no_free_space}"
                            if self.no_free_space else
-                           "To keep Windows or another system, press Enter and choose this disk.", "dim")]
+                           "Dual or triple boot, or manual partitioning: press Enter and choose this disk.", "dim")]
         elif key == "network":
             lines.append(("Needed for the desktop only: the base system is on this medium.", "dim"))
             if self._offline():
@@ -723,6 +819,7 @@ class Hub:
                 return [("No option matches the search.", "warn")]
             value, label = vis[p.cursor]
             return [(label, "text"), ("", "text"),
+                    *((line, "dim") for line in p.help.splitlines()), *([("", "text")] if p.help else ()),
                     ("Enter to select, Esc to keep the current value.", "dim")]
         return self.info(ENTRIES[self.cursor][0])
 

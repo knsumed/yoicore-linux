@@ -32,13 +32,15 @@
 #   --encrypt PASSWORD  encrypt the disk, then type it at the start of the installed system
 #   --windows       install in the free space of a disk that holds a stand-in for Windows
 #                   (needs sfdisk, mkfs.vfat, mtools, grub-mkstandalone); UEFI only
+#   --manual        the same disk, in partitions made before: the EFI partition is shared with
+#                   "Windows" and an "Ubuntu", /home keeps its files, swap
 #   --install-only  stop after step 2 (debugging the live side)
 #   --keep          keep work/vm/install-<fs>-<fw>.qcow2
 # Output: work/vm/install-<fs>-<fw>.{serial,boot}.log, work/vm/e2e-install.txt
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 encrypt="" windows=0 iso=
+fs_list=(ext4 btrfs) fw_list=(bios uefi) desktop=none keymap=us install_only=0 keep=0 encrypt="" windows=0 manual=0 iso=
 while (($#)); do
 	case $1 in
 	--fs) [[ $2 == all ]] || fs_list=("$2"); shift 2 ;;
@@ -47,6 +49,7 @@ while (($#)); do
 	--keymap) keymap=$2; shift 2 ;;
 	--encrypt) encrypt=$2; shift 2 ;;
 	--windows) windows=1; fw_list=(uefi); shift ;;
+	--manual) windows=1 manual=1; fw_list=(uefi); shift ;;
 	--install-only) install_only=1; shift ;;
 	--keep) keep=1; shift ;;
 	-h | --help) sed -n '5,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -91,16 +94,33 @@ make_windows() { # raw
 	mmd -i "${esp}" ::EFI ::EFI/Microsoft ::EFI/Microsoft/Boot ::EFI/Boot
 	mcopy -i "${esp}" "${boot}" ::EFI/Microsoft/Boot/bootmgfw.efi
 	mcopy -i "${esp}" "${boot}" ::EFI/Boot/bootx64.efi
+	if ((manual)); then
+		mmd -i "${esp}" ::EFI/ubuntu
+		mcopy -i "${esp}" "${boot}" ::EFI/ubuntu/grubx64.efi
+	fi
 	dd if="${esp}" of="$1" bs=1M seek=1 conv=notrunc status=none
 	dd if=/dev/urandom of="$1" bs=1M seek=101 count=1040 conv=notrunc status=none
 	dd if=/dev/urandom of="$1" bs=1M seek=19968 count=500 conv=notrunc status=none
 	rm -f "${esp}" "${boot}" "$1.cfg"
+	((manual)) || return 0
+	sfdisk --quiet --append "$1" <<-EOF
+		start=1141MiB, size=1GiB
+		start=2165MiB, size=1GiB
+		start=3189MiB, size=256MiB
+		start=3445MiB, size=16523MiB
+	EOF
+	# The files of a user "tester" from an earlier system, whose number is that of this process.
+	mkdir -p "$1.home/tester"
+	echo "from before" >"$1.home/tester/kept.txt"
+	mkfs.ext4 -q -d "$1.home" "$1.ext4" 1G
+	dd if="$1.ext4" of="$1" bs=1M seek=2165 conv=notrunc status=none
+	rm -r "$1.home" "$1.ext4"
 }
 # What the installation must not change: their lines in the table and their bytes.
 windows_state() { # raw
 	local part
 	sfdisk --dump "$1" | grep -E '^[^ ]+raw[1-4] :'
-	for part in "${windows_parts[@]}"; do
+	for part in "${windows_parts[@]:manual}"; do # manual: yoiCore adds a file to the first
 		dd if="$1" bs=1M skip="${part% *}" count="${part#* }" status=none | sha256sum
 	done
 }
@@ -124,12 +144,14 @@ run_one() { # fs fw
 	fi
 	local mode=erase
 	((windows)) && mode=free-space
+	((manual)) && mode=manual
 	sed -e "s|^filesystem = .*|filesystem = \"${fs}\"\nmode = \"${mode}\"|" \
 	    -e "s|^ssh_authorized_keys = .*|ssh_authorized_keys = [\"${pubkey}\"]|" \
 	    ${encrypt:+-e "/^filesystem = /a encryption_password = \"${encrypt}\""} \
 	    -e "s|^keymap = .*|keymap = \"${keymap}\"|" \
 	    -e "s|^name = \"none\"|name = \"${desktop}\"|" \
 	    "${VM_TOP}/tests/vm/answers-e2e.toml" >"${answers}"
+	((manual)) && sed -i '/^\[boot\]/i keep = ["/boot/efi", "/home"]\n[disk.partitions]\n"/boot/efi" = "/dev/vda1"\n"/boot" = "/dev/vda5"\n"/home" = "/dev/vda6"\nswap = "/dev/vda7"\n"/" = "/dev/vda8"\n' "${answers}"
 	fwargs=$(vm_firmware_args "${fw}" "${name}")
 
 	# --- step 2: unattended install from the ISO -------------------------------
@@ -349,7 +371,14 @@ run_one() { # fs fw
 		check "yoiCore in the boot menu" "menuentry 'yoiCore" "${out_menu}" || out=1
 		check "Windows in the boot menu" "menuentry 'Windows'" "${out_menu}" || out=1
 		check "no lines of the firmware in the boot menu" "0" "$(grep -c BootNext <<<"${out_menu}")" || out=1
-		# Windows is the last entry; the stand-in restarts the computer, into yoiCore.
+		if ((manual)); then
+			check "Ubuntu in the boot menu" "menuentry 'Ubuntu'" "${out_menu}" || out=1
+			check "the files of /home are kept" "from before" "$(guest 'cat kept.txt')" || out=1
+			check "and belong to the user" "tester" "$(guest 'stat -c %U kept.txt; touch kept.txt || echo refused')" || out=1
+			check "/home is the partition" "/dev/vda6" "$(guest 'findmnt -nvo SOURCE /home')" || out=1
+			check "the swap partition is used" "/dev/vda7" "$(guest 'cat /proc/swaps')" || out=1
+		fi
+		# Windows (or Ubuntu) is the last entry; the stand-in restarts the computer, into yoiCore.
 		restart menu || { kill "${qpid}" 2>/dev/null; return 1; }
 		cp "${VM_WORK}/${name}.menu.ppm" "${VM_WORK}/${name}.windows-menu.ppm"
 		check "Windows starts from the boot menu" "WINDOWS-STAND-IN started" \

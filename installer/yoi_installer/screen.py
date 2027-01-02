@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import curses
 import os
+import subprocess
 
 from yoi_installer.hub import Hub
 
@@ -124,6 +125,14 @@ def _loop(win, hub: Hub) -> None:
         name = key_name(code)
         if name:
             hub.handle(name)
+        if hub.command:
+            argv, done = hub.command
+            hub.command = None
+            curses.endwin()
+            subprocess.run(argv, check=False)
+            win.clearok(True)
+            curses.flushinp()
+            done()
 
 
 def run_curses(hub: Hub) -> None:

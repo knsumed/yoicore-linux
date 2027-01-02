@@ -8,8 +8,9 @@ import hashlib
 import json
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 MIN_DISK_BYTES = 16 * 1024**3   # a console install needs well under this
 
@@ -161,6 +162,96 @@ def free_space(disk: str) -> FreeSpace | str:
     if table.returncode:
         return "The disk has no partitions that can be read."
     return parse_free_space(table.stdout)
+
+
+@dataclass(frozen=True)
+class Partition:
+    node: str
+    uuid: str
+    type: str                   # GUID (GPT) or hexadecimal number (MBR)
+    start: int                  # both in bytes
+    size: int
+    name: str = ""
+    fstype: str = ""            # what is on it now, as blkid names it
+
+    @property
+    def is_esp(self) -> bool:
+        return self.type.upper() in (GUID_ESP, "EF")
+
+    def label(self) -> str:
+        size = f"{self.size / 1024**3:.1f}G" if self.size >= 1024**3 else f"{self.size // 1024**2}M"
+        return f"{self.node.removeprefix('/dev/')} {size}"
+
+
+@dataclass(frozen=True)
+class Manual:
+    """The partitions the user made, and what each one is for (C156)."""
+    table: str                  # SHA-256 of `sfdisk --json`, as in FreeSpace
+    label: str                  # gpt, dos, or empty: no table yet
+    parts: tuple[Partition, ...]
+    uses: dict[str, str] = field(default_factory=dict)      # one of MOUNTS -> node
+    keep: frozenset[str] = frozenset()                      # the MOUNTS that are not formatted
+
+    def part(self, mount: str) -> Partition | None:
+        return next((p for p in self.parts if p.node == self.uses.get(mount)), None)
+
+    def formatted(self) -> dict[str, str]:
+        return {m: self.uses[m] for m in MOUNTS if m in self.uses and m not in self.keep}
+
+    def problem(self, firmware: str, need_boot: str) -> str:
+        """Why yoiCore cannot be installed there, or nothing.  need_boot: why /boot must be apart."""
+        nodes = list(self.uses.values())
+        if unknown := set(self.uses) - set(MOUNTS):
+            return f"partitions: {sorted(unknown)[0]} is not one of {', '.join(MOUNTS)}"
+        if missing := set(nodes) - {p.node for p in self.parts}:
+            return f"{sorted(missing)[0]} is not a partition of this disk"
+        if len(set(nodes)) < len(nodes):
+            return "a partition can only have one use"
+        if "/" not in self.uses:
+            return "choose a partition for / (the system)"
+        if firmware == "uefi" and "/boot/efi" not in self.uses:
+            return "UEFI needs a partition for /boot/efi (512 MiB, type EFI System)"
+        if need_boot and "/boot" not in self.uses:
+            return f"{need_boot} needs a partition of its own for /boot (1 GiB)"
+        for mount in self.uses:
+            if self.part(mount).size < MIN_SIZES.get(mount, 0):
+                return f"{self.uses[mount]} is too small for {mount}: {MIN_SIZES[mount] // 1024**2} MiB are needed"
+        for mount in self.keep:
+            if mount not in self.uses or self.part(mount).fstype not in KEEP.get(mount, ()):
+                return f"{mount} cannot be kept without formatting it"
+        if firmware == "uefi" and not self.part("/boot/efi").is_esp:
+            return f"{self.uses['/boot/efi']} must have the type EFI System (Type, in cfdisk)"
+        if firmware == "bios" and self.label == "gpt" and not any(p.type.upper() == GUID_BIOS_BOOT for p in self.parts):
+            return "in BIOS mode GRUB needs a partition of 1 MiB with the type BIOS boot (no use to choose)"
+        if firmware == "bios" and self.label == "dos" and min(p.start for p in self.parts) < 1024**2:
+            return "in BIOS mode GRUB needs 1 MiB free before the first partition"
+        return ""
+
+
+MOUNTS = ("/", "/boot", "/boot/efi", "/home", "swap")
+MIN_SIZES = {"/": 14 * 1024**3, "/boot": 500 * 1024**2, "/boot/efi": 64 * 1024**2}
+# What can stay as it is, on these file systems.
+KEEP = {"/boot/efi": ("vfat",), "/home": ("ext4", "btrfs")}
+
+
+def parse_manual(text: bytes, fstype: Callable[[str], str]) -> Manual:
+    """From the output of `sfdisk --json`, empty for a disk without a table."""
+    digest = hashlib.sha256(text).hexdigest()
+    if not text:
+        return Manual(digest, "", ())
+    table = json.loads(text)["partitiontable"]
+    sector = table.get("sectorsize", 512)
+    return Manual(digest, table["label"], tuple(
+        Partition(p["node"], p.get("uuid", ""), p["type"], p["start"] * sector, p["size"] * sector,
+                  p.get("name", ""), fstype(p["node"]))
+        for p in table.get("partitions", []) if p["type"].lower() not in ("5", "f", "85")))    # extended
+
+
+def read_manual(disk: str) -> Manual:
+    def fstype(node):
+        return subprocess.run(["blkid", "--probe", "--match-tag", "TYPE", "--output", "value", node],
+                              capture_output=True, text=True).stdout.strip()
+    return parse_manual(subprocess.run(["sfdisk", "--json", disk], capture_output=True).stdout, fstype)
 
 
 def firmware_mode(sys_root: Path = Path("/")) -> str:

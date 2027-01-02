@@ -89,7 +89,12 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     t = plan.target
     encrypted = plan.encryption_password is not None
     own_boot = plan.own_boot
-    if plan.free:
+    m = plan.manual
+    uses = m.uses if m else {}
+    kept = m.keep if m else frozenset()
+    if m:
+        esp, boot, partition = (uses.get(x) for x in ("/boot/efi", "/boot", "/"))
+    elif plan.free:
         esp, boot, partition = (f"/dev/disk/by-partuuid/{u}" for u in plan.part_uuids)
     else:
         esp, boot = disks.partition(plan.disk, 2), disks.partition(plan.disk, 3)
@@ -114,9 +119,18 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     steps.append(run("Verify checksum of the system image", "sha256sum", "--check", "--ignore-missing",
                      "SHA256SUMS", cwd=str(rootfs.parent)))
 
+    subvolumes = {name: where for name, where in SUBVOLUMES.items() if where not in uses}
+
     # --- 1. disk ------------------------------------------------------------
     steps.append(run("Release the disk", "sh", "-c", RELEASE, "sh", plan.disk, t))
-    if plan.free:
+    if m:
+        steps += [
+            run("Check that the partitions are still the same", "sh", "-c", SAME_TABLE, "sh", plan.disk, m.table),
+            run("Erase old signatures", "wipefs", "--all", *m.formatted().values()),
+            *([run("Let an old BIOS start the disk", "sh", "-c", ACTIVATE, "sh", plan.disk)]
+              if plan.firmware == "bios" and m.label == "gpt" else ()),
+        ]
+    elif plan.free:
         steps += [
             run("Add partitions in the free space", "sh", "-c", ADD_PARTITIONS, "sh", plan.disk, plan.free.table,
                 stdin=plan.free.sfdisk_script(plan.part_uuids, own_boot)),
@@ -132,11 +146,15 @@ def build_steps(plan: InstallPlan) -> list[Step]:
               if plan.firmware == "bios" else ()),
             run("Wait for partitions", "udevadm", "settle"),
         ]
-    steps += [
-        run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp),
-    ]
+    if esp and "/boot/efi" not in kept:
+        steps.append(run("Format EFI system partition", "mkfs.vfat", "-F", "32", "-n", "ESP", esp))
     if own_boot:
         steps.append(run("Format /boot (ext4)", "mkfs.ext4", "-F", "-L", "boot", boot))
+    if "/home" in uses and "/home" not in kept:
+        steps.append(run(f"Format /home ({plan.filesystem})", f"mkfs.{plan.filesystem}",
+                         "-F" if plan.filesystem == "ext4" else "-f", "-L", "home", uses["/home"]))
+    if "swap" in uses:
+        steps.append(run("Format the swap partition", "mkswap", "--label", "swap", uses["swap"]))
     if encrypted:
         steps += [
             run("Encrypt the disk", "cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2",
@@ -151,7 +169,7 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         steps += [
             run("Format root (btrfs)", "mkfs.btrfs", "-f", "-L", "yoicore", root),
             run("Make the btrfs subvolumes", "sh", "-c", MAKE_SUBVOLUMES, "sh", root, t,
-                "@", "@snapshots", *SUBVOLUMES),
+                "@", "@snapshots", *subvolumes),
         ]
 
     # --- 2. mount and unpack ------------------------------------------------------
@@ -161,11 +179,13 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         run("Create mount point", "mkdir", "-p", t),
         run("Mount root", "mount", *(("-o", f"{fs_opts},subvol=@") if btrfs else ()), root, t),
         *(run(f"Mount {where}", "mount", "--mkdir", "-o", f"{fs_opts},subvol={name}", root, f"{t}{where}")
-          for name, where in SUBVOLUMES.items() if btrfs),
+          for name, where in subvolumes.items() if btrfs),
+        *([run("Mount /home", "mount", "--mkdir", "-o", "noatime", uses["/home"], t / "home")]
+          if "/home" in uses else ()),
         *([run("Create /boot", "mkdir", "-p", t / "boot"),
            run("Mount /boot", "mount", boot, t / "boot")] if own_boot else ()),
-        run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
-        run("Mount EFI system partition", "mount", esp, t / "boot/efi"),
+        *([run("Create /boot/efi", "mkdir", "-p", t / "boot/efi"),
+           run("Mount EFI system partition", "mount", esp, t / "boot/efi")] if esp else ()),
         # The medium's own squashfs (C54): the live system boots from it too.
         run("Unpack the system" + (" and start the download of the desktop" if plan.desktop != "none" else ""),
             "unsquashfs", "-force", "-no-progress", "-dest", t, rootfs,
@@ -174,12 +194,18 @@ def build_steps(plan: InstallPlan) -> list[Step]:
     ]
 
     # --- 3. configuration files ---------------------------------------------------------
+    home_fs = ()
+    if "/home" in uses:
+        home_type = m.part("/home").fstype if "/home" in kept else plan.filesystem
+        home_fs = (home_type, "noatime", 0 if home_type == "btrfs" else 2)
     # No subvol= for /: the kernel's command line names it, also in an earlier version.
     steps.append(Step("Write /etc/fstab", "fstab", path=str(t / "etc/fstab"), fstab=(
         (root, "/", plan.filesystem, fs_opts, 0 if btrfs else 1),
-        *((root, where, "btrfs", f"{fs_opts},subvol={name}", 0) for name, where in SUBVOLUMES.items() if btrfs),
+        *((root, where, "btrfs", f"{fs_opts},subvol={name}", 0) for name, where in subvolumes.items() if btrfs),
         *(((boot, "/boot", "ext4", "noatime", 2),) if own_boot else ()),
-        (esp, "/boot/efi", "vfat", "umask=0077", 2),
+        *(((esp, "/boot/efi", "vfat", "umask=0077", 2),) if esp else ()),
+        *(((uses["/home"], "/home", *home_fs),) if home_fs else ()),
+        *(((uses["swap"], "none", "swap", "sw", 0),) if "swap" in uses else ()),
     )))
     steps += [
         write("Set hostname", t / "etc/conf.d/hostname", f'hostname="{plan.hostname}"\n'),
@@ -208,8 +234,10 @@ def build_steps(plan: InstallPlan) -> list[Step]:
 
     # --- 5. users and sudo ----------------------------------------------------------------------
     u = plan.user
-    steps.append(chroot(plan, f"Create user {u.name}", "useradd", "--create-home",
-                        "--groups", ",".join(u.groups), "--shell", "/bin/bash", u.name))
+    useradd = ("useradd", "--create-home", "--groups", ",".join(u.groups), "--shell", "/bin/bash", u.name)
+    if "/home" in kept:
+        useradd = ("sh", "-c", OWNER_OF_HOME, "sh", *useradd)
+    steps.append(chroot(plan, f"Create user {u.name}", *useradd))
     if u.password_hash:
         steps.append(chroot(plan, f"Set password of {u.name}", "chpasswd", "--encrypted",
                             stdin=f"{u.name}:{u.password_hash}\n", secret=True))
@@ -237,7 +265,8 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         home = Path("/home") / u.name
         steps += [
             write(f"Authorize SSH keys of {u.name}", t / home.relative_to("/") / ".ssh/authorized_keys",
-                  "".join(k + "\n" for k in plan.ssh_authorized_keys), mode=0o600),
+                  "".join(k + "\n" for k in plan.ssh_authorized_keys), mode=0o600,
+                  append="/home" in kept),
             chroot(plan, "Give the SSH keys to the user", "chown", "-R",
                    f"{u.name}:{u.name}", home / ".ssh"),
         ]
@@ -260,12 +289,16 @@ def build_steps(plan: InstallPlan) -> list[Step]:
         steps += _wifi_steps(plan, t)
 
     # --- 7. bootloader -------------------------------------------------------------------------------------
+    shared_esp = "/boot/efi" in kept
     if plan.firmware == "uefi":
         # --removable installs EFI/BOOT/BOOTX64.EFI: boots without NVRAM entries
         # (firmware that forgets them, VMs with volatile variables).
+        # On an EFI partition that is kept, that file can start another system.
         steps.append(chroot(plan, "Install GRUB (UEFI)", "grub-install",
                             "--target=x86_64-efi", "--efi-directory=/boot/efi",
-                            "--bootloader-id=yoiCore", "--removable"))
+                            "--bootloader-id=yoiCore", *(("--no-nvram",) if shared_esp else ("--removable",))))
+        if shared_esp:
+            steps.append(chroot(plan, "Start yoiCore by default if nothing else does", "sh", "-c", FALLBACK))
     else:
         steps.append(chroot(plan, "Install GRUB (BIOS)", "grub-install",
                             "--target=i386-pc", plan.disk))
@@ -302,14 +335,17 @@ def build_steps(plan: InstallPlan) -> list[Step]:
                        # Else a line for each entry of the firmware: network cards, shell...
                        'GRUB_DISABLE_BOOTNEXT="true"\n', append=True))
     if plan.firmware == "uefi":
-        steps.append(run("Look for Windows, for the boot menu", "sh", "-c", WINDOWS_ENTRY, "sh",
-                         t / "etc/grub.d/35_windows", plan.disk, *(plan.free.esps if plan.free else ())))
+        steps.append(run("Look for other systems, for the boot menu", "sh", "-c", OTHER_SYSTEMS, "sh",
+                         t / "etc/grub.d/35_other-systems", plan.disk, *(plan.free.esps if plan.free else ()),
+                         *(p.node for p in (m.parts if m else ())
+                           if p.is_esp and p.node not in m.formatted().values())))
     steps.append(chroot(plan, "Write GRUB configuration", "grub-mkconfig",
                         "--output=/boot/grub/grub.cfg"))
 
     if plan.firmware == "uefi":
         steps.append(run("Start yoiCore before the other boot entries", "sh", "-c", BOOT_ENTRY,
-                         "sh", plan.disk, plan.part_uuids[0] if plan.free else "2"))
+                         "sh", plan.disk, m.part("/boot/efi").uuid if m else plan.part_uuids[0] if plan.free else "2",
+                         r"\EFI\yoiCore\grubx64.efi" if shared_esp else r"\EFI\BOOT\BOOTX64.EFI"))
 
     # --- 8. finish -----------------------------------------------------------------------------------------------
     steps += [
@@ -352,12 +388,14 @@ for dev in $(lsblk --noheadings --raw --paths --output NAME "$1" | tac); do
 done 2>/dev/null
 true"""
 
-# The last look before the table is written; sfdisk itself refuses a region that is not free.
-ADD_PARTITIONS = """[ "$(sfdisk --json "$1" | sha256sum)" = "$2  -" ] || {
+SAME_TABLE = """[ "$(sfdisk --json "$1" | sha256sum)" = "$2  -" ] || {
 	echo 'The partitions changed since you chose the disk. Nothing was written: choose it again.'
 	exit 1
 }
-exec sfdisk --append --wipe never --wipe-partitions always "$1\""""
+"""
+
+# The last look before the table is written; sfdisk itself refuses a region that is not free.
+ADD_PARTITIONS = SAME_TABLE + """exec sfdisk --append --wipe never --wipe-partitions always "$1\""""
 
 WAIT_PARTITIONS = """for i in 1 2 3 4 5 6 7 8 9 10; do
 	udevadm settle
@@ -384,8 +422,8 @@ done"""
 
 # FILE DISK ESP...: the EFI partitions to look into before those of the other disks.  They are
 # only read.  No os-prober: it would look into every partition at each new kernel, for the same
-# entry.  Never a failure: the disk is changed already, and it is only a menu entry.
-WINDOWS_ENTRY = rf"""file=$1 target=$2; shift 2
+# entry.  GRUB starts their own loader: each system keeps its kernels and options.  Never a failure: the disk is changed already, and it is only a menu entry.
+OTHER_SYSTEMS = rf"""file=$1 target=$2; shift 2
 medium=$(findmnt --noheadings --output SOURCE /run/initramfs/live)
 [ -z "$medium" ] || medium=$(lsblk --inverse --noheadings --raw --paths --output NAME "$medium" | tr '\n' ' ')
 for disk in $(lsblk --nodeps --noheadings --raw --paths --output NAME); do
@@ -394,29 +432,43 @@ for disk in $(lsblk --nodeps --noheadings --raw --paths --output NAME); do
 	set -- "$@" $(sfdisk --dump "$disk" | sed -nE 's/^([^ ]+) : .*type={disks.GUID_ESP}.*/\1/Ip')
 done
 """ + r"""dir=$(mktemp -d) || exit 0
-for esp; do
-	mount -t vfat -o ro "$esp" "$dir" || continue
-	found=; [ ! -e "$dir/EFI/Microsoft/Boot/bootmgfw.efi" ] || found=1
-	umount "$dir"
-	[ "$found" ] || continue
-	uuid=$(blkid --match-tag UUID --output value "$esp") && [ "$uuid" ] || continue
-	cat > "$file" <<-EOF
-		#!/bin/sh
-		# Written by yoi-installer.
-		exec tail -n +4 "\$0"
-		menuentry 'Windows' --class windows {
+names=,
+entry() { # NAME LOADER ESP
+	uuid=$(blkid --match-tag UUID --output value "$3") && [ "$uuid" ] || return 0
+	name=$1
+	case $names in *",$name,"*) name="$1 (${3#/dev/})" ;; esac
+	names=$names$name,
+	[ -e "$file" ] || printf '%s\n' '#!/bin/sh' '# Written by yoi-installer.' 'exec tail -n +4 "$0"' > "$file"
+	cat >> "$file" <<-EOF
+		menuentry '$name' --class $(echo "$1" | tr 'A-Z ' 'a-z-') {
 			insmod part_gpt
+			insmod part_msdos
 			insmod fat
 			insmod chain
 			search --no-floppy --fs-uuid --set=root $uuid
-			chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+			chainloader $2
 		}
 	EOF
 	chmod 755 "$file"
-	break
+}
+for esp; do
+	mount -t vfat -o ro "$esp" "$dir" || continue
+	# The names come from a disk: nothing that GRUB or the shell would read as a command.
+	found=$(cd "$dir/EFI" 2>/dev/null && for loader in Microsoft/Boot/bootmgfw.efi */grubx64.efi */shimx64.efi */systemd-bootx64.efi; do
+		[ -f "$loader" ] && printf '%s\n' "$loader"
+	done | grep -xE '[A-Za-z0-9._/-]+' | sort -t / -k 1,1 -u)
+	umount "$dir"
+	for loader in $found; do
+		case $(echo "${loader%%/*}" | tr A-Z a-z) in
+			boot|yoicore) ;;
+			microsoft) entry Windows "/EFI/$loader" "$esp" ;;
+			systemd) entry 'Other Linux' "/EFI/$loader" "$esp" ;;
+			*) entry "$(echo "${loader%%/*}" | sed 's/^./\U&/')" "/EFI/$loader" "$esp" ;;
+		esac
+	done
 done
 rmdir "$dir"
-[ -e "$file" ] || echo 'no Windows found: another system starts from the boot menu of the computer'"""
+[ -e "$file" ] || echo 'no other system found: if there is one, it starts from the boot menu of the computer'"""
 
 # Without an entry of its own, the firmware can start the installation medium again when it is
 # still plugged in.  A firmware that refuses still finds BOOTX64.EFI: no failure.
@@ -428,8 +480,17 @@ for n in $(efibootmgr | sed -nE 's/^Boot([0-9A-F]{4})[* ] yoiCore([[:space:]].*)
 	efibootmgr --quiet --bootnum "$n" --delete-bootnum
 done
 efibootmgr --quiet --create --disk "$1" --part "$part" --label yoiCore \
-	--loader '\EFI\BOOT\BOOTX64.EFI' || echo 'no boot entry: the firmware refused it'
+	--loader "$3" || echo 'no boot entry: the firmware refused it'
 """
+
+# A user of the same name as in the system before must own the files that were kept.
+OWNER_OF_HOME = """for name; do :; done
+command=$1; shift
+uid=$(stat -c %u "/home/$name" 2>/dev/null) && [ "$uid" -ge 1000 ] && set -- --uid "$uid" "$@"
+exec "$command" "$@\""""
+
+FALLBACK = """cd /boot/efi/EFI || exit
+[ -e BOOT/BOOTX64.EFI ] || { mkdir -p BOOT && cp yoiCore/grubx64.efi BOOT/BOOTX64.EFI; }"""
 
 # A program that a package's script left running (a dbus or gpg agent) keeps the
 # target busy.  --ismountpoint: never the live system's own programs.

@@ -27,7 +27,7 @@ search a list with `/`. Entries marked `*` are required.
 | Entry | Default | Notes |
 |---|---|---|
 | Keyboard layout, Language, Timezone | `us`, `en_US.UTF-8`, `UTC` | the layout is for the installer itself, and for the text console and the desktop of the installed system; advina's login screen uses the US one |
-| Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased**, unless you choose its [free space](#beside-windows) |
+| Disk `*` | the only disk, if there is one | 16 GiB or more. **Everything on it is erased**, unless you choose [dual or triple boot](#beside-windows) or [manual partitioning](#manual-partitioning) |
 | Filesystem | btrfs | can [go back](#going-back) after a bad update; ext4 cannot |
 | Bootloader | GRUB, for the firmware detected | |
 | Hostname | `yoicore` | |
@@ -68,8 +68,8 @@ Then:
 
 5. Turn off Secure Boot in the setup of the computer: yoiCore does not support it.
    Start the USB stick in UEFI mode (in the boot menu, the entry that says *UEFI*).
-6. In the installer, open **Disk**, choose the disk, then **Free space, keep the
-   rest**. If this choice does not come, the panel on the right says why. If the power
+6. In the installer, open **Disk**, choose the disk, then **Dual or
+   triple boot**. If it is not possible, the panel on the right says why. If the power
    went off during an earlier try, a partition of that try still holds the space.
    Delete it first in Disk Management: it has no letter, and nearly the size of the
    space you made in step 3.
@@ -79,8 +79,11 @@ Then:
 At each start a menu offers yoiCore and Windows. If Windows starts without the menu,
 choose *yoiCore* in the boot menu of the computer (often F12, F9 or Esc), or put it
 first in its setup. Windows may show a wrong hour after yoiCore has run: *Sync now*
-in its date settings corrects it. Another Linux on the disk is kept too, but has no
-entry in our menu: start it from the boot menu of the computer.
+in its date settings corrects it.
+
+**Triple boot:** other Linux systems on the disk are kept too, and with an ISO made
+after 2027-01-02 they are in the menu (Ubuntu, Fedora...). Install yoiCore last: a
+system installed later is not in our menu, start it from the boot menu of the computer.
 
 Windows on another disk of the computer gets its line in the menu too, also when
 yoiCore erases a whole disk for itself (UEFI mode, ISO made after 2026-12-30; not for
@@ -90,6 +93,32 @@ from the boot menu of the computer.
 The installer uses the largest free space of the disk, in one piece. To remove
 yoiCore later, delete its partitions in Disk Management, never the one of 100 to
 300 MB at the start of the disk: Windows starts from it.
+
+### Manual partitioning
+
+With an ISO made after 2027-01-02: open **Disk**, choose the disk, then **Manual
+partitioning**.
+
+1. *[Change partitions]* opens `cfdisk`. On an empty disk choose `gpt`. Make these, then
+   choose *Write*, type `yes`, and *Quit*. **Write changes the disk at once**; a partition
+   you delete there is lost.
+
+   | For | Size | Needed |
+   |---|---|---|
+   | `/boot/efi` | 512 MiB, *Type*: EFI System | in UEFI mode; one that is there already will do |
+   | `/boot` | 1 GiB | with btrfs (the default) or encryption |
+   | `/` | 16 GiB or more, 60 for a desktop and games | always |
+   | `/home` | as you like | no: your files, which a later installation can keep |
+   | swap | as you like | no: compressed memory is used already |
+   | no use | 1 MiB, *Type*: BIOS boot | in BIOS mode, with `gpt` |
+
+2. Choose each partition and say what it is for. *FORMAT* erases it, *keep its files* does
+   not. A partition left alone (`-`) is not touched.
+3. Choose *[Done]*, then check *FORMATTED* and *Kept* at **Install** before you type `YES`.
+
+To keep your files from an earlier Linux, keep its `/home` partition and use the same user
+name. Disk encryption protects `/` only, not a `/home` or swap of their own. All partitions
+must be on one disk.
 
 ### Disk encryption
 

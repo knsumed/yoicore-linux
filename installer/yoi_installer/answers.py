@@ -9,6 +9,10 @@ Example (see installer/examples/answers.toml):
     filesystem = "btrfs"       # btrfs | ext4
     encryption_password = ""   # empty or absent: not encrypted
     mode = "erase"             # erase | free-space (keep the other partitions; UEFI only)
+                               # | manual (partitions made before)
+    keep = []                  # manual: not formatted, of "/boot/efi" and "/home"
+    [disk.partitions]          # manual: the others are left alone
+    "/" = "/dev/vda3"          # /, /boot, /boot/efi, /home, swap
 
     [boot]
     firmware = "auto"          # auto | uefi | bios
@@ -42,14 +46,15 @@ from __future__ import annotations
 
 import os
 import tomllib
+from dataclasses import replace
 from pathlib import Path
 from typing import Callable
 
-from yoi_installer.disks import FreeSpace, firmware_mode, free_space
+from yoi_installer.disks import FreeSpace, Manual, firmware_mode, free_space, read_manual
 from yoi_installer.plan import InstallPlan, PlanError, User
 
 _ALLOWED = {
-    "disk": {"device", "filesystem", "encryption_password", "mode"},
+    "disk": {"device", "filesystem", "encryption_password", "mode", "partitions", "keep"},
     "boot": {"firmware", "bootloader", "kernel_cmdline"},
     "system": {"hostname", "timezone", "locale", "keymap"},
     "user": {"name", "password", "password_hash", "sudo", "ssh_authorized_keys"},
@@ -61,7 +66,8 @@ _ALLOWED = {
 
 
 def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mode,
-                   find_free: Callable[[str], FreeSpace | str] = free_space) -> InstallPlan:
+                   find_free: Callable[[str], FreeSpace | str] = free_space,
+                   find_parts: Callable[[str], Manual] = read_manual) -> InstallPlan:
     for section, values in data.items():
         if section not in _ALLOWED:
             raise PlanError(f"unknown section [{section}] in answers file")
@@ -74,8 +80,8 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
     disk = data.get("disk", {})
     if "device" not in disk:
         raise PlanError("[disk] device is required")
-    if disk.get("mode", "erase") not in ("erase", "free-space"):
-        raise PlanError(f"[disk] mode must be erase or free-space, got {disk['mode']!r}")
+    if disk.get("mode", "erase") not in ("erase", "free-space", "manual"):
+        raise PlanError(f"[disk] mode must be erase, free-space or manual, got {disk['mode']!r}")
     # /dev/disk/by-id/...: the names of the partitions come from the kernel's name.
     device = os.path.realpath(disk["device"])
     boot = data.get("boot", {})
@@ -113,6 +119,14 @@ def plan_from_dict(data: dict, detect_firmware: Callable[[], str] = firmware_mod
         kwargs["free"] = find_free(device)
         if isinstance(kwargs["free"], str):
             raise PlanError(f"{device}: {kwargs['free']}")
+    if disk.get("mode") == "manual":
+        uses = disk.get("partitions", {})
+        if not isinstance(uses, dict) or not all(isinstance(v, str) for v in uses.values()):
+            raise PlanError("[disk.partitions] must be a table of mount points and partitions")
+        kwargs["manual"] = replace(find_parts(device), keep=frozenset(disk.get("keep", ())),
+                                   uses={k: os.path.realpath(v) for k, v in uses.items()})
+    elif "partitions" in disk or "keep" in disk:
+        raise PlanError('[disk] partitions and keep need mode = "manual"')
     return InstallPlan(**kwargs).validate()
 
 

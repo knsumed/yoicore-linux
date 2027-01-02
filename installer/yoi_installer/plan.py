@@ -9,7 +9,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from yoi_installer.disks import FreeSpace
+from yoi_installer.disks import FreeSpace, Manual
 
 FILESYSTEMS = ("ext4", "btrfs")
 FIRMWARES = ("uefi", "bios")
@@ -134,6 +134,8 @@ class InstallPlan:
     luks_uuid: str = field(default_factory=lambda: str(uuid.uuid4()))
     # Install there and keep the other partitions (C108); None: erase the whole disk.
     free: FreeSpace | None = None
+    # The partitions the user made (C156); not together with free.
+    manual: Manual | None = None
     # Names the new partitions (EFI, /boot, root) there: their numbers are only known afterwards.
     part_uuids: tuple[str, str, str] = field(
         default_factory=lambda: (str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())))
@@ -147,6 +149,8 @@ class InstallPlan:
             raise PlanError(f"firmware must be one of {FIRMWARES}, got {self.firmware!r}")
         if self.free and self.firmware != "uefi":
             raise PlanError("installing in free space needs UEFI: choose the UEFI bootloader, or erase the disk")
+        if self.manual and (why := self.manual.problem(self.firmware, self.need_boot())):
+            raise PlanError(f"{self.disk}: {why}")
         if self.bootloader not in BOOTLOADERS:
             raise PlanError(f"bootloader must be one of {BOOTLOADERS}")
         if self.desktop not in DESKTOPS:
@@ -180,14 +184,24 @@ class InstallPlan:
             raise PlanError("target must be an absolute path other than /")
         return self
 
+    def need_boot(self) -> str:
+        return ("an encrypted disk" if self.encryption_password is not None
+                else "btrfs" if self.filesystem == "btrfs" else "")
+
     @property
     def own_boot(self) -> bool:
         """/boot is a partition of its own (disks.sfdisk_script)."""
-        return self.encryption_password is not None or self.filesystem == "btrfs"
+        return bool(self.need_boot() or self.manual and "/boot" in self.manual.uses)
 
     def summary(self) -> str:
-        u = self.user
+        u, m = self.user, self.manual
         lines = [
+            f"Disk:        {self.disk}  (partitions chosen by hand)",
+            "FORMATTED:   " + ", ".join(f"{node} ({mount})" for mount, node in m.formatted().items()),
+            "Kept:        " + (", ".join(
+                p.node + next((f" ({mount})" for mount, node in m.uses.items() if node == p.node), "")
+                for p in m.parts if p.node not in m.formatted().values()) or "nothing"),
+        ] if m else [
             f"Disk:        {self.disk}  (ALL DATA WILL BE ERASED)",
             "Layout:      GPT: 1 MiB BIOS boot, 512 MiB EFI system, "
             + ("1 GiB /boot, " if self.own_boot else "")
@@ -200,7 +214,9 @@ class InstallPlan:
             + ("rest encrypted root" if self.encryption_password else "rest root"),
         ]
         lines += [
-            f"Encryption:  {'yes, password asked at each start' if self.encryption_password else 'no'}",
+            f"Encryption:  {'yes, password asked at each start' if self.encryption_password else 'no'}"
+            + (f", NOT for {' and '.join(apart)}" if self.encryption_password and (
+                apart := [x for x in ("/home", "swap") if m and x in m.uses]) else ""),
             f"Filesystem:  {self.filesystem}",
             f"Boot:        GRUB ({self.firmware.upper()})",
             f"Hostname:    {self.hostname}",

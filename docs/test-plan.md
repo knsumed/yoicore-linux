@@ -42,6 +42,7 @@
 | U-INS-5 | User creation: wheel group, sudoers drop-in content, root locked by default | [auto] |
 | U-INS-6 | Executor in dry-run produces the full ordered command list without touching disks | [auto] |
 | U-INS-7 | No command is produced before the plan is confirmed | [auto] |
+| U-INS-11 | Manual partitioning (C156): only the chosen partitions are formatted, refusals, MBR, BIOS, the menus; on a loop device the others keep their bytes (`test_manual.py`, needs root). In a VM: case `manual` of `install-test` | [auto] |
 | U-INS-10 | Beside Windows (C108): free regions, refusals; on a loop device with 512 and 4096-byte sectors, the partitions kept have the same bytes and table lines after the installation's disk steps and after a failure (`test_free_space.py`, needs root) | [auto] |
 
 ### 2.3 Pipeline and tools
@@ -193,7 +194,7 @@ tests/vm/system-test.sh ISO              # E2E-5 (KVM, Internet)
 ```
 
 On GitHub: Actions → `install-test` → Run workflow. `tests` is a JSON list of
-`bios`, `uefi`, `encrypted`, `rollback`, `windows`, `wifi`, `advina`, `system`; `tag` is the release (empty: the newest ISO).
+`bios`, `uefi`, `encrypted`, `rollback`, `windows`, `manual`, `wifi`, `advina`, `system`; `tag` is the release (empty: the newest ISO).
 
 ## 8. Checklist for a real PC
 

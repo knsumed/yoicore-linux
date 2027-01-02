@@ -104,7 +104,7 @@ def test_answers():
 def test_hub_offers_the_free_space():
     h = hub.Hub(DISKS, free_space=lambda d: FREE if d == "/dev/vda" else "Its table is too old.")
     configure(h)
-    assert h.settings.disk is None and h.settings.free is None              # the second question is open
+    assert h.settings.disk == "/dev/vda" and h.settings.free is None        # the default: erase
     goto(h, "disk"); keys(h, "enter", "enter")
     assert "Erase the whole disk (ALL ITS DATA IS LOST)" in screen(h)       # the default
     keys(h, "down", "enter")
@@ -121,7 +121,11 @@ def test_hub_offers_the_free_space():
     keys(h, "YES", "enter")
     assert h.plan.free is FREE
     h.done = False
-    goto(h, "disk"); keys(h, "enter", "down", "enter")                       # the other disk
+    goto(h, "disk"); keys(h, "enter", "down", "enter", "down")               # the other disk
+    assert "Dual or triple boot: Its table" in " ".join(screen(h).replace("│", " ").split())
+    keys(h, "enter")
+    assert h.prompt and h.settings.disk == "/dev/vda"                       # not possible: asked again
+    keys(h, "enter")
     assert h.settings.disk == "/dev/vdb" and h.settings.free is None and h.prompt is None
     assert "not possible now. Its table" in " ".join(screen(h).replace("│", " ").split())
 
@@ -135,7 +139,7 @@ def test_steps_name_the_new_partitions_only(password):
     assert [a[-1] for a in argvs(st) if a[0].startswith("mkfs")] == \
         ([esp, boot, steps.CRYPT] if password else [esp, root])
     # The disk's own partitions: only given to the step that reads the EFI partition.
-    assert [s.title for s in st if any("/dev/nvme0n1p" in a for a in s.argv)] == ["Look for Windows, for the boot menu"]
+    assert [s.title for s in st if any("/dev/nvme0n1p" in a for a in s.argv)] == ["Look for other systems, for the boot menu"]
 
 
 # --- a real disk: a loop device ---------------------------------------------------------------------
@@ -280,12 +284,19 @@ def test_windows_entry(windows, tmp_path):
                        ("umount", 'rm -r "$1/EFI"')):
         (tmp_path / "bin" / name).write_text(f"#!/bin/sh\n{body}\n")
         (tmp_path / "bin" / name).chmod(0o755)
-    file = tmp_path / "35_windows"
+    for name in ("ubuntu/shimx64.efi", "ubuntu/grubx64.efi", "yoiCore/grubx64.efi", "systemd/systemd-bootx64.efi",
+                 "a'$(reboot)/grubx64.efi"):
+        subprocess.run(["mmd", "-i", f"{windows}p1", f"::EFI/{name.split('/')[0]}"], capture_output=True,
+                       stdin=subprocess.DEVNULL)
+        sh("mcopy", "-i", f"{windows}p1", tmp_path / "bootmgfw.efi", f"::EFI/{name}")
+    file = tmp_path / "35_other-systems"
     before = state(windows, (2, 3, 4))
-    executor(tmp_path).execute([steps.run("entry", "sh", "-c", steps.WINDOWS_ENTRY, "sh", file, windows, f"{windows}p1")])
+    executor(tmp_path).execute([steps.run("entry", "sh", "-c", steps.OTHER_SYSTEMS, "sh", file, windows, f"{windows}p1")])
     assert state(windows, (2, 3, 4)) == before
     entry = sh(file, text=True)
-    assert entry.startswith("menuentry 'Windows'") and "chainloader /EFI/Microsoft/Boot/bootmgfw.efi" in entry
+    assert [x.split("'")[1] for x in entry.splitlines() if x.startswith("menuentry")] == \
+        ["Windows", "Other Linux", "Ubuntu"] and "reboot" not in entry and "shim" not in entry
+    assert "chainloader /EFI/ubuntu/grubx64.efi" in entry and "chainloader /EFI/Microsoft/Boot/bootmgfw.efi" in entry
     assert sh("blkid", "-o", "value", "-s", "UUID", f"{windows}p1", text=True).strip() in entry
     if shutil.which("grub-script-check"):
         sh("grub-script-check", input=entry, text=True)
@@ -300,23 +311,24 @@ def test_windows_on_another_disk(tmp_path):
     *RM,TRAN*sdd) echo '1 ' ;;
     *RM,TRAN*sde) echo '0 usb' ;;
     *RM,TRAN*) echo '0 sata' ;;
-    *) printf '/dev/%s\n' sda sdb sdc sdd sde sdf ;;
+    *) printf '/dev/%s\n' sda sdb sdc sdd sde sdf sdg ;;
 esac"""),
             ("sfdisk", f"""printf '%s1 : start=1, size=1, type={disks.GUID_ESP}, uuid=A
 %s2 : start=2, size=1, type={MSR}\n' $2 $2"""),
             ("mount", f'echo "$5" >> {tmp_path}/looked; mkdir -p "$6/EFI/Microsoft/Boot"; touch "$6/EFI/Microsoft/Boot/bootmgfw.efi"'),
             ("umount", 'rm -r "$1/EFI"'),
-            ("blkid", 'case $5 in /dev/sdf1) echo AB-CD ;; *) exit 2 ;; esac')):
+            ("blkid", 'case $5 in /dev/sdf1) echo AB-CD ;; /dev/sdg1) echo EF-01 ;; *) exit 2 ;; esac')):
         (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
         (tmp_path / name).chmod(0o755)
-    file = tmp_path / "35_windows"
+    file = tmp_path / "35_other-systems"
     plan = make_plan(disk="/dev/sda", firmware="uefi")
-    step = next(a for a in argvs(steps.build_steps(plan)) if steps.WINDOWS_ENTRY in a)
+    step = next(a for a in argvs(steps.build_steps(plan)) if steps.OTHER_SYSTEMS in a)
     env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
     subprocess.run([*step[:4], file, *step[5:]], check=True, env=env)
-    assert (tmp_path / "looked").read_text().split() == ["/dev/sdb1", "/dev/sdf1"]
+    assert (tmp_path / "looked").read_text().split() == ["/dev/sdb1", "/dev/sdf1", "/dev/sdg1"]
     assert "--set=root AB-CD" in file.read_text()       # sdb1 has no UUID
-    assert not any(steps.WINDOWS_ENTRY in a for a in argvs(steps.build_steps(make_plan(firmware="bios"))))
+    assert "menuentry 'Windows' " in file.read_text() and "menuentry 'Windows (sdg1)' " in file.read_text()
+    assert not any(steps.OTHER_SYSTEMS in a for a in argvs(steps.build_steps(make_plan(firmware="bios"))))
 
 
 def test_partition_number(windows, tmp_path):
