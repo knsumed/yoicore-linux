@@ -110,6 +110,7 @@ src_configure() {
 
 	LD="$(tc-getCXX)" econf \
 		--enable-shared \
+		--disable-upnp \
 		${videnable} \
 		$(_pj_enable alsa sound) \
 		$(_pj_enable amr opencore-amr) \
